@@ -1,0 +1,52 @@
+id: imputation_strategy
+title: Imputation Strategy
+category: preprocessing
+summary: Treat imputation as a tested representation choice, not a fixed preprocessing default.
+problem_patterns:
+  - material missingness remains unexplained
+  - single imputer underperforms across heterogeneous numeric columns
+  - model plateau persists after adding missingness indicators
+trigger_conditions:
+  - missing_cols_over_threshold_count_positive
+  - missingness_related_clue
+  - target_not_met_with_missingness
+diagnostic_tests:
+  - median_vs_groupwise_imputation
+  - iterative_imputer_probe
+  - knn_imputer_probe
+recommended_interventions:
+  - median or mode imputation as baseline
+  - group-wise imputation for entity-conditioned features
+  - iterative imputation for correlated numeric blocks
+  - KNN imputation when local neighborhood structure matters
+anti_patterns:
+  - one global imputation rule for all columns
+  - aggressive iterative imputation before checking simpler baselines
+safe_validation_rules:
+  - fit imputers inside folds only
+  - compare imputation branches with the same downstream model and split
+expected_signal:
+  - missing-heavy subgroups improve
+  - native-missing and imputed branches explain complementary errors
+failure_signs:
+  - imputation branch only improves on weak validation
+  - iterative imputation overfits small datasets
+experiment_templates:
+  - median_imputation_baseline
+  - groupwise_imputation_branch
+  - iterative_imputer_probe
+  - knn_imputer_probe
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - sklearn_imputation
+priority: 0.85
+local_feasibility: high
+estimated_cost: medium
+supports_tasks: [classification, regression, time_series]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, r2, rmse, mae]
+notes:
+  - If native-NaN boosting models already perform well, imputation may be less valuable than missingness indicators.

@@ -1,0 +1,94 @@
+{
+  "schema_version": "vixana.accuracy.phase0.1",
+  "program": "measured_accuracy",
+  "phase": 0,
+  "baseline_commit": "454c231d8d4f1bcded4a30cf5f7fe8b7c37f7478",
+  "protected_data_policy": {
+    "v6_entitlement": "CONSUMED_NON_RESETTABLE",
+    "confirmation_or_terminal_access_authorized": false,
+    "development_may_read": "SEARCH membership and sealed commitments only",
+    "integrity_hashing_is_selection_blind": true
+  },
+  "operational_paths": {
+    "path": "backend/config/operational_paths.json",
+    "sha256": "3fdd065ecde8e336f31314755acd32e5fc278af541c153cde7b19b2934fad05f",
+    "schema_version": "vixana.operational-paths.1"
+  },
+  "studies": {
+    "v6_cls": {
+      "dataset": {
+        "path": "test/nada test/train.csv",
+        "sha256": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0",
+        "byte_size": 332856,
+        "row_count": 3477,
+        "column_count": 16
+      },
+      "feature_contract": {
+        "target": "Drafted",
+        "ordered_raw_features": [
+          "Id", "Year", "Age", "School", "Height", "Weight", "Sprint_40yd",
+          "Vertical_Jump", "Bench_Press_Reps", "Broad_Jump", "Agility_3cone",
+          "Shuttle", "Player_Type", "Position_Type", "Position"
+        ],
+        "sha256": "ef1109f80bd6f4388d385f0bd9fbab41738776d4d050041e9b9b611cedf214d7"
+      },
+      "split_contract": {
+        "custody_path": "docs/v6/custody/v6_cls_search_membership.json",
+        "custody_sha256": "ab86d8f6475bd2bdcdac424b76543709cb3b53b9c2ee09a336b96a4ebe3df5a1",
+        "search_membership_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+        "development_diagnostic": {
+          "splitter": "StratifiedKFold",
+          "n_splits": 5,
+          "shuffle": true,
+          "random_state": 42
+        }
+      }
+    },
+    "v6_reg": {
+      "dataset": {
+        "path": "docs/v6/fixtures/v6_regression_study.csv",
+        "sha256": "0681501516df32dd1447c7a02248c564ab60f3dadd7eecde2927e83167633b3d",
+        "byte_size": 1004279,
+        "row_count": 14400,
+        "column_count": 9
+      },
+      "feature_contract": {
+        "target": "yield_grams",
+        "ordered_raw_features": [
+          "record_id", "site_id", "period", "sensor_primary", "sensor_secondary",
+          "sensor_weak", "ambient_unrelated", "material_class"
+        ],
+        "sha256": "b7fa33f213a9355ab2b46a01d8dff4a9f80038d939fd7e662727b5d1d47af091"
+      },
+      "split_contract": {
+        "custody_path": "docs/v6/custody/v6_reg_search_membership.json",
+        "custody_sha256": "710c7a331ca49f91c2a8dd953c8fbe478a6628f47dc6119b06542c00350581e9",
+        "search_membership_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+        "development_diagnostic": {
+          "splitter": "KFold",
+          "n_splits": 5,
+          "shuffle": true,
+          "random_state": 42
+        }
+      }
+    }
+  },
+  "candidate_space": {
+    "version": "v6.candidates.1.0.0",
+    "sha256": "a6361d2706da4b2e698d58ef3bd407696fb7c50f74a2a763f98633524fbac081"
+  },
+  "seeds": {
+    "values": {
+      "fold_seed": 42,
+      "model_seed": 42
+    },
+    "sha256": "8ebf1356e9bd5718d224e75cb9d65348de8fd3be29da305472fd9514f3d65af6"
+  },
+  "environment": {
+    "python_version": "3.12.13",
+    "dependency_lock": {
+      "path": "docs/v8/migration/v8c-lock-3.12.13.txt",
+      "sha256": "037d0b098c12c3a0becac5f5e0d75d2c49e1ae8796b7364723573bb82dd0d7fa"
+    }
+  }
+}

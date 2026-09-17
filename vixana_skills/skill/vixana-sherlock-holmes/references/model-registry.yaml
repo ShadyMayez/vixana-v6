@@ -1,0 +1,108 @@
+classification:
+  logistic_regression:
+    family: linear
+    best_for: [baseline, interpretable, small_medium_tabular]
+    needs_scaling: true
+  linear_svc:
+    family: linear_margin
+    best_for: [high_dimensional, text_tfidf]
+    needs_scaling: true
+  random_forest:
+    family: tree_ensemble
+    best_for: [robust_baseline, mixed_features]
+  extra_trees:
+    family: tree_ensemble
+    best_for: [fast_tree_baseline, noisy_features]
+  xgboost:
+    family: gradient_boosting
+    best_for: [tabular_accuracy, nonlinear, imbalanced_with_scale_pos_weight]
+  lightgbm:
+    family: gradient_boosting
+    best_for: [large_tabular, fast_boosting, high_accuracy]
+  catboost:
+    family: gradient_boosting
+    best_for: [categorical_heavy_data, high_cardinality_categoricals]
+  naive_bayes:
+    family: probabilistic
+    best_for: [text_counts, simple_baseline]
+  knn:
+    family: distance
+    best_for: [clustered_data, small_data]
+    needs_scaling: true
+  svc:
+    family: kernel
+    best_for: [small_medium_nonlinear]
+    needs_scaling: true
+  mlp:
+    family: neural
+    best_for: [nonlinear_numeric, enough_rows]
+
+regression:
+  ridge:
+    family: linear
+    best_for: [small_data, multicollinearity, baseline]
+  elasticnet:
+    family: linear
+    best_for: [sparse_signal, feature_selection]
+  random_forest_regressor:
+    family: tree_ensemble
+    best_for: [nonlinear_mixed_features]
+  extra_trees_regressor:
+    family: tree_ensemble
+    best_for: [fast_nonlinear_baseline]
+  xgboost_regressor:
+    family: gradient_boosting
+    best_for: [tabular_accuracy]
+  lightgbm_regressor:
+    family: gradient_boosting
+    best_for: [large_tabular, fast_accuracy]
+  catboost_regressor:
+    family: gradient_boosting
+    best_for: [categorical_heavy_regression]
+  svr:
+    family: kernel
+    best_for: [small_medium_nonlinear_regression]
+  mlp_regressor:
+    family: neural
+    best_for: [nonlinear_enough_data]
+
+anomaly_detection:
+  isolation_forest:
+    best_for: [rare_events, unsupervised_anomaly]
+  one_class_svm:
+    best_for: [small_anomaly_detection]
+  local_outlier_factor:
+    best_for: [density_anomaly]
+
+clustering:
+  kmeans:
+    best_for: [compact_numeric_clusters]
+  dbscan:
+    best_for: [irregular_clusters, noise_detection]
+  gaussian_mixture:
+    best_for: [soft_clusters]
+  hdbscan:
+    best_for: [variable_density_clusters]
+
+time_series:
+  arima:
+    best_for: [small_univariate_nonseasonal]
+  sarima:
+    best_for: [small_univariate_seasonal]
+  prophet:
+    best_for: [trend, seasonality, holidays, missing_dates]
+  lightgbm_ts:
+    best_for: [tabular_time_series, lag_features, exogenous_features]
+  xgboost_ts:
+    best_for: [tabular_time_series, lag_features]
+  random_forest_ts:
+    best_for: [baseline_lag_model]
+  chronos:
+    best_for: [pretrained_time_series_foundation_model]
+    source: huggingface
+  lag_llama:
+    best_for: [pretrained_probabilistic_time_series]
+    source: huggingface
+  patchtst:
+    best_for: [deep_time_series_transformer]
+    source: huggingface

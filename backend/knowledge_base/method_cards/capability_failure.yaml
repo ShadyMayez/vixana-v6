@@ -1,0 +1,16 @@
+id: capability_failure
+title: Capability Failure
+category: model_selection
+problem_patterns: [Sherlock recommends missing library, top model unavailable, fallback-only search]
+trigger_conditions: [missing_models_not_empty, top_hypothesis_blocked, top_three_unavailable]
+diagnostic_tests: [library_import_check, capability_gap_report]
+recommended_interventions: [mark capability failure, install dependency if allowed, replan with equivalent alternatives, do not silently skip top model]
+anti_patterns: [pretending the degraded search was normal]
+expected_signal: [replanning becomes explicit and traceable]
+failure_signs: [search quality remains degraded without warning]
+safe_validation_rules: [keep same split and metric after replanning]
+experiment_templates: [capability_replan, dependency_gap_benchmark]
+dependencies: [catboost, lightgbm, xgboost]
+source_refs: [catboost_classifier]
+priority: 0.98
+

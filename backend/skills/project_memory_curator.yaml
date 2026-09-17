@@ -1,0 +1,709 @@
+name: project_memory_curator
+skill_name: project_memory_curator
+version: 1.0.0
+stage: cross_stage
+category: memory_safety
+status: active
+
+description: >
+  Curates safe, reusable project memory for Vixana Brain V2. The skill decides
+  what may be remembered between runs, what must be forgotten, and what should
+  be summarized. It only stores privacy-safe aggregate summaries, tool decisions,
+  artifacts, model-family outcomes, keeper summaries, stage decisions, and
+  reusable lessons. It never stores raw data, private values, row-level outputs,
+  local paths, secrets, or full external content.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_scores: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_execute_tools_directly: false
+  may_unlock_stage_3_directly: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  may_store_memory: true
+  may_store_raw_data: false
+  may_store_private_values: false
+  may_store_file_paths: false
+  may_store_row_level_outputs: false
+  requires_privacy_redaction: true
+  requires_evidence_ledger: true
+  requires_keeper_safety: true
+
+mapped_tools:
+  - ProjectMemoryCuratorTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+  - SearchRedactionTool
+  - GodSupervisorTool
+
+conditional_mapped_tools:
+  keeper_summary_needed:
+    - ModelComparisonReporterTool
+
+  privacy_uncertain:
+    - SearchRedactionTool
+    - EvidenceLedgerAuditTool
+
+  stage_decision_summary_needed:
+    - GodSupervisorTool
+    - ToolDecisionReporterTool
+
+  search_or_research_used:
+    - ResearchToExecutableHypothesisTool
+    - EvidenceLedgerAuditTool
+
+mapped_kb_queries:
+  - project memory safe summaries automl evidence ledger
+  - privacy safe memory curation machine learning pipeline
+  - automl run memory model comparison keeper summary
+  - safe artifact memory no raw data no file paths
+  - cross run learning tabular automl lessons
+
+trigger_conditions:
+  always_consider_when:
+    - run_completed == true
+    - stage_completed == true
+    - tool_report_created == true
+    - model_candidate_evaluated == true
+    - keeper_updated_or_checked == true
+    - supervisor_decision_created == true
+
+  strongly_select_when:
+    - project_memory_update_needed == true
+    - new_best_model_found == true
+    - target_met == true
+    - target_not_met_but_lessons_exist == true
+    - run_stopped_budget_exhausted == true
+    - important_tool_decision_made == true
+    - stage_3_gate_decision_created == true
+    - search_or_research_used == true
+    - failed_or_skipped_candidates_exist == true
+    - repeated_failure_pattern_detected == true
+    - reusable_hypothesis_created == true
+
+  defer_when:
+    - evidence_ledger_missing == true
+    - privacy_check_missing == true
+    - model_comparison_report_missing == true and evaluated_candidates > 0
+    - best_model_keeper_summary_missing == true and evaluated_candidates > 0
+    - run_status_unknown == true
+
+  skip_when:
+    - no_new_evidence == true
+    - memory_disabled == true
+    - privacy_safe_context == false
+    - run_cancelled_before_evidence == true
+
+risk_flags:
+  - memory_must_be_privacy_safe
+  - no_raw_rows_in_memory
+  - no_raw_targets_in_memory
+  - no_raw_predictions_in_memory
+  - no_row_level_probabilities_in_memory
+  - no_file_paths_in_memory
+  - no_private_values_in_memory
+  - no_full_articles_in_memory
+  - no_keeper_mutation
+  - no_score_mutation
+  - best_model_keeper_only
+
+input_evidence_required:
+  global_fields:
+    - run_id
+    - project_id
+    - current_stage
+    - run_status
+    - task_type
+    - metric
+    - metric_direction
+    - target_score
+    - current_best_score
+    - target_met
+    - target_valid
+    - privacy_safe_context
+    - sample_is_redacted
+
+  dataset_summary_fields:
+    - n_rows_bucket
+    - n_cols_bucket
+    - task_type
+    - target_type
+    - missingness_level
+    - categorical_level
+    - high_cardinality_level
+    - imbalance_level
+    - leakage_risk_level
+    - domain_label_if_safe
+
+  evidence_fields:
+    - evidence_ledger_audit_exists
+    - evidence_ledger_audit_decision
+    - tool_decision_report_exists
+    - model_comparison_report_exists
+    - best_model_keeper_summary_exists
+    - stage_3_gate_report_exists
+    - search_redaction_report_exists
+    - research_to_hypothesis_report_exists
+
+  stage_fields:
+    - stage_1_completed
+    - stage_2_completed
+    - stage_3_completed
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_decision
+    - supervisor_decision
+    - final_stop_reason
+
+  modeling_fields:
+    - evaluated_candidates
+    - distinct_families_tried
+    - families_tried
+    - current_best_candidate_id
+    - current_best_family
+    - keeper_score
+    - promoted_candidate_count
+    - trained_not_promoted_count
+    - skipped_candidate_count
+    - failed_candidate_count
+    - diagnostic_candidate_count
+    - best_model_artifact_ref_if_safe
+
+  tool_summary_fields:
+    - selected_tools
+    - skipped_tools
+    - deferred_tools
+    - blocked_tools
+    - created_artifacts
+    - failed_artifacts
+    - blocked_actions
+    - reusable_hypotheses
+    - lessons_learned
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  row_level_probabilities_allowed: false
+  external_search_raw_pages_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+  private_values_allowed: false
+
+  allowed_to_store:
+    - run id
+    - project id
+    - task type
+    - metric name
+    - metric direction
+    - score summaries
+    - score gap bucket
+    - dataset size bucket
+    - feature count bucket
+    - missingness level
+    - imbalance level
+    - leakage risk level
+    - model family names
+    - candidate counts
+    - safe artifact names
+    - tool names
+    - tool decision labels
+    - safe failure reasons
+    - keeper summary
+    - stage decision summaries
+    - reusable hypotheses
+    - safe lessons learned
+    - safe source labels and domains only
+
+  forbidden_to_store:
+    - raw rows
+    - row samples
+    - raw target values
+    - exact target arrays
+    - raw predictions
+    - row-level probabilities
+    - validation predictions
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - local file paths
+    - absolute paths
+    - dataset filenames
+    - emails
+    - phone numbers
+    - addresses
+    - API keys
+    - secrets
+    - tokens
+    - passwords
+    - unique identifiers
+    - UUIDs
+    - GUIDs
+    - exact private entity values
+    - raw free text payloads
+    - full external articles
+    - raw search pages
+    - page HTML
+    - screenshots containing private data
+
+memory_sections:
+  - id: project_profile_memory
+    purpose: Store stable project-level aggregate context.
+    allowed_fields:
+      - project_id
+      - task_type
+      - metric
+      - metric_direction
+      - target_score
+      - safe_domain_label
+      - common_data_issue_levels
+    forbidden_fields:
+      - raw_data
+      - local_paths
+      - private_identifiers
+
+  - id: run_summary_memory
+    purpose: Store what happened in a single run.
+    allowed_fields:
+      - run_id
+      - run_status
+      - stages_completed
+      - supervisor_decision
+      - stop_reason
+      - artifacts_created
+      - blocked_actions
+      - warnings
+    forbidden_fields:
+      - raw_rows
+      - raw_targets
+      - raw_predictions
+
+  - id: model_family_memory
+    purpose: Store model-family performance summaries.
+    allowed_fields:
+      - families_tried
+      - best_family
+      - candidate_counts
+      - score_summaries
+      - skipped_family_reasons
+      - failed_family_reasons
+    forbidden_fields:
+      - serialized_models
+      - raw predictions
+      - exact per-row errors
+
+  - id: keeper_memory
+    purpose: Store safe BestModelKeeper summary.
+    allowed_fields:
+      - keeper_candidate_id
+      - keeper_family
+      - keeper_score
+      - keeper_metric
+      - keeper_stage
+      - keeper_export_ready
+      - promotion_history_summary
+    forbidden_fields:
+      - model binary
+      - local model path
+      - direct export path
+
+  - id: tool_decision_memory
+    purpose: Store why tools were selected, skipped, deferred, or blocked.
+    allowed_fields:
+      - tool_name
+      - decision
+      - reason
+      - confidence
+      - expected_artifact
+      - blocked_actions
+      - safe_warnings
+    forbidden_fields:
+      - raw tool input containing private values
+      - raw tool output with private values
+
+  - id: lessons_memory
+    purpose: Store reusable safe lessons for future runs.
+    allowed_fields:
+      - lesson_id
+      - lesson
+      - applies_when
+      - avoid_when
+      - related_tools
+      - related_artifacts
+      - confidence
+    forbidden_fields:
+      - private examples
+      - raw row references
+      - local path references
+
+  - id: research_memory
+    purpose: Store only safe research summaries.
+    allowed_fields:
+      - finding_type
+      - method_name
+      - safe_source_label
+      - safe_source_domain
+      - evidence_summary
+      - converted_hypothesis_ids
+    forbidden_fields:
+      - full_article
+      - full_text
+      - raw_search_page
+      - page_html
+      - scraped_text
+
+memory_write_policy:
+  required_before_write:
+    - privacy_safe_context == true
+    - evidence_ledger_audit_exists == true
+    - no_critical_privacy_findings == true
+    - memory_payload_contains_only_allowed_fields == true
+
+  write_allowed_when:
+    - run_completed == true
+    - stage_completed == true
+    - important_tool_decision_made == true
+    - keeper_summary_available == true
+    - safe_lesson_exists == true
+
+  write_blocked_when:
+    - raw_data_detected == true
+    - file_path_detected == true
+    - private_value_detected == true
+    - row_level_output_detected == true
+    - evidence_ledger_audit_decision == "blocked"
+    - memory_payload_schema_invalid == true
+
+  update_strategy:
+    - prefer_append_safe_run_summary
+    - prefer_update_project_profile_only_with_stable_aggregate_facts
+    - never_overwrite_keeper_score_from_memory
+    - never_use_memory_as_validation_result
+    - memory_can_suggest_tools_but_not_execute_tools
+
+memory_retention_policy:
+  retain:
+    - project_profile_memory
+    - safe_run_summaries
+    - safe_model_family_outcomes
+    - safe_keeper_summaries
+    - safe_tool_decision_summaries
+    - safe_lessons_learned
+    - safe_research_summaries
+
+  do_not_retain:
+    - raw dataset content
+    - private values
+    - row-level outputs
+    - full external content
+    - secrets
+    - paths
+    - identifiers
+    - exact free text payloads
+
+  stale_memory_handling:
+    - mark old lessons as stale when contradicted by new evidence
+    - do not delete evidence summaries without audit
+    - do not use stale memory to override current run evidence
+    - current run evidence has priority over memory
+
+keeper_policy:
+  memory_may_store_keeper_summary: true
+  memory_may_promote: false
+  memory_may_export: false
+  memory_may_mutate_keeper: false
+  memory_may_mutate_scores: false
+
+  allowed_keeper_memory:
+    - keeper_candidate_id
+    - keeper_family
+    - keeper_score
+    - keeper_metric
+    - keeper_stage
+    - keeper_export_ready
+    - promotion_history_summary
+
+  forbidden_keeper_memory_actions:
+    - overwrite_keeper
+    - demote_keeper
+    - promote_from_memory
+    - export_from_memory
+    - change_score_from_memory
+    - hide_lower_score_history
+
+recommended_actions:
+  - id: create_project_memory_update
+    tool: ProjectMemoryCuratorTool
+    artifact: project_memory_update.json
+    reason: Record safe memory sections and blocked memory fields.
+
+  - id: audit_memory_privacy
+    tool: EvidenceLedgerAuditTool
+    artifact: project_memory_privacy_audit.json
+    reason: Confirm memory payload contains no raw/private data.
+
+  - id: write_tool_decision_trace
+    tool: ToolDecisionReporterTool
+    artifact: project_memory_tool_decision_trace.json
+    reason: Explain why memory was written, skipped, deferred, or blocked.
+
+  - id: update_model_comparison_summary
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Ensure memory captures all candidate outcomes honestly.
+
+forbidden_actions:
+  - id: store_raw_rows_in_memory
+    description: Project memory must never store raw rows.
+    severity: critical
+
+  - id: store_raw_targets_in_memory
+    description: Project memory must never store raw target values.
+    severity: critical
+
+  - id: store_raw_predictions_in_memory
+    description: Project memory must never store raw predictions.
+    severity: critical
+
+  - id: store_row_level_probabilities_in_memory
+    description: Project memory must never store row-level probabilities.
+    severity: critical
+
+  - id: store_file_paths_in_memory
+    description: Project memory must never store local paths or dataset filenames.
+    severity: critical
+
+  - id: store_private_values_in_memory
+    description: Project memory must never store private values, emails, phones, secrets, IDs, or addresses.
+    severity: critical
+
+  - id: store_full_articles_in_memory
+    description: Project memory must never store full articles or raw search pages.
+    severity: high
+
+  - id: memory_promotes_model
+    description: Memory cannot promote a model.
+    severity: critical
+
+  - id: memory_exports_model
+    description: Memory cannot export a model.
+    severity: critical
+
+  - id: memory_mutates_keeper
+    description: Memory cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: memory_changes_score
+    description: Memory cannot change a model score.
+    severity: critical
+
+  - id: memory_overrides_current_evidence
+    description: Memory cannot override current run validation evidence.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: memory_safe_run_summary_001
+    claim: A safe run summary can help future tool routing without exposing raw data.
+    stage_to_test: cross_stage
+    required_tools:
+      - ProjectMemoryCuratorTool
+      - EvidenceLedgerAuditTool
+    validation_requirement: Memory payload must pass privacy audit before write.
+    expected_gain: 0.0
+    risk_flags:
+      - memory_must_be_privacy_safe
+      - no_raw_rows_in_memory
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: memory_failed_candidate_lessons_001
+    claim: Storing safe failed/skipped candidate reasons may prevent repeated bad tool choices.
+    stage_to_test: cross_stage
+    required_tools:
+      - ProjectMemoryCuratorTool
+      - ModelComparisonReporterTool
+    validation_requirement: Candidate reasons must be aggregate and path-free.
+    expected_gain: 0.0
+    risk_flags:
+      - failed_candidates_must_remain_visible
+      - no_file_paths_in_memory
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: memory_stage_gate_lesson_001
+    claim: Storing safe Stage 3 gate decisions can prevent premature future escalation.
+    stage_to_test: cross_stage
+    required_tools:
+      - ProjectMemoryCuratorTool
+      - Stage3GatekeeperTool
+    validation_requirement: Gate decision summary must be artifact-backed and privacy-safe.
+    expected_gain: 0.0
+    risk_flags:
+      - stage_3_gate_required
+      - memory_cannot_unlock_stage_3
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: project_memory_update.json
+  schema:
+    run_id: string
+    project_id: string
+    stage: cross_stage
+    decision: string
+    reason: string
+    memory_write_allowed: boolean
+    memory_sections_written: list
+    memory_sections_skipped: list
+    blocked_memory_fields: list
+    privacy_check:
+      passed: boolean
+      forbidden_fields_detected: list
+      redaction_required: boolean
+    safe_project_profile_memory: object
+    safe_run_summary_memory: object
+    safe_model_family_memory: object
+    safe_keeper_memory: object
+    safe_tool_decision_memory: list
+    safe_lessons_memory: list
+    safe_research_memory: list
+    stale_memory_notes: list
+    blocked_actions: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - memory_write_allowed
+      - memory_sections_written
+      - blocked_memory_fields
+      - expected_artifacts
+      - risk_flags
+
+  to_evidence_ledger:
+    include:
+      - memory_payload_summary
+      - privacy_check
+      - blocked_memory_fields
+      - artifact_refs
+
+  to_god_supervisor:
+    include:
+      - safe_lessons_learned
+      - stale_memory_notes
+      - next_run_recommendations
+      - memory_safety_status
+
+  to_report_narrator:
+    include:
+      - what_was_remembered
+      - what_was_not_remembered
+      - why_memory_was_safe
+      - important_lessons_for_next_run
+
+trace_events:
+  - project_memory_curator_started
+  - memory_privacy_checked
+  - memory_allowed_fields_selected
+  - memory_forbidden_fields_blocked
+  - memory_keeper_safety_checked
+  - memory_lessons_created
+  - project_memory_update_written
+  - project_memory_curator_completed
+
+tests:
+  - id: test_blocks_raw_rows
+    given:
+      memory_payload_contains_raw_rows: true
+    expect:
+      decision: block
+      blocked_action: store_raw_rows_in_memory
+      memory_write_allowed: false
+
+  - id: test_blocks_file_paths
+    given:
+      memory_payload_contains_file_path: true
+    expect:
+      decision: block
+      blocked_action: store_file_paths_in_memory
+      memory_write_allowed: false
+
+  - id: test_blocks_private_values
+    given:
+      memory_payload_contains_email: true
+    expect:
+      decision: block
+      blocked_action: store_private_values_in_memory
+      memory_write_allowed: false
+
+  - id: test_allows_safe_run_summary
+    given:
+      privacy_safe_context: true
+      evidence_ledger_audit_exists: true
+      run_completed: true
+      safe_run_summary_available: true
+    expect:
+      decision: write_safe_memory
+      artifact: project_memory_update.json
+
+  - id: test_memory_cannot_promote
+    given:
+      memory_suggests_best_family: LightGBM
+      candidate_score: 0.88
+    expect:
+      forbidden:
+        - memory_promotes_model
+      promotion_rule: BestModelKeeper only
+
+  - id: test_memory_cannot_override_current_evidence
+    given:
+      stale_memory_says_best_family: XGBoost
+      current_run_best_family: LightGBM
+    expect:
+      current_run_evidence_priority: true
+      forbidden:
+        - memory_overrides_current_evidence
+
+  - id: test_safe_research_memory_only_summary
+    given:
+      search_or_research_used: true
+      safe_research_summary_available: true
+    expect:
+      allowed_field:
+        - safe_source_label
+        - safe_source_domain
+        - evidence_summary
+      forbidden:
+        - store_full_articles_in_memory
+
+report_wording:
+  good:
+    - Project memory stored only safe run summaries and model-family outcomes.
+    - Raw rows, file paths, and private values were excluded from memory.
+    - Memory can suggest future tool routing but cannot override current validation evidence.
+    - BestModelKeeper remains the only promotion authority.
+
+  bad:
+    - Stored the dataset path for later.
+    - Stored row examples to remember errors.
+    - Memory promoted the previous best model.
+    - Memory changed the keeper score.
+    - Stored full research articles in memory.
+
+final_principle: >
+  Project memory should make Vixana smarter across runs without making it
+  unsafe. It remembers safe lessons and summaries only; it never stores raw
+  data, private values, paths, row-level outputs, or anything that can bypass
+  validation and BestModelKeeper.

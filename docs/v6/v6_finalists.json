@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "v6_cohort_finalists",
+  "immutable": true,
+  "count": 8,
+  "authority": "produced by running backend.brain.v5.v6_arms.run_development_arm; every field is the arm's own returned value, none transcribed",
+  "evidence_scope": "DEVELOPMENT \u2014 SEARCH partition only. No confirmation or terminal partition was read to produce this artifact.",
+  "governing_criteria": {
+    "v6_cls": "V6-CLS-CRITERION",
+    "v6_reg": "V6-REG-CRITERION"
+  },
+  "\u26d4_criteria_are_per_study": "Two criteria govern eight finalists. No finalist carries a threshold of its own; a per-arm threshold is a per-arm advantage.",
+  "finalists": [
+    {
+      "arm": "A_deterministic",
+      "study": "v6_cls",
+      "candidate_digest": "7fc5ee4cf3a4309287c1490dd20e9d2b84820357ec68e387f211595c7a7579bd",
+      "identity_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+      "fitted_model_digest": "4a885ba24307b753ff360e7562582750f9275226fded80879a319a0a4107c1a7",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "hgb_default",
+      "model_name": "HistGradientBoosting:hgb_default",
+      "strategy": "committed_deterministic_policy",
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "search_score": 0.6481707112970712,
+      "baseline_score": 0.5,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 2,
+      "generative_invocations": 0,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "committed_deterministic_policy",
+        "policy_version": "v6.policy.A.1.0.0"
+      },
+      "freezable": true
+    },
+    {
+      "arm": "B_single_agent",
+      "study": "v6_cls",
+      "candidate_digest": "2273b6bb3ab3742e79f1bf747d3fc9924d72f33849420ae18d26a8adf6316de3",
+      "identity_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+      "fitted_model_digest": "ae28d248d88fa6a181b4ae4ad7f2bddbf400c2a5feff18417bd17079f52c8dd3",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "extra_trees",
+      "model_name": "ExtraTrees:extra_trees",
+      "strategy": "single_agent_single_pick",
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "search_score": 0.5844987447698745,
+      "baseline_score": 0.5,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 2,
+      "generative_invocations": 1,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "single_agent_single_pick",
+        "chosen": "extra_trees"
+      },
+      "freezable": true
+    },
+    {
+      "arm": "C_agent_team",
+      "study": "v6_cls",
+      "candidate_digest": "eea65215e8d5462f89987aec119235ef30b9d9217471cfdd2e45998abc77a183",
+      "identity_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+      "fitted_model_digest": "46f0c00661dee0f95b21ca978bac097fe959152a1aed4a6b42726e5c2d7f09ca",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "hgb_shallow",
+      "model_name": "HistGradientBoosting:hgb_shallow",
+      "strategy": "six_role_nomination_then_search",
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "search_score": 0.6532016736401673,
+      "baseline_score": 0.5,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 2,
+      "generative_invocations": 6,
+      "executed_experiments": 3,
+      "planning": {
+        "strategy": "six_role_nomination_then_search",
+        "nominations": [
+          "extra_trees",
+          "extra_trees",
+          "extra_trees",
+          "hgb_shallow",
+          "linear",
+          "hgb_default"
+        ],
+        "shortlist": [
+          "extra_trees",
+          "hgb_default",
+          "hgb_shallow"
+        ]
+      },
+      "freezable": true
+    },
+    {
+      "arm": "D_external_automl",
+      "study": "v6_cls",
+      "candidate_digest": "2f20302d72b16635bcae54065642a1f92e42b059cc38f198eeb0490eb6768764",
+      "identity_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+      "fitted_model_digest": "0a83e51244aa5e07324b4eba0eea0d14c3680672360ac73164dfcaea490a941b",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "flaml_automl",
+      "model_name": "FLAML",
+      "strategy": "external_automl",
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "search_score": 0.5647163179916318,
+      "baseline_score": 0.5,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 2,
+      "generative_invocations": 0,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "external_automl"
+      },
+      "freezable": true
+    },
+    {
+      "arm": "A_deterministic",
+      "study": "v6_reg",
+      "candidate_digest": "56b8bdd885ee853cfc6c6a1d646a1add71b6fa9e42bdd42a7eaef25fa418e470",
+      "identity_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+      "fitted_model_digest": "3e26719840f1c08e5ea37a2d3a80764ea6f687f3869fa59cda43b16ca04381fa",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "hgb_default",
+      "model_name": "HistGradientBoosting:hgb_default",
+      "strategy": "committed_deterministic_policy",
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "search_score": 12.572653327131418,
+      "baseline_score": 21.536464084564223,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 5916,
+      "generative_invocations": 0,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "committed_deterministic_policy",
+        "policy_version": "v6.policy.A.1.0.0"
+      },
+      "freezable": true
+    },
+    {
+      "arm": "B_single_agent",
+      "study": "v6_reg",
+      "candidate_digest": "3047bbcf569e6d4d6dfd2df3db41b6592a4fc86f510bbaf2db8d5d8a32028b1b",
+      "identity_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+      "fitted_model_digest": "f3458e18220200442716b868801259fde5e60a47754c19a95bd8e003403c6671",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "extra_trees",
+      "model_name": "ExtraTrees:extra_trees",
+      "strategy": "single_agent_single_pick",
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "search_score": 14.012292211197847,
+      "baseline_score": 21.536464084564223,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 5916,
+      "generative_invocations": 1,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "single_agent_single_pick",
+        "chosen": "extra_trees"
+      },
+      "freezable": true
+    },
+    {
+      "arm": "C_agent_team",
+      "study": "v6_reg",
+      "candidate_digest": "e787d4d4f132e07d5691852fda209eb4c479e60ec00d17eba17d9e080e5cc654",
+      "identity_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+      "fitted_model_digest": "fdb798ee5fe9194d4c8a0895b81444fc8908aa29555f8122390ec7368903e947",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "hgb_shallow",
+      "model_name": "HistGradientBoosting:hgb_shallow",
+      "strategy": "six_role_nomination_then_search",
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "search_score": 12.499407775603569,
+      "baseline_score": 21.536464084564223,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 5900,
+      "generative_invocations": 6,
+      "executed_experiments": 3,
+      "planning": {
+        "strategy": "six_role_nomination_then_search",
+        "nominations": [
+          "extra_trees",
+          "extra_trees",
+          "extra_trees",
+          "hgb_shallow",
+          "linear",
+          "hgb_default"
+        ],
+        "shortlist": [
+          "extra_trees",
+          "hgb_default",
+          "hgb_shallow"
+        ]
+      },
+      "freezable": true
+    },
+    {
+      "arm": "D_external_automl",
+      "study": "v6_reg",
+      "candidate_digest": "a690f7729153a09596e89683592c7d709931bbb9c6b0c3dd9f100ea3b6a666e2",
+      "identity_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+      "fitted_model_digest": "66923c97d235c7ef61e3150988933903890477537eb59df0a252fe8227a60162",
+      "candidate_space_version": "v6.candidates.1.0.0",
+      "chosen_candidate": "flaml_automl",
+      "model_name": "FLAML",
+      "strategy": "external_automl",
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "search_score": 12.398857771907204,
+      "baseline_score": 21.536464084564223,
+      "scoring_regime": "out_of_fold",
+      "fold_count": 5,
+      "prediction_distinct_values": 5906,
+      "generative_invocations": 0,
+      "executed_experiments": 1,
+      "planning": {
+        "strategy": "external_automl"
+      },
+      "freezable": true
+    }
+  ]
+}

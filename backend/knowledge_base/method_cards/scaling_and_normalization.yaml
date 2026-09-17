@@ -1,0 +1,52 @@
+id: scaling_and_normalization
+title: Scaling and Normalization
+category: preprocessing
+summary: Choose scaling only when the model family and feature distribution benefit from it, and fit every scaler inside the safe validation path.
+problem_patterns:
+  - linear or distance models underperform while tree models look stable
+  - skewed numeric features distort optimization
+  - group-conditioned numeric ranges hide signal
+trigger_conditions:
+  - scaled_baseline_needed
+  - linear_model_candidate_active
+  - skewed_numeric_features_present
+diagnostic_tests:
+  - compare_scaled_vs_unscaled_branch
+  - robust_scaler_check
+  - per_group_zscore_check
+recommended_interventions:
+  - standard scaling for linear and neural models
+  - robust scaling for outlier-heavy numeric features
+  - quantile or power transforms for strongly skewed variables
+  - per-group z-score normalization when entity groups change feature meaning
+anti_patterns:
+  - scaling tree-only pipelines blindly
+  - fitting a scaler on the full dataset before validation
+safe_validation_rules:
+  - fit scalers inside folds only
+  - compare scaled and unscaled variants under the same split
+expected_signal:
+  - linear or neural branches become more competitive
+  - subgroup-normalized numeric features reduce error slices
+failure_signs:
+  - scaling gives no lift outside weak validation
+  - tree models lose signal after unnecessary normalization
+experiment_templates:
+  - robust_scaled_linear_probe
+  - quantile_scaled_mlp_probe
+  - group_normalized_numeric_branch
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - sklearn_preprocessing
+priority: 0.82
+local_feasibility: high
+estimated_cost: low
+supports_tasks: [classification, regression, time_series]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, r2, rmse, mae]
+notes:
+  - Tree ensembles often do not need scaling.
+  - Group normalization is especially relevant when position or entity changes feature meaning.

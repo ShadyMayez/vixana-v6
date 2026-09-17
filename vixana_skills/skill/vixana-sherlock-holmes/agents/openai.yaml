@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vixana Sherlock Holmes"
+  short_description: "Dataset-first reasoning, safe ML search, plateau escape, and time-series intelligence for Vixana."
+  brand_color: "#7c3aed"

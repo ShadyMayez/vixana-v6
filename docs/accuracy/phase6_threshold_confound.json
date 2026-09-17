@@ -1,0 +1,38 @@
+{
+  "families_vs_linear_crossfitted": {
+    "catboost": {
+      "delta": 0.010190794979079487,
+      "exceeds": true,
+      "mde": 0.007826753214775292,
+      "mean": 0.6460100418410042,
+      "positive_seeds": 0.8
+    },
+    "lightgbm": {
+      "delta": -2.5439330543897132e-05,
+      "exceeds": false,
+      "mde": 0.0089082607858862,
+      "mean": 0.6357938075313807,
+      "positive_seeds": 0.6
+    },
+    "random_forest": {
+      "delta": 0.00023364016736402427,
+      "exceeds": false,
+      "mde": 0.006228568620909684,
+      "mean": 0.6360528870292887,
+      "positive_seeds": 0.5
+    },
+    "xgboost": {
+      "delta": -0.0072876987447698886,
+      "exceeds": false,
+      "mde": 0.008878422987094785,
+      "mean": 0.6285315481171547,
+      "positive_seeds": 0.2
+    }
+  },
+  "finding": "the Phase 6 family gain was largely an operating-point effect; with every family cross-fitted, no family exceeds the current linear pipeline by more than the paired MDE",
+  "linear_crossfitted": 0.6358192468619246,
+  "linear_tau05": 0.5977121338912135,
+  "schema_version": "vixana.accuracy.phase6-threshold-confound.1",
+  "threshold_gain": 0.038107112970711274,
+  "threshold_gain_mde": 0.005358730357164215
+}

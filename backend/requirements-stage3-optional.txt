@@ -1,0 +1,6 @@
+# Optional Stage 3 Advanced Lab adapters.
+# Install these only when you want heavier tabular-DL / AutoML experiments.
+pytorch-tabnet
+pytorch-tabular
+tabpfn
+autogluon

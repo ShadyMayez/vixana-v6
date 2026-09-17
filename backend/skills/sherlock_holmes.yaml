@@ -1,0 +1,98 @@
+name: sherlock_holmes
+description: >
+  Deep dataset-understanding skill for Vixana. Runs before normal profiling,
+  preprocessing, feature engineering, model selection, and training. It forms
+  hypotheses about the nature of the data, identifies hidden signals, detects
+  pathologies, searches external knowledge when needed, handles time series,
+  and triggers plateau escape strategies when the current AutoML loop is stuck.
+
+trigger_conditions:
+  always_run_before_pipeline: true
+  run_before:
+    - data_profiler
+    - feature_engineer
+    - hypothesis_orchestrator
+    - hpo_searcher
+    - training_engine
+
+capabilities:
+  - dataset_understanding
+  - hypothesis_generation
+  - external_search_planning
+  - pretrained_model_discovery
+  - time_series_detection
+  - tabular_time_series_reasoning
+  - temporal_feature_planning
+  - temporal_validation_selection
+  - temporal_model_planning
+  - leakage_detection
+  - missingness_reasoning
+  - imbalance_reasoning
+  - plateau_escape
+  - model_family_selection
+  - processing_strategy_selection
+  - feature_engineering_strategy_selection
+
+priority: 1.0
+confidence_boost: 0.30
+
+outputs:
+  - data_nature
+  - task_type
+  - problem_framing
+  - target_behavior
+  - data_pathologies
+  - hidden_signals
+  - leakage_risks
+  - missingness_interpretation
+  - time_series_profile
+  - preprocessing_hypotheses
+  - feature_engineering_hypotheses
+  - model_hypotheses
+  - approaches_to_avoid
+  - search_needed
+  - search_reason
+  - search_queries
+  - novelty_score
+  - confidence
+  - sherlock_summary
+  - temporal_profile
+  - validation_strategy
+  - temporal_feature_plan
+  - temporal_model_plan
+  - safe_external_search_plan
+
+rules:
+  - sherlock_runs_first_always
+  - never_send_raw_data_to_external_search
+  - use_only_abstract_dataset_descriptions_for_search
+  - validate_llm_outputs_as_json
+  - fallback_to_rules_if_ollama_unavailable
+  - use_time_aware_validation_for_time_series
+  - never_random_split_temporal_data
+  - split_before_feature_engineering_for_temporal_data
+  - shift_target_lags_and_rolling_features
+  - fit_transformers_inside_folds_for_temporal_data
+  - report_temporal_assumptions_and_leakage_risks
+  - trigger_external_search_if_accuracy_below_65_after_10_attempts
+  - trigger_plateau_escape_if_score_improvement_below_0_005_for_3_rounds
+  - route_first_plateau_to_stuck_sign_escape
+  - route_persistent_plateau_to_custom_neural_architect_after_stuck_sign_escape
+  - never_loop_more_than_20_hypotheses_without_emergency_escape
+  - save_successful_sherlock_deductions_to_memory
+
+search_sources:
+  - huggingface
+  - kaggle
+  - github
+  - arxiv
+  - paperswithcode
+  - web
+
+privacy_policy:
+  allow_external_search: true
+  send_raw_rows: false
+  send_target_values: false
+  send_private_identifiers: false
+  send_schema_summary: true
+  send_abstract_task_description: true

@@ -1,0 +1,16 @@
+id: deployment_trust_status
+title: Deployment Trust Status
+category: deployment
+problem_patterns: [target not met, portability issues, missing assets, unresolved leakage]
+trigger_conditions: [best_score_below_target, trust_blocking_issues, export_requested]
+diagnostic_tests: [portable_load_check, trust_issue_check, asset_manifest_check]
+recommended_interventions: [mark experimental export, block success wording, include trust report and source cards]
+anti_patterns: [exporting below-target model as production-ready]
+expected_signal: [clear run outcome and portable artifact status]
+failure_signs: [broken report assets, non-portable model]
+safe_validation_rules: [only production-ready if trusted and target met]
+experiment_templates: [portable_bundle_validation, trust_status_report]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.97
+

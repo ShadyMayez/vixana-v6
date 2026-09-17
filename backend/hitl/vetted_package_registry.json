@@ -1,0 +1,30 @@
+{
+  "tabpfn": {
+    "version": "2.0.0",
+    "source": "PyPI",
+    "license": "Apache 2.0",
+    "verification": {"requirements_file": "vetted_tabpfn.txt"},
+    "security_notes": "Prior tabular deep learning transformer model for zero-shot inference."
+  },
+  "pytorch-tabular": {
+    "version": "1.1.0",
+    "source": "PyPI",
+    "license": "MIT",
+    "verification": {"requirements_file": "vetted_pytorch_tabular.txt"},
+    "security_notes": "Standard tabular neural network models including FT-Transformer and TabNet."
+  },
+  "catboost": {
+    "version": "1.2.5",
+    "source": "PyPI",
+    "license": "Apache 2.0",
+    "verification": {"requirements_file": "vetted_catboost.txt"},
+    "security_notes": "High-performance gradient boosting on decision trees."
+  },
+  "lightgbm": {
+    "version": "4.3.0",
+    "source": "PyPI",
+    "license": "MIT",
+    "verification": {"requirements_file": "vetted_lightgbm.txt"},
+    "security_notes": "Fast, distributed, high performance gradient boosting framework."
+  }
+}

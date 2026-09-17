@@ -1,0 +1,40 @@
+{
+  "calibration": {
+    "applied_to": "validation_rows_of_the_same_fold",
+    "fitted_on": "training_rows_only",
+    "fitted_on_full_search_permitted": false
+  },
+  "policy_digest": "2b0a5bc172a9c5bcd4f95458c5c389e2985a0a21ee61a99e37d9b5d1012ceb80",
+  "policy_version": "cross-fitted-threshold.1.0.0",
+  "prohibitions": {
+    "calibrator_fitted_on_validation": false,
+    "promotion_channel_selectable_per_candidate": false,
+    "protected_rows_influence_any_selection": false,
+    "threshold_selected_on_validation": false,
+    "v6_entitlement_reuse": false
+  },
+  "promotion_channel": "temporal_primary_promotion_channel",
+  "promotion_metric": "balanced_accuracy",
+  "schema_version": "vixana.accuracy.metric-threshold-policy.1",
+  "seed": 42,
+  "supporting_metrics": [
+    "roc_auc",
+    "average_precision",
+    "log_loss",
+    "brier"
+  ],
+  "supporting_metrics_are_promotion_eligible": false,
+  "threshold": {
+    "applied_to": "validation_rows_of_the_same_fold",
+    "grid_size": 201,
+    "rule": "cross_fitted_per_fold",
+    "selected_on": "training_rows_only",
+    "tie_break": "lowest_threshold_wins"
+  },
+  "variance": {
+    "applies_to_supporting_metrics": true,
+    "correction": "Nadeau-Bengio corrected resampled t-test",
+    "mde_alpha": 0.05,
+    "mde_power": 0.8
+  }
+}

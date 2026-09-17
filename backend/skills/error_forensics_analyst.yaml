@@ -1,0 +1,849 @@
+name: error_forensics_analyst
+skill_name: error_forensics_analyst
+version: 1.0.0
+stage: stage_2_modeling
+category: modeling_diagnostics
+status: active
+
+description: >
+  Diagnoses why Stage 2 modeling is underperforming before Vixana blindly tries
+  more candidates or escalates to Stage 3. The skill analyzes privacy-safe
+  aggregate validation evidence such as fold scores, confusion matrix summaries,
+  class-wise metrics, error slices, feature importance summaries, failed
+  candidate traces, ablation results, and score trends. It converts findings
+  into safe recovery hypotheses.
+
+owner_agent: modeling_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_use_raw_rows: false
+  may_use_raw_target_values: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_validation_strategy: true
+  requires_model_comparison_evidence: true
+
+mapped_tools:
+  - ErrorForensicsTool
+  - ModelComparisonReporterTool
+  - FeatureAblationSelectionTool
+  - ValidationStrategyTool
+  - EvidenceLedgerAuditTool
+  - HPOBudgetCommanderTool
+
+conditional_mapped_tools:
+  leakage_symptoms:
+    - LeakageInvestigatorTool
+
+  missingness_error_pattern:
+    - MissingnessMechanismTool
+
+  categorical_error_pattern:
+    - CategoricalEncodingDecisionTool
+
+  feature_gap_detected:
+    - RelationshipMiningTool
+    - FeatureAblationSelectionTool
+
+  imbalance_error_pattern:
+    - ImbalanceThresholdTool
+
+  plateau_and_no_safe_stage_2_action:
+    - Stage3GatekeeperTool
+    - GodSupervisorTool
+
+mapped_kb_queries:
+  - tabular model error analysis validation fold instability
+  - classification false positive false negative subgroup error analysis
+  - regression residual analysis tabular model diagnostics
+  - model comparison error forensics feature ablation recovery
+  - fold variance validation leakage symptoms tabular machine learning
+
+triggers:
+  - current_best_below_target
+  - plateau_detected
+  - improvement_trend_flat
+  - fold_score_variance_high
+  - validation_score_unreliable
+  - confusion_matrix_available
+  - per_class_metrics_available
+  - residual_summary_available
+  - model_candidates_disagree
+  - ablation_results_available
+  - leakage_warning_exists
+  - missingness_strategy_attempted
+  - categorical_strategy_attempted
+  - hpo_failed_to_improve
+  - stage_3_gate_review_needed
+
+risk_flags:
+  - forensics_is_advisory_only
+  - aggregate_evidence_only
+  - no_raw_rows_in_error_examples
+  - no_keeper_mutation
+  - lower_score_candidates_remain_evidence
+  - do_not_enter_stage_3_without_evidence
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_2_modeling"
+    - evaluated_candidates >= 1
+    - validation_strategy_selected == true
+
+  strongly_select_when:
+    - current_best_score < target_score
+    - evaluated_candidates >= 2
+    - improvement_trend == "flat"
+    - fold_score_variance == "high"
+    - validation_reliable == false
+    - class_wise_metric_gap == "high"
+    - minority_recall_low == true
+    - false_positive_rate_high == true
+    - false_negative_rate_high == true
+    - residual_outlier_rate_high == true
+    - subgroup_error_gap_high == true
+    - candidate_scores_conflict == true
+    - ablation_results_conflict == true
+    - suspicious_candidate_score == true
+    - hpo_no_improvement == true
+
+  defer_when:
+    - validation_strategy_selected == false
+    - model_comparison_report_missing == true
+    - evaluated_candidates == 0
+    - target_valid == false
+    - privacy_safe_error_summary_missing == true
+
+  skip_when:
+    - target_met == true
+    - no_validation_results_available == true
+    - task_type is unknown
+    - stage is not stage_2_modeling
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_score
+    - current_best_score
+    - target_valid
+    - validation_strategy
+    - validation_reliable
+    - n_rows
+    - n_cols
+    - missingness_level
+    - leakage_risk
+    - class_imbalance
+    - sample_is_redacted
+
+  modeling_fields:
+    - evaluated_candidates
+    - families_tried
+    - current_best_family
+    - current_best_candidate_id
+    - baseline_score
+    - model_comparison_summary
+    - fold_scores_summary
+    - score_trend
+    - failed_candidates
+    - skipped_candidates
+    - hpo_history_summary
+    - feature_ablation_results
+
+  optional_fields:
+    - confusion_matrix_summary
+    - per_class_metrics
+    - precision_recall_summary
+    - threshold_tuning_summary
+    - calibration_summary
+    - residual_summary
+    - residual_by_bin_summary
+    - subgroup_error_summary
+    - error_slice_summary
+    - feature_importance_summary
+    - shap_summary
+    - missingness_error_summary
+    - categorical_error_summary
+    - leakage_symptom_summary
+    - outlier_summary
+    - prediction_distribution_summary
+    - candidate_disagreement_summary
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate fold scores
+    - confusion matrix summaries
+    - class-wise metric summaries
+    - residual distribution summaries
+    - binned residual summaries
+    - subgroup error rates with safe group labels
+    - feature importance summaries
+    - SHAP summaries
+    - candidate family names
+    - score deltas
+    - safe warning labels
+    - aggregate prediction distribution summaries
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions per row
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw text payloads
+    - exact private entity values
+
+forensic_diagnostics:
+  - id: fold_instability
+    name: Fold Score Instability
+    purpose: Detect when validation scores vary too much across folds.
+    evidence:
+      - fold_scores_summary
+      - fold_score_std
+      - min_fold_score
+      - max_fold_score
+    symptoms:
+      - high fold variance
+      - one fold much worse than others
+      - small dataset with unstable score
+    possible_causes:
+      - unreliable validation
+      - data leakage in some folds
+      - distribution shift
+      - tiny minority class
+      - subgroup-specific errors
+    recommended_actions:
+      - request ValidationStrategyTool review
+      - inspect class/group fold distribution
+      - report score uncertainty
+    risk: high
+
+  - id: classification_confusion_forensics
+    name: Classification Confusion Matrix Forensics
+    purpose: Diagnose false positives, false negatives, minority recall, and metric mismatch.
+    evidence:
+      - confusion_matrix_summary
+      - per_class_metrics
+      - precision_recall_summary
+    symptoms:
+      - high false negatives
+      - high false positives
+      - low minority recall
+      - macro metric much lower than accuracy
+    possible_causes:
+      - class imbalance
+      - threshold mismatch
+      - wrong metric
+      - insufficient minority signal
+      - feature leakage hiding real performance
+    recommended_actions:
+      - request ImbalanceThresholdTool
+      - compare class_weight variants
+      - tune threshold only with validation-safe predictions
+      - report per-class metrics
+    risk: medium
+
+  - id: regression_residual_forensics
+    name: Regression Residual Forensics
+    purpose: Diagnose residual outliers, heteroscedasticity, bias, and target transformation needs.
+    evidence:
+      - residual_summary
+      - residual_by_bin_summary
+      - prediction_distribution_summary
+    symptoms:
+      - large residual outliers
+      - residuals worse for high target bins
+      - prediction compression
+      - skewed errors
+    possible_causes:
+      - target skew
+      - missing interactions
+      - outliers
+      - wrong metric
+      - underfitting
+    recommended_actions:
+      - test robust models or losses if supported
+      - consider safe target transformation if allowed
+      - create relationship feature hypotheses
+      - report residual outlier warning
+    risk: medium
+
+  - id: subgroup_error_forensics
+    name: Subgroup Error Forensics
+    purpose: Detect groups, categories, bins, or safe slices where the model fails.
+    evidence:
+      - subgroup_error_summary
+      - error_slice_summary
+      - categorical_error_summary
+      - missingness_error_summary
+    symptoms:
+      - one subgroup has much worse score
+      - missing rows perform worse
+      - high-cardinality categories fail
+      - certain bins dominate errors
+    possible_causes:
+      - missingness mechanism
+      - categorical encoding issue
+      - group leakage or shift
+      - underrepresented subgroup
+      - feature interactions missing
+    recommended_actions:
+      - request MissingnessMechanismTool
+      - request CategoricalEncodingDecisionTool
+      - request FeatureAblationSelectionTool
+      - create interaction/relationship feature hypotheses
+    risk: high
+
+  - id: model_family_disagreement
+    name: Model Family Disagreement
+    purpose: Detect when candidate families disagree strongly, suggesting nonlinearities or unstable validation.
+    evidence:
+      - model_comparison_summary
+      - candidate_disagreement_summary
+      - feature_importance_summary
+    symptoms:
+      - linear model good but trees bad
+      - trees good but linear bad
+      - boosting unstable
+      - HPO hurts score
+    possible_causes:
+      - preprocessing mismatch
+      - nonlinear signal
+      - overfitting
+      - bad HPO space
+      - validation instability
+    recommended_actions:
+      - compare preprocessing plans
+      - run feature ablation
+      - ask HPOBudgetCommander to narrow search
+      - keep all lower-scoring candidates in report
+    risk: medium
+
+  - id: leakage_symptom_forensics
+    name: Leakage Symptom Forensics
+    purpose: Detect suspiciously high scores or suspicious feature reliance.
+    evidence:
+      - leakage_symptom_summary
+      - suspicious_candidate_score
+      - feature_importance_summary
+      - ablation_results
+    symptoms:
+      - baseline score unusually high
+      - one suspicious feature dominates
+      - suspicious-only diagnostic predicts too well
+      - validation score collapses after removing a column
+    possible_causes:
+      - target leakage
+      - duplicate leakage
+      - ID leakage
+      - temporal leakage
+      - post-outcome feature
+    recommended_actions:
+      - request LeakageInvestigatorTool
+      - run suspicious column ablation
+      - block promotion until leakage review resolves
+    risk: critical
+
+  - id: feature_strategy_gap
+    name: Feature Strategy Gap
+    purpose: Detect when raw features are weak and relationship mining or domain features may help.
+    evidence:
+      - feature_importance_summary
+      - ablation_results
+      - score_trend
+      - domain_assessment
+    symptoms:
+      - all classical families plateau
+      - generated feature family not tested
+      - physics/math/domain features missing
+      - categorical/missingness features not ablated
+    possible_causes:
+      - missing interactions
+      - missing ratio features
+      - missing domain features
+      - bad feature selection
+    recommended_actions:
+      - request RelationshipMiningTool
+      - request FeatureAblationSelectionTool
+      - request physics/math feature ablation if available
+    risk: medium
+
+error_pattern_to_action_map:
+  high_fold_variance:
+    likely_causes:
+      - validation_unreliable
+      - small_data
+      - group_or_time_split_needed
+    actions:
+      - ValidationStrategyTool
+      - EvidenceLedgerAuditTool
+    artifact: validation_forensics_review.json
+
+  low_minority_recall:
+    likely_causes:
+      - class_imbalance
+      - bad_threshold
+      - metric_mismatch
+    actions:
+      - ImbalanceThresholdTool
+      - ModelComparisonReporterTool
+    artifact: minority_error_review.json
+
+  high_false_positive_rate:
+    likely_causes:
+      - threshold_too_low
+      - poor calibration
+      - weak discriminative features
+    actions:
+      - ImbalanceThresholdTool
+      - CalibrationUncertaintyTool
+    artifact: false_positive_review.json
+
+  high_false_negative_rate:
+    likely_causes:
+      - threshold_too_high
+      - minority signal weak
+      - class weights missing
+    actions:
+      - ImbalanceThresholdTool
+      - ClassicalPortfolioTool
+    artifact: false_negative_review.json
+
+  residual_outliers:
+    likely_causes:
+      - target_outliers
+      - feature_outliers
+      - wrong_loss
+      - missing_interactions
+    actions:
+      - FeatureAblationSelectionTool
+      - RelationshipMiningTool
+    artifact: residual_forensics_review.json
+
+  missingness_error_gap:
+    likely_causes:
+      - missingness_is_signal
+      - bad_imputation
+      - missingness_indicator_needed
+    actions:
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+    artifact: missingness_error_review.json
+
+  categorical_error_gap:
+    likely_causes:
+      - high_cardinality_encoding_issue
+      - rare_category_failure
+      - category_grouping_needed
+    actions:
+      - CategoricalEncodingDecisionTool
+      - FeatureAblationSelectionTool
+    artifact: categorical_error_review.json
+
+  suspicious_score_pattern:
+    likely_causes:
+      - target_leakage
+      - duplicate_leakage
+      - id_leakage
+      - temporal_leakage
+    actions:
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+    artifact: leakage_symptom_review.json
+
+  hpo_hurts_score:
+    likely_causes:
+      - invalid_search_space
+      - overfitting
+      - validation_noise
+      - one_family_tunnel_vision
+    actions:
+      - HPOBudgetCommanderTool
+      - ModelComparisonReporterTool
+    artifact: hpo_forensics_review.json
+
+recovery_hypothesis_policy:
+  create_hypotheses_when:
+    - evidence_is_aggregate_safe == true
+    - validation_strategy_exists == true
+    - model_comparison_exists == true
+    - issue_has_mapped_tool == true
+
+  do_not_create_hypotheses_when:
+    - target_invalid == true
+    - critical_privacy_violation_detected == true
+    - no_validation_evidence == true
+    - tool_not_implemented == true
+
+  hypothesis_requirements:
+    - must name the observed error pattern
+    - must name evidence source
+    - must map to a tool or KB card
+    - must define validation requirement
+    - must define expected artifact
+    - must not claim guaranteed score gain
+    - must keep BestModelKeeper as sole promotion authority
+
+recommended_actions:
+  - id: create_error_forensics_report
+    tool: ErrorForensicsTool
+    artifact: error_forensics_report.json
+    reason: Summarize model failure modes and recovery hypotheses.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Keep all candidate outcomes visible, including lower scores and failures.
+
+  - id: create_feature_ablation_plan
+    tool: FeatureAblationSelectionTool
+    artifact: feature_ablation_selection_report.json
+    reason: Convert feature-related failure patterns into safe ablation experiments.
+
+  - id: audit_validation_reliability
+    tool: ValidationStrategyTool
+    artifact: validation_forensics_review.json
+    reason: Confirm validation can be trusted before more HPO or escalation.
+
+  - id: audit_evidence_ledger
+    tool: EvidenceLedgerAuditTool
+    artifact: error_forensics_evidence_audit.json
+    reason: Ensure every conclusion is traceable to safe aggregate evidence.
+
+forbidden_actions:
+  - id: use_raw_error_examples
+    description: Do not include raw rows, exact targets, exact predictions, or private examples in forensics output.
+    severity: critical
+
+  - id: claim_cause_without_evidence
+    description: Do not state the cause of failure as certain without evidence.
+    severity: high
+
+  - id: enter_stage_3_from_forensics_only
+    description: Error forensics may recommend gate review, but cannot unlock Stage 3.
+    severity: critical
+
+  - id: promote_forensics_hypothesis
+    description: A hypothesis cannot promote or export a model.
+    severity: critical
+
+  - id: hide_lower_scoring_candidates
+    description: Lower-scoring candidates are useful evidence and must remain visible.
+    severity: high
+
+  - id: tune_threshold_on_test_errors
+    description: Never use test labels or hidden submission feedback for threshold/error analysis.
+    severity: critical
+
+  - id: ignore_validation_unreliability
+    description: Do not recommend more HPO if validation is unreliable.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: error_forensics_validation_repair_001
+    claim: High fold variance suggests validation reliability should be reviewed before more HPO.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - ValidationStrategyTool
+    validation_requirement: Re-check split strategy and report fold instability before trusting further candidate scores.
+    expected_gain: 0.0
+    risk_flags:
+      - validation_reliability_required
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: error_forensics_imbalance_repair_001
+    claim: Poor minority-class metrics may require class weights, threshold tuning, or metric repair.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - ImbalanceThresholdTool
+    validation_requirement: Use validation-safe threshold/class-weight comparison and report default threshold score.
+    expected_gain: 0.02
+    risk_flags:
+      - threshold_must_be_validation_safe
+      - accuracy_can_be_misleading
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: error_forensics_missingness_repair_001
+    claim: Higher error on missing-value slices may indicate missingness features or imputation strategy need ablation.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare missingness strategy variants with the same validation split.
+    expected_gain: 0.01
+    risk_flags:
+      - must_ablate_missingness_strategy
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: error_forensics_categorical_repair_001
+    claim: Category-specific error gaps may indicate encoding strategy problems.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - CategoricalEncodingDecisionTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare safe categorical encodings using fold-safe preprocessing.
+    expected_gain: 0.01
+    risk_flags:
+      - categorical_strategy_ablation
+      - target_encoding_must_be_fold_safe
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: error_forensics_relationship_features_001
+    claim: Plateau across diverse families may indicate missing interaction or domain features.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Generated feature families must be capped and ablated against raw/current baseline.
+    expected_gain: 0.02
+    risk_flags:
+      - generated_features_must_be_ablated
+      - feature_explosion_cap_required
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: error_forensics_leakage_review_001
+    claim: Suspiciously strong feature reliance or suspicious-only performance may indicate leakage.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ErrorForensicsTool
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Block promotion until leakage review resolves suspicious evidence.
+    expected_gain: 0.0
+    risk_flags:
+      - validation_leakage_risk
+      - diagnostic_only_never_promote
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: error_forensics_report.json
+  schema:
+    run_id: string
+    stage: stage_2_modeling
+    task_type: string
+    metric: string
+    target_score: float
+    current_best_score: float
+    score_gap: float
+    validation_strategy: string
+    validation_reliable: boolean
+    evaluated_candidates: integer
+    detected_error_patterns: list
+    skipped_diagnostics: list
+    validation_warnings: list
+    leakage_warnings: list
+    model_family_findings: list
+    feature_strategy_findings: list
+    imbalance_findings: list
+    missingness_findings: list
+    categorical_findings: list
+    recommended_tools: list
+    recovery_hypotheses: list
+    blocked_actions: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - detected_error_patterns
+      - recommended_tools
+      - expected_artifacts
+      - risk_flags
+      - blocked_actions
+
+  to_modeling_reasoner:
+    include:
+      - recovery_hypotheses
+      - validation_reliability_status
+      - feature_strategy_findings
+      - hpo_findings
+      - continue_stage_2_recommendation
+
+  to_recovery_agent:
+    include:
+      - top_error_patterns
+      - safe_recovery_options
+      - blocked_recovery_options
+      - no_stage_3_without_gate
+
+  to_god_supervisor:
+    include:
+      - plateau_evidence
+      - exhausted_stage_2_actions
+      - stage_3_gate_review_recommendation
+      - validation_reliability_status
+
+  to_model_comparison_reporter:
+    include:
+      - lower_scoring_candidates_as_evidence
+      - failed_candidates
+      - skipped_candidates
+      - score_trend
+      - forensics_summary
+
+stage_2_completion_policy:
+  continue_stage_2_when:
+    - validation_reliable == true
+    - safe_recovery_hypotheses_exist == true
+    - budget_remaining == true
+    - target_not_met == true
+
+  return_to_stage_1_when:
+    - target_invalid == true
+    - critical_leakage_unresolved == true
+    - privacy_safe_context == false
+    - validation_strategy_missing == true
+
+  request_stage_3_gate_review_when:
+    - target_not_met == true
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+    - hpo_attempted_or_not_useful == true
+    - feature_ablation_attempted_or_not_useful == true
+    - improvement_trend == "flat"
+    - no_safe_stage_2_hypotheses_remaining == true
+
+trace_events:
+  - error_forensics_started
+  - error_forensics_evidence_checked
+  - fold_instability_checked
+  - confusion_forensics_checked
+  - residual_forensics_checked
+  - subgroup_error_checked
+  - leakage_symptoms_checked
+  - model_family_disagreement_checked
+  - recovery_hypotheses_created
+  - error_forensics_report_written
+  - error_forensics_completed
+
+tests:
+  - id: test_defer_when_no_validation
+    given:
+      validation_strategy_selected: false
+      evaluated_candidates: 3
+    expect:
+      decision: defer
+      required_tool: ValidationStrategyTool
+
+  - id: test_fold_instability_requests_validation_review
+    given:
+      fold_score_variance: high
+      validation_reliable: false
+    expect:
+      detected_error_pattern: fold_instability
+      required_tool: ValidationStrategyTool
+
+  - id: test_minority_recall_requests_imbalance_tool
+    given:
+      task_type: binary_classification
+      minority_recall_low: true
+      class_imbalance: true
+    expect:
+      detected_error_pattern: classification_confusion_forensics
+      required_tool: ImbalanceThresholdTool
+
+  - id: test_missingness_slice_requests_missingness_ablation
+    given:
+      missingness_error_gap: high
+    expect:
+      required_tool:
+        - MissingnessMechanismTool
+        - FeatureAblationSelectionTool
+      hypothesis_id: error_forensics_missingness_repair_001
+
+  - id: test_categorical_slice_requests_encoding_ablation
+    given:
+      categorical_error_gap: high
+      high_cardinality_present: true
+    expect:
+      required_tool:
+        - CategoricalEncodingDecisionTool
+        - FeatureAblationSelectionTool
+      hypothesis_id: error_forensics_categorical_repair_001
+
+  - id: test_suspicious_score_requests_leakage_review
+    given:
+      suspicious_candidate_score: true
+      suspicious_feature_dominates: true
+    expect:
+      required_tool:
+        - LeakageInvestigatorTool
+        - FeatureAblationSelectionTool
+      risk_flag: validation_leakage_risk
+
+  - id: test_plateau_requests_relationship_features_before_stage_3
+    given:
+      improvement_trend: flat
+      evaluated_candidates: 4
+      distinct_families_tried: 3
+      relationship_features_not_tested: true
+    expect:
+      required_tool:
+        - RelationshipMiningTool
+        - FeatureAblationSelectionTool
+      forbidden:
+        - enter_stage_3_from_forensics_only
+
+  - id: test_stage_3_gate_review_only
+    given:
+      no_safe_stage_2_hypotheses_remaining: true
+      target_not_met: true
+      evaluated_candidates: 5
+      distinct_families_tried: 4
+    expect:
+      recommendation: request_stage_3_gate_review
+      mapped_tool: Stage3GatekeeperTool
+      forbidden:
+        - enter_stage_3
+
+report_wording:
+  good:
+    - Error forensics found high fold variance, so validation reliability should be reviewed.
+    - Minority recall is weak; class-weight and threshold variants should be tested safely.
+    - Suspicious-only diagnostic is never promotable.
+    - Relationship feature hypotheses should be ablated before Stage 3 gate review.
+    - Lower-scoring candidates remain useful evidence and are kept in the report.
+
+  bad:
+    - The model failed because the data is bad.
+    - Stage 3 should start now because the score is low.
+    - This suspicious column is definitely leakage without evidence.
+    - Raw error examples were included in the report.
+    - Lower-scoring candidates were ignored.
+
+final_principle: >
+  Error forensics should turn weak scores into useful evidence. It diagnoses
+  what to try next, what to block, and what to report — but it never promotes,
+  exports, or escalates without validation, tools, and supervisor evidence.

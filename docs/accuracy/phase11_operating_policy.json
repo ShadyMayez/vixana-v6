@@ -1,0 +1,41 @@
+{
+  "balanced_accuracy_by_method": {
+    "identity": {
+      "mean": 0.642128870292887,
+      "sd": 0.02120081158735618
+    },
+    "isotonic": {
+      "mean": 0.6427347280334728,
+      "sd": 0.02317991873480042
+    },
+    "sigmoid": {
+      "mean": 0.6415408647140864,
+      "sd": 0.022986621453349787
+    }
+  },
+  "family": "lightgbm",
+  "quarantined": [
+    "Id",
+    "Age"
+  ],
+  "schema_version": "vixana.accuracy.phase11-operating-policy.2",
+  "seed42_thresholds": {
+    "identity": {
+      "brier": 0.23643182496749565,
+      "log_loss": 0.7886931068370397,
+      "threshold": 0.77
+    },
+    "isotonic": {
+      "brier": 0.19921200475882728,
+      "log_loss": 0.5818715844139106,
+      "threshold": 0.585
+    },
+    "sigmoid": {
+      "brier": 0.20456915099110246,
+      "log_loss": 0.5970744304417392,
+      "threshold": 0.6950000000000001
+    }
+  },
+  "study_id": "v6_cls",
+  "superseded": "v1 was computed on a frame containing the post-outcome column Age"
+}

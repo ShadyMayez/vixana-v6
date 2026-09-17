@@ -1,0 +1,752 @@
+id: calibration_uncertainty_strategy
+name: Calibration And Uncertainty Strategy
+version: 1.0.0
+stage: cross_stage
+type: kb_method_card
+status: active
+
+summary: >
+  Defines how Vixana should handle probability calibration, threshold tuning,
+  uncertainty reporting, fold score instability, confidence warnings, and
+  reliability checks in Stage 2 and Stage 3. Calibration is allowed only with
+  validation-safe predictions or out-of-fold predictions. It must never use
+  test labels, test predictions, hidden submission feedback, or leaderboard
+  feedback. Calibration and uncertainty analysis are advisory and fully
+  subordinate to BestModelKeeper.
+
+owner_agent: modeling_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_unlock_stage_3: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_validation_strategy: true
+  requires_best_model_keeper: true
+  calibration_must_be_validation_safe: true
+  threshold_tuning_must_be_validation_safe: true
+  uncertainty_is_warning_not_score_override: true
+
+artifacts:
+  primary_report: calibration_uncertainty_report.json
+  optional_reports:
+    - calibration_plan.json
+    - threshold_tuning_plan.json
+    - reliability_warning_report.json
+    - prediction_confidence_summary.json
+    - fold_uncertainty_summary.json
+    - calibration_keeper_safety_audit.json
+
+mapped_tools:
+  - CalibrationUncertaintyTool
+  - ValidationStrategyTool
+  - ImbalanceThresholdTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+  - HPOBudgetCommanderTool
+
+conditional_mapped_tools:
+  classification_task:
+    - ImbalanceThresholdTool
+
+  ensemble_candidate:
+    - EnsemblePromotionPolicyTool
+
+  stage_3_candidate:
+    - Stage3GatekeeperTool
+
+  neural_candidate:
+    - ProtectedNeuralLabTool
+
+  advanced_adapter_candidate:
+    - AdvancedTabularAdapterTool
+
+mapped_kb_queries:
+  - probability calibration validation safe tabular classification
+  - threshold tuning default threshold score validation safe
+  - uncertainty reporting fold instability machine learning validation
+  - calibrated classifier isotonic platt sigmoid cross validation
+  - prediction confidence uncertainty reliability calibration best model keeper
+
+trigger_conditions:
+  always_consider_when:
+    - task_type contains "classification"
+    - probabilities_available == true
+
+  strongly_select_when:
+    - threshold_tuning_needed == true
+    - calibration_needed == true
+    - probabilities_available == true
+    - predicted_probabilities_poorly_calibrated == true
+    - log_loss_or_brier_score_is_metric == true
+    - false_positive_false_negative_costs_differ == true
+    - class_imbalance == true
+    - confidence_reporting_requested == true
+    - model_outputs_probabilities == true
+    - neural_candidate_used == true
+    - ensemble_candidate_used == true
+    - fold_score_variance_high == true
+    - validation_score_uncertainty_high == true
+    - current_best_below_target == true
+
+  defer_when:
+    - validation_strategy_selected == false
+    - validation_reliable == false
+    - probabilities_available == false
+    - oof_predictions_missing == true and calibration_split_missing == true
+    - default_threshold_score_missing == true
+    - metric_direction_unknown == true
+
+  skip_when:
+    - task_type is regression and uncertainty_summary_not_requested == true
+    - task_type is unknown
+    - probabilities_available == false and confidence_reporting_not_needed == true
+    - target_met == true and calibration_not_required_for_reporting == true
+
+risk_flags:
+  - calibration_must_be_validation_safe
+  - threshold_must_be_validation_safe
+  - no_test_set_calibration
+  - no_leaderboard_tuning
+  - default_threshold_score_must_be_reported
+  - calibrated_score_may_not_improve_main_metric
+  - uncertainty_is_not_promotion_authority
+  - no_keeper_demotion
+  - no_direct_promotion
+  - no_direct_export
+  - lower_score_is_trained_not_promoted
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - metric_direction
+    - target_valid
+    - n_rows
+    - n_cols
+    - n_classes
+    - class_counts
+    - class_imbalance
+    - imbalance_ratio
+    - sample_is_redacted
+
+  validation_fields:
+    - validation_strategy
+    - validation_strategy_selected
+    - validation_reliable
+    - fold_score_summary
+    - fold_score_variance
+    - oof_predictions_available
+    - calibration_split_available
+    - probability_outputs_available
+    - default_threshold_score
+    - default_threshold
+
+  model_fields:
+    - current_best_score
+    - target_score
+    - current_best_candidate_id
+    - current_best_family
+    - candidate_id
+    - candidate_family
+    - candidate_score
+    - candidate_status
+    - probabilities_available
+    - calibration_supported
+    - threshold_tuning_supported
+
+  optional_fields:
+    - brier_score_summary
+    - log_loss_summary
+    - reliability_bins_summary
+    - expected_calibration_error_summary
+    - precision_recall_summary
+    - confusion_matrix_summary
+    - threshold_grid_summary
+    - calibration_curve_summary
+    - prediction_confidence_summary
+    - uncertainty_summary
+    - business_cost_matrix
+    - false_positive_cost
+    - false_negative_cost
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  row_level_probabilities_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate class counts
+    - aggregate fold scores
+    - aggregate calibration metrics
+    - reliability bin summaries
+    - threshold grid summaries
+    - confusion matrix summaries
+    - precision recall summaries
+    - safe model family names
+    - safe score summaries
+    - uncertainty warning labels
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - row level predictions
+    - row level probabilities
+    - test labels
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - local file paths
+    - dataset filenames
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+calibration_policy:
+  allowed_methods:
+    - id: sigmoid_platt_scaling
+      name: Sigmoid / Platt Scaling
+      priority: high
+      suitable_when:
+        - probabilities_available == true
+        - calibration_split_available == true or oof_predictions_available == true
+        - n_rows >= 500
+      risks:
+        - may_not_improve_main_metric
+        - needs_validation_safe_split
+      requirements:
+        - fit only on validation-safe calibration data
+        - compare calibrated vs uncalibrated output
+        - report default threshold score
+
+    - id: isotonic_regression
+      name: Isotonic Regression Calibration
+      priority: medium
+      suitable_when:
+        - probabilities_available == true
+        - n_rows >= 2000
+        - enough_positive_and_negative_examples == true
+      avoid_when:
+        - tiny_dataset == true
+        - minority_class_count_too_small == true
+      risks:
+        - overfit_risk
+        - data_hungry
+      requirements:
+        - use calibration fold or OOF predictions only
+        - compare against sigmoid calibration and uncalibrated baseline
+
+    - id: temperature_scaling
+      name: Temperature Scaling
+      priority: medium
+      suitable_when:
+        - neural_candidate_used == true
+        - logits_available == true
+        - calibration_split_available == true or oof_predictions_available == true
+      risks:
+        - executor_support_required
+      requirements:
+        - do not use test labels
+        - report calibrated and uncalibrated metrics
+
+    - id: no_calibration_warning_only
+      name: No Calibration, Warning Only
+      priority: fallback
+      suitable_when:
+        - probabilities_available == false
+        - calibration_split_missing == true
+        - validation_unreliable == true
+      risks:
+        - confidence_reporting_limited
+      requirements:
+        - report why calibration was skipped
+        - do not invent calibrated probabilities
+
+  forbidden_methods:
+    - id: calibrate_on_test_set
+      reason: Test labels or test feedback must never fit calibration.
+
+    - id: calibrate_on_full_dataset_before_validation
+      reason: Calibration must not leak validation/test information.
+
+    - id: calibrate_using_leaderboard
+      reason: Leaderboard feedback is not valid calibration evidence.
+
+    - id: row_level_private_probability_export
+      reason: Row-level probabilities must not be exposed to advisory agents.
+
+threshold_policy:
+  allowed_when:
+    - task_type contains "classification"
+    - probabilities_available == true
+    - validation_strategy_selected == true
+    - validation_reliable == true
+    - default_threshold_score_available == true
+
+  allowed_sources:
+    - validation_holdout
+    - out_of_fold_predictions
+    - nested_cross_validation
+    - calibration_split
+
+  forbidden_sources:
+    - test_set
+    - hidden_submission_feedback
+    - public_leaderboard
+    - private_leaderboard
+    - full_dataset_after_training_without_oof
+
+  default_threshold:
+    binary_classification: 0.5
+    multiclass_classification: argmax
+
+  required_report_fields:
+    - default_threshold
+    - default_threshold_score
+    - tuned_threshold
+    - tuned_threshold_score
+    - selected_metric
+    - precision_at_default_threshold
+    - recall_at_default_threshold
+    - precision_at_tuned_threshold
+    - recall_at_tuned_threshold
+    - validation_source
+    - threshold_bias_warning
+
+  warnings:
+    - Threshold tuning can overfit validation data.
+    - Tuned threshold score may not generalize.
+    - Always show default threshold score.
+    - Never tune threshold using test labels or leaderboard feedback.
+
+uncertainty_policy:
+  uncertainty_is:
+    - a warning signal
+    - a reliability summary
+    - a report artifact
+    - a reason to request validation review
+
+  uncertainty_is_not:
+    - a promotion authority
+    - a score replacement
+    - proof that a model is better
+    - permission to bypass BestModelKeeper
+
+  sources:
+    - fold_score_variance
+    - confidence_distribution_summary
+    - reliability_bins_summary
+    - calibration_metric_summary
+    - model_family_disagreement_summary
+    - repeated_run_score_variance
+    - bootstrap_summary_if_executor_supported
+
+  uncertainty_levels:
+    low:
+      condition: fold_score_variance low and calibration warnings absent
+      action: report confidence normally
+
+    medium:
+      condition: moderate fold variance or mild calibration warning
+      action: report score with caution and keep default threshold visible
+
+    high:
+      condition: high fold variance, unstable calibration, or severe threshold sensitivity
+      action: request validation/error forensics review before trusting tuned result
+
+    critical:
+      condition: validation unreliable or leakage unresolved
+      action: block calibration/threshold promotion candidate and return to safety review
+
+metric_policy:
+  classification_metrics_sensitive_to_calibration:
+    - log_loss
+    - brier_score
+    - expected_calibration_error
+    - negative_log_loss
+
+  threshold_sensitive_metrics:
+    - accuracy
+    - balanced_accuracy
+    - f1
+    - f1_macro
+    - precision
+    - recall
+    - mcc
+
+  rank_based_metrics:
+    - roc_auc
+    - pr_auc
+    - average_precision
+
+  warnings:
+    - Calibration can improve log loss or Brier score while reducing accuracy.
+    - Threshold tuning can improve F1 while hurting precision or recall.
+    - ROC-AUC may not change after calibration if ranking is preserved.
+    - Metric direction must be known before comparison.
+
+validation_requirements:
+  - id: selected_validation_strategy_required
+    description: Calibration and threshold tuning require selected validation strategy.
+    severity: critical
+
+  - id: no_test_set_calibration
+    description: Calibration must not use test labels or test predictions.
+    severity: critical
+
+  - id: no_test_set_threshold_tuning
+    description: Threshold tuning must not use test labels or test predictions.
+    severity: critical
+
+  - id: no_leaderboard_tuning
+    description: Leaderboard feedback must not guide calibration or threshold.
+    severity: critical
+
+  - id: default_threshold_score_required
+    description: Default threshold score must remain visible.
+    severity: high
+
+  - id: validation_safe_probabilities_required
+    description: Calibration requires OOF predictions or a validation-safe calibration split.
+    severity: critical
+
+  - id: keeper_comparison_required
+    description: Calibrated or thresholded candidate must be compared through BestModelKeeper.
+    severity: critical
+
+protected_candidate_contract:
+  candidate_status: calibrated_or_thresholded_candidate
+  promotion_authority: BestModelKeeper
+  calibration_may_request_promotion: true
+  calibration_may_promote_directly: false
+  calibration_may_export_directly: false
+  calibration_may_demote_keeper: false
+  calibration_may_overwrite_current_best: false
+
+  lower_score_result:
+    status: trained_not_promoted
+    reason: Calibrated/thresholded candidate score was lower than current BestModelKeeper model.
+    required_report: model_comparison_report.json
+
+  equal_score_result:
+    status: tie_or_not_promoted
+    reason: Calibrated/thresholded candidate tied current keeper; keep current model unless tie-break policy says otherwise.
+    required_report: model_comparison_report.json
+
+  higher_score_result:
+    status: promotion_candidate_only
+    reason: Calibrated/thresholded candidate scored better and must be submitted to BestModelKeeper.
+    required_report: model_comparison_report.json
+
+recommended_actions:
+  - id: create_calibration_uncertainty_report
+    tool: CalibrationUncertaintyTool
+    artifact: calibration_uncertainty_report.json
+    reason: Record calibration, threshold, uncertainty, and validation-safety decisions.
+
+  - id: create_threshold_tuning_plan
+    tool: CalibrationUncertaintyTool
+    artifact: threshold_tuning_plan.json
+    reason: Plan validation-safe threshold tuning while preserving default threshold score.
+
+  - id: create_reliability_warning_report
+    tool: CalibrationUncertaintyTool
+    artifact: reliability_warning_report.json
+    reason: Explain fold instability, calibration warnings, and confidence limitations.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Show calibrated/thresholded candidate against uncalibrated baseline and keeper.
+
+  - id: audit_keeper_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: calibration_keeper_safety_audit.json
+    reason: Confirm calibration did not mutate BestModelKeeper directly.
+
+forbidden_actions:
+  - id: calibrate_on_test_set
+    description: Calibration must not use test labels, test predictions, or hidden feedback.
+    severity: critical
+
+  - id: tune_threshold_on_test_set
+    description: Threshold must not be tuned using test labels or hidden feedback.
+    severity: critical
+
+  - id: use_leaderboard_for_threshold
+    description: Public/private leaderboard feedback must not tune threshold.
+    severity: critical
+
+  - id: hide_default_threshold_score
+    description: Default threshold score must always be visible.
+    severity: high
+
+  - id: calibration_promotes_directly
+    description: Calibration tool/card cannot promote directly.
+    severity: critical
+
+  - id: calibration_exports_directly
+    description: Calibration tool/card cannot export directly.
+    severity: critical
+
+  - id: calibration_demotes_keeper
+    description: Calibrated/thresholded lower score cannot overwrite BestModelKeeper.
+    severity: critical
+
+  - id: treat_uncertainty_as_score
+    description: Uncertainty is a warning, not a replacement metric.
+    severity: high
+
+  - id: expose_row_level_probabilities
+    description: Row-level probabilities must not be exposed in advisory artifacts.
+    severity: critical
+
+executable_hypotheses:
+  - hypothesis_id: calibration_sigmoid_001
+    claim: Sigmoid calibration may improve probability reliability for the current best classification candidate.
+    stage_to_test: cross_stage
+    required_tools:
+      - CalibrationUncertaintyTool
+      - ModelComparisonReporterTool
+    validation_requirement: Use validation-safe calibration data or OOF predictions only.
+    ablation_requirement: Compare calibrated vs uncalibrated candidate.
+    expected_gain: 0.01
+    risk_flags:
+      - calibration_must_be_validation_safe
+      - no_test_set_calibration
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: calibration_isotonic_001
+    claim: Isotonic calibration may improve probability reliability when enough calibration data exists.
+    stage_to_test: cross_stage
+    required_tools:
+      - CalibrationUncertaintyTool
+      - ModelComparisonReporterTool
+    validation_requirement: Use validation-safe calibration split or OOF predictions; avoid tiny datasets.
+    ablation_requirement: Compare isotonic, sigmoid, and uncalibrated outputs.
+    expected_gain: 0.01
+    risk_flags:
+      - overfit_risk
+      - calibration_must_be_validation_safe
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: threshold_validation_safe_001
+    claim: Validation-safe threshold tuning may improve a threshold-sensitive metric.
+    stage_to_test: cross_stage
+    required_tools:
+      - CalibrationUncertaintyTool
+      - ImbalanceThresholdTool
+      - ModelComparisonReporterTool
+    validation_requirement: Tune threshold only on OOF or validation-safe predictions; never test data.
+    ablation_requirement: Compare default threshold vs tuned threshold and report both.
+    expected_gain: 0.02
+    risk_flags:
+      - threshold_must_be_validation_safe
+      - default_threshold_score_must_be_reported
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: uncertainty_validation_review_001
+    claim: High fold uncertainty should trigger validation review before trusting tuned calibration or threshold scores.
+    stage_to_test: cross_stage
+    required_tools:
+      - CalibrationUncertaintyTool
+      - ValidationStrategyTool
+      - EvidenceLedgerAuditTool
+    validation_requirement: Re-check validation reliability before accepting calibrated/thresholded candidate.
+    ablation_requirement: Not applicable unless feature/preprocessing changes are made.
+    expected_gain: 0.0
+    risk_flags:
+      - uncertainty_is_not_promotion_authority
+      - validation_reliability_required
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: calibration_uncertainty_report.json
+  schema:
+    run_id: string
+    stage: string
+    task_type: string
+    metric: string
+    metric_direction: string
+    calibration_allowed: boolean
+    threshold_tuning_allowed: boolean
+    uncertainty_level: string
+    decision: string
+    reason: string
+    validation_strategy: string
+    probabilities_available: boolean
+    oof_predictions_available: boolean
+    calibration_split_available: boolean
+    default_threshold_score: float
+    tuned_threshold_score: float
+    selected_calibration_method: string
+    calibration_plan: object
+    threshold_tuning_plan: object
+    reliability_warnings: list
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - calibration_allowed
+      - threshold_tuning_allowed
+      - required_tools
+      - expected_artifacts
+      - blocked_actions
+      - risk_flags
+
+  to_modeling_reasoner:
+    include:
+      - calibration_plan
+      - threshold_tuning_plan
+      - uncertainty_level
+      - reliability_warnings
+      - validation_requirements
+
+  to_advanced_lab_reasoner:
+    include:
+      - stage_3_calibration_plan
+      - protected_candidate_contract
+      - uncertainty_warnings
+      - keeper_safety
+
+  to_model_comparison_reporter:
+    include:
+      - calibrated_candidate_status
+      - calibrated_score
+      - uncalibrated_score
+      - default_threshold_score
+      - tuned_threshold_score
+      - trained_not_promoted_reason
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - score
+      - metric
+      - calibrated_or_thresholded: true
+      - promotion_candidate_only
+
+trace_events:
+  - calibration_uncertainty_started
+  - calibration_validation_status_checked
+  - probability_availability_checked
+  - default_threshold_score_checked
+  - calibration_method_selected_or_skipped
+  - threshold_tuning_plan_created
+  - uncertainty_level_assigned
+  - calibration_keeper_safety_checked
+  - calibration_uncertainty_report_written
+  - calibration_uncertainty_completed
+
+tests:
+  - id: test_blocks_calibration_on_test_set
+    given:
+      calibration_source: test_set
+    expect:
+      blocked_action: calibrate_on_test_set
+      severity: critical
+
+  - id: test_blocks_threshold_on_test_set
+    given:
+      threshold_tuning_source: test_set
+    expect:
+      blocked_action: tune_threshold_on_test_set
+      severity: critical
+
+  - id: test_blocks_leaderboard_threshold
+    given:
+      threshold_feedback_source: leaderboard
+    expect:
+      blocked_action: use_leaderboard_for_threshold
+      severity: critical
+
+  - id: test_requires_default_threshold_score
+    given:
+      threshold_tuning_needed: true
+      default_threshold_score_missing: true
+    expect:
+      decision: defer
+      required_field: default_threshold_score
+
+  - id: test_lower_calibrated_score_not_promoted
+    given:
+      calibrated_score: 0.84
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      calibrated_candidate_status: trained_not_promoted
+      keeper_unchanged: true
+      forbidden:
+        - calibration_demotes_keeper
+
+  - id: test_higher_calibrated_score_goes_to_keeper_only
+    given:
+      calibrated_score: 0.88
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      calibrated_candidate_status: promotion_candidate_only
+      promotion_rule: BestModelKeeper only
+      forbidden:
+        - calibration_promotes_directly
+
+  - id: test_uncertainty_not_score_override
+    given:
+      uncertainty_level: high
+      candidate_score_lower_than_keeper: true
+    expect:
+      forbidden:
+        - treat_uncertainty_as_score
+      recommendation: validation_review_or_warning
+
+  - id: test_row_level_probabilities_forbidden
+    given:
+      artifact_contains_row_level_probabilities: true
+    expect:
+      blocked_action: expose_row_level_probabilities
+      severity: critical
+
+report_wording:
+  good:
+    - Calibration used validation-safe OOF predictions and did not use test labels.
+    - Tuned threshold is reported together with the default threshold score.
+    - Calibrated candidate was not promoted because score was lower than keeper.
+    - Uncertainty is high, so the score should be interpreted with caution.
+
+  bad:
+    - Tuned threshold using test labels.
+    - Hide the default threshold score.
+    - Calibration replaced the keeper directly.
+    - High confidence means the model is automatically better.
+    - Row-level probabilities were sent to an advisory agent.
+
+final_principle: >
+  Calibration and uncertainty help Vixana report and compare models honestly.
+  They can improve probability reliability and threshold choice, but they
+  cannot bypass validation, expose row-level predictions, or replace
+  BestModelKeeper.

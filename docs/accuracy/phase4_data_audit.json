@@ -1,0 +1,275 @@
+{
+  "duplicates": {
+    "exact_duplicate_rows": 0,
+    "feature_identical_label_conflicting_rows": 0
+  },
+  "feature_availability_contract": [
+    {
+      "availability": "POST_OUTCOME_SUSPECT",
+      "cardinality_ratio": 0.004945,
+      "column": "Age",
+      "dtype": "float64",
+      "missing_rate": 0.13956,
+      "n_unique": 9,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.101648,
+      "column": "Agility_3cone",
+      "dtype": "float64",
+      "missing_rate": 0.319231,
+      "n_unique": 185,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.022527,
+      "column": "Bench_Press_Reps",
+      "dtype": "float64",
+      "missing_rate": 0.257692,
+      "n_unique": 41,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.02967,
+      "column": "Broad_Jump",
+      "dtype": "float64",
+      "missing_rate": 0.21044,
+      "n_unique": 54,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.008791,
+      "column": "Height",
+      "dtype": "float64",
+      "missing_rate": 0.0,
+      "n_unique": 16,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 1.0,
+      "column": "Id",
+      "dtype": "int64",
+      "missing_rate": 0.0,
+      "n_unique": 1820,
+      "quarantine_reason": "cardinality_ratio 1.0000 >= 0.95 and integral values enumerating the rows",
+      "quarantined": true
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.001648,
+      "column": "Player_Type",
+      "dtype": "object",
+      "missing_rate": 0.0,
+      "n_unique": 3,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.00989,
+      "column": "Position",
+      "dtype": "object",
+      "missing_rate": 0.0,
+      "n_unique": 18,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.003846,
+      "column": "Position_Type",
+      "dtype": "object",
+      "missing_rate": 0.0,
+      "n_unique": 7,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.10989,
+      "column": "School",
+      "dtype": "object",
+      "missing_rate": 0.0,
+      "n_unique": 200,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.069231,
+      "column": "Shuttle",
+      "dtype": "float64",
+      "missing_rate": 0.301648,
+      "n_unique": 126,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.076374,
+      "column": "Sprint_40yd",
+      "dtype": "float64",
+      "missing_rate": 0.006593,
+      "n_unique": 139,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.027473,
+      "column": "Vertical_Jump",
+      "dtype": "float64",
+      "missing_rate": 0.203297,
+      "n_unique": 50,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.100549,
+      "column": "Weight",
+      "dtype": "float64",
+      "missing_rate": 0.0,
+      "n_unique": 183,
+      "quarantine_reason": null,
+      "quarantined": false
+    },
+    {
+      "availability": "assumed_pre_outcome_UNVERIFIED",
+      "cardinality_ratio": 0.003846,
+      "column": "Year",
+      "dtype": "int64",
+      "missing_rate": 0.0,
+      "n_unique": 7,
+      "quarantine_reason": null,
+      "quarantined": false
+    }
+  ],
+  "learning_curve": {
+    "points": [
+      {
+        "fraction": 0.1,
+        "mean": 0.5849,
+        "n": 182,
+        "sd": 0.0518
+      },
+      {
+        "fraction": 0.25,
+        "mean": 0.6033,
+        "n": 455,
+        "sd": 0.0261
+      },
+      {
+        "fraction": 0.5,
+        "mean": 0.6178,
+        "n": 910,
+        "sd": 0.0204
+      },
+      {
+        "fraction": 0.75,
+        "mean": 0.6197,
+        "n": 1365,
+        "sd": 0.0157
+      },
+      {
+        "fraction": 1.0,
+        "mean": 0.6175,
+        "n": 1820,
+        "sd": 0.0105
+      }
+    ],
+    "tail_gain": -0.0022,
+    "total_gain": 0.0327,
+    "verdict": "MODEL_LIMITED"
+  },
+  "n_rows": 1820,
+  "negative_controls": {
+    "at_chance": true,
+    "baseline_without_identifier": 0.6188,
+    "full_feature_baseline": 0.6183,
+    "identifier_only_balanced_accuracy": 0.5,
+    "permutation_mean_balanced_accuracy": 0.4979,
+    "tolerance": 0.06
+  },
+  "noise_ceiling": {
+    "bands": {
+      "k=10": {
+        "ci_high": 0.603495,
+        "ci_low": 0.582549,
+        "implied_error_floor": 0.406978,
+        "mean_local_agreement": 0.593022
+      },
+      "k=3": {
+        "ci_high": 0.609059,
+        "ci_low": 0.579952,
+        "implied_error_floor": 0.405495,
+        "mean_local_agreement": 0.594505
+      },
+      "k=5": {
+        "ci_high": 0.606384,
+        "ci_low": 0.581529,
+        "implied_error_floor": 0.406044,
+        "mean_local_agreement": 0.593956
+      }
+    },
+    "method": "knn_local_label_consistency",
+    "note": "exact duplicates 0 and feature-identical label-conflicting rows 0, so no duplicate-based ceiling is measurable"
+  },
+  "partition": "search",
+  "post_outcome_candidates": {
+    "Age": {
+      "indicator_only_balanced_accuracy": 0.693453,
+      "majority_class_accuracy": 0.656593,
+      "missing_rate": 0.13956,
+      "presence_rate_among_negatives": 0.6064,
+      "presence_rate_among_positives": 0.993305
+    }
+  },
+  "rare_categories": {
+    "Player_Type": {
+      "coverage_of_top_10": 1.0,
+      "max_frequency": 931,
+      "n_below_threshold": 0,
+      "n_categories": 3,
+      "n_singletons": 0,
+      "threshold": 18
+    },
+    "Position": {
+      "coverage_of_top_10": 0.8060439560439561,
+      "max_frequency": 237,
+      "n_below_threshold": 1,
+      "n_categories": 18,
+      "n_singletons": 0,
+      "threshold": 18
+    },
+    "Position_Type": {
+      "coverage_of_top_10": 1.0,
+      "max_frequency": 633,
+      "n_below_threshold": 1,
+      "n_categories": 7,
+      "n_singletons": 0,
+      "threshold": 18
+    },
+    "School": {
+      "coverage_of_top_10": 0.20604395604395603,
+      "max_frequency": 47,
+      "n_below_threshold": 164,
+      "n_categories": 200,
+      "n_singletons": 51,
+      "threshold": 18
+    }
+  },
+  "schema_version": "vixana.accuracy.phase4-audit.1",
+  "study_id": "v6_cls",
+  "target": "Drafted"
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "⛔ OWNER-WRITTEN. Install to /etc/vixana/custody-topology.json, root:root 0644. The agent identity must NOT be able to write this file — it pins the trust root.",
+  "agent_user": "vixana-agent",
+  "custody_user": "vixana-custody",
+  "client_group": "vixana-clients",
+  "key_path": "/var/lib/vixana-custody/signing.key",
+  "registry_path": "/var/lib/vixana-custody/trusted-keys.json",
+  "socket_path": "/run/vixana-custody/authority.sock",
+  "project_root": "/srv/vixana",
+  "expected_key_id": "REPLACE_WITH_THE_KEY_ID_PRINTED_BY_PROVISIONING"
+}

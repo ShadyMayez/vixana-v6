@@ -1,0 +1,17 @@
+{
+  "ledger_version": "1.0",
+  "purpose": "Runtime obligations deferred by an amendment. Per BL21-CLAUSE-01 and rule 0p, a deferral asserted only as 'a ticket exists' has no failure mode and can be satisfied indefinitely by the ticket continuing to exist. Each entry here is asserted as a TWO-PART condition by validate_wp0_pack.py: the runtime gap exists AND the owning ticket is open. Closing the ticket without closing the gap FAILS THE GATE.",
+  "obligations": [
+    {
+      "id": "DEFER-UNGOV-001",
+      "amendment": "WP0-AMEND-UNGOVERNED-001",
+      "clause_id": "BL21-CLAUSE-28",
+      "runtime_symbol": "S_END_UNGOVERNED",
+      "obligation": "S_END_UNGOVERNED must exist in the runtime RunState vocabulary and become reachable from the three confirmation-less pipelines (legacy linear, Brain V2, V4).",
+      "deferred_part": "REACHABILITY",
+      "owning_ticket": "T-024",
+      "ticket_status": "CLOSED",
+      "note": "Vocabulary conformance is NOT deferred: the symbol must be present in the runtime enum, because clause 27 shipped with 15 spec states against 11 runtime states and the drift was invisible for two packages. Only the inbound transitions are deferred."
+    }
+  ]
+}

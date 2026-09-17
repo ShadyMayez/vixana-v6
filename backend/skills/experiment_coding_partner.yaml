@@ -1,0 +1,27 @@
+name: experiment_coding_partner
+trigger_conditions:
+  stage_2_modeling: true
+  goal_loop_enabled: true
+confidence_boost: 0.09
+preprocessing:
+  - SplitAwarePipelines
+  - TemplateCaching
+recommended_processing_families:
+  - target_encoder_linear_safe
+  - robust_linear_safe
+  - ordinal_frequency_tree
+starter_templates:
+  - stage2_logreg_target_encoder_safe
+  - stage2_logreg_robust_linear_safe
+  - stage2_rf_ordinal_frequency_hpo
+model: LogisticRegression
+notes: Keep the experiment loop moving with code-safe template compilation, dependency-aware fallbacks, and split-safe preprocessing branches.
+mapped_tools:
+  - DependencyInstallationPlannerTool
+  - LocalEnvironmentAuditTool
+  - TerminalResultInterpreterTool
+coding_skills:
+  - template_safe_experiment_construction
+  - dependency_aware_debugging
+  - split_safe_preprocessing
+  - branch_cache_reuse

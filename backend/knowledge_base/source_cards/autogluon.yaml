@@ -1,0 +1,7 @@
+id: autogluon
+title: AutoGluon
+trusted_level: library_docs
+topics: [strong benchmark, ensembles, tabular automation]
+primary_urls:
+  - https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html
+

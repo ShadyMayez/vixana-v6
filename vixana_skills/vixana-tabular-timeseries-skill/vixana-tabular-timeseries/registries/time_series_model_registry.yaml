@@ -1,0 +1,52 @@
+baselines:
+  naive_last: {best_for: all_forecasting, required: true}
+  seasonal_naive: {best_for: seasonal_series, required_when: seasonality_detected}
+  moving_average: {best_for: noisy_series}
+  historical_mean: {best_for: weak_signal}
+  entity_historical_mean: {best_for: panel_data}
+  dummy_classifier: {best_for: time_aware_classification}
+
+classical_forecasting:
+  arima: {best_for: small_univariate, library: statsmodels}
+  sarimax: {best_for: univariate_with_exogenous, library: statsmodels}
+  exponential_smoothing: {best_for: trend_seasonality, library: statsmodels}
+  theta: {best_for: robust_univariate_baseline}
+  stl_forecaster: {best_for: decomposable_seasonality}
+  tbats: {best_for: multiple_seasonality}
+  croston: {best_for: intermittent_demand}
+
+ml_lag_models:
+  ridge_lag_model: {best_for: interpretable_baseline, requires_scaling: true}
+  random_forest_lag_model: {best_for: nonlinear_baseline}
+  extra_trees_lag_model: {best_for: noisy_features}
+  lightgbm_lag_model: {best_for: large_tabular_time_series}
+  xgboost_lag_model: {best_for: high_accuracy_tabular}
+  catboost_panel_model: {best_for: categorical_panel_data}
+  hist_gradient_boosting: {best_for: sklearn_native_scalable}
+
+global_panel_models:
+  mlforecast_lightgbm: {best_for: many_related_series, library: mlforecast}
+  statsforecast_autoarima: {best_for: many_statistical_series, library: statsforecast}
+  neuralforecast_nhits: {best_for: many_series_deep_learning, library: neuralforecast}
+  darts_regression_model: {best_for: covariates_and_global_models, library: darts}
+  hierarchicalforecast: {best_for: hierarchical_coherence, library: hierarchicalforecast}
+
+deep_models:
+  lstm: {best_for: medium_sequence_data}
+  gru: {best_for: faster_recurrent_baseline}
+  tcn: {best_for: long_temporal_patterns}
+  nbeats: {best_for: pure_forecasting_deep}
+  nhits: {best_for: long_horizon_forecasting}
+  tft: {best_for: static_and_future_covariates}
+  patchtst: {best_for: multivariate_long_context}
+
+foundation_models:
+  chronos: {best_for: local_pretrained_time_series_if_available, source: huggingface}
+  lag_llama: {best_for: probabilistic_pretrained_forecasting, source: huggingface}
+  timegpt: {best_for: external_api_only_if_user_allows, source: nixtla}
+
+anomaly:
+  isolation_forest_temporal: {best_for: tabular_anomalies_with_temporal_features}
+  robust_zscore_rolling: {best_for: simple_sensor_anomalies}
+  change_point_detection: {best_for: regime_changes}
+  one_class_svm_temporal: {best_for: small_clean_anomaly_data}

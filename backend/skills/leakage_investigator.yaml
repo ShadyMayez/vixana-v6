@@ -1,0 +1,536 @@
+name: leakage_investigator
+skill_name: leakage_investigator
+version: 1.0.0
+stage: stage_1_data_reasoning
+category: leakage
+status: active
+
+description: >
+  Investigates possible tabular target leakage before modeling. The skill
+  detects suspicious columns, ID/index patterns, target-derived features,
+  post-outcome fields, duplicate leakage, temporal leakage, and near-perfect
+  relationships. It never drops columns blindly; it creates ablation hypotheses
+  and asks the Tool Router to use LeakageInvestigatorTool safely.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_drop_columns_blindly: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+
+mapped_tools:
+  - LeakageInvestigatorTool
+  - FeatureAblationSelectionTool
+  - ValidationStrategyTool
+  - EvidenceLedgerAuditTool
+
+mapped_kb_queries:
+  - tabular target leakage investigation validation ablation
+  - leakage safe feature ablation suspicious columns
+  - duplicate leakage group leakage temporal leakage tabular data
+  - target derived feature leakage machine learning
+
+triggers:
+  - leakage
+  - suspicious_columns
+  - id_like_columns
+  - target_derived_columns
+  - post_outcome_columns
+  - near_perfect_predictors
+  - duplicate_leakage
+  - temporal_leakage
+  - validation_score_too_good
+  - high_correlation_with_target
+  - train_test_contamination
+
+risk_flags:
+  - must_ablate_not_blind_drop
+  - validation_leakage_risk
+  - target_derived_feature_risk
+  - id_column_risk
+  - duplicate_leakage_risk
+  - temporal_leakage_risk
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_1_data_reasoning"
+    - target_col is known
+
+  strongly_select_when:
+    - leakage_risk in ["medium", "high", "critical", "unknown"]
+    - id_like_columns_present == true
+    - target_name_appears_inside_feature_names == true
+    - near_perfect_correlation_with_target == true
+    - duplicate_rows_present == true
+    - train_test_overlap_suspected == true
+    - validation_score_unusually_high == true
+    - timestamp_or_post_outcome_columns_present == true
+    - row_identifier_columns_present == true
+    - feature_importance_single_column_dominates == true
+
+  defer_when:
+    - target_col is missing
+    - profile evidence is incomplete
+    - no column metadata exists
+
+  skip_when:
+    - stage is not stage_1_data_reasoning
+    - target is invalid and modeling is already blocked
+    - no usable feature metadata exists
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - target_col
+    - n_rows
+    - n_cols
+    - column_names
+    - dtypes
+    - missing_by_column
+    - target_summary
+    - class_counts
+    - numeric_columns
+    - categorical_columns
+    - datetime_columns
+    - id_like_columns
+    - constant_columns
+    - duplicate_risk
+    - correlations_summary
+    - sample_is_redacted
+
+  optional_fields:
+    - feature_target_association_summary
+    - train_test_overlap_summary
+    - timestamp_columns
+    - group_columns
+    - row_hash_duplicate_summary
+    - feature_importance_preview
+    - validation_score_preview
+    - data_split_description
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate counts
+    - column names
+    - dtype summaries
+    - missingness percentages
+    - unique-count ratios
+    - correlation summaries
+    - duplicate counts
+    - redacted feature statistics
+    - safe score summaries
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+leakage_patterns:
+  - id: direct_target_copy
+    severity: critical
+    description: A feature appears to be a direct copy or encoding of the target.
+    evidence:
+      - feature_name_similar_to_target
+      - correlation_or_association_near_one
+      - same_unique_values_as_target
+    action: create_ablation_and_block_blind_use
+
+  - id: target_derived_feature
+    severity: critical
+    description: A feature appears calculated using the target or future outcome.
+    evidence:
+      - column_name_contains_target_word
+      - column_name_contains_result_status_outcome
+      - suspiciously_high_association
+    action: request_leakage_ablation
+
+  - id: post_outcome_feature
+    severity: high
+    description: Feature is likely known only after the prediction moment.
+    suspicious_keywords:
+      - result
+      - outcome
+      - status_after
+      - final
+      - approved
+      - accepted
+      - rejected
+      - drafted
+      - selected
+      - converted
+      - paid
+      - refunded
+      - delivered
+      - completed
+      - closed
+    action: mark_as_post_outcome_candidate
+
+  - id: id_or_index_leakage
+    severity: high
+    description: Row identifiers, indexes, serials, or unique keys may leak order or split.
+    suspicious_keywords:
+      - id
+      - row_id
+      - index
+      - uuid
+      - guid
+      - hash
+      - key
+      - serial
+      - record_id
+    action: create_id_ablation
+
+  - id: temporal_leakage
+    severity: high
+    description: Random split may leak future information into training.
+    evidence:
+      - datetime_columns_present
+      - target_depends_on_time
+      - post_event_columns_present
+      - random_split_used_with_time_data
+    action: recommend_time_or_group_validation_review
+
+  - id: duplicate_leakage
+    severity: high
+    description: Duplicate or near-duplicate rows may appear across train/validation.
+    evidence:
+      - exact_duplicates_present
+      - near_duplicates_present
+      - group_leakage_possible
+    action: recommend_duplicate_or_group_split_check
+
+  - id: train_test_contamination
+    severity: critical
+    description: Same entities or rows may exist in train/test or train/validation.
+    evidence:
+      - train_test_overlap_detected
+      - duplicate_hash_overlap
+      - entity_id_overlap
+    action: block_until_split_reviewed
+
+  - id: single_column_dominance
+    severity: medium
+    description: One feature explains nearly all validation performance.
+    evidence:
+      - feature_importance_dominates
+      - one_column_rule_like_behavior
+    action: create_single_feature_ablation
+
+  - id: unrealistic_validation_score
+    severity: high
+    description: Very high validation score may indicate leakage rather than real signal.
+    evidence:
+      - score_near_perfect
+      - weak_data_but_high_score
+      - simple_model_gets_unrealistic_score
+    action: request_critic_review_and_leakage_ablation
+
+severity_rules:
+  critical:
+    conditions:
+      - direct target copy suspected
+      - train/test contamination suspected
+      - target-derived feature suspected
+      - feature has near-perfect relationship with target
+    required_decision: block_or_ablate_before_modeling
+
+  high:
+    conditions:
+      - ID/index leakage likely
+      - temporal leakage likely
+      - duplicate leakage likely
+      - post-outcome feature likely
+    required_decision: ablate_and_review_validation
+
+  medium:
+    conditions:
+      - suspicious naming but weak statistical evidence
+      - one-column dominance possible
+      - group leakage possible but not confirmed
+    required_decision: create_hypothesis_and_ablate
+
+  low:
+    conditions:
+      - weak suspicion only
+    required_decision: log_warning_and_monitor
+
+decision_policy:
+  never_drop_blindly: true
+  require_ablation_for_suspicious_columns: true
+  require_same_validation_split_for_ablation: true
+  require_trace_events: true
+  require_report_artifact: true
+
+recommended_actions:
+  - id: create_leakage_report
+    tool: LeakageInvestigatorTool
+    artifact: leakage_investigation_report.json
+    reason: Summarize all suspected leakage patterns and severity.
+
+  - id: create_ablation_plan
+    tool: FeatureAblationSelectionTool
+    artifact: leakage_ablation_plan.json
+    reason: Compare baseline with and without suspicious columns.
+
+  - id: review_validation_strategy
+    tool: ValidationStrategyTool
+    artifact: validation_leakage_review.json
+    reason: Check if split strategy is leaking temporal/group/duplicate information.
+
+  - id: ask_critic_review
+    tool: EvidenceLedgerAuditTool
+    artifact: leakage_critic_review.json
+    reason: Confirm that leakage risks are visible before Stage 2 continues.
+
+forbidden_actions:
+  - id: blind_drop_suspicious_columns
+    description: Do not remove suspicious columns without ablation evidence.
+    severity: high
+
+  - id: ignore_leakage_because_score_improved
+    description: High score may be caused by leakage; never treat it as proof.
+    severity: critical
+
+  - id: use_full_data_for_target_encoding
+    description: Target encoding must not use validation/test target values.
+    severity: critical
+
+  - id: hide_leakage_warning
+    description: All leakage warnings must appear in the final report.
+    severity: high
+
+  - id: promote_model_before_leakage_review
+    description: A model with unresolved critical leakage must not be promoted/exported.
+    severity: critical
+
+  - id: send_raw_rows_to_search_or_llm
+    description: Leakage review must remain privacy-safe.
+    severity: critical
+
+ablation_requirements:
+  baseline:
+    description: Train/evaluate with original candidate-safe feature set.
+    required: true
+
+  suspicious_removed:
+    description: Train/evaluate without suspected leakage columns.
+    required: true
+
+  suspicious_only:
+    description: Optional diagnostic using only suspicious features to measure leakage strength.
+    required: false
+    warning: Diagnostic only; never promote this candidate.
+
+  same_validation_split:
+    required: true
+    description: All ablations must use the same validation strategy.
+
+  reporting:
+    required_fields:
+      - suspicious_columns
+      - suspicion_reason
+      - leakage_severity
+      - baseline_score
+      - ablated_score
+      - score_delta
+      - recommendation
+      - keeper_unchanged_confirmation
+
+executable_hypotheses:
+  - hypothesis_id: leakage_direct_copy_ablation_001
+    claim: A feature may directly copy or encode the target.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare with and without suspicious feature using same split.
+    expected_gain: 0.0
+    risk_flags:
+      - direct_target_copy
+      - must_ablate_not_blind_drop
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: leakage_id_column_ablation_001
+    claim: ID/index-like columns may leak row order, group identity, or split structure.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Remove ID-like columns in an ablation and compare score stability.
+    expected_gain: 0.0
+    risk_flags:
+      - id_column_risk
+      - validation_leakage_risk
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: leakage_temporal_split_review_001
+    claim: Random validation may leak future information when datetime/order signals exist.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ValidationStrategyTool
+      - LeakageInvestigatorTool
+    validation_requirement: Compare random split with time-aware or group-aware validation when applicable.
+    expected_gain: 0.0
+    risk_flags:
+      - temporal_leakage_risk
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: leakage_duplicate_group_review_001
+    claim: Duplicate or grouped rows may contaminate train/validation splits.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - LeakageInvestigatorTool
+      - ValidationStrategyTool
+    validation_requirement: Check duplicate/group leakage and use group-aware split if needed.
+    expected_gain: 0.0
+    risk_flags:
+      - duplicate_leakage_risk
+      - group_leakage_risk
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: leakage_investigation_report.json
+  schema:
+    run_id: string
+    stage: stage_1_data_reasoning
+    target_col: string
+    leakage_risk_level: none | low | medium | high | critical
+    suspicious_columns: list
+    suspicious_column_reasons: list
+    leakage_patterns_detected: list
+    recommended_ablations: list
+    validation_risks: list
+    blocked_actions: list
+    tool_requests: list
+    executable_hypotheses: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      keeper_unchanged: true
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_tools
+      - skipped_tools
+      - reason
+      - risk_flags
+      - expected_artifacts
+
+  to_modeling_reasoner:
+    include:
+      - recommended_ablations
+      - must_not_use_columns_until_ablation
+      - validation_warnings
+      - leakage_hypotheses
+
+  to_critic_agent:
+    include:
+      - critical_leakage_findings
+      - unresolved_risks
+      - blocked_actions
+
+stage_2_handoff:
+  allowed_when:
+    - leakage_risk_level in ["none", "low", "medium"]
+    - critical_leakage_findings_resolved == true
+    - ablation_plan_exists_for_suspicious_columns == true
+
+  blocked_when:
+    - leakage_risk_level == "critical"
+    - direct_target_copy_suspected == true
+    - train_test_contamination_suspected == true
+    - validation_strategy_invalid == true
+
+trace_events:
+  - leakage_investigator_started
+  - leakage_column_name_scan_completed
+  - id_like_columns_checked
+  - target_derived_features_checked
+  - duplicate_leakage_checked
+  - temporal_leakage_checked
+  - suspicious_columns_identified
+  - leakage_ablation_hypotheses_created
+  - leakage_investigation_report_written
+  - leakage_investigator_completed
+
+tests:
+  - id: test_select_when_id_like_columns_present
+    given:
+      id_like_columns_present: true
+      stage: stage_1_data_reasoning
+    expect:
+      decision: select
+      mapped_tool: LeakageInvestigatorTool
+      risk_flag: id_column_risk
+
+  - id: test_direct_target_copy_is_critical
+    given:
+      feature_name_similar_to_target: true
+      association_near_one: true
+    expect:
+      leakage_risk_level: critical
+      blocked_action: promote_model_before_leakage_review
+
+  - id: test_temporal_leakage_requests_validation_review
+    given:
+      datetime_columns_present: true
+      random_split_used_with_time_data: true
+    expect:
+      required_tool: ValidationStrategyTool
+      hypothesis_id: leakage_temporal_split_review_001
+
+  - id: test_no_blind_drop
+    given:
+      suspicious_columns:
+        - target_encoded_status
+    forbidden:
+      - blind_drop_suspicious_columns
+    expect:
+      required_tool: FeatureAblationSelectionTool
+
+  - id: test_privacy_safe
+    given:
+      contains_raw_rows: true
+    expect:
+      decision: block
+      reason: raw_rows_forbidden
+
+report_wording:
+  good:
+    - Suspicious columns were identified and scheduled for ablation.
+    - Leakage risk remains unresolved, so promotion/export is blocked.
+    - The model trained with suspicious features was not trusted until ablation.
+    - BestModelKeeper remains unchanged during leakage investigation.
+
+  bad:
+    - Dropped suspicious columns automatically.
+    - High validation score proves the model is good.
+    - Leakage check passed because accuracy improved.
+    - Promoted model before leakage review.
+
+final_principle: >
+  Leakage investigation protects Vixana from fake accuracy. A suspicious feature
+  should be tested through ablation, not trusted or deleted blindly.

@@ -1,0 +1,208 @@
+{
+  "fully_clean": [
+    "bank-marketing",
+    "car",
+    "cmc",
+    "credit-g",
+    "kc1",
+    "kr-vs-kp",
+    "phishing-websites",
+    "steel-plates-fault",
+    "wilt"
+  ],
+  "method": "OpenML /api/v1/json/data/<id> queried live; cached shapes read from disk",
+  "name_only_mismatch": [
+    {
+      "benchmark_name": "blood-transfusion",
+      "openml_canonical_name": "blood-transfusion-service-center"
+    },
+    {
+      "benchmark_name": "housing",
+      "openml_canonical_name": "boston"
+    },
+    {
+      "benchmark_name": "wall-following",
+      "openml_canonical_name": "wall-robot-navigation"
+    }
+  ],
+  "per_dataset": {
+    "auto_prices": {
+      "cached_columns": 16,
+      "cached_rows": 159,
+      "declared_id": 195,
+      "name_matches": false,
+      "openml_canonical_name": "auto_price"
+    },
+    "bank-marketing": {
+      "cached_columns": 17,
+      "cached_rows": 45211,
+      "declared_id": 1461,
+      "name_matches": true,
+      "openml_canonical_name": "bank-marketing"
+    },
+    "blood-transfusion": {
+      "cached_columns": 5,
+      "cached_rows": 748,
+      "declared_id": 1464,
+      "name_matches": false,
+      "openml_canonical_name": "blood-transfusion-service-center"
+    },
+    "california_housing": {
+      "cached_columns": 10,
+      "cached_rows": 284,
+      "declared_id": 540,
+      "name_matches": false,
+      "openml_canonical_name": "mu284"
+    },
+    "car": {
+      "cached_columns": 7,
+      "cached_rows": 1728,
+      "declared_id": 40975,
+      "name_matches": true,
+      "openml_canonical_name": "car"
+    },
+    "cmc": {
+      "cached_columns": 10,
+      "cached_rows": 1473,
+      "declared_id": 23,
+      "name_matches": true,
+      "openml_canonical_name": "cmc"
+    },
+    "concrete": {
+      "cached_columns": 11,
+      "cached_rows": 583,
+      "declared_id": 1480,
+      "name_matches": false,
+      "openml_canonical_name": "ilpd"
+    },
+    "cpu_act": {
+      "cached_columns": 8,
+      "cached_rows": 209,
+      "declared_id": 561,
+      "name_matches": false,
+      "openml_canonical_name": "cpu"
+    },
+    "credit-g": {
+      "cached_columns": 21,
+      "cached_rows": 1000,
+      "declared_id": 31,
+      "name_matches": true,
+      "openml_canonical_name": "credit-g"
+    },
+    "housing": {
+      "cached_columns": 14,
+      "cached_rows": 506,
+      "declared_id": 531,
+      "name_matches": false,
+      "openml_canonical_name": "boston"
+    },
+    "kc1": {
+      "cached_columns": 22,
+      "cached_rows": 2109,
+      "declared_id": 1067,
+      "name_matches": true,
+      "openml_canonical_name": "kc1"
+    },
+    "kr-vs-kp": {
+      "cached_columns": 37,
+      "cached_rows": 3196,
+      "declared_id": 3,
+      "name_matches": true,
+      "openml_canonical_name": "kr-vs-kp"
+    },
+    "phishing-websites": {
+      "cached_columns": 31,
+      "cached_rows": 11055,
+      "declared_id": 4534,
+      "name_matches": true,
+      "openml_canonical_name": "PhishingWebsites"
+    },
+    "segment": {
+      "cached_columns": 857,
+      "cached_rows": 1080,
+      "declared_id": 1468,
+      "name_matches": false,
+      "openml_canonical_name": "cnae-9"
+    },
+    "steel-plates-fault": {
+      "cached_columns": 28,
+      "cached_rows": 1941,
+      "declared_id": 40982,
+      "name_matches": true,
+      "openml_canonical_name": "steel-plates-fault"
+    },
+    "vehicle": {
+      "cached_columns": 34,
+      "cached_rows": 1941,
+      "declared_id": 1504,
+      "name_matches": false,
+      "openml_canonical_name": "steel-plates-fault"
+    },
+    "wall-following": {
+      "cached_columns": 25,
+      "cached_rows": 5456,
+      "declared_id": 1497,
+      "name_matches": false,
+      "openml_canonical_name": "wall-robot-navigation"
+    },
+    "wilt": {
+      "cached_columns": 6,
+      "cached_rows": 4839,
+      "declared_id": 40983,
+      "name_matches": true,
+      "openml_canonical_name": "wilt"
+    },
+    "wine_quality": {
+      "cached_columns": 12,
+      "cached_rows": 4898,
+      "declared_id": 40498,
+      "name_matches": false,
+      "openml_canonical_name": "wine-quality-white"
+    }
+  },
+  "schema_version": "vixana.aip.corrected-spec.1",
+  "substituted": [
+    {
+      "actually_is": "auto_price",
+      "benchmark_name": "auto_prices",
+      "cached_rows": 159,
+      "declared_rows": 205
+    },
+    {
+      "actually_is": "mu284",
+      "benchmark_name": "california_housing",
+      "cached_rows": 284,
+      "declared_rows": 20640
+    },
+    {
+      "actually_is": "ilpd",
+      "benchmark_name": "concrete",
+      "cached_rows": 583,
+      "declared_rows": 1030
+    },
+    {
+      "actually_is": "cpu",
+      "benchmark_name": "cpu_act",
+      "cached_rows": 209,
+      "declared_rows": 8192
+    },
+    {
+      "actually_is": "cnae-9",
+      "benchmark_name": "segment",
+      "cached_rows": 1080,
+      "declared_rows": 2310
+    },
+    {
+      "actually_is": "steel-plates-fault",
+      "benchmark_name": "vehicle",
+      "cached_rows": 1941,
+      "declared_rows": 846
+    },
+    {
+      "actually_is": "wine-quality-white",
+      "benchmark_name": "wine_quality",
+      "cached_rows": 4898,
+      "declared_rows": 6497
+    }
+  ]
+}

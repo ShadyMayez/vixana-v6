@@ -1,0 +1,29 @@
+{
+  "best_config": {
+    "colsample_bytree": 0.4836963163912251,
+    "learning_rate": 0.026079656598095833,
+    "min_child_samples": 62,
+    "n_estimators": 643,
+    "num_leaves": 112,
+    "reg_alpha": 2.9214464853521815,
+    "reg_lambda": 3.663618432936917,
+    "subsample": 0.7671117368334277
+  },
+  "best_inner_score": 0.605054401891746,
+  "budget": 30,
+  "family": "lightgbm",
+  "outer_default_mean": 0.6216357043235704,
+  "outer_tuned_mean": 0.620329149232915,
+  "paired_delta": -0.0013065550906555072,
+  "paired_mde": 0.010406530750121663,
+  "quarantined": [
+    "Id",
+    "Age"
+  ],
+  "schema_version": "vixana.accuracy.phase9-hpo.1",
+  "stop_reason": "plateau: no improvement above 0.0 in 10 trials",
+  "stopped_early": true,
+  "study_id": "v6_cls",
+  "trials_run": 13,
+  "verdict": "default retained; budget spent without gain"
+}

@@ -1,0 +1,28 @@
+{
+  "lock_file": "v8c-lock-3.12.13.txt",
+  "lock_sha256": "037d0b098c12c3a0becac5f5e0d75d2c49e1ae8796b7364723573bb82dd0d7fa",
+  "package_count": 403,
+  "unpinned_lines": 0,
+  "python_version": "3.12.13",
+  "source_venv": "/srv/vixana/backend/.venv312",
+  "generated_by": "pip freeze --all --exclude-editable",
+  "rfc8785_provenance": {
+    "installed_from": "file:///tmp/jcsprobe/rfc8785-0.1.4-py3-none-any.whl",
+    "tmp_artifact_present": false,
+    "pypi_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "matches_pypi": true,
+    "note": "load-bearing: backend/governance/canonical.py canonicalises every signed payload"
+  },
+  "relock_boundary": {
+    "date": "2026-09-02",
+    "reason": "Competitive Accuracy Plan Phase C — installed backend/requirements-stage3-optional.txt (tabpfn, autogluon, pytorch-tabular, pytorch-tabnet) into the production venv, owner-approved",
+    "previous_lock_sha256": "03b22c1d8ea2ce1124d52dc80349ea932528670dc79c4988167b8a9e3899fb82",
+    "previous_package_count": 278,
+    "note": "Any accuracy-program result measured before this boundary was produced under the previous 278-package lock, not this one."
+  },
+  "corrected_measurement": {
+    "previously_reported": "571 packages",
+    "actual_distributions": 278,
+    "what_571_was": "entries in site-packages (dist-info dirs, .pth files, modules), not distributions"
+  }
+}

@@ -1,0 +1,7 @@
+id: optuna
+title: Optuna
+trusted_level: library_docs
+topics: [pruning, bayesian hpo]
+primary_urls:
+  - https://optuna.readthedocs.io/
+

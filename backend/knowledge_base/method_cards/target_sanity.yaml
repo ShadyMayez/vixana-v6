@@ -1,0 +1,16 @@
+id: target_sanity
+title: Target Sanity
+category: data_quality
+problem_patterns: [mixed binary and index-like target, wrong task framing, suspicious quartiles]
+trigger_conditions: [target_status_suspicious, target_name_classification_like, target_max_near_row_count]
+diagnostic_tests: [target_distribution_check, target_name_check, unique_value_pattern_check]
+recommended_interventions: [block_success, require_clean_target_confirmation, auto_repair_only_if_high_confidence]
+anti_patterns: [training regression on corrupted binary target, silent target repair without report]
+expected_signal: [cleaned target becomes stable and binary or multiclass]
+failure_signs: [still suspicious after repair, user benchmark cannot be trusted]
+safe_validation_rules: [no final model until target is trusted]
+experiment_templates: [target_repair_review]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 1.0
+

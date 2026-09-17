@@ -1,0 +1,62 @@
+calendar_features:
+  hour: {best_for: [hourly, subdaily], leakage_risk: low}
+  day_of_week: {best_for: [daily, hourly], leakage_risk: low}
+  day_of_month: {best_for: [monthly_cycle], leakage_risk: low}
+  week_of_year: {best_for: [weekly_seasonality], leakage_risk: low}
+  month: {best_for: [yearly_seasonality], leakage_risk: low}
+  quarter: {best_for: [business_seasonality], leakage_risk: low}
+  is_weekend: {best_for: [retail, traffic, operations], leakage_risk: low}
+  holiday_flag: {best_for: [demand, traffic, staffing], leakage_risk: low_if_calendar_known}
+  month_end: {best_for: [finance, billing, reporting], leakage_risk: low}
+
+cyclical_features:
+  hour_sin_cos: {period: 24, best_for: [hourly_cycles]}
+  weekday_sin_cos: {period: 7, best_for: [weekly_cycles]}
+  month_sin_cos: {period: 12, best_for: [annual_cycles]}
+  dayofyear_sin_cos: {period: 365.25, best_for: [annual_daily_cycles]}
+
+lag_features:
+  short_lags: {examples: [1, 2, 3], shift_required: true}
+  seasonal_lags_hourly: {examples: [24, 48, 168], shift_required: true}
+  seasonal_lags_daily: {examples: [7, 14, 28, 30, 365], shift_required: true}
+  seasonal_lags_weekly: {examples: [4, 13, 26, 52], shift_required: true}
+  seasonal_lags_monthly: {examples: [3, 6, 12, 24], shift_required: true}
+
+rolling_features:
+  rolling_mean: {shift_required: true, windows: [3, 7, 14, 28, 30]}
+  rolling_median: {shift_required: true, windows: [3, 7, 14, 28]}
+  rolling_std: {shift_required: true, windows: [3, 7, 14, 28]}
+  rolling_min_max: {shift_required: true, windows: [3, 7, 14, 28]}
+  rolling_quantiles: {shift_required: true, windows: [7, 14, 28], quantiles: [0.1, 0.25, 0.75, 0.9]}
+  rolling_slope: {shift_required: true, best_for: [trend_change]}
+
+expanding_features:
+  expanding_mean: {shift_required: true}
+  expanding_count: {shift_required: true}
+  expanding_max_min: {shift_required: true}
+  historical_rate: {shift_required: true, best_for: [classification, event_rates]}
+
+ewm_features:
+  ewma_fast: {shift_required: true, spans: [3, 7]}
+  ewma_slow: {shift_required: true, spans: [14, 28, 56]}
+  ewma_ratio: {shift_required: true, best_for: [momentum]}
+
+panel_features:
+  entity_lag: {requires: [entity_id, time], shift_required: true}
+  entity_rolling_mean: {requires: [entity_id, time], shift_required: true}
+  group_rolling_mean: {requires: [group_id, time], shift_required: true}
+  entity_vs_global_ratio: {shift_required: true, leakage_risk: medium}
+  time_since_entity_first_seen: {leakage_risk: low}
+  time_since_entity_last_event: {leakage_risk: low}
+
+irregular_event_features:
+  time_since_previous_event: {best_for: [event_streams]}
+  events_in_last_window: {windows: [1d, 7d, 30d]}
+  event_density: {best_for: [bursty_behavior]}
+  interarrival_mean_std: {best_for: [behavioral_sequences]}
+
+decomposition_features:
+  stl_trend: {best_for: [seasonal_series], leakage_risk: must_fit_train_only}
+  stl_seasonal: {best_for: [seasonal_series], leakage_risk: must_fit_train_only}
+  fourier_terms: {best_for: [multiple_seasonality], leakage_risk: low}
+  seasonal_differencing: {best_for: [non_stationary_seasonal]}

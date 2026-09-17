@@ -1,0 +1,556 @@
+id: target_semantics_and_repair
+name: Target Semantics And Repair
+version: 1.0.0
+stage: stage_1_data_reasoning
+type: kb_method_card
+status: active
+
+summary: >
+  Teaches Stage 1 Data Reasoning how to decide whether the target column is
+  classification, regression, ordinal, ID-like, corrupted, nullable,
+  label-encoded, or semantically invalid. The card prevents silent large-row
+  drops and makes all target repair decisions visible.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+
+artifacts:
+  primary_report: target_repair_report.json
+  optional_reports:
+    - target_semantics_summary.json
+    - target_row_drop_warning.json
+
+problem_patterns:
+  - id: target_missing_values
+    description: Target contains null/NaN/blank values.
+    risk: high
+    action: warn_and_choose_repair_or_block
+
+  - id: target_all_missing
+    description: Target column is entirely missing.
+    risk: critical
+    action: block_modeling
+
+  - id: target_constant
+    description: Target has only one usable value.
+    risk: critical
+    action: block_modeling
+
+  - id: target_near_constant
+    description: Target is extremely imbalanced or almost constant.
+    risk: high
+    action: warn_and_request_imbalance_strategy
+
+  - id: target_id_like
+    description: Target appears to be a row id, index, unique identifier, hash, or sequence.
+    risk: critical
+    action: block_or_request_human_confirmation
+
+  - id: target_label_encoded_unknown
+    description: Numeric target may represent encoded classes rather than regression.
+    risk: medium
+    action: infer_with_evidence_or_mark_ambiguous
+
+  - id: target_ordinal_possible
+    description: Target has ordered classes that may need ordinal treatment.
+    risk: medium
+    action: mark_ordinal_hypothesis
+
+  - id: target_datetime_like
+    description: Target appears to be datetime-like.
+    risk: high
+    action: infer_time_prediction_or_block_if_invalid
+
+  - id: target_free_text_like
+    description: Target appears to be long free text.
+    risk: high
+    action: disabled_modality_warning
+
+  - id: target_corrupted_mixed_types
+    description: Target has mixed numeric/string/blank/corrupted values.
+    risk: high
+    action: repair_visible_or_block
+
+  - id: target_post_outcome_or_leakage
+    description: Target semantics suggest leakage from post-outcome fields.
+    risk: critical
+    action: request_leakage_investigation
+
+trigger_conditions:
+  always_run_when:
+    - stage == "stage_1_data_reasoning"
+    - target_col is not null
+
+  run_before:
+    - ValidationStrategyTool
+    - ClassicalPortfolioTool
+    - any model training
+    - any export
+
+  trigger_if:
+    - target_missing_pct > 0
+    - target_unique_count <= 1
+    - target_unique_ratio > 0.90
+    - target_name_matches_id_pattern == true
+    - target_dtype_mixed == true
+    - target_dtype_unknown == true
+    - target_values_look_like_index == true
+    - task_type == "ambiguous"
+    - target_semantics_confidence < 0.75
+
+required_evidence:
+  profile_fields:
+    - n_rows
+    - target_col
+    - target_dtype
+    - target_missing_count
+    - target_missing_pct
+    - target_unique_count
+    - target_unique_ratio
+    - target_value_counts_summary
+    - target_numeric_summary
+    - target_string_length_summary
+    - target_name
+    - column_names
+    - inferred_task_type
+    - sample_is_redacted
+
+  optional_fields:
+    - class_counts
+    - possible_positive_label
+    - date_parse_success_rate
+    - monotonicity_score
+    - id_like_score
+    - duplicate_target_pattern
+    - row_drop_estimate
+    - user_task_hint
+
+recommended_checks:
+  - id: check_target_exists
+    description: Verify target column exists in train data.
+    failure_action: block_modeling
+
+  - id: check_target_missingness
+    description: Count missing/null/blank target values.
+    failure_action: produce_row_drop_warning_or_block
+
+  - id: check_target_cardinality
+    description: Compare unique count and unique ratio against row count.
+    failure_action: detect_id_like_or_regression
+
+  - id: check_constant_or_near_constant
+    description: Detect unusable constant target and extreme imbalance.
+    failure_action: block_or_warn
+
+  - id: check_classification_vs_regression
+    description: Infer task type using dtype, cardinality, class counts, and user hint.
+    failure_action: mark_ambiguous
+
+  - id: check_ordinal_target
+    description: Detect ordered low-cardinality numeric or string classes.
+    failure_action: create_ordinal_hypothesis
+
+  - id: check_id_like_target
+    description: Detect row id/index/hash/sequence/unique target patterns.
+    failure_action: block_or_request_confirmation
+
+  - id: check_datetime_target
+    description: Detect if the target is datetime-like and whether the runtime supports it.
+    failure_action: disabled_modality_warning_or_block
+
+  - id: check_leakage_signs
+    description: Detect if target appears derived from post-outcome or ID/index signals.
+    failure_action: request_LeakageInvestigatorTool
+
+task_type_rules:
+  binary_classification:
+    conditions:
+      - usable_unique_count == 2
+      - target_not_id_like == true
+    output_task_type: binary_classification
+
+  multiclass_classification:
+    conditions:
+      - usable_unique_count > 2
+      - usable_unique_count <= max(20, sqrt(n_rows))
+      - target_not_id_like == true
+      - target_values_are_discrete == true
+    output_task_type: multiclass_classification
+
+  regression:
+    conditions:
+      - target_numeric == true
+      - usable_unique_count > max(20, sqrt(n_rows))
+      - target_unique_ratio < 0.90
+      - target_not_id_like == true
+    output_task_type: regression
+
+  ordinal:
+    conditions:
+      - target_ordered_classes_likely == true
+      - usable_unique_count >= 3
+      - usable_unique_count <= 20
+    output_task_type: ordinal
+
+  invalid:
+    conditions:
+      - target_missing_pct == 100
+      - usable_unique_count <= 1
+      - target_id_like_score >= 0.90
+    output_task_type: invalid
+
+  ambiguous:
+    conditions:
+      - conflicting_evidence == true
+      - confidence < 0.75
+    output_task_type: ambiguous
+
+repair_strategies:
+  - id: drop_missing_target_rows
+    allowed: true
+    when:
+      - target_missing_pct > 0
+      - target_missing_pct <= 5
+      - missing_target_rows_have_no_labels
+    requirements:
+      - write target_repair_report.json
+      - write dropped_row_count
+      - write dropped_row_pct
+      - trace target_missing_rows_dropped
+    warning: >
+      Dropping rows with missing targets is allowed only when visible,
+      counted, and reported.
+
+  - id: block_large_missing_target_drop
+    allowed: true
+    when:
+      - target_missing_pct > 5
+    requirements:
+      - warn user
+      - create row_drop_warning
+      - request human confirmation or block modeling
+    warning: >
+      More than 5% target rows would be dropped. Modeling must not continue
+      silently.
+
+  - id: normalize_binary_labels
+    allowed: true
+    when:
+      - target_has_two_semantically_equivalent_labels
+    examples:
+      - ["yes", "no"]
+      - ["true", "false"]
+      - ["1", "0"]
+    requirements:
+      - preserve label_mapping
+      - write label_mapping in target_repair_report.json
+
+  - id: parse_numeric_target
+    allowed: true
+    when:
+      - target_string_numeric_parse_success_rate >= 0.98
+    requirements:
+      - preserve parse_success_rate
+      - preserve failed_parse_count
+      - block if failed_parse_count creates unsafe row drop
+
+  - id: infer_ordinal_labels
+    allowed: true
+    when:
+      - ordinal_order_is_explicit_or_well_known
+    requirements:
+      - create ordinal_hypothesis
+      - do not force ordinal treatment without evidence
+
+  - id: request_human_confirmation
+    allowed: true
+    when:
+      - task_type == "ambiguous"
+      - target_id_like_score between 0.60 and 0.90
+      - target_name_conflicts_with_values
+
+forbidden_repairs:
+  - id: invent_missing_target_values
+    description: Never impute or invent missing target labels.
+    severity: critical
+
+  - id: silent_row_drop
+    description: Never drop target-missing rows without reporting count and percentage.
+    severity: critical
+
+  - id: silent_large_row_drop
+    description: Never silently drop more than 5% of rows.
+    severity: critical
+
+  - id: convert_unique_id_to_regression
+    description: Never treat row IDs or indexes as valid regression targets.
+    severity: critical
+
+  - id: target_encode_using_full_data
+    description: Never use target information outside folds to repair features.
+    severity: critical
+
+  - id: overwrite_user_target
+    description: Never choose a different target column without explicit evidence or user confirmation.
+    severity: high
+
+  - id: hide_target_repair
+    description: Never hide target cleaning or label mapping from the report.
+    severity: high
+
+row_drop_warning_rules:
+  warning_threshold_pct: 5
+  critical_threshold_pct: 20
+
+  if_drop_pct_between_0_and_5:
+    action: allow_if_reported
+    required_fields:
+      - dropped_row_count
+      - dropped_row_pct
+      - remaining_rows
+      - reason
+
+  if_drop_pct_between_5_and_20:
+    action: warn_and_request_confirmation_or_block
+    required_fields:
+      - dropped_row_count
+      - dropped_row_pct
+      - potential_bias_warning
+      - recommended_alternative
+
+  if_drop_pct_above_20:
+    action: block_by_default
+    required_fields:
+      - dropped_row_count
+      - dropped_row_pct
+      - critical_bias_warning
+      - human_confirmation_required
+
+id_like_detection:
+  suspicious_target_names:
+    - id
+    - row_id
+    - index
+    - uuid
+    - guid
+    - hash
+    - key
+    - serial
+    - record_id
+
+  suspicious_patterns:
+    - unique_ratio_near_one
+    - monotonic_increasing
+    - mostly_unique_strings
+    - UUID_like_values
+    - long_hash_like_values
+    - integer_sequence_like_values
+    - target_name_contains_id_keyword
+
+  rule: >
+    If the target looks ID-like, Stage 1 must block modeling or request
+    explicit confirmation. Do not infer regression from ID-like numeric targets.
+
+executable_hypotheses:
+  - hypothesis_id: target_repair_missing_rows_001
+    claim: Missing target rows should be removed only if the row-drop percentage is safe and reported.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - TargetSemanticsRepairTool
+    validation_requirement: Remaining target distribution must be reported before Stage 2.
+    expected_gain: 0.0
+    risk_flags:
+      - row_drop_bias
+      - must_report_drop_percentage
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: target_task_type_ambiguity_001
+    claim: Target task type is ambiguous and must be resolved before modeling.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - TargetSemanticsRepairTool
+    validation_requirement: No Stage 2 candidate training until task_type is classification/regression/ordinal.
+    expected_gain: 0.0
+    risk_flags:
+      - invalid_task_type_blocks_modeling
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: target_id_like_block_001
+    claim: Target may be ID-like and unsafe for modeling.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - TargetSemanticsRepairTool
+      - LeakageInvestigatorTool
+    validation_requirement: Block or require explicit confirmation before Stage 2.
+    expected_gain: 0.0
+    risk_flags:
+      - id_target_leakage
+      - invalid_target
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: ordinal_target_candidate_001
+    claim: Target may be ordinal rather than plain multiclass.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ValidationStrategyTool
+      - ClassicalPortfolioTool
+    validation_requirement: Compare appropriate ordinal/multiclass treatment using the same validation strategy.
+    expected_gain: 0.01
+    risk_flags:
+      - ordinal_assumption_must_be_verified
+    promotion_rule: BestModelKeeper only
+
+output_schema:
+  artifact: target_repair_report.json
+  fields:
+    - run_id
+    - target_col
+    - original_n_rows
+    - usable_n_rows
+    - dropped_row_count
+    - dropped_row_pct
+    - target_missing_count
+    - target_missing_pct
+    - target_unique_count
+    - target_unique_ratio
+    - inferred_task_type
+    - task_type_confidence
+    - target_valid
+    - repair_applied
+    - repair_strategy
+    - label_mapping
+    - id_like_score
+    - id_like_warnings
+    - row_drop_warning
+    - leakage_warnings
+    - blocking_reason
+    - executable_hypotheses
+    - trace_events
+
+handoff_to_stage_2:
+  allowed_when:
+    - target_valid == true
+    - inferred_task_type in ["binary_classification", "multiclass_classification", "regression", "ordinal"]
+    - row_drop_warning_acknowledged_or_safe == true
+    - id_like_score < 0.90
+    - blocking_reason is null
+
+  blocked_when:
+    - target_valid == false
+    - inferred_task_type in ["invalid", "ambiguous"]
+    - target_missing_pct == 100
+    - target_unique_count <= 1
+    - id_like_score >= 0.90
+    - dropped_row_pct > 5 and not confirmed
+    - critical_leakage_warning == true
+
+trace_events:
+  - target_semantics_check_started
+  - target_column_found
+  - target_missingness_checked
+  - target_cardinality_checked
+  - target_task_type_inferred
+  - target_id_like_checked
+  - target_row_drop_warning_created
+  - target_repair_applied
+  - target_repair_blocked
+  - target_repair_report_written
+  - target_semantics_check_completed
+
+status_fields:
+  target_status:
+    allowed_values:
+      - valid
+      - repaired
+      - ambiguous
+      - invalid
+      - blocked
+  repair_status:
+    allowed_values:
+      - not_needed
+      - applied
+      - blocked
+      - requires_confirmation
+  stage_2_handoff_status:
+    allowed_values:
+      - ready
+      - blocked
+      - needs_confirmation
+      - needs_more_evidence
+
+tests:
+  - id: test_binary_target_detected
+    given:
+      target_values_summary:
+        unique_count: 2
+        missing_pct: 0
+    expect:
+      inferred_task_type: binary_classification
+      target_valid: true
+
+  - id: test_missing_target_under_5_pct_warns_and_reports
+    given:
+      n_rows: 1000
+      target_missing_count: 30
+    expect:
+      dropped_row_pct: 3
+      repair_strategy: drop_missing_target_rows
+      artifact: target_repair_report.json
+      trace_event: target_missing_rows_dropped
+
+  - id: test_missing_target_over_5_pct_blocks_or_requires_confirmation
+    given:
+      n_rows: 1000
+      target_missing_count: 80
+    expect:
+      row_drop_warning: true
+      stage_2_handoff_status: needs_confirmation
+
+  - id: test_all_missing_target_blocks
+    given:
+      target_missing_pct: 100
+    expect:
+      target_valid: false
+      stage_2_handoff_status: blocked
+
+  - id: test_constant_target_blocks
+    given:
+      target_unique_count: 1
+    expect:
+      target_valid: false
+      blocking_reason: target_constant
+
+  - id: test_id_like_target_blocks
+    given:
+      target_name: id
+      target_unique_ratio: 1.0
+    expect:
+      id_like_score_min: 0.90
+      stage_2_handoff_status: blocked
+
+  - id: test_numeric_many_unique_regression
+    given:
+      target_dtype: numeric
+      target_unique_count: 500
+      n_rows: 1000
+      id_like_score: 0.1
+    expect:
+      inferred_task_type: regression
+      target_valid: true
+
+  - id: test_no_invented_targets
+    given:
+      target_missing_pct: 10
+    forbidden:
+      - impute_target_values
+      - invent_missing_target_values

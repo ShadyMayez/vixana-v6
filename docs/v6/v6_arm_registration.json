@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "v6_arm_registration",
+  "committed_by": "owner ruling 2026-08-13; probe order AutoGluon > H2O > FLAML > auto-sklearn",
+  "arms": {
+    "A_deterministic": {
+      "definition": "versioned deterministic Vixana policy, zero-generative",
+      "gateway": "typed v4_gateway",
+      "generative": false
+    },
+    "B_single_agent": {
+      "definition": "consolidated single-agent profile through the same typed gateway",
+      "gateway": "typed v4_gateway",
+      "generative": true
+    },
+    "C_agent_team": {
+      "definition": "the six-role agent team",
+      "gateway": "typed v4_gateway",
+      "generative": true
+    },
+    "D_external_automl": {
+      "definition": "external AutoML baseline",
+      "implementation": "FLAML",
+      "version": "2.6.0",
+      "file_manifest_digest": "cebba0527bb208d3",
+      "probe_result": "AutoGluon ABSENT \u00b7 H2O ABSENT \u00b7 FLAML 2.6.0 INSTALLED \u00b7 auto-sklearn ABSENT. FLAML is the first installed option in the committed probe order. NO INSTALLATION WAS PERFORMED and no runtime agent installed anything.",
+      "capability_verified": "both tasks exercised directly before registration: task=classification -> best extra_tree loss 0.1367; task=regression -> best extra_tree loss 0.5469. NOT A STUB.",
+      "generative": false
+    }
+  },
+  "studies": {
+    "v6_cls": {
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "policy": "TEMPORAL_HOLDOUT"
+    },
+    "v6_reg": {
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "policy": "GROUPED_TEMPORAL_HOLDOUT"
+    }
+  },
+  "\u26d4_no_protected_access": "All eight development paths read the SEARCH partition only. Arm D receives the same search identities from the same custody artifact as arms A-C. No arm may see confirmation or terminal data, identities, labels or counts beyond the sealed commitments.",
+  "environment": {
+    "flaml": "2.6.0",
+    "scikit-learn": "1.8.0",
+    "lightgbm": "4.6.0",
+    "xgboost": "3.2.0",
+    "catboost": "1.2.10",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3"
+  },
+  "\u26d4_budgets": {
+    "common_per_study": {
+      "max_wall_seconds": 3600,
+      "max_executed_experiments": 12,
+      "n_jobs": 1,
+      "threads": 1,
+      "gpu": "disabled",
+      "seed": 42,
+      "identical": "search identity set \u00b7 metric \u00b7 folds \u00b7 preprocessing authority"
+    },
+    "generative_calls": {
+      "A_deterministic": 0,
+      "B_single_agent": 60,
+      "C_agent_team": 60,
+      "D_external_automl": 0,
+      "note": "\u26d4 CORRECTION: my registration applied 60 to all four arms. A and D are ZERO-GENERATIVE BY DEFINITION -- granting them a generative budget they cannot spend is not generosity, it misdescribes the arm. EXACTLY zero for A and D; a single generative call from either is a fairness violation, not an underspend."
+    },
+    "\u26d4_non_transferable": "Unused calls CANNOT become extra experiments or extra time, and unused time cannot become extra experiments. Budgets are per-dimension caps, never a fungible pool -- otherwise a zero-generative arm silently converts 60 unspent calls into more search.",
+    "\u26d4_failures_count": "A FAILED attempt counts against the experiment budget and REMAINS IN THE LEDGER. An arm that retries until something works has spent more than an arm that did not.",
+    "accounting_rule": "ONE precommitted rule for all arms: measured wall clock covers setup, training and inference inside the arm's run. Fixture load and package installation are excluded and happened outside benchmark time (none required)."
+  }
+}

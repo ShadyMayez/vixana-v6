@@ -1,0 +1,16 @@
+id: error_forensics
+title: Error Forensics
+category: evaluation
+problem_patterns: [target not met after strong model, unexplained subgroup failures]
+trigger_conditions: [best_score_below_target, strong_model_failed, error_clusters_present]
+diagnostic_tests: [false_positive_slice, false_negative_slice, missingness_slice, category_slice, group_slice]
+recommended_interventions: [slice errors, identify underperforming subgroups, route back to feature engineering]
+anti_patterns: [adding more models without understanding error structure]
+expected_signal: [new subgroup-specific feature ideas emerge]
+failure_signs: [no interpretable pattern in errors]
+safe_validation_rules: [analyze validation residuals only]
+experiment_templates: [subgroup_error_audit, missingness_error_slice]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.89
+

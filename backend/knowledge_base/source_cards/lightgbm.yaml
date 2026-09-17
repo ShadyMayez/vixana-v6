@@ -1,0 +1,7 @@
+id: lightgbm
+title: LightGBM
+trusted_level: library_docs
+topics: [gradient boosting, categorical handling, tabular boosting]
+primary_urls:
+  - https://lightgbm.readthedocs.io/
+

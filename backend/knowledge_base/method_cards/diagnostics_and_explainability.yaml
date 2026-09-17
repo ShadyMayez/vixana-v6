@@ -1,0 +1,52 @@
+id: diagnostics_and_explainability
+title: Diagnostics and Explainability
+category: evaluation
+summary: Use error slices and explainability to decide what to engineer next, not just to decorate the final report.
+problem_patterns:
+  - target not met after several serious attempts
+  - false positives and false negatives cluster by subgroup
+  - feature importance looks suspicious or unstable
+trigger_conditions:
+  - best_score_below_target
+  - error_clusters_present
+  - shap_warning_present
+diagnostic_tests:
+  - confusion_slice_audit
+  - subgroup_error_analysis
+  - shap_sanity_review
+  - permutation_importance_cross_check
+recommended_interventions:
+  - analyze subgroup confusion slices
+  - compare SHAP with permutation importance
+  - route dominant error groups back into feature engineering
+  - audit dependence on suspicious columns
+anti_patterns:
+  - treating SHAP alone as proof of trust
+  - ignoring false-negative or false-positive concentration
+safe_validation_rules:
+  - derive explanations from held-out validation data
+  - repeat sanity checks after leakage-safe retraining
+expected_signal:
+  - clearer clue map for follow-up experiments
+  - suspicious dominance gets challenged before export
+failure_signs:
+  - explanations remain unstable after safe retraining
+  - no actionable subgroup pattern emerges
+experiment_templates:
+  - subgroup_confusion_audit
+  - shap_permutation_crosscheck
+  - suspicious_feature_dependence_review
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - sklearn_permutation_importance
+priority: 0.87
+local_feasibility: high
+estimated_cost: low
+supports_tasks: [classification, regression, time_series]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, r2, rmse, mae]
+notes:
+  - This card is meant to create new experiments, not just post-hoc charts.

@@ -1,0 +1,250 @@
+[
+  {
+    "source_id": "sklearn_target_encoder",
+    "title": "scikit-learn TargetEncoder",
+    "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html",
+    "topics": ["target encoding", "cross fitting", "leakage"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["high_cardinality_encoding", "feature_engineering"]
+  },
+  {
+    "source_id": "sklearn_threshold_tuning",
+    "title": "scikit-learn classification threshold tuning",
+    "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+    "topics": ["threshold tuning", "metric alignment", "calibration"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["metric_alignment", "threshold_calibration"]
+  },
+  {
+    "source_id": "sklearn_cv",
+    "title": "scikit-learn cross validation guide",
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "topics": ["group kfold", "time series split", "validation"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["validation_strategy", "time_series_handling"]
+  },
+  {
+    "source_id": "catboost_classifier",
+    "title": "CatBoostClassifier documentation",
+    "url": "https://catboost.ai/docs/en/concepts/python-reference_catboostclassifier",
+    "topics": ["categorical features", "ordered boosting", "missing values"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["high_cardinality_encoding", "tabular_model_selection", "capability_failure"]
+  },
+  {
+    "source_id": "autogluon_tabular",
+    "title": "AutoGluon Tabular Essentials",
+    "url": "https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html",
+    "topics": ["benchmarking", "ensembles", "strong baselines"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["benchmark_models", "ensemble_strategy"]
+  },
+  {
+    "source_id": "tabpfn_paper",
+    "title": "TabPFN small-data tabular foundation model",
+    "url": "https://arxiv.org/abs/2207.01848",
+    "topics": ["small tabular classification", "foundation model"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["benchmark_models", "custom_neural_architectures"]
+  },
+  {
+    "source_id": "sklearn_preprocessing",
+    "title": "scikit-learn preprocessing user guide",
+    "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+    "topics": ["scaling", "normalization", "power transform", "quantile transform"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["scaling_and_normalization"]
+  },
+  {
+    "source_id": "sklearn_imputation",
+    "title": "scikit-learn imputation user guide",
+    "url": "https://scikit-learn.org/stable/modules/impute.html",
+    "topics": ["simple imputation", "iterative imputation", "knn imputation"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["imputation_strategy", "missingness_handling"]
+  },
+  {
+    "source_id": "sklearn_permutation_importance",
+    "title": "scikit-learn permutation importance",
+    "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
+    "topics": ["permutation importance", "feature ablation", "diagnostics"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["feature_selection_and_ablation", "diagnostics_and_explainability"]
+  },
+  {
+    "source_id": "sklearn_calibration",
+    "title": "scikit-learn probability calibration",
+    "url": "https://scikit-learn.org/stable/modules/calibration.html",
+    "topics": ["calibration", "platt scaling", "isotonic regression"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["threshold_calibration", "metric_alignment", "class_imbalance"]
+  },
+  {
+    "source_id": "lightgbm_docs",
+    "title": "LightGBM Python API documentation",
+    "url": "https://lightgbm.readthedocs.io/en/latest/Python-API.html",
+    "topics": ["lightgbm", "categorical handling", "model io"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["high_cardinality_encoding", "capability_failure", "export_formats"]
+  },
+  {
+    "source_id": "xgboost_model_io",
+    "title": "XGBoost model IO and Python API",
+    "url": "https://xgboost.readthedocs.io/en/stable/python/python_api.html",
+    "topics": ["xgboost", "model io", "categorical handling"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["high_cardinality_encoding", "capability_failure", "export_formats"]
+  },
+  {
+    "source_id": "cleanlab_docs",
+    "title": "Cleanlab documentation",
+    "url": "https://docs.cleanlab.ai/",
+    "topics": ["label noise", "data quality", "dataset issues"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["data_quality"]
+  },
+  {
+    "source_id": "featuretools_docs",
+    "title": "Featuretools documentation",
+    "url": "https://docs.featuretools.com/",
+    "topics": ["deep feature synthesis", "feature engineering"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["feature_engineering"]
+  },
+  {
+    "source_id": "tsfresh_docs",
+    "title": "tsfresh documentation",
+    "url": "https://tsfresh.readthedocs.io/",
+    "topics": ["time series features", "feature extraction"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["feature_engineering", "time_series_handling"]
+  },
+  {
+    "source_id": "optuna_docs",
+    "title": "Optuna documentation",
+    "url": "https://optuna.readthedocs.io/",
+    "topics": ["hpo", "pruning", "optuna"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["hpo_and_pruning"]
+  },
+  {
+    "source_id": "ray_tune_docs",
+    "title": "Ray Tune documentation",
+    "url": "https://docs.ray.io/en/latest/tune/",
+    "topics": ["ray tune", "distributed hpo", "asha"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["hpo_and_pruning", "custom_neural_architectures"]
+  },
+  {
+    "source_id": "keras_tuner_docs",
+    "title": "KerasTuner documentation",
+    "url": "https://keras.io/keras_tuner/",
+    "topics": ["keras tuner", "neural hpo"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["hpo_and_pruning", "custom_neural_architectures"]
+  },
+  {
+    "source_id": "great_expectations_docs",
+    "title": "Great Expectations documentation",
+    "url": "https://docs.greatexpectations.io/",
+    "topics": ["schema validation", "data expectations", "data quality"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["schema_and_drift_checks", "data_quality"]
+  },
+  {
+    "source_id": "evidently_docs",
+    "title": "Evidently documentation",
+    "url": "https://docs.evidentlyai.com/",
+    "topics": ["drift", "data quality", "monitoring"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["schema_and_drift_checks", "data_quality", "deployment_trust_status"]
+  },
+  {
+    "source_id": "dvc_docs",
+    "title": "DVC documentation",
+    "url": "https://dvc.org/doc",
+    "topics": ["data versioning", "experiment management", "reproducibility"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["schema_and_drift_checks", "data_quality", "deployment_trust_status"]
+  },
+  {
+    "source_id": "mlflow_docs",
+    "title": "MLflow documentation",
+    "url": "https://mlflow.org/docs/latest/index.html",
+    "topics": ["experiment tracking", "model lifecycle", "registry"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["deployment_trust_status"]
+  },
+  {
+    "source_id": "onnx_docs",
+    "title": "ONNX documentation",
+    "url": "https://onnx.ai/",
+    "topics": ["portable model format", "deployment", "interop"],
+    "trusted_level": "official_docs",
+    "used_by_cards": ["export_formats", "deployment_trust_status"]
+  },
+  {
+    "source_id": "revisiting_tabular_dl_paper",
+    "title": "Revisiting Deep Learning Models for Tabular Data",
+    "url": "https://arxiv.org/abs/2106.11959",
+    "topics": ["tabular deep learning", "FT-Transformer", "ResNet"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["tabular_model_selection", "custom_neural_architectures"]
+  },
+  {
+    "source_id": "tabtransformer_paper",
+    "title": "TabTransformer",
+    "url": "https://arxiv.org/abs/2012.06678",
+    "topics": ["tabtransformer", "categorical context", "tabular transformers"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["custom_neural_architectures"]
+  },
+  {
+    "source_id": "tabnet_paper",
+    "title": "TabNet",
+    "url": "https://arxiv.org/abs/1908.07442",
+    "topics": ["tabnet", "sparse attention", "tabular deep learning"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["custom_neural_architectures"]
+  },
+  {
+    "source_id": "wide_deep_paper",
+    "title": "Wide & Deep Learning for Recommender Systems",
+    "url": "https://arxiv.org/abs/1606.07792",
+    "topics": ["wide and deep", "cross features", "recommenders"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["custom_neural_architectures"]
+  },
+  {
+    "source_id": "deepfm_paper",
+    "title": "DeepFM",
+    "url": "https://arxiv.org/abs/1703.04247",
+    "topics": ["deepfm", "feature interactions", "recommenders"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["custom_neural_architectures"]
+  },
+  {
+    "source_id": "chronos_paper",
+    "title": "Chronos time series foundation model",
+    "url": "https://arxiv.org/abs/2403.07815",
+    "topics": ["chronos", "forecasting foundation model", "time series"],
+    "trusted_level": "peer_reviewed_paper",
+    "used_by_cards": ["time_series_handling"]
+  },
+  {
+    "source_id": "autogluon_timeseries",
+    "title": "AutoGluon Time Series documentation",
+    "url": "https://auto.gluon.ai/stable/tutorials/timeseries/index.html",
+    "topics": ["time series", "chronos", "backtesting"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["time_series_handling"]
+  },
+  {
+    "source_id": "imbalanced_learn_docs",
+    "title": "imbalanced-learn documentation",
+    "url": "https://imbalanced-learn.org/stable/",
+    "topics": ["smote", "smotenc", "balanced random forest", "imbalance"],
+    "trusted_level": "library_docs",
+    "used_by_cards": ["class_imbalance"]
+  }
+]

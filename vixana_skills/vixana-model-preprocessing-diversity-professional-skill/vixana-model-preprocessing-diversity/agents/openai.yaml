@@ -1,0 +1,3 @@
+interface:
+  display_name: "Vixana Model Diversity"
+  short_description: "Expanded model, preprocessing, ensemble, and plateau-escape strategy layer for Vixana."

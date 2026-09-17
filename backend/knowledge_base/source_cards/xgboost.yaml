@@ -1,0 +1,7 @@
+id: xgboost
+title: XGBoost
+trusted_level: library_docs
+topics: [gradient boosting, tabular boosting, categorical support]
+primary_urls:
+  - https://xgboost.readthedocs.io/
+

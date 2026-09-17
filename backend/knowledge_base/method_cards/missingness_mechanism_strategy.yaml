@@ -1,0 +1,657 @@
+id: missingness_mechanism_strategy
+name: Missingness Mechanism Strategy
+version: 1.0.0
+stage: stage_1_data_reasoning
+type: kb_method_card
+status: active
+
+summary: >
+  Teaches Stage 1 Data Reasoning how to analyze missing values in tabular
+  datasets, distinguish target missingness from feature missingness, prevent
+  silent row/column drops, create missingness indicators, choose imputation
+  strategies, and require ablation before trusting missingness-generated
+  features.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_drop_rows_silently: false
+  may_drop_columns_silently: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+
+artifacts:
+  primary_report: missingness_strategy_report.json
+  optional_reports:
+    - missingness_indicator_plan.json
+    - missingness_row_drop_warning.json
+    - missingness_ablation_plan.json
+
+mapped_tools:
+  - MissingnessMechanismTool
+  - FeatureAblationSelectionTool
+  - ValidationStrategyTool
+  - EvidenceLedgerAuditTool
+
+mapped_skills:
+  - small_dataset
+  - many_features
+  - dataset_domain_detective
+  - leakage_investigator
+
+mapped_kb_queries:
+  - missing values tabular imputation missingness indicators validation ablation
+  - MCAR MAR MNAR missingness mechanism tabular machine learning
+  - missing data leakage imputation validation strategy
+  - safe row drop column drop missingness reporting
+
+problem_patterns:
+  - id: target_missingness
+    description: Target has missing values.
+    severity: high
+    action: defer_to_target_semantics_and_repair
+    note: >
+      Missing target values are not feature missingness. Do not impute target
+      values. Use target_semantics_and_repair.
+
+  - id: low_feature_missingness
+    description: A small percentage of feature values are missing.
+    severity: low
+    action: impute_with_simple_strategy_and_report
+
+  - id: medium_feature_missingness
+    description: A meaningful but manageable percentage of feature values are missing.
+    severity: medium
+    action: impute_and_consider_missingness_indicators
+
+  - id: high_feature_missingness
+    description: A feature has high missingness but may still contain signal.
+    severity: high
+    action: create_indicator_and_ablation_before_dropping
+
+  - id: extreme_feature_missingness
+    description: A feature is mostly missing.
+    severity: high
+    action: compare_keep_with_indicator_vs_drop_column
+
+  - id: row_wise_missingness_cluster
+    description: Some rows have many missing fields.
+    severity: medium
+    action: create_row_missing_count_feature_and_report
+
+  - id: group_dependent_missingness
+    description: Missingness differs by category, group, time, or domain segment.
+    severity: high
+    action: investigate_missingness_as_signal
+
+  - id: target_dependent_missingness
+    description: Missingness appears associated with the target.
+    severity: high
+    action: create_missingness_indicator_ablation_and_leakage_review
+
+  - id: missingness_from_test_only
+    description: Missingness distribution differs strongly between train and test.
+    severity: high
+    action: warn_distribution_shift_and_validation_review
+
+  - id: missingness_leakage_risk
+    description: Missingness may encode post-outcome behavior or data collection process.
+    severity: high
+    action: request_leakage_investigation
+
+trigger_conditions:
+  always_consider_when:
+    - stage == "stage_1_data_reasoning"
+    - feature_missing_count_total > 0
+
+  strongly_select_when:
+    - missingness_level in ["medium", "high", "extreme"]
+    - any_feature_missing_pct > 10
+    - rows_with_any_missing_pct > 20
+    - row_drop_pct_if_na_dropped > 5
+    - missingness_differs_by_target == true
+    - missingness_differs_by_group == true
+    - train_test_missingness_shift == true
+    - high_missingness_columns_count > 0
+    - small_dataset == true and missingness_exists == true
+
+  defer_when:
+    - target column is invalid
+    - profile summary is incomplete
+    - missingness statistics are unavailable
+
+  skip_when:
+    - no feature missing values exist
+    - stage is not stage_1_data_reasoning
+    - modeling is blocked due to invalid target
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - n_rows
+    - n_cols
+    - target_col
+    - target_missing_count
+    - target_missing_pct
+    - missing_by_column
+    - missing_pct_by_column
+    - rows_with_any_missing_count
+    - rows_with_any_missing_pct
+    - row_missing_count_summary
+    - numeric_columns
+    - categorical_columns
+    - datetime_columns
+    - high_cardinality_columns
+    - target_summary
+    - sample_is_redacted
+
+  optional_fields:
+    - missingness_by_target_summary
+    - missingness_by_group_summary
+    - train_test_missingness_shift_summary
+    - missingness_correlation_summary
+    - domain_assessment
+    - row_drop_estimate
+    - column_drop_candidates
+    - user_task_hint
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate missing counts
+    - missing percentages
+    - dtype summaries
+    - column names
+    - redacted target association summaries
+    - train/test missingness distribution summaries
+    - row-drop estimates
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+missingness_mechanisms:
+  - id: MCAR
+    name: Missing Completely At Random
+    description: Missingness appears unrelated to observed features or target.
+    clues:
+      - missingness spread randomly
+      - no strong group differences
+      - no strong target association
+    recommended_strategy:
+      - simple_imputation
+      - optional_missingness_indicator_if_model_benefits
+    risk_level: low
+
+  - id: MAR
+    name: Missing At Random
+    description: Missingness depends on observed features or groups.
+    clues:
+      - missingness differs by category
+      - missingness differs by time period
+      - missingness differs by domain segment
+    recommended_strategy:
+      - group_aware_imputation_if_safe
+      - missingness_indicators
+      - ablation_against_simple_imputation
+    risk_level: medium
+
+  - id: MNAR
+    name: Missing Not At Random
+    description: Missingness itself may carry predictive meaning or data collection bias.
+    clues:
+      - missingness strongly associated with target summary
+      - missingness caused by post-outcome process
+      - missingness differs in suspicious operational way
+    recommended_strategy:
+      - missingness_indicators
+      - leakage_review
+      - validation_strategy_review
+      - report_bias_warning
+    risk_level: high
+
+  - id: UNKNOWN
+    name: Unknown Missingness Mechanism
+    description: Not enough evidence to classify missingness mechanism.
+    clues:
+      - incomplete profile
+      - missingness summary unavailable
+    recommended_strategy:
+      - conservative_imputation
+      - log_missing_evidence
+      - request_more_profile_statistics
+    risk_level: medium
+
+feature_missingness_policy:
+  low_missingness:
+    threshold_pct_max: 5
+    recommended_actions:
+      - simple_numeric_imputation
+      - simple_categorical_imputation
+      - report_counts
+    warning: Do not silently drop rows.
+
+  medium_missingness:
+    threshold_pct_min: 5
+    threshold_pct_max: 30
+    recommended_actions:
+      - impute
+      - add_missing_indicator_for_selected_columns
+      - compare_with_baseline
+    warning: Missingness may be predictive and should be ablated.
+
+  high_missingness:
+    threshold_pct_min: 30
+    threshold_pct_max: 70
+    recommended_actions:
+      - add_missing_indicator
+      - test_keep_vs_drop_column
+      - use model-family-aware handling
+    warning: Do not drop high-missingness columns blindly.
+
+  extreme_missingness:
+    threshold_pct_min: 70
+    recommended_actions:
+      - create_drop_vs_indicator_ablation
+      - preserve report warning
+      - skip if no plausible signal and too sparse
+    warning: Mostly missing columns can still leak process information.
+
+row_drop_policy:
+  never_drop_silently: true
+  warning_threshold_pct: 5
+  critical_threshold_pct: 20
+
+  allowed_drop_when:
+    - row_drop_pct <= 5
+    - dropped rows are only due to invalid features, not target repair
+    - drop is reported in artifact
+    - remaining_rows are enough for validation
+
+  warn_or_block_when:
+    - row_drop_pct > 5
+    - small_dataset == true
+    - minority_class_rows_are_dropped == true
+    - row_drop_changes_target_distribution == true
+
+  block_by_default_when:
+    - row_drop_pct > 20
+    - validation becomes unreliable
+    - target distribution is strongly changed
+    - minority class disappears
+
+  required_report_fields:
+    - original_n_rows
+    - remaining_n_rows
+    - dropped_row_count
+    - dropped_row_pct
+    - reason_for_drop
+    - target_distribution_before
+    - target_distribution_after
+    - bias_warning
+
+column_drop_policy:
+  never_drop_silently: true
+
+  allowed_drop_when:
+    - column_missing_pct is extreme
+    - column has no usable signal
+    - drop is compared with keep_plus_indicator
+    - artifact records reason
+
+  block_or_warn_when:
+    - column appears domain-important
+    - column missingness may be target-dependent
+    - column missingness differs between train/test
+    - column is used by a skill-generated hypothesis
+
+imputation_strategies:
+  numeric:
+    default_candidates:
+      - median_imputation
+      - mean_imputation_when_distribution_is_stable
+      - constant_imputation_when_missingness_is_semantic
+    indicator_policy: add_indicator_when_missing_pct_above_5_or_target_association_exists
+    warnings:
+      - Fit imputer only on training fold.
+      - Do not use validation/test statistics.
+
+  categorical:
+    default_candidates:
+      - most_frequent_imputation
+      - missing_token_imputation
+    missing_token_values:
+      - "__MISSING__"
+      - "Unknown"
+    indicator_policy: missing token may already act as indicator
+    warnings:
+      - High-cardinality categoricals require encoding strategy.
+      - Missing token should not create target leakage.
+
+  datetime:
+    default_candidates:
+      - missing_indicator
+      - extract_safe_components_if_datetime_supported
+    warnings:
+      - Time-series execution is disabled unless tested executor exists.
+      - Do not create future-leaking datetime features.
+
+  boolean:
+    default_candidates:
+      - missing_token_or_tristate
+      - indicator
+    warnings:
+      - Missing boolean can carry semantic meaning.
+
+validation_requirements:
+  - id: train_fold_only_imputation
+    description: Imputation statistics must be fit only on train folds.
+    severity: critical
+
+  - id: same_split_for_ablation
+    description: Missingness strategy comparisons must use the same validation split.
+    severity: high
+
+  - id: target_distribution_after_row_drop
+    description: If rows are dropped, target distribution before/after must be compared.
+    severity: high
+
+  - id: missingness_indicator_ablation
+    description: Missingness indicators should be tested against baseline when added.
+    severity: medium
+
+  - id: test_distribution_shift
+    description: Train/test missingness differences should trigger validation/report warning.
+    severity: high
+
+forbidden_actions:
+  - id: impute_target_values
+    description: Never impute or invent missing target values.
+    severity: critical
+
+  - id: silent_drop_rows
+    description: Never drop rows without reporting count and percentage.
+    severity: critical
+
+  - id: silent_drop_columns
+    description: Never drop columns without reporting reason and ablation when needed.
+    severity: high
+
+  - id: fit_imputer_on_full_dataset
+    description: Never fit imputation statistics on full data before validation split.
+    severity: critical
+
+  - id: use_validation_or_test_statistics
+    description: Never use validation/test data to fit imputers or encoders.
+    severity: critical
+
+  - id: assume_missingness_is_noise
+    description: Missingness can be predictive or leakage; do not ignore it.
+    severity: high
+
+  - id: hide_missingness_report
+    description: All missingness decisions must appear in final report.
+    severity: high
+
+recommended_actions:
+  - id: create_missingness_report
+    tool: MissingnessMechanismTool
+    artifact: missingness_strategy_report.json
+    reason: Summarize missingness levels, mechanism hypothesis, row/column risks, and strategy.
+
+  - id: create_missingness_indicator_plan
+    tool: MissingnessMechanismTool
+    artifact: missingness_indicator_plan.json
+    reason: Identify columns where missingness indicators are likely useful.
+
+  - id: create_ablation_plan
+    tool: FeatureAblationSelectionTool
+    artifact: missingness_ablation_plan.json
+    reason: Compare baseline imputation against missingness indicators and drop/keep variants.
+
+  - id: review_validation_strategy
+    tool: ValidationStrategyTool
+    artifact: missingness_validation_review.json
+    reason: Ensure imputation and missingness features are fit safely within folds.
+
+executable_hypotheses:
+  - hypothesis_id: missingness_indicator_ablation_001
+    claim: Missingness indicators may improve validation because missingness can carry signal.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare simple imputation baseline vs imputation plus indicators using same split.
+    expected_gain: 0.01
+    risk_flags:
+      - must_ablate_missingness_strategy
+      - train_fold_only_imputation
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: high_missing_column_keep_vs_drop_001
+    claim: High-missingness columns should be compared as keep-plus-indicator vs dropped.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Use same validation strategy and report score delta.
+    expected_gain: 0.0
+    risk_flags:
+      - high_missingness_column
+      - no_blind_column_drop
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: row_drop_bias_check_001
+    claim: Dropping rows with missing feature values may bias validation or class balance.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - MissingnessMechanismTool
+      - ValidationStrategyTool
+    validation_requirement: Compare target/class distribution before and after row drop.
+    expected_gain: 0.0
+    risk_flags:
+      - row_drop_bias
+      - must_report_drop_percentage
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: missingness_leakage_review_001
+    claim: Missingness may encode post-outcome or target-dependent processes.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - MissingnessMechanismTool
+      - LeakageInvestigatorTool
+    validation_requirement: If missingness is target-dependent, perform leakage review before Stage 2.
+    expected_gain: 0.0
+    risk_flags:
+      - missingness_leakage_risk
+      - validation_leakage_risk
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: missingness_strategy_report.json
+  schema:
+    run_id: string
+    stage: stage_1_data_reasoning
+    n_rows: integer
+    n_cols: integer
+    target_col: string
+    target_missing_count: integer
+    feature_missing_count_total: integer
+    rows_with_any_missing_count: integer
+    rows_with_any_missing_pct: float
+    missingness_level: none | low | medium | high | extreme
+    mechanism_hypothesis: MCAR | MAR | MNAR | UNKNOWN
+    high_missingness_columns: list
+    extreme_missingness_columns: list
+    row_drop_warning: boolean
+    row_drop_estimate_pct: float
+    imputation_plan: list
+    missing_indicator_plan: list
+    column_drop_ablation_plan: list
+    validation_warnings: list
+    leakage_warnings: list
+    executable_hypotheses: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      keeper_unchanged: true
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_tools
+      - skipped_tools
+      - reason
+      - risk_flags
+      - expected_artifacts
+
+  to_data_reasoner:
+    include:
+      - missingness_level
+      - mechanism_hypothesis
+      - row_drop_warning
+      - imputation_plan
+      - executable_hypotheses
+
+  to_modeling_reasoner:
+    include:
+      - imputation_plan
+      - missing_indicator_plan
+      - ablation_requirements
+      - validation_warnings
+
+  to_critic_agent:
+    include:
+      - forbidden_actions_checked
+      - row_drop_warnings
+      - validation_safety_risks
+      - leakage_warnings
+
+stage_2_handoff:
+  allowed_when:
+    - target_valid == true
+    - missingness_strategy_report_exists == true
+    - row_drop_pct <= 5 or row_drop_confirmed == true
+    - imputation_strategy_is_fold_safe == true
+    - critical_missingness_leakage_unresolved == false
+
+  blocked_when:
+    - impute_target_values_requested == true
+    - row_drop_pct > 20
+    - row_drop_changes_target_distribution_critically == true
+    - imputer_requires_full_dataset_statistics == true
+    - critical_missingness_leakage_unresolved == true
+
+trace_events:
+  - missingness_strategy_started
+  - target_missingness_separated
+  - feature_missingness_profiled
+  - row_missingness_profiled
+  - missingness_mechanism_hypothesized
+  - row_drop_warning_created
+  - imputation_plan_created
+  - missingness_indicator_plan_created
+  - missingness_ablation_hypotheses_created
+  - missingness_strategy_report_written
+  - missingness_strategy_completed
+
+tests:
+  - id: test_no_missing_values_skips
+    given:
+      feature_missing_count_total: 0
+      target_missing_count: 0
+    expect:
+      decision: skip
+      reason: no_feature_missing_values
+
+  - id: test_target_missing_deferred_to_target_card
+    given:
+      target_missing_pct: 8
+      feature_missing_count_total: 0
+    expect:
+      action: defer_to_target_semantics_and_repair
+      forbidden:
+        - impute_target_values
+
+  - id: test_medium_missingness_selects_indicator_ablation
+    given:
+      missingness_level: medium
+      any_feature_missing_pct: 12
+    expect:
+      required_tool:
+        - MissingnessMechanismTool
+        - FeatureAblationSelectionTool
+      hypothesis_id: missingness_indicator_ablation_001
+
+  - id: test_high_missing_column_keep_vs_drop
+    given:
+      column_missing_pct: 65
+    expect:
+      hypothesis_id: high_missing_column_keep_vs_drop_001
+      forbidden:
+        - silent_drop_columns
+
+  - id: test_row_drop_over_5_warns
+    given:
+      row_drop_pct_if_na_dropped: 8
+    expect:
+      row_drop_warning: true
+      artifact: missingness_row_drop_warning.json
+
+  - id: test_row_drop_over_20_blocks_by_default
+    given:
+      row_drop_pct_if_na_dropped: 25
+    expect:
+      stage_2_handoff_status: blocked
+
+  - id: test_imputer_train_fold_only
+    given:
+      imputer_fit_scope: full_dataset
+    expect:
+      decision: block
+      reason: fit_imputer_on_full_dataset
+
+  - id: test_missingness_target_dependent_requests_leakage_review
+    given:
+      missingness_differs_by_target: true
+    expect:
+      required_tool: LeakageInvestigatorTool
+      hypothesis_id: missingness_leakage_review_001
+
+report_wording:
+  good:
+    - Missingness strategy was tested through ablation.
+    - Rows were not dropped silently; drop percentage was reported.
+    - Missingness indicators trained but were not promoted because score was lower.
+    - Missing target values were handled by target semantics repair, not imputation.
+
+  bad:
+    - Dropped all missing rows automatically.
+    - Filled missing targets.
+    - Missing values are just noise.
+    - Used validation data to compute imputation statistics.
+
+final_principle: >
+  Missingness is evidence. Treat it as a modeling hypothesis, a possible bias,
+  or a leakage warning — never as something to hide with silent cleanup.

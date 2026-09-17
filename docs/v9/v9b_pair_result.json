@@ -1,0 +1,46 @@
+{
+  "pre_registration": "892d467",
+  "N_budget": 40,
+  "admissible_at": 0.2,
+  "grammar": "v9.framing.2.0.0",
+  "studies": {
+    "v6_cls": {
+      "single_pool": 35,
+      "single_winners_discarded": 2,
+      "pairs_tested": 150,
+      "pair_wins": 1,
+      "q": 0.006666666666666667,
+      "p_blind_best_of_N": 0.23475522271796356,
+      "branch": "BRANCH_2_THIRD_STUDY_REQUIRED",
+      "distinct_column_pairs_among_winners": 1,
+      "largest_column_pair_share": 1.0,
+      "winner_column_pairs": {
+        "('Position_Type', 'Sprint_40yd')": 1
+      },
+      "winners": [
+        {
+          "framing": "identity | Position_Type != 'other_special' & Sprint_40yd >= 4.43 | balanced_accuracy",
+          "mean_delta": 0.006075313807531369,
+          "stdev_delta": 0.002829500436970549,
+          "columns": [
+            "Position_Type",
+            "Sprint_40yd"
+          ]
+        }
+      ]
+    },
+    "v6_reg": {
+      "single_pool": 29,
+      "single_winners_discarded": 0,
+      "pairs_tested": 150,
+      "pair_wins": 0,
+      "q": 0.0,
+      "p_blind_best_of_N": 0.0,
+      "branch": "BRANCH_3_NO_COMPOSITIONAL_WINNERS",
+      "distinct_column_pairs_among_winners": 0,
+      "largest_column_pair_share": null,
+      "winner_column_pairs": {},
+      "winners": []
+    }
+  }
+}

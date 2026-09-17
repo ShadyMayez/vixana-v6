@@ -1,0 +1,7 @@
+id: tsfresh
+title: tsfresh
+trusted_level: library_docs
+topics: [time series feature extraction]
+primary_urls:
+  - https://tsfresh.readthedocs.io/
+

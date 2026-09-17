@@ -1,0 +1,31 @@
+{
+  "baseline_mean": 0.7200145048814505,
+  "family": "lightgbm",
+  "groups": {
+    "missing_indicators (Age EXCLUDED)": {
+      "consistent": false,
+      "directional_consistency": 0.0,
+      "exceeds_mde": false,
+      "mean_delta": 0.0,
+      "n_pairs": 15,
+      "paired_mde": 0.0,
+      "promote": false,
+      "sd_of_differences": 0.0
+    },
+    "missing_indicators (Age INCLUDED)": {
+      "consistent": false,
+      "directional_consistency": 0.0,
+      "exceeds_mde": false,
+      "mean_delta": 0.0,
+      "n_pairs": 15,
+      "paired_mde": 0.0,
+      "promote": false,
+      "sd_of_differences": 0.0
+    }
+  },
+  "post_outcome_excluded": [
+    "Age"
+  ],
+  "schema_version": "vixana.accuracy.phase7-ablations.1",
+  "study_id": "v6_cls"
+}

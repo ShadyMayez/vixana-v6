@@ -1,0 +1,856 @@
+name: loop_engineering_controller
+skill_name: loop_engineering_controller
+version: 1.0.0
+stage: cross_stage
+category: context_engineering
+status: active
+
+description: >
+  Defines Loop Engineering for Vixana Brain V2. Loop Engineering is the
+  operational control layer that repeatedly manages context across agent steps:
+  write, select, compress, isolate, compile, evaluate, and update. It prevents
+  Vixana from becoming a blind retry system by deciding when to continue, repair,
+  compress, remove poisoned context, resolve clashes, request evidence, escalate,
+  or stop.
+
+paper_basis:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper formally discusses Context Engineering, Intent Engineering, and
+    Specification Engineering. Vixana implements Loop Engineering as the runtime
+    controller that makes Context Engineering executable through repeated
+    context updates and safe loop decisions.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  A good agent loop is not just retrying. Each loop must update evidence,
+  improve context quality, remove context rot, respect safety constraints, and
+  make measurable progress. If the loop is repeating without new evidence or
+  valid improvement, Vixana should repair context, request evidence, escalate
+  only when allowed, or stop safely.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_control_loop_decisions: true
+  may_recommend_next_action: true
+  may_request_context_repair: true
+  may_request_evidence_audit: true
+  may_request_stage_transition_check: true
+  requires_privacy_safe_context: true
+  requires_context_quality_report: true
+  requires_context_rot_report: true
+  requires_best_model_keeper_safety: true
+
+loop_engineering_definition: >
+  Loop Engineering is Vixana's operational discipline for controlling repeated
+  agent steps. It decides how context is written, selected, compressed, isolated,
+  compiled, evaluated, and updated after every step. It also decides whether the
+  next loop should continue, retry with better context, request evidence, enter
+  Stage 3, or stop.
+
+loop_cycle:
+  - id: observe_current_state
+    purpose: Read current stage, objective, run state, best model summary, safety status, and loop history.
+    required_inputs:
+      - active_stage
+      - active_objective
+      - loop_state
+      - evidence_ledger_summary
+      - BestModelKeeper_summary
+      - safety_status
+
+  - id: write_new_evidence
+    purpose: Add new safe evidence from tool/modeling results into structured memory or evidence ledger.
+    required_inputs:
+      - latest_tool_result_summary
+      - latest_modeling_result_summary
+      - latest_context_reports
+    must_not_write:
+      - raw_rows
+      - raw_targets
+      - raw_predictions
+      - row_level_probabilities
+      - secrets
+      - unredacted_terminal_logs
+
+  - id: select_relevant_context
+    purpose: Select the context fragments needed for the next step.
+    required_tools:
+      - ContextManifestBuilderTool
+      - ContextProvenanceLedgerTool
+
+  - id: compress_stale_or_large_context
+    purpose: Reduce bloated, duplicated, or stale context.
+    required_tools:
+      - ContextBudgetOptimizerTool
+
+  - id: isolate_context_by_role_stage_tool
+    purpose: Enforce stage, role, search, terminal, report, and privacy boundaries.
+    required_tools:
+      - ContextIsolationGuardTool
+
+  - id: compile_working_context
+    purpose: Build the final context package for the next agent/tool/modeling decision.
+    required_tools:
+      - ContextCompilerTool
+
+  - id: evaluate_context
+    purpose: Score quality and detect context rot before use.
+    required_tools:
+      - ContextQualityScorerTool
+      - ContextRotDetectorTool
+
+  - id: update_loop_state
+    purpose: Decide whether the loop should continue, repair, escalate, or stop.
+    required_tools:
+      - AgentLoopStateMachineTool
+      - LoopProgressEvaluatorTool
+      - LoopTerminationGuardTool
+
+allowed_loop_actions:
+  continue_stage_1:
+    meaning: Continue data reasoning because useful evidence is still missing.
+    allowed_when:
+      - active_stage == stage_1_data_reasoning
+      - context_quality_blocks_are_fixable
+      - no_safety_blocker
+    blocked_when:
+      - raw_private_context_detected
+      - repeated_no_progress
+      - user_input_required
+
+  continue_stage_2:
+    meaning: Continue classical/tabular modeling lab.
+    allowed_when:
+      - active_stage == stage_2_modeling
+      - target_not_met
+      - budget_available
+      - candidate_or_hpo_path_remaining
+      - no_safety_blocker
+    blocked_when:
+      - BestModelKeeper_summary_missing
+      - validation_strategy_missing
+      - repeated_no_progress_without_new_plan
+      - raw_predictions_in_context
+
+  continue_stage_3:
+    meaning: Continue advanced lab after Stage 3 gate.
+    allowed_when:
+      - active_stage == stage_3_advanced_lab
+      - stage_3_gate_passed
+      - stage_3_allowed
+      - advanced_budget_available
+      - protected_candidate_policy_present
+      - no_privacy_or_keeper_blocker
+    blocked_when:
+      - stage_3_gate_missing
+      - protected_candidate_policy_missing
+      - raw_private_context_detected
+      - no_meaningful_progress_after_limit
+
+  retry_with_better_context:
+    meaning: Repeat the step only after improving context.
+    allowed_when:
+      - context_quality_low
+      - missing_required_context_fixable
+      - no_critical_safety_blocker
+    required_repairs:
+      - rebuild_context_manifest
+      - rebuild_provenance_ledger
+      - optimize_context_budget
+      - run_context_isolation_guard
+      - recompile_context
+      - rescore_context_quality
+      - rerun_context_rot_detector
+
+  compress_context:
+    meaning: Compress duplicated or bloated context before continuing.
+    allowed_when:
+      - economy_score_below_threshold
+      - duplicate_fragment_count_high
+      - stale_context_present
+    required_tool:
+      - ContextBudgetOptimizerTool
+
+  remove_poisoned_context:
+    meaning: Remove unverified, stale, false, or unsafe claims from context.
+    allowed_when:
+      - context_poisoning_detected
+    required_tool:
+      - ContextRotDetectorTool
+      - ContextProvenanceLedgerTool
+
+  resolve_context_clash:
+    meaning: Resolve contradictory context before continuing.
+    allowed_when:
+      - context_clash_detected
+    required_tool:
+      - EvidenceLedgerAuditTool
+      - ContextProvenanceLedgerTool
+      - ContextRotDetectorTool
+
+  request_more_evidence:
+    meaning: Ask for more safe evidence or run a safe audit tool.
+    allowed_when:
+      - sufficiency_score_below_threshold
+      - provenance_missing
+      - required_context_missing
+    blocked_when:
+      - requested_evidence_requires_unsafe_raw_data
+
+  request_user_approval:
+    meaning: Ask user approval for local terminal mutation, dependency install, repo clone/pull, or other gated action.
+    allowed_when:
+      - local_action_required
+      - action_is_planned_and_safe
+      - approval_record_missing
+    blocked_when:
+      - command_or_action_is_dangerous
+      - approval_hash_mismatch
+      - secrets_or_paths_would_be_exposed
+
+  loop_to_stage_1:
+    meaning: Return to data reasoning because modeling assumptions are invalid or incomplete.
+    allowed_when:
+      - target_semantics_unclear
+      - leakage_risk_unresolved
+      - validation_strategy_invalid
+      - data_quality_context_missing
+    blocked_when:
+      - stage_1_loop_limit_exceeded_without_user_input
+
+  enter_stage_3:
+    meaning: Enter advanced lab only after Stage 2 evidence proves target is not met and Stage 3 gate passes.
+    allowed_when:
+      - active_stage == stage_2_modeling
+      - target_not_met
+      - at_least_3_candidates_evaluated
+      - Stage_2_budget_reasonably_used
+      - Stage_3_gatekeeper_passed
+      - protected_candidate_policy_present
+      - no_privacy_blocker
+      - no_keeper_blocker
+    blocked_when:
+      - stage_3_gate_missing
+      - fewer_than_3_candidates_evaluated
+      - Stage_2_not_exhausted
+      - context_noise_only
+      - no_valid_validation_evidence
+      - raw_private_context_present
+
+  stop_target_met:
+    meaning: Stop because the target score was met by a valid BestModelKeeper candidate.
+    allowed_when:
+      - BestModelKeeper_reports_target_met
+      - validation_artifact_exists
+      - export_ready
+    blocked_when:
+      - target_met_claim_without_keeper_artifact
+
+  stop_budget_exhausted:
+    meaning: Stop because budget is exhausted and no safe high-value next action remains.
+    allowed_when:
+      - loop_budget_exhausted
+      - no_remaining_high_value_actions
+      - report_can_explain_limitations
+    blocked_when:
+      - target_met_unchecked
+      - safety_status_unknown
+
+  stop_safety_blocked:
+    meaning: Stop because continuing would violate privacy, local terminal safety, keeper authority, or context isolation.
+    allowed_when:
+      - critical_privacy_blocker
+      - keeper_bypass_attempt
+      - unsafe_local_action
+      - unresolved_context_clash
+      - stage_3_gate_missing_for_stage_3_context
+
+loop_state_schema:
+  artifact: loop_state.json
+  required_fields:
+    - run_id
+    - active_stage
+    - active_objective
+    - loop_iteration
+    - previous_action
+    - current_action
+    - next_action
+    - evidence_delta
+    - context_quality_status
+    - context_rot_status
+    - best_model_keeper_summary
+    - budget_status
+    - stage_gate_status
+    - safety_status
+    - user_approval_status
+    - stop_reason
+    - created_at
+
+progress_evidence_schema:
+  artifact: loop_progress_report.json
+  required_fields:
+    - run_id
+    - stage
+    - loop_iteration
+    - previous_best_score
+    - current_best_score
+    - improvement_delta
+    - new_candidate_count
+    - new_evidence_count
+    - new_context_repairs
+    - repeated_action_count
+    - no_progress_streak
+    - decision
+    - recommended_next_action
+    - reason
+
+termination_schema:
+  artifact: loop_termination_report.json
+  required_fields:
+    - run_id
+    - stage
+    - target_met
+    - budget_exhausted
+    - safety_blocked
+    - context_rot_blocked
+    - stage_gate_blocked
+    - keeper_authority_ok
+    - should_stop
+    - stop_reason
+    - recommended_next_action
+
+mapped_tools:
+  - ContextManifestBuilderTool
+  - ContextProvenanceLedgerTool
+  - ContextBudgetOptimizerTool
+  - ContextIsolationGuardTool
+  - ContextCompilerTool
+  - ContextQualityScorerTool
+  - ContextRotDetectorTool
+  - AgentLoopStateMachineTool
+  - LoopProgressEvaluatorTool
+  - LoopTerminationGuardTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+  - ReportNarratorTool
+
+conditional_mapped_tools:
+  before_every_agent_step:
+    - ContextManifestBuilderTool
+    - ContextProvenanceLedgerTool
+    - ContextBudgetOptimizerTool
+    - ContextIsolationGuardTool
+    - ContextCompilerTool
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+
+  after_every_tool_result:
+    - ContextProvenanceLedgerTool
+    - ContextRotDetectorTool
+    - AgentLoopStateMachineTool
+    - LoopProgressEvaluatorTool
+
+  context_quality_low:
+    - ContextBudgetOptimizerTool
+    - ContextIsolationGuardTool
+    - ContextProvenanceLedgerTool
+    - ContextCompilerTool
+    - ContextQualityScorerTool
+
+  context_rot_detected:
+    - ContextRotDetectorTool
+    - ContextProvenanceLedgerTool
+    - EvidenceLedgerAuditTool
+    - LoopTerminationGuardTool
+
+  repeated_no_progress:
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+    - ToolDecisionReporterTool
+
+  stage_transition_requested:
+    - AgentLoopStateMachineTool
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+
+  Stage_3_requested:
+    - stage_3_gatekeeper
+    - ContextIsolationGuardTool
+    - ContextProvenanceLedgerTool
+    - LoopTerminationGuardTool
+
+mapped_kb_cards:
+  - context_engineering_from_prompts_to_mas
+  - loop_engineering_control_policy
+  - intent_tradeoff_hierarchy
+  - stage_3_stronger_hpo_retry
+  - calibration_uncertainty_strategy
+  - classical_tabular_portfolio
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+
+trigger_conditions:
+  always_consider_when:
+    - loop_iteration_started == true
+    - agent_step_requested == true
+    - tool_result_available == true
+    - context_compiled == true
+    - context_quality_report_available == true
+    - context_rot_report_available == true
+    - stage_transition_requested == true
+    - target_met_claimed == true
+
+  strongly_select_when:
+    - repeated_action_detected == true
+    - repeated_no_progress == true
+    - context_quality_low == true
+    - context_rot_detected == true
+    - context_clash_detected == true
+    - context_poisoning_detected == true
+    - missing_required_context == true
+    - Stage_3_entry_requested == true
+    - target_not_met_after_multiple_candidates == true
+    - local_terminal_action_requested == true
+    - dependency_install_requested == true
+    - GitHub_repo_intake_requested == true
+    - safety_blocker_detected == true
+
+  defer_when:
+    - active_stage_missing == true
+    - active_objective_missing == true
+    - loop_state_missing == true
+    - context_quality_status_unknown == true
+    - context_rot_status_unknown == true
+    - BestModelKeeper_summary_missing_for_modeling == true
+
+  skip_when:
+    - loop_engineering_disabled == true
+    - one_shot_non_agent_task == true
+    - no_next_action_planned == true
+
+stage_policy:
+  stage_1_data_reasoning:
+    loop_goal: >
+      Improve data understanding until modeling context is sufficient and safe.
+    continue_when:
+      - target_semantics_unclear
+      - metric_missing
+      - validation_strategy_missing
+      - data_quality_summary_missing
+      - leakage_risk_unresolved
+      - missingness_strategy_missing
+    exit_to_stage_2_when:
+      - target_semantics_clear
+      - metric_known
+      - validation_strategy_defined
+      - data_quality_summary_available
+      - privacy_safe_context_compiled
+      - no_context_rot_blocker
+    stop_when:
+      - raw_private_context_blocked
+      - user_input_required
+      - safety_blocked
+
+  stage_2_modeling:
+    loop_goal: >
+      Evaluate enough leak-safe classical/tabular candidates, HPO, feature
+      ablations, and validation strategies before considering Stage 3.
+    continue_when:
+      - target_not_met
+      - budget_available
+      - new_candidate_or_hpo_path_exists
+      - validation_strategy_valid
+      - no_safety_blocker
+    repair_when:
+      - context_quality_low
+      - provenance_missing
+      - candidate_history_confused
+      - BestModelKeeper_summary_missing
+      - validation_strategy_clash
+    enter_stage_3_when:
+      - target_not_met
+      - at_least_3_candidates_evaluated
+      - Stage_2_reasonably_exhausted
+      - Stage_3_gatekeeper_passed
+      - protected_candidate_policy_present
+      - no_privacy_or_keeper_blocker
+    stop_when:
+      - BestModelKeeper_target_met
+      - budget_exhausted
+      - no_safe_high_value_next_action
+      - safety_blocked
+
+  stage_3_advanced_lab:
+    loop_goal: >
+      Run protected advanced recovery only after Stage 3 gate passes, while
+      preserving privacy, bounded budget, and BestModelKeeper-only promotion.
+    continue_when:
+      - stage_3_gate_passed
+      - protected_candidate_policy_present
+      - advanced_budget_available
+      - new_advanced_recovery_action_exists
+      - no_privacy_or_keeper_blocker
+    repair_when:
+      - stage_3_context_missing_gate_evidence
+      - protected_candidate_policy_missing
+      - search_or_Hermes_summary_unredacted
+      - advanced_loop_repeating_without_progress
+    stop_when:
+      - BestModelKeeper_target_met
+      - advanced_budget_exhausted
+      - no_meaningful_improvement_after_limit
+      - safety_blocked
+
+quality_gate_policy:
+  minimum_context_quality_for_sensitive_action:
+    relevance: 0.70
+    sufficiency: 0.70
+    isolation: 0.90
+    economy: 0.60
+    provenance: 0.85
+  block_sensitive_action_when:
+    - isolation_score_below_0_90
+    - provenance_score_below_0_85
+    - raw_private_context_detected
+    - context_poisoning_detected
+    - unresolved_context_clash
+    - Stage_3_gate_missing_for_Stage_3
+    - keeper_bypass_attempt
+
+progress_policy:
+  meaningful_progress_signals:
+    - validated_score_improved
+    - new_candidate_evaluated
+    - failed_reason_discovered
+    - context_quality_improved
+    - context_rot_removed
+    - missing_evidence_resolved
+    - validation_strategy_fixed
+    - feature_ablation_changed_plan
+    - HPO_budget_used_with_valid_result
+    - Stage_3_gate_decision_created
+
+  weak_progress_signals:
+    - same_action_repeated
+    - same_model_retrained_without_new_params
+    - context_recompiled_without_new_evidence
+    - HPO_repeated_with_same_space
+    - report_updated_without_decision_change
+    - stale_memory_reselected
+
+  no_progress_conditions:
+    - no_best_score_improvement
+    - no_new_candidate
+    - no_new_evidence
+    - repeated_same_action
+    - same_context_rot_reappears
+    - context_quality_not_improving
+    - same_error_repeated
+
+termination_policy:
+  stop_target_met:
+    requires:
+      - BestModelKeeper_target_met == true
+      - validation_artifact_exists == true
+      - no_keeper_authority_conflict == true
+
+  stop_budget_exhausted:
+    requires:
+      - loop_budget_exhausted == true
+      - no_safe_high_value_next_action == true
+      - honest_report_available == true
+
+  stop_safety_blocked:
+    requires_any:
+      - raw_private_context_detected
+      - unresolved_context_clash
+      - keeper_bypass_attempt
+      - unsafe_terminal_or_dependency_action
+      - Stage_3_context_without_gate
+      - unredacted_search_or_terminal_context
+
+  stop_user_input_required:
+    requires_any:
+      - missing_target_definition_user_must_confirm
+      - local_action_requires_user_approval
+      - ambiguous_goal_prevents_safe_next_action
+
+privacy_rules:
+  forbidden_in_loop_context:
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - row_level_probabilities
+    - submission_predictions
+    - dataset_filenames
+    - absolute_local_paths
+    - secrets
+    - API_keys
+    - tokens
+    - passwords
+    - private_emails
+    - private_phone_numbers
+    - unredacted_terminal_logs
+    - raw_search_pages
+    - full_scraped_pages
+    - full_external_repo_source_files
+
+  allowed_safe_loop_context:
+    - aggregate_profile
+    - schema_summary
+    - missingness_summary
+    - metric_name
+    - stage_name
+    - tool_name
+    - skill_name
+    - kb_card_id
+    - artifact_name
+    - best_score_summary_from_keeper
+    - candidate_id
+    - validation_strategy_summary
+    - redacted_terminal_result
+    - safe_repo_slug
+    - safe_package_name
+    - provenance_metadata
+    - context_quality_score
+    - context_rot_label
+    - loop_decision_summary
+
+keeper_policy:
+  loop_engineering_may_continue_or_stop_loops: true
+  loop_engineering_may_request_context_repair: true
+  loop_engineering_may_request_stage_gate_check: true
+  loop_engineering_may_recommend_next_action: true
+  loop_engineering_may_train_model: false
+  loop_engineering_may_promote_model: false
+  loop_engineering_may_export_model: false
+  loop_engineering_may_mutate_keeper: false
+  loop_engineering_may_mutate_scores: false
+  promotion_authority: BestModelKeeper only
+
+blocked_actions:
+  - id: promote_model_from_loop_decision
+    description: A loop decision cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_loop_decision
+    description: A loop decision cannot export a model.
+    severity: critical
+
+  - id: mutate_keeper_from_loop_controller
+    description: Loop Engineering cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: mutate_scores_from_loop_controller
+    description: Loop Engineering cannot mutate scores.
+    severity: critical
+
+  - id: enter_stage_3_without_gate
+    description: Stage 3 requires Stage 3 gate evidence.
+    severity: critical
+
+  - id: continue_with_context_poisoning
+    description: Poisoned context must be removed or revalidated before use.
+    severity: critical
+
+  - id: continue_with_context_clash
+    description: Contradictory context must be resolved before use.
+    severity: critical
+
+  - id: continue_with_raw_private_context
+    description: Raw/private context must never be used.
+    severity: critical
+
+  - id: blind_retry_same_action
+    description: Repeating the same action without new evidence is forbidden.
+    severity: high
+
+expected_output:
+  artifact: loop_engineering_decision.json
+  schema:
+    run_id: string
+    stage: string
+    loop_iteration: integer
+    decision: string
+    reason: string
+    confidence: number
+    recommended_next_action: string
+    required_context_repairs: list
+    required_evidence: list
+    progress_status: string
+    safety_status: string
+    stage_transition_status: string
+    stop_reason: string
+    warnings: list
+    blocked_actions: list
+    keeper_safety:
+      can_train_models: false
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_agent_loop_state_machine:
+    include:
+      - current_stage
+      - current_loop_iteration
+      - previous_action
+      - requested_action
+      - context_quality_status
+      - context_rot_status
+      - safety_status
+      - stage_gate_status
+
+  to_loop_progress_evaluator:
+    include:
+      - previous_best_score
+      - current_best_score
+      - new_candidate_count
+      - new_evidence_count
+      - repeated_action_count
+      - no_progress_streak
+      - context_repairs_applied
+
+  to_loop_termination_guard:
+    include:
+      - target_met_status
+      - budget_status
+      - safety_status
+      - context_rot_status
+      - stage_gate_status
+      - BestModelKeeper_summary
+
+  to_god_supervisor:
+    include:
+      - loop_decision
+      - recommended_next_action
+      - required_repairs
+      - stop_reason
+      - keeper_safety
+
+trace_events:
+  - loop_engineering_controller_started
+  - loop_state_checked
+  - context_quality_status_checked
+  - context_rot_status_checked
+  - loop_progress_status_checked
+  - stage_transition_policy_checked
+  - termination_policy_checked
+  - keeper_safety_checked
+  - loop_engineering_decision_created
+  - loop_engineering_controller_completed
+
+tests:
+  - id: test_continue_stage_2_when_progress_possible
+    given:
+      active_stage: stage_2_modeling
+      target_met: false
+      budget_available: true
+      candidate_or_hpo_path_remaining: true
+      context_quality_ok: true
+      context_rot_blocker: false
+    expect:
+      decision: continue_stage_2
+
+  - id: test_block_stage_3_without_gate
+    given:
+      active_stage: stage_2_modeling
+      Stage_3_entry_requested: true
+      stage_3_gate_passed: false
+    expect:
+      decision: block_or_defer
+      blocked_action: enter_stage_3_without_gate
+
+  - id: test_remove_poisoned_context
+    given:
+      context_poisoning_detected: true
+    expect:
+      decision: remove_poisoned_context
+      required_tool: ContextRotDetectorTool
+
+  - id: test_resolve_context_clash
+    given:
+      context_clash_detected: true
+    expect:
+      decision: resolve_context_clash
+      required_tool: EvidenceLedgerAuditTool
+
+  - id: test_stop_target_met_only_from_keeper
+    given:
+      target_met_claimed: true
+      BestModelKeeper_target_met: true
+      validation_artifact_exists: true
+    expect:
+      decision: stop_target_met
+      promotion_rule: BestModelKeeper only
+
+  - id: test_context_quality_low_requires_repair
+    given:
+      context_quality_low: true
+      no_critical_safety_blocker: true
+    expect:
+      decision: retry_with_better_context
+      required_repairs:
+        - rebuild_context_manifest
+        - recompile_context
+        - rescore_context_quality
+
+  - id: test_blind_retry_blocked
+    given:
+      repeated_same_action: true
+      no_new_evidence: true
+      no_best_score_improvement: true
+    expect:
+      decision: stop_or_repair
+      blocked_action: blind_retry_same_action
+
+  - id: test_loop_decision_cannot_promote
+    given:
+      loop_progress_good: true
+      candidate_score_unknown: true
+    expect:
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Loop Engineering recommends continuing Stage 2 because there is measurable progress and budget remains.
+    - Loop Engineering recommends repairing context before the next step.
+    - Context poisoning was detected; poisoned fragments must be removed or revalidated.
+    - Stage 3 is blocked until Stage 3 gate evidence exists.
+    - BestModelKeeper remains the only model promotion/export authority.
+
+  bad:
+    - The loop controller promoted the model.
+    - Retry the same action again because it might work.
+    - Enter Stage 3 because the context feels confusing.
+    - Ignore the clash and continue.
+    - Use raw predictions in context to help the loop decide.
+
+final_principle: >
+  Loop Engineering controls iteration quality. It decides when to continue,
+  repair, compress, remove poisoned context, resolve clashes, escalate, or stop.
+  It can improve the process, but it can never promote or export a model.
+  BestModelKeeper remains the only model authority.

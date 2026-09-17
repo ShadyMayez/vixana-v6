@@ -1,0 +1,15 @@
+id: data_quality
+title: Data Quality Audit
+category: data_quality
+problem_patterns: [suspicious labels, duplicates, malformed rows, inconsistent categories, underperforming groups, silent upstream quality drift]
+trigger_conditions: [warnings_not_empty, malformed_rows_detected, duplicate_risk, target_repair_applied, unstable_ceiling_detected]
+diagnostic_tests: [label_audit, duplicate_check, category_consistency_check, malformed_row_scan, underperforming_group_scan, dataset_fingerprint_compare]
+recommended_interventions: [label_audit_report, duplicate_removal_check, category_normalization, cleanlab_if_available, schema_expectation_check, drift_check, dataset_version_audit]
+anti_patterns: [trusting repaired targets without audit, exporting success with unresolved label quality]
+expected_signal: [score stabilizes after cleanup, leakage warnings decrease]
+failure_signs: [target remains suspicious, score drops sharply under stricter validation]
+safe_validation_rules: [repeat evaluation after cleanup under same safe split]
+experiment_templates: [data_quality_reaudit, cleanlab_label_screen, schema_and_drift_audit]
+dependencies: [cleanlab]
+source_refs: [sklearn_cv, cleanlab_docs, great_expectations_docs, evidently_docs, dvc_docs]
+priority: 0.96

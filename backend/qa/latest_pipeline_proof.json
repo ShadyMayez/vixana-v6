@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-08-01",
+  "dataset": "test/nada test/train.csv",
+  "target": "Drafted",
+  "development_rows": 2224,
+  "holdout_rows": 557,
+  "fold_assignments": "backend/outputs/run_7fc73ae3a6ff/fold_assignments.json",
+  "recipe": "CatBoost native categoricals; no global target encoding; no physics injection; no balancing",
+  "model": "CatBoost",
+  "trials": 1,
+  "failed_trials": 0,
+  "primary_metric": "balanced_accuracy",
+  "development_oof": {
+    "accuracy": 0.8017086330935251,
+    "balanced_accuracy": 0.7370526513686944,
+    "roc_auc": 0.8220856937118454,
+    "macro_f1": 0.7550082618616728,
+    "fold_std": 0.01360224662737049
+  },
+  "holdout_access": "terminal audit only, after development winner lock",
+  "terminal_holdout": {
+    "accuracy": 0.7755834829443446,
+    "balanced_accuracy": 0.6962801741195093,
+    "macro_f1": 0.7105627450083765,
+    "roc_auc": 0.7860393464865172
+  },
+  "generalization_gap_accuracy": 0.0261251501491805,
+  "status": "complete",
+  "purpose": "locked-fold development evidence after metric/provenance and native categorical recipe repair"
+}

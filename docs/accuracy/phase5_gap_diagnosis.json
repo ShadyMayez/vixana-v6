@@ -1,0 +1,233 @@
+{
+  "adversarial_validation": {
+    "interpretation": "AUC 1.0 with Year is the TEMPORAL_HOLDOUT by design, not a defect. Excluding it leaves AUC 0.7085, which is residual shift in the physical measurements. Tested and rejected: Id as a Year proxy (pearson r=0.0206; excluding Id moved AUC 0.7063->0.7085).",
+    "split_key_excluded": {
+      "exchangeable": false,
+      "excluded": [
+        "Year"
+      ],
+      "mean_auc": 0.7062606165423523,
+      "top": [
+        {
+          "column": "Sprint_40yd",
+          "importance": 0.1399719974544435
+        },
+        {
+          "column": "Broad_Jump",
+          "importance": 0.09975156940321335
+        },
+        {
+          "column": "Weight",
+          "importance": 0.09948113454329376
+        },
+        {
+          "column": "Id",
+          "importance": 0.09762432322854693
+        },
+        {
+          "column": "Bench_Press_Reps",
+          "importance": 0.08508352175057221
+        }
+      ]
+    },
+    "with_split_key": {
+      "mean_auc": 1.0,
+      "top": [
+        {
+          "column": "Year",
+          "importance": 0.8695584466783988
+        },
+        {
+          "column": "Sprint_40yd",
+          "importance": 0.01817099119483916
+        },
+        {
+          "column": "Bench_Press_Reps",
+          "importance": 0.014338621719536954
+        },
+        {
+          "column": "Broad_Jump",
+          "importance": 0.014150467823520044
+        },
+        {
+          "column": "Weight",
+          "importance": 0.012048830604162182
+        }
+      ]
+    }
+  },
+  "attribution": {
+    "confirmation": 0.8292,
+    "development": 0.8006,
+    "evidence": {
+      "binomial_half_width": 0.03191912976845269,
+      "n": 534,
+      "observed_gap": 0.02860000000000007
+    },
+    "label": "sampling_variance",
+    "observed_gap": 0.02860000000000007
+  },
+  "confirmation_interval_n534": {
+    "accuracy": 0.8292,
+    "ci_high": 0.8611191297684527,
+    "ci_low": 0.7972808702315474,
+    "confidence": 0.95,
+    "half_width": 0.03191912976845269,
+    "n": 534,
+    "standard_error": 0.016285569541188875
+  },
+  "confirmation_labels_read": false,
+  "covariate_shift": {
+    "features": [
+      {
+        "column": "Year",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.0,
+        "significant_after_fdr": true,
+        "statistic": 1.0,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Position",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 2.4203755514209365e-20,
+        "significant_after_fdr": true,
+        "statistic": 139.3591212195889,
+        "test": "chi2_contingency"
+      },
+      {
+        "column": "Bench_Press_Reps",
+        "missing_rate_confirmation": 0.26222684703433924,
+        "missing_rate_search": 0.25769230769230766,
+        "p_value": 6.338646508604835e-12,
+        "significant_after_fdr": true,
+        "statistic": 0.16790989070416418,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Age",
+        "missing_rate_confirmation": 0.18834547346514047,
+        "missing_rate_search": 0.13956043956043956,
+        "p_value": 5.743333465022606e-05,
+        "significant_after_fdr": true,
+        "statistic": 0.09973474801061008,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Broad_Jump",
+        "missing_rate_confirmation": 0.2060353798126951,
+        "missing_rate_search": 0.21043956043956044,
+        "p_value": 6.807601126971394e-05,
+        "significant_after_fdr": true,
+        "statistic": 0.1011071376128548,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Weight",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.00013658171489575234,
+        "significant_after_fdr": true,
+        "statistic": 0.0869469760208574,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "School",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.00017584895693997506,
+        "significant_after_fdr": true,
+        "statistic": 320.4234335112695,
+        "test": "chi2_contingency"
+      },
+      {
+        "column": "Position_Type",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.0020454578225253734,
+        "significant_after_fdr": true,
+        "statistic": 20.736725719911032,
+        "test": "chi2_contingency"
+      },
+      {
+        "column": "Vertical_Jump",
+        "missing_rate_confirmation": 0.1914672216441207,
+        "missing_rate_search": 0.2032967032967033,
+        "p_value": 0.04038533731357367,
+        "significant_after_fdr": false,
+        "statistic": 0.061680202369857544,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Sprint_40yd",
+        "missing_rate_confirmation": 0.1383975026014568,
+        "missing_rate_search": 0.006593406593406593,
+        "p_value": 0.21917711520053282,
+        "significant_after_fdr": false,
+        "statistic": 0.043742785686802614,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Shuttle",
+        "missing_rate_confirmation": 0.3777315296566077,
+        "missing_rate_search": 0.30164835164835163,
+        "p_value": 0.33775427411376296,
+        "significant_after_fdr": false,
+        "statistic": 0.04618594896705251,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Id",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.3468197258966837,
+        "significant_after_fdr": false,
+        "statistic": 0.03693096705583698,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Height",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.38704790223802565,
+        "significant_after_fdr": false,
+        "statistic": 0.035718287955540814,
+        "test": "ks_2samp"
+      },
+      {
+        "column": "Player_Type",
+        "missing_rate_confirmation": 0.0,
+        "missing_rate_search": 0.0,
+        "p_value": 0.3890313854425476,
+        "significant_after_fdr": false,
+        "statistic": 1.888190512493501,
+        "test": "chi2_contingency"
+      },
+      {
+        "column": "Agility_3cone",
+        "missing_rate_confirmation": 0.404786680541103,
+        "missing_rate_search": 0.3192307692307692,
+        "p_value": 0.9692558571788582,
+        "significant_after_fdr": false,
+        "statistic": 0.02431043532738448,
+        "test": "ks_2samp"
+      }
+    ],
+    "n_significant_after_fdr": 8,
+    "n_tested": 15
+  },
+  "note": "Confirmation FEATURE frame only; the target column was dropped at the source and assert_no_target_column re-checks it.",
+  "schema_version": "vixana.accuracy.phase5-gap-diagnosis.1",
+  "study_id": "v6_cls",
+  "winners_curse": {
+    "expected_optimism": 0.021162412739949253,
+    "n_candidates": 8,
+    "observed_mean": 0.60864,
+    "observed_sd": 0.014805674587805882,
+    "optimism_p05": 0.00725386123929227,
+    "optimism_p95": 0.037182207233943866,
+    "simulations": 20000
+  }
+}

@@ -1,0 +1,271 @@
+Executive Summary
+We propose building a Hypothesis & HPO Catalog for Vixana that exhaustively enumerates and organizes valid combinations of data preprocessing, feature-engineering, model selection, and hyperparameter settings. The goal is to give Vixana a rich supply of strong candidate pipelines (feature set + model + hyperparameters) so it selects high-quality models rather than relying on blind trial-and-error. This catalog and scheduler will respect Vixana’s constraints (local-first, privacy-safe, standard Python libs) and integrate with its TrafficController, BestModelKeeper, and stage gates.
+Key components include:
+Hypothesis Catalog: a machine-readable list of “hypothesis families” (e.g. “numeric scaling + tree model”, “target encoding + linear model”, etc.), each with template hyperparameter grids.
+Candidate Signatures: structured IDs capturing exactly the data-transform + model + HPO choices, for deduplication and traceability.
+Prioritized Tiers: a staged ordering from fast/cheap defaults up to advanced gated techniques, so that Vixana first tries lightweight models and only escalates when necessary.
+Scheduler & HPO: algorithms (with pseudocode) to generate, prune, and prioritize hypotheses given the dataset and Stage 1 contracts, respecting budget and plateau rules.
+Artifact Schemas: JSON/YAML schemas for outputs like hypothesis_catalog.json, candidate_signature_registry.json, and candidate_queue.json.
+Integration Notes: how these pieces plug into Vixana’s TrafficController, EvidenceStore, BestModelKeeper, etc.
+We also include tables comparing model families (e.g. decision trees, ensembles, linear, NN) by complexity and cost, recommended HPO ranges, and a mermaid flowchart for hypothesis scheduling. All recommendations are backed by references to documentation and ML best practices.
+
+Goals, Scope & Constraints
+Goal: Provide Vixana with a comprehensive, yet modular catalog of preprocessing/feature/model/hyperparameter combinations (“hypotheses”). Enable the TrafficController to schedule and test only strong, distinct candidates, avoiding duplication and dead ends.
+Scope: Tabular supervised learning (classification/regression). Covers data types (numeric/categorical/datetime), missingness, encoders, feature interactions, etc., and all major model families (trees, linear/logistic, ensembles, calibrators, neural networks).
+Constraints:
+Local-first & Privacy-safe: No cloud APIs, no raw data leakage. All feature transforms and model training use local libraries (scikit-learn, LightGBM, XGBoost, PyTorch, etc.) on sanitized data. Reports must never contain raw rows, raw targets, private IDs or absolute paths.
+Python Standard/Allowed Libs: Use widely-used, well-maintained Python libraries. Core logic should rely on standard modules; optional adapters for advanced models (Flaml, LightGBM, etc.).
+BestModelKeeper Authority: Only BestModelKeeper can officially “promote” or export a model. Candidates may be trained or calibrated but cannot override the keeper without evidence (final validation score)【10†L73-L81】.
+Governance Rules: All hypotheses must obey Stage 1 contracts (e.g. no using features not allowed by contract), and no pipeline leaks information about the target (no target encoders leaking test labels, etc.)【16†L61-L64】.
+
+Key Attributes to Cover
+We break down the hypothesis space into categories. Each hypothesis entry will specify:
+Data Types & Missingness:
+Column types (numeric, categorical, datetime, text, etc.).
+Missing-data handling: e.g. drop columns/rows with >X% missing, or impute with mean/median/most-frequent (for numeric) or constant/most-frequent (for categorical).
+External imputer: K-Nearest Neighbors, iterated (IterativeImputer), or indicators for missingness【13†L159-L167】.
+Data Leakage Guards:
+Exclude ID or timestamp columns that predict the target (target leakage)【16†L61-L64】.
+For time-series/grouped data, use time-aware or group-split strategies.
+No peeking at target values (e.g. target encoders must use cross-validation or be Stage 3 only with strict guards).
+Data Preprocessing:
+Scaling: None (tree-based), standardize (StandardScaler), normalize (MinMaxScaler), robust (RobustScaler), Yeo-Johnson/PCA (if continuous).
+Encoding (categorical):
+One-hot encoding (for low-cardinal categories).
+Ordinal encoding (if meaningful order or fallback).
+Hashing or count/frequency encoding.
+Target encoding (with proper CV to avoid leakage).
+Embedding (learned) for NN models.
+Feature Interactions / Selection:
+Pairwise interactions (PolynomialFeatures) or learned (e.g. embeddings) for trees/linear.
+Automatic feature crosses for linear/GBM.
+Feature selection (VarianceThreshold, univariate, etc.) or none.
+Datetime/Text:
+Extract datetime parts (year, month, etc.) when applicable.
+Text vectorization as character or token counts (rare in tabular).
+Target Types & Validation:
+Binary vs multiclass vs regression: use appropriate metrics/targets.
+Imbalance adjustments: class weight, SMOTE/undersampling (if safe), or simply stratified sampling.
+Validation strategy: K-Fold CV (stratified if classification), grouped CV, time-series CV.
+OOF out-of-fold predictions for ensembling and calibration.
+Model Families:
+Classical Trees: (LightGBM, XGBoost, CatBoost, HistGBM) with parameters (n_estimators, max_depth, learning_rate, colsample, subsample, reg).
+Linear/Logistic: (ElasticNet, Ridge, Lasso, SGDClassifier) with L1/L2 penalties, C/alpha, etc.
+Calibrated Models: e.g. CalibratedClassifierCV wrapping tree or linear.
+Ensembles: Random Forest, ExtraTrees, Voting/Stacking (with limited stacks), Bagging.
+Nearest Neighbors: KNN (k, weights, metric) for small datasets.
+Naïve Bayes: GaussianNB, etc (fast baseline, categorical if binned).
+Neural Nets (Stage 3): MLP (depth, width, dropout), TabNet, FT-Transformer, SAINT-like (attention) architectures, with configs (learning_rate, batch_size, epochs, optimizer).
+HPO Dimensions:
+Trees/GBM: learning_rate (1e-3–0.3), n_estimators (50–5000), max_depth or num_leaves, subsample (50–100%), colsample, reg_alpha/lambda (0–10), min_child_samples, early_stopping rounds.
+Linear: C or alpha (10^-4–10^4), L1 vs L2 ratio, max_iter.
+NNs: #layers (1–4), units per layer (16–1024), dropout (0–0.5), batch_size (32–512), optimizers (Adam/SGD), lr (1e-5–1e-1), schedulers (cosine, reduce on plateau).
+CV Fold: number of folds (3–10), shuffle/random_state, stratify setting.
+Calibration: use sigmoid vs isotonic with OOF predictions for classification.
+Constraints: All hypotheses must be Python (preferably scikit-learn style) and privacy-safe: no secret features, no data leakage. Use standard libs or well-known open-source (e.g. LightGBM, FLAML).
+
+Hypothesis & Signature Schemas
+We define two JSON/YAML schemas. Each hypothesis entry describes a candidate plan; each signature uniquely identifies a trained candidate.
+# hypothesis_catalog.json schema (YAML)Hypothesis:  id: string       # unique ID (e.g. "enc_Tgt+impute_median+model_LGBM")  preprocessing:    missing: enum[drop, mean, median, mode]   # strategy for numeric missing    impute_categorical: enum[drop, most_frequent, constant]    scaling: enum[none, standard, minmax, robust, pca]    encoding: enum[onehot, ordinal, target, frequency, hash, none]    interaction: boolean    # whether to add polynomial or crossed features  model:    family: enum[tree, linear, knn, bayes, svm, nn]    type: string            # e.g. "LightGBM", "LogisticRegression"    params:                # default hyperparameter grid (could be ranges)      - name: string        values: [list or range]  description: string       # human-readable summary
+# candidate_signature_registry.json schema (YAML)Signature:  candidate_id: string    # unique candidate run ID  hypothesis_id: string   # links to Hypothesis.id  data_contract_version: string  # Stage1 contract version used  feature_transform_hash: string # hash of preprocessing steps  model_hash: string            # hash of model hyperparams  final_score: float  promoted: bool
+Each hypothesis template (row in hypothesis_catalog.json) enumerates a combination of preprocessing and model options. Example hypotheses might be:
+Numeric median imputation + no scaling + One-Hot encoding + LightGBM
+Numeric mean imputation + Standard scaling + Ordinal encoding + Logistic Regression
+Drop missing rows + Hash encoding + XGBoost
+Target encoding (CV-safe) + MinMax scaling + CatBoost
+(Stage 3 gated) Learned embedding + FT-Transformer network
+The schema above is compact; actual implementation may allow more fields (e.g. text features, datetime extraction).
+
+Hypothesis Families & Templates
+We propose organizing hypotheses by “families” and tiers. A family groups similar strategies; e.g.:
+Hypothesis Family
+Example Templates
+Tier
+Numeric Imputation
+mean, median, dropout
+1 (Fast)
+Categorical Encoding
+one-hot, ordinal, target (CV), count
+1–2
+Scaling
+none (trees), StandardScaler, MinMaxScaler, RobustScaler
+1–2
+Model – Trees
+LightGBM, XGBoost, CatBoost, HistGradient
+1 (fast defaults)
+Model – Linear
+Logistic/Linear (L1, L2, ElasticNet)
+1
+Model – Neighbors/Bayes
+KNN (k=5,10), GaussianNB
+1
+Ensembling
+RandomForest, ExtraTrees (low #trees)
+1–2
+Stack/Blend
+Simple stack of top2-3 models
+3 (advanced)
+NN – MLP
+1–2 hidden layers, moderate width
+2
+NN – Attention
+TabNet, FT-Transformer (light config)
+3 (gated)
+Calibration
+Platt scaling, isotonic (with OOF preds)
+2
+Threshold Tuning
+adjust class threshold using validation
+2
+FeatureGen
+PCA for numeric, or “num*(num)”, crosses
+2
+Leakage Guard
+(implicit: skip unsafe features)
+1
+Shortlist (Tier 1): Start with simple imputation (median/most-frequent), no scaling for trees, one-hot for low-card groups (<=10 levels), and core models with default/low tuning. E.g. LightGBM with 100 trees, depth=6, XGBoost, CatBoost, Logistic (C=1), RandomForest (50 trees). These are fast to train【10†L73-L81】.
+Tier 2: Add more hyperparameter variety: lower learning rates + more trees, calibration of trees (CalibratedClassifierCV), encoding alternatives (target encoding with careful CV, hashing for high-card), polynomial interactions, moderate NN (MLP with 1-2 layers), small ensemble stacks.
+Tier 3 (Gated): Only after Stage 2 plateau: deep NN (FT-Transformer, TabNet), heavy HPO (Bayesian optim on LGB/XGB), extensive ensembling/stacking, large neural models. These require more compute and are locked by evidence.
+Example Hypothesis Templates:
+- id: "impute_median+scale_none+encode_onehot+model_LGBM"  preprocessing:    missing: median    impute_categorical: most_frequent    scaling: none    encoding: onehot    interaction: false  model:    family: tree    type: LightGBM    params:      - name: learning_rate; values: [0.1, 0.01]      - name: n_estimators; values: [100, 200, 500]      - name: max_depth; values: [6, 8, 10]      - name: subsample; values: [0.8, 1.0]  description: "LightGBM with median impute, no scaling, one-hot encoding"
+- id: "impute_mean+scale_standard+encode_target+model_Logistic"  preprocessing:    missing: mean    impute_categorical: most_frequent    scaling: standard    encoding: target    interaction: false  model:    family: linear    type: LogisticRegression    params:      - name: penalty; values: ["l2"]      - name: C; values: [0.1, 1.0, 10.0]  description: "Logistic Regression with mean impute, standard scale, target-encode"
+
+Hypothesis Generation & Pruning Algorithm
+We outline pseudocode to generate/prune/prioritize hypotheses based on metadata and Stage1 contract:
+def generate_hypotheses(dataset_meta, contract, budget):    # Start with base options    impute_options = ["median", "most_frequent"] if contract.allow_impute else ["drop"]    encode_options = ["onehot", "ordinal"] + (["target"] if contract.allow_target_encode else [])    scale_options = ["none", "standard", "minmax"]    model_options = ["LightGBM", "XGBoost", "Logistic", "RandomForest", "CatBoost"]  # Tier1    hypotheses = []    for imp in impute_options:        for enc in encode_options:            for scale in scale_options:                for model in model_options:                    # Check compatibility (e.g. onehot requires <=X levels)                    if enc == "onehot" and max_unique_levels(dataset_meta) > 15:                        continue                    # Create hypothesis entry (fill params later)                    hyp = Hypothesis(imp, enc, scale, model)                    hypotheses.append(hyp)    # Prune trivial duplicates: e.g. median + none is same as mean for robust    hypotheses = prune_similar(hypotheses)    # Prioritize: Tier1 first by default scoring (cheapest first)    hypotheses.sort(key=lambda h: priority_score(h))    return hypotheses[:budget]
+Key points:
+Use dataset_meta (features count, types, cardinalities) and Stage1 contract (e.g. validated target type, allowed features) to filter.
+Pruning: Remove duplicates (e.g. two hypotheses with identical pipeline after ignoring parameter order).
+Prioritization: Score hypotheses by cost: trees with fewer trees or simpler models first; neural or large ensembles last. Could use table weights (see below).
+Budget-aware: Stop when hypotheses exceed compute budget or stage limit.
+Plateau/Stop: After initial trials (say 3 candidates), if no improvement > ε, invoke supervisor to choose loop or escalate.
+Detailed pseudocode for pruning and scheduling would incorporate candidate signatures and history to avoid repeats.
+
+Deduplication & Signature Hashing
+We define a candidate signature that uniquely (deterministically) identifies the data-transformation + model combination. Deduplication prevents Vixana from training effectively duplicate candidates.
+A signature string can concatenate:
+<preproc_specs>|<model_family>|<model_params>
+Then hash (e.g. SHA256) it. For example:
+signature = sha256( f"{sorted(feature_list)}|miss=median|enc=target|scale=standard|model=LightGBM|lr=0.1|trees=100" )
+Rules:
+Sort fields (so order-insensitive).
+Ignore random seeds.
+Combine categorical encoding and numeric steps.
+Treat equivalent strategies as identical (e.g. “drop high-missing-col” vs “mean impute followed by dropping if still missing”; pick canonical representation).
+Use the signature to skip any candidate already attempted under this run (using candidate_signature_registry.json).
+Signature Schema (JSON/YAML):
+Signature:  data_hash: string        # hash of Stage1-prepared dataset version  feature_list: [string]   # list of selected features  missing_strategy: string  encode_strategy: string  scaler: string  model_family: string  model_params: { key: value }  hyperparam_values: { name: value } # chosen HPO values
+Any two candidates with identical Signature (after canonicalization) are considered duplicates. This ensures distinct pipelines.
+Example (pseudocode):
+feat_hash = hash(sorted(column_list))signature = f"{feat_hash}|miss={missing}|enc={encoding}|scale={scale}|model={model}|params={sorted(params_dict.items())}"sig_hash = sha256(signature)if sig_hash in seen_signatures: skip_candidate()else: register_signature(sig_hash)
+
+Default HPO Search Spaces
+We recommend reasonable default ranges (source: docs/FLAML/community practice):
+Decision Trees / Boosting (LightGBM/XGBoost/CatBoost):
+learning_rate: [0.01, 0.1] (often 0.1 or lower)
+n_estimators/trees: [50, 500] initially (scaled by data size)
+max_depth or num_leaves: [6, 10, 20] (FLAML uses leaf-based bounds)【4†L19-L27】.
+subsample (row sampling): [0.5, 1.0]
+colsample_bytree: [0.5, 1.0]
+reg_alpha, reg_lambda: [0, 1.0, 10.0]
+Early stopping on validation (e.g. 10 rounds).
+Random Forest / ExtraTrees:
+n_estimators: [50, 200], max_depth: [None, 10, 20], max_features: [auto, sqrt].
+Linear Models:
+C (inverse reg): [0.01, 100] (log-space) for logistic; penalty: L1, L2, or elastic.
+For regression: alpha (Ridge/Lasso) in [0.0001, 10] (log-scale).
+KNN:
+n_neighbors: [3,5,10], weights: [uniform, distance].
+Naïve Bayes:
+Usually no HPO (use default).
+Neural Nets (NN):
+layers: [1,2,3], units: [32, 128, 512], dropout: [0.0, 0.3]
+learning_rate: [1e-4, 1e-2], batch_size: [32, 128], optimizer: [Adam, SGD]
+Activation: ReLU or SELU; early stopping on val loss.
+Specialized (TabNet/Transformer):
+See original papers. E.g. TabNet: depth [4,6], batch_size [1024, 2048], learning_rate [1e-3, 1e-2].
+FT-Transformer: head count [1,4], embedding_dim [16,64], lr [1e-4, 1e-3].
+These often require GPUs, so Tier3 only.
+(Exact values should come from docs or empirical defaults.)
+Table: Model vs Sample HPO and cost:
+Model Family
+Key HPO Params
+Compute Cost
+Priority Tier
+LightGBM
+learning_rate, n_estimators, num_leaves, subsample
+Low-Med (fast)
+1 (fast)
+XGBoost
+eta, n_estimators, max_depth, colsample
+Med (slower than LGB)
+1
+RandomForest
+n_estimators, max_depth
+Low (parallel)
+1
+Logistic/Linear
+C (L1/L2), solver choice
+Very Low
+1
+KNN
+n_neighbors, weights
+Low (for small n)
+1
+NN (MLP)
+layers, units, lr, batch
+Med-High
+2
+FT-Transformer
+heads, blocks, lr, batch
+High
+3 (gated)
+CatBoost
+learning_rate, depth, l2_leaf_reg
+Low (handles categoricals)
+1
+Calibrated
+None (just calibrator)
+Low (CV folds)
+2
+Stacking
+Depends on base models
+High
+3
+(Priority tier: 1=fast/cheap, 2=moderate, 3=advanced.)
+
+Prioritization & Scheduling
+We use tiers to schedule candidates under time/budget constraints:
+Tier 1 (Baseline): Quick pipelines (few trees or linear models, basic encodings). Budget: try these first (e.g. 3–5 per type). If one meets target, stop (pass to BestModelKeeper).
+Tier 2 (Extended): If Tier1 fails or more improvement needed, try moderate pipelines: calibration, more hyperparameter variation, basic ensembles, small neural nets. Checkpoint after each small batch (2–3 candidates).
+Tier 3 (Advanced): Only if Stage2 clearly plateaued (no score change or <ε improvement over last cycles) and target unmet AND supervisor decides. Use heavy methods: deep nets, Bayesian HPO, ensembling. These require explicit Stage3 gate and user approval.
+Scheduling Pseudocode:
+def schedule_candidates(hypotheses, budget, plateau_rule):    tier = 1    cycle = 0    while budget > 0:        cycle += 1        # Select candidates for this cycle        batch = select_batch(hypotheses, tier, cycle)        for cand in batch:            if is_duplicate(cand): continue            result = train_candidate(cand)            record_result(result)            if result.promoted: # BestModelKeeper accepted                update_best(result)        if check_plateau_or_max(cycle, tier):            if tier == 1:                tier = 2            elif tier == 2 and plateau_rule_met():                # candidate plateau: request Stage3 or Stop                if can_stage3():                    tier = 3                else:                    return STOP        if target_met(): return STOP        budget -= cost_of(batch)    return STOP
+- Plateau rule: e.g. no improvement >0.5% in last cycle or a fixed number of candidates tried.- Budget-aware: weight candidates by estimated time (trees < neural). - Evidence: train_candidate must log metrics, time, features used to EvidenceStore.
+A Mermaid flow might illustrate this (below).
+flowchart LR    subgraph Tier1      A[Tier1 Hypotheses] --> B(Train Batch)    end    B --> C{Plateau? or Exhausted?}    C -- No --> B    C -- Yes --> Decision[Supervisor Decision]    Decision -->|Loop to Stage1| Stage1    Decision -->|Continue Tier2| D[Tier2 Hypotheses]    D --> E(Train Batch)    E --> F{Plateau? or Exhausted?}    F -- No --> E    F -- Yes & TargetMet --> STOP    F -- Yes & No Target -->|Stage3 Gate Met?| G{Gate?}    G -- Yes --> H[Tier3 Hypotheses]    G -- No --> Stage1    H --> I(Train Batch)    I --> STOP
+(Simplified illustration of multi-tier cycle with Stage1/3 transitions.)
+
+Implementation Phases & Tests
+Phase 1 – Schema & Controller: Define Hypothesis and Signature schemas (above). Build the TrafficController logic to accept/reject transitions (Stage1→2 only if contract valid, Stage2→3 only if gate true, etc.). Implement TransitionLedger logging. Smoke tests: illegal transitions are blocked (e.g. try Stage2 with invalid contract).
+Phase 2 – Stage1 Integration: Use Pandera to enforce Stage1 “prepared_data_contract”. Emit the validated contract to artifact. Test that Stage2 does not start if contract validation fails (e.g. missing target triggers error).
+Phase 3 – Candidate Scheduler & Dedupe: Generate candidate queue from the hypothesis catalog. Implement signature hashing and skip duplicates. Use FLAML or manual loop for Tier1 candidates with small HPO grids. Smoke: ensure at least 3 distinct candidates run per cycle and duplicates are skipped.
+Phase 4 – Tier Logic: Implement plateau checking and Tier escalation. Tie in supervisor decisions. Test: if Tier1 yields stagnation (simulate identical scores), the system escalates or loops back as expected.
+Phase 5 – Neural & Advanced: Add optional NN models and gated Stage3. Ensure Stage3 only runs when supervisor approves. Test: Stage3 is skipped if gate false, and candidate details recorded if run.
+Phase 6 – Reporting & UI: Store each candidate’s metadata in EvidenceStore (e.g. DuckDB). Produce candidate_queue.json, stage_2_cycle_report.json, etc. Add UI panels for queue and decisions. Smoke: real run on sample dataset shows queue, decisions, and gate status correctly.
+Each phase should include automated tests (unit/integration) and a manual smoke test (e.g. use a known small dataset). All outputs must follow the schemas and contain no private data.
+
+Integration with Vixana Components
+TrafficController: Uses the hypothesis catalog to generate next candidates and enforces transitions (Stage gates). It will call the scheduler/HPO and log decisions.
+BestModelKeeper: Receives each completed candidate; only if a candidate’s score exceeds current best does keeper update. Always check hypothesis_id and target metrics.
+EvidenceStore (e.g. DuckDB): Logs each candidate’s signature, score, parameters, and supervisor notes. Used for reporting and final explanation.
+Stage Gates: The Stage1 gate consumes the Pandera contract. The Stage3 gate is triggered by lack of progress; supervisor sets stage_3_gate_report.json.
+UI/Reporting: Expose artifacts (Queue, Scores, Decisions) in the dashboard. Show how each hypothesis was prepared (encoding, model) and why actions were taken. For example, a table of candidates with their hypothesis ID and scores.
+Outputs/Artifacts:
+hypothesis_catalog.json (templates)
+candidate_signature_registry.json (seen signatures)
+candidate_queue.json (planned candidates)
+stage_2_cycle_report.json (iteration results)
+stage_3_gate_report.json (unlock status)
+model_comparison.json (table of all tried candidates vs keeper)
+Citations: We draw on ML best practices such as prioritizing feature engineering【10†L73-L81】, careful imputation and encoding (scikit-learn recommend mean/median for missing)【13†L159-L167】, and preventing target leakage【16†L61-L64】. FLAML’s default search logic provides guidance on ranges【4†L19-L27】. The overall approach follows principled AutoML workflows.

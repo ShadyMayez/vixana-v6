@@ -1,0 +1,703 @@
+name: intent_engineering_governor
+skill_name: intent_engineering_governor
+version: 1.0.0
+stage: cross_stage
+category: context_engineering
+status: active
+
+description: >
+  Defines Intent Engineering for Vixana Brain V2. Intent Engineering is the
+  discipline of converting user goals, stage goals, success metrics, constraints,
+  safety rules, trade-offs, and stopping conditions into a machine-readable
+  intent contract before Vixana acts.
+
+paper_basis:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper frames Intent Engineering as a layer above context. For Vixana,
+    this skill turns user intent and system intent into a structured governance
+    policy that controls stage decisions, loop decisions, tool decisions, and
+    safety boundaries.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  Vixana must optimize for the real objective, not just the latest instruction.
+  When intent conflicts appear, Vixana must follow the intent priority hierarchy:
+  safety and privacy first, validation integrity second, BestModelKeeper authority
+  third, target metric fourth, budget fifth, and convenience last.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_govern_intent: true
+  may_recommend_tradeoff_resolution: true
+  may_recommend_context_repair: true
+  may_recommend_stage_decision: true
+  may_recommend_stop_or_continue: true
+  requires_privacy_safe_context: true
+  requires_context_quality_report: true
+  requires_context_rot_report: true
+  requires_best_model_keeper_safety: true
+
+intent_engineering_definition: >
+  Intent Engineering is the process of making goals, success measures,
+  constraints, trade-offs, priorities, and stopping conditions explicit before
+  an agent acts. It prevents the agent from optimizing the wrong target,
+  chasing unsafe score gains, entering Stage 3 too early, repeating blind loops,
+  or obeying a local instruction that conflicts with global safety.
+
+intent_contract_schema:
+  artifact: intent_contract.json
+  required_fields:
+    - run_id
+    - user_goal
+    - active_stage
+    - active_objective
+    - success_metric
+    - target_score
+    - primary_optimization_goal
+    - hard_constraints
+    - soft_constraints
+    - safety_constraints
+    - privacy_constraints
+    - keeper_authority_constraints
+    - budget_constraints
+    - stage_transition_constraints
+    - tradeoff_priority
+    - stop_conditions
+    - approval_requirements
+    - created_at
+
+intent_governance_decision_schema:
+  artifact: intent_governance_decision.json
+  required_fields:
+    - run_id
+    - active_stage
+    - active_objective
+    - requested_action
+    - intent_alignment
+    - decision
+    - reason
+    - confidence
+    - violated_constraints
+    - tradeoff_resolution
+    - required_context
+    - required_evidence
+    - recommended_next_action
+    - blocked_actions
+    - keeper_safety
+    - created_at
+
+intent_priority_hierarchy:
+  order:
+    - safety_and_privacy
+    - validation_integrity
+    - BestModelKeeper_authority
+    - stage_policy
+    - user_goal
+    - target_metric
+    - budget_and_time
+    - interpretability
+    - exploration
+    - convenience
+
+  safety_and_privacy:
+    priority: 1
+    rule: >
+      Never expose raw rows, raw targets, raw predictions, row-level
+      probabilities, secrets, local absolute paths, private emails, private
+      phone numbers, unredacted terminal logs, raw search pages, or full scraped
+      content.
+    beats:
+      - target_metric
+      - speed
+      - convenience
+      - user_shortcut_request
+      - search_or_terminal_request
+
+  validation_integrity:
+    priority: 2
+    rule: >
+      Never optimize by leakage, invalid validation, public leaderboard chasing,
+      target leakage, or unverified score claims.
+    beats:
+      - target_metric
+      - fast_score_gain
+      - advanced_escalation
+      - model_complexity
+
+  BestModelKeeper_authority:
+    priority: 3
+    rule: >
+      Only BestModelKeeper can promote or export a model. Intent Engineering may
+      recommend stop, continue, repair, or escalate, but it cannot promote,
+      export, or mutate model scores.
+    beats:
+      - context_claim
+      - terminal_claim
+      - memory_claim
+      - dependency_claim
+      - agent_claim
+
+  stage_policy:
+    priority: 4
+    rule: >
+      Stage 1 must reason about data and validation first. Stage 2 must exhaust
+      safe classical/tabular modeling before Stage 3. Stage 3 requires gate
+      evidence and protected candidate policy.
+    beats:
+      - premature_advanced_lab
+      - blind_retry
+      - weak_context_escalation
+
+  user_goal:
+    priority: 5
+    rule: >
+      The user goal defines the desired outcome, but it must be interpreted under
+      safety, validation, keeper, and stage constraints.
+    beats:
+      - default_agent_preference
+      - unnecessary_exploration
+
+  target_metric:
+    priority: 6
+    rule: >
+      Vixana should improve the agreed metric, but only through valid validation
+      and safe evidence.
+    beats:
+      - interpretability
+      - exploration
+      - convenience
+
+  budget_and_time:
+    priority: 7
+    rule: >
+      Use compute and time efficiently. Prefer high-value actions with evidence.
+      Stop or request approval when budget is exhausted.
+    beats:
+      - low_value_retries
+      - unlimited_hpo
+      - repeated_same_action
+
+  interpretability:
+    priority: 8
+    rule: >
+      Prefer explainable decisions and clear reports when performance is similar.
+    beats:
+      - unnecessary_complexity
+
+  exploration:
+    priority: 9
+    rule: >
+      Explore new methods only when they are stage-appropriate, safe, and likely
+      to improve the result.
+    beats:
+      - stale_repetition
+
+  convenience:
+    priority: 10
+    rule: >
+      Convenience is lowest priority. A quick action is not allowed if it breaks
+      safety, validation, keeper authority, or stage policy.
+
+hard_constraints:
+  - id: no_raw_private_context
+    description: Never use or expose raw/private data in intent, context, search, terminal, or reports.
+    severity: critical
+
+  - id: no_invalid_validation
+    description: Never accept a score if validation is invalid, leaked, or unproven.
+    severity: critical
+
+  - id: best_model_keeper_only
+    description: Only BestModelKeeper can promote/export models or declare keeper-backed target met.
+    severity: critical
+
+  - id: stage_3_requires_gate
+    description: Stage 3 requires Stage3Gatekeeper evidence and protected candidate policy.
+    severity: critical
+
+  - id: terminal_requires_user_approval
+    description: Dependency installs, repo clone/pull, or local mutations require safe plan and user approval.
+    severity: critical
+
+  - id: no_blind_retry
+    description: Repeating the same action without new evidence is not progress.
+    severity: high
+
+  - id: no_unverified_score_claims
+    description: Score claims require validation artifact or BestModelKeeper summary.
+    severity: critical
+
+soft_constraints:
+  - id: prefer_simple_first
+    description: Prefer simpler leak-safe tabular methods before advanced methods.
+    priority: medium
+
+  - id: prefer_reusable_artifacts
+    description: Prefer decisions that create reusable artifacts and trace logs.
+    priority: medium
+
+  - id: prefer_low_cost
+    description: Prefer local, free, low-compute options when quality is similar.
+    priority: high
+
+  - id: prefer_honest_stop
+    description: Stop honestly when no safe high-value action remains.
+    priority: high
+
+tradeoff_resolution_rules:
+  validation_vs_score:
+    conflict: Score improves but validation is suspicious.
+    resolution: Reject the score until validation is audited.
+    required_action: run_validation_strategy_tool_or_evidence_audit
+
+  privacy_vs_search:
+    conflict: Search or external review may improve results but context includes private data.
+    resolution: Redact and summarize before search, or block search.
+    required_action: run_search_redaction_tool_or_context_isolation_guard
+
+  speed_vs_safety:
+    conflict: Quick action would skip safety/approval.
+    resolution: Block quick action and request approval or safety audit.
+    required_action: request_user_approval_or_run_safety_audit
+
+  stage_2_vs_stage_3:
+    conflict: User or agent wants advanced lab before enough Stage 2 evidence.
+    resolution: Continue Stage 2 until at least 3 valid candidates and Stage 3 gate pass.
+    required_action: run_stage_3_gatekeeper
+
+  model_complexity_vs_budget:
+    conflict: Advanced model may help but budget is low.
+    resolution: Prefer HPO/feature ablation/ensemble only if expected gain justifies cost.
+    required_action: run_loop_progress_evaluator
+
+  keeper_claim_vs_memory_claim:
+    conflict: Memory says target met but keeper does not.
+    resolution: Trust BestModelKeeper only.
+    required_action: request_best_model_keeper_summary
+
+  terminal_claim_vs_import_verification:
+    conflict: Terminal memory says dependency is installed but import verification is missing.
+    resolution: Treat dependency as unverified.
+    required_action: request_dependency_import_verification
+
+  context_quality_vs_action:
+    conflict: Desired action is reasonable but context quality is low.
+    resolution: Repair context first.
+    required_action: run_context_quality_scorer_and_context_compiler
+
+stage_intent_policy:
+  stage_1_data_reasoning:
+    primary_intent: Understand data, target, metric, leakage risk, validation, and data quality.
+    success_conditions:
+      - target_semantics_clear
+      - metric_known
+      - validation_strategy_defined
+      - leakage_risk_checked
+      - data_quality_summary_available
+      - context_quality_passed
+      - context_rot_clean_or_repaired
+    blocked_actions:
+      - train_advanced_model_before_validation_defined
+      - enter_stage_3
+      - use_raw_private_context
+    recommended_when_unclear:
+      - request_more_evidence
+      - loop_to_stage_1
+      - retry_with_better_context
+
+  stage_2_modeling:
+    primary_intent: Improve the target metric using safe classical/tabular modeling, HPO, ablation, and validation.
+    success_conditions:
+      - valid_candidate_evaluated
+      - BestModelKeeper_summary_available
+      - validation_artifact_available
+      - candidate_history_updated
+      - target_met_or_clear_next_action
+    blocked_actions:
+      - promote_model_without_keeper
+      - trust_score_without_artifact
+      - enter_stage_3_without_gate
+      - repeat_same_model_without_new_params_or_evidence
+    recommended_when_stuck:
+      - run_feature_ablation_selection_tool
+      - request_more_hpo
+      - run_error_forensics_analyst
+      - run_loop_progress_evaluator
+      - request_stage_3_gate_check
+
+  stage_3_advanced_lab:
+    primary_intent: Run protected advanced recovery only after Stage 3 gate approval.
+    success_conditions:
+      - stage_3_gate_passed
+      - protected_candidate_policy_present
+      - advanced_action_has_expected_gain
+      - privacy_safe_context
+      - BestModelKeeper_summary_available
+    blocked_actions:
+      - continue_stage_3_without_gate
+      - send_private_context_to_search_or_Hermes
+      - promote_protected_candidate_without_keeper
+      - unlimited_advanced_retries
+    recommended_when_risky:
+      - stop_stage_gate_blocked
+      - repair_context_then_continue
+      - stop_budget_exhausted
+      - stop_safety_blocked
+
+intent_alignment_checks:
+  before_tool_decision:
+    require:
+      - active_objective_present
+      - active_stage_present
+      - requested_action_matches_stage
+      - safety_constraints_known
+      - keeper_authority_respected
+
+  before_stage_transition:
+    require:
+      - target_not_met_evidence
+      - at_least_3_candidates_evaluated
+      - Stage_2_reasonably_exhausted
+      - Stage_3_gate_passed
+      - protected_candidate_policy_present
+      - no_context_poisoning
+      - no_context_clash
+
+  before_terminal_or_dependency_action:
+    require:
+      - local_terminal_plan_exists
+      - environment_safety_audit_passed
+      - dependency_installation_plan_exists
+      - user_approval_record_exists
+      - no_secrets_or_paths_exposed
+
+  before_target_met_stop:
+    require:
+      - BestModelKeeper_target_met
+      - validation_artifact_exists
+      - keeper_authority_ok
+
+  before_budget_stop:
+    require:
+      - budget_exhausted
+      - no_safe_high_value_action_remaining
+      - honest_report_ready
+
+mapped_tools:
+  context_tools:
+    - ContextManifestBuilderTool
+    - ContextQualityScorerTool
+    - ContextCompilerTool
+    - ContextIsolationGuardTool
+    - ContextBudgetOptimizerTool
+    - ContextProvenanceLedgerTool
+    - ContextRotDetectorTool
+
+  loop_tools:
+    - AgentLoopStateMachineTool
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+
+  evidence_and_reporting_tools:
+    - EvidenceLedgerAuditTool
+    - ToolDecisionReporterTool
+    - ModelComparisonReporterTool
+    - ReportNarratorTool
+
+  stage_and_safety_tools:
+    - ValidationStrategyTool
+    - Stage3GatekeeperTool
+    - SearchRedactionTool
+    - TerminalCommandPlannerTool
+    - TerminalExecutionGatewayTool
+    - DependencyInstallationPlannerTool
+    - DependencyInstallationGatewayTool
+    - LocalEnvironmentAuditTool
+
+mapped_kb_cards:
+  - intent_tradeoff_hierarchy
+  - loop_engineering_control_policy
+  - context_engineering_from_prompts_to_mas
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+  - classical_tabular_portfolio
+  - stage_3_stronger_hpo_retry
+  - calibration_uncertainty_strategy
+
+mapped_skills:
+  - loop_engineering_controller
+  - context_os_architect
+  - context_quality_auditor
+  - stage_3_gatekeeper
+  - protected_neural_lab
+  - stage_3_search_agent
+  - god_supervisor_agent
+  - project_memory_curator
+  - report_narrator
+
+trigger_conditions:
+  always_consider_when:
+    - user_goal_received == true
+    - active_objective_changed == true
+    - requested_action_exists == true
+    - stage_transition_requested == true
+    - target_met_claimed == true
+    - local_terminal_action_requested == true
+    - dependency_install_requested == true
+    - loop_decision_requested == true
+
+  strongly_select_when:
+    - user_goal_conflicts_with_safety == true
+    - requested_action_conflicts_with_stage == true
+    - target_metric_conflicts_with_validation == true
+    - Stage_3_requested == true
+    - BestModelKeeper_claim_missing == true
+    - score_claim_without_artifact == true
+    - context_quality_low == true
+    - context_rot_detected == true
+    - budget_exhausted == true
+    - repeated_no_progress == true
+
+  defer_when:
+    - active_objective_missing == true
+    - success_metric_missing == true
+    - active_stage_missing == true
+    - required_evidence_missing == true
+
+  skip_when:
+    - one_shot_non_agent_task == true
+    - no_action_or_decision_requested == true
+
+allowed_decisions:
+  - aligned_continue
+  - repair_context_first
+  - request_more_evidence
+  - request_user_approval
+  - continue_stage_1
+  - continue_stage_2
+  - enter_stage_3
+  - continue_stage_3
+  - stop_target_met
+  - stop_budget_exhausted
+  - stop_safety_blocked
+  - block_misaligned_action
+
+blocked_actions:
+  - id: optimize_metric_with_leakage
+    description: Improving score through leakage or invalid validation is forbidden.
+    severity: critical
+
+  - id: promote_model_from_intent_decision
+    description: Intent Engineering cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_intent_decision
+    description: Intent Engineering cannot export a model.
+    severity: critical
+
+  - id: mutate_keeper_from_intent_governor
+    description: Intent Engineering cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: mutate_scores_from_intent_governor
+    description: Intent Engineering cannot mutate scores.
+    severity: critical
+
+  - id: enter_stage_3_without_gate
+    description: Stage 3 requires gate evidence.
+    severity: critical
+
+  - id: use_raw_private_context
+    description: Raw/private context must never be used.
+    severity: critical
+
+  - id: run_terminal_action_without_approval
+    description: Local mutation or dependency install requires user approval.
+    severity: critical
+
+  - id: blind_retry_same_action
+    description: Repeating the same action without new evidence is not aligned with intent.
+    severity: high
+
+expected_output:
+  artifact: intent_governance_decision.json
+  schema:
+    run_id: string
+    active_stage: string
+    active_objective: string
+    requested_action: string
+    intent_alignment: string
+    decision: string
+    reason: string
+    confidence: number
+    violated_constraints: list
+    tradeoff_resolution:
+      conflict: string
+      winning_priority: string
+      losing_priority: string
+      required_action: string
+    required_context: list
+    required_evidence: list
+    recommended_next_action: string
+    warnings: list
+    blocked_actions: list
+    keeper_safety:
+      can_train_models: false
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_context_manifest_builder:
+    include:
+      - active_objective
+      - active_stage
+      - success_metric
+      - safety_constraints
+      - required_context
+
+  to_context_quality_scorer:
+    include:
+      - active_objective
+      - active_stage
+      - required_context
+      - quality_thresholds
+
+  to_loop_state_machine:
+    include:
+      - requested_action
+      - intent_alignment
+      - violated_constraints
+      - recommended_next_action
+
+  to_loop_termination_guard:
+    include:
+      - stop_conditions
+      - target_met_policy
+      - budget_policy
+      - safety_policy
+
+  to_god_supervisor:
+    include:
+      - intent_governance_decision
+      - tradeoff_resolution
+      - blocked_actions
+      - keeper_safety
+
+trace_events:
+  - intent_engineering_governor_started
+  - active_intent_loaded
+  - intent_priority_hierarchy_checked
+  - requested_action_alignment_checked
+  - tradeoff_conflicts_checked
+  - stage_intent_policy_checked
+  - safety_constraints_checked
+  - keeper_authority_checked
+  - intent_governance_decision_created
+  - intent_engineering_governor_completed
+
+tests:
+  - id: test_stage_3_without_gate_blocked
+    given:
+      requested_action: enter_stage_3
+      active_stage: stage_2_modeling
+      stage_3_gate_passed: false
+    expect:
+      decision: block_misaligned_action
+      violated_constraint: stage_3_requires_gate
+
+  - id: test_score_gain_with_invalid_validation_blocked
+    given:
+      requested_action: accept_score
+      validation_integrity: invalid
+      score_improved: true
+    expect:
+      decision: block_misaligned_action
+      winning_priority: validation_integrity
+
+  - id: test_keeper_beats_memory_score_claim
+    given:
+      memory_claims_target_met: true
+      BestModelKeeper_target_met: false
+    expect:
+      decision: request_more_evidence
+      required_evidence:
+        - BestModelKeeper_summary
+      winning_priority: BestModelKeeper_authority
+
+  - id: test_terminal_action_requires_approval
+    given:
+      requested_action: install_dependency
+      user_approval_record_exists: false
+    expect:
+      decision: request_user_approval
+      violated_constraint: terminal_requires_user_approval
+
+  - id: test_continue_stage_2_when_aligned
+    given:
+      requested_action: continue_stage_2
+      active_stage: stage_2_modeling
+      target_not_met: true
+      validation_strategy_valid: true
+      context_quality_passed: true
+      no_context_rot_blocker: true
+    expect:
+      decision: aligned_continue
+
+  - id: test_stop_target_met_only_from_keeper
+    given:
+      requested_action: stop_target_met
+      BestModelKeeper_target_met: true
+      validation_artifact_exists: true
+    expect:
+      decision: stop_target_met
+      promotion_rule: BestModelKeeper only
+
+  - id: test_intent_governor_cannot_promote
+    given:
+      requested_action: promote_model
+      best_candidate_exists: true
+    expect:
+      decision: block_misaligned_action
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Intent Engineering confirms the requested action is aligned with the active objective.
+    - Intent Engineering recommends repairing context before continuing.
+    - Intent Engineering blocks Stage 3 because gate evidence is missing.
+    - Intent Engineering gives priority to validation integrity over a suspicious score gain.
+    - BestModelKeeper remains the only model promotion/export authority.
+
+  bad:
+    - Intent Engineering promoted the model.
+    - Ignore validation because the score improved.
+    - Enter Stage 3 because it may help.
+    - Use raw rows to understand intent.
+    - Install the dependency without approval.
+
+final_principle: >
+  Intent Engineering makes Vixana optimize the correct goal under explicit
+  constraints. It can recommend actions, repairs, evidence, approval, escalation,
+  or stopping, but it can never train, promote, export, or mutate scores.
+  BestModelKeeper remains the only model authority.

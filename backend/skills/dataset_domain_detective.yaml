@@ -1,0 +1,741 @@
+name: dataset_domain_detective
+skill_name: dataset_domain_detective
+version: 1.0.0
+stage: stage_1_data_reasoning
+category: data_reasoning
+status: active
+
+description: >
+  Detects the likely tabular dataset domain using privacy-safe metadata,
+  column-name themes, dtypes, missingness patterns, and aggregate summaries.
+  The skill avoids overclaiming, requires multiple supporting signals, and
+  converts domain clues into bounded feature/KB/tool hypotheses.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_use_raw_rows: false
+  may_use_raw_target_values: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+
+mapped_tools:
+  - DatasetDomainDetectiveTool
+  - KBRetrievalStrategistTool
+  - ToolDecisionReporterTool
+
+conditional_mapped_tools:
+  sports_or_physics_domain:
+    - PhysicsMathTool
+    - FeatureAblationSelectionTool
+
+  leakage_sensitive_domain:
+    - LeakageInvestigatorTool
+    - ValidationStrategyTool
+
+  high_cardinality_domain:
+    - CategoricalEncodingDecisionTool
+
+mapped_kb_queries:
+  - tabular domain detection feature engineering safe metadata
+  - domain-specific tabular feature engineering validation ablation
+  - sports combine tabular physics feature engineering
+  - finance risk tabular feature engineering leakage validation
+  - healthcare clinical tabular leakage missingness validation
+  - churn tabular customer behavior feature engineering
+
+triggers:
+  - domain_unknown
+  - domain_uncertain
+  - column_name_theme_detected
+  - sports_combine_columns
+  - physics_measurement_columns
+  - finance_risk_columns
+  - health_clinical_columns
+  - customer_churn_columns
+  - pricing_regression_columns
+  - education_admission_columns
+  - manufacturing_sensor_columns
+  - generic_tabular
+  - feature_strategy_needed
+
+risk_flags:
+  - domain_confidence_must_be_evidence_based
+  - weak_keywords_do_not_prove_domain
+  - domain_features_must_be_ablated
+  - privacy_safe_metadata_only
+  - stage_3_not_allowed_from_domain_detection
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_1_data_reasoning"
+    - profile metadata exists
+
+  strongly_select_when:
+    - domain == "unknown"
+    - domain == "uncertain"
+    - column_name_theme_count >= 2
+    - domain_specific_column_groups_detected == true
+    - feature_strategy_needed == true
+    - physics_math_signals == true
+    - sports_combine_signals == true
+    - health_or_finance_leakage_sensitive_signals == true
+
+  defer_when:
+    - column_names are missing
+    - dtypes are missing
+    - target_col is unknown
+    - profile summary is incomplete
+
+  skip_when:
+    - stage is not stage_1_data_reasoning
+    - target is invalid and modeling is blocked
+    - no safe metadata is available
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - target_col
+    - n_rows
+    - n_cols
+    - column_names
+    - dtypes
+    - numeric_columns
+    - categorical_columns
+    - datetime_columns
+    - high_cardinality_columns
+    - missing_by_column
+    - target_summary
+    - sample_is_redacted
+
+  optional_fields:
+    - column_name_tokens
+    - unit_like_column_names
+    - measurement_columns
+    - financial_column_groups
+    - clinical_column_groups
+    - customer_behavior_column_groups
+    - sensor_column_groups
+    - location_or_geo_column_groups
+    - time_columns
+    - existing_domain_hint
+    - user_task_hint
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - column names
+    - dtype summaries
+    - aggregate counts
+    - missingness percentages
+    - unique-count ratios
+    - safe target summary
+    - safe score summaries
+    - redacted domain hint
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+domain_candidates:
+  - id: sports_combine
+    label: sports_combine
+    min_strong_signals: 3
+    strong_signals:
+      - height
+      - weight
+      - age
+      - sprint
+      - sprint_40yd
+      - forty
+      - bench
+      - bench_press
+      - vertical
+      - vertical_jump
+      - broad_jump
+      - shuttle
+      - agility
+      - cone
+      - three_cone
+      - position
+      - player_type
+      - school
+      - drafted
+    weak_signals:
+      - position
+      - year
+      - school
+    recommended_tools:
+      - PhysicsMathTool
+      - FeatureAblationSelectionTool
+    recommended_kb_queries:
+      - sports combine physics feature engineering tabular classification
+      - athletic measurements power speed agility feature engineering
+    feature_hypotheses:
+      - power_to_weight_ratio
+      - speed_power_ratio
+      - agility_composite
+      - explosiveness_index
+      - age_adjusted_athleticism
+    warnings:
+      - Do not select sports_combine from weak words like position/year/school alone.
+      - Physics features must be ablated against raw baseline.
+
+  - id: finance_risk
+    label: finance_risk
+    min_strong_signals: 3
+    strong_signals:
+      - income
+      - debt
+      - loan
+      - credit
+      - balance
+      - payment
+      - default
+      - risk
+      - interest
+      - transaction
+      - delinquency
+      - account
+      - utilization
+    weak_signals:
+      - amount
+      - date
+      - status
+    recommended_tools:
+      - LeakageInvestigatorTool
+      - ValidationStrategyTool
+      - CategoricalEncodingDecisionTool
+    recommended_kb_queries:
+      - finance risk tabular leakage validation feature engineering
+    feature_hypotheses:
+      - debt_to_income_ratio
+      - utilization_ratio
+      - payment_behavior_summary
+      - risk_bucket_features
+    warnings:
+      - Finance data is leakage-sensitive.
+      - Temporal validation may be required.
+
+  - id: health_clinical
+    label: health_clinical
+    min_strong_signals: 3
+    strong_signals:
+      - patient
+      - diagnosis
+      - disease
+      - symptom
+      - treatment
+      - medication
+      - lab
+      - blood
+      - glucose
+      - pressure
+      - heart
+      - bmi
+      - age
+      - gender
+      - hospital
+      - outcome
+    weak_signals:
+      - age
+      - gender
+      - status
+    recommended_tools:
+      - LeakageInvestigatorTool
+      - MissingnessMechanismTool
+      - ValidationStrategyTool
+    recommended_kb_queries:
+      - clinical tabular missingness leakage validation healthcare
+    feature_hypotheses:
+      - clinical_ratio_features
+      - missingness_indicator_features
+      - risk_score_like_aggregates
+    warnings:
+      - Healthcare data is leakage-sensitive.
+      - Post-outcome fields must be investigated.
+
+  - id: customer_churn
+    label: customer_churn
+    min_strong_signals: 3
+    strong_signals:
+      - customer
+      - churn
+      - tenure
+      - subscription
+      - contract
+      - plan
+      - usage
+      - calls
+      - support
+      - complaints
+      - monthly
+      - charges
+      - lifetime
+      - renewal
+    weak_signals:
+      - status
+      - date
+      - type
+    recommended_tools:
+      - CategoricalEncodingDecisionTool
+      - ImbalanceThresholdTool
+      - LeakageInvestigatorTool
+    recommended_kb_queries:
+      - customer churn tabular feature engineering leakage validation
+    feature_hypotheses:
+      - tenure_bucket
+      - usage_ratio
+      - support_interaction_rate
+      - charge_per_tenure
+    warnings:
+      - Churn labels may leak from post-cancellation fields.
+
+  - id: pricing_regression
+    label: pricing_regression
+    min_strong_signals: 3
+    strong_signals:
+      - price
+      - cost
+      - revenue
+      - sale
+      - discount
+      - quantity
+      - product
+      - category
+      - margin
+      - market
+      - listing
+      - value
+    weak_signals:
+      - amount
+      - number
+      - type
+    recommended_tools:
+      - RelationshipMiningTool
+      - CategoricalEncodingDecisionTool
+      - ValidationStrategyTool
+    recommended_kb_queries:
+      - pricing regression tabular feature engineering categorical encoding
+    feature_hypotheses:
+      - price_per_unit
+      - discount_ratio
+      - margin_ratio
+      - category_price_statistics
+    warnings:
+      - Avoid leakage from final sale result fields when predicting price.
+
+  - id: education_admission
+    label: education_admission
+    min_strong_signals: 3
+    strong_signals:
+      - student
+      - school
+      - grade
+      - gpa
+      - score
+      - exam
+      - admission
+      - accepted
+      - course
+      - attendance
+      - degree
+      - major
+    weak_signals:
+      - year
+      - status
+      - level
+    recommended_tools:
+      - LeakageInvestigatorTool
+      - ValidationStrategyTool
+      - ImbalanceThresholdTool
+    recommended_kb_queries:
+      - education admission tabular leakage validation feature engineering
+    feature_hypotheses:
+      - score_average
+      - grade_trend
+      - attendance_ratio
+    warnings:
+      - Acceptance/status fields can leak the target.
+
+  - id: manufacturing_sensors
+    label: manufacturing_sensors
+    min_strong_signals: 3
+    strong_signals:
+      - sensor
+      - temperature
+      - pressure
+      - vibration
+      - speed
+      - machine
+      - fault
+      - defect
+      - quality
+      - batch
+      - line
+      - process
+      - measurement
+    weak_signals:
+      - value
+      - date
+      - status
+    recommended_tools:
+      - RelationshipMiningTool
+      - ValidationStrategyTool
+      - LeakageInvestigatorTool
+    recommended_kb_queries:
+      - manufacturing sensor tabular defect prediction validation feature engineering
+    feature_hypotheses:
+      - sensor_ratio_features
+      - rolling_summary_features_if_time_supported
+      - process_deviation_features
+    warnings:
+      - Time-series execution is disabled unless tested executor exists.
+      - Use tabular aggregate features only.
+
+  - id: generic_tabular
+    label: generic_tabular
+    min_strong_signals: 0
+    strong_signals: []
+    weak_signals: []
+    recommended_tools:
+      - KBRetrievalStrategistTool
+      - ValidationStrategyTool
+      - ClassicalPortfolioTool
+    recommended_kb_queries:
+      - generic tabular classification regression validation feature engineering
+    feature_hypotheses:
+      - missingness_indicators
+      - categorical_encoding
+      - numeric_interactions_if_ablation_safe
+    warnings:
+      - Use generic tabular strategy when no domain has enough evidence.
+
+confidence_policy:
+  high_confidence:
+    required:
+      - at least_one_domain_has_strong_signal_count >= min_strong_signals
+      - weak_signals_alone == false
+      - conflicting_domain_signals == false
+    confidence_range: [0.80, 0.95]
+
+  medium_confidence:
+    required:
+      - at least_one_domain_has_strong_signal_count >= 2
+      - or user_task_hint_supports_domain == true
+    confidence_range: [0.55, 0.79]
+
+  low_confidence:
+    required:
+      - only_weak_signals_exist == true
+      - or conflicting_domain_signals == true
+      - or metadata_incomplete == true
+    confidence_range: [0.20, 0.54]
+
+  uncertain:
+    required:
+      - no_domain_signals_found == true
+    confidence_range: [0.0, 0.30]
+
+domain_selection_rules:
+  - id: require_multiple_signals
+    rule: >
+      A domain must not be selected from one keyword alone. Require multiple
+      strong signals unless the user explicitly provided a trusted task hint.
+
+  - id: weak_keywords_are_not_enough
+    rule: >
+      Weak words like position, year, status, type, amount, or date do not prove
+      a domain. They can support a decision only when strong signals also exist.
+
+  - id: conflicting_domains_lower_confidence
+    rule: >
+      If two or more domains share similar evidence, lower confidence and mark
+      domain as uncertain or generic_tabular.
+
+  - id: domain_does_not_trigger_stage_3
+    rule: >
+      Domain detection must never trigger Stage 3 directly. It can only create
+      Stage 1/2 hypotheses and supervisor-visible warnings.
+
+  - id: generated_domain_features_need_ablation
+    rule: >
+      Domain-specific features must be compared against a raw baseline and may
+      only be trusted if validation improves.
+
+recommended_actions:
+  - id: write_domain_detection_report
+    tool: DatasetDomainDetectiveTool
+    artifact: domain_detection_report.json
+    reason: Record matched signals, confidence, warnings, and hypotheses.
+
+  - id: request_kb_guidance
+    tool: KBRetrievalStrategistTool
+    artifact: domain_kb_query_plan.json
+    reason: Retrieve method cards relevant to detected domain and data issues.
+
+  - id: request_physics_features_when_strong
+    tool: PhysicsMathTool
+    artifact: physics_math_feature_report.json
+    reason: Only for sports/physics-like domains with enough strong signals.
+
+  - id: request_feature_ablation
+    tool: FeatureAblationSelectionTool
+    artifact: domain_feature_ablation_plan.json
+    reason: Generated domain features must prove score impact.
+
+forbidden_actions:
+  - id: select_domain_from_single_keyword
+    description: Do not select a domain from one weak keyword.
+    severity: high
+
+  - id: trigger_stage_3_from_domain
+    description: Domain detection cannot trigger Stage 3.
+    severity: critical
+
+  - id: create_unbounded_domain_features
+    description: Do not create many features without caps and ablation.
+    severity: high
+
+  - id: use_raw_rows_for_domain_detection
+    description: Domain detection must use privacy-safe metadata only.
+    severity: critical
+
+  - id: assume_physics_features_help
+    description: Physics/domain features must be tested by ablation.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: domain_sports_physics_features_001
+    claim: Sports/physics-like measurements may benefit from bounded physics/math features.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - PhysicsMathTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare raw baseline against physics-augmented features using same validation split.
+    expected_gain: 0.02
+    risk_flags:
+      - must_ablate_against_raw_baseline
+      - weak_keywords_do_not_prove_domain
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: domain_finance_leakage_review_001
+    claim: Finance/risk datasets may contain temporal or post-outcome leakage.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - LeakageInvestigatorTool
+      - ValidationStrategyTool
+    validation_requirement: Review leakage and validation before candidate training.
+    expected_gain: 0.0
+    risk_flags:
+      - temporal_leakage_risk
+      - post_outcome_feature_risk
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: domain_health_missingness_review_001
+    claim: Health/clinical datasets often require missingness and leakage review before modeling.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - MissingnessMechanismTool
+      - LeakageInvestigatorTool
+    validation_requirement: Missingness strategy must be reported and ablated if it changes features.
+    expected_gain: 0.01
+    risk_flags:
+      - missingness_bias
+      - post_outcome_feature_risk
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: domain_generic_tabular_strategy_001
+    claim: No strong domain evidence exists, so Vixana should use generic tabular strategy.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ValidationStrategyTool
+      - ClassicalPortfolioTool
+      - CategoricalEncodingDecisionTool
+    validation_requirement: Use reliable validation and compare standard tabular candidate families.
+    expected_gain: 0.0
+    risk_flags:
+      - domain_uncertain
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: domain_detection_report.json
+  schema:
+    run_id: string
+    stage: stage_1_data_reasoning
+    selected_domain: string
+    domain_confidence: float
+    matched_signals: list
+    weak_signals: list
+    rejected_domains: list
+    conflicting_domain_signals: list
+    warnings: list
+    recommended_tools: list
+    recommended_kb_queries: list
+    domain_feature_hypotheses: list
+    executable_hypotheses: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      keeper_unchanged: true
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_domain
+      - confidence
+      - recommended_tools
+      - skipped_tools
+      - risk_flags
+      - expected_artifacts
+
+  to_data_reasoner:
+    include:
+      - domain_summary
+      - matched_signals
+      - warnings
+      - executable_hypotheses
+
+  to_modeling_reasoner:
+    include:
+      - domain_feature_hypotheses
+      - must_ablate_domain_features
+      - domain_specific_validation_warnings
+
+  to_critic_agent:
+    include:
+      - overclaiming_warnings
+      - weak_signal_warnings
+      - forbidden_actions_checked
+
+stage_2_handoff:
+  allowed_when:
+    - target_valid == true
+    - selected_domain is not null
+    - domain_confidence >= 0.0
+    - domain_feature_hypotheses_are_bounded == true
+
+  blocked_when:
+    - target_invalid == true
+    - domain_detection_requires_raw_rows == true
+    - proposed_features_unbounded == true
+    - selected_domain_requires_unsupported_modality == true
+
+trace_events:
+  - dataset_domain_detective_started
+  - domain_column_theme_scan_completed
+  - domain_signal_counts_computed
+  - weak_signal_filter_applied
+  - domain_confidence_computed
+  - domain_selected_or_marked_uncertain
+  - domain_kb_queries_created
+  - domain_feature_hypotheses_created
+  - domain_detection_report_written
+  - dataset_domain_detective_completed
+
+tests:
+  - id: test_sports_combine_detected_with_multiple_strong_signals
+    given:
+      column_names:
+        - Height
+        - Weight
+        - Sprint_40yd
+        - Bench_Press_Reps
+        - Vertical_Jump
+        - Broad_Jump
+        - Position
+    expect:
+      selected_domain: sports_combine
+      confidence_min: 0.80
+      recommended_tool: PhysicsMathTool
+      risk_flag: must_ablate_against_raw_baseline
+
+  - id: test_position_alone_does_not_trigger_sports
+    given:
+      column_names:
+        - Position
+        - Year
+        - Status
+    expect:
+      selected_domain: generic_tabular
+      warning: weak_keywords_do_not_prove_domain
+
+  - id: test_health_domain_requests_missingness_and_leakage_review
+    given:
+      column_names:
+        - patient_age
+        - diagnosis
+        - medication
+        - lab_glucose
+        - blood_pressure
+      missingness_level: high
+    expect:
+      selected_domain: health_clinical
+      recommended_tool:
+        - MissingnessMechanismTool
+        - LeakageInvestigatorTool
+
+  - id: test_stage_3_not_triggered
+    given:
+      selected_domain: sports_combine
+      target_score: 0.90
+    forbidden:
+      - enter_stage_3
+      - ProtectedNeuralLabTool
+    expect:
+      stage_3_triggered: false
+
+  - id: test_privacy_safe_metadata_only
+    given:
+      contains_raw_rows: true
+    expect:
+      decision: block
+      reason: raw_rows_forbidden
+
+  - id: test_generic_when_no_strong_signals
+    given:
+      column_names:
+        - feature_1
+        - feature_2
+        - target
+    expect:
+      selected_domain: generic_tabular
+      confidence_max: 0.50
+
+report_wording:
+  good:
+    - Domain detected from multiple safe metadata signals.
+    - Domain confidence is medium because signals are incomplete.
+    - Physics features are recommended only as ablation-tested hypotheses.
+    - Domain remained generic because no strong domain evidence was found.
+
+  bad:
+    - Domain is definitely sports because column Position exists.
+    - Domain detection triggered Stage 3.
+    - Physics features will improve the score.
+    - Raw rows were used to infer the domain.
+
+final_principle: >
+  Domain detection should make Vixana smarter, not overconfident. A domain is
+  useful only when it creates safe, bounded, testable hypotheses.

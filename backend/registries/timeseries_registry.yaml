@@ -1,0 +1,29 @@
+features:
+  lag:
+    default_lags_daily: [1, 2, 3, 7, 14, 30]
+    default_lags_hourly: [1, 2, 3, 6, 12, 24]
+    default_lags_monthly: [1, 2, 3, 6, 12]
+  rolling:
+    daily_windows: [7, 14, 30]
+    hourly_windows: [6, 12, 24]
+    monthly_windows: [3, 6, 12]
+  calendar:
+    fields: [hour, day_of_week, day_of_month, week_of_year, month, quarter, year, is_weekend]
+  cyclical:
+    fields: [hour, day_of_week, month]
+
+validation:
+  chronological_split:
+    best_for: [single_time_series, simple_holdout]
+  rolling_origin:
+    best_for: [forecasting, robust_time_evaluation]
+  blocked_cv:
+    best_for: [time_aware_tabular]
+  grouped_time_split:
+    best_for: [panel_data]
+
+models:
+  classical: [arima, sarima, ets, holt_winters, var]
+  ml_lagged: [lightgbm_ts, xgboost_ts, catboost_ts, random_forest_ts]
+  deep: [lstm, gru, nbeats, tft, patchtst]
+  foundation: [chronos, lag_llama]

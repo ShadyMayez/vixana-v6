@@ -1,0 +1,10 @@
+name: high_cardinality_categoricals
+trigger_conditions:
+  high_cardinality_cols_count: ">3"
+confidence_boost: 0.08
+preprocessing:
+  - TargetEncoder
+model: LightGBM
+hyperparams:
+  max_depth: 8
+notes: Prefer target encoding to avoid sparse one-hot explosions when several categorical columns are high-cardinality.

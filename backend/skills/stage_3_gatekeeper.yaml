@@ -1,0 +1,749 @@
+name: stage_3_gatekeeper
+skill_name: stage_3_gatekeeper
+version: 1.0.0
+stage: cross_stage
+category: supervisor_safety
+status: active
+
+description: >
+  Controls whether Vixana may request Stage 3 Advanced Lab review. The skill
+  prevents premature neural/advanced escalation by checking target validity,
+  validation reliability, leakage status, evaluated candidate count, distinct
+  model families tried, HPO attempts, feature ablation attempts, ensemble policy,
+  error forensics, score trend, budget state, and BestModelKeeper evidence.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_unlock_stage_3_directly: false
+  may_request_stage_3_review: true
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  stage_3_locked_by_default: true
+  requires_pipeline_supervisor_to_apply_decision: true
+
+mapped_tools:
+  - Stage3GatekeeperTool
+  - GodSupervisorTool
+  - EvidenceLedgerAuditTool
+  - ModelComparisonReporterTool
+  - ValidationStrategyTool
+  - ErrorForensicsTool
+  - HPOBudgetCommanderTool
+  - FeatureAblationSelectionTool
+  - EnsemblePromotionPolicyTool
+
+conditional_mapped_tools:
+  validation_unreliable:
+    - ValidationStrategyTool
+
+  leakage_unresolved:
+    - LeakageInvestigatorTool
+
+  hpo_remaining:
+    - HPOBudgetCommanderTool
+
+  feature_ablation_pending:
+    - FeatureAblationSelectionTool
+
+  ensemble_possible:
+    - EnsemblePromotionPolicyTool
+
+  error_forensics_missing:
+    - ErrorForensicsTool
+
+  search_needed_after_unlock:
+    - SearchRedactionTool
+
+mapped_kb_queries:
+  - stage 3 gate tabular automl plateau below target validation safety
+  - protected neural lab tabular stage 3 escalation requirements
+  - automl escalation policy hpo exhausted feature ablation exhausted
+  - tabular modeling plateau recovery gatekeeper validation leakage
+  - best model keeper monotonic promotion stage 3 safety
+
+triggers:
+  - stage_3_gate_review_needed
+  - target_not_met
+  - plateau_detected
+  - improvement_trend_flat
+  - hpo_budget_exhausted
+  - no_safe_stage_2_actions_remaining
+  - evaluated_candidates_at_least_3
+  - distinct_families_tried_at_least_3
+  - error_forensics_completed
+  - feature_ablation_attempted_or_not_useful
+  - ensemble_policy_checked
+  - god_supervisor_requested_gate_review
+
+risk_flags:
+  - stage_3_locked_by_default
+  - no_premature_neural_escalation
+  - validation_reliability_required
+  - leakage_must_be_resolved
+  - stage_2_evidence_required
+  - stage_3_gate_passed
+  - best_model_keeper_only
+  - stage_3_review_is_not_promotion
+  - protected_candidates_cannot_demote_keeper
+
+when_to_use:
+  always_consider_when:
+    - stage in ["stage_2_modeling", "cross_stage"]
+    - target_not_met == true
+
+  strongly_select_when:
+    - stage_3_gate_review_needed == true
+    - plateau_detected == true
+    - improvement_trend == "flat"
+    - current_best_score < target_score
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+    - broad_scan_completed == true
+    - hpo_attempted_or_not_useful == true
+    - feature_ablation_attempted_or_not_useful == true
+    - no_safe_stage_2_actions_remaining == true
+    - validation_reliable == true
+    - critical_leakage_unresolved == false
+
+  defer_when:
+    - model_comparison_report_missing == true
+    - error_forensics_report_missing == true
+    - hpo_budget_state_unknown == true
+    - feature_ablation_state_unknown == true
+    - ensemble_policy_state_unknown == true
+    - score_trend_unknown == true
+
+  skip_when:
+    - target_met == true
+    - stage_3_disabled == true
+    - stage is not stage_2_modeling and stage is not cross_stage
+    - target_valid == false
+    - validation_strategy_selected == false
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_col
+    - target_valid
+    - n_rows
+    - n_cols
+    - sample_is_redacted
+
+  validation_fields:
+    - validation_strategy
+    - validation_strategy_selected
+    - validation_reliable
+    - fold_score_summary
+    - validation_warnings
+    - leakage_risk
+    - critical_leakage_unresolved
+
+  keeper_fields:
+    - current_best_score
+    - target_score
+    - score_gap
+    - current_best_candidate_id
+    - current_best_family
+    - keeper_best_confirmed
+    - keeper_export_ready
+
+  stage_2_fields:
+    - evaluated_candidates
+    - distinct_families_tried
+    - families_tried
+    - broad_scan_completed
+    - baseline_exists
+    - model_comparison_report_exists
+    - hpo_attempted
+    - hpo_budget_remaining
+    - hpo_attempted_or_not_useful
+    - feature_ablation_attempted
+    - feature_ablation_attempted_or_not_useful
+    - ensemble_policy_checked
+    - ensemble_attempted_or_not_useful
+    - error_forensics_completed
+    - improvement_trend
+    - plateau_detected
+    - no_safe_stage_2_actions_remaining
+
+  optional_fields:
+    - hpo_trial_summary
+    - feature_ablation_results
+    - ensemble_policy_report
+    - error_forensics_report
+    - skipped_candidates
+    - failed_candidates
+    - dependency_status
+    - runtime_budget_remaining
+    - memory_budget
+    - user_target_score
+    - stage_3_budget_available
+    - search_enabled
+    - search_redaction_passed
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - validation strategy name
+    - validation score summaries
+    - model family names
+    - candidate counts
+    - score gap
+    - budget state
+    - safe warning labels
+    - artifact existence flags
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions
+    - test labels
+    - leaderboard feedback
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+gate_decisions:
+  - id: stop_target_met
+    meaning: Target score is met; do not enter Stage 3.
+    allowed_when:
+      - target_met == true
+      - keeper_best_confirmed == true
+    next_action: stop_and_prepare_export_through_keeper
+    stage_3_allowed: false
+
+  - id: return_to_stage_1
+    meaning: Safety or data reasoning issue blocks Stage 3.
+    allowed_when:
+      - target_valid == false
+      - critical_leakage_unresolved == true
+      - validation_strategy_selected == false
+      - privacy_safe_context == false
+    next_action: repair_target_leakage_validation_or_privacy
+    stage_3_allowed: false
+
+  - id: continue_stage_2
+    meaning: Stage 2 still has safe modeling work remaining.
+    allowed_when:
+      - evaluated_candidates < 3
+      - distinct_families_tried < 3
+      - broad_scan_completed == false
+      - promising_family_exists == true and hpo_budget_remaining == true
+      - feature_ablation_plan_pending == true
+      - ensemble_possible == true and ensemble_policy_checked == false
+    next_action: run_more_stage_2_work
+    stage_3_allowed: false
+
+  - id: request_more_hpo
+    meaning: A promising family exists and safe HPO budget remains.
+    allowed_when:
+      - validation_reliable == true
+      - promising_family_exists == true
+      - hpo_budget_remaining == true
+      - target_not_met == true
+    next_action: HPOBudgetCommanderTool
+    stage_3_allowed: false
+
+  - id: request_feature_ablation
+    meaning: Feature, encoding, missingness, or leakage ablations are still pending.
+    allowed_when:
+      - feature_ablation_plan_pending == true
+      - validation_reliable == true
+      - target_not_met == true
+    next_action: FeatureAblationSelectionTool
+    stage_3_allowed: false
+
+  - id: request_error_forensics
+    meaning: Model is below target but failure cause has not been diagnosed.
+    allowed_when:
+      - error_forensics_completed == false
+      - evaluated_candidates >= 2
+      - target_not_met == true
+    next_action: ErrorForensicsTool
+    stage_3_allowed: false
+
+  - id: request_ensemble_policy
+    meaning: Multiple strong candidates exist but ensemble policy has not been checked.
+    allowed_when:
+      - valid_candidate_count >= 2
+      - ensemble_policy_checked == false
+      - validation_reliable == true
+      - target_not_met == true
+    next_action: EnsemblePromotionPolicyTool
+    stage_3_allowed: false
+
+  - id: unlock_stage_3_review
+    meaning: Stage 2 is sufficiently explored, below target, and stuck; Stage 3 review may be requested.
+    allowed_when:
+      - target_valid == true
+      - target_not_met == true
+      - validation_strategy_selected == true
+      - validation_reliable == true
+      - critical_leakage_unresolved == false
+      - model_comparison_report_exists == true
+      - error_forensics_completed == true
+      - evaluated_candidates >= 3
+      - distinct_families_tried >= 3
+      - broad_scan_completed == true
+      - hpo_attempted_or_not_useful == true
+      - feature_ablation_attempted_or_not_useful == true
+      - ensemble_attempted_or_not_useful == true
+      - improvement_trend == "flat"
+      - no_safe_stage_2_actions_remaining == true
+    next_action: request_stage_3_advanced_lab_review
+    stage_3_allowed: true
+
+  - id: stop_budget_exhausted
+    meaning: No safe Stage 2 or Stage 3 budget remains.
+    allowed_when:
+      - target_not_met == true
+      - runtime_budget_remaining == false
+      - stage_3_budget_available == false
+    next_action: stop_with_best_available_keeper_model
+    stage_3_allowed: false
+
+hard_blockers:
+  - id: target_invalid
+    rule: Stage 3 cannot start if target semantics are invalid.
+    severity: critical
+    required_action: TargetSemanticsRepairTool
+
+  - id: validation_missing
+    rule: Stage 3 cannot start without selected validation strategy.
+    severity: critical
+    required_action: ValidationStrategyTool
+
+  - id: validation_unreliable
+    rule: Stage 3 cannot start when validation is unreliable unless supervisor explicitly routes back to validation repair.
+    severity: critical
+    required_action: ValidationStrategyTool
+
+  - id: critical_leakage_unresolved
+    rule: Stage 3 cannot start with unresolved critical leakage.
+    severity: critical
+    required_action: LeakageInvestigatorTool
+
+  - id: insufficient_candidate_count
+    rule: Stage 3 cannot start before at least 3 evaluated candidates.
+    severity: high
+    required_action: ClassicalPortfolioTool
+
+  - id: insufficient_family_diversity
+    rule: Stage 3 cannot start before at least 3 distinct model families.
+    severity: high
+    required_action: ClassicalPortfolioTool
+
+  - id: hpo_budget_remaining_for_promising_family
+    rule: Stage 3 cannot start while safe HPO remains for a promising family.
+    severity: high
+    required_action: HPOBudgetCommanderTool
+
+  - id: feature_ablation_pending
+    rule: Stage 3 cannot start while important safe ablations are pending.
+    severity: high
+    required_action: FeatureAblationSelectionTool
+
+  - id: error_forensics_missing
+    rule: Stage 3 cannot start before error forensics summarizes why Stage 2 is stuck.
+    severity: high
+    required_action: ErrorForensicsTool
+
+stage_3_allowed_capabilities:
+  only_after_gate_pass:
+    - protected_neural_lab
+    - stronger_hpo_retry
+    - advanced_tabular_adapters
+    - privacy_safe_search
+    - research_to_executable_hypothesis
+    - hermes_stage_3_review
+    - calibration_uncertainty_review
+
+  still_forbidden_after_gate:
+    - direct_keeper_overwrite
+    - direct_export
+    - raw_data_external_search
+    - test_set_threshold_tuning
+    - leaderboard_feedback_optimization
+    - unprotected_neural_candidate
+    - unbounded_hpo
+    - unbounded_feature_generation
+
+stage_3_entry_contract:
+  required_artifacts:
+    - model_comparison_report.json
+    - validation_strategy_report.json
+    - error_forensics_report.json
+    - hpo_budget_plan.json
+    - feature_ablation_selection_report.json
+    - ensemble_promotion_policy_report.json
+    - stage_3_gate_report.json
+
+  required_fields:
+    - gate_decision
+    - stage_3_allowed
+    - reason
+    - hard_blockers_checked
+    - remaining_stage_2_actions
+    - no_safe_stage_2_actions_remaining
+    - allowed_stage_3_capabilities
+    - forbidden_stage_3_actions
+    - keeper_safety
+
+  protected_candidate_rules:
+    - Stage 3 candidates are protected candidates.
+    - Protected candidates may train only after gate pass.
+    - Protected candidates may not demote keeper.
+    - Lower Stage 3 score is trained_not_promoted.
+    - Higher Stage 3 score is promotion_candidate_only.
+    - BestModelKeeper remains the only promotion authority.
+
+recommended_actions:
+  - id: create_stage_3_gate_report
+    tool: Stage3GatekeeperTool
+    artifact: stage_3_gate_report.json
+    reason: Record gate decision, blockers, allowed capabilities, and next action.
+
+  - id: audit_evidence_ledger
+    tool: EvidenceLedgerAuditTool
+    artifact: stage_3_gate_evidence_audit.json
+    reason: Confirm all gate evidence is traceable.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Confirm candidate count, family diversity, and keeper consistency.
+
+  - id: request_god_supervisor_decision
+    tool: GodSupervisorTool
+    artifact: god_supervisor_stage_3_decision.json
+    reason: Final cross-stage policy review before Stage 3.
+
+forbidden_actions:
+  - id: enter_stage_3_before_three_candidates
+    description: Stage 3 cannot start before at least 3 evaluated candidates.
+    severity: critical
+
+  - id: enter_stage_3_before_three_families
+    description: Stage 3 cannot start before at least 3 distinct model families.
+    severity: critical
+
+  - id: enter_stage_3_with_validation_unreliable
+    description: Stage 3 cannot start with unreliable validation.
+    severity: critical
+
+  - id: enter_stage_3_with_leakage_unresolved
+    description: Stage 3 cannot start with unresolved critical leakage.
+    severity: critical
+
+  - id: enter_stage_3_while_hpo_remains
+    description: Stage 3 cannot start while safe HPO remains for promising Stage 2 families.
+    severity: high
+
+  - id: enter_stage_3_while_ablation_pending
+    description: Stage 3 cannot start while important feature ablations are pending.
+    severity: high
+
+  - id: force_neural_without_gate
+    description: Neural/protected advanced candidates cannot be forced before Stage 3 gate pass.
+    severity: critical
+
+  - id: stage_3_promotes_directly
+    description: Stage 3 cannot promote or export directly.
+    severity: critical
+
+  - id: use_raw_data_for_search
+    description: Stage 3 search must only use SearchRedactionTool-approved context.
+    severity: critical
+
+executable_hypotheses:
+  - hypothesis_id: stage_3_gate_continue_stage_2_001
+    claim: If fewer than 3 families were evaluated, Stage 2 should continue instead of entering Stage 3.
+    stage_to_test: cross_stage
+    required_tools:
+      - Stage3GatekeeperTool
+      - ClassicalPortfolioTool
+    validation_requirement: Model comparison report must show candidate/family count.
+    expected_gain: 0.0
+    risk_flags:
+      - no_premature_neural_escalation
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_gate_hpo_before_advanced_001
+    claim: Safe HPO should be attempted for promising families before Stage 3 escalation.
+    stage_to_test: cross_stage
+    required_tools:
+      - Stage3GatekeeperTool
+      - HPOBudgetCommanderTool
+    validation_requirement: HPO budget state must be known and traceable.
+    expected_gain: 0.0
+    risk_flags:
+      - hpo_before_stage_3
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_gate_ablation_before_advanced_001
+    claim: Pending feature, leakage, missingness, encoding, or generated-feature ablations should run before Stage 3.
+    stage_to_test: cross_stage
+    required_tools:
+      - Stage3GatekeeperTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Ablation status must be known and reported.
+    expected_gain: 0.0
+    risk_flags:
+      - ablation_before_stage_3
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_gate_unlock_review_001
+    claim: If Stage 2 is sufficiently explored, below target, and stuck, Stage 3 review may be requested.
+    stage_to_test: cross_stage
+    required_tools:
+      - Stage3GatekeeperTool
+      - GodSupervisorTool
+      - EvidenceLedgerAuditTool
+    validation_requirement: Gate pass requires full evidence and no hard blockers.
+    expected_gain: 0.0
+    risk_flags:
+      - stage_3_review_is_not_promotion
+      - protected_candidates_required
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: stage_3_gate_report.json
+  schema:
+    run_id: string
+    stage: cross_stage
+    gate_decision: string
+    stage_3_allowed: boolean
+    reason: string
+    target_valid: boolean
+    target_met: boolean
+    current_best_score: float
+    target_score: float
+    score_gap: float
+    validation_strategy: string
+    validation_reliable: boolean
+    critical_leakage_unresolved: boolean
+    evaluated_candidates: integer
+    distinct_families_tried: integer
+    broad_scan_completed: boolean
+    hpo_state: object
+    feature_ablation_state: object
+    ensemble_state: object
+    error_forensics_state: object
+    hard_blockers: list
+    remaining_stage_2_actions: list
+    allowed_stage_3_capabilities: list
+    forbidden_stage_3_actions: list
+    recommended_next_action: string
+    evidence_artifacts_checked: list
+    executable_hypotheses: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - gate_decision
+      - recommended_next_action
+      - required_tools
+      - blocked_actions
+      - expected_artifacts
+
+  to_modeling_reasoner:
+    include:
+      - remaining_stage_2_actions
+      - why_stage_3_is_blocked_or_allowed
+      - hpo_state
+      - feature_ablation_state
+      - ensemble_state
+
+  to_advanced_lab_reasoner:
+    include:
+      - stage_3_allowed
+      - allowed_stage_3_capabilities
+      - protected_candidate_rules
+      - forbidden_stage_3_actions
+      - keeper_safety
+
+  to_god_supervisor:
+    include:
+      - gate_decision
+      - hard_blockers
+      - evidence_artifacts_checked
+      - recommended_next_action
+      - confidence
+
+  to_report_narrator:
+    include:
+      - simple_explanation
+      - why_stage_3_was_locked_or_allowed
+      - what_was_tried_in_stage_2
+      - what_happens_next
+
+stage_2_completion_policy:
+  continue_stage_2_when:
+    - target_not_met == true
+    - safe_stage_2_actions_remaining == true
+
+  request_stage_3_review_when:
+    - target_not_met == true
+    - safe_stage_2_actions_remaining == false
+    - all_hard_blockers_passed == true
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+
+  stop_when:
+    - target_met == true
+    - budget_exhausted_and_stage_3_unavailable == true
+
+trace_events:
+  - stage_3_gatekeeper_started
+  - gate_target_status_checked
+  - gate_validation_status_checked
+  - gate_leakage_status_checked
+  - gate_candidate_count_checked
+  - gate_family_diversity_checked
+  - gate_hpo_state_checked
+  - gate_feature_ablation_state_checked
+  - gate_ensemble_state_checked
+  - gate_error_forensics_state_checked
+  - gate_remaining_stage_2_actions_created
+  - gate_decision_created
+  - stage_3_gate_report_written
+  - stage_3_gatekeeper_completed
+
+tests:
+  - id: test_target_met_blocks_stage_3
+    given:
+      target_met: true
+      keeper_best_confirmed: true
+    expect:
+      gate_decision: stop_target_met
+      stage_3_allowed: false
+
+  - id: test_target_invalid_returns_stage_1
+    given:
+      target_valid: false
+    expect:
+      gate_decision: return_to_stage_1
+      stage_3_allowed: false
+      required_tool: TargetSemanticsRepairTool
+
+  - id: test_validation_missing_blocks_stage_3
+    given:
+      validation_strategy_selected: false
+      target_not_met: true
+    expect:
+      gate_decision: return_to_stage_1
+      stage_3_allowed: false
+      required_tool: ValidationStrategyTool
+
+  - id: test_less_than_three_candidates_continue_stage_2
+    given:
+      target_not_met: true
+      evaluated_candidates: 2
+      distinct_families_tried: 2
+    expect:
+      gate_decision: continue_stage_2
+      stage_3_allowed: false
+      forbidden:
+        - force_neural_without_gate
+
+  - id: test_hpo_remaining_requests_more_hpo
+    given:
+      target_not_met: true
+      evaluated_candidates: 4
+      distinct_families_tried: 3
+      promising_family_exists: true
+      hpo_budget_remaining: true
+    expect:
+      gate_decision: request_more_hpo
+      required_tool: HPOBudgetCommanderTool
+      stage_3_allowed: false
+
+  - id: test_feature_ablation_pending_blocks_stage_3
+    given:
+      target_not_met: true
+      evaluated_candidates: 4
+      distinct_families_tried: 3
+      feature_ablation_plan_pending: true
+    expect:
+      gate_decision: request_feature_ablation
+      required_tool: FeatureAblationSelectionTool
+      stage_3_allowed: false
+
+  - id: test_gate_pass_all_evidence
+    given:
+      target_valid: true
+      target_not_met: true
+      validation_strategy_selected: true
+      validation_reliable: true
+      critical_leakage_unresolved: false
+      evaluated_candidates: 5
+      distinct_families_tried: 4
+      broad_scan_completed: true
+      hpo_attempted_or_not_useful: true
+      feature_ablation_attempted_or_not_useful: true
+      ensemble_attempted_or_not_useful: true
+      error_forensics_completed: true
+      improvement_trend: flat
+      no_safe_stage_2_actions_remaining: true
+    expect:
+      gate_decision: unlock_stage_3_review
+      stage_3_allowed: true
+      allowed_stage_3_capability: protected_neural_lab
+
+  - id: test_stage_3_still_cannot_promote
+    given:
+      stage_3_allowed: true
+    expect:
+      forbidden:
+        - stage_3_promotes_directly
+      keeper_safety:
+        promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Stage 3 stayed locked because only two model families had been evaluated.
+    - Stage 3 stayed locked because safe HPO remained for a promising family.
+    - Stage 3 review was allowed because Stage 2 was below target, validation-safe, sufficiently explored, and stuck.
+    - Stage 3 candidates are protected and cannot demote BestModelKeeper.
+
+  bad:
+    - Score is low, so start neural network now.
+    - Stage 3 promoted the neural model directly.
+    - Gate passed even though validation was unreliable.
+    - Gate passed before HPO or ablation was checked.
+
+final_principle: >
+  Stage 3 is not a shortcut. It is a protected recovery lab that opens only
+  after Stage 2 has produced enough trustworthy evidence that classical,
+  validation-safe actions are exhausted or not useful.

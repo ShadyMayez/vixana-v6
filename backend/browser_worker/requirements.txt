@@ -1,0 +1,2 @@
+# Isolated from backend/requirements.txt: browser-use pins click/openai.
+browser-use==0.12.8

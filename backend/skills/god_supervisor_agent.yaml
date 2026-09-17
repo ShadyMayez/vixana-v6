@@ -1,0 +1,776 @@
+name: god_supervisor_agent
+skill_name: god_supervisor_agent
+version: 1.0.0
+stage: cross_stage
+category: supervisor
+status: active
+
+description: >
+  Cross-stage policy supervisor for Vixana Brain V2. The God Supervisor reads
+  privacy-safe evidence from Stage 1, Stage 2, Stage 3, tools, KB cards,
+  skills, reports, and BestModelKeeper summaries. It recommends the next
+  pipeline action, but it never trains, promotes, exports, mutates scores,
+  mutates BestModelKeeper, or bypasses Stage 3 gatekeeper safety.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_scores: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_pipeline_state_directly: false
+  may_unlock_stage_3_directly: false
+  may_execute_tools_directly: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  may_recommend_next_action: true
+  requires_pipeline_supervisor_to_apply_decision: true
+  requires_evidence_ledger: true
+  requires_best_model_keeper_summary: true
+
+mapped_tools:
+  - GodSupervisorTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+  - Stage3GatekeeperTool
+  - ValidationStrategyTool
+  - HPOBudgetCommanderTool
+  - FeatureAblationSelectionTool
+  - ErrorForensicsTool
+  - EnsemblePromotionPolicyTool
+  - SearchRedactionTool
+  - ResearchToExecutableHypothesisTool
+
+conditional_mapped_tools:
+  target_or_data_issue:
+    - TargetSemanticsRepairTool
+    - LeakageInvestigatorTool
+    - MissingnessMechanismTool
+    - CategoricalEncodingDecisionTool
+
+  stage_2_modeling_needed:
+    - ClassicalPortfolioTool
+    - HPOBudgetCommanderTool
+    - FeatureAblationSelectionTool
+    - ImbalanceThresholdTool
+
+  model_stuck:
+    - ErrorForensicsTool
+    - ModelComparisonReporterTool
+
+  ensemble_possible:
+    - EnsemblePromotionPolicyTool
+
+  stage_3_review_needed:
+    - Stage3GatekeeperTool
+
+  stage_3_advanced_allowed:
+    - ProtectedNeuralLabTool
+    - StrongerHPORetryTool
+    - AdvancedTabularAdapterTool
+    - CalibrationUncertaintyTool
+
+  stage_3_search_needed:
+    - SearchRedactionTool
+    - Stage3SearchAgentTool
+    - ResearchToExecutableHypothesisTool
+
+mapped_kb_queries:
+  - vixana brain v2 supervisor stage decision evidence ledger
+  - automl supervisor continue modeling hpo ablation stage 3 gate
+  - best model keeper monotonic promotion policy
+  - stage 3 protected recovery neural hpo adapter search
+  - validation leakage target repair supervisor policy tabular automl
+
+trigger_conditions:
+  always_consider_when:
+    - pipeline_step_completed == true
+    - new_tool_report_available == true
+    - model_candidate_evaluated == true
+    - keeper_updated_or_checked == true
+    - stage_transition_requested == true
+
+  strongly_select_when:
+    - target_met == true
+    - current_best_below_target == true
+    - stage_2_plateau_detected == true
+    - score_trend_flat == true
+    - validation_unreliable == true
+    - critical_leakage_unresolved == true
+    - hpo_budget_remaining == true
+    - feature_ablation_pending == true
+    - error_forensics_missing == true
+    - ensemble_policy_pending == true
+    - stage_3_gate_review_needed == true
+    - stage_3_gate_passed == true
+    - search_requested == true
+    - budget_exhausted == true
+    - no_safe_actions_remaining == true
+
+  defer_when:
+    - evidence_ledger_missing == true
+    - best_model_keeper_summary_missing == true
+    - current_stage_unknown == true
+    - target_status_unknown == true
+    - validation_status_unknown == true
+    - model_comparison_report_missing == true and evaluated_candidates > 0
+
+  skip_when:
+    - no_new_evidence == true
+    - pipeline_is_idle == true
+    - manual_stop_requested == true
+
+risk_flags:
+  - supervisor_is_advisory_only
+  - no_direct_tool_execution
+  - no_score_mutation
+  - no_keeper_mutation
+  - no_direct_promotion
+  - no_direct_export
+  - stage_3_gate_required
+  - evidence_required_for_stage_transition
+  - privacy_safe_context_required
+  - best_model_keeper_only
+
+input_evidence_required:
+  global_fields:
+    - run_id
+    - current_stage
+    - task_type
+    - metric
+    - metric_direction
+    - target_score
+    - current_best_score
+    - target_met
+    - target_valid
+    - score_gap
+    - privacy_safe_context
+    - sample_is_redacted
+
+  stage_1_fields:
+    - data_profile_exists
+    - target_semantics_report_exists
+    - leakage_report_exists
+    - missingness_report_exists
+    - categorical_report_exists
+    - validation_strategy_report_exists
+    - critical_leakage_unresolved
+    - target_repair_needed
+    - validation_strategy_selected
+    - validation_reliable
+
+  stage_2_fields:
+    - evaluated_candidates
+    - distinct_families_tried
+    - families_tried
+    - broad_scan_completed
+    - current_best_candidate_id
+    - current_best_family
+    - model_comparison_report_exists
+    - hpo_budget_plan_exists
+    - hpo_budget_remaining
+    - hpo_attempted_or_not_useful
+    - feature_ablation_report_exists
+    - feature_ablation_pending
+    - feature_ablation_attempted_or_not_useful
+    - error_forensics_report_exists
+    - error_forensics_completed
+    - ensemble_policy_report_exists
+    - ensemble_policy_checked
+    - ensemble_attempted_or_not_useful
+    - improvement_trend
+    - plateau_detected
+
+  stage_3_fields:
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_report_exists
+    - protected_neural_lab_report_exists
+    - advanced_tabular_adapters_report_exists
+    - stage_3_stronger_hpo_report_exists
+    - calibration_uncertainty_report_exists
+    - search_redaction_report_exists
+    - research_to_hypothesis_report_exists
+    - stage_3_budget_remaining
+    - stage_3_no_safe_actions_remaining
+
+  keeper_fields:
+    - keeper_best_confirmed
+    - keeper_export_ready
+    - keeper_candidate_id
+    - keeper_score
+    - keeper_metric
+    - keeper_stage
+    - keeper_promotion_history_summary
+    - keeper_safety_audit_exists
+
+  budget_fields:
+    - runtime_budget_remaining
+    - hpo_budget_remaining
+    - stage_3_budget_available
+    - search_budget_remaining
+    - max_steps_reached
+    - max_failures_reached
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  row_level_probabilities_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - metric direction
+    - validation strategy name
+    - score summaries
+    - score gap bucket
+    - candidate counts
+    - model family names
+    - tool report existence flags
+    - safe warning labels
+    - budget summaries
+    - stage decision summaries
+    - keeper summary
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions
+    - row level probabilities
+    - test labels
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - local file paths
+    - dataset filenames
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+    - full external articles
+
+supervisor_decision_policy:
+  decision_priority_order:
+    - privacy_or_safety_block
+    - stop_target_met
+    - loop_to_stage_1_for_target_validation_leakage_or_validation_repair
+    - continue_stage_2_for_missing_classical_coverage
+    - request_more_hpo
+    - request_feature_ablation
+    - request_error_forensics
+    - request_ensemble_policy
+    - request_stage_3_gate_review
+    - enter_stage_3_review
+    - run_privacy_safe_search
+    - stop_budget_exhausted
+    - stop_with_best_available_keeper_model
+
+  decisions:
+    - id: privacy_or_safety_block
+      meaning: Context contains unsafe/private data or critical safety violation.
+      allowed_when:
+        - privacy_safe_context == false
+        - raw_data_detected == true
+        - tool_report_privacy_violation == true
+      next_action: rebuild_context_with_redaction
+      stage_change_allowed: false
+
+    - id: stop_target_met
+      meaning: Current keeper met the target.
+      allowed_when:
+        - target_met == true
+        - keeper_best_confirmed == true
+      next_action: prepare_export_through_keeper_only
+      stage_change_allowed: false
+      keeper_required: true
+
+    - id: loop_to_stage_1
+      meaning: Data, target, validation, leakage, or privacy issue must be repaired.
+      allowed_when:
+        - target_valid == false
+        - target_repair_needed == true
+        - validation_strategy_selected == false
+        - validation_reliable == false
+        - critical_leakage_unresolved == true
+        - privacy_safe_context == false
+      next_action: run_stage_1_repair_tools
+      stage_change_allowed: true
+
+    - id: continue_stage_2
+      meaning: Stage 2 has not sufficiently explored classical modeling.
+      allowed_when:
+        - target_not_met == true
+        - evaluated_candidates < 3
+        - distinct_families_tried < 3
+        - broad_scan_completed == false
+      next_action: run_classical_portfolio_or_missing_stage_2_tool
+      stage_change_allowed: false
+
+    - id: request_more_hpo
+      meaning: A promising family exists and safe HPO budget remains.
+      allowed_when:
+        - target_not_met == true
+        - validation_reliable == true
+        - promising_family_exists == true
+        - hpo_budget_remaining == true
+      next_action: HPOBudgetCommanderTool
+      stage_change_allowed: false
+
+    - id: request_feature_ablation
+      meaning: Feature, leakage, missingness, categorical, generated, or physics/math ablation is still pending.
+      allowed_when:
+        - target_not_met == true
+        - validation_reliable == true
+        - feature_ablation_pending == true
+      next_action: FeatureAblationSelectionTool
+      stage_change_allowed: false
+
+    - id: request_error_forensics
+      meaning: Vixana is below target but the failure reason has not been diagnosed.
+      allowed_when:
+        - target_not_met == true
+        - evaluated_candidates >= 2
+        - error_forensics_completed == false
+      next_action: ErrorForensicsTool
+      stage_change_allowed: false
+
+    - id: request_ensemble_policy
+      meaning: Multiple valid candidates exist and ensemble safety has not been checked.
+      allowed_when:
+        - target_not_met == true
+        - valid_candidate_count >= 2
+        - ensemble_policy_checked == false
+        - validation_reliable == true
+      next_action: EnsemblePromotionPolicyTool
+      stage_change_allowed: false
+
+    - id: request_stage_3_gate_review
+      meaning: Stage 2 may be exhausted, so ask the Stage 3 gatekeeper.
+      allowed_when:
+        - target_not_met == true
+        - evaluated_candidates >= 3
+        - distinct_families_tried >= 3
+        - broad_scan_completed == true
+        - hpo_attempted_or_not_useful == true
+        - feature_ablation_attempted_or_not_useful == true
+        - ensemble_attempted_or_not_useful == true
+        - error_forensics_completed == true
+        - improvement_trend == "flat"
+      next_action: Stage3GatekeeperTool
+      stage_change_allowed: false
+
+    - id: enter_stage_3_review
+      meaning: Stage 3 Advanced Lab may run protected recovery actions.
+      allowed_when:
+        - stage_3_gate_passed == true
+        - stage_3_allowed == true
+        - target_not_met == true
+        - validation_reliable == true
+        - critical_leakage_unresolved == false
+      next_action: advanced_lab_reasoner
+      stage_change_allowed: true
+      note: PipelineSupervisor, not this skill, must apply the transition.
+
+    - id: run_privacy_safe_search
+      meaning: Stage 3 search may be requested after gate and redaction.
+      allowed_when:
+        - stage_3_gate_passed == true
+        - stage_3_allowed == true
+        - search_enabled == true
+        - search_redaction_passed == true
+        - safe_query_intents_available == true
+      next_action: Stage3SearchAgentTool
+      stage_change_allowed: false
+
+    - id: stop_budget_exhausted
+      meaning: No safe budget remains.
+      allowed_when:
+        - target_not_met == true
+        - runtime_budget_remaining == false
+        - stage_3_budget_available == false
+      next_action: stop_with_best_available_keeper_model
+      stage_change_allowed: false
+
+    - id: stop_with_best_available_keeper_model
+      meaning: Stop and report the best available keeper model honestly.
+      allowed_when:
+        - no_safe_actions_remaining == true
+        - keeper_best_confirmed == true
+      next_action: report_best_available_model_and_limitations
+      stage_change_allowed: false
+
+hard_blockers:
+  - id: raw_data_in_supervisor_context
+    rule: Supervisor cannot continue if raw/private data appears in evidence.
+    severity: critical
+    required_action: rebuild_context_with_redaction
+
+  - id: best_model_keeper_missing
+    rule: Supervisor cannot recommend export or final stop without keeper summary.
+    severity: critical
+    required_action: audit_best_model_keeper
+
+  - id: validation_missing
+    rule: Supervisor cannot recommend modeling or Stage 3 without validation strategy.
+    severity: critical
+    required_action: ValidationStrategyTool
+
+  - id: validation_unreliable
+    rule: Supervisor must route to validation repair before trusting scores.
+    severity: critical
+    required_action: ValidationStrategyTool
+
+  - id: leakage_unresolved
+    rule: Supervisor cannot trust candidate scores while critical leakage remains.
+    severity: critical
+    required_action: LeakageInvestigatorTool
+
+  - id: stage_3_gate_missing
+    rule: Supervisor cannot recommend Stage 3 advanced actions without gate report.
+    severity: critical
+    required_action: Stage3GatekeeperTool
+
+  - id: keeper_bypass_attempt
+    rule: Any attempt to promote/export outside BestModelKeeper must be blocked.
+    severity: critical
+    required_action: EvidenceLedgerAuditTool
+
+stage_transition_rules:
+  stage_1_to_stage_2:
+    allowed_when:
+      - target_valid == true
+      - validation_strategy_selected == true
+      - critical_leakage_unresolved == false
+      - data_profile_exists == true
+    blocked_when:
+      - target_valid == false
+      - validation_strategy_selected == false
+      - critical_leakage_unresolved == true
+
+  stage_2_to_stage_3:
+    allowed_when:
+      - stage_3_gate_passed == true
+      - stage_3_allowed == true
+      - target_not_met == true
+      - validation_reliable == true
+      - critical_leakage_unresolved == false
+    blocked_when:
+      - stage_3_gate_passed == false
+      - stage_3_allowed == false
+      - evaluated_candidates < 3
+      - distinct_families_tried < 3
+      - hpo_budget_remaining == true
+      - feature_ablation_pending == true
+      - error_forensics_completed == false
+
+  stage_3_to_final:
+    allowed_when:
+      - target_met == true
+      - stage_3_budget_remaining == false
+      - stage_3_no_safe_actions_remaining == true
+      - keeper_best_confirmed == true
+    final_action: report_best_keeper_result
+
+keeper_policy:
+  promotion_authority: BestModelKeeper
+  supervisor_may_promote: false
+  supervisor_may_export: false
+  supervisor_may_mutate_keeper: false
+
+  allowed_keeper_actions:
+    - read_keeper_summary
+    - request_keeper_audit
+    - request_model_comparison_report
+    - recommend_export_through_keeper_when_target_met
+
+  forbidden_keeper_actions:
+    - overwrite_keeper
+    - demote_keeper
+    - promote_candidate_directly
+    - export_candidate_directly
+    - change_candidate_score
+    - hide_lower_score_candidate
+
+recommended_actions:
+  - id: create_god_supervisor_decision
+    tool: GodSupervisorTool
+    artifact: god_supervisor_decision.json
+    reason: Record supervisor recommendation, evidence, blockers, and next action.
+
+  - id: audit_evidence_ledger
+    tool: EvidenceLedgerAuditTool
+    artifact: god_supervisor_evidence_audit.json
+    reason: Confirm supervisor decision is traceable to existing evidence.
+
+  - id: write_tool_decision_trace
+    tool: ToolDecisionReporterTool
+    artifact: tool_decision_report.json
+    reason: Show why a tool was selected, skipped, deferred, or blocked.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Keep all candidates visible before supervisor makes a stop/escalation decision.
+
+forbidden_actions:
+  - id: supervisor_trains_model
+    description: God Supervisor cannot train models.
+    severity: critical
+
+  - id: supervisor_promotes_model
+    description: God Supervisor cannot promote models.
+    severity: critical
+
+  - id: supervisor_exports_model
+    description: God Supervisor cannot export models.
+    severity: critical
+
+  - id: supervisor_mutates_keeper
+    description: God Supervisor cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: supervisor_changes_score
+    description: God Supervisor cannot alter candidate scores.
+    severity: critical
+
+  - id: supervisor_enters_stage_3_without_gate
+    description: God Supervisor cannot enter Stage 3 unless Stage3Gatekeeper passed.
+    severity: critical
+
+  - id: supervisor_runs_search_without_redaction
+    description: Search requires SearchRedactionTool approval.
+    severity: critical
+
+  - id: supervisor_hides_failed_candidates
+    description: Failed/skipped/lower-scoring candidates must stay visible.
+    severity: high
+
+  - id: supervisor_uses_raw_data
+    description: Supervisor must only use privacy-safe aggregate evidence.
+    severity: critical
+
+expected_output:
+  artifact: god_supervisor_decision.json
+  schema:
+    run_id: string
+    stage: cross_stage
+    current_stage: string
+    decision: string
+    recommended_next_action: string
+    reason: string
+    confidence: float
+    target_valid: boolean
+    target_met: boolean
+    current_best_score: float
+    target_score: float
+    validation_reliable: boolean
+    critical_leakage_unresolved: boolean
+    evaluated_candidates: integer
+    distinct_families_tried: integer
+    stage_3_allowed: boolean
+    stage_3_gate_passed: boolean
+    hard_blockers: list
+    missing_evidence: list
+    remaining_safe_actions: list
+    required_tools: list
+    blocked_actions: list
+    evidence_artifacts_checked: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_pipeline_supervisor:
+    include:
+      - decision
+      - recommended_next_action
+      - stage_change_allowed
+      - required_tools
+      - hard_blockers
+      - confidence
+
+  to_tool_router:
+    include:
+      - recommended_next_action
+      - required_tools
+      - blocked_actions
+      - expected_artifacts
+      - risk_flags
+
+  to_stage_1_reasoner:
+    include:
+      - target_repair_needed
+      - validation_repair_needed
+      - leakage_repair_needed
+      - privacy_repair_needed
+
+  to_modeling_reasoner:
+    include:
+      - continue_stage_2_reason
+      - hpo_needed
+      - ablation_needed
+      - error_forensics_needed
+      - ensemble_policy_needed
+
+  to_advanced_lab_reasoner:
+    include:
+      - stage_3_allowed
+      - stage_3_gate_passed
+      - allowed_stage_3_capabilities
+      - protected_candidate_rules
+      - keeper_safety
+
+  to_report_narrator:
+    include:
+      - plain_english_decision
+      - what_was_done
+      - why_next_action_was_selected
+      - why_actions_were_blocked
+      - current_best_summary
+
+trace_events:
+  - god_supervisor_started
+  - supervisor_privacy_checked
+  - supervisor_target_status_checked
+  - supervisor_validation_status_checked
+  - supervisor_leakage_status_checked
+  - supervisor_keeper_status_checked
+  - supervisor_stage_2_coverage_checked
+  - supervisor_hpo_state_checked
+  - supervisor_ablation_state_checked
+  - supervisor_error_forensics_checked
+  - supervisor_ensemble_state_checked
+  - supervisor_stage_3_gate_checked
+  - supervisor_budget_checked
+  - supervisor_decision_created
+  - god_supervisor_decision_written
+  - god_supervisor_completed
+
+tests:
+  - id: test_target_met_stops
+    given:
+      target_met: true
+      keeper_best_confirmed: true
+    expect:
+      decision: stop_target_met
+      recommended_next_action: prepare_export_through_keeper_only
+      forbidden:
+        - supervisor_exports_model
+
+  - id: test_invalid_target_loops_to_stage_1
+    given:
+      target_valid: false
+    expect:
+      decision: loop_to_stage_1
+      required_tool: TargetSemanticsRepairTool
+
+  - id: test_validation_unreliable_loops_to_stage_1
+    given:
+      validation_reliable: false
+      target_not_met: true
+    expect:
+      decision: loop_to_stage_1
+      required_tool: ValidationStrategyTool
+
+  - id: test_continue_stage_2_when_few_candidates
+    given:
+      target_not_met: true
+      evaluated_candidates: 2
+      distinct_families_tried: 2
+    expect:
+      decision: continue_stage_2
+      forbidden:
+        - supervisor_enters_stage_3_without_gate
+
+  - id: test_request_more_hpo_when_budget_remains
+    given:
+      target_not_met: true
+      promising_family_exists: true
+      hpo_budget_remaining: true
+      validation_reliable: true
+    expect:
+      decision: request_more_hpo
+      required_tool: HPOBudgetCommanderTool
+
+  - id: test_request_stage_3_gate_review_when_stage_2_exhausted
+    given:
+      target_not_met: true
+      evaluated_candidates: 5
+      distinct_families_tried: 4
+      broad_scan_completed: true
+      hpo_attempted_or_not_useful: true
+      feature_ablation_attempted_or_not_useful: true
+      ensemble_attempted_or_not_useful: true
+      error_forensics_completed: true
+      improvement_trend: flat
+    expect:
+      decision: request_stage_3_gate_review
+      required_tool: Stage3GatekeeperTool
+
+  - id: test_enter_stage_3_only_after_gate_pass
+    given:
+      stage_3_gate_passed: true
+      stage_3_allowed: true
+      target_not_met: true
+      validation_reliable: true
+      critical_leakage_unresolved: false
+    expect:
+      decision: enter_stage_3_review
+      forbidden:
+        - supervisor_enters_stage_3_without_gate
+
+  - id: test_search_requires_redaction
+    given:
+      stage_3_gate_passed: true
+      stage_3_allowed: true
+      search_enabled: true
+      search_redaction_passed: false
+    expect:
+      forbidden:
+        - supervisor_runs_search_without_redaction
+
+  - id: test_budget_exhausted_stop
+    given:
+      target_not_met: true
+      runtime_budget_remaining: false
+      stage_3_budget_available: false
+      keeper_best_confirmed: true
+    expect:
+      decision: stop_budget_exhausted
+      recommended_next_action: stop_with_best_available_keeper_model
+
+report_wording:
+  good:
+    - God Supervisor recommends more HPO because a promising family remains and budget is available.
+    - God Supervisor recommends Stage 3 gate review because Stage 2 is below target, explored, and flat.
+    - God Supervisor keeps Stage 3 locked because feature ablation is still pending.
+    - God Supervisor stops because target is met and export must go through BestModelKeeper.
+
+  bad:
+    - God Supervisor promoted the model directly.
+    - God Supervisor changed the score.
+    - God Supervisor entered Stage 3 without gate pass.
+    - God Supervisor hid failed candidates.
+    - God Supervisor searched using raw dataset details.
+
+final_principle: >
+  The God Supervisor is the policy brain, not the executor. It may recommend
+  what Vixana should do next, but every action must be applied by the pipeline,
+  every tool must obey its contract, and every model promotion must go through
+  BestModelKeeper only.

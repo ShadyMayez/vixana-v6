@@ -1,0 +1,103 @@
+scaling:
+  standard_scaler:
+    best_for: [linear_models, svm, neural_networks]
+    avoid_when: [heavy_outliers_without_cleaning]
+  minmax_scaler:
+    best_for: [neural_networks, knn, bounded_features]
+    avoid_when: [extreme_outliers]
+  robust_scaler:
+    best_for: [outlier_heavy_numeric_data]
+  quantile_transformer:
+    best_for: [non_gaussian_numeric_distributions]
+    risk: can_distort_interpretability
+  power_transformer:
+    best_for: [skewed_numeric_features]
+  log1p:
+    best_for: [right_skewed_counts, positive_numeric_features]
+
+imputation:
+  median:
+    best_for: [numeric_mcar, outlier_resistant_baseline]
+  mean:
+    best_for: [numeric_mcar_no_outliers]
+  mode:
+    best_for: [categorical_mcar]
+  constant_missing:
+    best_for: [missingness_may_be_signal, tree_models]
+  knn:
+    best_for: [small_medium_data, correlated_features]
+    avoid_when: [very_large_data]
+  iterative:
+    best_for: [complex_missingness_patterns]
+  missing_indicator:
+    best_for: [mnar, missingness_is_predictive]
+  forward_fill:
+    best_for: [time_series]
+  interpolation:
+    best_for: [smooth_time_series]
+
+encoding:
+  one_hot:
+    best_for: [low_cardinality_nominal]
+    avoid_when: [very_high_cardinality]
+  ordinal:
+    best_for: [true_ordered_categories]
+    avoid_when: [nominal_categories_without_order]
+  target_encoding:
+    best_for: [high_cardinality_categorical]
+    risk: must_use_cross_fold_encoding_to_avoid_leakage
+  frequency_encoding:
+    best_for: [high_cardinality_categorical, tree_models]
+  hashing:
+    best_for: [very_high_cardinality, memory_constraints]
+  catboost_native:
+    best_for: [categorical_heavy_tabular_data]
+  embeddings:
+    best_for: [very_high_cardinality, deep_learning]
+
+balancing:
+  class_weight:
+    best_for: [imbalanced_classification]
+  smote:
+    best_for: [tabular_binary_classification]
+    avoid_when: [time_series, text_embeddings_without_care]
+  borderline_smote:
+    best_for: [difficult_class_boundaries]
+  tomek_links:
+    best_for: [cleaning_boundary_noise]
+  threshold_tuning:
+    best_for: [imbalanced_binary_classification]
+  anomaly_reframe:
+    best_for: [rare_positive_class, extreme_imbalance]
+
+feature_engineering:
+  polynomial:
+    best_for: [linear_models, interaction_suspected]
+  ratios:
+    best_for: [business_metrics, rates, efficiency_features]
+  differences:
+    best_for: [comparisons, change_detection]
+  bins:
+    best_for: [nonlinear_monotonic_effects]
+  pca:
+    best_for: [high_dimensional_numeric]
+  mutual_information_selection:
+    best_for: [nonlinear_signal_detection]
+  boruta:
+    best_for: [robust_tree_based_feature_selection]
+  featuretools_dfs:
+    best_for: [relational_data, multi_table_data, automated_feature_synthesis]
+  tfidf:
+    best_for: [text_columns]
+  sentence_embeddings:
+    best_for: [semantic_text_columns]
+  datetime_parts:
+    best_for: [date_columns]
+  cyclical_encoding:
+    best_for: [hour, day_of_week, month]
+  lag_features:
+    best_for: [time_series]
+  rolling_features:
+    best_for: [time_series]
+  expanding_features:
+    best_for: [time_series]

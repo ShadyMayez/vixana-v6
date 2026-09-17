@@ -1,0 +1,19 @@
+name: imbalanced_classification
+trigger_conditions:
+  task_type: classification
+  imbalance_ratio: ">5"
+confidence_boost: 0.12
+preprocessing:
+  - SMOTE
+  - StratifiedKFold
+recommended_processing_families:
+  - target_encoder_linear_safe
+  - count_safe_tree
+starter_templates:
+  - stage2_logreg_target_encoder_safe
+  - stage2_rf_count_safe_hpo
+model: XGBoost
+hyperparams:
+  scale_pos_weight: auto
+  eval_metric: auc
+notes: Use class balancing and weighted boosting when minority classes are heavily underrepresented.

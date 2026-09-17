@@ -1,0 +1,286 @@
+{
+  "auto_prices": {
+    "cached_columns": 16,
+    "cached_rows": 159,
+    "expected_features": 25,
+    "expected_rows": 205,
+    "first_columns": [
+      "symboling",
+      "normalized-losses",
+      "wheel-base",
+      "length",
+      "width",
+      "height"
+    ],
+    "identity_verified": false
+  },
+  "bank-marketing": {
+    "cached_columns": 17,
+    "cached_rows": 45211,
+    "expected_features": 16,
+    "expected_rows": 45211,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": true
+  },
+  "blood-transfusion": {
+    "cached_columns": 5,
+    "cached_rows": 748,
+    "expected_features": 4,
+    "expected_rows": 748,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "Class"
+    ],
+    "identity_verified": true
+  },
+  "california_housing": {
+    "cached_columns": 10,
+    "cached_rows": 284,
+    "expected_features": 8,
+    "expected_rows": 20640,
+    "first_columns": [
+      "P85",
+      "P75",
+      "RMT85",
+      "CS82",
+      "SS82",
+      "S82"
+    ],
+    "identity_verified": false
+  },
+  "car": {
+    "cached_columns": 7,
+    "cached_rows": 1728,
+    "expected_features": 6,
+    "expected_rows": 1728,
+    "first_columns": [
+      "buying",
+      "maint",
+      "doors",
+      "persons",
+      "lug_boot",
+      "safety"
+    ],
+    "identity_verified": true
+  },
+  "cmc": {
+    "cached_columns": 10,
+    "cached_rows": 1473,
+    "expected_features": 9,
+    "expected_rows": 1473,
+    "first_columns": [
+      "Wifes_age",
+      "Wifes_education",
+      "Husbands_education",
+      "Number_of_children_ever_born",
+      "Wifes_religion",
+      "Wifes_now_working%3F"
+    ],
+    "identity_verified": true
+  },
+  "concrete": {
+    "cached_columns": 11,
+    "cached_rows": 583,
+    "expected_features": 8,
+    "expected_rows": 1030,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": false
+  },
+  "cpu_act": {
+    "cached_columns": 8,
+    "cached_rows": 209,
+    "expected_features": 21,
+    "expected_rows": 8192,
+    "first_columns": [
+      "vendor",
+      "MYCT",
+      "MMIN",
+      "MMAX",
+      "CACH",
+      "CHMIN"
+    ],
+    "identity_verified": false
+  },
+  "credit-g": {
+    "cached_columns": 21,
+    "cached_rows": 1000,
+    "expected_features": 20,
+    "expected_rows": 1000,
+    "first_columns": [
+      "checking_status",
+      "duration",
+      "credit_history",
+      "purpose",
+      "credit_amount",
+      "savings_status"
+    ],
+    "identity_verified": true
+  },
+  "housing": {
+    "cached_columns": 14,
+    "cached_rows": 506,
+    "expected_features": 13,
+    "expected_rows": 506,
+    "first_columns": [
+      "CRIM",
+      "ZN",
+      "INDUS",
+      "CHAS",
+      "NOX",
+      "RM"
+    ],
+    "identity_verified": true
+  },
+  "kc1": {
+    "cached_columns": 22,
+    "cached_rows": 2109,
+    "expected_features": 21,
+    "expected_rows": 2109,
+    "first_columns": [
+      "loc",
+      "v(g)",
+      "ev(g)",
+      "iv(g)",
+      "n",
+      "v"
+    ],
+    "identity_verified": true
+  },
+  "kr-vs-kp": {
+    "cached_columns": 37,
+    "cached_rows": 3196,
+    "expected_features": 36,
+    "expected_rows": 3196,
+    "first_columns": [
+      "bkblk",
+      "bknwy",
+      "bkon8",
+      "bkona",
+      "bkspr",
+      "bkxbq"
+    ],
+    "identity_verified": true
+  },
+  "phishing-websites": {
+    "cached_columns": 31,
+    "cached_rows": 11055,
+    "expected_features": 30,
+    "expected_rows": 11055,
+    "first_columns": [
+      "having_IP_Address",
+      "URL_Length",
+      "Shortining_Service",
+      "having_At_Symbol",
+      "double_slash_redirecting",
+      "Prefix_Suffix"
+    ],
+    "identity_verified": true
+  },
+  "segment": {
+    "cached_columns": 857,
+    "cached_rows": 1080,
+    "expected_features": 19,
+    "expected_rows": 2310,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": false
+  },
+  "steel-plates-fault": {
+    "cached_columns": 28,
+    "cached_rows": 1941,
+    "expected_features": 27,
+    "expected_rows": 1941,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": true
+  },
+  "vehicle": {
+    "cached_columns": 34,
+    "cached_rows": 1941,
+    "expected_features": 18,
+    "expected_rows": 846,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": false
+  },
+  "wall-following": {
+    "cached_columns": 25,
+    "cached_rows": 5456,
+    "expected_features": 24,
+    "expected_rows": 5456,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": true
+  },
+  "wilt": {
+    "cached_columns": 6,
+    "cached_rows": 4839,
+    "expected_features": 5,
+    "expected_rows": 4839,
+    "first_columns": [
+      "GLCM_Pan",
+      "Mean_G",
+      "Mean_R",
+      "Mean_NIR",
+      "SD_Plan",
+      "class"
+    ],
+    "identity_verified": true
+  },
+  "wine_quality": {
+    "cached_columns": 12,
+    "cached_rows": 4898,
+    "expected_features": 11,
+    "expected_rows": 6497,
+    "first_columns": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "identity_verified": false
+  }
+}

@@ -1,0 +1,44 @@
+name: vixana-clue-swarm-escalation
+description: >
+  Clue-aware escalation skill for Vixana. Tracks experiment deltas in a clue
+  ledger, follows strong accuracy clues deeper, expands the active agent team
+  when the run remains below target, and escalates from normal search to stuck
+  sign, swarm escalation, and custom model lab.
+
+trigger_conditions:
+  runtime_trigger: below_target_after_repeated_attempts
+  orchestration_only: true
+  run_after:
+    - sherlock_holmes
+    - stuck_sign_escape
+  run_before:
+    - custom_neural_architect
+
+capabilities:
+  - clue_ledger_tracking
+  - stage_machine_control
+  - clue_follow_up_budgeting
+  - swarm_agent_activation
+  - representation_search
+  - custom_model_handoff
+
+priority: 0.98
+confidence_boost: 0.24
+
+outputs:
+  - clue_ledger
+  - current_clue
+  - active_swarm_stage
+  - active_agents
+  - stage_transition_history
+  - next_hypotheses
+  - clue_map
+  - ui_message
+
+rules:
+  - useful_or_strong_deltas_must_generate_follow_ups
+  - breakthrough_deltas_increase_budget_in_that_direction
+  - no_blind_model_switching_after_representation_signal
+  - no_fake_success_below_target
+  - escalate_when_stage_budget_is_unspent_and_target_gap_persists
+  - custom_model_lab_requires_clue_map_evidence

@@ -1,0 +1,126 @@
+# ⛔ NOT INSTALLED. Reference unit for the V-8c custody signer.
+# Install as /etc/systemd/system/vixana-custody.service — owner action, not agent action.
+[Unit]
+Description=Vixana custody signer (V-8c authority boundary)
+After=network.target
+
+[Service]
+# ⛔ Type=notify, NOT Type=simple, AND THAT CHOICE IS LOAD-BEARING FOR THE
+# ExecStartPost= LINES BELOW. RuntimeDirectory= creates /run/vixana-custody owned by
+# this unit's OWN User=/Group= (vixana-custody:vixana-custody) — SupplementaryGroups=
+# only changes what groups the DAEMON PROCESS belongs to, never the ownership of any
+# directory systemd creates for it. A real deployment hit exactly this: the directory
+# and socket were vixana-custody:vixana-custody 0750/0755, and vixana-clients members
+# (including vixana-agent) got Permission denied outright, session freshness
+# irrelevant.
+#
+# Fixing that needs a PRIVILEGED chgrp/chmod after the socket exists. Under
+# Type=simple, ExecStartPost= fires the instant the process is forked — before
+# custody_daemon.py has even reached socket.bind(). A chgrp racing bind() would
+# intermittently miss the socket, and papering over that with a polling sleep-loop is
+# exactly the kind of "probably works" fix this project's own instruments keep finding
+# and rejecting. Type=notify plus custody_daemon.py's explicit sd_notify(READY=1)
+# after listen() makes ExecStartPost= wait for a real signal, not a guess about timing.
+Type=notify
+NotifyAccess=main
+User=vixana-custody
+Group=vixana-custody
+SupplementaryGroups=vixana-clients
+
+# ⛔ RuntimeDirectory= IS DELIBERATELY NOT USED HERE, AND THAT REMOVAL IS THE FIX FOR A
+# REAL DEPLOYMENT FAILURE, NOT A STYLE CHOICE. A prior version used
+# `RuntimeDirectory=vixana-custody` + `ExecStartPost=+chgrp vixana-clients %t/vixana-custody`.
+# Deployed and observed directly: the ExecStartPost chgrp on the DIRECTORY reported
+# `code=exited status=0` (genuine success — the "+" prefix documented in
+# systemd.service(5) Table 2 bypasses User=/Group=/CapabilityBoundingSet=/namespacing
+# for that command, so it ran fully privileged) — YET the directory's group was
+# UNCHANGED moments later (verified with `stat -c '%g %G'`, not `ls` name resolution,
+# ruling out a display artifact). A chgrp on the SOCKET FILE inside the same directory,
+# by the same mechanism, DID persist. The asymmetry — directory reverts, file inside it
+# does not — matches systemd's own declarative reconciliation of RuntimeDirectory=:
+# it re-asserts the directory's ownership to the unit's own User=/Group= as part of its
+# own lifecycle bookkeeping, independent of what ExecStartPost does to that path
+# afterward. Files created later, inside it, by the daemon itself are outside
+# RuntimeDirectory='s own tracking and are not reverted.
+#
+# ⛔ THE WORKING STATE FROM ExecStartPost's chgrp WAS THEREFORE NOT DURABLE: it would
+# be silently lost on every subsequent restart, each time looking like it had
+# succeeded (exit 0) while actually reverting moments later. Confirmed independently:
+# a MANUAL `sudo chgrp vixana-clients /run/vixana-custody`, run completely outside any
+# systemd Exec* mechanism, changed the group and it STUCK — proving the directory
+# itself is not special-cased against chgrp in general, only against being chgrp'd
+# FROM ExecStartPost while RuntimeDirectory= manages it.
+#
+# THE FIX: do not let RuntimeDirectory= manage this path's ownership at all. Create it
+# ourselves, with the correct group from the moment it exists, before ExecStart runs.
+ExecStartPre=+/usr/bin/install -d -o vixana-custody -g vixana-clients -m 0750 /run/vixana-custody
+
+# ⛔ THE SOCKET FILE ITSELF IS NOT RuntimeDirectory=-MANAGED — it is created by
+# custody_daemon.py's own socket.bind() call, which is why its chgrp/chmod, run here
+# via the same ExecStartPost=+ mechanism, was independently confirmed to persist across
+# the restart that exposed the directory's reconciliation problem. Runs ONLY after
+# sd_notify(READY=1), so the socket is guaranteed to exist — see custody_daemon.py's
+# _sd_notify for why Type=notify (not Type=simple) is what makes that guarantee real
+# rather than a timing guess.
+ExecStartPost=+/usr/bin/chgrp vixana-clients %t/vixana-custody/authority.sock
+ExecStartPost=+/usr/bin/chmod 0660 %t/vixana-custody/authority.sock
+
+# ⛔ CURRENTLY UNREAD BY THIS DAEMON, DECLARED ANYWAY, AND THAT IS STATED HERE RATHER
+# THAN LEFT IMPLICIT. custody_daemon.py mints only ephemeral, in-memory HMAC grants
+# (see its module docstring) and never touches backend.governance.signer, so these two
+# variables are not consumed by anything ExecStart runs today. They are kept because
+# they match the topology's pinned key_path/registry_path and would be needed the day
+# this daemon is extended to issue attributable capabilities via the persistent signer
+# instead of an ephemeral key. Until that day, "declared but not consumed" is the exact
+# defect this project's own instruments have repeatedly caught elsewhere — do not let
+# it be mistaken for evidence that the daemon uses the persistent key.
+Environment=VIXANA_GOVERNANCE_SIGNING_KEY_PATH=/var/lib/vixana-custody/signing.key
+Environment=VIXANA_GOVERNANCE_TRUSTED_KEYS_PATH=/var/lib/vixana-custody/trusted-keys.json
+
+WorkingDirectory=/srv/vixana
+# ⛔ THE SOCKET PATH IS THE ARGV, NOT AN ENVIRONMENT VARIABLE. A previous draft declared
+# both `Environment=VIXANA_CUSTODY_SOCKET=...` AND this hardcoded argv, with nothing in
+# custody_daemon.py ever reading the environment variable — two sources of truth, one
+# of them silently ignored. The argv below is the single source; the daemon's module
+# docstring documents this as its only required argument.
+ExecStart=/srv/vixana/backend/.venv312/bin/python -m backend.governance.custody_daemon /run/vixana-custody/authority.sock
+
+# ⛔ RESTART MUST NEVER RE-PROVISION. The signer fails closed on a missing key
+# (SIGNING_KEY_NOT_PROVISIONED, since 0b61325). Restart=on-failure would mask that as a
+# restart loop; the failure must be visible and terminal.
+Restart=no
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/vixana-custody
+# ⛔ REQUIRED SINCE RuntimeDirectory= WAS REMOVED, AND ITS ABSENCE IS WHAT BOTH THE
+# EADDRINUSE FAILURE AND THE SUBSEQUENT EROFS FAILURE ACTUALLY WERE. RuntimeDirectory=
+# does two independent things: it manages a path's OWNERSHIP (the source of the group-
+# reverting bug fixed above) and it AUTOMATICALLY grants that same path write access
+# under ProtectSystem=strict. Removing RuntimeDirectory= fixed the first and silently
+# undid the second — this unit had NO declared write access to /run/vixana-custody at
+# all afterward.
+#
+# Deployed and reproduced directly, in order: (1) a stale socket file, created back
+# when RuntimeDirectory= still granted write access, made the FIRST post-fix restart
+# fail at socket.bind() with EADDRINUSE — a symptom, not the disease, since bind()
+# checks existence before it checks writability. (2) After custody_daemon.py learned to
+# unlink a stale socket before binding (d755c2d), the SAME missing grant surfaced
+# directly: `OSError: [Errno 30] Read-only file system` on that unlink(), because the
+# confined daemon process — unlike the "+"-prefixed ExecStartPre/ExecStartPost lines
+# above, which bypass ProtectSystem=strict entirely — has no carve-out for this path.
+#
+# ReadWritePaths= is NOT RuntimeDirectory=: it only bind-mounts an ALREADY-EXISTING
+# path (created moments earlier by the privileged ExecStartPre=+install -d) back into
+# the confined process's view as writable. It has no ownership-reconciliation logic of
+# its own, so it does not reintroduce the bug the ExecStartPre= change above fixed.
+ReadWritePaths=/run/vixana-custody
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

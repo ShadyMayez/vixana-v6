@@ -1,0 +1,8 @@
+{
+  "status": "blocked",
+  "allow_stage2_agentic_hpo": true,
+  "finding_id": "F-0004",
+  "reason": "The legacy main development virtual environment requires a browser-worker dependency rebuild. Browser research is isolated and tested; this gate permits the manifest-bound Stage 2 HPO path while the environment repair remains tracked.",
+  "recorded_at": "2026-08-01",
+  "scope": "Stage 2 agentic HPO activation only"
+}

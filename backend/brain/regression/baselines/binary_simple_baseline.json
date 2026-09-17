@@ -1,0 +1,11 @@
+{
+  "score_mean": 0.8083333333333333,
+  "score_std": 0.0,
+  "iterations_mean": 1.0,
+  "iterations_std": 0.0,
+  "runtime_mean": 843.9391469955444,
+  "runtime_std": 0.0,
+  "pydantic_retries_total": 0,
+  "auditor_conflicts_total": 0,
+  "reviews_total": 0
+}

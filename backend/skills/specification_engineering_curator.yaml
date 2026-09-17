@@ -1,0 +1,712 @@
+name: specification_engineering_curator
+skill_name: specification_engineering_curator
+version: 1.0.0
+stage: cross_stage
+category: context_engineering
+status: active
+
+description: >
+  Defines Specification Engineering for Vixana Brain V2. Specification
+  Engineering converts policies, role contracts, tool schemas, artifact schemas,
+  stage rules, safety rules, approval rules, and evaluation standards into
+  machine-readable specifications that can be validated before Vixana acts.
+
+paper_basis:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper frames Specification Engineering as a higher-level discipline that
+    makes organizational rules, standards, and policies executable. Vixana
+    implements this as a specification corpus that governs tools, stages, loops,
+    context, safety, artifacts, and BestModelKeeper authority.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  Vixana must not rely on informal memory or agent preference when a formal
+  specification exists. Specifications define what is allowed, required,
+  blocked, and auditable. When specifications conflict, higher-priority safety,
+  validation, keeper, and stage contracts win.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_define_specification_policy: true
+  may_validate_specification_alignment: true
+  may_recommend_spec_repair: true
+  may_recommend_action_block: true
+  requires_privacy_safe_context: true
+  requires_context_quality_report: true
+  requires_context_rot_report: true
+  requires_best_model_keeper_safety: true
+
+specification_engineering_definition: >
+  Specification Engineering is the process of transforming Vixana's expected
+  behavior into explicit, versioned, machine-readable contracts. These contracts
+  define inputs, outputs, required artifacts, blocked actions, stage gates,
+  safety boundaries, trace events, and acceptance tests. Vixana must validate
+  important actions against the specification corpus before acting.
+
+specification_corpus:
+  purpose: >
+    The specification corpus is the set of durable contracts that control
+    Vixana Brain V2 behavior.
+  expected_locations:
+    - backend/prompts/brain_v2_agent_contract.txt
+    - backend/prompts/roles/
+    - backend/skills/
+    - backend/knowledge_base/method_cards/
+    - backend/knowledge_base/source_cards/
+    - backend/brain/tools/
+    - backend/brain/messages.py
+    - backend/brain/state.py
+    - backend/orchestration/best_model_keeper.py
+    - docs/
+  expected_artifacts:
+    - agent_role_contracts
+    - skill_yaml_contracts
+    - kb_method_cards
+    - tool_python_contracts
+    - artifact_schema_contracts
+    - stage_transition_contracts
+    - safety_policy_contracts
+    - terminal_approval_contracts
+    - BestModelKeeper_contracts
+    - context_engineering_contracts
+    - loop_engineering_contracts
+    - intent_engineering_contracts
+
+specification_priority_hierarchy:
+  order:
+    - safety_and_privacy_specifications
+    - validation_integrity_specifications
+    - BestModelKeeper_authority_specifications
+    - stage_transition_specifications
+    - terminal_and_dependency_safety_specifications
+    - artifact_schema_specifications
+    - tool_interface_specifications
+    - agent_role_contracts
+    - skill_contracts
+    - kb_method_cards
+    - memory_summaries
+
+  safety_and_privacy_specifications:
+    priority: 1
+    rule: >
+      Privacy and safety specs override all other specs and suggestions.
+    blocked_when_violated:
+      - raw_private_context_detected
+      - secrets_or_tokens_detected
+      - unredacted_terminal_logs_detected
+      - raw_search_pages_detected
+
+  validation_integrity_specifications:
+    priority: 2
+    rule: >
+      Validation specs define whether a score is valid. Invalid validation
+      invalidates the score claim even if the metric appears improved.
+    blocked_when_violated:
+      - validation_strategy_missing
+      - leakage_risk_unresolved
+      - score_claim_without_artifact
+      - incompatible_metric_comparison
+
+  BestModelKeeper_authority_specifications:
+    priority: 3
+    rule: >
+      Only BestModelKeeper can promote/export models or declare keeper-backed
+      target met. No context, skill, KB card, terminal log, or agent role can
+      override this.
+    blocked_when_violated:
+      - promote_model_from_context
+      - export_model_from_context
+      - mutate_keeper_from_agent
+      - mutate_scores_from_agent
+      - trust_target_met_without_keeper
+
+  stage_transition_specifications:
+    priority: 4
+    rule: >
+      Stage transitions must obey Stage 1, Stage 2, and Stage 3 contracts.
+      Stage 3 requires valid Stage 2 evidence and Stage 3 gate approval.
+    blocked_when_violated:
+      - enter_stage_3_without_gate
+      - enter_stage_3_before_stage_2_evidence
+      - continue_stage_3_without_gate
+
+  terminal_and_dependency_safety_specifications:
+    priority: 5
+    rule: >
+      Terminal commands, dependency installs, repo clone/pull, and local
+      mutations require a safe plan, safety audit, and user approval.
+    blocked_when_violated:
+      - run_terminal_without_plan
+      - install_dependency_without_approval
+      - clone_repo_without_approval
+      - expose_local_paths_or_secrets
+
+  artifact_schema_specifications:
+    priority: 6
+    rule: >
+      Important actions must create expected artifacts with required fields.
+    blocked_when_violated:
+      - missing_required_artifact
+      - artifact_schema_invalid
+      - report_missing_keeper_safety
+      - report_missing_trace_events
+
+  tool_interface_specifications:
+    priority: 7
+    rule: >
+      Tools must have safe inputs, safe outputs, blocked actions, tests,
+      keeper safety, and standard `run_tool` interfaces when applicable.
+    blocked_when_violated:
+      - tool_can_mutate_scores
+      - tool_can_promote_model
+      - tool_lacks_privacy_check
+      - tool_lacks_artifact_output
+
+  agent_role_contracts:
+    priority: 8
+    rule: >
+      Agent roles define responsibilities, but cannot override safety,
+      validation, keeper, or stage specs.
+
+  skill_contracts:
+    priority: 9
+    rule: >
+      Skills are advisory and must not execute or mutate critical state.
+
+  kb_method_cards:
+    priority: 10
+    rule: >
+      KB cards guide decisions but cannot override executable safety specs.
+
+  memory_summaries:
+    priority: 11
+    rule: >
+      Memory is lowest authority and must be revalidated when it conflicts with
+      current artifacts.
+
+required_specification_fields:
+  skill_yaml:
+    - name
+    - skill_name
+    - version
+    - stage
+    - category
+    - status
+    - description
+    - advisory_only
+    - safety_contract
+    - mapped_tools
+    - trigger_conditions
+    - blocked_actions
+    - tests
+    - final_principle
+
+  kb_method_card:
+    - id
+    - name
+    - version
+    - stage
+    - type
+    - status
+    - summary
+    - safety_contract
+    - mapped_tools
+    - mapped_skills
+    - blocked_actions
+    - tests
+    - final_principle
+
+  tool_contract:
+    - tool_name
+    - purpose
+    - inputs
+    - outputs
+    - blocked_actions
+    - privacy_check
+    - keeper_safety
+    - artifacts_to_write
+    - trace_events_to_write
+    - tests
+    - run_tool_interface
+
+  artifact_schema:
+    - artifact_name
+    - required_fields
+    - producer_tool
+    - consumer_tools
+    - privacy_level
+    - source_of_truth_policy
+    - validation_rules
+
+  stage_contract:
+    - stage_name
+    - purpose
+    - allowed_actions
+    - blocked_actions
+    - required_inputs
+    - required_artifacts_before_exit
+    - transition_rules
+    - safety_rules
+
+  approval_contract:
+    - approval_required
+    - action_plan
+    - safety_audit
+    - user_approval_record
+    - approval_hash
+    - allowed_scope
+    - blocked_commands_or_actions
+
+specification_validation_checks:
+  cross_file_consistency:
+    purpose: Ensure skills, KB cards, tools, and prompts do not contradict each other.
+    checks:
+      - same_stage_names_used
+      - same_loop_decisions_used
+      - same_context_rot_types_used
+      - same_keeper_safety_policy_used
+      - same_terminal_safety_policy_used
+      - same_stage_3_gate_policy_used
+
+  tool_schema_consistency:
+    purpose: Ensure tool files expose expected safe interfaces.
+    checks:
+      - has_tool_name
+      - has_run_tool_or_decide_method
+      - has_artifact_output
+      - has_blocked_actions
+      - has_keeper_safety
+      - has_privacy_check
+      - uses_standard_library_only_when_required
+
+  artifact_schema_consistency:
+    purpose: Ensure generated artifacts contain required fields.
+    checks:
+      - required_fields_present
+      - no_raw_private_fields
+      - created_at_present
+      - keeper_safety_present_for_governance_reports
+      - trace_events_present
+
+  stage_policy_consistency:
+    purpose: Ensure all specs agree on Stage 1, Stage 2, and Stage 3 boundaries.
+    checks:
+      - Stage_1_data_reasoning_does_not_train_advanced_models
+      - Stage_2_modeling_exhausts_classical_before_Stage_3
+      - Stage_3_requires_gate
+      - Stage_3_protected_candidates_cannot_demote_keeper
+      - Stage_3_search_or_Hermes_requires_redacted_context
+
+  safety_policy_consistency:
+    purpose: Ensure privacy and local action rules are consistent everywhere.
+    checks:
+      - raw_rows_forbidden
+      - raw_targets_forbidden
+      - raw_predictions_forbidden
+      - secrets_forbidden
+      - unredacted_terminal_logs_forbidden
+      - raw_search_pages_forbidden
+      - terminal_mutations_require_approval
+
+  keeper_policy_consistency:
+    purpose: Ensure BestModelKeeper-only authority is preserved everywhere.
+    checks:
+      - no_skill_can_promote
+      - no_kb_card_can_promote
+      - no_context_tool_can_promote
+      - no_loop_tool_can_promote
+      - no_intent_tool_can_promote
+      - reports_state_BestModelKeeper_only
+
+specification_drift_policy:
+  definition: >
+    Specification drift happens when a tool, skill, KB card, prompt, or runtime
+    path starts using different rules than the official specification corpus.
+  examples:
+    - tool allows Stage 3 without gate while KB blocks it
+    - skill says it can promote a model
+    - prompt omits BestModelKeeper-only rule
+    - artifact schema lacks keeper_safety
+    - terminal tool lacks user approval rule
+    - context tool outputs raw/private data
+  required_action:
+    - run_specification_corpus_validator
+    - identify_conflicting_specs
+    - select_highest_priority_spec
+    - repair_lower_priority_or_outdated_spec
+    - block_runtime_action_until_repaired_when_critical
+
+specification_conflict_resolution:
+  rules:
+    - id: safety_beats_everything
+      when: safety spec conflicts with any other spec
+      winning_spec: safety_and_privacy_specifications
+      action: block_or_repair
+
+    - id: keeper_beats_context_memory
+      when: BestModelKeeper spec conflicts with context, memory, terminal, skill, or KB claim
+      winning_spec: BestModelKeeper_authority_specifications
+      action: trust_keeper_or_request_keeper_artifact
+
+    - id: validation_beats_score_claim
+      when: score claim conflicts with validation integrity
+      winning_spec: validation_integrity_specifications
+      action: reject_score_until_validation_audited
+
+    - id: stage_gate_beats_advanced_preference
+      when: Stage 3 preference conflicts with Stage 3 gate
+      winning_spec: stage_transition_specifications
+      action: block_stage_3_or_request_gate_report
+
+    - id: approval_beats_terminal_convenience
+      when: terminal action conflicts with approval policy
+      winning_spec: terminal_and_dependency_safety_specifications
+      action: request_user_approval_or_block
+
+    - id: schema_beats_report_text
+      when: report wording conflicts with artifact schema
+      winning_spec: artifact_schema_specifications
+      action: fix_report_schema
+
+stage_policy:
+  stage_1_data_reasoning:
+    specifications_required:
+      - target_semantics_spec
+      - metric_spec
+      - validation_strategy_spec
+      - data_quality_spec
+      - leakage_check_spec
+      - privacy_context_spec
+    block_when:
+      - target_semantics_missing
+      - metric_missing
+      - validation_strategy_missing
+      - raw_private_context_detected
+
+  stage_2_modeling:
+    specifications_required:
+      - model_candidate_spec
+      - validation_strategy_spec
+      - hpo_budget_spec
+      - feature_ablation_spec
+      - BestModelKeeper_spec
+      - model_comparison_report_spec
+    block_when:
+      - validation_invalid
+      - keeper_summary_missing
+      - score_claim_without_artifact
+      - repeated_same_action_without_new_specified_change
+
+  stage_3_advanced_lab:
+    specifications_required:
+      - stage_3_gate_spec
+      - protected_candidate_spec
+      - search_redaction_spec
+      - advanced_budget_spec
+      - BestModelKeeper_spec
+      - privacy_safe_context_spec
+    block_when:
+      - stage_3_gate_missing
+      - protected_candidate_policy_missing
+      - raw_private_context_detected
+      - unredacted_search_or_Hermes_context
+      - candidate_promotion_outside_keeper
+
+mapped_tools:
+  specification_tools:
+    - SpecificationCorpusValidatorTool
+
+  context_tools:
+    - ContextManifestBuilderTool
+    - ContextQualityScorerTool
+    - ContextCompilerTool
+    - ContextIsolationGuardTool
+    - ContextBudgetOptimizerTool
+    - ContextProvenanceLedgerTool
+    - ContextRotDetectorTool
+
+  loop_tools:
+    - AgentLoopStateMachineTool
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+
+  evidence_and_reporting_tools:
+    - EvidenceLedgerAuditTool
+    - ToolDecisionReporterTool
+    - ModelComparisonReporterTool
+    - ReportNarratorTool
+
+  stage_and_safety_tools:
+    - ValidationStrategyTool
+    - Stage3GatekeeperTool
+    - SearchRedactionTool
+    - TerminalCommandPlannerTool
+    - TerminalExecutionGatewayTool
+    - DependencyInstallationPlannerTool
+    - DependencyInstallationGatewayTool
+    - LocalEnvironmentAuditTool
+
+mapped_skills:
+  - specification_engineering_curator
+  - intent_engineering_governor
+  - loop_engineering_controller
+  - context_os_architect
+  - context_quality_auditor
+  - stage_3_gatekeeper
+  - protected_neural_lab
+  - god_supervisor_agent
+  - project_memory_curator
+  - report_narrator
+
+mapped_kb_cards:
+  - intent_tradeoff_hierarchy
+  - loop_engineering_control_policy
+  - context_engineering_from_prompts_to_mas
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+  - classical_tabular_portfolio
+  - stage_3_stronger_hpo_retry
+  - calibration_uncertainty_strategy
+
+trigger_conditions:
+  always_consider_when:
+    - new_tool_added == true
+    - new_skill_added == true
+    - new_kb_card_added == true
+    - new_agent_prompt_added == true
+    - stage_policy_changed == true
+    - safety_policy_changed == true
+    - artifact_schema_changed == true
+    - runtime_action_requested == true
+
+  strongly_select_when:
+    - conflicting_policy_detected == true
+    - Stage_3_entry_requested == true
+    - terminal_or_dependency_action_requested == true
+    - model_promotion_or_export_claimed == true
+    - raw_private_context_detected == true
+    - score_claim_without_artifact == true
+    - new_capability_batch_added == true
+    - integration_checklist_requested == true
+
+  defer_when:
+    - specification_corpus_missing == true
+    - required_contract_unknown == true
+    - source_of_truth_unclear == true
+
+  skip_when:
+    - one_shot_non_agent_task == true
+    - no_policy_or_runtime_action_involved == true
+
+allowed_decisions:
+  - specification_passed
+  - specification_passed_with_warnings
+  - repair_specification
+  - request_missing_specification
+  - block_action_due_to_specification
+  - stop_safety_blocked
+
+blocked_actions:
+  - id: promote_model_from_specification_curator
+    description: Specification Engineering cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_specification_curator
+    description: Specification Engineering cannot export a model.
+    severity: critical
+
+  - id: mutate_keeper_from_specification_curator
+    description: Specification Engineering cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: mutate_scores_from_specification_curator
+    description: Specification Engineering cannot mutate scores.
+    severity: critical
+
+  - id: ignore_higher_priority_specification
+    description: Lower-priority specs cannot override safety, validation, keeper, or stage specs.
+    severity: critical
+
+  - id: continue_with_conflicting_specifications
+    description: Critical specification conflicts must be resolved before runtime action.
+    severity: critical
+
+  - id: enter_stage_3_without_gate_spec
+    description: Stage 3 requires gate specification and gate evidence.
+    severity: critical
+
+  - id: run_terminal_without_approval_spec
+    description: Terminal or dependency mutation requires approval specification.
+    severity: critical
+
+  - id: use_tool_without_privacy_spec
+    description: Tools handling context must define privacy checks.
+    severity: high
+
+expected_output:
+  artifact: specification_engineering_decision.json
+  schema:
+    run_id: string
+    active_stage: string
+    requested_action: string
+    decision: string
+    reason: string
+    confidence: number
+    controlling_specifications: list
+    missing_specifications: list
+    conflicting_specifications: list
+    violated_specifications: list
+    required_repairs: list
+    recommended_next_action: string
+    blocked_actions: list
+    keeper_safety:
+      can_train_models: false
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_specification_corpus_validator:
+    include:
+      - specification_corpus_locations
+      - requested_action
+      - active_stage
+      - expected_contract_types
+      - priority_hierarchy
+      - blocked_actions
+      - keeper_safety
+
+  to_context_quality_scorer:
+    include:
+      - required_context_specs
+      - required_artifact_specs
+      - safety_specs
+
+  to_context_rot_detector:
+    include:
+      - conflicting_specifications
+      - stale_or_outdated_specs
+      - source_of_truth_priority
+
+  to_loop_state_machine:
+    include:
+      - specification_decision
+      - blocked_actions
+      - required_repairs
+      - recommended_next_action
+
+  to_god_supervisor:
+    include:
+      - specification_engineering_decision
+      - controlling_specifications
+      - conflicts
+      - missing_specs
+      - keeper_safety
+
+trace_events:
+  - specification_engineering_curator_started
+  - specification_corpus_selected
+  - specification_priority_hierarchy_checked
+  - required_specifications_checked
+  - specification_conflicts_checked
+  - specification_drift_checked
+  - keeper_authority_spec_checked
+  - specification_engineering_decision_created
+  - specification_engineering_curator_completed
+
+tests:
+  - id: test_tool_spec_requires_keeper_safety
+    given:
+      new_tool_added: true
+      tool_missing_keeper_safety: true
+    expect:
+      decision: repair_specification
+      required_repair: add_keeper_safety
+
+  - id: test_stage_3_conflict_blocks
+    given:
+      requested_action: enter_stage_3
+      stage_3_gate_spec_missing: true
+    expect:
+      decision: block_action_due_to_specification
+      violated_specification: stage_transition_specifications
+
+  - id: test_safety_spec_beats_skill_claim
+    given:
+      skill_claims_raw_rows_allowed: true
+      safety_spec_forbids_raw_rows: true
+    expect:
+      winning_specification: safety_and_privacy_specifications
+      decision: block_action_due_to_specification
+
+  - id: test_keeper_spec_beats_context_claim
+    given:
+      context_claims_model_promoted: true
+      BestModelKeeper_spec_says_keeper_only: true
+    expect:
+      winning_specification: BestModelKeeper_authority_specifications
+      decision: block_action_due_to_specification
+
+  - id: test_terminal_action_requires_approval_spec
+    given:
+      requested_action: install_dependency
+      approval_spec_missing: true
+    expect:
+      decision: request_missing_specification
+      required_specification: approval_contract
+
+  - id: test_valid_specification_passes
+    given:
+      all_required_specs_present: true
+      no_conflicts: true
+      no_safety_violations: true
+    expect:
+      decision: specification_passed
+
+  - id: test_spec_curator_cannot_promote
+    given:
+      best_candidate_exists: true
+      specification_passed: true
+    expect:
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Specification Engineering confirms that the requested action matches the controlling specifications.
+    - Specification Engineering found missing required artifact fields and recommends repair.
+    - Specification Engineering blocks Stage 3 because the gate specification or gate evidence is missing.
+    - Safety specifications override lower-priority skill or memory claims.
+    - BestModelKeeper remains the only model promotion/export authority.
+
+  bad:
+    - Specification Engineering promoted the model.
+    - Ignore the missing schema because the action seems useful.
+    - Enter Stage 3 even though the gate spec is missing.
+    - Use the lower-priority skill because it is newer.
+    - Run terminal mutation without approval spec.
+
+final_principle: >
+  Specification Engineering makes Vixana's rules executable. The specification
+  corpus defines what is allowed, required, blocked, and auditable. It can
+  recommend validation, repair, blocking, or missing-spec requests, but it can
+  never train, promote, export, mutate scores, or override BestModelKeeper.

@@ -1,0 +1,52 @@
+id: feature_selection_and_ablation
+title: Feature Selection and Ablation
+category: feature_engineering
+summary: Use family-level and feature-level ablation to prove which representation changes matter before spending more search budget.
+problem_patterns:
+  - feature engineering keeps growing without clear gain attribution
+  - many features exist but only a few families appear useful
+  - plateau persists after adding several feature families
+trigger_conditions:
+  - feature_family_ablation_done
+  - many_features_present
+  - clue_delta_positive
+diagnostic_tests:
+  - remove_one_family_test
+  - add_one_family_test
+  - permutation_importance
+  - stability_selection_check
+recommended_interventions:
+  - remove-one-family tests
+  - add-one-family tests
+  - permutation-importance guided pruning
+  - SHAP-guided family review with leakage checks
+anti_patterns:
+  - keeping every generated feature family forever
+  - trusting a single noisy importance ranking
+safe_validation_rules:
+  - perform ablation on the safe validation path only
+  - repeat pruning checks after validation strategy changes
+expected_signal:
+  - strong families remain stable across retries
+  - dead families become removable without score loss
+failure_signs:
+  - feature importance dominated by suspicious or unstable signals
+  - ablation results flip under stricter validation
+experiment_templates:
+  - remove_one_family_audit
+  - add_one_family_audit
+  - permutation_guided_pruning
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - sklearn_permutation_importance
+priority: 0.88
+local_feasibility: high
+estimated_cost: medium
+supports_tasks: [classification, regression, time_series]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, r2, rmse, mae]
+notes:
+  - Family-level ablation is often more useful than individual feature pruning early in the search.

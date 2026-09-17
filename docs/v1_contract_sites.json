@@ -1,0 +1,240 @@
+[
+  {
+    "file": "backend/brain/v5/agent_kernel.py",
+    "line": 93,
+    "contract": "AgentProfile",
+    "kind": "param_annotation",
+    "detail": "__init__(agent_profile)"
+  },
+  {
+    "file": "backend/brain/v5/agent_kernel.py",
+    "line": 96,
+    "contract": "EvidenceBundle",
+    "kind": "param_annotation",
+    "detail": "execute(evidence)"
+  },
+  {
+    "file": "backend/brain/v5/agent_kernel.py",
+    "line": 96,
+    "contract": "AgentDecision",
+    "kind": "param_annotation",
+    "detail": "execute(fallback_decision_builder)"
+  },
+  {
+    "file": "backend/brain/v5/agent_kernel.py",
+    "line": 96,
+    "contract": "AgentDecision",
+    "kind": "return_annotation",
+    "detail": "execute"
+  },
+  {
+    "file": "backend/brain/v5/agent_kernel.py",
+    "line": 132,
+    "contract": "AgentDecision",
+    "kind": "construct",
+    "detail": "kwargs=['action', 'claims', 'falsification_test', 'is_valid', 'raw_payload', 'stop_condition', 'uncertainty'] positional=0"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 8,
+    "contract": "AgentDecision",
+    "kind": "import",
+    "detail": "from backend.brain.v5.context_packet import AgentDecision"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 8,
+    "contract": "Proposal",
+    "kind": "import",
+    "detail": "from backend.brain.v5.context_packet import Proposal"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 8,
+    "contract": "TaskEnvelope",
+    "kind": "import",
+    "detail": "from backend.brain.v5.context_packet import TaskEnvelope"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 11,
+    "contract": "TaskEnvelope",
+    "kind": "param_annotation",
+    "detail": "_proposal_from_reasoning(task)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 11,
+    "contract": "Proposal",
+    "kind": "return_annotation",
+    "detail": "_proposal_from_reasoning"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 12,
+    "contract": "Proposal",
+    "kind": "construct",
+    "detail": "kwargs=['confidence', 'estimated_cost', 'expected_observation', 'falsification_test', 'hypothesis', 'parent_decision_id', 'proposal_id', 'proposed_action', 'rationale_claims', 'risk_flags', 'schema_version', 'stage', 'stop_condition', 'study_digest', 'tool_requests'] positional=0"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 31,
+    "contract": "Proposal",
+    "kind": "param_annotation",
+    "detail": "_validate_proposal_schema(proposal)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 39,
+    "contract": "TaskEnvelope",
+    "kind": "param_annotation",
+    "detail": "_default_tool_call(task)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 39,
+    "contract": "Proposal",
+    "kind": "param_annotation",
+    "detail": "_default_tool_call(proposal)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 53,
+    "contract": "Proposal",
+    "kind": "param_annotation",
+    "detail": "_default_verifier(proposal)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 60,
+    "contract": "TaskEnvelope",
+    "kind": "param_annotation",
+    "detail": "run_agent_loop(task)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 60,
+    "contract": "TaskEnvelope",
+    "kind": "param_annotation",
+    "detail": "run_agent_loop(tool_runner)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 60,
+    "contract": "Proposal",
+    "kind": "param_annotation",
+    "detail": "run_agent_loop(tool_runner)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 60,
+    "contract": "Proposal",
+    "kind": "param_annotation",
+    "detail": "run_agent_loop(verifier)"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 60,
+    "contract": "AgentDecision",
+    "kind": "return_annotation",
+    "detail": "run_agent_loop"
+  },
+  {
+    "file": "backend/brain/v5/agent_loop.py",
+    "line": 78,
+    "contract": "AgentDecision",
+    "kind": "construct",
+    "detail": "kwargs=['agent_name', 'alternatives_considered', 'confidence', 'decision', 'decision_id', 'evidence_refs', 'expected_generalization_benefit', 'experiment_plan', 'fold_safety_confirmed', 'hypothesis', 'leakage_assessment', 'observed_gap', 'packet_id', 'proposal_id', 'stage', 'stop_condition', 'uncertainty'] positional=0"
+  },
+  {
+    "file": "backend/brain/v5/base_agent.py",
+    "line": 200,
+    "contract": "AgentDecision",
+    "kind": "import",
+    "detail": "from backend.brain.v5.context_packet import AgentDecision"
+  },
+  {
+    "file": "backend/brain/v5/base_agent.py",
+    "line": 275,
+    "contract": "AgentDecision",
+    "kind": "import",
+    "detail": "from backend.brain.v5.context_packet import AgentDecision"
+  },
+  {
+    "file": "backend/brain/v5/base_agent.py",
+    "line": 323,
+    "contract": "AgentDecision",
+    "kind": "construct",
+    "detail": "kwargs=['agent_name', 'alternatives_considered', 'confidence', 'decision', 'decision_id', 'evidence_refs', 'expected_generalization_benefit', 'experiment_plan', 'fold_safety_confirmed', 'hypothesis', 'leakage_assessment', 'observed_gap', 'packet_id', 'stage', 'stop_condition', 'uncertainty'] positional=0"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 11,
+    "contract": "AgentDecision",
+    "kind": "import",
+    "detail": "from backend.brain.v5.agent_kernel import AgentDecision"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 11,
+    "contract": "EvidenceBundle",
+    "kind": "import",
+    "detail": "from backend.brain.v5.agent_kernel import EvidenceBundle"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 11,
+    "contract": "VerifierResult",
+    "kind": "import",
+    "detail": "from backend.brain.v5.agent_kernel import VerifierResult"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 30,
+    "contract": "AgentDecision",
+    "kind": "param_annotation",
+    "detail": "verify_proposal(proposal)"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 30,
+    "contract": "EvidenceBundle",
+    "kind": "param_annotation",
+    "detail": "verify_proposal(evidence)"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 30,
+    "contract": "VerifierResult",
+    "kind": "return_annotation",
+    "detail": "verify_proposal"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 75,
+    "contract": "VerifierResult",
+    "kind": "construct",
+    "detail": "kwargs=['approved', 'aspect_scores', 'critic_notes', 'reason'] positional=0"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 111,
+    "contract": "AgentDecision",
+    "kind": "param_annotation",
+    "detail": "evaluate_and_verify(decision)"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 111,
+    "contract": "EvidenceBundle",
+    "kind": "param_annotation",
+    "detail": "evaluate_and_verify(evidence)"
+  },
+  {
+    "file": "backend/brain/v5/hardcore_controller.py",
+    "line": 111,
+    "contract": "AgentDecision",
+    "kind": "return_annotation",
+    "detail": "evaluate_and_verify"
+  }
+]

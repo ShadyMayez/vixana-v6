@@ -1,0 +1,16 @@
+id: hpo_and_pruning
+title: HPO and Pruning
+category: hpo
+problem_patterns: [strong model available but search inefficient, custom neural stage]
+trigger_conditions: [hpo_active, model_family_promising, search_budget_large]
+diagnostic_tests: [trial_plateau_check, pruning_gain_check]
+recommended_interventions: [Optuna pruning, Hyperband, Bayesian tuning, Ray Tune PBT, KerasTuner for neural stage]
+anti_patterns: [tiny repeated hyperparameter changes after representation plateau]
+expected_signal: [better budget use around strong representation]
+failure_signs: [many trials with delta < 0.005]
+safe_validation_rules: [same metric and split]
+experiment_templates: [optuna_pruned_branch, neural_hyperband_branch]
+dependencies: [optuna, ray_tune, keras_tuner]
+source_refs: [autogluon_tabular]
+priority: 0.84
+

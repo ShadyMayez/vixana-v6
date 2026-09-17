@@ -1,0 +1,15 @@
+id: threshold_calibration
+title: Threshold and Calibration
+category: evaluation
+problem_patterns: [metric mismatch, classification score below target, ranking good but decisions weak, probabilities untrustworthy]
+trigger_conditions: [classification_task, predict_proba_available, primary_metric_not_roc_auc, oof_predictions_available]
+diagnostic_tests: [threshold_curve, calibration_check, class_weight_effect, oof_probability_audit]
+recommended_interventions: [threshold tuning, TunedThresholdClassifierCV-style sweep, calibrated probabilities, CalibratedClassifierCV, class weights, balanced accuracy tracking]
+anti_patterns: [optimizing roc_auc while claiming accuracy target, calibrating on training data, skipping OOF diagnostics]
+expected_signal: [decision metric improves while ranking stays stable, probability quality improves]
+failure_signs: [threshold changes only tiny amount, calibration hurts validation]
+safe_validation_rules: [validation-only threshold tuning, no leakage, use held-out or cross-validated probabilities for calibration]
+experiment_templates: [accuracy_threshold_sweep, calibrated_classifier_retry, oof_probability_recalibration]
+dependencies: []
+source_refs: [sklearn_threshold_tuning, sklearn_calibration]
+priority: 0.92

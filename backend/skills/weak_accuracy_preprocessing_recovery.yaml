@@ -1,0 +1,37 @@
+name: weak_accuracy_preprocessing_recovery
+trigger_conditions:
+  stage_2_modeling: true
+  weak_accuracy_detected: true
+confidence_boost: 0.14
+preprocessing:
+  - RobustScaler
+  - QuantileTransformer
+  - TargetEncoder
+  - FrequencyEncoding
+recommended_processing_families:
+  - robust_linear_safe
+  - quantile_target_encoder_linear_safe
+  - ordinal_frequency_tree
+  - missingness_augmented_linear_safe
+  - missingness_frequency_tree
+  - count_safe_tree
+starter_templates:
+  - stage2_logreg_robust_linear_safe
+  - stage2_logreg_quantile_target_encoder_safe
+  - stage2_logreg_missingness_augmented_safe
+  - stage2_rf_ordinal_frequency_hpo
+  - stage2_rf_missingness_frequency_hpo
+  - stage2_histgbm_ordinal_frequency_hpo
+model: HistGradientBoosting
+hyperparams:
+  early_stopping: true
+notes: When validation accuracy stays weak, pivot preprocessing families before spending more budget on model complexity.
+mapped_tools:
+  - TemplateSelectorTool
+  - PreprocessingBranchPlannerTool
+  - ValidationContractTool
+coding_skills:
+  - deterministic_template_ranking
+  - preprocessing_family_pivoting
+  - bounded_retry_planning
+  - missingness_signal_recovery

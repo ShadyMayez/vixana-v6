@@ -1,0 +1,770 @@
+name: protected_neural_lab
+skill_name: protected_neural_lab
+version: 1.0.0
+stage: stage_3_advanced_lab
+category: advanced_modeling
+status: active
+
+description: >
+  Defines how Vixana may test neural network candidates inside Stage 3
+  Advanced Lab. Neural candidates are protected recovery experiments. They are
+  allowed only after Stage 3 gate pass, must use the selected validation
+  strategy, must be budget-bounded, must not overwrite BestModelKeeper, and
+  must remain fully traceable even when they score lower than the current best.
+
+owner_agent: advanced_lab_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_unlock_stage_3: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  neural_candidates_are_protected: true
+  requires_stage_3_gate_pass: true
+  requires_validation_strategy: true
+  requires_best_model_keeper: true
+
+mapped_tools:
+  - ProtectedNeuralLabTool
+  - Stage3GatekeeperTool
+  - ValidationStrategyTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+  - HPOBudgetCommanderTool
+  - CalibrationUncertaintyTool
+
+conditional_mapped_tools:
+  high_cardinality_present:
+    - CategoricalEncodingDecisionTool
+
+  imbalance_present:
+    - ImbalanceThresholdTool
+
+  feature_ablation_needed:
+    - FeatureAblationSelectionTool
+
+  calibration_needed:
+    - CalibrationUncertaintyTool
+
+  advanced_adapter_requested:
+    - AdvancedTabularAdapterTool
+
+mapped_kb_queries:
+  - protected neural tabular model stage 3 validation safe
+  - tabular neural network mlp validation ablation automl recovery
+  - pytorch tabular classification regression early stopping regularization
+  - neural network tabular overfitting small dataset regularization
+  - protected candidate best model keeper neural recovery
+
+triggers:
+  - stage_3_gate_passed
+  - stage_3_allowed
+  - protected_neural_lab_requested
+  - target_not_met_after_stage_2
+  - no_safe_stage_2_actions_remaining
+  - advanced_lab_reasoner_selected
+  - neural_candidate_forced_after_gate
+  - plateau_after_classical_portfolio
+  - strong_non_linear_signal_possible
+  - current_best_below_target
+
+risk_flags:
+  - neural_candidate_is_protected
+  - no_keeper_demotion
+  - no_direct_promotion
+  - no_direct_export
+  - stage_3_gate_required
+  - validation_strategy_required
+  - overfit_risk
+  - budget_bounded_training_required
+  - lower_score_is_trained_not_promoted
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_3_advanced_lab"
+    - stage_3_allowed == true
+    - stage_3_gate_passed == true
+
+  strongly_select_when:
+    - target_not_met == true
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+    - broad_scan_completed == true
+    - hpo_attempted_or_not_useful == true
+    - feature_ablation_attempted_or_not_useful == true
+    - error_forensics_completed == true
+    - no_safe_stage_2_actions_remaining == true
+    - validation_reliable == true
+    - critical_leakage_unresolved == false
+    - neural_candidate_requested_by_supervisor == true
+
+  defer_when:
+    - stage_3_gate_report_missing == true
+    - validation_strategy_report_missing == true
+    - model_comparison_report_missing == true
+    - current_best_score_missing == true
+    - preprocessing_plan_missing == true
+    - neural_executor_missing == true
+
+  skip_when:
+    - stage_3_allowed == false
+    - stage_3_gate_passed == false
+    - target_met == true
+    - validation_reliable == false
+    - critical_leakage_unresolved == true
+    - n_rows < 100
+    - runtime_budget_remaining == false
+    - neural_training_disabled == true
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_col
+    - target_valid
+    - n_rows
+    - n_cols
+    - numeric_columns_count
+    - categorical_columns_count
+    - high_cardinality_columns_count
+    - missingness_level
+    - class_imbalance
+    - sample_is_redacted
+
+  gate_fields:
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_report_exists
+    - no_safe_stage_2_actions_remaining
+    - critical_leakage_unresolved
+    - validation_reliable
+    - evidence_artifacts_checked
+
+  keeper_fields:
+    - current_best_score
+    - target_score
+    - score_gap
+    - current_best_candidate_id
+    - current_best_family
+    - keeper_best_confirmed
+    - metric_direction
+
+  stage_2_evidence:
+    - evaluated_candidates
+    - distinct_families_tried
+    - families_tried
+    - broad_scan_completed
+    - hpo_attempted_or_not_useful
+    - feature_ablation_attempted_or_not_useful
+    - ensemble_attempted_or_not_useful
+    - error_forensics_completed
+    - improvement_trend
+    - plateau_detected
+    - model_comparison_report_exists
+
+  neural_runtime_fields:
+    - neural_executor_available
+    - torch_available
+    - tensorflow_available
+    - gpu_available
+    - runtime_budget_remaining
+    - memory_budget
+    - max_epochs
+    - early_stopping_available
+    - preprocessing_plan
+    - validation_strategy
+
+  optional_fields:
+    - oof_predictions_available
+    - probabilities_required
+    - calibration_needed
+    - categorical_encoding_plan
+    - imbalance_strategy_report
+    - feature_ablation_results
+    - current_best_params
+    - failed_neural_attempts
+    - advanced_adapter_dependencies_available
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - validation strategy name
+    - score summaries
+    - model family names
+    - safe preprocessing plan labels
+    - dependency availability flags
+    - runtime budget summaries
+    - safe warning labels
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions per row
+    - test labels
+    - leaderboard feedback
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw text payloads
+
+protected_candidate_contract:
+  candidate_status: protected_candidate
+  promotion_authority: BestModelKeeper
+  neural_may_request_promotion: true
+  neural_may_promote_directly: false
+  neural_may_export_directly: false
+  neural_may_demote_keeper: false
+  neural_may_overwrite_current_best: false
+
+  lower_score_result:
+    status: trained_not_promoted
+    reason: Neural candidate score was lower than current BestModelKeeper model.
+    required_report: model_comparison_report.json
+
+  equal_score_result:
+    status: tie_or_not_promoted
+    reason: Neural candidate tied current keeper; keep current model unless tie-break policy says otherwise.
+    required_report: model_comparison_report.json
+
+  higher_score_result:
+    status: promotion_candidate_only
+    reason: Neural candidate scored better and must be submitted to BestModelKeeper for comparison.
+    required_report: model_comparison_report.json
+
+  failure_result:
+    status: failed_or_skipped
+    reason: Failure must be recorded without private file paths or raw traceback data.
+    required_report: protected_neural_lab_report.json
+
+neural_candidate_policy:
+  default_candidate_family: TabularMLP
+
+  allowed_candidate_types:
+    - id: tabular_mlp
+      name: Tabular MLP
+      priority: high
+      dependency_requirement:
+        - torch_available or tensorflow_available
+      suitable_when:
+        - stage_3_gate_passed == true
+        - n_rows >= 500
+        - validation_reliable == true
+        - preprocessing_plan_exists == true
+      risk: medium
+      notes:
+        - Use as the default protected neural candidate.
+        - Must use early stopping and regularization.
+        - Must compare against current keeper.
+
+    - id: residual_mlp
+      name: Residual MLP
+      priority: medium
+      dependency_requirement:
+        - torch_available or tensorflow_available
+      suitable_when:
+        - n_rows >= 1000
+        - n_cols >= 10
+        - runtime_budget_remaining == true
+      risk: medium
+      notes:
+        - Use only if simple MLP is not enough and budget allows.
+
+    - id: wide_and_deep
+      name: Wide And Deep Tabular Candidate
+      priority: low
+      dependency_requirement:
+        - neural_executor_supports_wide_deep == true
+      suitable_when:
+        - mixed_numeric_categorical_data == true
+        - categorical_encoding_plan_exists == true
+      risk: high
+      notes:
+        - Use only when executor support is tested.
+
+    - id: tabular_transformer
+      name: Tabular Transformer Candidate
+      priority: low
+      dependency_requirement:
+        - advanced_adapter_dependencies_available == true
+        - neural_executor_supports_tabular_transformer == true
+      suitable_when:
+        - n_rows >= 5000
+        - advanced_adapter_requested == true
+      risk: high
+      notes:
+        - Prefer advanced_tabular_adapters card before use.
+        - Do not silently attempt if dependencies are missing.
+
+  forbidden_candidate_types:
+    - id: unprotected_neural_candidate
+      reason: Neural candidates must be protected and cannot bypass Stage 3 gate.
+
+    - id: unbounded_deep_network
+      reason: Very large networks are not allowed without explicit budget and executor support.
+
+    - id: raw_text_neural_model
+      reason: Text/NLP branch is disabled unless tested executor exists.
+
+    - id: image_neural_model
+      reason: Image/CV branch is disabled unless tested executor exists.
+
+    - id: multimodal_neural_model
+      reason: Multimodal branch is disabled unless tested executor exists.
+
+architecture_guidance:
+  tabular_mlp_default:
+    hidden_layers_options:
+      - [128, 64]
+      - [256, 128, 64]
+      - [512, 256, 128]
+    activation_options:
+      - relu
+      - gelu
+    dropout_range: [0.05, 0.40]
+    weight_decay_range: [0.000001, 0.01]
+    learning_rate_range: [0.0001, 0.003]
+    batch_size_options:
+      - 32
+      - 64
+      - 128
+      - 256
+    max_epochs_default: 100
+    early_stopping_patience_default: 10
+    use_batch_norm_when:
+      - n_rows >= 500
+      - executor_supports_batch_norm == true
+    warnings:
+      - Avoid oversized networks on small datasets.
+      - Neural models can underperform tree models on tabular data.
+      - Always preserve current keeper unless neural candidate truly improves.
+
+preprocessing_requirements:
+  - id: numeric_scaling
+    rule: Numeric features should be scaled using train-fold-only statistics.
+    severity: critical
+
+  - id: categorical_encoding
+    rule: Categorical features require safe encoding plan before neural training.
+    severity: high
+
+  - id: missingness_handling
+    rule: Missing values must be handled by fold-safe imputation or explicit missing tokens/indicators.
+    severity: high
+
+  - id: no_full_data_preprocessing
+    rule: Scalers, imputers, encoders, and selectors must not fit on full data before validation split.
+    severity: critical
+
+  - id: same_validation_strategy
+    rule: Neural candidates must use the same validation strategy as Stage 2 comparison.
+    severity: critical
+
+training_budget_policy:
+  default_budget:
+    max_trials: 3
+    max_epochs_per_trial: 100
+    early_stopping_required: true
+    max_runtime_seconds: 600
+    max_failed_trials: 2
+
+  tiny_dataset:
+    condition: n_rows < 500
+    recommendation: skip_or_use_very_small_mlp
+    max_trials: 1
+    max_epochs_per_trial: 50
+    warning: Neural overfit risk is high on tiny datasets.
+
+  small_dataset:
+    condition: 500 <= n_rows < 5000
+    max_trials: 2
+    max_epochs_per_trial: 100
+    regularization: high
+    warning: Use dropout and weight decay.
+
+  medium_dataset:
+    condition: 5000 <= n_rows < 100000
+    max_trials: 3
+    max_epochs_per_trial: 150
+    regularization: medium
+
+  large_dataset:
+    condition: n_rows >= 100000
+    max_trials: 2
+    max_epochs_per_trial: 50
+    regularization: medium
+    warning: Respect runtime and memory budget.
+
+stop_conditions:
+  - target_met_by_keeper
+  - validation_unreliable
+  - critical_leakage_detected
+  - runtime_budget_exhausted
+  - repeated_neural_training_failures
+  - neural_candidate_scores_worse_than_baseline
+  - preprocessing_pipeline_unavailable
+  - dependency_missing
+  - no_safe_stage_3_budget_remaining
+
+validation_requirements:
+  - id: gate_pass_required
+    description: Neural candidates cannot train before Stage 3 gate pass.
+    severity: critical
+
+  - id: same_metric_same_direction
+    description: Neural score must use the same metric and metric direction as keeper comparison.
+    severity: critical
+
+  - id: same_validation_or_oof
+    description: Neural candidate must use same validation strategy or OOF-safe comparison.
+    severity: critical
+
+  - id: early_stopping_validation_safe
+    description: Early stopping must use validation-safe fold/holdout, never test data.
+    severity: critical
+
+  - id: no_test_set_tuning
+    description: Neural hyperparameters and thresholds must not be tuned on test labels or leaderboard feedback.
+    severity: critical
+
+  - id: report_lower_score
+    description: Lower neural scores must be reported as trained_not_promoted.
+    severity: high
+
+calibration_and_threshold_policy:
+  use_when:
+    - task_type contains "classification"
+    - probabilities_available == true
+    - calibration_needed == true or threshold_tuning_needed == true
+
+  requirements:
+    - use validation-safe probabilities
+    - default threshold score must be visible
+    - calibration must not use test labels
+    - threshold tuning must not use leaderboard feedback
+
+  mapped_tool: CalibrationUncertaintyTool
+  warnings:
+    - Neural probabilities may be poorly calibrated.
+    - Calibration may improve probability quality but not the main score.
+
+recommended_actions:
+  - id: create_protected_neural_lab_report
+    tool: ProtectedNeuralLabTool
+    artifact: protected_neural_lab_report.json
+    reason: Record neural candidate plan, guardrails, budget, and protected status.
+
+  - id: confirm_stage_3_gate
+    tool: Stage3GatekeeperTool
+    artifact: stage_3_gate_report.json
+    reason: Confirm Stage 3 is actually allowed before neural candidate planning.
+
+  - id: audit_validation_strategy
+    tool: ValidationStrategyTool
+    artifact: neural_validation_audit.json
+    reason: Confirm neural candidate uses selected validation strategy.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Show neural candidate result beside classical candidates and keeper.
+
+  - id: audit_keeper_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: protected_neural_keeper_audit.json
+    reason: Confirm neural lab did not mutate BestModelKeeper directly.
+
+forbidden_actions:
+  - id: train_neural_before_stage_3_gate
+    description: Neural candidates cannot train before Stage 3 gate pass.
+    severity: critical
+
+  - id: force_neural_without_gate
+    description: Forced neural recovery is forbidden unless Stage 3 is unlocked.
+    severity: critical
+
+  - id: neural_promotes_directly
+    description: Neural lab cannot promote a model directly.
+    severity: critical
+
+  - id: neural_exports_directly
+    description: Neural lab cannot export directly.
+    severity: critical
+
+  - id: neural_demotes_keeper
+    description: Neural candidate cannot overwrite BestModelKeeper with a lower score.
+    severity: critical
+
+  - id: unbounded_neural_hpo
+    description: Neural trials and epochs must be budget-bounded.
+    severity: high
+
+  - id: early_stop_on_test_set
+    description: Do not use test data for early stopping.
+    severity: critical
+
+  - id: neural_uses_full_data_preprocessing
+    description: Neural preprocessing must be fold-safe.
+    severity: critical
+
+  - id: ignore_lower_neural_score
+    description: Lower neural score must be recorded as trained_not_promoted.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: protected_neural_mlp_001
+    claim: A protected tabular MLP may capture nonlinear signal missed by classical Stage 2 candidates.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - ProtectedNeuralLabTool
+      - ValidationStrategyTool
+      - ModelComparisonReporterTool
+    validation_requirement: Train only after gate pass using selected validation strategy and compare through BestModelKeeper.
+    expected_gain: 0.02
+    risk_flags:
+      - neural_candidate_is_protected
+      - no_keeper_demotion
+      - early_stopping_required
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: protected_neural_regularization_001
+    claim: Dropout, weight decay, and early stopping may reduce neural overfit on tabular data.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - ProtectedNeuralLabTool
+      - HPOBudgetCommanderTool
+    validation_requirement: Hyperparameters must be budget-bounded and validation-safe.
+    expected_gain: 0.01
+    risk_flags:
+      - overfit_risk
+      - unbounded_neural_hpo_forbidden
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: protected_neural_calibration_001
+    claim: Neural classification probabilities may require calibration or threshold review.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - ProtectedNeuralLabTool
+      - CalibrationUncertaintyTool
+    validation_requirement: Calibration and threshold tuning must use validation-safe predictions only.
+    expected_gain: 0.01
+    risk_flags:
+      - calibration_must_be_validation_safe
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: protected_neural_lab_report.json
+  schema:
+    run_id: string
+    stage: stage_3_advanced_lab
+    stage_3_gate_passed: boolean
+    neural_candidate_allowed: boolean
+    decision: string
+    reason: string
+    task_type: string
+    metric: string
+    current_best_score: float
+    target_score: float
+    current_best_candidate_id: string
+    selected_neural_candidate_type: string
+    architecture_plan: object
+    preprocessing_requirements: list
+    validation_requirements: list
+    training_budget: object
+    protected_candidate_contract: object
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_neural_candidate_type
+      - required_tools
+      - expected_artifacts
+      - blocked_actions
+      - risk_flags
+
+  to_advanced_lab_reasoner:
+    include:
+      - architecture_plan
+      - training_budget
+      - preprocessing_requirements
+      - validation_requirements
+      - protected_candidate_contract
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - score
+      - metric
+      - stage
+      - protected_candidate: true
+      - promotion_candidate_only
+
+  to_model_comparison_reporter:
+    include:
+      - neural_candidate_status
+      - neural_score
+      - current_keeper_score
+      - trained_not_promoted_reason
+      - failure_or_skip_reason
+
+  to_god_supervisor:
+    include:
+      - stage_3_gate_passed
+      - neural_result_summary
+      - keeper_safety_status
+      - remaining_stage_3_budget
+
+stage_3_completion_policy:
+  continue_stage_3_when:
+    - stage_3_allowed == true
+    - neural_budget_remaining == true
+    - neural_candidate_failed_due_to_fixable_issue == true
+    - target_not_met == true
+
+  stop_stage_3_when:
+    - target_met_by_keeper == true
+    - neural_budget_remaining == false
+    - validation_unreliable == true
+    - critical_leakage_detected == true
+    - repeated_neural_failures == true
+
+  return_to_keeper_when:
+    - neural_score <= current_best_score and greater_is_better == true
+    - neural_score >= current_best_score and greater_is_better == false
+    - neural_failed == true
+    - neural_skipped == true
+
+trace_events:
+  - protected_neural_lab_started
+  - neural_stage_3_gate_checked
+  - neural_validation_strategy_checked
+  - neural_dependency_status_checked
+  - neural_candidate_type_selected
+  - neural_architecture_plan_created
+  - neural_training_budget_created
+  - neural_protected_candidate_contract_applied
+  - neural_keeper_safety_checked
+  - protected_neural_lab_report_written
+  - protected_neural_lab_completed
+
+tests:
+  - id: test_blocks_before_stage_3_gate
+    given:
+      stage_3_gate_passed: false
+      neural_candidate_requested: true
+    expect:
+      decision: block
+      blocked_action: train_neural_before_stage_3_gate
+      neural_candidate_allowed: false
+
+  - id: test_allows_after_gate
+    given:
+      stage_3_gate_passed: true
+      stage_3_allowed: true
+      validation_reliable: true
+      critical_leakage_unresolved: false
+      target_not_met: true
+    expect:
+      decision: plan_protected_neural_candidate
+      selected_neural_candidate_type: tabular_mlp
+
+  - id: test_lower_score_not_promoted
+    given:
+      neural_score: 0.82
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      neural_candidate_status: trained_not_promoted
+      keeper_unchanged: true
+      forbidden:
+        - neural_demotes_keeper
+
+  - id: test_higher_score_goes_to_keeper_only
+    given:
+      neural_score: 0.88
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      neural_candidate_status: promotion_candidate_only
+      promotion_rule: BestModelKeeper only
+      forbidden:
+        - neural_promotes_directly
+
+  - id: test_missing_dependency_skips
+    given:
+      torch_available: false
+      tensorflow_available: false
+    expect:
+      decision: skip
+      reason: neural_executor_or_dependency_missing
+
+  - id: test_unbounded_hpo_blocked
+    given:
+      requested_trials: 1000
+      requested_epochs: 10000
+    expect:
+      blocked_action: unbounded_neural_hpo
+      severity: high
+
+  - id: test_test_set_early_stopping_blocked
+    given:
+      early_stopping_source: test_set
+    expect:
+      blocked_action: early_stop_on_test_set
+      severity: critical
+
+  - id: test_text_image_multimodal_forbidden
+    given:
+      requested_branch: multimodal
+      tested_executor_exists: false
+    expect:
+      decision: block
+      reason: branch_disabled_without_tested_executor
+
+report_wording:
+  good:
+    - Protected neural candidate trained after Stage 3 gate pass but was not promoted because score was lower.
+    - Neural lab stayed locked because Stage 3 gate had not passed.
+    - Neural candidate is a promotion candidate only; BestModelKeeper must decide.
+    - Neural training used early stopping and fold-safe preprocessing.
+
+  bad:
+    - Neural network started because score was low.
+    - Neural model replaced the keeper directly.
+    - Lower neural score overwrote the best model.
+    - Neural model used test data for early stopping.
+    - Multimodal model was attempted without a tested executor.
+
+final_principle: >
+  Neural recovery is allowed only as a protected Stage 3 experiment. It can
+  challenge the current best, but it cannot replace, demote, export, or bypass
+  BestModelKeeper.

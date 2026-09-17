@@ -1,0 +1,7 @@
+id: imbalanced_learn
+title: imbalanced-learn
+trusted_level: library_docs
+topics: [class imbalance, resampling]
+primary_urls:
+  - https://imbalanced-learn.org/
+

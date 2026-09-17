@@ -1,0 +1,38 @@
+{
+  "artifact_kind": "controlled_validation_policy_mutations",
+  "evidence_digest": "f44a5caabf45ffc8df5137c80e3b880aff1771ca97bdce91b7773ee2de969178",
+  "schema_version": "vixana.accuracy.validation-mutation-evidence.2",
+  "school_robustness_group_leakage_mutation": {
+    "failure_reason": "GROUP_LEAKAGE_DETECTED",
+    "mutated_assignment_digest": "7c5921a8dd2c301e2115a7781eb85d19d05d7a30a1e456c644de9be8fff3712a",
+    "mutation": "change one group-conflict exclusion role from excluded to train"
+  },
+  "school_robustness_original": {
+    "assignment_digest": "eaf02aef48bec242f55d0cf92f4b95def7d500d6b2a793d1104504463f0306b3",
+    "byte_sha256": "0a522e0ec0d3242eb19f6e5789ae93d95bf0c434ee641874dbe4457eb4c8c418"
+  },
+  "school_robustness_restoration": {
+    "assignment_digest": "eaf02aef48bec242f55d0cf92f4b95def7d500d6b2a793d1104504463f0306b3",
+    "byte_identical": true,
+    "byte_sha256": "0a522e0ec0d3242eb19f6e5789ae93d95bf0c434ee641874dbe4457eb4c8c418"
+  },
+  "school_robustness_time_leakage_mutation": {
+    "failure_reason": "TIME_LEAKAGE_DETECTED",
+    "mutated_assignment_digest": "3ac0e75f60c3a47e000c9dced022e746f5fd4dc40f2767f09895522bdcebb46b",
+    "mutation": "change one validation-year row role from validation to train"
+  },
+  "temporal_primary_original": {
+    "assignment_digest": "dcb46c981080818ada3186519f429ba2c4751884033378b221e178a836d85886",
+    "byte_sha256": "aae784918517ff253c31421cef0d24239a1a75221771c3856c35b8f065ed0505"
+  },
+  "temporal_primary_restoration": {
+    "assignment_digest": "dcb46c981080818ada3186519f429ba2c4751884033378b221e178a836d85886",
+    "byte_identical": true,
+    "byte_sha256": "aae784918517ff253c31421cef0d24239a1a75221771c3856c35b8f065ed0505"
+  },
+  "temporal_primary_time_leakage_mutation": {
+    "failure_reason": "TIME_LEAKAGE_DETECTED",
+    "mutated_assignment_digest": "08a95eec2dab5310dbeb3191ba0ef8e2302664e2edb731ad96f08c35aee74a39",
+    "mutation": "change one primary validation-year row role from validation to train"
+  }
+}

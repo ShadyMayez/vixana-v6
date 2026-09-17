@@ -1,0 +1,37 @@
+{
+  "arms": {
+    "breast_cancer/catboost": {
+      "crossfitted": 0.9601540616246499,
+      "delta": -0.003509328259605726,
+      "mde": 0.00561451379616905,
+      "tau05": 0.9636633898842556,
+      "transfers": false
+    },
+    "breast_cancer/linear": {
+      "crossfitted": 0.9460599334073251,
+      "delta": 0.0008971513133555487,
+      "mde": 0.012277223708288711,
+      "tau05": 0.9451627820939695,
+      "transfers": false
+    },
+    "digits_8_vs_rest/catboost": {
+      "crossfitted": 0.9746839611617482,
+      "delta": 0.046954341683132575,
+      "mde": 0.011979987918239282,
+      "tau05": 0.9277296194786157,
+      "transfers": true
+    },
+    "digits_8_vs_rest/linear": {
+      "crossfitted": 0.9156500308071474,
+      "delta": 0.05120679032018187,
+      "mde": 0.015880645574664037,
+      "tau05": 0.8644432404869654,
+      "transfers": true
+    }
+  },
+  "claim_under_test": "a cross-fitted threshold beats tau=0.5 by more than the paired MDE",
+  "n_arms": 4,
+  "n_transferring": 2,
+  "schema_version": "vixana.accuracy.phase18-second-dataset.1",
+  "verdict": "FIXTURE FACT -- the threshold gain is a property of this fixture, not a general capability"
+}

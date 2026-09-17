@@ -1,0 +1,40 @@
+{
+  "run_date": "2026-07-31",
+  "provider": "browser_use_chromium",
+  "configuration": {
+    "browser_research_enabled": true,
+    "headless": true,
+    "allowed_domains": ["www.google.com", "google.com", "arxiv.org", "*.edu", "*.gov"],
+    "timeout_seconds": 35,
+    "isolated_profile": true,
+    "read_only": true
+  },
+  "stage2": {
+    "requester": "S2Debater",
+    "status": "complete",
+    "provider_status": "ok",
+    "source_count": 1,
+    "source_domain": "arxiv.org",
+    "screenshot_artifact": true,
+    "provenance_artifact": "cloud_research.json",
+    "retrieved_excerpt_persisted": true,
+    "hpo_review_mode": "research_only"
+  },
+  "stage3": {
+    "requester": "S3Search",
+    "trigger": "generic_search_failed_with_zero_cards",
+    "status": "complete",
+    "provider_status": "ok",
+    "source_count": 1,
+    "source_domain": "arxiv.org",
+    "screenshot_artifact": true,
+    "provenance_artifact": "cloud_research.json",
+    "retrieved_excerpt_persisted": true
+  },
+  "fallback_behavior": "Google anti-automation challenge was discarded; allowlisted arXiv search completed without bypassing the challenge.",
+  "stage_method_runs": {
+    "stage2_model_council_run": "TARGET_MET with browser brief complete",
+    "stage3_advanced_lab_run": "TARGET_MET with browser brief complete"
+  },
+  "result": "stage2_and_stage3_browser_activation_verified"
+}

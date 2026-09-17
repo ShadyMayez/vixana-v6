@@ -1,0 +1,12 @@
+{
+  "schema_version": "vixana.accuracy.phase15-closeout.1",
+  "status": "HISTORICAL_EXIT_GATE_OPEN",
+  "historical_entry_count": 0,
+  "reason": "The prior program stored phase receipts but no pre-run ExperimentLedger entries. A result reconstructed from a receipt cannot be credited as pre-registered.",
+  "prospective_enforcement": {
+    "entry_point": "ExperimentLedger.begin",
+    "completion": "ExperimentLedger.complete",
+    "rejected_specification_policy": "A rejected specification requires a stated new_reason before a new reservation may be created."
+  },
+  "next_required_action": "Create a ledger reservation before each remaining measurement; do not backfill historical entries as pre-registered."
+}

@@ -1,0 +1,15 @@
+id: tabular_model_selection
+title: Tabular Model Selection
+category: model_selection
+problem_patterns: [tabular data with categories, missing values, fallback-only search, shallow portfolio ordering, no strong system baseline]
+trigger_conditions: [task_type_classification_or_regression, capability_failure_missing_boosted_models, high_cardinality_cols_not_empty, target_not_met]
+diagnostic_tests: [capability_gate_check, boosted_family_benchmark, portfolio_baseline_check]
+recommended_interventions: [CatBoost, LightGBM, XGBoost, HistGradientBoosting, tree ensemble prior, AutoGluon system baseline, TabPFN for small classification, linear baseline for diagnosis]
+anti_patterns: [jumping to deep learning first, silent fallback when top family unavailable, forgetting strong tree-ensemble priors on medium tabular data]
+expected_signal: [boosted family or strong system baseline outperforms weak fallback]
+failure_signs: [all strong tabular families unavailable or flat, portfolio fails to beat simple tree prior]
+safe_validation_rules: [align metric and split before comparing families]
+experiment_templates: [capability_replan_boosted_family, histgb_native_missing_fallback, autogluon_system_baseline, tabpfn_small_data_probe]
+dependencies: [catboost, lightgbm, xgboost, autogluon, tabpfn]
+source_refs: [catboost_classifier, lightgbm_docs, xgboost_model_io, autogluon_tabular, tabpfn_paper, revisiting_tabular_dl_paper]
+priority: 0.95

@@ -1,0 +1,7 @@
+id: tabpfn
+title: TabPFN
+trusted_level: peer_reviewed_paper
+topics: [small tabular classification, foundation model]
+primary_urls:
+  - https://arxiv.org/abs/2207.01848
+

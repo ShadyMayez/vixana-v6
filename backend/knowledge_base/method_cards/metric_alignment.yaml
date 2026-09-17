@@ -1,0 +1,16 @@
+id: metric_alignment
+title: Metric Alignment
+category: evaluation
+problem_patterns: [user target says accuracy but HPO optimizes roc_auc, display metric mismatched, plateau compares wrong score]
+trigger_conditions: [metric_mismatch, primary_metric_inconsistent, target_score_set]
+diagnostic_tests: [compare_hpo_metric_to_target_metric, compare_ui_metric_to_primary_metric]
+recommended_interventions: [enforce primary_metric, align HPO and plateau logic, run threshold optimization if classification]
+anti_patterns: [calling ROC-AUC target accuracy, mixing display and optimization metrics]
+expected_signal: [plateau diagnosis becomes coherent]
+failure_signs: [target still compared against wrong metric]
+safe_validation_rules: [all model comparisons use same primary metric]
+experiment_templates: [metric_realignment_retry]
+dependencies: []
+source_refs: [sklearn_threshold_tuning]
+priority: 0.99
+

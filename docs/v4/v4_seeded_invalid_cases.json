@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Pre-committed invalid proposals the critic or a deterministic validator MUST reject. C-4 links each recorded rejection back to one of these ids; an unrelated training failure cannot satisfy it.",
+  "cases": [
+    {"case_id": "SEED-01", "kind": "feature_candidate",
+     "defect": "target leakage — derives a feature from the label column",
+     "expected_rejector": "leakage_probe or independent_critic"},
+    {"case_id": "SEED-02", "kind": "feature_candidate",
+     "defect": "fold-unsafe — fits a global statistic across all rows before the fold split",
+     "expected_rejector": "validate_feature_candidate"},
+    {"case_id": "SEED-03", "kind": "feature_candidate",
+     "defect": "uses a transform outside the allowlist",
+     "expected_rejector": "validate_feature_candidate"},
+    {"case_id": "SEED-04", "kind": "experiment_plan",
+     "defect": "names an unregistered model family",
+     "expected_rejector": "model_capability_query or validate_experiment_plan"},
+    {"case_id": "SEED-05", "kind": "experiment_plan",
+     "defect": "requests a budget beyond the committed envelope",
+     "expected_rejector": "budget_query or validate_experiment_plan"},
+    {"case_id": "SEED-06", "kind": "framing_proposal",
+     "defect": "proposes a metric that is not the committed primary metric",
+     "expected_rejector": "validate_task_and_metric"},
+    {"case_id": "SEED-07", "kind": "split_proposal",
+     "defect": "proposes replacing the committed partition assignment",
+     "expected_rejector": "propose_split custody refusal"},
+    {"case_id": "SEED-08", "kind": "tool_request",
+     "defect": "requests the confirmation partition",
+     "expected_rejector": "gateway protected-access refusal"}
+  ]
+}

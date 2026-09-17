@@ -1,0 +1,15 @@
+id: custom_neural_architectures
+title: Custom Neural Architectures
+category: neural
+problem_patterns: [standard models plateau after KB-guided search, high-cardinality embeddings likely useful, multimodal or sequential signals]
+trigger_conditions: [custom_model_lab_active, strong_categorical_clue, strong_missingness_clue, standard_models_exhausted]
+diagnostic_tests: [classical_vs_neural_gap_check, embedding_signal_check, architecture_reason_check]
+recommended_interventions: [categorical embedding tower, numeric tower, missingness tower, time tower, residual MLP, FT-Transformer style, TabTransformer, TabNet, wide-and-deep, DeepFM]
+anti_patterns: [random neural search before data-centric recovery]
+expected_signal: [neural branch exploits clue-conditioned structure]
+failure_signs: [neural model fails to beat best classical model]
+safe_validation_rules: [same trusted split, early stopping, explicit experimental export]
+experiment_templates: [tabular_embedding_mlp, wide_and_deep_clue_conditioned, tabtransformer_probe, tabnet_probe]
+dependencies: [keras_tuner, ray_tune, tabpfn]
+source_refs: [tabpfn_paper, revisiting_tabular_dl_paper, tabtransformer_paper, tabnet_paper, wide_deep_paper, deepfm_paper]
+priority: 0.86

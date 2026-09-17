@@ -1,0 +1,39 @@
+numeric:
+  standard_scaler: {best_for: [linear, svm, knn, neural], fit_scope: train_fold_only}
+  robust_scaler: {best_for: [outliers], fit_scope: train_fold_only}
+  minmax_scaler: {best_for: [bounded, neural], fit_scope: train_fold_only}
+  quantile_transformer: {best_for: [non_gaussian], fit_scope: train_fold_only}
+  power_transformer: {best_for: [skewed], fit_scope: train_fold_only}
+  log1p: {best_for: [positive_skew, counts, money]}
+
+categorical:
+  one_hot: {best_for: [low_cardinality]}
+  ordinal: {best_for: [true_ordered_categories]}
+  frequency_encoding: {best_for: [high_cardinality]}
+  target_encoding_temporal_oof: {best_for: [high_cardinality], leakage_risk: high_if_global}
+  hashing: {best_for: [extreme_cardinality, memory_limits]}
+  catboost_native: {best_for: [categorical_heavy]}
+
+missing:
+  simple_impute: {best_for: [mcar]}
+  missing_indicator: {best_for: [missingness_signal]}
+  knn_impute: {best_for: [correlated_features], fit_scope: train_fold_only}
+  iterative_impute: {best_for: [complex_missingness], fit_scope: train_fold_only}
+  temporal_ffill: {best_for: [last_known_state]}
+  temporal_interpolation: {best_for: [smooth_sensor_signals]}
+
+feature_selection:
+  variance_threshold: {best_for: [constant_features]}
+  correlation_filter: {best_for: [multicollinearity]}
+  mutual_information: {best_for: [nonlinear_relevance]}
+  l1_selection: {best_for: [sparse_linear]}
+  permutation_importance: {best_for: [post_model_selection], validation_required: temporal}
+  boruta: {best_for: [tree_model_feature_selection]}
+  pca: {best_for: [dense_high_dimensional], fit_scope: train_fold_only}
+  truncated_svd: {best_for: [sparse_high_dimensional], fit_scope: train_fold_only}
+
+text_like:
+  length_features: {best_for: [cheap_text_signal]}
+  tfidf: {best_for: [short_descriptions]}
+  hashing_vectorizer: {best_for: [large_text_cardinality]}
+  embeddings: {best_for: [semantic_signal]}

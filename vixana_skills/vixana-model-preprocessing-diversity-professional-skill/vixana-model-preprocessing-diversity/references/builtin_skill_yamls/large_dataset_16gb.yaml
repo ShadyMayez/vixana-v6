@@ -1,0 +1,11 @@
+name: large_dataset_16gb
+trigger_conditions:
+  size_mb: ">200"
+confidence_boost: 0.06
+preprocessing:
+  - ChunkedProcessing
+model: LightGBM
+hyperparams:
+  n_estimators: 300
+  learning_rate: 0.05
+notes: Use memory-conscious boosting defaults and chunk-aware handling for larger tabular datasets on 16 GB RAM systems.

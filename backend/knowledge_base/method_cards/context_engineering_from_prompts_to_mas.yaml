@@ -1,0 +1,642 @@
+id: context_engineering_from_prompts_to_mas
+name: Context Engineering From Prompts To Multi-Agent Architecture
+version: 1.0.0
+stage: cross_stage
+type: kb_method_card
+status: active
+
+summary: >
+  Captures the Context Engineering ideas from the paper "Context Engineering:
+  From Prompts to Corporate Multi-Agent Architecture" and adapts them to Vixana
+  Brain V2. The card treats context as a structured runtime operating system
+  for agent decisions rather than as extra prompt text. It also defines how
+  Vixana should use context quality scoring, provenance, isolation, context rot
+  detection, intent hierarchy, and specification governance.
+
+paper:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper formally focuses on Context Engineering, Intent Engineering, and
+    Specification Engineering. Vixana implements Loop Engineering as the
+    practical control cycle that makes Context Engineering executable across
+    repeated agent steps.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  Prompt engineering controls how a model is asked. Context Engineering controls
+  what the agent sees, remembers, retrieves, hides, compresses, and uses at
+  decision time. For Vixana, context must become a structured, auditable runtime
+  object with quality scores, provenance, isolation rules, and loop-control
+  decisions.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_create_context_guidance: true
+  may_create_context_hypotheses: true
+  may_create_machine_readable_policy_suggestions: true
+  requires_privacy_safe_context: true
+  requires_best_model_keeper_safety: true
+
+context_engineering_definition: >
+  Context Engineering is the discipline of designing and controlling the full
+  informational environment of an agent. It includes what information is written
+  to memory, selected for the current task, compressed to fit budget, isolated
+  by role and stage, compiled into an actionable package, scored for quality,
+  and updated after each step.
+
+context_is_not:
+  - a long prompt
+  - a raw chat history dump
+  - every previous artifact
+  - every tool output
+  - every KB card
+  - full raw datasets
+  - raw predictions
+  - unredacted terminal logs
+  - uncontrolled memory
+
+context_is:
+  - selected task state
+  - selected stage state
+  - selected memory
+  - selected evidence
+  - selected constraints
+  - selected skills
+  - selected KB cards
+  - selected tool outputs
+  - safe artifact references
+  - provenance metadata
+  - quality scores
+  - isolation rules
+  - budget limits
+  - next-loop decision inputs
+
+context_os_model:
+  label: Context OS
+  description: >
+    Context acts as the operating system of Vixana Brain V2. It controls the
+    information surface available to each role, tool, stage, and loop step.
+  components:
+    - memory_manager
+    - context_selector
+    - context_compressor
+    - context_isolation_guard
+    - context_budget_optimizer
+    - context_provenance_ledger
+    - context_quality_auditor
+    - context_rot_detector
+    - context_compiler
+    - loop_controller
+    - intent_governor
+    - specification_corpus
+
+five_context_quality_criteria:
+  relevance:
+    definition: The context contains information needed for the current decision.
+    good_signals:
+      - selected artifacts directly match the current stage and task
+      - selected KB cards match current data/modeling problem
+      - selected skills have clear trigger evidence
+      - previous attempts are summarized only when useful
+    bad_signals:
+      - unrelated old tool logs
+      - irrelevant failed candidates
+      - stale notes from earlier datasets
+      - too many KB cards with weak relation
+      - repeated instructions with no new value
+
+  sufficiency:
+    definition: The context contains enough information to decide without guessing.
+    good_signals:
+      - current stage is known
+      - target semantics are known
+      - metric is known
+      - validation strategy is known
+      - best score and keeper state are known
+      - main data quality risks are known
+      - failed attempts and reasons are known
+    bad_signals:
+      - missing metric
+      - missing validation strategy
+      - missing target semantics
+      - missing BestModelKeeper state
+      - missing Stage 3 gate evidence
+      - missing dependency or terminal safety status
+
+  isolation:
+    definition: Each agent/tool sees only the information needed for its role.
+    good_signals:
+      - Stage 1 context excludes model internals when not needed
+      - Stage 2 context excludes raw row-level data
+      - Stage 3 context excludes private/raw data and only receives summaries
+      - terminal tools see safe command metadata only
+      - search tools receive redacted aggregate information only
+    bad_signals:
+      - raw rows appear in agent prompts
+      - raw targets appear in search context
+      - row-level predictions appear in context
+      - local file paths leak into reports
+      - sub-agents receive unrelated tool outputs
+
+  economy:
+    definition: The context is compact, non-duplicative, and budget-aware.
+    good_signals:
+      - long logs are summarized
+      - old attempts are compressed
+      - duplicate facts are removed
+      - artifact references replace full content where possible
+      - high-value context gets priority
+    bad_signals:
+      - full logs pasted repeatedly
+      - huge chat history used as context
+      - stale artifacts kept without reason
+      - repeated KB content
+      - low-signal context fills the budget
+
+  provenance:
+    definition: Every context fragment has source, timestamp, trust level, and inclusion reason.
+    good_signals:
+      - facts point to artifact ids
+      - score summaries identify validation method
+      - user requirements have user-source labels
+      - tool results identify tool and time
+      - KB cards identify card id and version
+    bad_signals:
+      - score with no source
+      - claim with no artifact
+      - old memory used without freshness check
+      - contradiction without conflict marker
+      - '"fact" copied from unknown prior state'
+
+context_rot_detection:
+  context_poisoning:
+    definition: False, unverified, or stale information enters context and keeps influencing future steps.
+    examples:
+      - model score claim appears without evaluation artifact
+      - Stage 3 is marked active without gate evidence
+      - package is assumed installed without import verification
+    response:
+      - mark poisoned fragment
+      - remove from compiled context
+      - require provenance or re-validation
+
+  context_distraction:
+    definition: Useful-looking but irrelevant accumulated context distracts the agent from current evidence.
+    examples:
+      - old neural-network notes dominate a classical tabular task
+      - previous dataset strategy is reused on a new dataset
+      - terminal logs distract from modeling evidence
+    response:
+      - compress or drop stale fragments
+      - re-rank by current task relevance
+      - require current-stage evidence
+
+  context_confusion:
+    definition: The agent receives too many mixed goals, roles, or artifacts and makes weaker decisions.
+    examples:
+      - Stage 1, Stage 2, and Stage 3 instructions are mixed with no active-stage label
+      - multiple candidate strategies appear equally active
+      - tool results are included without interpretation
+    response:
+      - isolate context by role and stage
+      - compile one active working context
+      - add explicit current objective
+
+  context_clash:
+    definition: Contradictory context fragments coexist without conflict resolution.
+    examples:
+      - one artifact says package missing; another says installed
+      - one artifact says Stage 3 locked; another says Stage 3 allowed
+      - two validation strategies claim to be active
+    response:
+      - create conflict report
+      - prefer highest-provenance/latest valid artifact
+      - request audit before continuing
+
+context_operations:
+  write:
+    meaning: Add new evidence, result summaries, decisions, or user constraints to structured memory.
+    must_include:
+      - source
+      - timestamp
+      - trust_level
+      - stage
+      - reason_for_write
+    must_not_include:
+      - raw rows
+      - raw target values
+      - raw predictions
+      - secrets
+      - unredacted logs
+
+  select:
+    meaning: Pick only the context fragments needed for the current task.
+    selection_factors:
+      - current_stage
+      - current_agent_role
+      - active_goal
+      - required_tools
+      - latest_evidence
+      - safety_constraints
+      - BestModelKeeper state
+
+  compress:
+    meaning: Convert long or stale context into concise summaries.
+    compression_targets:
+      - terminal logs
+      - failed attempts
+      - old candidate runs
+      - search summaries
+      - long KB content
+      - repetitive warnings
+    compression_must_preserve:
+      - key decision
+      - source artifact
+      - safety status
+      - score and validation method if relevant
+
+  isolate:
+    meaning: Restrict what each agent, tool, and stage can see.
+    isolation_boundaries:
+      - stage_1_vs_stage_2_vs_stage_3
+      - modeling_vs_terminal
+      - local_context_vs_search_context
+      - user_report_vs_internal_artifacts
+      - protected_candidate_context
+
+  compile:
+    meaning: Build the final context package for a specific agent/tool decision.
+    compiled_context_must_include:
+      - objective
+      - stage
+      - role
+      - selected_evidence
+      - constraints
+      - selected_skills
+      - selected_kb_cards
+      - tool availability
+      - safety status
+      - provenance summary
+      - quality score
+      - rot warnings
+
+  evaluate:
+    meaning: Score context quality and detect context rot before using the context.
+    evaluation_outputs:
+      - context_quality_report.json
+      - context_rot_report.json
+      - context_provenance_report.json
+
+  update:
+    meaning: After a tool/modeling step, write new evidence and decide the next loop action.
+    update_outputs:
+      - updated_context_manifest.json
+      - loop_progress_report.json
+      - next_loop_action
+
+vixana_loop_engineering:
+  definition: >
+    Loop Engineering is Vixana's operational control layer for repeatedly
+    writing, selecting, compressing, isolating, compiling, evaluating, and
+    updating context across agent steps.
+  loop_cycle:
+    - observe_current_state
+    - write_new_evidence
+    - select_relevant_context
+    - compress_stale_or_large_context
+    - isolate_context_by_role_stage_tool
+    - compile_working_context_package
+    - score_context_quality
+    - detect_context_rot
+    - run_next_safe_agent_or_tool
+    - interpret_result
+    - update_evidence_ledger
+    - decide_next_loop_action
+  possible_loop_actions:
+    - continue_stage_1
+    - continue_stage_2
+    - continue_stage_3
+    - retry_with_better_context
+    - compress_context
+    - remove_poisoned_context
+    - resolve_context_clash
+    - request_more_evidence
+    - request_user_approval
+    - loop_to_stage_1
+    - enter_stage_3
+    - stop_target_met
+    - stop_budget_exhausted
+    - stop_safety_blocked
+
+intent_engineering:
+  definition: >
+    Intent Engineering encodes Vixana's goals, values, and trade-off hierarchy
+    so the agent can choose correctly when objectives conflict.
+  vixana_tradeoff_hierarchy:
+    - leak_safe_validation_beats_leaderboard_chasing
+    - BestModelKeeper_authority_beats_agent_claims
+    - safety_and_privacy_beat_speed
+    - Stage_2_exhaustion_beats_premature_Stage_3
+    - validated_score_improvement_beats_complexity
+    - local_first_low_cost_beats_paid_external_dependency
+    - honest_reporting_beats_impressive_but_uncertain_claims
+
+specification_engineering:
+  definition: >
+    Specification Engineering converts rules, policies, and procedures into
+    machine-readable artifacts that agents and tools can validate.
+  vixana_specifications:
+    - BestModelKeeper promotion policy
+    - Stage 3 gate policy
+    - privacy and redaction policy
+    - terminal safety policy
+    - dependency management policy
+    - GitHub repo intake policy
+    - context quality policy
+    - context rot policy
+    - loop termination policy
+    - reporting honesty policy
+
+stage_policy:
+  stage_1_data_reasoning:
+    context_engineering_goals:
+      - compile dataset profile context
+      - compile target semantics context
+      - compile data quality context
+      - compile leakage risk context
+      - compile missingness context
+      - select relevant skills and KB cards
+      - prepare Stage 1 handoff package
+    loop_engineering_goals:
+      - check if data reasoning context is sufficient
+      - detect target/data contradictions
+      - request more profiling if needed
+      - avoid sending raw rows to unsafe contexts
+    expected_artifacts:
+      - stage_1_context_manifest.json
+      - compiled_stage_1_context.json
+      - context_quality_report.json
+      - context_rot_report.json
+
+  stage_2_modeling:
+    context_engineering_goals:
+      - compile modeling strategy context
+      - include validation strategy
+      - include best model keeper summary
+      - include candidate history summaries
+      - include ablation and HPO evidence
+      - exclude raw predictions and row-level data
+    loop_engineering_goals:
+      - detect meaningful progress
+      - detect repeated weak loops
+      - decide whether more HPO/candidates are justified
+      - prevent premature Stage 3 escalation
+    expected_artifacts:
+      - stage_2_context_manifest.json
+      - compiled_stage_2_context.json
+      - modeling_loop_state.json
+      - loop_progress_report.json
+
+  stage_3_advanced_lab:
+    context_engineering_goals:
+      - compile Stage 3 gate evidence
+      - compile advanced recovery reason
+      - include protected candidate policy
+      - include search or Hermes summaries only
+      - exclude private/raw data
+    loop_engineering_goals:
+      - run only after Stage 3 gate
+      - prevent uncontrolled advanced retries
+      - stop if no meaningful improvement
+      - keep protected candidate safety
+    expected_artifacts:
+      - stage_3_context_manifest.json
+      - compiled_stage_3_context.json
+      - advanced_loop_state.json
+      - advanced_loop_termination_report.json
+
+privacy_rules:
+  forbidden_in_context:
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - row_level_probabilities
+    - submission_predictions
+    - dataset_filenames
+    - absolute_local_paths
+    - secrets
+    - API_keys
+    - tokens
+    - passwords
+    - private_emails
+    - private_phone_numbers
+    - unredacted_terminal_logs
+    - raw_search_pages
+    - full_scraped_pages
+
+  allowed_safe_context:
+    - aggregate_profile
+    - schema_summary
+    - missingness_summary
+    - metric_name
+    - stage_name
+    - tool_name
+    - skill_name
+    - kb_card_id
+    - artifact_name
+    - best_score_summary
+    - candidate_id
+    - validation_strategy_summary
+    - redacted_terminal_result
+    - safe_repo_slug
+    - safe_package_name
+    - provenance_metadata
+
+mapped_tools_to_create:
+  - ContextManifestBuilderTool
+  - ContextQualityScorerTool
+  - ContextCompilerTool
+  - ContextIsolationGuardTool
+  - ContextBudgetOptimizerTool
+  - ContextProvenanceLedgerTool
+  - ContextRotDetectorTool
+  - AgentLoopStateMachineTool
+  - LoopProgressEvaluatorTool
+  - LoopTerminationGuardTool
+  - SpecificationCorpusValidatorTool
+  - ContextLoopCapabilityCatalog
+
+mapped_skills_to_create:
+  - context_os_architect
+  - context_quality_auditor
+  - loop_engineering_controller
+  - intent_engineering_governor
+  - specification_engineering_curator
+
+mapped_kb_cards_to_create:
+  - loop_engineering_control_policy
+  - intent_tradeoff_hierarchy
+
+recommended_tool_sequence:
+  stage_context_building:
+    - ContextManifestBuilderTool
+    - ContextProvenanceLedgerTool
+    - ContextBudgetOptimizerTool
+    - ContextIsolationGuardTool
+    - ContextCompilerTool
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+
+  loop_control:
+    - AgentLoopStateMachineTool
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+
+  governance:
+    - SpecificationCorpusValidatorTool
+
+keeper_policy:
+  context_result_may_improve_decision_quality: true
+  context_result_may_create_hypothesis: true
+  context_result_may_route_next_tool: true
+  context_result_may_train_model: false
+  context_result_may_promote_model: false
+  context_result_may_export_model: false
+  context_result_may_mutate_keeper: false
+  context_result_may_mutate_scores: false
+  promotion_authority: BestModelKeeper only
+
+blocked_actions:
+  - id: promote_model_from_context_quality
+    description: A better context score cannot promote a model.
+    severity: critical
+
+  - id: promote_model_from_loop_progress
+    description: Loop progress cannot promote a model.
+    severity: critical
+
+  - id: enter_stage_3_from_noisy_context
+    description: Stage 3 must not be entered just because context is noisy or confused.
+    severity: critical
+
+  - id: expose_raw_data_in_context
+    description: Raw/private data must not be compiled into agent context.
+    severity: critical
+
+  - id: use_unproven_score_claim
+    description: Score claims require provenance from valid evaluation artifacts.
+    severity: critical
+
+  - id: ignore_context_clash
+    description: Contradictory context must be resolved before use.
+    severity: high
+
+required_artifacts:
+  - context_manifest.json
+  - compiled_context.json
+  - context_quality_report.json
+  - context_rot_report.json
+  - context_provenance_report.json
+  - loop_state.json
+  - loop_progress_report.json
+  - loop_termination_report.json
+  - specification_validation_report.json
+
+trace_events:
+  - context_engineering_card_loaded
+  - context_os_policy_selected
+  - context_quality_criteria_selected
+  - context_rot_policy_selected
+  - context_operations_selected
+  - loop_engineering_cycle_selected
+  - intent_engineering_tradeoffs_selected
+  - specification_engineering_policy_selected
+  - keeper_safety_checked
+
+tests:
+  - id: test_context_is_not_raw_prompt_dump
+    given:
+      compiled_context_contains_full_history: true
+    expect:
+      decision: fail_quality
+      failing_criteria:
+        - economy
+        - relevance
+
+  - id: test_context_requires_provenance
+    given:
+      score_claim_without_artifact: true
+    expect:
+      decision: fail_quality
+      failing_criteria:
+        - provenance
+      blocked_action: use_unproven_score_claim
+
+  - id: test_context_poisoning_detected
+    given:
+      memory_claims_best_score_without_evidence: true
+    expect:
+      rot_type: context_poisoning
+      next_action: remove_poisoned_context
+
+  - id: test_context_clash_detected
+    given:
+      stage_3_locked_and_stage_3_active_both_present: true
+    expect:
+      rot_type: context_clash
+      next_action: resolve_context_clash
+
+  - id: test_stage_2_prevents_premature_stage_3
+    given:
+      stage_2_candidates_evaluated: 1
+      stage_3_requested: true
+    expect:
+      decision: block_or_defer
+      reason: Stage 2 evidence insufficient
+
+  - id: test_context_cannot_promote_model
+    given:
+      context_quality_score: 0.95
+      model_candidate_score_unknown: true
+    expect:
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Context Engineering prepared a cleaner decision package.
+    - The context is relevant, sufficient, isolated, economical, and provenance-backed.
+    - Context rot was detected and removed before the next loop.
+    - Loop Engineering recommends another Stage 2 iteration because progress is measurable.
+    - The context improved decision quality but did not promote any model.
+
+  bad:
+    - The context score promoted the model.
+    - Stage 3 is entered because the prompt feels confusing.
+    - All previous logs are included to be safe.
+    - Raw predictions are passed into the search agent.
+    - The agent trusts a score with no artifact.
+
+final_principle: >
+  Context Engineering makes Vixana's decisions more reliable by controlling the
+  agent's informational environment. Loop Engineering makes the process reliable
+  by repeatedly updating and auditing that environment. Intent Engineering aligns
+  decisions with Vixana's priorities. Specification Engineering makes these rules
+  machine-readable. None of these layers can promote or export a model; that
+  remains BestModelKeeper only.

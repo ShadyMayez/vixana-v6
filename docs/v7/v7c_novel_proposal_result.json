@@ -1,0 +1,135 @@
+{
+  "status": "NOVEL_PROPOSAL_ADMITTED",
+  "study": "v6_cls",
+  "candidate_space_version": "v6.candidates.1.0.0",
+  "min_prediction_disagreement_threshold": 0.01,
+  "proposals": [
+    {
+      "candidate_id": "prop_c4a71dcc3c",
+      "family": "HistGradientBoosting",
+      "params": {
+        "learning_rate": 0.2,
+        "max_depth": 8,
+        "max_iter": 400,
+        "l2_regularization": 5.0
+      },
+      "schema_version": "v7c.proposal.1.0.0",
+      "rationale": "Higher depth and regularization for complex patterns",
+      "nearest_listed_candidate": "hgb_default",
+      "min_prediction_disagreement_vs_listed": 0.091209,
+      "evaluation": {
+        "scoring_regime": "out_of_fold",
+        "score": 0.6541154811715482,
+        "metric": "balanced_accuracy",
+        "prediction_distinct_values": 2,
+        "folds": 5
+      }
+    },
+    {
+      "candidate_id": "prop_6523a56c1b",
+      "family": "ExtraTrees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 5,
+        "max_depth": 35
+      },
+      "schema_version": "v7c.proposal.1.0.0",
+      "rationale": "Larger ensemble, deeper trees, and higher leaf constraints for richer feature interactions",
+      "nearest_listed_candidate": "random_forest",
+      "min_prediction_disagreement_vs_listed": 0.098901,
+      "evaluation": {
+        "scoring_regime": "out_of_fold",
+        "score": 0.5430661087866109,
+        "metric": "balanced_accuracy",
+        "prediction_distinct_values": 2,
+        "folds": 5
+      }
+    },
+    {
+      "candidate_id": "prop_793546b589",
+      "family": "RandomForest",
+      "params": {
+        "n_estimators": 450,
+        "min_samples_leaf": 10,
+        "max_depth": 38,
+        "min_samples_split": 10
+      },
+      "schema_version": "v7c.proposal.1.0.0",
+      "rationale": "Larger ensemble, deeper trees, and stricter splitting for more complex decision boundaries",
+      "nearest_listed_candidate": "random_forest",
+      "min_prediction_disagreement_vs_listed": 0.074725,
+      "evaluation": {
+        "scoring_regime": "out_of_fold",
+        "score": 0.569576569037657,
+        "metric": "balanced_accuracy",
+        "prediction_distinct_values": 2,
+        "folds": 5
+      }
+    }
+  ],
+  "rejected_as_equivalent": [],
+  "governance": {
+    "validated_by": "backend.brain.v5.v7c_proposal._validate",
+    "code_executed": false,
+    "generative_calls": 4,
+    "generative_cap": 12,
+    "gateway_receipts": [
+      {
+        "invocation_id": "v6_cls.0",
+        "lease": "llm_inference",
+        "endpoint": "http://127.0.0.1:11434/api/generate",
+        "model": "qwen3:4b-q4_K_M",
+        "response_digest": "f9736f71e2a4ceb3af97113c99f3c3c417fa3e375a301fbc9687b8170babb962"
+      },
+      {
+        "invocation_id": "v6_cls.1",
+        "lease": "llm_inference",
+        "endpoint": "http://127.0.0.1:11434/api/generate",
+        "model": "qwen3:4b-q4_K_M",
+        "response_digest": "56ea095e286d62b320e3b37baa8867ea502e8daf9247b7f70ec3daa8d29e9d4c"
+      },
+      {
+        "invocation_id": "v6_cls.2",
+        "lease": "llm_inference",
+        "endpoint": "http://127.0.0.1:11434/api/generate",
+        "model": "qwen3:4b-q4_K_M",
+        "response_digest": "f9736f71e2a4ceb3af97113c99f3c3c417fa3e375a301fbc9687b8170babb962"
+      },
+      {
+        "invocation_id": "v6_cls.3",
+        "lease": "llm_inference",
+        "endpoint": "http://127.0.0.1:11434/api/generate",
+        "model": "qwen3:4b-q4_K_M",
+        "response_digest": "56ea095e286d62b320e3b37baa8867ea502e8daf9247b7f70ec3daa8d29e9d4c"
+      }
+    ]
+  },
+  "counterfactual": {
+    "evaluated_with": [
+      "extra_trees",
+      "hgb_default",
+      "hgb_shallow",
+      "linear",
+      "prop_6523a56c1b",
+      "prop_793546b589",
+      "prop_c4a71dcc3c",
+      "random_forest"
+    ],
+    "evaluated_without": [
+      "extra_trees",
+      "hgb_default",
+      "hgb_shallow",
+      "linear",
+      "random_forest"
+    ],
+    "selected_with": "prop_c4a71dcc3c",
+    "selected_without": "hgb_shallow",
+    "score_with": 0.6541154811715482,
+    "score_without": 0.6532016736401673
+  },
+  "protected_access": {
+    "confirmation_reads": 0,
+    "terminal_reads": 0,
+    "entitlement_consumed": false
+  }
+}

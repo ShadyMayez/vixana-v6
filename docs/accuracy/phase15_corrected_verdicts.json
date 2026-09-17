@@ -1,0 +1,38 @@
+{
+  "schema_version": "vixana.accuracy.corrected-verdicts.1",
+  "verdicts": [
+    {
+      "comparison": "cross-fitted threshold (linear, 10x5)",
+      "delta": 0.0381,
+      "paired_mde_corrected": 0.0198,
+      "paired_mde_uncorrected": 0.0054,
+      "verdict_corrected": "EXCEEDS",
+      "verdict_uncorrected": "EXCEEDS"
+    },
+    {
+      "comparison": "catboost vs current pipeline (10x5)",
+      "delta": 0.0102,
+      "paired_mde_corrected": 0.0287,
+      "paired_mde_uncorrected": 0.0078,
+      "verdict_corrected": "within noise",
+      "verdict_uncorrected": "EXCEEDS"
+    },
+    {
+      "comparison": "lightgbm vs linear, pre-threshold (3x5)",
+      "delta": 0.0254,
+      "paired_mde_corrected": 0.0368,
+      "paired_mde_uncorrected": 0.0169,
+      "verdict_corrected": "within noise",
+      "verdict_uncorrected": "EXCEEDS"
+    },
+    {
+      "comparison": "rank_average vs best single (3x5)",
+      "delta": 0.0195,
+      "paired_mde_corrected": 0.0466,
+      "paired_mde_uncorrected": 0.0214,
+      "verdict_corrected": "within noise",
+      "verdict_uncorrected": "within noise"
+    }
+  ],
+  "why": "paired_mde() applied no variance correction while phase3_metric_policy.json declared Nadeau-Bengio. An uncorrected MDE is too small, so noise reads as a gain. Every EXCEEDS verdict in the program is re-judged here."
+}

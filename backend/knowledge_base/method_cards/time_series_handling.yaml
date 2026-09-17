@@ -1,0 +1,15 @@
+id: time_series_handling
+title: Time Series Handling
+category: time_series
+problem_patterns: [time columns present, sequential target, leakage-prone split]
+trigger_conditions: [time_series_detected, datetime_cols_present]
+diagnostic_tests: [chronological_gap_check, lag_feature_check, leakage_audit]
+recommended_interventions: [TimeSeriesSplit, blocked split, lag features, rolling features, tsfresh, forecasting backtests, Chronos-style branch if available]
+anti_patterns: [random split on sequential data]
+expected_signal: [safer temporal validation and stronger lag representation]
+failure_signs: [signal disappears under temporal split]
+safe_validation_rules: [past-only feature generation]
+experiment_templates: [lag_feature_branch, blocked_temporal_validation, chronos_forecasting_probe]
+dependencies: [tsfresh, autogluon]
+source_refs: [sklearn_cv, tsfresh_docs, chronos_paper, autogluon_timeseries]
+priority: 0.91

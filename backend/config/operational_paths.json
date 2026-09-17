@@ -1,0 +1,13 @@
+{
+  "schema_version": "vixana.operational-paths.1",
+  "paths": {
+    "classification_dataset": "test/nada test/train.csv",
+    "regression_dataset": "docs/v6/fixtures/v6_regression_study.csv",
+    "output_root": "outputs",
+    "obsidian_vault": ".vixana_runtime/obsidian",
+    "browser_worker_python": "backend/.venv312/bin/python"
+  },
+  "container_paths": {
+    "obsidian_vault": "/app/.vixana_runtime/obsidian"
+  }
+}

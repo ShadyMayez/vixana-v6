@@ -1,0 +1,78 @@
+{
+  "topology": "hierarchical",
+  "queen": "HypothesisOrchestrator",
+  "consensus": "accuracy_threshold",
+  "memory": {
+    "backend": "agentdb",
+    "namespace": "vixana-ml-runs",
+    "index": "hnsw"
+  },
+  "llm_routing": {
+    "provider": "ollama",
+    "primary": "qwen3:4b-q4_K_M",
+    "high_reasoning": "qwen3:4b-q4_K_M",
+    "fallback": "qwen2.5-coder:7b-instruct-q4_K_M",
+    "openrouter_model": "",
+    "openrouter_api_key": "",
+    "detect_hardware": true,
+    "gpu_vram_threshold_gb": 4.0,
+    "agent_model_tier": {
+      "SherlockLead": "high_reasoning",
+      "DomainPhysics": "high_reasoning",
+      "BalanceSpecialist": "high_reasoning",
+      "FeatureEngineer": "high_reasoning",
+      "QualityAuditor": "high_reasoning",
+      "MemoryKeeper": "high_reasoning",
+      "AugmentationSpecialist": "high_reasoning",
+      "S2Debater": "high_reasoning",
+      "S2Analyst": "high_reasoning",
+      "S2Escalation": "high_reasoning",
+      "CodeFeatureGenerator": "high_reasoning",
+      "CodeValidator": "high_reasoning"
+    }
+  },
+  "scientific_loop": {
+    "stage4_enabled": false,
+    "stage4_node_budget": 8,
+    "stage4_timeout_per_node": 5.0,
+    "max_supervisor_cycles": 2,
+    "max_learning_cycles": 4,
+    "hypothesis_limit": 16,
+    "max_finalists_to_train": 8,
+    "min_run_seconds": 300,
+    "default_run_minutes": 15,
+    "min_run_minutes": 12,
+    "improvement_run_increment_minutes": 5,
+    "improvement_min_run_minutes": 15,
+    "stage2_agentic_hpo_enabled": true,
+    "stage2_hpo_seed": 42,
+    "stage2_hpo_max_trials": 40,
+    "stage2_hpo_max_seconds": 600,
+    "stage2_hpo_min_random_trials": 4,
+    "stage2_hpo_trial_timeout": 120,
+    "browser_research_enabled": true,
+    "browser_research_max_requests": 3
+  },
+  "external_search": {
+    "timeout_seconds": 12,
+    "default_limit_per_source": 4,
+    "hard_case_limit_per_source": 6,
+    "max_external_leads": 8
+  },
+  "learning": {
+    "sona": true,
+    "reasoning_bank": true
+  },
+  "agents": [
+    "DataProfiler",
+    "FeatureEngineer",
+    "HypothesisOrchestrator",
+    "HPOSearcher",
+    "TrainingEngine",
+    "EnsembleBuilder",
+    "QualityEvaluator",
+    "ReportWriter",
+    "SkillInjector",
+    "MemoryRecorder"
+  ]
+}

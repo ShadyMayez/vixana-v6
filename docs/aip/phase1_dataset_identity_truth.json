@@ -1,0 +1,128 @@
+{
+ "identity_fails": [
+  "auto_prices",
+  "california_housing",
+  "concrete",
+  "cpu_act",
+  "housing",
+  "segment",
+  "vehicle",
+  "wall-following",
+  "wine_quality"
+ ],
+ "identity_holds": [
+  "bank-marketing",
+  "blood-transfusion",
+  "car",
+  "cmc",
+  "credit-g",
+  "kc1",
+  "kr-vs-kp",
+  "phishing-websites",
+  "steel-plates-fault",
+  "wilt"
+ ],
+ "note": "Derived, not taken from the benchmark's specification table. The owner asked for re-derivation rather than accepting a recalled list. | 2026-08-25: blood-transfusion moved holds<-fails after OpenML verification; it was a naming artifact. Counts are now holds=10 fails=9 of 19.",
+ "per_dataset": {
+  "auto_prices": {
+   "declared_id": 195,
+   "identity_holds": false,
+   "openml_name": "auto_price"
+  },
+  "bank-marketing": {
+   "declared_id": 1461,
+   "identity_holds": true,
+   "openml_name": "bank-marketing"
+  },
+  "blood-transfusion": {
+   "declared_id": 1464,
+   "identity_holds": true,
+   "openml_name": "blood-transfusion-service-center",
+   "resolution": "NAMING ARTIFACT, not a wrong id. Verified 2026-08-25 by querying OpenML: id 1464 IS 'blood-transfusion-service-center', 748 instances, 4 predictors + target, 2 classes -- the declared ID and the DATA are both correct. _normalise strips case and separators only, so 'bloodtransfusion' != 'bloodtransfusionservicecenter'. The comparator is RIGHT and the SPEC is ours to fix -- same remedy ruled for auto_prices -> auto_price. Deliberate strictness: a lenient comparator is what would let wine_quality (6497 rows) pass as wine-quality-white (4898).",
+   "canonical_name": "blood-transfusion-service-center",
+   "group": "B (spec wrong, data right) -- NOT C (wrong data)"
+  },
+  "california_housing": {
+   "declared_id": 540,
+   "identity_holds": false,
+   "openml_name": "mu284"
+  },
+  "car": {
+   "declared_id": 40975,
+   "identity_holds": true,
+   "openml_name": "car"
+  },
+  "cmc": {
+   "declared_id": 23,
+   "identity_holds": true,
+   "openml_name": "cmc"
+  },
+  "concrete": {
+   "declared_id": 1480,
+   "identity_holds": false,
+   "openml_name": "ilpd"
+  },
+  "cpu_act": {
+   "declared_id": 561,
+   "identity_holds": false,
+   "openml_name": "cpu"
+  },
+  "credit-g": {
+   "declared_id": 31,
+   "identity_holds": true,
+   "openml_name": "credit-g"
+  },
+  "housing": {
+   "declared_id": 531,
+   "identity_holds": false,
+   "openml_name": "boston"
+  },
+  "kc1": {
+   "declared_id": 1067,
+   "identity_holds": true,
+   "openml_name": "kc1"
+  },
+  "kr-vs-kp": {
+   "declared_id": 3,
+   "identity_holds": true,
+   "openml_name": "kr-vs-kp"
+  },
+  "phishing-websites": {
+   "declared_id": 4534,
+   "identity_holds": true,
+   "openml_name": "PhishingWebsites"
+  },
+  "segment": {
+   "declared_id": 1468,
+   "identity_holds": false,
+   "openml_name": "cnae-9"
+  },
+  "steel-plates-fault": {
+   "declared_id": 40982,
+   "identity_holds": true,
+   "openml_name": "steel-plates-fault"
+  },
+  "vehicle": {
+   "declared_id": 1504,
+   "identity_holds": false,
+   "openml_name": "steel-plates-fault"
+  },
+  "wall-following": {
+   "declared_id": 1497,
+   "identity_holds": false,
+   "openml_name": "wall-robot-navigation"
+  },
+  "wilt": {
+   "declared_id": 40983,
+   "identity_holds": true,
+   "openml_name": "wilt"
+  },
+  "wine_quality": {
+   "declared_id": 40498,
+   "identity_holds": false,
+   "openml_name": "wine-quality-white"
+  }
+ },
+ "schema_version": "vixana.aip.dataset-identity-truth.1",
+ "source": "OpenML /api/v1/json/data/<id>, queried live"
+}

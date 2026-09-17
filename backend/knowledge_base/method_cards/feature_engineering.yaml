@@ -1,0 +1,16 @@
+id: feature_engineering
+title: Feature Engineering
+category: feature_engineering
+problem_patterns: [weak representation, plateau, strong subgroup effects, raw schema not enough]
+trigger_conditions: [score_gap_large, feature_branch_improved, error_clusters_present]
+diagnostic_tests: [feature_family_ablation, interaction_gain_check, group_normalization_gain_check]
+recommended_interventions: [ratios, interactions, group normalization, rare-category grouping, featuretools primitives, tsfresh for temporal data, permutation-importance feedback loop]
+anti_patterns: [generic feature synthesis with no named features or deltas]
+expected_signal: [specific feature family produces useful or strong delta]
+failure_signs: [all families flat, gains vanish under safe validation]
+safe_validation_rules: [evaluate each family under same safe validation]
+experiment_templates: [athletic_composites, position_normalized_metrics, permutation_feedback_loop]
+dependencies: [featuretools, tsfresh]
+source_refs: [sklearn_target_encoder]
+priority: 0.94
+

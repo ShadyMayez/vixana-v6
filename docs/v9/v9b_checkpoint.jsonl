@@ -1,0 +1,995 @@
+{"study": "v6_cls", "stage": "single", "key": "identity | Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.004838158995815878, "spread": 0.007960476447635957, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Bench_Press_Reps >= 18.0 | balanced_accuracy", "delta": -0.000348117154811689, "spread": 0.006761441235861011, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0065084518828451895, "spread": 0.007576062935923628, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'WR' | balanced_accuracy", "delta": -0.010050543933054379, "spread": 0.010784293267773377, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Age >= 21.0 | balanced_accuracy", "delta": -0.06252251046025104, "spread": 0.006720845303517226, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.019015230125522996, "spread": 0.006258044018018872, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": 0.0006085355648535629, "spread": 0.003940637859500426, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.00023430962343098382, "spread": 0.004986850094774688, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.010389958158995816, "spread": 0.004635383251959183, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Id >= 241.7078210903494 | balanced_accuracy", "delta": 0.005889874476987434, "spread": 0.005721386144478114, "won": true}
+{"study": "v6_cls", "stage": "single", "key": "identity | Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.008473305439330558, "spread": 0.0035917905808994445, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'OG' | balanced_accuracy", "delta": 0.0014768200836820177, "spread": 0.007639163810593101, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Year >= 2011.0 | balanced_accuracy", "delta": -0.012952635983263594, "spread": 0.007457340418791561, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.06 | balanced_accuracy", "delta": 0.007335230125523062, "spread": 0.007749414700239345, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.0020619246861924402, "spread": 0.006280575511288625, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Weight >= 94.80080533 | balanced_accuracy", "delta": -0.006646359832635973, "spread": 0.008123353747382319, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Height >= 1.8542 | balanced_accuracy", "delta": -0.009504267782426768, "spread": 0.004005030781888406, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | School != 'Texas A&M' | balanced_accuracy", "delta": 0.004076317991631817, "spread": 0.0040229835659328335, "won": true}
+{"study": "v6_cls", "stage": "single", "key": "identity | Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.007979246861924683, "spread": 0.006744573603049796, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.00776301255230123, "spread": 0.008483780035769101, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 287.02 | balanced_accuracy", "delta": -0.007261589958158954, "spread": 0.005702646186322075, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Agility_3cone >= 6.94 | balanced_accuracy", "delta": -0.004123849372384925, "spread": 0.01051989023443851, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.00859983263598325, "spread": 0.004076082097469826, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Age >= 22.0 | balanced_accuracy", "delta": -0.06200903765690376, "spread": 0.004594586042234248, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.15 | balanced_accuracy", "delta": 0.00537372384937238, "spread": 0.008916989770671704, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.17 | balanced_accuracy", "delta": 0.005555815899581562, "spread": 0.011431796780315938, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Weight >= 89.81128926 | balanced_accuracy", "delta": -0.007501255230125503, "spread": 0.006213021191366094, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.21 | balanced_accuracy", "delta": 0.00011046025104606283, "spread": 0.011611347602577426, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": 0.001948117154811735, "spread": 0.0040193973055263526, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 276.86 | balanced_accuracy", "delta": 0.0019133054393305482, "spread": 0.006477425347116443, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Height >= 1.8288 | balanced_accuracy", "delta": -0.0053362343096234445, "spread": 0.00858780776357596, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.00492585774058576, "spread": 0.004473626455139628, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.005342928870292862, "spread": 0.002983654425214415, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position_Type != 'other_special' | balanced_accuracy", "delta": 0.00031999999999998696, "spread": 0.007754271867820178, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Year >= 2009.0 | balanced_accuracy", "delta": 0.0, "spread": 0.0, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Weight >= 85.72895793 | balanced_accuracy", "delta": -0.0025138075313807296, "spread": 0.011120203574565748, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.007045355648535545, "spread": 0.0035200049973625244, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.06111933054393304, "spread": 0.007808288733464692, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.01647263598326356, "spread": 0.004734120360749499, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.06146744769874477, "spread": 0.006667916266237538, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 276.86 & Weight >= 85.72895793 | balanced_accuracy", "delta": 0.0003420920502091862, "spread": 0.007522114020090675, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.004064937238493704, "spread": 0.009669784409149172, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Year >= 2011.0 | balanced_accuracy", "delta": -0.019416234309623425, "spread": 0.0063561533510586785, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Shuttle >= 4.21 | balanced_accuracy", "delta": 0.00011046025104606283, "spread": 0.011611347602577426, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Position != 'OG' | balanced_accuracy", "delta": -0.0055638493723849216, "spread": 0.005401594443089645, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.006121506276150601, "spread": 0.006473262592131213, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Position != 'WR' | balanced_accuracy", "delta": -0.029251213389121334, "spread": 0.004315890247973441, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Year >= 2011.0 | balanced_accuracy", "delta": -0.02340485355648534, "spread": 0.004139649674493118, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Age >= 21.0 | balanced_accuracy", "delta": -0.0678714644351464, "spread": 0.008957940888376504, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.00537372384937238, "spread": 0.008916989770671704, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Broad_Jump >= 287.02 | balanced_accuracy", "delta": -0.006702594142259377, "spread": 0.007357229508174843, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Shuttle >= 4.06 | balanced_accuracy", "delta": 0.0031611715481171697, "spread": 0.009772388692107812, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Age >= 22.0 | balanced_accuracy", "delta": -0.06530276150627615, "spread": 0.007807550718179295, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": 0.006179079497907946, "spread": 0.006339644240142942, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.010736066945606693, "spread": 0.007998180707335531, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.005555815899581562, "spread": 0.011431796780315938, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.008338075313807525, "spread": 0.003936216658049249, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.007045355648535545, "spread": 0.0035200049973625244, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.014669121338912138, "spread": 0.006781864872353625, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.005469456066945599, "spread": 0.006475322675352486, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Year >= 2009.0 | balanced_accuracy", "delta": -0.0025138075313807296, "spread": 0.011120203574565748, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.01069255230125521, "spread": 0.007105512053000654, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Age >= 22.0 | balanced_accuracy", "delta": -0.0741241841004184, "spread": 0.010125586251056046, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Broad_Jump >= 287.02 | balanced_accuracy", "delta": -0.007261589958158954, "spread": 0.005702646186322075, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.007478493723849344, "spread": 0.005900487375197022, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.00473238493723851, "spread": 0.006880610297078209, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Height >= 1.8542 | balanced_accuracy", "delta": -0.009504267782426768, "spread": 0.004005030781888406, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.006969037656903754, "spread": 0.006273139138027473, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.00031999999999998696, "spread": 0.007754271867820178, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Year >= 2009.0 | balanced_accuracy", "delta": -0.007979246861924683, "spread": 0.006744573603049796, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.018941589958159, "spread": 0.003574134813233936, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.0013174895397489283, "spread": 0.010679043909306567, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.007429623430962362, "spread": 0.006412403554569074, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.006075313807531369, "spread": 0.002829500436970549, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Height >= 1.8288 | balanced_accuracy", "delta": -0.009752635983263614, "spread": 0.007747649871737858, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.03044150627615063, "spread": 0.003865927362658021, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Age >= 21.0 | balanced_accuracy", "delta": -0.06265573221757323, "spread": 0.0043816721690476184, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Height >= 1.8542 | balanced_accuracy", "delta": -0.016405690376569027, "spread": 0.006983194315898148, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Age >= 21.0 | balanced_accuracy", "delta": -0.06897941422594138, "spread": 0.0043791469643084556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Year >= 2011.0 | balanced_accuracy", "delta": -0.02255598326359831, "spread": 0.0054606898812097765, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Height >= 1.8542 | balanced_accuracy", "delta": -0.018286861924686204, "spread": 0.006098690298247093, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.01689707112970713, "spread": 0.009111230973785673, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.000267112970711314, "spread": 0.006074939601417447, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.06631698744769869, "spread": 0.007287688643884789, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.06897941422594138, "spread": 0.0043791469643084556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Year >= 2009.0 | balanced_accuracy", "delta": -0.009504267782426768, "spread": 0.004005030781888406, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.008957991631799134, "spread": 0.007213944158281066, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.0036117154811715845, "spread": 0.008074807190299862, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position != 'OG' | balanced_accuracy", "delta": -0.006719330543933056, "spread": 0.0024196074694807657, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.007193974895397459, "spread": 0.006013970372280027, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": 0.0017419246861924754, "spread": 0.005897264674573315, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Year >= 2011.0 | balanced_accuracy", "delta": -0.012189456066945614, "spread": 0.0034408239537320616, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.004071631799163167, "spread": 0.009877036644344556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.010674476987447678, "spread": 0.00794097128045531, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Position != 'WR' | balanced_accuracy", "delta": -0.014608870292886999, "spread": 0.008282382920637524, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.62 & Year >= 2009.0 | balanced_accuracy", "delta": -0.019015230125522996, "spread": 0.006258044018018872, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.0010430125523012812, "spread": 0.005791488869351438, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.011598995815899581, "spread": 0.004685438313494552, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.007869456066945602, "spread": 0.007806451601888643, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.004838158995815878, "spread": 0.007960476447635957, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Age >= 22.0 | balanced_accuracy", "delta": -0.06111933054393304, "spread": 0.007808288733464692, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Position != 'OG' | balanced_accuracy", "delta": 0.001948117154811735, "spread": 0.0040193973055263526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Broad_Jump >= 287.02 | balanced_accuracy", "delta": -0.008667447698744746, "spread": 0.0074713837481741, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Player_Type == 'offense' & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.005919330543933033, "spread": 0.006731250339436092, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.00978476987447694, "spread": 0.0058432698247093615, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Height >= 1.8288 | balanced_accuracy", "delta": -0.06610008368200837, "spread": 0.0072147335775881415, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.011487866108786604, "spread": 0.007630023650179284, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Year >= 2011.0 | balanced_accuracy", "delta": -0.005352970711297056, "spread": 0.00792265243218751, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Shuttle >= 4.17 | balanced_accuracy", "delta": 0.0015457740585774094, "spread": 0.005815614405578759, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Shuttle >= 4.17 | balanced_accuracy", "delta": -0.001468117154811721, "spread": 0.005447489008682041, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Age >= 21.0 | balanced_accuracy", "delta": -0.06590393305439331, "spread": 0.007762736200467234, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.006350460251045975, "spread": 0.007982617413740008, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Year >= 2009.0 | balanced_accuracy", "delta": 0.005555815899581562, "spread": 0.011431796780315938, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Position != 'WR' | balanced_accuracy", "delta": -0.01844217573221758, "spread": 0.010366008555177535, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.002051213389121331, "spread": 0.00628980357110449, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.007193974895397459, "spread": 0.006013970372280027, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.00492585774058576, "spread": 0.004473626455139628, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.007279665271966507, "spread": 0.007274366966867196, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.0179494560669456, "spread": 0.00692766007258845, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.0036117154811715845, "spread": 0.008074807190299862, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Broad_Jump >= 251.46 | balanced_accuracy", "delta": 0.00172251046025107, "spread": 0.0038154015677369594, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": 0.001948117154811735, "spread": 0.0040193973055263526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.06912468619246859, "spread": 0.004674448524092957, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.0015136401673640388, "spread": 0.012369933555823474, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.01968870292887028, "spread": 0.0035582408662650864, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.020334728033472783, "spread": 0.00718790633244636, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.011993974895397486, "spread": 0.009968294522013185, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.018003012552301235, "spread": 0.004710495617674343, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.01968870292887028, "spread": 0.0035582408662650864, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.014996485355648525, "spread": 0.007976701916415677, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Year >= 2009.0 | balanced_accuracy", "delta": 0.0014768200836820177, "spread": 0.007639163810593101, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.010988451882845186, "spread": 0.007308878168041878, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.0033727196652719505, "spread": 0.006139170657487696, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.007455062761506248, "spread": 0.009034235335577531, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.004898410041840972, "spread": 0.009913177293363124, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.0074289539748954025, "spread": 0.005679543022323251, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Age >= 22.0 | balanced_accuracy", "delta": -0.06034945606694562, "spread": 0.00784051193625071, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.0043005857740585855, "spread": 0.003953790896960722, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.019311799163179932, "spread": 0.009293236814254324, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.01911631799163176, "spread": 0.007001083480611271, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.010736066945606693, "spread": 0.007998180707335531, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Height >= 1.8542 | balanced_accuracy", "delta": -0.0702199163179916, "spread": 0.0029655292418233645, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.018088033472803345, "spread": 0.008459821252259124, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Year >= 2009.0 | balanced_accuracy", "delta": -0.00023430962343098382, "spread": 0.004986850094774688, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.012475313807531353, "spread": 0.007085682136247465, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Year >= 2011.0 | balanced_accuracy", "delta": -0.011479832635983267, "spread": 0.006136480402465001, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.017082510460251, "spread": 0.0069707181684355475, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.0025138075313807296, "spread": 0.011120203574565748, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.009456066945606679, "spread": 0.0066070964234756216, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.00459514644351462, "spread": 0.007468194786527307, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Broad_Jump >= 276.86 | balanced_accuracy", "delta": 0.0024890376569037588, "spread": 0.007929064406274715, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.02473037656903765, "spread": 0.007061682044855799, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.03203481171548115, "spread": 0.015202746386685157, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.018003012552301235, "spread": 0.004710495617674343, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.0046634309623430955, "spread": 0.004313934976141813, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Height >= 1.8288 | balanced_accuracy", "delta": -0.006980418410041822, "spread": 0.0053919001126189635, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.0069328870292886926, "spread": 0.009461636424036914, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.014669121338912138, "spread": 0.006781864872353625, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.00023430962343098382, "spread": 0.004986850094774688, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.0055638493723849216, "spread": 0.005401594443089645, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.017573891213389127, "spread": 0.006739339113709284, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Height >= 1.8288 | balanced_accuracy", "delta": -0.002665774058577397, "spread": 0.011170218678830335, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.010272133891213352, "spread": 0.005831827633485221, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Position != 'OG' | balanced_accuracy", "delta": 0.0038694560669456203, "spread": 0.005877185180799641, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.06343096234309623, "spread": 0.006635441471706912, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Shuttle >= 4.17 | balanced_accuracy", "delta": 0.005555815899581562, "spread": 0.011431796780315938, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0045583263598326425, "spread": 0.0052995997058333, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.009919330543933036, "spread": 0.005504287059177735, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Year >= 2009.0 | balanced_accuracy", "delta": -0.004838158995815878, "spread": 0.007960476447635957, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.004986778242677836, "spread": 0.005182922536311102, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.009446694560669443, "spread": 0.007810247443369529, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.18454641599576824, "spread": 0.024117715683946626, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | record_id != 'rec_086_0093' | rmse", "delta": 0.0037075308575726497, "spread": 0.026417659673527265, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.13672514642193329, "spread": 0.010419452376409729, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | record_id != 'rec_028_0084' | rmse", "delta": -0.0011015156730898924, "spread": 0.0426927641856186, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 17.0 | rmse", "delta": -0.20337986993403057, "spread": 0.04462898624114474, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | site_id != 'site_005' | rmse", "delta": -0.0066299474206260815, "spread": 0.04245530675506583, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | record_id != 'rec_049_0022' | rmse", "delta": 0.007748139657786979, "spread": 0.03426800504982282, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_secondary >= -1.4370736810670373 | rmse", "delta": -0.08175191359444618, "spread": 0.02413232836423374, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | material_class == 'alpha' | rmse", "delta": -0.7006664596144396, "spread": 0.07575167437397543, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | record_id != 'rec_025_0013' | rmse", "delta": -0.0006213511779026959, "spread": 0.01061346917328299, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | site_id != 'site_018' | rmse", "delta": -0.0478908969447005, "spread": 0.00941746795658735, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 4.13939371789285 | rmse", "delta": -0.5247684265042534, "spread": 0.05755848380990677, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | record_id != 'rec_086_0014' | rmse", "delta": 0.0021470874150555375, "spread": 0.024298599074676578, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.13227252806315307, "spread": 0.038126904971990096, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 8.0 | rmse", "delta": -0.03550122562633149, "spread": 0.02743797971733191, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.5968901868274135, "spread": 0.026328858609444464, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | site_id != 'site_056' | rmse", "delta": -0.03510251675400866, "spread": 0.031413276982134565, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 5.0 | rmse", "delta": -0.01912432923884353, "spread": 0.04646496492979498, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_secondary >= -0.7171361174604729 | rmse", "delta": -0.41993064645107514, "spread": 0.03697176093307547, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 20.0 | rmse", "delta": -0.1936694580318168, "spread": 0.04209414951688291, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_primary >= 38.7108 | rmse", "delta": -0.6634309608771666, "spread": 0.023798900812944446, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 3.743803015113866 | rmse", "delta": -0.1457194596858269, "spread": 0.05284156063742901, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 25.0 | rmse", "delta": -0.4805167877494618, "spread": 0.0540238495714666, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | period >= 32.0 | rmse", "delta": -1.1533189334677023, "spread": 0.04312085328594029, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 3.504943150289758 | rmse", "delta": -0.13843247911662077, "spread": 0.03514955480322298, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.07687578233408701, "spread": 0.043567402732276904, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_weak >= 1.769591086646245 | rmse", "delta": -0.042055006429950484, "spread": 0.04424031787725562, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | sensor_primary >= 40.31807558594095 | rmse", "delta": -0.6114610049877551, "spread": 0.03231034882610394, "won": false}
+{"study": "v6_reg", "stage": "single", "key": "identity | ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.021113234404239734, "spread": 0.008676566409407675, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & site_id != 'site_005' | rmse", "delta": -0.19820432906274874, "spread": 0.03689247730367625, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_025_0013' & period >= 5.0 | rmse", "delta": -0.008964640391610245, "spread": 0.03920633703829673, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.743803015113866 & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.292515741337197, "spread": 0.032038698649145686, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 1.769591086646245 & sensor_secondary >= -0.7171361174604729 | rmse", "delta": -0.49645522084172633, "spread": 0.03707651671037949, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 1.769591086646245 & period >= 8.0 | rmse", "delta": -0.08361577127877454, "spread": 0.04358457632982704, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.0295625242168007 & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.2132131701636794, "spread": 0.03157652821741222, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.49645522084172633, "spread": 0.03707651671037949, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 2.6431447617820822 & period >= 25.0 | rmse", "delta": -0.6075795460330091, "spread": 0.04308069109885932, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & record_id != 'rec_049_0022' | rmse", "delta": -0.6459007199769313, "spread": 0.016877760668327843, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & sensor_primary >= 40.31807558594095 | rmse", "delta": -0.8873759339217159, "spread": 0.05208409515851329, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 4.13939371789285 & record_id != 'rec_086_0093' | rmse", "delta": -0.5136170815227615, "spread": 0.052900514823760326, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & record_id != 'rec_028_0084' | rmse", "delta": -0.40581268888957955, "spread": 0.04589007559646658, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.0295625242168007 & period >= 8.0 | rmse", "delta": -0.20761347139907754, "spread": 0.04752427465864035, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 40.31807558594095 & period >= 17.0 | rmse", "delta": -0.8873759339217159, "spread": 0.05208409515851329, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 5.0 & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.18047943888169726, "spread": 0.04323978449557693, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 32.0 & site_id != 'site_018' | rmse", "delta": -1.2214630330621663, "spread": 0.07705183061776776, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & site_id != 'site_056' | rmse", "delta": -0.2314991819582879, "spread": 0.041203726520755754, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.1895044312508736 & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.6716762612765244, "spread": 0.05272410086919754, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.18550115644831316, "spread": 0.05002318628925106, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & period >= 32.0 | rmse", "delta": -1.3920244628082667, "spread": 0.05388976281387244, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 4.13939371789285 & record_id != 'rec_028_0084' | rmse", "delta": -0.5247684265042534, "spread": 0.05755848380990677, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_018' & period >= 17.0 | rmse", "delta": -0.2686510825576057, "spread": 0.04858673595301401, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.24943250696751243, "spread": 0.034421940111083606, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 5.0 & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.5896719547051493, "spread": 0.05865240459847281, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_018' & sensor_secondary >= -1.4370736810670373 | rmse", "delta": -0.16886097718050763, "spread": 0.016721325538769666, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_018' & period >= 32.0 | rmse", "delta": -1.2214630330621663, "spread": 0.07705183061776776, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 5.0 & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.09107911160575774, "spread": 0.037603780868601555, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.18146311931489514, "spread": 0.05526140393752402, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 32.0 & sensor_weak >= 3.504943150289758 | rmse", "delta": -1.238685169232432, "spread": 0.047554076094272375, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & sensor_weak >= 4.13939371789285 | rmse", "delta": -0.8200234891863651, "spread": 0.05225981636041185, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | ambient_unrelated >= 64.62917107767626 & site_id != 'site_018' | rmse", "delta": -0.10447479525711287, "spread": 0.017005842351912836, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & site_id != 'site_018' | rmse", "delta": -0.2686510825576057, "spread": 0.04858673595301401, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 2.6431447617820822 & period >= 17.0 | rmse", "delta": -0.24943250696751243, "spread": 0.034421940111083606, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 4.13939371789285 & site_id != 'site_056' | rmse", "delta": -0.5199068244434049, "spread": 0.06286223374236118, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & period >= 25.0 | rmse", "delta": -1.3025069160799305, "spread": 0.06562367198760076, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_025_0013' & period >= 8.0 | rmse", "delta": -0.07434345896839041, "spread": 0.029299469177593337, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | ambient_unrelated >= 91.20344548614963 & record_id != 'rec_086_0014' | rmse", "delta": -0.5968901868274135, "spread": 0.026328858609444464, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -1.3560828562447411, "spread": 0.07918020265746788, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 25.0 & record_id != 'rec_028_0084' | rmse", "delta": -0.4866613420832266, "spread": 0.044274680577487055, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0014' & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.07724543075128949, "spread": 0.04544622952761962, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 25.0 & site_id != 'site_056' | rmse", "delta": -0.5192118167822407, "spread": 0.01696006227347866, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & sensor_weak >= 3.504943150289758 | rmse", "delta": -0.13843247911662077, "spread": 0.03514955480322298, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_005' & period >= 32.0 | rmse", "delta": -1.2029110951637847, "spread": 0.03877772362659441, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.6733951600731128, "spread": 0.05010373952781715, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.0295625242168007 & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.7635230232266548, "spread": 0.09784110380472155, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & period >= 20.0 | rmse", "delta": -0.2314991819582879, "spread": 0.041203726520755754, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.4370736810670373 & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.13770486581651226, "spread": 0.028121963177617903, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & sensor_weak >= 3.743803015113866 | rmse", "delta": -0.770561835212186, "spread": 0.05293824805110386, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & period >= 25.0 | rmse", "delta": -0.5192118167822407, "spread": 0.01696006227347866, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & sensor_secondary >= -0.7171361174604729 | rmse", "delta": -0.40581268888957955, "spread": 0.04589007559646658, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_025_0013' & material_class == 'alpha' | rmse", "delta": -0.7006664596144396, "spread": 0.07575167437397543, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & site_id != 'site_018' | rmse", "delta": -0.51861769099742, "spread": 0.03307334654172608, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.08276500333622394, "spread": 0.030381387239291867, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.504943150289758 & period >= 20.0 | rmse", "delta": -0.2210874086276487, "spread": 0.03148415585328962, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.743803015113866 & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.16009383908431474, "spread": 0.04732988108991396, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.2693995186931602, "spread": 0.03957610625794708, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.0295625242168007 & period >= 17.0 | rmse", "delta": -0.37233578702793296, "spread": 0.05368968042923804, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 4.13939371789285 & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.7601924122161495, "spread": 0.03509498755486895, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0093' & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.049625031783438446, "spread": 0.018324338990989102, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.3474884368925732, "spread": 0.03292322985947891, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & period >= 8.0 | rmse", "delta": -0.5083194132983688, "spread": 0.020807071208920037, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & sensor_primary >= 38.7108 | rmse", "delta": -0.9180226589641436, "spread": 0.04509985300067255, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & record_id != 'rec_086_0014' | rmse", "delta": -0.05195521306921798, "spread": 0.03299322614502902, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.12335351940580921, "spread": 0.020390835443020474, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & sensor_weak >= 3.743803015113866 | rmse", "delta": -0.5043914037358466, "spread": 0.05065058259547775, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0093' & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.5776141599704531, "spread": 0.023851508927335306, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 8.0 & record_id != 'rec_025_0013' | rmse", "delta": -0.07434345896839041, "spread": 0.029299469177593337, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_049_0022' & site_id != 'site_005' | rmse", "delta": 0.010969150223754909, "spread": 0.028020055573212545, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | material_class == 'alpha' & record_id != 'rec_086_0014' | rmse", "delta": -0.6755488578800979, "spread": 0.0653144831864463, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.1587337225669918 & record_id != 'rec_028_0084' | rmse", "delta": -0.12489232285896038, "spread": 0.03493192515978122, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.4370736810670373 & period >= 32.0 | rmse", "delta": -1.3289981452225217, "spread": 0.059551730242631704, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.743803015113866 & record_id != 'rec_086_0014' | rmse", "delta": -0.1515371747597154, "spread": 0.04057933860577983, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.12489232285896038, "spread": 0.03493192515978122, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 32.0 & sensor_weak >= 3.1895044312508736 | rmse", "delta": -1.2438952273378958, "spread": 0.03641364465267062, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 8.0 & record_id != 'rec_086_0014' | rmse", "delta": -0.05029429666226193, "spread": 0.027409520979599217, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_005' & ambient_unrelated >= 91.20344548614963 | rmse", "delta": -0.5874622834730499, "spread": 0.026496201291210005, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 8.0 & sensor_primary >= 38.7108 | rmse", "delta": -0.8110566695268229, "spread": 0.071739292998905, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.28170896818010827, "spread": 0.05286122408063161, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_018' & sensor_primary >= 38.7108 | rmse", "delta": -0.7042527673830022, "spread": 0.01714876302675572, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & record_id != 'rec_049_0022' | rmse", "delta": -0.17858616997383975, "spread": 0.046064612852701387, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.4370736810670373 & sensor_weak >= 2.6431447617820822 | rmse", "delta": -0.1561708980099553, "spread": 0.03930470168855315, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.1351302611215285, "spread": 0.028601884503703656, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 25.0 & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.6549855763553953, "spread": 0.04139804587006123, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 1.769591086646245 & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.1791768146437711, "spread": 0.04074865417301336, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | ambient_unrelated >= 64.62917107767626 & sensor_weak >= 4.13939371789285 | rmse", "delta": -0.5547411553325319, "spread": 0.057274912336764044, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 40.31807558594095 & period >= 25.0 | rmse", "delta": -1.274831818525677, "spread": 0.06677045386896771, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & site_id != 'site_005' | rmse", "delta": -0.1834876376888559, "spread": 0.019509381350911705, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.743803015113866 & record_id != 'rec_025_0013' | rmse", "delta": -0.1457194596858269, "spread": 0.05284156063742901, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 32.0 & record_id != 'rec_049_0022' | rmse", "delta": -1.1533189334677023, "spread": 0.04312085328594029, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0093' & site_id != 'site_018' | rmse", "delta": -0.06873579056915062, "spread": 0.038846156840530596, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0014' & material_class == 'alpha' | rmse", "delta": -0.6755488578800979, "spread": 0.0653144831864463, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_018' & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.18973323758645505, "spread": 0.03422099779068306, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 2.6431447617820822 & record_id != 'rec_028_0084' | rmse", "delta": -0.05376804825011163, "spread": 0.031039188358594302, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & record_id != 'rec_049_0022' | rmse", "delta": -0.035388926775095086, "spread": 0.012934631005822332, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.1895044312508736 & period >= 5.0 | rmse", "delta": -0.18390050428444446, "spread": 0.04363863609245361, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | ambient_unrelated >= 91.20344548614963 & record_id != 'rec_025_0013' | rmse", "delta": -0.5863902378923427, "spread": 0.05527655978656737, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 2.6431447617820822 & period >= 32.0 | rmse", "delta": -1.1126245865583713, "spread": 0.0809126841571753, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & period >= 5.0 | rmse", "delta": -0.05612176035987417, "spread": 0.03916919939949804, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0093' & site_id != 'site_005' | rmse", "delta": -0.014461611748038904, "spread": 0.04780654144338599, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 4.13939371789285 & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.5547411553325319, "spread": 0.057274912336764044, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | material_class == 'alpha' & record_id != 'rec_049_0022' | rmse", "delta": -0.6888709235934496, "spread": 0.06891184202557744, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 17.0 & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.20591825863107688, "spread": 0.04761683384512916, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 40.31807558594095 & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.6684740769263537, "spread": 0.04694861080330942, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & record_id != 'rec_049_0022' | rmse", "delta": -0.4061197209193669, "spread": 0.041998980209744206, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0093' & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.13332706015055287, "spread": 0.030862951224467673, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & period >= 32.0 | rmse", "delta": -1.1199341385991708, "spread": 0.034389630946351016, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 40.31807558594095 & record_id != 'rec_025_0013' | rmse", "delta": -0.6076416671428309, "spread": 0.03699030847501438, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 40.31807558594095 & period >= 5.0 | rmse", "delta": -0.6572813631983241, "spread": 0.03796821493496825, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.743803015113866 & site_id != 'site_056' | rmse", "delta": -0.20659793085410277, "spread": 0.03223278604791413, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 8.0 & sensor_weak >= 3.504943150289758 | rmse", "delta": -0.15655274742042558, "spread": 0.029322916053091282, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.4370736810670373 & record_id != 'rec_025_0013' | rmse", "delta": -0.0891352021506254, "spread": 0.026029735939653405, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_049_0022' & period >= 25.0 | rmse", "delta": -0.4805167877494618, "spread": 0.0540238495714666, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | site_id != 'site_056' & sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.2084553639840106, "spread": 0.0400531383640188, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -1.0295625242168007 & record_id != 'rec_028_0084' | rmse", "delta": -0.1351302611215285, "spread": 0.028601884503703656, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 25.0 & record_id != 'rec_025_0013' | rmse", "delta": -0.4805167877494618, "spread": 0.0540238495714666, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0014' & sensor_weak >= 1.769591086646245 | rmse", "delta": -0.038886908062837476, "spread": 0.040826659375805, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & sensor_secondary >= -1.0295625242168007 | rmse", "delta": -0.34744031319081864, "spread": 0.016256691442786186, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 20.0 & sensor_secondary >= -0.7171361174604729 | rmse", "delta": -0.7856153108985826, "spread": 0.06759107531551761, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 32.0 & sensor_primary >= 40.31807558594095 | rmse", "delta": -1.9999884090605982, "spread": 0.06814880866623758, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & site_id != 'site_018' | rmse", "delta": -0.052989577691804256, "spread": 0.013132491064313218, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 8.0 & sensor_weak >= 3.1895044312508736 | rmse", "delta": -0.22994586299900063, "spread": 0.04077433083274723, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_025_0013' & period >= 32.0 | rmse", "delta": -1.1533189334677023, "spread": 0.04312085328594029, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_primary >= 38.7108 & sensor_secondary >= -1.1587337225669918 | rmse", "delta": -0.8193814783147282, "spread": 0.06266043940133577, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_028_0084' & period >= 20.0 | rmse", "delta": -0.18289739800443564, "spread": 0.0474102814613277, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | record_id != 'rec_086_0014' & period >= 17.0 | rmse", "delta": -0.20337986993403057, "spread": 0.04462898624114474, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_weak >= 3.504943150289758 & record_id != 'rec_028_0084' | rmse", "delta": -0.13843247911662077, "spread": 0.03514955480322298, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | period >= 25.0 & ambient_unrelated >= 64.62917107767626 | rmse", "delta": -0.489827600830511, "spread": 0.05537164174187077, "won": false}
+{"study": "v6_reg", "stage": "pair", "key": "identity | sensor_secondary >= -0.7171361174604729 & sensor_weak >= 3.504943150289758 | rmse", "delta": -0.4885180527654466, "spread": 0.035284534916736214, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.005473472803347268, "spread": 0.005945510244522033, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'CB' | balanced_accuracy", "delta": -0.0006246025104602148, "spread": 0.00224598469742718, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.003989288702928873, "spread": 0.008054718906639466, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.0010972384937238734, "spread": 0.005610738016140574, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Weight >= 88.45051215 | balanced_accuracy", "delta": -0.003429623430962314, "spread": 0.002384596731179252, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.005312133891213389, "spread": 0.006522068578855556, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'OLB' | balanced_accuracy", "delta": 0.0022594142259414474, "spread": 0.0043424264041151085, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Age <= 22.0 | balanced_accuracy", "delta": -0.05886259414225943, "spread": 0.004500600085647782, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.013579916317991625, "spread": 0.006943571007825562, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Vertical_Jump >= 81.28 | balanced_accuracy", "delta": 0.0005295397489539999, "spread": 0.006429506220190256, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Agility_3cone >= 6.88 | balanced_accuracy", "delta": 0.006475648535564838, "spread": 0.0047882483081615156, "won": true}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.004528200836820084, "spread": 0.005684773712246727, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Height >= 1.778 | balanced_accuracy", "delta": -0.004802677824267754, "spread": 0.005681278180354705, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.003975230125523033, "spread": 0.005178930479862622, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.18 | balanced_accuracy", "delta": 0.002210543933054354, "spread": 0.008411878514654494, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.008741087866108766, "spread": 0.010151069705833304, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | School != 'Baylor' | balanced_accuracy", "delta": 0.0005784100418410265, "spread": 0.005178953087721485, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | School != 'Missouri Western St.' | balanced_accuracy", "delta": 1.47280334728217e-05, "spread": 0.009271383634986743, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": 0.0035420920502092336, "spread": 0.005389909971143509, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.0024361506276150855, "spread": 0.006653324632370957, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'TE' | balanced_accuracy", "delta": 0.00270995815899584, "spread": 0.006291668447847156, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.011495899581589964, "spread": 0.009291612074124333, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Position != 'LS' | balanced_accuracy", "delta": 0.00031999999999998696, "spread": 0.007754271867820178, "won": false}
+{"study": "v6_cls", "stage": "single", "key": "identity | Shuttle >= 4.07 | balanced_accuracy", "delta": 0.00862728033472806, "spread": 0.010139124472346592, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & School != 'Baylor' | balanced_accuracy", "delta": -0.0014460251046024774, "spread": 0.006645839024905145, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.0038694560669456203, "spread": 0.005877185180799641, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Position != 'LS' | balanced_accuracy", "delta": 0.00031999999999998696, "spread": 0.007754271867820178, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0031611715481171697, "spread": 0.009772388692107812, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position != 'CB' | balanced_accuracy", "delta": -0.0008930543933054258, "spread": 0.0077857205968872275, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Position != 'TE' | balanced_accuracy", "delta": -0.0021148117154811573, "spread": 0.010369518835859213, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Age >= 21.0 | balanced_accuracy", "delta": -0.06007096234309621, "spread": 0.009735839876771048, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.0013676987447698741, "spread": 0.0017306695324394252, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 81.28 & Position != 'LS' | balanced_accuracy", "delta": 0.0006969037656903599, "spread": 0.004941613776553095, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Height >= 1.778 | balanced_accuracy", "delta": -0.01158158995815899, "spread": 0.010344579384799253, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Height >= 1.8288 | balanced_accuracy", "delta": -0.011881506276150611, "spread": 0.0029640404564469256, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position != 'OLB' | balanced_accuracy", "delta": -0.006274142259414206, "spread": 0.009542613560950786, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Year >= 2011.0 | balanced_accuracy", "delta": -0.015401506276150622, "spread": 0.002699249435477307, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.06163079497907949, "spread": 0.014314603826342361, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Weight >= 88.45051215 | balanced_accuracy", "delta": 6.694560669462391e-06, "spread": 0.004749929378383503, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Shuttle >= 4.17 | balanced_accuracy", "delta": 0.0024669456066945816, "spread": 0.00874014860575048, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Position != 'CB' | balanced_accuracy", "delta": -0.0053917991631799115, "spread": 0.011069193757306483, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.00776301255230123, "spread": 0.008483780035769101, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.02173723849372382, "spread": 0.009272166818071382, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.010331046025104595, "spread": 0.004804165136734817, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.009460753138075307, "spread": 0.008878170528961362, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.00537372384937238, "spread": 0.008916989770671704, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.008169372384937246, "spread": 0.008091284867728707, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0060304602510460326, "spread": 0.0068862573373781434, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Position != 'OG' | balanced_accuracy", "delta": 0.0035273640167364116, "spread": 0.004478362374412721, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Height >= 1.778 | balanced_accuracy", "delta": -0.002594811715481149, "spread": 0.0036255252289417676, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.0020076987447698704, "spread": 0.004433415877734918, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.000979414225941433, "spread": 0.009433208376965844, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.012141255230125481, "spread": 0.009638411741578303, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.008927866108786597, "spread": 0.009183467318368145, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.012210878661087854, "spread": 0.009271408831769327, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.006121506276150601, "spread": 0.006473262592131213, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.0033961506276150243, "spread": 0.0019275345123773867, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.00642075313807533, "spread": 0.007461325280465637, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.014805020920502066, "spread": 0.0036370037712567154, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.0032789958158995656, "spread": 0.006497884445503629, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Age >= 21.0 | balanced_accuracy", "delta": -0.05553071129707114, "spread": 0.010071003234191715, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.012329372384937231, "spread": 0.010979879703464491, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.005127364016736413, "spread": 0.0073420266574328935, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0008294560669456219, "spread": 0.0059770784193374895, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.0015136401673640388, "spread": 0.012369933555823474, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.01718225941422593, "spread": 0.0066561986219528125, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position != 'LS' | balanced_accuracy", "delta": -0.006969037656903754, "spread": 0.006273139138027473, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.02477857740585776, "spread": 0.006906431274421165, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & School != 'Baylor' | balanced_accuracy", "delta": -0.008646025104602505, "spread": 0.005348258499725458, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.0030306276150627197, "spread": 0.005806321410616525, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.002210543933054354, "spread": 0.008411878514654494, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": 0.0007832635983263892, "spread": 0.003247256155163251, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.18 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.0007625104602510425, "spread": 0.0072126627016305634, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.21 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.002452217573221738, "spread": 0.00683928077276918, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.0031136401673639734, "spread": 0.004997663514586797, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Height >= 1.8542 | balanced_accuracy", "delta": -0.012526861924686194, "spread": 0.005029979888315791, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.014253389121338911, "spread": 0.00842273158249726, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Height >= 1.778 | balanced_accuracy", "delta": -0.0006600836820083611, "spread": 0.005410281698223328, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & School != 'Baylor' | balanced_accuracy", "delta": -0.0031410878661087827, "spread": 0.01134986495045894, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Shuttle >= 4.07 | balanced_accuracy", "delta": -0.006515815899581589, "spread": 0.005538399562614288, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.06339949790794981, "spread": 0.007978557633343281, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.01625774058577405, "spread": 0.006902867952281335, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & School != 'Baylor' | balanced_accuracy", "delta": -0.007345271966527167, "spread": 0.00797917269287991, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.0007859414225941608, "spread": 0.009560791121974768, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.0019213389121338852, "spread": 0.010302321219856837, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.00604585774058577, "spread": 0.009708504127698738, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.007000502092050187, "spread": 0.007612347890694218, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.060226945606694546, "spread": 0.004766345255330595, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.0042865271966526786, "spread": 0.007995275158023459, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.023021924686192442, "spread": 0.016016367636962757, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.009249205020920503, "spread": 0.004220216612012553, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.015293723849372377, "spread": 0.006653065962935077, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.009854393305439357, "spread": 0.004343863332260599, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.022154979079497907, "spread": 0.009266824669761147, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Age >= 21.0 | balanced_accuracy", "delta": -0.057030962343096216, "spread": 0.005822519816574909, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.002181757322175737, "spread": 0.005477081689834225, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position != 'OLB' | balanced_accuracy", "delta": -0.012679497907949778, "spread": 0.007760802458248769, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Weight >= 89.81128926 | balanced_accuracy", "delta": 0.004210209205020976, "spread": 0.00686877478271299, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.0034778242677824256, "spread": 0.010153208942340527, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.001253221757322187, "spread": 0.0009660676695650314, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Height >= 1.778 | balanced_accuracy", "delta": -0.015394142259414222, "spread": 0.00742777156419285, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Position != 'TE' | balanced_accuracy", "delta": -0.00676485355648535, "spread": 0.00605896621420533, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.002828451882845151, "spread": 0.003984676097084477, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.002416736401673658, "spread": 0.0071904236932728545, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Height >= 1.8542 | balanced_accuracy", "delta": -0.010210543933054383, "spread": 0.008190333501011667, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Broad_Jump >= 269.24 | balanced_accuracy", "delta": 0.0001372384937238902, "spread": 0.00466594129952798, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.0043842677824267986, "spread": 0.010842337401004556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Height >= 1.8288 | balanced_accuracy", "delta": -0.010154309623430956, "spread": 0.0028722606670726655, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.00809305439330541, "spread": 0.006369541323296087, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.002210543933054354, "spread": 0.008411878514654494, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.009845690376569039, "spread": 0.009699936345804341, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.0022386610878660784, "spread": 0.007334542154902881, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & School != 'Baylor' | balanced_accuracy", "delta": 0.004775230125523033, "spread": 0.006486219016630857, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.011910962343096233, "spread": 0.008758597815641141, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.00019213389121339742, "spread": 0.004843663037402068, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.002831129707112967, "spread": 0.008869687008596736, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.0017205020920502355, "spread": 0.005862401970779654, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.022007029288702927, "spread": 0.0074504139096623545, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Weight >= 85.72895793 | balanced_accuracy", "delta": 0.0045583263598326425, "spread": 0.0052995997058333, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.05379280334728034, "spread": 0.008196443396636504, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.011900920502092039, "spread": 0.00951613743928967, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.0020773221757322212, "spread": 0.006143798605500472, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 16.0 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.001621422594142219, "spread": 0.006544428535854709, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Shuttle >= 4.07 | balanced_accuracy", "delta": -0.007503933054393297, "spread": 0.005248801013695542, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.002181757322175737, "spread": 0.005477081689834225, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.009688368200836827, "spread": 0.0021734865784712068, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Height >= 1.778 | balanced_accuracy", "delta": -0.0006969037656903599, "spread": 0.005810523580150522, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position != 'OG' | balanced_accuracy", "delta": -0.01623631799163181, "spread": 0.0073415429605627825, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Position != 'WR' | balanced_accuracy", "delta": -0.019038661087866116, "spread": 0.005887267316679764, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.0026122175732217643, "spread": 0.013265808424290655, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.00357154811715481, "spread": 0.010600406643027029, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Year >= 2009.0 | balanced_accuracy", "delta": -0.013579916317991625, "spread": 0.006943571007825562, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position != 'OG' | balanced_accuracy", "delta": 0.0031457740585774108, "spread": 0.008004980295347085, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 18.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.001522343096234291, "spread": 0.007312157220241422, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.006075313807531369, "spread": 0.002829500436970549, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.008834142259414235, "spread": 0.003942592120988705, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position != 'TE' | balanced_accuracy", "delta": -0.0015779079497908021, "spread": 0.005957108929140729, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.010191129707112978, "spread": 0.007078489537175573, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.004064937238493704, "spread": 0.009669784409149172, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.008457907949790821, "spread": 0.009333073383617324, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.011460418410041862, "spread": 0.009316153309576185, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.0627467782426778, "spread": 0.007244018729704779, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.007740251046025093, "spread": 0.007118808965073719, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.004586443514644323, "spread": 0.004084737774218398, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.0024361506276150855, "spread": 0.006653324632370957, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.00031062761506273073, "spread": 0.005319669629168591, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.0063618410041840654, "spread": 0.002320858731667824, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.015571548117154799, "spread": 0.009401977489955334, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Age >= 21.0 | balanced_accuracy", "delta": -0.06170510460251044, "spread": 0.0042926404457470585, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.00800602510460251, "spread": 0.006085434542942938, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.014868619246861914, "spread": 0.009911358963404702, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Height >= 1.8288 | balanced_accuracy", "delta": -0.00139849372384937, "spread": 0.009228144224167041, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.01618075313807532, "spread": 0.007217406680511445, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.005729205020920491, "spread": 0.00649729470901078, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": 0.0030774895397489787, "spread": 0.004781865336383546, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.01003246861924687, "spread": 0.010231958018828773, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.009673640167363962, "spread": 0.005259020566248424, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position != 'LS' | balanced_accuracy", "delta": -0.0023658577405857527, "spread": 0.004008532346985425, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.004898410041840972, "spread": 0.009913177293363124, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 287.02 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.009717824267782404, "spread": 0.009850503882707138, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position != 'LS' | balanced_accuracy", "delta": -0.06311832635983264, "spread": 0.008814022386737919, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.008477991631799141, "spread": 0.010042278205266446, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.018286861924686204, "spread": 0.006098690298247093, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.02522577405857738, "spread": 0.005067371959300459, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Weight >= 89.81128926 | balanced_accuracy", "delta": 0.006658410041840979, "spread": 0.01152012601834637, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.0015230125523012284, "spread": 0.008734182375742338, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Height >= 1.778 | balanced_accuracy", "delta": -0.0010731380753138176, "spread": 0.008937483142718836, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.025622761506276136, "spread": 0.009295771564998695, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Vertical_Jump >= 81.28 | balanced_accuracy", "delta": 0.0006969037656903599, "spread": 0.004941613776553095, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Position != 'LS' | balanced_accuracy", "delta": 0.00537372384937238, "spread": 0.008916989770671704, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.013186945606694533, "spread": 0.0034726324301339304, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.006399999999999961, "spread": 0.005647798867192149, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.004528200836820084, "spread": 0.005684773712246727, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.00914744769874476, "spread": 0.011482586101668033, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.002210543933054354, "spread": 0.008411878514654494, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position != 'CB' | balanced_accuracy", "delta": -0.0574266108786611, "spread": 0.0056533966499648, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.002828451882845151, "spread": 0.003984676097084477, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.007264937238493729, "spread": 0.007672057291700254, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 81.28 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.0027802510460251282, "spread": 0.008015071183871509, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.003622426778242649, "spread": 0.008180792993075578, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.005001506276150569, "spread": 0.009720667322269934, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Position != 'CB' | balanced_accuracy", "delta": -0.0023531380753137655, "spread": 0.006200278689047138, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Age <= 22.0 | balanced_accuracy", "delta": -0.0575578242677824, "spread": 0.008910211464922912, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Position != 'CB' | balanced_accuracy", "delta": -0.011452384937238502, "spread": 0.007880698159226165, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.005337573221757319, "spread": 0.006714518618695403, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Age >= 21.0 | balanced_accuracy", "delta": -0.06252251046025104, "spread": 0.006720845303517226, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0007698744769874422, "spread": 0.0074097783159565445, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.003568200836820079, "spread": 0.004533444825589032, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 5.556485355648899e-05, "spread": 0.007245102881586998, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.006520502092050217, "spread": 0.009995656695832413, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.005321506276150601, "spread": 0.0034491091886862373, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": 0.0046158995815899885, "spread": 0.007530741023504169, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position != 'CB' | balanced_accuracy", "delta": -0.012061589958158958, "spread": 0.0110232211931265, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.023528702928870306, "spread": 0.00706369122754974, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.009642175732217595, "spread": 0.008379457065497864, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.00469154811715482, "spread": 0.0018285904795092213, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.009185606694560634, "spread": 0.006182109349329936, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.01696736401673644, "spread": 0.003932020873732501, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.0018925523012552014, "spread": 0.0077874437781167314, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.0011882845188284196, "spread": 0.009613161557195216, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 276.86 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0024890376569037588, "spread": 0.007929064406274715, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0031069456066945556, "spread": 0.005310660103024364, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.00444117154811714, "spread": 0.004579214316936746, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Position != 'OLB' | balanced_accuracy", "delta": -0.0035414225941422517, "spread": 0.009583889366159485, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.016031464435146425, "spread": 0.005883474186244137, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.010513138075313821, "spread": 0.006282297419517987, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0065084518828451895, "spread": 0.007576062935923628, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Age >= 21.0 | balanced_accuracy", "delta": -0.06301255230125521, "spread": 0.009219840789842991, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.012544937238493703, "spread": 0.005079217158771293, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position != 'TE' | balanced_accuracy", "delta": 0.000652050209205024, "spread": 0.005997401396854747, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.004443179916317974, "spread": 0.004925585055702903, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.004218912133891162, "spread": 0.007315691416940514, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Year >= 2011.0 | balanced_accuracy", "delta": -0.0179494560669456, "spread": 0.00692766007258845, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position != 'LS' | balanced_accuracy", "delta": -0.0009037656903765568, "spread": 0.0017359981383191715, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.002952970711297054, "spread": 0.009677505098688298, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Position != 'OLB' | balanced_accuracy", "delta": -0.018175732217573248, "spread": 0.010573929570167286, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.06528066945606695, "spread": 0.005234576368922688, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.012441841004184084, "spread": 0.006683956874068456, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.004574393305439295, "spread": 0.006643186812337584, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Shuttle >= 4.18 | balanced_accuracy", "delta": -0.0024709623430962504, "spread": 0.011274100409015478, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.01592301255230124, "spread": 0.005796238039763033, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.005008200836820076, "spread": 0.003800166789085271, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.009648200836820053, "spread": 0.009289905640406403, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Position != 'CB' | balanced_accuracy", "delta": -0.012333389121338901, "spread": 0.005027083860086503, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.010485020920502075, "spread": 0.0059587769883066655, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.004199497907949823, "spread": 0.004091068564820914, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.005919330543933033, "spread": 0.006731250339436092, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.002768870292887038, "spread": 0.003962498810635251, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.011248870292887014, "spread": 0.0035760224196238963, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.05958560669456066, "spread": 0.005906151373246101, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.0008542259414225928, "spread": 0.0055503042698702085, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.013808870292887021, "spread": 0.007508431273350071, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Position != 'OLB' | balanced_accuracy", "delta": -0.007479832635983241, "spread": 0.007127541502285915, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.003622426778242649, "spread": 0.008180792993075578, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Weight >= 89.81128926 | balanced_accuracy", "delta": 0.00013589958158997107, "spread": 0.012512226482841532, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0011748953974895615, "spread": 0.005449469533331622, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & School != 'Baylor' | balanced_accuracy", "delta": -0.0008321338912133713, "spread": 0.00603294961142455, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.011601673640167353, "spread": 0.007192235289187517, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.004762510460251046, "spread": 0.010006246371125585, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.0028070292887029556, "spread": 0.011134520266704405, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.0048127196652719695, "spread": 0.007817425921403037, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Position != 'WR' | balanced_accuracy", "delta": -0.008253723849372374, "spread": 0.008426789178671103, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Age >= 21.0 | balanced_accuracy", "delta": -0.06344234309623428, "spread": 0.004427061771654317, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.002645690376569054, "spread": 0.006590986055187105, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.0009037656903765568, "spread": 0.0017359981383191715, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.00537372384937238, "spread": 0.008916989770671704, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.0025379079497907854, "spread": 0.005567153342382427, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Broad_Jump >= 248.92 | balanced_accuracy", "delta": 0.0002999163179916664, "spread": 0.005398391465625111, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Position != 'LS' | balanced_accuracy", "delta": -0.00019213389121339742, "spread": 0.004843663037402068, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Position != 'CB' | balanced_accuracy", "delta": 0.0006895397489539822, "spread": 0.003281325953902787, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.01401841004184099, "spread": 0.010813285894471522, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Position != 'WR' | balanced_accuracy", "delta": -0.014456903765690355, "spread": 0.005478908472730257, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.002902092050209215, "spread": 0.013817109192364063, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position != 'WR' | balanced_accuracy", "delta": -0.07287832635983263, "spread": 0.0033078866846865994, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Vertical_Jump >= 81.28 | balanced_accuracy", "delta": 0.004637991631799165, "spread": 0.007145519464428008, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.0017874476987447484, "spread": 0.004552314176698358, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": 0.0007832635983263892, "spread": 0.003247256155163251, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position != 'TE' | balanced_accuracy", "delta": -0.012945271966527195, "spread": 0.006047175104540972, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Age >= 22.0 | balanced_accuracy", "delta": -0.058845857740585775, "spread": 0.009370999120498142, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.001449372384937253, "spread": 0.003441928794911352, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.0004384937238493647, "spread": 0.006993592167245773, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Vertical_Jump >= 81.28 | balanced_accuracy", "delta": 0.002722008368200868, "spread": 0.008629362516766438, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Age >= 22.0 | balanced_accuracy", "delta": -0.06200903765690376, "spread": 0.004594586042234248, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.007064100418410035, "spread": 0.008126980413879006, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": 0.001948117154811735, "spread": 0.0040193973055263526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position != 'OLB' | balanced_accuracy", "delta": -7.430962343097924e-05, "spread": 0.006153074013233426, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.02422158995815902, "spread": 0.003651647668928676, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position != 'TE' | balanced_accuracy", "delta": 0.002009037656903789, "spread": 0.006926394722799511, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Height >= 1.8542 | balanced_accuracy", "delta": -0.0222446861924686, "spread": 0.004879964860203054, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.010306276150627602, "spread": 0.009229604904575285, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.008062928870292873, "spread": 0.004747662825605008, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.007368702928870263, "spread": 0.006827517205700194, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Age <= 22.0 | balanced_accuracy", "delta": -0.060927866108786574, "spread": 0.005561869851638425, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.003435648535564817, "spread": 0.008145744965569406, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Player_Type == 'offense' & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.016048870292886996, "spread": 0.00896004005273073, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Age >= 22.0 | balanced_accuracy", "delta": -0.062329037656903744, "spread": 0.007163954675968031, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.01647263598326356, "spread": 0.004734120360749499, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Position != 'OLB' | balanced_accuracy", "delta": -0.010312301255230128, "spread": 0.006313035225092652, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position != 'LS' | balanced_accuracy", "delta": 0.005555815899581562, "spread": 0.011431796780315938, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.0027313807531380795, "spread": 0.004315356466191121, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Year >= 2011.0 | balanced_accuracy", "delta": -0.022643682008368173, "spread": 0.00806572757692789, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.010938242677824239, "spread": 0.0075088900445978825, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.01140418410041839, "spread": 0.004973213801681506, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.012748451882845213, "spread": 0.0060362062297448695, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.008966025104602472, "spread": 0.004503819239080354, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Shuttle >= 4.15 | balanced_accuracy", "delta": 0.001219748953974875, "spread": 0.009344678893174094, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Age <= 22.0 | balanced_accuracy", "delta": -0.06297104602510459, "spread": 0.007069096922537071, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.010956987447698751, "spread": 0.0024131646434870356, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.01069255230125521, "spread": 0.007105512053000654, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.011636485355648495, "spread": 0.004799064234223481, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.03359196652719665, "spread": 0.003950069205137126, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.0011655230125522608, "spread": 0.015253475943275824, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Height >= 1.8542 | balanced_accuracy", "delta": -0.012475313807531353, "spread": 0.007085682136247465, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.007870794979079498, "spread": 0.0063548364431690535, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Age >= 21.0 | balanced_accuracy", "delta": -0.07139012552301253, "spread": 0.006360330480404442, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.010048535564853567, "spread": 0.010145659979236377, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.005662928870292872, "spread": 0.004181113176305774, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.005146108786610881, "spread": 0.008678366884662538, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.05238962343096234, "spread": 0.008390282698022502, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.01298744769874476, "spread": 0.007568598695265546, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.000202175732217591, "spread": 0.0018814851061656295, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Shuttle >= 4.21 | balanced_accuracy", "delta": 0.00011046025104606283, "spread": 0.011611347602577426, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Year >= 2011.0 | balanced_accuracy", "delta": -0.017357656903765672, "spread": 0.00710136374176643, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0009573221757322337, "spread": 0.008085099107404185, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Height >= 1.778 | balanced_accuracy", "delta": -0.014507112970711233, "spread": 0.005114558916239725, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Height >= 1.778 | balanced_accuracy", "delta": -0.0034885355648535564, "spread": 0.002272769331953145, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Height >= 1.8288 | balanced_accuracy", "delta": -0.004986778242677836, "spread": 0.005182922536311102, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 16.0 & Position != 'CB' | balanced_accuracy", "delta": -0.014793640167363998, "spread": 0.005708738575093937, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Agility_3cone >= 6.94 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0006071966527196881, "spread": 0.010362733548602187, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & School != 'Baylor' | balanced_accuracy", "delta": 0.002700585774058584, "spread": 0.00490952260359034, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position != 'WR' | balanced_accuracy", "delta": -0.010272133891213352, "spread": 0.005831827633485221, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Position != 'WR' | balanced_accuracy", "delta": -0.06781255230125524, "spread": 0.007415261032613047, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.007393472803347257, "spread": 0.005657169363178969, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Broad_Jump >= 251.46 | balanced_accuracy", "delta": 0.004516820083682016, "spread": 0.006358803087774539, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & School != 'Baylor' | balanced_accuracy", "delta": -0.015827280334728, "spread": 0.008485262425936039, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.014049205020920507, "spread": 0.008683823380378155, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Weight >= 85.72895793 | balanced_accuracy", "delta": 0.0015852719665272242, "spread": 0.010422735093924017, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Position != 'LS' | balanced_accuracy", "delta": -0.008169372384937246, "spread": 0.008091284867728707, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & School != 'Missouri Western St.' | balanced_accuracy", "delta": 3.414225941427152e-05, "spread": 0.0027206712268962345, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 287.02 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.009188953974895364, "spread": 0.007152840620118527, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Shuttle >= 4.21 | balanced_accuracy", "delta": 0.0012994142259413976, "spread": 0.009277450276314577, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.006524518828451864, "spread": 0.00986839225334437, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & School != 'Baylor' | balanced_accuracy", "delta": -0.0018778242677824242, "spread": 0.0062929342115207966, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Weight >= 88.45051215 | balanced_accuracy", "delta": 0.006134225941422611, "spread": 0.009546504134027394, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.0031015899581589455, "spread": 0.0033798230627512574, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.0179494560669456, "spread": 0.008685570264959058, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.009878493723849368, "spread": 0.0051234154457822445, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position != 'WR' | balanced_accuracy", "delta": -0.01649807531380749, "spread": 0.0047266054199117955, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Position != 'CB' | balanced_accuracy", "delta": -0.011813221757322157, "spread": 0.007331610476280622, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.012245020920502104, "spread": 0.0076149315911274275, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.012405020920502063, "spread": 0.009198034929881135, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.010095397489539715, "spread": 0.010386283480790327, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Shuttle >= 4.17 | balanced_accuracy", "delta": -0.010988451882845186, "spread": 0.007308878168041878, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.00735196652719663, "spread": 0.0061515056328303435, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.002940920502092026, "spread": 0.006640952979287038, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.00846928870292889, "spread": 0.006814196457915129, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 18.0 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.0011748953974895393, "spread": 0.010584775781067028, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.005261255230125527, "spread": 0.005360990745639165, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Position != 'OG' | balanced_accuracy", "delta": -0.007596317991631807, "spread": 0.012047655145417195, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.0004579079497907701, "spread": 0.007344576622461292, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Age >= 22.0 | balanced_accuracy", "delta": -0.06631698744769869, "spread": 0.007287688643884789, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.009577907949790788, "spread": 0.008370141565750859, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.01095364016736402, "spread": 0.004384906959555602, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Height >= 1.778 | balanced_accuracy", "delta": -0.0035628451882844915, "spread": 0.0031544610750392425, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.02473037656903765, "spread": 0.007061682044855799, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.008492719665271964, "spread": 0.006607289486994267, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.009693054393305412, "spread": 0.004558768726027233, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Year >= 2009.0 | balanced_accuracy", "delta": 0.003975230125523033, "spread": 0.005178930479862622, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position != 'CB' | balanced_accuracy", "delta": -0.011813891213389115, "spread": 0.006619136878942858, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Position != 'OG' | balanced_accuracy", "delta": -0.004791297071129708, "spread": 0.008755752979493905, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Position != 'OG' | balanced_accuracy", "delta": -0.0017861087866108294, "spread": 0.004317297858702409, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.004521506276150622, "spread": 0.010561303987992566, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -5.0878661087860876e-05, "spread": 0.008286188040283197, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position_Type != 'line_backer' | balanced_accuracy", "delta": 0.000267112970711314, "spread": 0.006074939601417447, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.0028123849372384767, "spread": 0.006762318771349912, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.012032803347280319, "spread": 0.0060095729145031316, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.018941589958159, "spread": 0.003574134813233936, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Position != 'WR' | balanced_accuracy", "delta": -0.026987112970711324, "spread": 0.012580813942920996, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Position != 'WR' | balanced_accuracy", "delta": -0.012757824267782426, "spread": 0.006281918064108402, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Shuttle >= 4.17 | balanced_accuracy", "delta": 0.004032133891213397, "spread": 0.004047369660587911, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.008473305439330558, "spread": 0.0035917905808994445, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & School != 'Baylor' | balanced_accuracy", "delta": 0.0038299581589958274, "spread": 0.012001783076270634, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.003989288702928873, "spread": 0.008054718906639466, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Year >= 2009.0 | balanced_accuracy", "delta": -0.0020619246861924402, "spread": 0.006280575511288625, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.010961673640167358, "spread": 0.008032613412889165, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Position != 'OG' | balanced_accuracy", "delta": -0.015556820083681954, "spread": 0.009992597137334336, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.011141757322175705, "spread": 0.0019430675472422762, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.006722677824267742, "spread": 0.008585899531736295, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.014399330543933008, "spread": 0.006495812716699864, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Age >= 21.0 | balanced_accuracy", "delta": -0.06898476987447699, "spread": 0.010425612915665185, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Position != 'OG' | balanced_accuracy", "delta": 0.0049191631799163195, "spread": 0.010312217681532822, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.005617405857740598, "spread": 0.008780956746250816, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Player_Type == 'offense' | balanced_accuracy", "delta": -0.006959665271966542, "spread": 0.0027729852963279743, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Year >= 2009.0 | balanced_accuracy", "delta": -0.010050543933054379, "spread": 0.010784293267773377, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Position != 'OLB' | balanced_accuracy", "delta": -0.00139849372384937, "spread": 0.007925054808886169, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Position != 'LS' | balanced_accuracy", "delta": -0.005352970711297078, "spread": 0.0031539937898458657, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.007322510460251031, "spread": 0.013192812255084722, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & School != 'Baylor' | balanced_accuracy", "delta": 0.005159497907949784, "spread": 0.002904653114610513, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.003959163179916292, "spread": 0.007028888372740563, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Bench_Press_Reps >= 18.0 | balanced_accuracy", "delta": -0.000348117154811689, "spread": 0.006761441235861011, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.014158995815899567, "spread": 0.0032540566449246237, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Height >= 1.8542 | balanced_accuracy", "delta": -0.027100251046025092, "spread": 0.007064381578652994, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.001144100418409999, "spread": 0.0060808851662718785, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.009233138075313807, "spread": 0.005221825769318553, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 81.28 & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.00029924686192468465, "spread": 0.009470407787342159, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Shuttle >= 4.06 | balanced_accuracy", "delta": 0.0029797489539748812, "spread": 0.011268398735838705, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 16.0 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.005269958158995803, "spread": 0.009360293036560963, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.059933723849372414, "spread": 0.005165574483888859, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.016604518828451865, "spread": 0.009751452219992851, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.02739280334728029, "spread": 0.008379147852282805, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Agility_3cone >= 6.94 & Position != 'LS' | balanced_accuracy", "delta": -0.004123849372384925, "spread": 0.01051989023443851, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.007335230125523062, "spread": 0.007749414700239345, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.0013730543933054174, "spread": 0.006340303599160046, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0038225941422594277, "spread": 0.002708674799894428, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Shuttle >= 4.18 | balanced_accuracy", "delta": -0.010099414225941405, "spread": 0.009972333331912433, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.005059079497907959, "spread": 0.005494964968933259, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 18.0 & School != 'Baylor' | balanced_accuracy", "delta": -0.006523849372384927, "spread": 0.007105976576124953, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.62 & Position != 'OLB' | balanced_accuracy", "delta": -0.03487866108786608, "spread": 0.0034873914501266467, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position != 'WR' | balanced_accuracy", "delta": -0.014019079497907927, "spread": 0.00667417876395903, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.005469456066945599, "spread": 0.006475322675352486, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.07190158995815896, "spread": 0.009833102056077596, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.01010878661087864, "spread": 0.005282456456273607, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.06763380753138075, "spread": 0.005887607588026682, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & School != 'Baylor' | balanced_accuracy", "delta": -0.004019414225941409, "spread": 0.0032895629737693115, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Height >= 1.8288 | balanced_accuracy", "delta": -0.003112301255230099, "spread": 0.006548299498844774, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.011714142259414228, "spread": 0.00936379929526451, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.05599397489539746, "spread": 0.004477362139718739, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.02340485355648534, "spread": 0.004139649674493118, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position != 'CB' | balanced_accuracy", "delta": -0.008392970711297076, "spread": 0.0067914551119344375, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Shuttle >= 4.17 | balanced_accuracy", "delta": -0.00911062761506276, "spread": 0.009268004651793305, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Position != 'LS' | balanced_accuracy", "delta": -0.0002235983263598307, "spread": 0.005727641407036885, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.007285020920502094, "spread": 0.005998892587590356, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.015170543933054347, "spread": 0.009935873632761445, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.01279665271966528, "spread": 0.00802689654122576, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Height >= 1.8288 | balanced_accuracy", "delta": -0.004302594142259419, "spread": 0.007771297067074836, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.05917656903765689, "spread": 0.006821112636398175, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.007501255230125503, "spread": 0.006213021191366094, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.54 & Position != 'TE' | balanced_accuracy", "delta": -0.010281506276150609, "spread": 0.009855648910366511, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position != 'CB' | balanced_accuracy", "delta": -0.0010965690376568914, "spread": 0.007757633462946781, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.0009887866108786226, "spread": 0.010910063360818354, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.011524016736401688, "spread": 0.009074835476436453, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Position != 'OLB' | balanced_accuracy", "delta": -0.058973723849372384, "spread": 0.006889667603468273, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.0036766527196652188, "spread": 0.0030239640667828844, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Age <= 22.0 | balanced_accuracy", "delta": -0.0556699581589958, "spread": 0.007607845989511761, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Height >= 1.778 | balanced_accuracy", "delta": -0.013642175732217553, "spread": 0.0033522127675451414, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Year >= 2011.0 | balanced_accuracy", "delta": -0.024139916317991617, "spread": 0.005560792503148526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Weight >= 85.72895793 | balanced_accuracy", "delta": 0.0010430125523012812, "spread": 0.005791488869351438, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.006161673640167331, "spread": 0.007278690296657526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.01087531380753135, "spread": 0.008027417871577019, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.0011193305439330503, "spread": 0.00706555601182752, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.006233305439330539, "spread": 0.00765678995731325, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.012680167364016736, "spread": 0.005337008041775491, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.00022025104602509948, "spread": 0.013888487991957762, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Height >= 1.778 | balanced_accuracy", "delta": -0.008923179916317992, "spread": 0.006987886599599804, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.009007531380753142, "spread": 0.004624623031162044, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.007742928870292887, "spread": 0.010651519230827449, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Year >= 2009.0 | balanced_accuracy", "delta": -0.0006246025104602148, "spread": 0.00224598469742718, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.0006466945606694585, "spread": 0.008926619425874388, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.004011380753138072, "spread": 0.006781287027479274, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.016864937238493694, "spread": 0.01030502005578684, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Bench_Press_Reps >= 18.0 | balanced_accuracy", "delta": 0.003302426778242684, "spread": 0.00627871394237343, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.012151966527196611, "spread": 0.010409033464325862, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Position != 'TE' | balanced_accuracy", "delta": -0.00019682008368200333, "spread": 0.0071470284416634555, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.0029697071129706877, "spread": 0.004514765506496295, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.0013790794979079203, "spread": 0.0034204300019273787, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.008897071129707102, "spread": 0.005423866785935432, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.024441171548117157, "spread": 0.00468091597742402, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Position != 'LS' | balanced_accuracy", "delta": -0.060927866108786574, "spread": 0.005561869851638425, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.010661757322175714, "spread": 0.009805012714419695, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": 0.00043916317991630203, "spread": 0.006823703082515991, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Agility_3cone >= 6.94 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.004123849372384925, "spread": 0.01051989023443851, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Height >= 1.778 | balanced_accuracy", "delta": -0.0008220920502092222, "spread": 0.003807638124394593, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 73.66 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.008266443514644362, "spread": 0.01014104542771131, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.023197322175732206, "spread": 0.007596591843018725, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Position != 'WR' | balanced_accuracy", "delta": -0.010865271966527201, "spread": 0.007199107881294369, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.021245857740585804, "spread": 0.010971501466777356, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position != 'LS' | balanced_accuracy", "delta": 0.005188284518828445, "spread": 0.003538054729715344, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.009051715481171563, "spread": 0.0075981650398520345, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.012346108786610865, "spread": 0.004031055092339098, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.0741241841004184, "spread": 0.010125586251056046, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.0678714644351464, "spread": 0.008957940888376504, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Position != 'CB' | balanced_accuracy", "delta": -0.005857071129707081, "spread": 0.006647736414207756, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position != 'WR' | balanced_accuracy", "delta": -0.0028659414225941536, "spread": 0.007645359896658941, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Age >= 21.0 | balanced_accuracy", "delta": -0.06096937238493723, "spread": 0.009045915829638157, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Shuttle >= 4.17 | balanced_accuracy", "delta": 0.0006426778242678121, "spread": 0.010512249134869606, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Player_Type == 'offense' | balanced_accuracy", "delta": -0.005426610878661098, "spread": 0.00823506524410027, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.01062895397489536, "spread": 0.006158651345651631, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Shuttle >= 4.07 | balanced_accuracy", "delta": -0.0031638493723849413, "spread": 0.009595411974146277, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & School != 'Baylor' | balanced_accuracy", "delta": -0.0013690376569037489, "spread": 0.003295817785268111, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.007037322175732186, "spread": 0.009816571896775199, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Position != 'LS' | balanced_accuracy", "delta": 0.002426778242677874, "spread": 0.00487579381354782, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.00603782426778241, "spread": 0.006188795201302216, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Position != 'OLB' | balanced_accuracy", "delta": -0.015607029288702922, "spread": 0.007529130523902851, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Age >= 21.0 | balanced_accuracy", "delta": -0.06057774058577403, "spread": 0.007775069577688945, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.017304769874476978, "spread": 0.009913117051301273, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.015808535564853555, "spread": 0.0061281337007008186, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.01844217573221758, "spread": 0.010366008555177535, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.001456066945606671, "spread": 0.010610186480069835, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0029857740585774286, "spread": 0.0046949243215681745, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.004984100418409998, "spread": 0.006626251497446158, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Shuttle >= 4.07 | balanced_accuracy", "delta": -0.006727364016736415, "spread": 0.011887115126516473, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Weight >= 94.80080533 | balanced_accuracy", "delta": -0.01919397489539749, "spread": 0.01038599717449033, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0038815062761506256, "spread": 0.0038435434127810043, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Height >= 1.8542 | balanced_accuracy", "delta": -0.009456736401673637, "spread": 0.005120584843437898, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.006402008368200795, "spread": 0.005278802554730373, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Position != 'TE' | balanced_accuracy", "delta": 0.003104267782426806, "spread": 0.005947765180790411, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.006904769874476968, "spread": 0.009991009252908559, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.00678627615062759, "spread": 0.006913664555413163, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.011054728033472804, "spread": 0.0073979373196042635, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.002210543933054354, "spread": 0.008411878514654494, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Shuttle >= 4.15 | balanced_accuracy", "delta": -0.00654794979079496, "spread": 0.007958419065745091, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Year >= 2009.0 | balanced_accuracy", "delta": 0.00862728033472806, "spread": 0.010139124472346592, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.00952435146443511, "spread": 0.008082288435541046, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.059594979079497915, "spread": 0.0071964927490247915, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 78.74 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.0041841004184100415, "spread": 0.009230947739887748, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.06065271966527193, "spread": 0.009866889078062071, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Year >= 2009.0 | balanced_accuracy", "delta": 0.00031999999999998696, "spread": 0.007754271867820178, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.003429623430962314, "spread": 0.002384596731179252, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Year >= 2011.0 | balanced_accuracy", "delta": -0.0289921338912134, "spread": 0.006379943802159707, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 16.0 & Position != 'OLB' | balanced_accuracy", "delta": -0.00657405857740585, "spread": 0.010112088739946155, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0049720502092050365, "spread": 0.005139163664324456, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.015370041841004189, "spread": 0.005574746621906736, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.005473472803347268, "spread": 0.005945510244522033, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.0033111297071129362, "spread": 0.006943050757220127, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.05676987447698745, "spread": 0.01154770698440817, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.02289205020920504, "spread": 0.010082532617352305, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.020814728033472774, "spread": 0.0071064364178010705, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position != 'OG' | balanced_accuracy", "delta": -0.00023163179916319, "spread": 0.006206779979588976, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.05401506276150627, "spread": 0.008123033888728459, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.012703598326359833, "spread": 0.004782664142262563, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Position != 'LS' | balanced_accuracy", "delta": -0.007870794979079498, "spread": 0.0063548364431690535, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position != 'OG' | balanced_accuracy", "delta": 0.0001205020920501898, "spread": 0.00884314722139063, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.000920502092050235, "spread": 0.007690317017084039, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Age <= 22.0 | balanced_accuracy", "delta": -0.059362008368200846, "spread": 0.009019782913965232, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Position_Type != 'line_backer' | balanced_accuracy", "delta": 0.0005717154811715642, "spread": 0.007913531190990926, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.007279665271966507, "spread": 0.007274366966867196, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.005600669456066942, "spread": 0.003210536914105397, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.00862728033472806, "spread": 0.010139124472346592, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Shuttle >= 4.18 | balanced_accuracy", "delta": 0.004622594142259406, "spread": 0.008636676369319165, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Age <= 22.0 | balanced_accuracy", "delta": -0.057030962343096216, "spread": 0.008827620100021928, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Position != 'OLB' | balanced_accuracy", "delta": -0.0031437656903765985, "spread": 0.0062848735588423785, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.008518828451882832, "spread": 0.008896897656283041, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Age <= 22.0 | balanced_accuracy", "delta": -0.06129941422594141, "spread": 0.007598459954957026, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.008136569037656893, "spread": 0.006683274754695764, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.0013000836820083795, "spread": 0.0066872514910599245, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.0044579079497907735, "spread": 0.004047056693507562, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.004863598326359808, "spread": 0.0026757994436744626, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.011735564853556512, "spread": 0.007670874056006235, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Position_Type != 'other_special' | balanced_accuracy", "delta": -0.010661757322175714, "spread": 0.009805012714419695, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Bench_Press_Reps >= 16.0 | balanced_accuracy", "delta": -0.009563179916317966, "spread": 0.007646606423806453, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position != 'LS' | balanced_accuracy", "delta": 0.006075313807531369, "spread": 0.002829500436970549, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.005473472803347268, "spread": 0.005945510244522033, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.010532552301255226, "spread": 0.00952529201859056, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.006989121338912119, "spread": 0.00793721621672144, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Age >= 21.0 | balanced_accuracy", "delta": -0.06311832635983264, "spread": 0.008814022386737919, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Position != 'LS' | balanced_accuracy", "delta": -0.00952435146443511, "spread": 0.008082288435541046, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & School != 'Baylor' | balanced_accuracy", "delta": 0.0005784100418410265, "spread": 0.005178953087721485, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 16.0 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.005580585774058555, "spread": 0.006693663287134907, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Height >= 1.8288 | balanced_accuracy", "delta": -0.06522510460251045, "spread": 0.005616100522051788, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.012229623430962344, "spread": 0.006921969599481779, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Shuttle >= 4.07 | balanced_accuracy", "delta": -0.01424334728033474, "spread": 0.007733791576649047, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 81.28 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": 0.004986778242677836, "spread": 0.013877797504046278, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Height >= 1.8288 | balanced_accuracy", "delta": -0.02150560669456063, "spread": 0.013397574820904663, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.014558661087866099, "spread": 0.003297419942044064, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.022317656903765682, "spread": 0.010272579647485137, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Baylor' & Id >= 254.22746838671503 | balanced_accuracy", "delta": 0.0032756485355648567, "spread": 0.004791332545528697, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Position != 'CB' | balanced_accuracy", "delta": -0.006377238493723847, "spread": 0.0042346545247925705, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Age >= 22.0 | balanced_accuracy", "delta": -0.06812117154811714, "spread": 0.009840193915352024, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": 0.0015042677824268047, "spread": 0.008013983192640807, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0013174895397489506, "spread": 0.004769509550747151, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.019633807531380755, "spread": 0.008139228099182674, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Height >= 1.8542 | balanced_accuracy", "delta": -0.02807698744769871, "spread": 0.009623988632195433, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.0007631799163179797, "spread": 0.005691438739164105, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 636.7124865553023 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.014265439330543916, "spread": 0.009149866379403916, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": 0.0019615062761506154, "spread": 0.008391940886170393, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.00395715481171548, "spread": 0.010409074044534089, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.05727933054393306, "spread": 0.009156656021915741, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.01291782426778243, "spread": 0.008942578255318134, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.00862728033472806, "spread": 0.010139124472346592, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.004071631799163167, "spread": 0.009877036644344556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Position_Type != 'other_special' | balanced_accuracy", "delta": 0.003445690376569055, "spread": 0.003771004785529689, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.03068853556485356, "spread": 0.007279447221429869, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.004691548117154776, "spread": 0.005125921651306903, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.021322845188284534, "spread": 0.008503732059398672, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position != 'OG' | balanced_accuracy", "delta": 0.00653322175732216, "spread": 0.004711753004536975, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.011688702928870276, "spread": 0.007560178508765505, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & Position != 'OLB' | balanced_accuracy", "delta": -0.007588284518828425, "spread": 0.008922872505676709, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Position != 'TE' | balanced_accuracy", "delta": 0.00153104602510461, "spread": 0.006603473040756433, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.013442677824267757, "spread": 0.005999958684054484, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position != 'OLB' | balanced_accuracy", "delta": -0.003749623430962301, "spread": 0.0050216643242618365, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Year >= 2011.0 | balanced_accuracy", "delta": -0.0179494560669456, "spread": 0.00692766007258845, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.011380083682008357, "spread": 0.00620644014725692, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Height >= 1.778 | balanced_accuracy", "delta": -0.007475815899581595, "spread": 0.005277511913817941, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Shuttle >= 4.06 | balanced_accuracy", "delta": -0.010299581589958163, "spread": 0.0042693638878072825, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.016218242677824235, "spread": 0.012606968355895731, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.0008100418410041943, "spread": 0.005732935116803866, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 77.47 & Age >= 21.0 | balanced_accuracy", "delta": -0.06146744769874477, "spread": 0.006667916266237538, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.78 & School != 'Baylor' | balanced_accuracy", "delta": -0.005234476987447723, "spread": 0.005840666281242929, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.0033546443514644196, "spread": 0.009321061327739725, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & School != 'Baylor' | balanced_accuracy", "delta": 0.007663263598326364, "spread": 0.006232529290036854, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Height >= 1.778 | balanced_accuracy", "delta": -0.016483347280334692, "spread": 0.0023128176323406265, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & School != 'Baylor' | balanced_accuracy", "delta": -0.0002235983263598307, "spread": 0.005727641407036885, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": 0.0008917154811715732, "spread": 0.011748867336280082, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Weight >= 85.72895793 | balanced_accuracy", "delta": 0.005956820083682035, "spread": 0.005677077543297138, "won": true}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Sprint_40yd >= 4.5 | balanced_accuracy", "delta": -0.05623698744769874, "spread": 0.009902940156114176, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & Shuttle >= 4.06 | balanced_accuracy", "delta": 0.005498912133891221, "spread": 0.007185500905253293, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Sprint_40yd >= 4.51 | balanced_accuracy", "delta": -0.011714142259414228, "spread": 0.00936379929526451, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Bench_Press_Reps >= 18.0 | balanced_accuracy", "delta": 0.003302426778242684, "spread": 0.00627871394237343, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.007979246861924683, "spread": 0.006744573603049796, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'defensive_lineman' & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.008338075313807525, "spread": 0.003936216658049249, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 251.46 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.005993640167364011, "spread": 0.005736933148795409, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.15 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.005629456066945582, "spread": 0.00887245963904984, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Position != 'OG' | balanced_accuracy", "delta": -0.012495397489539716, "spread": 0.008635558356125964, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age <= 22.0 & Position_Type != 'kicking_specialist' | balanced_accuracy", "delta": -0.06530476987447702, "spread": 0.006638546160710697, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Broad_Jump >= 271.95098041997323 | balanced_accuracy", "delta": -0.005164853556485327, "spread": 0.007132955042317379, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.022256736401673628, "spread": 0.006284950216127511, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.02216702928870291, "spread": 0.005942633903276722, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.013081841004184103, "spread": 0.009111357449865862, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Position != 'OLB' | balanced_accuracy", "delta": -0.0020619246861924402, "spread": 0.006280575511288625, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.0062326359832636236, "spread": 0.008746472017080691, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.017565857740585743, "spread": 0.0064545309946705785, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Agility_3cone >= 6.94 & Year >= 2009.0 | balanced_accuracy", "delta": -0.004123849372384925, "spread": 0.01051989023443851, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.005159497907949806, "spread": 0.004329281468598256, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.17 & Position != 'WR' | balanced_accuracy", "delta": -0.001468117154811721, "spread": 0.005447489008682041, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Vertical_Jump >= 78.74 | balanced_accuracy", "delta": -0.0012793305439330327, "spread": 0.008410527732170008, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position_Type != 'offensive_lineman' | balanced_accuracy", "delta": -0.001035648535564837, "spread": 0.012217553183912027, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 85.72895793 & Sprint_40yd >= 4.62 | balanced_accuracy", "delta": -0.019100251046025085, "spread": 0.008274719160719311, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8542 & Position != 'TE' | balanced_accuracy", "delta": -0.011224769874477004, "spread": 0.003980650033891418, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.5 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.00942259414225941, "spread": 0.006426290514966035, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 21.0 & Id >= 523.0106874999642 | balanced_accuracy", "delta": -0.0795086192468619, "spread": 0.00812035838952284, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.52 & Position != 'OLB' | balanced_accuracy", "delta": -0.02018410041841001, "spread": 0.010105064847310767, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Vertical_Jump >= 69.85 & Position != 'LS' | balanced_accuracy", "delta": -0.007193974895397459, "spread": 0.006013970372280027, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Height >= 1.778 | balanced_accuracy", "delta": -0.0014815062761506016, "spread": 0.005144121175513956, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Broad_Jump >= 271.78 | balanced_accuracy", "delta": -0.0010938912133890977, "spread": 0.010945729120398363, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.010666443514644342, "spread": 0.010754233140275144, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Broad_Jump >= 276.86 | balanced_accuracy", "delta": -0.002406025104602505, "spread": 0.005733047687503453, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.0048060251046025074, "spread": 0.009357372735034808, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 15.0 & Weight >= 85.72895793 | balanced_accuracy", "delta": -0.006015062761506251, "spread": 0.004619987812746536, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'WR' & Vertical_Jump >= 73.66 | balanced_accuracy", "delta": -0.019368702928870295, "spread": 0.006759468436436483, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.022191129707112966, "spread": 0.005751127639597443, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | School != 'Missouri Western St.' & Vertical_Jump >= 81.28 | balanced_accuracy", "delta": 0.0005295397489539999, "spread": 0.006429506220190256, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.8288 & Position_Type != 'line_backer' | balanced_accuracy", "delta": -0.008921841004184094, "spread": 0.00652066000341474, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & Position != 'OG' | balanced_accuracy", "delta": 0.002370543933054403, "spread": 0.009479545894968772, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": 0.0017231799163180072, "spread": 0.0036453568741246526, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'offensive_lineman' & Year >= 2011.0 | balanced_accuracy", "delta": -0.014996485355648525, "spread": 0.007976701916415677, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Broad_Jump >= 269.24 | balanced_accuracy", "delta": -0.005312133891213389, "spread": 0.006522068578855556, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'other_special' & Height >= 1.8542 | balanced_accuracy", "delta": -0.010210543933054383, "spread": 0.008190333501011667, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 89.81128926 & School != 'Baylor' | balanced_accuracy", "delta": -0.008847531380753093, "spread": 0.004028971185410844, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.06 & School != 'Missouri Western St.' | balanced_accuracy", "delta": 0.0057057740585774175, "spread": 0.007760308552095422, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Height >= 1.778 & Sprint_40yd >= 4.54 | balanced_accuracy", "delta": -0.023221422594142282, "spread": 0.00236531675292725, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & School != 'Missouri Western St.' | balanced_accuracy", "delta": -0.011913640167364004, "spread": 0.012041027278195728, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Broad_Jump >= 248.92 | balanced_accuracy", "delta": -0.01924619246861925, "spread": 0.01236022149908253, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Bench_Press_Reps >= 14.0 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.010485690376569013, "spread": 0.0016355987948324334, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.51 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.01706108786610876, "spread": 0.008780201527676734, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'kicking_specialist' & Vertical_Jump >= 77.47 | balanced_accuracy", "delta": -0.004178744769874454, "spread": 0.0052042559407719825, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'LS' & Shuttle >= 4.07 | balanced_accuracy", "delta": 0.00862728033472806, "spread": 0.010139124472346592, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.62 & Height >= 1.8288 | balanced_accuracy", "delta": -0.02541991631799161, "spread": 0.009937486901101342, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Bench_Press_Reps >= 14.0 | balanced_accuracy", "delta": -0.005392468619246871, "spread": 0.012174737540069147, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position_Type != 'line_backer' & School != 'Baylor' | balanced_accuracy", "delta": 0.004064937238493748, "spread": 0.004172101691047257, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 94.80080533 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.012328702928870273, "spread": 0.00710538897924315, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Weight >= 88.45051215 & Position != 'WR' | balanced_accuracy", "delta": -0.013008200836820083, "spread": 0.006355000763042655, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Position != 'OG' | balanced_accuracy", "delta": -0.06401271966527197, "spread": 0.005522502017737484, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Weight >= 89.81128926 | balanced_accuracy", "delta": -0.007003849372384896, "spread": 0.004089748289407268, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OLB' & Bench_Press_Reps >= 15.0 | balanced_accuracy", "delta": -0.005643514644351466, "spread": 0.007074985554640965, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.07 & Position_Type != 'defensive_lineman' | balanced_accuracy", "delta": -0.0055638493723849216, "spread": 0.004645283121150256, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Height >= 1.8288 | balanced_accuracy", "delta": -0.0053362343096234445, "spread": 0.00858780776357596, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 254.22746838671503 & Year >= 2009.0 | balanced_accuracy", "delta": 0.0010972384937238734, "spread": 0.005610738016140574, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Sprint_40yd >= 4.43 & Position != 'OLB' | balanced_accuracy", "delta": 0.003973221757322154, "spread": 0.0040774147669236545, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'OG' & Sprint_40yd >= 4.52 | balanced_accuracy", "delta": -0.011891548117154805, "spread": 0.008850605008271891, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'TE' & Id >= 636.7124865553023 | balanced_accuracy", "delta": -0.010248033472803342, "spread": 0.0077976490709777925, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2011.0 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.012189456066945614, "spread": 0.0034408239537320616, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 269.24 & Age >= 21.0 | balanced_accuracy", "delta": -0.06438895397489539, "spread": 0.007626639377391794, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Position != 'CB' & Shuttle >= 4.18 | balanced_accuracy", "delta": -0.007062761506276138, "spread": 0.0057164585624471164, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 271.95098041997323 & Age >= 21.0 | balanced_accuracy", "delta": -0.0643394142259414, "spread": 0.006858026691604864, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Broad_Jump >= 248.92 & Weight >= 88.45051215 | balanced_accuracy", "delta": -0.005992301255230115, "spread": 0.005974942934306878, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Id >= 523.0106874999642 & Broad_Jump >= 251.46 | balanced_accuracy", "delta": -0.016868284518828425, "spread": 0.006682011082494641, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Position != 'WR' | balanced_accuracy", "delta": -0.07252217573221753, "spread": 0.006604567084009796, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Shuttle >= 4.18 & Sprint_40yd >= 4.43 | balanced_accuracy", "delta": -0.009996317991631764, "spread": 0.0043909400924799545, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Age >= 22.0 & Id >= 254.22746838671503 | balanced_accuracy", "delta": -0.06323280334728035, "spread": 0.006905697875932332, "won": false}
+{"study": "v6_cls", "stage": "pair", "key": "identity | Year >= 2009.0 & Vertical_Jump >= 69.85 | balanced_accuracy", "delta": -0.005342928870292862, "spread": 0.002983654425214415, "won": false}

@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "v7_role_contribution_table",
+  "evidence_scope": "DEVELOPMENT out-of-fold, SEARCH partition only. No protected partition was read and the consumed V-6 confirmation is not reused.",
+  "seeds": [
+    11,
+    23,
+    42,
+    57,
+    91
+  ],
+  "rows": [
+    {
+      "condition": "full_team",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_framing",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_data_split_risk",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_feature_scientist",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_model_experiment_strategist",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6424455230125523,
+          "stdev_score": 0.006929258615035596,
+          "mean_delta": 0.012607866108786614,
+          "stdev_delta": 0.012671605661011809,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 11.84354795331638,
+          "stdev_score": 0.010446535028134866,
+          "mean_delta": -0.6472779535687675,
+          "stdev_delta": 0.021734460047023042,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_independent_critic",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "consolidated_single_agent",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.5814540585774058,
+          "stdev_score": 0.0035456702701967494,
+          "mean_delta": 0.07359933054393301,
+          "stdev_delta": 0.01400919707810058,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 13.899424438539592,
+          "stdev_score": 0.080390459785016,
+          "mean_delta": 1.408598531654444,
+          "stdev_delta": 0.08138362798090697,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "arbitrary_three_shortlist",
+      "status": "MEASURED",
+      "seeds": 5,
+      "per_study": {
+        "v6_cls": {
+          "mean_score": 0.6550533891213389,
+          "stdev_score": 0.011882094006547309,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "balanced_accuracy",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        },
+        "v6_reg": {
+          "mean_score": 12.490825906885147,
+          "stdev_score": 0.015318594983105567,
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "n": 5,
+          "metric": "rmse",
+          "delta_convention": "positive = full team better = the removed role contributed"
+        }
+      },
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "condition": "drop_memory_retrieval",
+      "status": "MECHANISM_ABSENT",
+      "seeds": 5,
+      "per_study": {},
+      "note": "No memory or retrieval mechanism exists in the current agents, so this cannot be ablated. A delta of zero is NOT reported: it would read as 'memory does not help' when the true statement is 'memory was never built'.",
+      "max_generative_calls": 60,
+      "max_experiments": 12,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    }
+  ],
+  "proposals": [
+    {
+      "action": "redesign",
+      "target": "shortlist aggregation rule",
+      "finding": "removing any of ['framing', 'data_split_risk', 'feature_scientist', 'independent_critic'] left the evaluated shortlist unchanged, so these roles had no effect on WHICH candidates were tried. Under a top-three-by-vote rule over five candidates, one vote rarely moves the top three. This is a property of the AGGREGATION, not evidence that the roles are worthless.",
+      "question": "does an aggregation rule exist under which distinct role remits change the candidate set? If not, six remits are decoration."
+    },
+    {
+      "action": "further_study",
+      "target": "the value of deliberation itself",
+      "finding": "an arbitrary three-candidate shortlist chosen with NO model call matched the full six-role team. On this evidence the team's advantage over the consolidated agent comes from evaluating three candidates rather than one \u2014 from the SEARCH, not from the deliberation.",
+      "question": "does role deliberation beat an arbitrary shortlist of equal size on any study? Until it does, the six-role structure is unsupported."
+    }
+  ],
+  "limitations": [
+    "Two studies, one of them synthetic. This is a pilot contribution table.",
+    "Deltas are measured against a closed five-candidate space. A role whose value lies in proposing something outside that space cannot show it here.",
+    "V-6 demonstrated that fold assignment alone can flip a qualitative result on these studies. Read any delta smaller than its own dispersion as no effect.",
+    "No role may be permanently removed on this evidence. Null or negative results license a bounded redesign, consolidation or deactivation PROPOSAL only; a stronger claim needs fresh preregistered studies.",
+    "\u26d4 THE SPACE IS TOO SMALL FOR SELECTION TO MATTER MUCH. Three of five candidates are evaluated, so any shortlist of three overlaps heavily with any other, and the best-of-shortlist rule then hides most of the difference. This BOUNDS the no-deliberation result: it shows deliberation buys nothing HERE, not that it buys nothing. The decisive follow-up is a candidate space large enough that choosing three of it is a real decision.",
+    "Nominations are cached per condition because the generative seam is temperature 0 with a fixed seed. Role opinions therefore do not vary across seeds; only the fold assignment does. This isolates fold noise, and does NOT measure the stability of the roles' own choices."
+  ]
+}

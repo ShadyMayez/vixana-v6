@@ -1,0 +1,16 @@
+id: high_cardinality_encoding
+title: High Cardinality Encoding
+category: preprocessing
+problem_patterns: [many categorical columns, category cardinality above 100, one-hot explosion, model stuck below target]
+trigger_conditions: [high_cardinality_cols_not_empty, one_hot_feature_count_large, capability_failure_on_catboost]
+diagnostic_tests: [encoding_tournament, one_hot_feature_count_check, category_error_slice]
+recommended_interventions: [CatBoost native categorical handling, fold-safe target encoding, frequency/count encoding, rare category grouping, hashing encoding, categorical embeddings if neural stage active]
+anti_patterns: [naive one-hot for thousands of categories, target encoding on full training data before CV]
+expected_signal: [categorical clue strengthens, validation improves by encoding branch]
+failure_signs: [no improvement across safe encodings, target encoding only helps on weak split]
+safe_validation_rules: [cross-fitted target encoding only, grouped/time-safe splits when needed]
+experiment_templates: [frequency_plus_histgb, target_encoding_crossfit_plus_linear, catboost_native_categoricals, hashing_plus_boosting]
+dependencies: [catboost, lightgbm, xgboost]
+source_refs: [sklearn_target_encoder, catboost_classifier]
+priority: 0.98
+

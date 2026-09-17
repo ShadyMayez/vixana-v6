@@ -1,0 +1,44 @@
+{
+  "purpose": "Reference-only QA sidecar verification; no tool is embedded in Vixana production.",
+  "repositories": {
+    "deepeval": {
+      "path": "vendor-reference/deepeval",
+      "commit": "0abedb84c7db59873125e3c8e66199fa874c4878",
+      "origin": "https://github.com/confident-ai/deepeval.git",
+      "checkout": "clean shallow filtered checkout",
+      "environment": "/tmp/vixana-deepeval-y14cKK",
+      "smoke": "DeepEval import, LLMTestCase, custom observable-decision metric",
+      "result": "passed",
+      "evidence": "score=1.0; success=True"
+    },
+    "promptfoo": {
+      "path": "vendor-reference/promptfoo",
+      "commit": "82ca3c24ec445cf1734face46042c187b659b954",
+      "origin": "https://github.com/promptfoo/promptfoo.git",
+      "checkout": "clean shallow filtered checkout",
+      "install": "npm ci --ignore-scripts",
+      "smoke": "source CLI version through src/main.ts",
+      "result": "passed_with_build_finding",
+      "evidence": "0.0.0-development",
+      "build_finding": "Upstream app build fails on four WebviewTag TypeScript test type errors; core tsc completed successfully."
+    },
+    "playwright": {
+      "path": "vendor-reference/playwright",
+      "commit": "368941457a82da112aa8610107e25f4bde94339a",
+      "origin": "https://github.com/microsoft/playwright.git",
+      "checkout": "clean shallow filtered checkout",
+      "install": "npm ci --ignore-scripts",
+      "build": "npm run build",
+      "smoke": "built Playwright Chromium with isolated context against local in-memory page",
+      "result": "passed",
+      "evidence": "{isolated_context:true,text:'Vixana Browser Agent QA'}"
+    }
+  },
+  "policy": {
+    "live_external_search": false,
+    "production_or_user_approved_package_install": false,
+    "production_embedding": false,
+    "private_chain_of_thought": false,
+    "langfuse_or_phoenix": "deferred_until_trace_artifacts_are_stable"
+  }
+}

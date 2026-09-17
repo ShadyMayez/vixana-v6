@@ -1,0 +1,4339 @@
+{
+  "agent_prompt": {
+    "constraint": "The fixed template must be dataset-agnostic and contain no fixture column or dataset-specific example.",
+    "constraint_subject": "template_text",
+    "rendered_text": "You select one typed feature operator for a tabular binary-classification study.\n\nChoose exactly one operator instance from this closed vocabulary:\nratio, product, sum, difference, normalized_difference, missingness_indicator, group_minmax_position, frequency_tier, group_percentile_rank, group_z_score\n\nReturn JSON with an `operator` object containing `kind` and `parameters`, and a short\n`rationale`. Use only column names supplied in the runtime schema. Do not propose code,\nnew operator kinds, target-derived operations, or values outside the listed columns.\n\nParameter shapes are fixed by the chosen kind: binary operations use left_column and\nright_column (optional positive epsilon); missingness and frequency operations use column\n(frequency may include numeric unseen_value); grouped operations use value_column and\ngroup_column (optional positive epsilon). Select parameters compatible with the dtypes.\n\nRUNTIME COLUMN SCHEMA (JSON):\n[{\"dtype\": \"int64\", \"name\": \"V1\"}, {\"dtype\": \"category\", \"name\": \"V2\"}, {\"dtype\": \"category\", \"name\": \"V3\"}, {\"dtype\": \"category\", \"name\": \"V4\"}, {\"dtype\": \"category\", \"name\": \"V5\"}, {\"dtype\": \"int64\", \"name\": \"V6\"}, {\"dtype\": \"category\", \"name\": \"V7\"}, {\"dtype\": \"category\", \"name\": \"V8\"}, {\"dtype\": \"category\", \"name\": \"V9\"}, {\"dtype\": \"int64\", \"name\": \"V10\"}, {\"dtype\": \"category\", \"name\": \"V11\"}, {\"dtype\": \"int64\", \"name\": \"V13\"}, {\"dtype\": \"int64\", \"name\": \"V14\"}, {\"dtype\": \"int64\", \"name\": \"V15\"}, {\"dtype\": \"category\", \"name\": \"V16\"}]",
+    "rendered_text_note": "Rendered text intentionally includes the runtime schema's column names and dtypes for reproducibility; those runtime names are not template coupling.",
+    "response_schema": {
+      "operator": "dict",
+      "rationale": "str"
+    },
+    "temperature": 0.4,
+    "template_sha256": "11a59c21b197db36dff06d1ec566f7b18bec6a3226e0f05d334fdf5d2c85c603",
+    "template_text": "You select one typed feature operator for a tabular binary-classification study.\n\nChoose exactly one operator instance from this closed vocabulary:\n{operator_kinds}\n\nReturn JSON with an `operator` object containing `kind` and `parameters`, and a short\n`rationale`. Use only column names supplied in the runtime schema. Do not propose code,\nnew operator kinds, target-derived operations, or values outside the listed columns.\n\nParameter shapes are fixed by the chosen kind: binary operations use left_column and\nright_column (optional positive epsilon); missingness and frequency operations use column\n(frequency may include numeric unseen_value); grouped operations use value_column and\ngroup_column (optional positive epsilon). Select parameters compatible with the dtypes.\n",
+    "version": "p6-operator-selection-v1"
+  },
+  "arms": {
+    "agent_pi_op": {
+      "achieved_n": 17,
+      "candidates": [
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-0",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 0,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-1",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 1,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-2",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 2,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7069060029438097,
+            0.7210560158419448,
+            0.7027687450372443,
+            0.6794768782848717,
+            0.7050232540552803,
+            0.6992295912579877,
+            0.7109019926645744,
+            0.6909148485650547,
+            0.6939047907135025,
+            0.7084130525201346,
+            0.7019690324044314,
+            0.6717260278132022,
+            0.7034523592639825,
+            0.6975693811866157,
+            0.7129713973401348,
+            0.6848431711908666,
+            0.711529118843748,
+            0.6908058541325075,
+            0.7049250015181878,
+            0.6877998421084593
+          ],
+          "fold_delta_vs_base": [
+            0.002394690520629461,
+            0.0035375032245338334,
+            0.0038908004688622544,
+            0.0005010020040081553,
+            0.002888796460846166,
+            0.002137293454834155,
+            0.0007515030060120109,
+            -0.0051593753544825205,
+            -0.0007515030060118999,
+            -0.005910878360494531,
+            0.0006182175672098111,
+            0.0041788121697942104,
+            -0.00025050100200396663,
+            -0.004178812169794099,
+            -0.0018939393939394478,
+            -0.0011424363879274368,
+            -0.0001404323799114593,
+            -0.0033969454059633586,
+            0.0015030060120240218,
+            -0.003537377785874818
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.699309317884327,
+          "operator": {
+            "kind": "group_z_score",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": -0.00019802881788247295,
+            "n_pairs": 20,
+            "paired_mde": 0.0027242361264623043,
+            "paired_mde_uncorrected": 0.0019014689799159699,
+            "power": 0.8,
+            "sd_of_differences": 0.0030352914976208623
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_z_score\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-3",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 3,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-4",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 4,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-5",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 5,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-6",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 6,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7150147569839608,
+            0.7123696908999864,
+            0.6993950164479903,
+            0.6977426551215639,
+            0.6983930124399742,
+            0.699629447574394,
+            0.6986113736907777,
+            0.7122877831133966,
+            0.6877594812266041,
+            0.7255274700344084,
+            0.703003176163648,
+            0.675684702738811,
+            0.709024108823708,
+            0.7022795591182365,
+            0.7127816238537681,
+            0.6796927187708751,
+            0.7105574785935507,
+            0.6946240966782049,
+            0.7004463472399345,
+            0.6991634784720957
+          ],
+          "fold_delta_vs_base": [
+            0.010503444560780562,
+            -0.00514882171742459,
+            0.0005170718796082552,
+            0.018766778840700327,
+            -0.0037414451544599547,
+            0.002537149771240532,
+            -0.011539115967784674,
+            0.01621355919385936,
+            -0.006896812492910298,
+            0.011203539153779252,
+            0.0016523613264264325,
+            0.008137487095402962,
+            0.005321248557721536,
+            0.0005313657618266632,
+            -0.0020837128803061766,
+            -0.006292888807918895,
+            -0.001112072630108818,
+            0.0004212971397340448,
+            -0.0029756482662293138,
+            0.007826258577761536
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.7016993988992943,
+          "operator": {
+            "kind": "normalized_difference",
+            "parameters": {
+              "left_column": "V1",
+              "right_column": "V6"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.0021920521970849372,
+            "n_pairs": 20,
+            "paired_mde": 0.007120127246406,
+            "paired_mde_uncorrected": 0.004969723791776043,
+            "power": 0.8,
+            "sd_of_differences": 0.007933108838498409
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"normalized_difference\", \"parameters\": {\"left_column\": \"V1\", \"right_column\": \"V6\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-7",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V6"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 7,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7045113124231802,
+            0.717518512617411,
+            0.698877944568382,
+            0.6789758762808635,
+            0.7021344575944342,
+            0.6970922978031535,
+            0.7101504896585624,
+            0.6960742239195372,
+            0.6946562937195144,
+            0.7143239308806292,
+            0.7013508148372216,
+            0.667547215643408,
+            0.7037028602659865,
+            0.7017481933564098,
+            0.7148653367340743,
+            0.685985607578794,
+            0.7116695512236595,
+            0.6942027995384709,
+            0.7034219955061638,
+            0.6913372198943342
+          ],
+          "fold_delta_vs_base": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.6995073467022095,
+          "operator": {
+            "kind": "sum",
+            "parameters": {
+              "left_column": "V1",
+              "right_column": "V6"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.0,
+            "n_pairs": 20,
+            "paired_mde": 0.0,
+            "paired_mde_uncorrected": 0.0,
+            "power": 0.8,
+            "sd_of_differences": 0.0
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"sum\", \"parameters\": {\"left_column\": \"V1\", \"right_column\": \"V6\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-8",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V6"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 8,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-9",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 9,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7069060029438097,
+            0.7210560158419448,
+            0.7027687450372443,
+            0.6794768782848717,
+            0.7050232540552803,
+            0.6992295912579877,
+            0.7109019926645744,
+            0.6909148485650547,
+            0.6939047907135025,
+            0.7084130525201346,
+            0.7019690324044314,
+            0.6717260278132022,
+            0.7034523592639825,
+            0.6975693811866157,
+            0.7129713973401348,
+            0.6848431711908666,
+            0.711529118843748,
+            0.6908058541325075,
+            0.7049250015181878,
+            0.6877998421084593
+          ],
+          "fold_delta_vs_base": [
+            0.002394690520629461,
+            0.0035375032245338334,
+            0.0038908004688622544,
+            0.0005010020040081553,
+            0.002888796460846166,
+            0.002137293454834155,
+            0.0007515030060120109,
+            -0.0051593753544825205,
+            -0.0007515030060118999,
+            -0.005910878360494531,
+            0.0006182175672098111,
+            0.0041788121697942104,
+            -0.00025050100200396663,
+            -0.004178812169794099,
+            -0.0018939393939394478,
+            -0.0011424363879274368,
+            -0.0001404323799114593,
+            -0.0033969454059633586,
+            0.0015030060120240218,
+            -0.003537377785874818
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.699309317884327,
+          "operator": {
+            "kind": "group_z_score",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": -0.00019802881788247295,
+            "n_pairs": 20,
+            "paired_mde": 0.0027242361264623043,
+            "paired_mde_uncorrected": 0.0019014689799159699,
+            "power": 0.8,
+            "sd_of_differences": 0.0030352914976208623
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_z_score\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-10",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 10,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-11",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 11,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-12",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 12,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": false,
+          "operator": {
+            "kind": "missingness_indicator",
+            "parameters": {
+              "column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"missingness_indicator\", \"parameters\": {\"column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-13",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 13,
+          "reason": "fold 0: fit derived feature is constant",
+          "status": "rejected",
+          "unusable_derived_feature": true
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-14",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 14,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-15",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 15,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-16",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 16,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": false,
+          "operator": {
+            "kind": "missingness_indicator",
+            "parameters": {
+              "column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"missingness_indicator\", \"parameters\": {\"column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-17",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 17,
+          "reason": "fold 0: fit derived feature is constant",
+          "status": "rejected",
+          "unusable_derived_feature": true
+        },
+        {
+          "invalid_operator_instance": false,
+          "operator": {
+            "kind": "missingness_indicator",
+            "parameters": {
+              "column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"missingness_indicator\", \"parameters\": {\"column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-18",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 18,
+          "reason": "fold 0: fit derived feature is constant",
+          "status": "rejected",
+          "unusable_derived_feature": true
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.707297688957679,
+            0.7091916283516183,
+            0.7025182440352402,
+            0.6876583355390025,
+            0.7042878209248686,
+            0.6998638787007978,
+            0.704873898740878,
+            0.7012335992740197,
+            0.6931532877074904,
+            0.7145744318826333,
+            0.7088658448973418,
+            0.6638997692354405,
+            0.7101361814538167,
+            0.7016077609764985,
+            0.7185431468998603,
+            0.6865966782048947,
+            0.7048756604117326,
+            0.6964876723143256,
+            0.7079917410578733,
+            0.6955160320641283
+          ],
+          "fold_delta_vs_base": [
+            0.002786376534498758,
+            -0.008326884265792645,
+            0.0036402994668581767,
+            0.00868245925813893,
+            0.002153363330434477,
+            0.002771580897644288,
+            -0.005276590917684398,
+            0.0051593753544825205,
+            -0.0015030060120240218,
+            0.00025050100200407766,
+            0.00751503006012022,
+            -0.0036474464079675473,
+            0.006433321187830243,
+            -0.00014043237991134827,
+            0.003677810165786055,
+            0.0006110706261006627,
+            -0.006793890811926939,
+            0.0022848727758547627,
+            0.004569745551709525,
+            0.004178812169794099
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.700958665081507,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.001451318379297495,
+            "n_pairs": 20,
+            "paired_mde": 0.004156648720066957,
+            "paired_mde_uncorrected": 0.0029012678177344855,
+            "power": 0.8,
+            "sd_of_differences": 0.004631258060218097
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-agent_pi_op",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-agent_pi_op-19",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "agent_pi_op",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 19,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        }
+      ],
+      "diversity": {
+        "normalization": "typed operator AST fingerprint retains kind and parameter roles only, dropping concrete column and threshold identities; no executable AST exists for this vocabulary.",
+        "resolution": "Descriptive at achieved n; it cannot establish a stable population diversity difference.",
+        "structural_distinct_normalized_ast_fingerprints": 4,
+        "surface_distinct_proposals": 4
+      },
+      "raw_score_statistics": {
+        "proposal_order_half_difference": -0.00023094172496229692,
+        "proposal_order_noise_mde": 0.001051169460719327,
+        "role": "run-order diagnostic only; never used for P6 branch interpretation"
+      },
+      "rejection": {
+        "ast_rejection": {
+          "applicable": false,
+          "reason": "P6 proposals are typed closed-vocabulary data, not executable code."
+        },
+        "invalid_operator_instance_count": 0,
+        "resolution": "At achieved n this is descriptive; two-proportion differences need about 0.26 at n=60 per arm.",
+        "total_rejection_rate": 0.15,
+        "unusable_derived_feature_count": 3
+      },
+      "requested_n": 20,
+      "wall_clock": {
+        "comparison_role": "reported cost only; never folded into score comparison",
+        "resolution": "One run describes this host and load, not a general latency difference.",
+        "seconds": 4330.455446385
+      }
+    },
+    "random_average": {
+      "achieved_n": 5,
+      "candidates": [
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V6",
+              "right_column": "V7"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V6\", \"right_column\": \"V7\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-0",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V6",
+              "V7"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 0,
+          "reason": "operator requires numeric columns: V7",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "sum",
+            "parameters": {
+              "left_column": "V4",
+              "right_column": "V13"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"sum\", \"parameters\": {\"left_column\": \"V4\", \"right_column\": \"V13\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-1",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V4",
+              "V13"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 1,
+          "reason": "operator requires numeric columns: V4",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V2",
+              "right_column": "V3"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V2\", \"right_column\": \"V3\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-2",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V3"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 2,
+          "reason": "operator requires numeric columns: V2, V3",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V14",
+              "right_column": "V9"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V14\", \"right_column\": \"V9\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-3",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V14",
+              "V9"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 3,
+          "reason": "operator requires numeric columns: V9",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V7",
+              "right_column": "V11"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V7\", \"right_column\": \"V11\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-4",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V7",
+              "V11"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 4,
+          "reason": "operator requires numeric columns: V7, V11",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V8",
+              "right_column": "V8"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V8\", \"right_column\": \"V8\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-5",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V8"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 5,
+          "reason": "operator requires numeric columns: V8, V8",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7045113124231802,
+            0.7172681370540659,
+            0.698877944568382,
+            0.6789758762808635,
+            0.7021344575944342,
+            0.6970922978031535,
+            0.7101504896585624,
+            0.6960742239195372,
+            0.6946562937195144,
+            0.7143239308806292,
+            0.7013508148372216,
+            0.667547215643408,
+            0.7037028602659865,
+            0.7017481933564098,
+            0.7151158377360782,
+            0.685985607578794,
+            0.7116695512236595,
+            0.6942027995384709,
+            0.7034219955061638,
+            0.6913372198943342
+          ],
+          "fold_delta_vs_base": [
+            0.0,
+            -0.00025037556334506217,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00025050100200396663,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.6995073529741426,
+          "operator": {
+            "kind": "frequency_tier",
+            "parameters": {
+              "column": "V7",
+              "unseen_value": 1.0
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 6.271932945223213e-09,
+            "n_pairs": 20,
+            "paired_mde": 7.292614710445409e-05,
+            "paired_mde_uncorrected": 5.0901170128736646e-05,
+            "power": 0.8,
+            "sd_of_differences": 8.125291053527207e-05
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"frequency_tier\", \"parameters\": {\"column\": \"V7\", \"unseen_value\": 1.0}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-6",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V7"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 6,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7077661947466655,
+            0.7173772021668867,
+            0.7134552123114153,
+            0.6935531440238969,
+            0.7028859606004462,
+            0.6969590123643513,
+            0.70687790675691,
+            0.6975772299315612,
+            0.7035892539796574,
+            0.7163279388966612,
+            0.70813041176693,
+            0.6704431590453634,
+            0.70709980567195,
+            0.698711817574543,
+            0.7075704439181393,
+            0.6843118054290399,
+            0.7135331268597802,
+            0.6926997935264468,
+            0.7068189409121273,
+            0.6915573571385194
+          ],
+          "fold_delta_vs_base": [
+            0.003254882323485253,
+            -0.00014131045052423463,
+            0.014577267743033251,
+            0.014577267743033362,
+            0.0007515030060120109,
+            -0.00013328543880219978,
+            -0.0032725829016524433,
+            0.0015030060120240218,
+            0.008932960260143008,
+            0.002004008016032066,
+            0.00677959692970842,
+            0.0028959434019554253,
+            0.0033969454059634696,
+            -0.0030363757818667736,
+            -0.0072948928159349835,
+            -0.0016738021497541,
+            0.0018635756361207179,
+            -0.0015030060120240218,
+            0.0033969454059634696,
+            0.00022013724418523672
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.7018622858810645,
+          "operator": {
+            "kind": "frequency_tier",
+            "parameters": {
+              "column": "V10",
+              "unseen_value": 1.0
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.002354939178855048,
+            "n_pairs": 20,
+            "paired_mde": 0.004918090646682438,
+            "paired_mde_uncorrected": 0.0034327409119361174,
+            "power": 0.8,
+            "sd_of_differences": 0.005479642010250116
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"frequency_tier\", \"parameters\": {\"column\": \"V10\", \"unseen_value\": 1.0}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-7",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V10"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 7,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V16",
+              "right_column": "V15"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V16\", \"right_column\": \"V15\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-8",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V15"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 8,
+          "reason": "operator requires numeric columns: V16",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V8",
+              "value_column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V8\", \"value_column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-9",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V8"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 9,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7045113124231802,
+            0.717518512617411,
+            0.698877944568382,
+            0.6789758762808635,
+            0.7021344575944342,
+            0.6970922978031535,
+            0.7101504896585624,
+            0.6960742239195372,
+            0.6946562937195144,
+            0.7143239308806292,
+            0.7013508148372216,
+            0.667547215643408,
+            0.7037028602659865,
+            0.7017481933564098,
+            0.7148653367340743,
+            0.685985607578794,
+            0.7116695512236595,
+            0.6942027995384709,
+            0.7034219955061638,
+            0.6913372198943342
+          ],
+          "fold_delta_vs_base": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.6995073467022095,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V14",
+              "right_column": "V1"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.0,
+            "n_pairs": 20,
+            "paired_mde": 0.0,
+            "paired_mde_uncorrected": 0.0,
+            "power": 0.8,
+            "sd_of_differences": 0.0
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V14\", \"right_column\": \"V1\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-10",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V14",
+              "V1"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 10,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "normalized_difference",
+            "parameters": {
+              "left_column": "V9",
+              "right_column": "V7"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"normalized_difference\", \"parameters\": {\"left_column\": \"V9\", \"right_column\": \"V7\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-11",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V9",
+              "V7"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 11,
+          "reason": "operator requires numeric columns: V9, V7",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7047616879865253,
+            0.717518512617411,
+            0.698877944568382,
+            0.6789758762808635,
+            0.7018839565924302,
+            0.6970922978031535,
+            0.7101504896585624,
+            0.6960742239195372,
+            0.6946562937195144,
+            0.7143239308806292,
+            0.7013508148372216,
+            0.667547215643408,
+            0.7039533612679905,
+            0.7014976923544058,
+            0.7153663387380822,
+            0.685985607578794,
+            0.7116695512236595,
+            0.6942027995384709,
+            0.7034219955061638,
+            0.6913372198943342
+          ],
+          "fold_delta_vs_base": [
+            0.00025037556334506217,
+            0.0,
+            0.0,
+            0.0,
+            -0.00025050100200396663,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00025050100200396663,
+            -0.00025050100200396663,
+            0.0005010020040079333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.6995323905304771,
+          "operator": {
+            "kind": "frequency_tier",
+            "parameters": {
+              "column": "V16",
+              "unseen_value": 1.0
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 2.504382826745144e-05,
+            "n_pairs": 20,
+            "paired_mde": 0.00014404534326052778,
+            "paired_mde_uncorrected": 0.00010054112022474548,
+            "power": 0.8,
+            "sd_of_differences": 0.00016049255107644886
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"frequency_tier\", \"parameters\": {\"column\": \"V16\", \"unseen_value\": 1.0}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-12",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 12,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7021166219025508,
+            0.7203048891519097,
+            0.7015162400272242,
+            0.6788586607176617,
+            0.7021344575944342,
+            0.6977265852459635,
+            0.7098999886565585,
+            0.6962075093583393,
+            0.6955410821643286,
+            0.7157097213294513,
+            0.7027366052860438,
+            0.6753734742211697,
+            0.7011978502459464,
+            0.7038926337523532,
+            0.7160077731220016,
+            0.6833401651788426,
+            0.7140644926216069,
+            0.6937017975344628,
+            0.7021694904961437,
+            0.6900847148843141
+          ],
+          "fold_delta_vs_base": [
+            -0.002394690520629461,
+            0.002786376534498758,
+            0.002638295458842199,
+            -0.00011721556320187787,
+            0.0,
+            0.000634287442810022,
+            -0.00025050100200396663,
+            0.00013328543880208876,
+            0.0008847884448142107,
+            0.001385790448822144,
+            0.001385790448822144,
+            0.007826258577761647,
+            -0.0025050100200401104,
+            0.0021444403959434144,
+            0.0011424363879273258,
+            -0.0026454423999514587,
+            0.002394941397947381,
+            -0.0005010020040080443,
+            -0.0012525050100200552,
+            -0.0012525050100200552
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.7001292376745653,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V13"
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.0006218909723558153,
+            "n_pairs": 20,
+            "paired_mde": 0.0021338403609779135,
+            "paired_mde_uncorrected": 0.0014893831026905812,
+            "power": 0.8,
+            "sd_of_differences": 0.002377483890637375
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V13\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-13",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V13",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 13,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "normalized_difference",
+            "parameters": {
+              "left_column": "V2",
+              "right_column": "V15"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"normalized_difference\", \"parameters\": {\"left_column\": \"V2\", \"right_column\": \"V15\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-14",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V15"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 14,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "product",
+            "parameters": {
+              "left_column": "V7",
+              "right_column": "V10"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"product\", \"parameters\": {\"left_column\": \"V7\", \"right_column\": \"V10\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-15",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V7",
+              "V10"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 15,
+          "reason": "operator requires numeric columns: V7",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V11",
+              "value_column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V11\", \"value_column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-16",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V11"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 16,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V6",
+              "right_column": "V4"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V6\", \"right_column\": \"V4\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-17",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V6",
+              "V4"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 17,
+          "reason": "operator requires numeric columns: V4",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "product",
+            "parameters": {
+              "left_column": "V8",
+              "right_column": "V16"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"product\", \"parameters\": {\"left_column\": \"V8\", \"right_column\": \"V16\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-18",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V8",
+              "V16"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 18,
+          "reason": "operator requires numeric columns: V8, V16",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V4",
+              "value_column": "V16"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_average",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V4\", \"value_column\": \"V16\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_average-19",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_average",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V4"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 19,
+          "reason": "operator requires numeric columns: V16",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        }
+      ],
+      "diversity": {
+        "normalization": "typed operator AST fingerprint retains kind and parameter roles only, dropping concrete column and threshold identities; no executable AST exists for this vocabulary.",
+        "resolution": "Descriptive at achieved n; it cannot establish a stable population diversity difference.",
+        "structural_distinct_normalized_ast_fingerprints": 3,
+        "surface_distinct_proposals": 5
+      },
+      "raw_score_statistics": {
+        "proposal_order_half_difference": -0.0009618277918528317,
+        "proposal_order_noise_mde": 0.002997983093027631,
+        "role": "run-order diagnostic only; never used for P6 branch interpretation"
+      },
+      "rejection": {
+        "ast_rejection": {
+          "applicable": false,
+          "reason": "P6 proposals are typed closed-vocabulary data, not executable code."
+        },
+        "invalid_operator_instance_count": 15,
+        "resolution": "At achieved n this is descriptive; two-proportion differences need about 0.26 at n=60 per arm.",
+        "total_rejection_rate": 0.75,
+        "unusable_derived_feature_count": 0
+      },
+      "requested_n": 20,
+      "wall_clock": {
+        "comparison_role": "reported cost only; never folded into score comparison",
+        "resolution": "One run describes this host and load, not a general latency difference.",
+        "seconds": 36.14910270100518
+      }
+    },
+    "random_best_of_n": {
+      "achieved_n": 2,
+      "candidates": [
+        {
+          "fold_balanced_accuracy": [
+            0.7077661947466655,
+            0.7173772021668867,
+            0.7134552123114153,
+            0.6935531440238969,
+            0.7028859606004462,
+            0.6969590123643513,
+            0.70687790675691,
+            0.6975772299315612,
+            0.7035892539796574,
+            0.7163279388966612,
+            0.70813041176693,
+            0.6704431590453634,
+            0.70709980567195,
+            0.698711817574543,
+            0.7075704439181393,
+            0.6843118054290399,
+            0.7135331268597802,
+            0.6926997935264468,
+            0.7068189409121273,
+            0.6915573571385194
+          ],
+          "fold_delta_vs_base": [
+            0.003254882323485253,
+            -0.00014131045052423463,
+            0.014577267743033251,
+            0.014577267743033362,
+            0.0007515030060120109,
+            -0.00013328543880219978,
+            -0.0032725829016524433,
+            0.0015030060120240218,
+            0.008932960260143008,
+            0.002004008016032066,
+            0.00677959692970842,
+            0.0028959434019554253,
+            0.0033969454059634696,
+            -0.0030363757818667736,
+            -0.0072948928159349835,
+            -0.0016738021497541,
+            0.0018635756361207179,
+            -0.0015030060120240218,
+            0.0033969454059634696,
+            0.00022013724418523672
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.7018622858810645,
+          "operator": {
+            "kind": "frequency_tier",
+            "parameters": {
+              "column": "V10",
+              "unseen_value": 1.0
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 0.002354939178855048,
+            "n_pairs": 20,
+            "paired_mde": 0.004918090646682438,
+            "paired_mde_uncorrected": 0.0034327409119361174,
+            "power": 0.8,
+            "sd_of_differences": 0.005479642010250116
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"frequency_tier\", \"parameters\": {\"column\": \"V10\", \"unseen_value\": 1.0}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-0",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V10"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 0,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": false,
+          "operator": {
+            "kind": "missingness_indicator",
+            "parameters": {
+              "column": "V5"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"missingness_indicator\", \"parameters\": {\"column\": \"V5\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-1",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V5"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 1,
+          "reason": "fold 0: fit derived feature is constant",
+          "status": "rejected",
+          "unusable_derived_feature": true
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "sum",
+            "parameters": {
+              "left_column": "V3",
+              "right_column": "V15"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"sum\", \"parameters\": {\"left_column\": \"V3\", \"right_column\": \"V15\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-2",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V3",
+              "V15"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 2,
+          "reason": "operator requires numeric columns: V3",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V6",
+              "right_column": "V9"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V6\", \"right_column\": \"V9\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-3",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V6",
+              "V9"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 3,
+          "reason": "operator requires numeric columns: V9",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "fold_balanced_accuracy": [
+            0.7047616879865253,
+            0.717518512617411,
+            0.698877944568382,
+            0.6789758762808635,
+            0.7018839565924302,
+            0.6970922978031535,
+            0.7101504896585624,
+            0.6960742239195372,
+            0.6946562937195144,
+            0.7143239308806292,
+            0.7013508148372216,
+            0.667547215643408,
+            0.7039533612679905,
+            0.7014976923544058,
+            0.7153663387380822,
+            0.685985607578794,
+            0.7116695512236595,
+            0.6942027995384709,
+            0.7034219955061638,
+            0.6913372198943342
+          ],
+          "fold_delta_vs_base": [
+            0.00025037556334506217,
+            0.0,
+            0.0,
+            0.0,
+            -0.00025050100200396663,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00025050100200396663,
+            -0.00025050100200396663,
+            0.0005010020040079333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invalid_operator_instance": false,
+          "mean_balanced_accuracy": 0.6995323905304771,
+          "operator": {
+            "kind": "frequency_tier",
+            "parameters": {
+              "column": "V16",
+              "unseen_value": 1.0
+            }
+          },
+          "paired_delta_vs_base": {
+            "alpha": 0.05,
+            "correction": "Nadeau-Bengio corrected resampled t-test",
+            "k_folds": 20,
+            "mean_delta": 2.504382826745144e-05,
+            "n_pairs": 20,
+            "paired_mde": 0.00014404534326052778,
+            "paired_mde_uncorrected": 0.00010054112022474548,
+            "power": 0.8,
+            "sd_of_differences": 0.00016049255107644886
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"frequency_tier\", \"parameters\": {\"column\": \"V16\", \"unseen_value\": 1.0}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-4",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 4,
+          "reason": null,
+          "status": "scored",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_z_score",
+            "parameters": {
+              "group_column": "V6",
+              "value_column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_z_score\", \"parameters\": {\"group_column\": \"V6\", \"value_column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-5",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V6"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 5,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_percentile_rank",
+            "parameters": {
+              "group_column": "V10",
+              "value_column": "V16"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_percentile_rank\", \"parameters\": {\"group_column\": \"V10\", \"value_column\": \"V16\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-6",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V10"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 6,
+          "reason": "operator requires numeric columns: V16",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V13",
+              "right_column": "V7"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V13\", \"right_column\": \"V7\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-7",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V13",
+              "V7"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 7,
+          "reason": "operator requires numeric columns: V7",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "sum",
+            "parameters": {
+              "left_column": "V13",
+              "right_column": "V8"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"sum\", \"parameters\": {\"left_column\": \"V13\", \"right_column\": \"V8\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-8",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V13",
+              "V8"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 8,
+          "reason": "operator requires numeric columns: V8",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V3",
+              "value_column": "V3"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V3\", \"value_column\": \"V3\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-9",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V3"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 9,
+          "reason": "operator requires numeric columns: V3",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V1",
+              "right_column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V1\", \"right_column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-10",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V1",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 10,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "sum",
+            "parameters": {
+              "left_column": "V9",
+              "right_column": "V15"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"sum\", \"parameters\": {\"left_column\": \"V9\", \"right_column\": \"V15\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-11",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V9",
+              "V15"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 11,
+          "reason": "operator requires numeric columns: V9",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_z_score",
+            "parameters": {
+              "group_column": "V14",
+              "value_column": "V2"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_z_score\", \"parameters\": {\"group_column\": \"V14\", \"value_column\": \"V2\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-12",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V2",
+              "V14"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 12,
+          "reason": "operator requires numeric columns: V2",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": false,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V13",
+              "value_column": "V14"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V13\", \"value_column\": \"V14\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-13",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V14",
+              "V13"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 13,
+          "reason": "fold 0: score derived feature is non-finite",
+          "status": "rejected",
+          "unusable_derived_feature": true
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "product",
+            "parameters": {
+              "left_column": "V16",
+              "right_column": "V5"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"product\", \"parameters\": {\"left_column\": \"V16\", \"right_column\": \"V5\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-14",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V5"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 14,
+          "reason": "operator requires numeric columns: V16, V5",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "difference",
+            "parameters": {
+              "left_column": "V11",
+              "right_column": "V4"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"difference\", \"parameters\": {\"left_column\": \"V11\", \"right_column\": \"V4\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-15",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V11",
+              "V4"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 15,
+          "reason": "operator requires numeric columns: V11, V4",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V2",
+              "value_column": "V16"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V2\", \"value_column\": \"V16\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-16",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V2"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 16,
+          "reason": "operator requires numeric columns: V16",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "normalized_difference",
+            "parameters": {
+              "left_column": "V16",
+              "right_column": "V4"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"normalized_difference\", \"parameters\": {\"left_column\": \"V16\", \"right_column\": \"V4\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-17",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V16",
+              "V4"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 17,
+          "reason": "operator requires numeric columns: V16, V4",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "group_minmax_position",
+            "parameters": {
+              "group_column": "V6",
+              "value_column": "V5"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"group_minmax_position\", \"parameters\": {\"group_column\": \"V6\", \"value_column\": \"V5\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-18",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V5",
+              "V6"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 18,
+          "reason": "operator requires numeric columns: V5",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        },
+        {
+          "invalid_operator_instance": true,
+          "operator": {
+            "kind": "ratio",
+            "parameters": {
+              "left_column": "V4",
+              "right_column": "V13"
+            }
+          },
+          "proposal": {
+            "approval_reference": null,
+            "decision_id": "p6-random_best_of_n",
+            "estimated_cost": "low",
+            "expected_benefit": "Measured, not assumed.",
+            "experiment_artifact_ref": null,
+            "formula_or_spec": "{\"kind\": \"ratio\", \"parameters\": {\"left_column\": \"V4\", \"right_column\": \"V13\"}}",
+            "kind": "derived_formula",
+            "missing_signal": "P6 typed operator comparison",
+            "packet_id": "p6-local-frame-schema",
+            "proposal_id": "p6-random_best_of_n-19",
+            "rationale": "Structured proposal generated for a pre-registered measurement arm.",
+            "requester_agent": "random_best_of_n",
+            "requester_stage": "p6-measurement-harness",
+            "required_columns": [
+              "V4",
+              "V13"
+            ],
+            "risks": [
+              "P6 measurement only; no pipeline integration."
+            ],
+            "source_references": [
+              "docs/aip/P6_PRECOMMITMENT.md"
+            ],
+            "status": "pending_user_approval",
+            "validation_requirements": [
+              "typed validation",
+              "fold-safe transform",
+              "derived feature usability"
+            ]
+          },
+          "proposal_index": 19,
+          "reason": "operator requires numeric columns: V4",
+          "status": "rejected",
+          "unusable_derived_feature": false
+        }
+      ],
+      "diversity": {
+        "normalization": "typed operator AST fingerprint retains kind and parameter roles only, dropping concrete column and threshold identities; no executable AST exists for this vocabulary.",
+        "resolution": "Descriptive at achieved n; it cannot establish a stable population diversity difference.",
+        "structural_distinct_normalized_ast_fingerprints": 1,
+        "surface_distinct_proposals": 2
+      },
+      "raw_score_statistics": {
+        "proposal_order_half_difference": -0.002329895350587363,
+        "proposal_order_noise_mde": null,
+        "role": "run-order diagnostic only; never used for P6 branch interpretation"
+      },
+      "rejection": {
+        "ast_rejection": {
+          "applicable": false,
+          "reason": "P6 proposals are typed closed-vocabulary data, not executable code."
+        },
+        "invalid_operator_instance_count": 16,
+        "resolution": "At achieved n this is descriptive; two-proportion differences need about 0.26 at n=60 per arm.",
+        "total_rejection_rate": 0.9,
+        "unusable_derived_feature_count": 2
+      },
+      "requested_n": 20,
+      "wall_clock": {
+        "comparison_role": "reported cost only; never folded into score comparison",
+        "resolution": "One run describes this host and load, not a general latency difference.",
+        "seconds": 14.741056261991616
+      }
+    }
+  },
+  "base_feature_fold_balanced_accuracy": [
+    0.7045113124231802,
+    0.717518512617411,
+    0.698877944568382,
+    0.6789758762808635,
+    0.7021344575944342,
+    0.6970922978031535,
+    0.7101504896585624,
+    0.6960742239195372,
+    0.6946562937195144,
+    0.7143239308806292,
+    0.7013508148372216,
+    0.667547215643408,
+    0.7037028602659865,
+    0.7017481933564098,
+    0.7148653367340743,
+    0.685985607578794,
+    0.7116695512236595,
+    0.6942027995384709,
+    0.7034219955061638,
+    0.6913372198943342
+  ],
+  "branch": {
+    "name": "differences_below_0_015_structurally_undetectable",
+    "post_hoc": false,
+    "reason": "Resolution gate fires before direction: at least one like-for-like difference is below 0.015."
+  },
+  "design": {
+    "ast_validation": "Not applicable: P6 proposals are typed structured data from a closed vocabulary, not agent-authored code.",
+    "dataset": {
+      "excluded_on_semantics": "V12",
+      "openml_data_id": 1461,
+      "target": "Class"
+    },
+    "decision_threshold": 0.015,
+    "detection_floor": {
+      "formula": "z_(alpha/2,power) * 0.25 * sqrt(1/n_minority_fold + 1/n_majority_fold) * sqrt(1/(k-1))",
+      "interpretation": "The floor asymptotes to a minority-count-determined value as k rises; adding folds cannot lower it past that asymptote.",
+      "k_folds": 20,
+      "majority_count": 39922,
+      "majority_per_fold": 1996.1,
+      "minority_count": 5289,
+      "minority_fraction": 0.11698480458295547,
+      "minority_per_fold": 264.45,
+      "n_rows": 45211,
+      "sd_balanced_accuracy_chance_model": 0.016360031456520648,
+      "value": 0.010515045861380093,
+      "z_alpha_plus_power": 2.8015852181129683
+    },
+    "equalisation": "equal proposal evaluations, not wall-clock",
+    "floor_statement": "For k=20, the computed floor is 0.0105, and P6 detects effects >=0.015; a null licenses NOTHING below that. The floor asymptotes rather than staying exactly invariant as k rises.",
+    "k_folds": 20,
+    "learner": {
+      "class_weight": "balanced",
+      "max_iter": 1000,
+      "name": "LogisticRegression",
+      "random_state": 7,
+      "solver": "liblinear"
+    },
+    "metric": "balanced_accuracy",
+    "preregistration_refinement": "Before the run, rejection was refined from code/AST language to invalid typed instance and unusable derived feature because AST validation cannot apply to this vocabulary.",
+    "requested_n_per_arm": 20,
+    "seed": 7
+  },
+  "environment": {
+    "class": "UNGATED",
+    "interpreter": "/srv/vixana/backend/.venv312/bin/python",
+    "model": "qwen3:4b-q4_K_M",
+    "network": "host network required for model calls and OpenML fetch; do not invoke through the private-network runner",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "platform": "Linux-7.1.9-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "python": "3.12.13",
+    "scikit_learn": "1.8.0"
+  },
+  "generated_at_utc": "2026-08-26T00:18:06.470571+00:00",
+  "pre_registered_secondaries": {
+    "rejection_rate_per_arm": "See arms.*.rejection; resolution is descriptive at achieved n and about 0.26 at n=60/arm.",
+    "structural_and_surface_diversity_per_arm": "See arms.*.diversity; structural fingerprints are canonical typed declarations.",
+    "wall_clock_per_arm": "See arms.*.wall_clock; cost only, never a comparison input."
+  },
+  "primary": {
+    "comparison": {
+      "absolute_difference_exceeds_pre_run_floor": false,
+      "decision_threshold": 0.015,
+      "fold_agent_minus_random": [
+        0.0072485622372953085,
+        -0.005007511266900355,
+        -0.014060195863424996,
+        0.004189511097666965,
+        -0.004492948160471966,
+        0.002670435210042732,
+        -0.008266533066132231,
+        0.01471055318183534,
+        -0.015829772753053306,
+        0.009199531137747186,
+        -0.005127235603281988,
+        0.005241543693447537,
+        0.0019243031517580667,
+        0.0035677415436934368,
+        0.005211179935628807,
+        -0.004619086658164795,
+        -0.002975648266229536,
+        0.0019243031517580667,
+        -0.006372593672192783,
+        0.007606121333576299
+      ],
+      "interpretation": "P6 detects effects >=0.015. A null licenses NOTHING below that.",
+      "label": "agent-best-of-N minus random-best-of-N",
+      "mean_agent_minus_random": -0.00016288698177011063,
+      "paired_mde": {
+        "alpha": 0.05,
+        "correction": "Nadeau-Bengio corrected resampled t-test",
+        "k_folds": 20,
+        "mean_delta": -0.00016288698177011063,
+        "n_pairs": 20,
+        "paired_mde": 0.00704094090872749,
+        "paired_mde_uncorrected": 0.004914453118552729,
+        "power": 0.8,
+        "sd_of_differences": 0.007844880944026043
+      },
+      "pre_run_detection_floor": {
+        "formula": "z_(alpha/2,power) * 0.25 * sqrt(1/n_minority_fold + 1/n_majority_fold) * sqrt(1/(k-1))",
+        "interpretation": "The floor asymptotes to a minority-count-determined value as k rises; adding folds cannot lower it past that asymptote.",
+        "k_folds": 20,
+        "majority_count": 39922,
+        "majority_per_fold": 1996.1,
+        "minority_count": 5289,
+        "minority_fraction": 0.11698480458295547,
+        "minority_per_fold": 264.45,
+        "n_rows": 45211,
+        "sd_balanced_accuracy_chance_model": 0.016360031456520648,
+        "value": 0.010515045861380093,
+        "z_alpha_plus_power": 2.8015852181129683
+      }
+    },
+    "definition": "agent-best-of-N versus random-best-of-N"
+  },
+  "proposal_quality_secondary": {
+    "comparison": {
+      "absolute_difference_exceeds_pre_run_floor": false,
+      "decision_threshold": 0.015,
+      "fold_agent_minus_random": [
+        0.0028082230297318267,
+        -0.006733250499635357,
+        -0.0001711969999934615,
+        0.004910386811358469,
+        0.0016662626028972616,
+        0.0024199342080386543,
+        -0.00392078274195462,
+        0.003964899832962221,
+        -0.0036070142504764924,
+        -0.0005227658424505899,
+        0.00428363942090626,
+        -0.0039633634470367385,
+        0.004974655192738431,
+        -0.0003392703410387554,
+        0.0035472460071657164,
+        0.0008265640014432085,
+        -0.006128969168283205,
+        0.0017731988040252666,
+        0.003067409328460946,
+        0.0034462418598337763
+      ],
+      "interpretation": "P6 detects effects >=0.015. A null licenses NOTHING below that.",
+      "label": "agent-mean-of-N minus random-mean-of-N",
+      "mean_agent_minus_random": 0.0006151023904346409,
+      "paired_mde": {
+        "alpha": 0.05,
+        "correction": "Nadeau-Bengio corrected resampled t-test",
+        "k_folds": 20,
+        "mean_delta": 0.0006151023904346409,
+        "n_pairs": 20,
+        "paired_mde": 0.0033008274014544037,
+        "paired_mde_uncorrected": 0.00230391956517835,
+        "power": 0.8,
+        "sd_of_differences": 0.0036777184067958027
+      },
+      "pre_run_detection_floor": {
+        "formula": "z_(alpha/2,power) * 0.25 * sqrt(1/n_minority_fold + 1/n_majority_fold) * sqrt(1/(k-1))",
+        "interpretation": "The floor asymptotes to a minority-count-determined value as k rises; adding folds cannot lower it past that asymptote.",
+        "k_folds": 20,
+        "majority_count": 39922,
+        "majority_per_fold": 1996.1,
+        "minority_count": 5289,
+        "minority_fraction": 0.11698480458295547,
+        "minority_per_fold": 264.45,
+        "n_rows": 45211,
+        "sd_balanced_accuracy_chance_model": 0.016360031456520648,
+        "value": 0.010515045861380093,
+        "z_alpha_plus_power": 2.8015852181129683
+      }
+    },
+    "definition": "agent-mean-of-N versus random-mean-of-N"
+  },
+  "study": "P6"
+}

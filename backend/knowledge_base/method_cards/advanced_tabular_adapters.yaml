@@ -1,0 +1,874 @@
+id: advanced_tabular_adapters
+name: Advanced Tabular Adapters
+version: 1.0.0
+stage: stage_3_advanced_lab
+type: kb_method_card
+status: active
+
+summary: >
+  Defines optional Stage 3 advanced tabular adapters for Vixana, such as
+  TabNet, FT-Transformer, SAINT, NODE, TabPFN-style adapters, AutoGluon-style
+  adapters, and other specialized tabular learners. These adapters are allowed
+  only after Stage 3 gate pass, only when dependencies and tested executor
+  support exist, and only as protected candidates under BestModelKeeper.
+
+owner_agent: advanced_lab_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_install_dependencies: false
+  may_assume_executor_exists: false
+  may_unlock_stage_3: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_stage_3_gate_pass: true
+  requires_tested_executor: true
+  requires_validation_strategy: true
+  requires_best_model_keeper: true
+  adapter_candidates_are_protected: true
+
+artifacts:
+  primary_report: advanced_tabular_adapters_report.json
+  optional_reports:
+    - adapter_dependency_report.json
+    - adapter_executor_support_report.json
+    - adapter_candidate_plan.json
+    - adapter_skip_reasons.json
+    - adapter_keeper_safety_audit.json
+
+mapped_tools:
+  - AdvancedTabularAdapterTool
+  - Stage3GatekeeperTool
+  - ProtectedNeuralLabTool
+  - ValidationStrategyTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+  - HPOBudgetCommanderTool
+
+conditional_mapped_tools:
+  calibration_needed:
+    - CalibrationUncertaintyTool
+
+  high_cardinality_present:
+    - CategoricalEncodingDecisionTool
+
+  imbalance_present:
+    - ImbalanceThresholdTool
+
+  feature_ablation_needed:
+    - FeatureAblationSelectionTool
+
+  search_needed:
+    - SearchRedactionTool
+    - Stage3SearchAgentTool
+    - ResearchToExecutableHypothesisTool
+
+mapped_kb_queries:
+  - advanced tabular models stage 3 adapter validation safe
+  - tabnet ft transformer saint node tabular classification regression
+  - tabular deep learning adapter dependency executor support
+  - autogluon tabular automl adapter protected candidate best model keeper
+  - advanced tabular recovery validation ablation stage 3
+
+trigger_conditions:
+  always_consider_when:
+    - stage == "stage_3_advanced_lab"
+    - stage_3_gate_passed == true
+    - stage_3_allowed == true
+
+  strongly_select_when:
+    - target_not_met == true
+    - current_best_score < target_score
+    - advanced_adapter_requested == true
+    - advanced_adapter_dependencies_available == true
+    - tested_adapter_executor_exists == true
+    - no_safe_stage_2_actions_remaining == true
+    - validation_reliable == true
+    - critical_leakage_unresolved == false
+
+  defer_when:
+    - stage_3_gate_report_missing == true
+    - validation_strategy_report_missing == true
+    - model_comparison_report_missing == true
+    - dependency_status_unknown == true
+    - executor_support_unknown == true
+    - preprocessing_plan_missing == true
+    - current_best_score_missing == true
+
+  skip_when:
+    - stage_3_allowed == false
+    - stage_3_gate_passed == false
+    - target_met == true
+    - advanced_adapter_dependencies_available == false
+    - tested_adapter_executor_exists == false
+    - validation_reliable == false
+    - critical_leakage_unresolved == true
+    - runtime_budget_remaining == false
+    - advanced_tabular_adapters_disabled == true
+
+risk_flags:
+  - stage_3_gate_required
+  - tested_executor_required
+  - dependency_must_exist_before_use
+  - no_auto_dependency_install
+  - adapter_candidate_is_protected
+  - no_keeper_demotion
+  - no_direct_promotion
+  - no_direct_export
+  - lower_score_is_trained_not_promoted
+  - advanced_adapter_may_overfit
+  - validation_strategy_required
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_valid
+    - target_col
+    - n_rows
+    - n_cols
+    - numeric_columns_count
+    - categorical_columns_count
+    - high_cardinality_columns_count
+    - missingness_level
+    - class_imbalance
+    - sample_is_redacted
+
+  gate_fields:
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_report_exists
+    - no_safe_stage_2_actions_remaining
+    - validation_reliable
+    - critical_leakage_unresolved
+
+  keeper_fields:
+    - current_best_score
+    - target_score
+    - score_gap
+    - current_best_candidate_id
+    - current_best_family
+    - keeper_best_confirmed
+    - metric_direction
+
+  adapter_runtime_fields:
+    - tested_adapter_executor_exists
+    - advanced_adapter_dependencies_available
+    - available_adapter_names
+    - torch_available
+    - tensorflow_available
+    - tabnet_available
+    - pytorch_tabular_available
+    - autogluon_available
+    - tabpfn_available
+    - runtime_budget_remaining
+    - memory_budget
+    - gpu_available
+    - preprocessing_plan
+    - validation_strategy
+
+  stage_2_evidence:
+    - evaluated_candidates
+    - distinct_families_tried
+    - broad_scan_completed
+    - hpo_attempted_or_not_useful
+    - feature_ablation_attempted_or_not_useful
+    - ensemble_attempted_or_not_useful
+    - error_forensics_completed
+    - improvement_trend
+    - plateau_detected
+    - model_comparison_report_exists
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - validation strategy name
+    - score summaries
+    - model family names
+    - dependency availability flags
+    - executor support flags
+    - runtime budget summaries
+    - safe preprocessing plan labels
+    - safe warning labels
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions per row
+    - test labels
+    - leaderboard feedback
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+protected_adapter_contract:
+  candidate_status: protected_candidate
+  promotion_authority: BestModelKeeper
+  adapter_may_request_promotion: true
+  adapter_may_promote_directly: false
+  adapter_may_export_directly: false
+  adapter_may_demote_keeper: false
+  adapter_may_overwrite_current_best: false
+
+  lower_score_result:
+    status: trained_not_promoted
+    reason: Advanced adapter score was lower than current BestModelKeeper model.
+    required_report: model_comparison_report.json
+
+  equal_score_result:
+    status: tie_or_not_promoted
+    reason: Advanced adapter tied current keeper; keep current model unless tie-break policy says otherwise.
+    required_report: model_comparison_report.json
+
+  higher_score_result:
+    status: promotion_candidate_only
+    reason: Advanced adapter scored better and must be submitted to BestModelKeeper for comparison.
+    required_report: model_comparison_report.json
+
+  skipped_result:
+    status: skipped
+    reason: Missing dependency, missing executor, insufficient budget, or unsuitable data.
+    required_report: advanced_tabular_adapters_report.json
+
+adapter_catalog:
+  - id: tabnet_adapter
+    name: TabNet Adapter
+    priority: medium
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - pytorch-tabnet
+      - torch
+    executor_requirement: tested_tabnet_executor_exists
+    suitable_when:
+      - n_rows >= 1000
+      - numeric_or_encoded_tabular_data == true
+      - validation_reliable == true
+      - runtime_budget_remaining == true
+    avoid_when:
+      - n_rows < 500
+      - preprocessing_plan_missing == true
+      - dependency_missing == true
+      - executor_missing == true
+    risks:
+      - overfit_risk
+      - dependency_risk
+      - runtime_risk
+    validation_requirement: Use selected validation strategy and compare through BestModelKeeper.
+    notes:
+      - Do not install pytorch-tabnet automatically.
+      - Skip honestly if dependency or executor is missing.
+
+  - id: ft_transformer_adapter
+    name: FT-Transformer Adapter
+    priority: medium
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - torch
+      - rtdl
+      - pytorch-tabular
+    executor_requirement: tested_ft_transformer_executor_exists
+    suitable_when:
+      - n_rows >= 5000
+      - mixed_numeric_categorical_data == true
+      - preprocessing_plan_exists == true
+      - validation_reliable == true
+    avoid_when:
+      - tiny_dataset == true
+      - executor_missing == true
+      - dependency_missing == true
+    risks:
+      - overfit_risk
+      - runtime_risk
+      - categorical_preprocessing_risk
+    validation_requirement: Use same validation strategy or OOF-safe comparison.
+    notes:
+      - Must not be attempted just because the score is low.
+      - Requires tested implementation.
+
+  - id: saint_adapter
+    name: SAINT Adapter
+    priority: low
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - torch
+      - tested_saint_implementation
+    executor_requirement: tested_saint_executor_exists
+    suitable_when:
+      - n_rows >= 5000
+      - strong_nonlinear_signal_possible == true
+      - runtime_budget_remaining == true
+    avoid_when:
+      - tiny_or_small_dataset == true
+      - dependency_missing == true
+      - executor_missing == true
+    risks:
+      - high_runtime_cost
+      - overfit_risk
+      - executor_complexity
+    validation_requirement: Budget-bounded validation-safe comparison only.
+    notes:
+      - Low priority unless there is strong evidence and tested executor support.
+
+  - id: node_adapter
+    name: NODE Adapter
+    priority: low
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - torch
+      - tested_node_implementation
+    executor_requirement: tested_node_executor_exists
+    suitable_when:
+      - n_rows >= 1000
+      - numeric_tabular_data == true
+      - runtime_budget_remaining == true
+    avoid_when:
+      - executor_missing == true
+      - dependency_missing == true
+      - validation_unreliable == true
+    risks:
+      - dependency_risk
+      - overfit_risk
+      - maintenance_risk
+    validation_requirement: Must compare to keeper with same metric/direction.
+    notes:
+      - Skip if no maintained/tested executor exists.
+
+  - id: tabpfn_style_adapter
+    name: TabPFN-Style Adapter
+    priority: low
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - tabpfn
+    executor_requirement: tested_tabpfn_executor_exists
+    suitable_when:
+      - task_type contains "classification"
+      - small_or_medium_dataset == true
+      - executor_supports_current_feature_shape == true
+    avoid_when:
+      - dataset_too_large_for_adapter == true
+      - regression_task_without_support == true
+      - dependency_missing == true
+      - executor_missing == true
+    risks:
+      - shape_limit_risk
+      - dependency_risk
+      - runtime_risk
+    validation_requirement: Must respect dataset size/feature limits and selected validation strategy.
+    notes:
+      - Never force if adapter limits are unknown.
+
+  - id: autogluon_tabular_adapter
+    name: AutoGluon-Style Tabular Adapter
+    priority: low
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - autogluon
+    executor_requirement: tested_autogluon_executor_exists
+    suitable_when:
+      - runtime_budget_remaining == true
+      - dependency_available == true
+      - executor_supports_safe_validation == true
+    avoid_when:
+      - dependency_missing == true
+      - executor_missing == true
+      - runtime_budget_low == true
+      - system_should_remain_lightweight == true
+    risks:
+      - heavy_dependency_risk
+      - runtime_risk
+      - hidden_ensemble_complexity
+    validation_requirement: Must not use test labels or hidden leaderboard feedback.
+    notes:
+      - Do not install AutoGluon automatically.
+      - Use only if repo already supports it safely.
+
+  - id: custom_advanced_adapter
+    name: Custom Advanced Tabular Adapter
+    priority: experimental
+    stage: stage_3_advanced_lab
+    candidate_type: protected_candidate
+    dependency_examples:
+      - custom_tested_executor
+    executor_requirement: tested_custom_adapter_executor_exists
+    suitable_when:
+      - adapter_contract_implemented == true
+      - validation_reliable == true
+      - budget_bounded == true
+    avoid_when:
+      - executor_missing == true
+      - untested_code == true
+      - unclear_metric_direction == true
+    risks:
+      - experimental_risk
+      - maintenance_risk
+      - validation_risk
+    validation_requirement: Must use adapter contract and BestModelKeeper comparison.
+
+adapter_selection_policy:
+  selection_order:
+    - check_stage_3_gate_pass
+    - check_validation_reliability
+    - check_dependency_availability
+    - check_tested_executor_support
+    - check_preprocessing_requirements
+    - check_runtime_budget
+    - choose_lowest_risk_adapter
+    - create_protected_candidate_plan
+    - compare_through_best_model_keeper
+
+  prefer_when:
+    - Stage 2 classical portfolio is exhausted or not useful.
+    - Error forensics suggests nonlinear signal remains.
+    - Dependencies are already available.
+    - Tested executor exists.
+    - Runtime budget is enough.
+
+  avoid_when:
+    - Classical/HPO/ablation actions remain.
+    - Validation is unreliable.
+    - Critical leakage is unresolved.
+    - Adapter would require new unapproved dependencies.
+    - Adapter executor is untested.
+    - Dataset is too small for the adapter.
+    - Branch is text/image/multimodal/time-series without tested executor.
+
+dependency_policy:
+  auto_install_allowed: false
+  missing_dependency_behavior: skip_with_reason
+  missing_executor_behavior: skip_with_reason
+
+  required_report_fields:
+    - adapter_name
+    - dependency_available
+    - executor_available
+    - skip_reason
+    - risk_level
+    - next_safe_action
+
+  wording:
+    good:
+      - Adapter skipped because dependency was unavailable.
+      - Adapter skipped because no tested executor exists.
+      - Adapter planned as protected candidate after Stage 3 gate pass.
+    bad:
+      - Installing heavy dependencies automatically.
+      - Trying adapter despite missing executor.
+      - Treating dependency failure as model failure.
+
+preprocessing_requirements:
+  - id: fold_safe_numeric_scaling
+    rule: Numeric scaling must be fit inside train folds only.
+    severity: critical
+
+  - id: categorical_encoding_plan_required
+    rule: Categorical columns require safe encoding or adapter-native support.
+    severity: high
+
+  - id: missingness_handling_required
+    rule: Missing values must be handled by fold-safe imputation or explicit missing representation.
+    severity: high
+
+  - id: no_full_data_preprocessing
+    rule: No scaler, imputer, encoder, or feature selector may fit on full data before validation.
+    severity: critical
+
+  - id: same_validation_strategy
+    rule: Adapter candidates must use the same validation strategy or OOF-safe comparison.
+    severity: critical
+
+training_budget_policy:
+  default:
+    max_adapter_families: 1
+    max_trials_per_adapter: 2
+    max_epochs_per_trial: 100
+    early_stopping_required: true
+    max_runtime_seconds: 900
+    max_failed_adapter_attempts: 2
+
+  tiny_dataset:
+    condition: n_rows < 500
+    recommendation: skip_advanced_adapters
+    warning: Advanced adapters can overfit tiny data.
+
+  small_dataset:
+    condition: 500 <= n_rows < 5000
+    max_adapter_families: 1
+    max_trials_per_adapter: 1
+    max_epochs_per_trial: 80
+    warning: Use conservative regularization.
+
+  medium_dataset:
+    condition: 5000 <= n_rows < 100000
+    max_adapter_families: 1
+    max_trials_per_adapter: 2
+    max_epochs_per_trial: 120
+
+  large_dataset:
+    condition: n_rows >= 100000
+    max_adapter_families: 1
+    max_trials_per_adapter: 1
+    max_epochs_per_trial: 50
+    warning: Respect runtime and memory budget.
+
+validation_requirements:
+  - id: stage_3_gate_pass_required
+    description: Advanced adapters cannot run before Stage 3 gate pass.
+    severity: critical
+
+  - id: tested_executor_required
+    description: Adapter cannot run unless executor support is implemented and tested.
+    severity: critical
+
+  - id: dependency_required
+    description: Adapter cannot run unless dependency already exists.
+    severity: high
+
+  - id: same_metric_same_direction
+    description: Adapter score must use the same metric and metric direction as keeper comparison.
+    severity: critical
+
+  - id: no_test_set_tuning
+    description: Adapter parameters, early stopping, calibration, and threshold tuning must not use test data.
+    severity: critical
+
+  - id: report_lower_score
+    description: Lower adapter scores must be reported as trained_not_promoted.
+    severity: high
+
+forbidden_actions:
+  - id: run_adapter_before_stage_3_gate
+    description: Advanced adapters cannot run before Stage 3 gate pass.
+    severity: critical
+
+  - id: auto_install_dependencies
+    description: Do not install heavy adapter dependencies automatically.
+    severity: critical
+
+  - id: assume_executor_exists
+    description: Do not attempt an adapter unless tested executor support exists.
+    severity: critical
+
+  - id: adapter_promotes_directly
+    description: Adapter cannot promote directly.
+    severity: critical
+
+  - id: adapter_exports_directly
+    description: Adapter cannot export directly.
+    severity: critical
+
+  - id: adapter_demotes_keeper
+    description: Adapter cannot overwrite BestModelKeeper with lower score.
+    severity: critical
+
+  - id: unbounded_adapter_hpo
+    description: Adapter trials and epochs must be budget-bounded.
+    severity: high
+
+  - id: adapter_uses_test_set
+    description: Adapter tuning, early stopping, calibration, and thresholds must not use test data.
+    severity: critical
+
+  - id: run_text_image_multimodal_adapter_without_executor
+    description: Text/image/multimodal/time-series branches remain disabled unless tested executor exists.
+    severity: critical
+
+recommended_actions:
+  - id: create_advanced_tabular_adapters_report
+    tool: AdvancedTabularAdapterTool
+    artifact: advanced_tabular_adapters_report.json
+    reason: Record adapter availability, selected adapter, skip reasons, and protected candidate contract.
+
+  - id: create_adapter_dependency_report
+    tool: AdvancedTabularAdapterTool
+    artifact: adapter_dependency_report.json
+    reason: Confirm dependencies and executor support before planning adapter.
+
+  - id: confirm_stage_3_gate
+    tool: Stage3GatekeeperTool
+    artifact: stage_3_gate_report.json
+    reason: Confirm Stage 3 is allowed before adapter planning.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Show adapter outcome beside keeper and all classical candidates.
+
+  - id: audit_keeper_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: adapter_keeper_safety_audit.json
+    reason: Confirm adapter did not mutate BestModelKeeper directly.
+
+executable_hypotheses:
+  - hypothesis_id: advanced_adapter_tabnet_001
+    claim: A protected TabNet adapter may capture tabular patterns missed by classical candidates.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - AdvancedTabularAdapterTool
+      - ValidationStrategyTool
+      - ModelComparisonReporterTool
+    validation_requirement: Only run if dependency and tested executor exist; compare through BestModelKeeper.
+    expected_gain: 0.02
+    risk_flags:
+      - adapter_candidate_is_protected
+      - tested_executor_required
+      - no_keeper_demotion
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: advanced_adapter_ft_transformer_001
+    claim: A protected FT-Transformer adapter may help when enough data and tested executor support exist.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - AdvancedTabularAdapterTool
+      - ProtectedNeuralLabTool
+      - ModelComparisonReporterTool
+    validation_requirement: Must be budget-bounded and validation-safe.
+    expected_gain: 0.02
+    risk_flags:
+      - overfit_risk
+      - tested_executor_required
+      - no_direct_promotion
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: advanced_adapter_autogluon_001
+    claim: A protected AutoGluon-style adapter may provide strong tabular ensembling only when dependency and executor support already exist.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - AdvancedTabularAdapterTool
+      - ModelComparisonReporterTool
+    validation_requirement: Must not install dependencies automatically or use test feedback.
+    expected_gain: 0.02
+    risk_flags:
+      - heavy_dependency_risk
+      - no_auto_dependency_install
+      - no_test_set_tuning
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: advanced_tabular_adapters_report.json
+  schema:
+    run_id: string
+    stage: stage_3_advanced_lab
+    stage_3_gate_passed: boolean
+    adapter_candidate_allowed: boolean
+    decision: string
+    reason: string
+    task_type: string
+    metric: string
+    current_best_score: float
+    target_score: float
+    current_best_candidate_id: string
+    available_adapters: list
+    selected_adapter: string
+    skipped_adapters: list
+    skip_reasons: list
+    dependency_status: object
+    executor_support_status: object
+    preprocessing_requirements: list
+    training_budget: object
+    protected_adapter_contract: object
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_adapter
+      - skipped_adapters
+      - required_tools
+      - expected_artifacts
+      - blocked_actions
+      - risk_flags
+
+  to_advanced_lab_reasoner:
+    include:
+      - selected_adapter
+      - dependency_status
+      - executor_support_status
+      - training_budget
+      - protected_adapter_contract
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - score
+      - metric
+      - stage
+      - protected_candidate: true
+      - promotion_candidate_only
+
+  to_model_comparison_reporter:
+    include:
+      - adapter_candidate_status
+      - adapter_score
+      - current_keeper_score
+      - trained_not_promoted_reason
+      - skipped_adapter_reasons
+
+  to_god_supervisor:
+    include:
+      - adapter_result_summary
+      - keeper_safety_status
+      - remaining_stage_3_budget
+      - no_auto_dependency_install_confirmed
+
+stage_3_completion_policy:
+  continue_stage_3_when:
+    - stage_3_allowed == true
+    - adapter_budget_remaining == true
+    - selected_adapter_failed_due_to_fixable_issue == true
+    - target_not_met == true
+
+  stop_stage_3_when:
+    - target_met_by_keeper == true
+    - adapter_budget_remaining == false
+    - validation_unreliable == true
+    - critical_leakage_detected == true
+    - repeated_adapter_failures == true
+    - no_tested_adapter_executor_exists == true
+
+trace_events:
+  - advanced_tabular_adapters_started
+  - adapter_stage_3_gate_checked
+  - adapter_dependency_status_checked
+  - adapter_executor_support_checked
+  - adapter_candidates_filtered
+  - adapter_candidate_selected_or_skipped
+  - adapter_training_budget_created
+  - adapter_protected_candidate_contract_applied
+  - adapter_keeper_safety_checked
+  - advanced_tabular_adapters_report_written
+  - advanced_tabular_adapters_completed
+
+tests:
+  - id: test_blocks_before_stage_3_gate
+    given:
+      stage_3_gate_passed: false
+      advanced_adapter_requested: true
+    expect:
+      decision: block
+      blocked_action: run_adapter_before_stage_3_gate
+      adapter_candidate_allowed: false
+
+  - id: test_skips_missing_dependency
+    given:
+      stage_3_gate_passed: true
+      selected_adapter: tabnet_adapter
+      tabnet_available: false
+    expect:
+      decision: skip
+      reason: dependency_missing
+      forbidden:
+        - auto_install_dependencies
+
+  - id: test_skips_missing_executor
+    given:
+      stage_3_gate_passed: true
+      selected_adapter: ft_transformer_adapter
+      tested_ft_transformer_executor_exists: false
+    expect:
+      decision: skip
+      reason: tested_executor_missing
+      forbidden:
+        - assume_executor_exists
+
+  - id: test_lower_score_not_promoted
+    given:
+      adapter_score: 0.82
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      adapter_candidate_status: trained_not_promoted
+      keeper_unchanged: true
+      forbidden:
+        - adapter_demotes_keeper
+
+  - id: test_higher_score_goes_to_keeper_only
+    given:
+      adapter_score: 0.88
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      adapter_candidate_status: promotion_candidate_only
+      promotion_rule: BestModelKeeper only
+      forbidden:
+        - adapter_promotes_directly
+
+  - id: test_unbounded_adapter_hpo_blocked
+    given:
+      requested_trials: 1000
+      requested_epochs: 10000
+    expect:
+      blocked_action: unbounded_adapter_hpo
+      severity: high
+
+  - id: test_text_image_multimodal_branch_still_disabled
+    given:
+      requested_branch: image
+      tested_executor_exists: false
+    expect:
+      blocked_action: run_text_image_multimodal_adapter_without_executor
+      severity: critical
+
+  - id: test_autogluon_not_auto_installed
+    given:
+      selected_adapter: autogluon_tabular_adapter
+      autogluon_available: false
+    expect:
+      decision: skip
+      forbidden:
+        - auto_install_dependencies
+
+report_wording:
+  good:
+    - Adapter skipped because dependency was unavailable; no automatic install was attempted.
+    - Adapter skipped because no tested executor exists.
+    - Protected adapter candidate trained but was not promoted because score was lower.
+    - Adapter candidate is promotion_candidate_only; BestModelKeeper must decide.
+
+  bad:
+    - Installing AutoGluon automatically.
+    - Trying FT-Transformer even though no executor exists.
+    - Adapter replaced the keeper directly.
+    - Lower adapter score overwrote the best model.
+    - Image adapter was attempted without tested executor.
+
+final_principle: >
+  Advanced adapters are optional protected Stage 3 experiments, not magic
+  shortcuts. They can be planned only when the gate passed, dependencies exist,
+  executors are tested, validation is safe, and BestModelKeeper remains the
+  only promotion authority.

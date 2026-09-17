@@ -1,0 +1,36 @@
+frequency_processing:
+  infer_frequency: {tools: [pandas_infer_freq, median_delta, mode_delta]}
+  resample_down: {safe_when: aggregation_matches_domain, examples: [sum, mean, max, min, ohlc]}
+  resample_up: {risk: sparse_explosion, methods: [asfreq, ffill, interpolation]}
+  timezone_normalization: {required_when: timestamps_have_timezones}
+  duplicate_timestamp_handling: {methods: [aggregate, keep_latest, flag_duplicate]}
+
+imputation:
+  forward_fill: {safe_when: last_known_value_available, leakage_risk: low}
+  backward_fill: {safe_when: future_values_available_in_production, leakage_risk: high}
+  interpolation_linear: {safe_when: smooth_sensor_signal, leakage_risk: medium}
+  seasonal_imputation: {safe_when: strong_seasonal_pattern}
+  groupwise_temporal_imputation: {requires: panel_id, fit_scope: train_fold_only}
+
+transformations:
+  log1p_target: {best_for: positive_skewed_target}
+  differencing: {best_for: nonstationary_series}
+  seasonal_differencing: {best_for: seasonal_nonstationarity}
+  winsorize_target: {safe_when: measurement_error_only}
+  detrending: {best_for: trend_separation}
+  deseasonalization: {best_for: strong_seasonality}
+
+validation:
+  chronological_holdout: {best_for: mvp_simple_temporal}
+  expanding_window: {best_for: accumulating_history}
+  rolling_window: {best_for: drift_or_recent_relevance}
+  blocked_cv: {best_for: limited_time_blocks}
+  grouped_temporal_split: {best_for: panel_series}
+  purged_embargo: {best_for: overlapping_future_labels}
+
+forbidden:
+  random_split: {when: temporal_dependency_detected}
+  global_target_encoding: {when: any_time_or_panel_dependency}
+  global_scaling_before_split: {when: any_validation}
+  smote_before_split: {when: any_validation}
+  rolling_without_shift: {when: target_or_future_sensitive_features}

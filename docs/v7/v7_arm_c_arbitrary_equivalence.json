@@ -1,0 +1,49 @@
+{
+  "artifact": "v7_arm_c_arbitrary_equivalence",
+  "question": "does a ZERO-model-call arbitrary shortlist already contain the candidate arm C selected after six generative calls, on the space V-6 arm C ran?",
+  "space": "v6.candidates.1.0.0",
+  "full_space": [
+    "hgb_default",
+    "hgb_shallow",
+    "extra_trees",
+    "random_forest",
+    "linear"
+  ],
+  "arbitrary_rule": "first three of the closed space, no model calls (as V-7 measured)",
+  "studies": [
+    {
+      "study": "v6_cls",
+      "arm_c_choice": "hgb_shallow",
+      "arm_c_generative_calls": 6,
+      "arm_c_shortlist_considered": [
+        "extra_trees",
+        "hgb_default",
+        "hgb_shallow"
+      ],
+      "arbitrary_shortlist": [
+        "hgb_default",
+        "hgb_shallow",
+        "extra_trees"
+      ],
+      "arbitrary_shortlist_contains_arm_c_choice": true,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    },
+    {
+      "study": "v6_reg",
+      "arm_c_choice": "hgb_shallow",
+      "arm_c_generative_calls": 6,
+      "arm_c_shortlist_considered": [
+        "extra_trees",
+        "hgb_default",
+        "hgb_shallow"
+      ],
+      "arbitrary_shortlist": [
+        "hgb_default",
+        "hgb_shallow",
+        "extra_trees"
+      ],
+      "arbitrary_shortlist_contains_arm_c_choice": true,
+      "candidate_space_version": "v6.candidates.1.0.0"
+    }
+  ]
+}

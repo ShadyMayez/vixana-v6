@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "v7b_deliberation_result",
+  "candidate_space_version": "v7b.candidates.1.0.0",
+  "candidate_space_size": 20,
+  "shortlist_size": 3,
+  "arbitrary_coverage": "3/20",
+  "seeds": [
+    11,
+    23,
+    42,
+    57,
+    91
+  ],
+  "decision_rule": "committed in docs/v7/v7b_preregistration.md before this ran: the team must exceed its own run-to-run dispersion against BOTH arbitrary baselines",
+  "mean_scores": {
+    "full_team": {
+      "v6_cls": 0.6550533891213389,
+      "v6_reg": 11.84354795331638
+    },
+    "arbitrary_three_shortlist": {
+      "v6_cls": 0.6562497071129707,
+      "v6_reg": 12.454514337656619
+    },
+    "random_three_shortlist": {
+      "v6_cls": 0.6565757322175733,
+      "v6_reg": 12.299404316926113
+    },
+    "consolidated_single_agent": {
+      "v6_cls": 0.6424455230125523,
+      "v6_reg": 12.490825906885147
+    }
+  },
+  "verdicts": {
+    "v6_cls": {
+      "per_baseline": {
+        "arbitrary_three_shortlist": {
+          "mean_delta": -0.001196317991631801,
+          "stdev_delta": 0.002675048351994732,
+          "verdict": "DELIBERATION_DOES_NOT_HELP"
+        },
+        "random_three_shortlist": {
+          "mean_delta": -0.0015223430962343354,
+          "stdev_delta": 0.010158717993347426,
+          "verdict": "DELIBERATION_DOES_NOT_HELP"
+        }
+      },
+      "verdict": "DELIBERATION_DOES_NOT_HELP"
+    },
+    "v6_reg": {
+      "per_baseline": {
+        "arbitrary_three_shortlist": {
+          "mean_delta": 0.6109663843402391,
+          "stdev_delta": 0.04324569285535038,
+          "verdict": "DELIBERATION_HELPS",
+          "margin_over_dispersion": 14.13
+        },
+        "random_three_shortlist": {
+          "mean_delta": 0.45585636360973325,
+          "stdev_delta": 0.2877333807919374,
+          "verdict": "DELIBERATION_HELPS",
+          "margin_over_dispersion": 1.58
+        }
+      },
+      "verdict": "DELIBERATION_HELPS",
+      "\u26d4_the_verdict_rests_on_the_thinner_margin": "Against arbitrary_three_shortlist the margin is ~14x dispersion; against random_three_shortlist it is ~1.6x over five seeds. The pre-registered rule required beating BOTH, so the verdict rests entirely on the THINNER margin \u2014 and the thinner one is against the random control, which is the honest baseline and the one V-7 lacked. Report this as 'deliberation helps on regression, with the margin over the random control at roughly 1.6x its dispersion over five seeds.' NEVER as 'helps, delta=+0.61'."
+    }
+  },
+  "evidence_scope": "DEVELOPMENT out-of-fold, SEARCH partition only. The V-6 protected confirmation is spent and is not reused.",
+  "limitations": [
+    "Two studies, one synthetic. A pilot.",
+    "The space is larger but still CLOSED and hyperparameter-only. A role whose value lies in proposing a feature, a transform, or a different framing still cannot show it here.",
+    "A null result bounds the value of THIS deliberation mechanism over THIS space. It does not establish that agent deliberation is worthless in general."
+  ],
+  "\u26d4_scope_of_the_positive_result": "V-7b licenses exactly this: deliberation improves SELECTION WITHIN A FIXED CANDIDATE SET, on one study of two, with a thin margin against the honest baseline. It says NOTHING about the case the architecture actually rests on \u2014 proposing a feature, a transform, or a different problem framing. 'First positive evidence for deliberation' must never travel without that qualifier attached; it is the sentence most likely to be quoted alone."
+}

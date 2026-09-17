@@ -1,0 +1,59 @@
+{
+  "best_single_mean": 0.6216357043235704,
+  "correction_note": "v1 recorded rank_average 0.6553 as exceeding the paired MDE. That comparison put both arms at a shared tau=0.5, which for rank-averaged scores forces a 50/50 split and flatters balanced accuracy under 1.84:1 imbalance. With each arm at its own cross-fitted threshold the delta is +0.0195 against a paired MDE of 0.0214 -- within noise. Under the Nadeau-Bengio correction it is further inside noise.",
+  "disagreement_seed42": {
+    "catboost": {
+      "catboost": 0.0,
+      "lightgbm": 0.16538461538461538,
+      "linear": 0.14835164835164835,
+      "random_forest": 0.13406593406593406,
+      "xgboost": 0.18076923076923077
+    },
+    "lightgbm": {
+      "catboost": 0.16538461538461538,
+      "lightgbm": 0.0,
+      "linear": 0.20824175824175825,
+      "random_forest": 0.1576923076923077,
+      "xgboost": 0.16593406593406593
+    },
+    "linear": {
+      "catboost": 0.14835164835164835,
+      "lightgbm": 0.20824175824175825,
+      "linear": 0.0,
+      "random_forest": 0.14505494505494507,
+      "xgboost": 0.22142857142857142
+    },
+    "random_forest": {
+      "catboost": 0.13406593406593406,
+      "lightgbm": 0.1576923076923077,
+      "linear": 0.14505494505494507,
+      "random_forest": 0.0,
+      "xgboost": 0.15
+    },
+    "xgboost": {
+      "catboost": 0.18076923076923077,
+      "lightgbm": 0.16593406593406593,
+      "linear": 0.22142857142857142,
+      "random_forest": 0.15,
+      "xgboost": 0.0
+    }
+  },
+  "members": [
+    "lightgbm",
+    "catboost",
+    "xgboost",
+    "random_forest",
+    "linear"
+  ],
+  "quarantined": [
+    "Id",
+    "Age"
+  ],
+  "rank_average_at_shared_tau_is_not_a_discrimination_gain": true,
+  "rank_average_mean": 0.6552569037656905,
+  "schema_version": "vixana.accuracy.phase10-ensembling.1",
+  "simple_average_mean": 0.6204139470013945,
+  "study_id": "v6_cls",
+  "superseded_verdict": "a blend exceeded the paired MDE",
+  "verdict": "best single model retained"
+}

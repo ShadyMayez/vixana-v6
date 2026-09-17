@@ -1,0 +1,415 @@
+{
+  "timestamp": "2026-09-13 03:51:43",
+  "incidents": [
+    {
+      "type": "PYTHON_EXCEPTION",
+      "severity": "ERROR",
+      "dataset": "vehicle",
+      "fold": 4,
+      "line_number": 1454,
+      "error_class": "TypeError",
+      "snippet": "2026-09-12 04:00:04,185 [ERROR] [V5 Holdout Validation] CRITICAL ERROR during holdout evaluation: Holdout prediction failed: Feature names are only supported if all input features have string names, but your input has ['str', 'str_'] as feature name / column name types. If you want feature names to be stored and validated, you must convert them all to strings, by using X.columns = X.columns.astype(str) for example. Otherwise you can remove feature / column names from your input data, or convert them all to a non-string data type.\nTraceback (most recent call last):\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/tabpfn/validation.py\", line 105, in ensure_compatible_predict_input_sklearn\n    result = validate_data(\n             ^^^^^^^^^^^^^^\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/sklearn/utils/validation.py\", line 2877, in validate_data\n    _check_feature_names(_estimator, X, reset=reset)\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/sklearn/utils/validation.py\", line 2677, in _check_feature_names\n    X_feature_names = _get_feature_names(X)\n                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/",
+      "message": "Holdout prediction failed: Feature names are only supported if all input features have string names, but your input has ['str', 'str_'] as feature name / column name types. If you want feature names to be stored and validated, you must convert them all to strings, by using X.columns = X.columns.astype(str) for example. Otherwise you can remove feature / column names from your input data, or convert them all to a non-string data type."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "vehicle",
+      "fold": 4,
+      "line_number": 1500,
+      "outcome": "ConfirmationFailureOutcome.INCONCLUSIVE",
+      "reason": "CONFIRMATION_UNCOMPUTABLE",
+      "message": "Fold 4 'vehicle' internal confirmation failed: ConfirmationFailureOutcome.INCONCLUSIVE (CONFIRMATION_UNCOMPUTABLE). Proceeded with best finalist."
+    },
+    {
+      "type": "PYTHON_EXCEPTION",
+      "severity": "ERROR",
+      "dataset": "vehicle",
+      "fold": 4,
+      "line_number": 1514,
+      "error_class": "TypeError",
+      "snippet": "2026-09-12 04:00:04,316 [ERROR] [V5 Holdout Validation] CRITICAL ERROR during holdout evaluation: Holdout prediction failed: Feature names are only supported if all input features have string names, but your input has ['str', 'str_'] as feature name / column name types. If you want feature names to be stored and validated, you must convert them all to strings, by using X.columns = X.columns.astype(str) for example. Otherwise you can remove feature / column names from your input data, or convert them all to a non-string data type.\nTraceback (most recent call last):\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/tabpfn/validation.py\", line 105, in ensure_compatible_predict_input_sklearn\n    result = validate_data(\n             ^^^^^^^^^^^^^^\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/sklearn/utils/validation.py\", line 2877, in validate_data\n    _check_feature_names(_estimator, X, reset=reset)\n  File \"/home/shady/Vixana/backend/.venv312/lib/python3.12/site-packages/sklearn/utils/validation.py\", line 2677, in _check_feature_names\n    X_feature_names = _get_feature_names(X)\n                      ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/",
+      "message": "Holdout prediction failed: Feature names are only supported if all input features have string names, but your input has ['str', 'str_'] as feature name / column name types. If you want feature names to be stored and validated, you must convert them all to strings, by using X.columns = X.columns.astype(str) for example. Otherwise you can remove feature / column names from your input data, or convert them all to a non-string data type."
+    },
+    {
+      "type": "EMERGENCY_FALLBACK_TRIGGERED",
+      "severity": "WARNING",
+      "dataset": "vehicle",
+      "fold": 4,
+      "line_number": 1572,
+      "message": "Fold 4 'vehicle' evaluation yielded no standard score; invoked emergency guaranteed fallback."
+    },
+    {
+      "type": "TIMEOUT_BUDGET_EXCEEDED",
+      "severity": "WARNING",
+      "dataset": "segment",
+      "fold": 7,
+      "line_number": 4599,
+      "elapsed_seconds": 10909.0,
+      "message": "Dataset 'segment' hit the 3-hour limit (10909.0s). Remaining folds deferred."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 0,
+      "line_number": 5186,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 0 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 1,
+      "line_number": 5809,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 1 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 2,
+      "line_number": 6400,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 2 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 3,
+      "line_number": 7971,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 3 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 4,
+      "line_number": 8558,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 4 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    },
+    {
+      "type": "CONFIRMATION_FLOOR_FAILED",
+      "severity": "WARNING",
+      "dataset": "dna",
+      "fold": 5,
+      "line_number": 9144,
+      "outcome": "ConfirmationFailureOutcome.FAIL",
+      "reason": "CONFIRMATION_FLOOR_NOT_MET",
+      "message": "Fold 5 'dna' internal confirmation failed: ConfirmationFailureOutcome.FAIL (CONFIRMATION_FLOOR_NOT_MET). Proceeded with best finalist."
+    }
+  ],
+  "progress": {
+    "completed": [
+      {
+        "name": "credit-g",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.7704,
+        "std": 0.0515
+      },
+      {
+        "name": "phishing-websites",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.9958,
+        "std": 0.0015
+      },
+      {
+        "name": "kc1",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.8218,
+        "std": 0.0392
+      },
+      {
+        "name": "blood-transfusion",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.756,
+        "std": 0.038
+      },
+      {
+        "name": "wilt",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.9931,
+        "std": 0.0046
+      },
+      {
+        "name": "car",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.0564,
+        "std": 0.0192
+      },
+      {
+        "name": "kr-vs-kp",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.9975,
+        "std": 0.0034
+      },
+      {
+        "name": "bank-marketing",
+        "metric": "roc_auc",
+        "task_type": "binary",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.8936,
+        "std": 0.0277
+      },
+      {
+        "name": "steel-plates-fault",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.6733,
+        "std": 0.1968
+      },
+      {
+        "name": "cmc",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.9095,
+        "std": 0.0382
+      },
+      {
+        "name": "vehicle",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.4972,
+        "std": 0.1573
+      },
+      {
+        "name": "segment",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 10,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "missing_folds": [],
+        "mean": 0.2028,
+        "std": 0.1373
+      }
+    ],
+    "in_progress": [
+      {
+        "name": "boston",
+        "metric": "rmse",
+        "task_type": "regression",
+        "completed_count": 1,
+        "completed_folds": [
+          0
+        ],
+        "missing_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "mean": 3.8381,
+        "std": 0.0
+      },
+      {
+        "name": "dna",
+        "metric": "log_loss",
+        "task_type": "multiclass",
+        "completed_count": 5,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "missing_folds": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "mean": 0.1281,
+        "std": 0.0195
+      }
+    ],
+    "pending": []
+  }
+}

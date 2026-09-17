@@ -1,0 +1,8 @@
+id: sklearn
+title: scikit-learn
+trusted_level: official_docs
+topics: [pipelines, target encoding, threshold tuning, cross validation, dummy baselines, permutation importance]
+primary_urls:
+  - https://scikit-learn.org/stable/common_pitfalls.html
+  - https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html
+

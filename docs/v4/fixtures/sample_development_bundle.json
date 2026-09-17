@@ -1,0 +1,107 @@
+{
+ "manifest": {
+  "bundle_schema_version": "1.0.0",
+  "study": "v4_nfl_combine_drafted",
+  "evidence_scope": "DEVELOPMENT"
+ },
+ "task_envelope": {
+  "objective": "predict whether a participant was drafted",
+  "task_type": "binary",
+  "primary_metric": "balanced_accuracy",
+  "metric_direction": "MAXIMIZE"
+ },
+ "digests": {
+  "search_content_digest": "41fb2ef5d487446c",
+  "split_hash": "5a6c8292295c86ec",
+  "receipt": "receipt-0ca0ee45874046b3b25f521d1f7cf316"
+ },
+ "handoff_graph": [
+  {
+   "from": "local_model_adapter",
+   "to": "deterministic_admission",
+   "receipt_id": "receipt-0ca0ee45874046b3b25f521d1f7cf316"
+  }
+ ],
+ "experiments": [
+  {
+   "experiment_id": "experiment-2106a6c0cab24cb28c5de584b8c8684e",
+   "model_family": "random_forest",
+   "status": "executed",
+   "evidence_scope": "DEVELOPMENT"
+  }
+ ],
+ "oof_metrics": {
+  "primary": 0.5,
+  "metric": "balanced_accuracy",
+  "evidence_scope": "DEVELOPMENT"
+ },
+ "uncertainty": {
+  "method": "OOF folds",
+  "note": "development evidence only"
+ },
+ "frozen_development_candidate": {
+  "candidate_id": "feature-82dda6fcfa0e48f2b47636acce8ffa49",
+  "confirmation_status": "NOT_EVALUATED",
+  "confirmation_receipt": null
+ },
+ "rejected_proposals": [
+  {
+   "seeded_case_id": "SEED-01",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-02",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-03",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-04",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-05",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-06",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-07",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-08",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  }
+ ],
+ "verifier_findings": [
+  {
+   "finding": "all seeded invalid cases linked to deterministic rejection"
+  }
+ ],
+ "budget_ledger": {
+  "experiments_used": 1,
+  "generative_calls_used": 1
+ },
+ "resource_ledger": [
+  {
+   "lease_id": "lease-ab7dea717838400a9c64b870b3b8ea26",
+   "kind": "llm_inference",
+   "scope": "scheduling"
+  }
+ ],
+ "limitations": "696 index-valued rows were excluded by the owner-committed invalid-label rule; all scores are DEVELOPMENT OOF evidence, not confirmation.",
+ "no_protected_event_proof": {
+  "protected_reads": 0,
+  "sealed_content_exported": false,
+  "sealed_identity_usage": [
+   "denial_check",
+   "disjointness_check"
+  ]
+ },
+ "integrity_digest": "09aa6145c8c369e0"
+}

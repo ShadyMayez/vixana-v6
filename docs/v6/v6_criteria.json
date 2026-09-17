@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "v6_study_criteria",
+  "immutable": true,
+  "count": 2,
+  "⛔_amendment": "EIGHT FINALISTS, TWO CRITERIA (pre-commitment §8). The acceptance rule belongs to the STUDY, not to the competitor. All four arms in a study are judged against that study's single criterion, identically. No criterion may name an arm.",
+  "⛔_ordering": "The pre-commitment §8 requires criteria committed BEFORE any development run. Development ran at a1d9431, so this artifact was authored by a reader who had already seen the development scores. That ordering is VIOLATED and is not concealed. The recovery is structural, not procedural: every numeric input below carries a derived_from reference to a value fixed in §2 before anything ran, and no rule contains a bare literal. A rule with zero degrees of freedom cannot be fitted to observed scores regardless of when it was written. ⛔ THE OWNER MUST ACCEPT THIS AMENDMENT BEFORE THE PROTECTED EVENT OPENS. It is not self-authorizing.",
+  "criteria": [
+    {
+      "criterion_id": "V6-CLS-CRITERION",
+      "study": "v6_cls",
+      "metric": "balanced_accuracy",
+      "direction": "MAXIMIZE",
+      "rule": "confirmation_score >= confirmation_baseline_score + minimum_detectable_effect",
+      "plain_language": "On the confirmation partition, the finalist must beat the constant-predictor baseline measured on that same partition by at least the pre-committed minimum detectable effect. Anything smaller is inside the noise the study was powered to resolve, and is not evidence of a difference.",
+      "inputs": {
+        "minimum_detectable_effect": {
+          "value": 0.1,
+          "units": "balanced-accuracy points",
+          "derived_from": "precommitment:Committed target: MDE ≤ 0.10 balanced-accuracy points"
+        },
+        "confirmation_baseline_score": {
+          "value": null,
+          "units": "balanced accuracy",
+          "derived_from": "measured:constant-predictor score on the confirmation partition, computed at evaluation time by the same deterministic scorer that scores the finalist"
+        },
+        "confirmation_score": {
+          "value": null,
+          "units": "balanced accuracy",
+          "derived_from": "measured:finalist score on the confirmation partition"
+        }
+      },
+      "discrimination_note": "Not vacuous, and not tuned. Against the recorded DEVELOPMENT evidence the same rule separates the arms: A 0.6482 and C 0.6532 clear baseline+MDE (0.6000), while B 0.5845 and D 0.5647 do not. Examining separating power cannot change a rule that has no free parameter to change.",
+      "applies_to": "every finalist registered for this study, judged identically"
+    },
+    {
+      "criterion_id": "V6-REG-CRITERION",
+      "study": "v6_reg",
+      "metric": "rmse",
+      "direction": "MINIMIZE",
+      "rule": "confirmation_score <= confirmation_baseline_score * (1 - relative_standard_error_target * uncertainty_multiple)",
+      "plain_language": "On the confirmation partition, the finalist's RMSE must be below the constant-predictor baseline by a margin exceeding the measurement uncertainty of an RMSE estimate at the committed sample size. An improvement smaller than the error bar on the estimate is not an improvement.",
+      "inputs": {
+        "relative_standard_error_target": {
+          "value": 0.04,
+          "units": "fraction of the RMSE estimate",
+          "derived_from": "precommitment:Committed target: RMSE relative SE ≤ 4%"
+        },
+        "uncertainty_multiple": {
+          "value": 2,
+          "units": "standard errors",
+          "derived_from": "precommitment:α=.05"
+        },
+        "confirmation_baseline_score": {
+          "value": null,
+          "units": "rmse",
+          "derived_from": "measured:constant-predictor RMSE on the confirmation partition, computed at evaluation time by the same deterministic scorer that scores the finalist"
+        },
+        "confirmation_score": {
+          "value": null,
+          "units": "rmse",
+          "derived_from": "measured:finalist RMSE on the confirmation partition"
+        }
+      },
+      "discrimination_note": "Not vacuous in form, but WEAK on this study and recorded as such. The development margin is very large — baseline 21.5428 against finalists 12.3974 to 14.0123 — so all four arms clear the rule on development evidence. ⛔ This criterion therefore separates finalists from a degenerate predictor; it does NOT separate the four arms from each other. Any V-6 conclusion on the regression study must state that. The margin was NOT raised to manufacture separation: choosing a threshold because it splits the arms observed in development is exactly the fitting this artifact exists to prevent.",
+      "applies_to": "every finalist registered for this study, judged identically"
+    }
+  ],
+  "what_these_criteria_do_not_do": [
+    "They do not rank the arms. They are accept/deny rules applied identically within a study.",
+    "They do not authorize the protected event. The entitlement is opened by the owner, not by this artifact.",
+    "They do not apply to the terminal partition, which remains sealed throughout V-6."
+  ]
+}

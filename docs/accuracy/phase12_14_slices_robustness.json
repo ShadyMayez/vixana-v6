@@ -1,0 +1,373 @@
+{
+  "baseline": 0.6462225941422595,
+  "brittleness": {
+    "advantage_survives_seed_sweep": false,
+    "finalist_max": 0.6446861924686192,
+    "finalist_mean": 0.6357938075313807,
+    "finalist_min": 0.6212619246861925,
+    "finalist_sd": 0.008304787299145949,
+    "mean_advantage": -0.010216234309623384,
+    "n_seeds": 10,
+    "paired_mde": 0.012363011885085337,
+    "positive_seed_fraction": 0.2
+  },
+  "perturbations": {
+    "missing_10pct": {
+      "mean": 0.6104,
+      "worst_slice": 0.5313144329896907
+    },
+    "missing_20pct": {
+      "mean": 0.608689539748954,
+      "worst_slice": 0.4659420289855072
+    },
+    "missing_5pct": {
+      "mean": 0.6196719665271966,
+      "worst_slice": 0.5231958762886597
+    },
+    "numeric_outliers_2pct": {
+      "mean": 0.6438828451882845,
+      "worst_slice": null
+    },
+    "unseen_categories_15pct": {
+      "mean": 0.6406393305439331,
+      "worst_slice": 0.4876811594202899
+    }
+  },
+  "quarantined": [
+    "Id",
+    "Age"
+  ],
+  "schema_version": "vixana.accuracy.phase12-14.1",
+  "slice_columns": [
+    "Position",
+    "Position_Type",
+    "Player_Type",
+    "Year"
+  ],
+  "slices": [
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.4826086956521739,
+      "ci_half_width": 0.13453189839848287,
+      "n": 53,
+      "name": "Position",
+      "note": "",
+      "value": "C"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.5878227408143,
+      "ci_half_width": 0.06738206961535789,
+      "n": 205,
+      "name": "Position",
+      "note": "",
+      "value": "CB"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6424242424242425,
+      "ci_half_width": 0.08303211123888181,
+      "n": 128,
+      "name": "Position",
+      "note": "",
+      "value": "DE"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6108247422680413,
+      "ci_half_width": 0.08164445772452704,
+      "n": 137,
+      "name": "Position",
+      "note": "",
+      "value": "DT"
+    },
+    {
+      "actionable": false,
+      "balanced_accuracy": 0.7040441176470589,
+      "ci_half_width": 0.1557444311104065,
+      "n": 33,
+      "name": "Position",
+      "note": "n < 50; interval too wide to act on",
+      "value": "FB"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.7380699893955461,
+      "ci_half_width": 0.10772276396359315,
+      "n": 64,
+      "name": "Position",
+      "note": "",
+      "value": "FS"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6736111111111112,
+      "ci_half_width": 0.10405934167152163,
+      "n": 78,
+      "name": "Position",
+      "note": "",
+      "value": "ILB"
+    },
+    {
+      "actionable": false,
+      "balanced_accuracy": 0.6473684210526316,
+      "ci_half_width": 0.19115550369476098,
+      "n": 24,
+      "name": "Position",
+      "note": "n < 50; interval too wide to act on",
+      "value": "K"
+    },
+    {
+      "actionable": false,
+      "balanced_accuracy": 0.5,
+      "ci_half_width": 0.3464823227814083,
+      "n": 8,
+      "name": "Position",
+      "note": "n < 50; interval too wide to act on",
+      "value": "LS"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6096017289286817,
+      "ci_half_width": 0.08728557680770563,
+      "n": 120,
+      "name": "Position",
+      "note": "",
+      "value": "OG"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6215041128084606,
+      "ci_half_width": 0.07710576728515463,
+      "n": 152,
+      "name": "Position",
+      "note": "",
+      "value": "OLB"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.7411118293471235,
+      "ci_half_width": 0.07678900511989518,
+      "n": 125,
+      "name": "Position",
+      "note": "",
+      "value": "OT"
+    },
+    {
+      "actionable": false,
+      "balanced_accuracy": 0.7,
+      "ci_half_width": 0.16974097914174996,
+      "n": 28,
+      "name": "Position",
+      "note": "n < 50; interval too wide to act on",
+      "value": "P"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.5509367681498829,
+      "ci_half_width": 0.09605989029962615,
+      "n": 103,
+      "name": "Position",
+      "note": "",
+      "value": "QB"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6251984757065735,
+      "ci_half_width": 0.07477437003191258,
+      "n": 161,
+      "name": "Position",
+      "note": "",
+      "value": "RB"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.5147357723577235,
+      "ci_half_width": 0.12150123921503041,
+      "n": 65,
+      "name": "Position",
+      "note": "",
+      "value": "SS"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6477703984819734,
+      "ci_half_width": 0.09409400382851885,
+      "n": 99,
+      "name": "Position",
+      "note": "",
+      "value": "TE"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6153583358639538,
+      "ci_half_width": 0.061940414153946056,
+      "n": 237,
+      "name": "Position",
+      "note": "",
+      "value": "WR"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6248527245949926,
+      "ci_half_width": 0.037717591153520906,
+      "n": 633,
+      "name": "Position_Type",
+      "note": "",
+      "value": "backs_receivers"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6097435897435898,
+      "ci_half_width": 0.052315632733957604,
+      "n": 334,
+      "name": "Position_Type",
+      "note": "",
+      "value": "defensive_back"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6267836757990868,
+      "ci_half_width": 0.05823341891189642,
+      "n": 265,
+      "name": "Position_Type",
+      "note": "",
+      "value": "defensive_lineman"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6761904761904762,
+      "ci_half_width": 0.12718436715203346,
+      "n": 52,
+      "name": "Position_Type",
+      "note": "",
+      "value": "kicking_specialist"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.643272868367446,
+      "ci_half_width": 0.061909577672497114,
+      "n": 230,
+      "name": "Position_Type",
+      "note": "",
+      "value": "line_backer"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6459183673469387,
+      "ci_half_width": 0.05429857797833935,
+      "n": 298,
+      "name": "Position_Type",
+      "note": "",
+      "value": "offensive_lineman"
+    },
+    {
+      "actionable": false,
+      "balanced_accuracy": 0.5,
+      "ci_half_width": 0.3464823227814083,
+      "n": 8,
+      "name": "Position_Type",
+      "note": "n < 50; interval too wide to act on",
+      "value": "other_special"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6250053867700927,
+      "ci_half_width": 0.03295590185917638,
+      "n": 829,
+      "name": "Player_Type",
+      "note": "",
+      "value": "defense"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6330174927113703,
+      "ci_half_width": 0.03096077108383751,
+      "n": 931,
+      "name": "Player_Type",
+      "note": "",
+      "value": "offense"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6458333333333334,
+      "ci_half_width": 0.12101647997659626,
+      "n": 60,
+      "name": "Player_Type",
+      "note": "",
+      "value": "special_teams"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6297043010752688,
+      "ci_half_width": 0.05950294684687667,
+      "n": 253,
+      "name": "Year",
+      "note": "",
+      "value": "2009"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6943152454780361,
+      "ci_half_width": 0.05578541473913977,
+      "n": 262,
+      "name": "Year",
+      "note": "",
+      "value": "2010"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6370567375886524,
+      "ci_half_width": 0.056525198918071604,
+      "n": 278,
+      "name": "Year",
+      "note": "",
+      "value": "2011"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6376382814509904,
+      "ci_half_width": 0.058316864357815315,
+      "n": 261,
+      "name": "Year",
+      "note": "",
+      "value": "2012"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6263842746400886,
+      "ci_half_width": 0.059261014973589536,
+      "n": 256,
+      "name": "Year",
+      "note": "",
+      "value": "2013"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6283967842668261,
+      "ci_half_width": 0.058738940152385156,
+      "n": 260,
+      "name": "Year",
+      "note": "",
+      "value": "2014"
+    },
+    {
+      "actionable": true,
+      "balanced_accuracy": 0.6668644008653779,
+      "ci_half_width": 0.05842723794444841,
+      "n": 250,
+      "name": "Year",
+      "note": "",
+      "value": "2015"
+    }
+  ],
+  "specialist_note": "no actionable slice showed a deficit large enough to justify a separate fit at this row count; the default answer is no",
+  "specialists_promoted": [],
+  "study_id": "v6_cls",
+  "worst_actionable_slice": {
+    "balanced_accuracy": 0.4826086956521739,
+    "n": 53,
+    "name": "Position",
+    "value": "C"
+  }
+}

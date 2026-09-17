@@ -1,0 +1,702 @@
+{
+  "ledger_version": "1.0",
+  "purpose": "Each entry is a two-part conformance condition: an OPEN ticket requires its specified field to remain absent, while a CLOSED ticket requires that field to be present. Closing a ticket without implementing the field therefore fails the check. This registry records only fields specified in \u00a75.1 that are absent from the authoritative implementation; an implemented field not specified there is neither required nor forbidden and is out of scope.",
+  "entries": [
+    {
+      "contract": "Proposal",
+      "field": "proposal_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "stage",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "hypothesis",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "rationale_claims",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "proposed_action",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "tool_requests",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "expected_observation",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "falsification_test",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "estimated_cost",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "risk_flags",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "stop_condition",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "Proposal",
+      "field": "confidence",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-042",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "bundle_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "stage",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "current_state",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "artifacts",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "trial_tables",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "known_constraints",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "contradictions",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "missing_evidence",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "retrieval_trace",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "EvidenceBundle",
+      "field": "protected_fields_present",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-043",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "task_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "objective",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "stage",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "allowed_actions",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "evidence_query",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "tool_budget",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "reasoning_budget",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "stop_conditions",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "privacy_scope",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "TaskEnvelope",
+      "field": "deadline_or_cancellation",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-044",
+      "ticket_status": "CLOSED",
+      "implementation_state": "class_absent"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "verifier_result_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "verifier_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "role_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "proposal_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "verdict",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "evidence_ids",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "findings",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "uncertainty",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "reason_code",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "stage",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "VerifierResult",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-045",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "observation_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "evidence_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "tool_request_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "task_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "payload_summary",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "outcome",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "privacy_scope",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "immutable",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "stage",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "Observation",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-046",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "agent_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "role_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "purpose",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "allowed_input_schemas",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "allowed_evidence_classes",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "forbidden_tools",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "authority_scope",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "verifiers",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "fallback",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "prompt_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentProfile",
+      "field": "model_capability",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-047",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "study_digest",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "parent_decision_id",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "schema_version",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "proposal_ids_considered",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "selected_action",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "evidence_ids",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "verifier_result_ids",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "reason_code",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "next_task",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    },
+    {
+      "contract": "AgentDecision",
+      "field": "memory_candidates",
+      "disposition": "required-and-absent",
+      "owning_ticket": "T-048",
+      "ticket_status": "CLOSED",
+      "implementation_state": "implemented"
+    }
+  ]
+}

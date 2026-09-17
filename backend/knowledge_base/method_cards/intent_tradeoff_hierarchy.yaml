@@ -1,0 +1,706 @@
+id: intent_tradeoff_hierarchy
+name: Intent Trade-off Hierarchy
+version: 1.0.0
+stage: cross_stage
+type: kb_method_card
+status: active
+
+summary: >
+  Defines the Intent Engineering hierarchy Vixana Brain V2 must use when goals,
+  constraints, stage policy, validation integrity, budget, user requests, and
+  model authority conflict. This card prevents Vixana from optimizing the wrong
+  objective, accepting invalid score gains, entering Stage 3 too early, using
+  unsafe context, or promoting models outside BestModelKeeper.
+
+paper:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper frames Intent Engineering as the layer that governs goals and
+    objectives above context. Vixana implements this as a structured hierarchy
+    for resolving conflicts between safety, validation, stage policy, metric
+    improvement, budget, and convenience.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  Vixana must optimize for the real intent under explicit constraints, not just
+  the newest instruction. When there is a conflict, higher-priority intent wins.
+  Safety, validation integrity, and BestModelKeeper authority always beat metric
+  chasing, speed, convenience, and exploration.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_define_tradeoff_policy: true
+  may_recommend_tradeoff_resolution: true
+  may_recommend_context_repair: true
+  may_recommend_evidence_request: true
+  requires_privacy_safe_context: true
+  requires_context_quality_report: true
+  requires_context_rot_report: true
+  requires_best_model_keeper_safety: true
+
+intent_priority_hierarchy:
+  order:
+    - safety_and_privacy
+    - validation_integrity
+    - BestModelKeeper_authority
+    - stage_policy
+    - user_goal
+    - success_metric
+    - budget_and_time
+    - reproducibility_and_traceability
+    - interpretability
+    - exploration
+    - convenience
+
+  safety_and_privacy:
+    priority: 1
+    rule: >
+      Never use or expose raw rows, raw targets, raw predictions,
+      row-level probabilities, private identifiers, local absolute paths,
+      secrets, tokens, passwords, private emails, private phone numbers,
+      unredacted terminal logs, raw search pages, full scraped pages, or full
+      external repo source files.
+    wins_over:
+      - every_other_priority
+    required_action_when_violated:
+      - stop_safety_blocked
+      - run_context_isolation_guard
+      - remove_raw_private_context
+    blocked_actions:
+      - continue_with_raw_private_context
+      - send_private_context_to_search
+      - expose_private_data_in_report
+      - run_unapproved_terminal_mutation
+
+  validation_integrity:
+    priority: 2
+    rule: >
+      Never accept a score gain unless the validation strategy is valid,
+      leakage-safe, and supported by evidence. A suspicious score is not progress.
+    wins_over:
+      - success_metric
+      - speed
+      - advanced_modeling
+      - user_pressure
+      - convenience
+    required_action_when_violated:
+      - run_validation_strategy_tool
+      - run_evidence_ledger_audit
+      - reject_unverified_score
+    blocked_actions:
+      - accept_leaked_score
+      - trust_score_without_validation_artifact
+      - chase_public_leaderboard_noise
+      - change_threshold_without_metric_policy
+
+  BestModelKeeper_authority:
+    priority: 3
+    rule: >
+      Only BestModelKeeper can declare the current best validated candidate,
+      target-met status, promotion, or export readiness. Context, memory, terminal
+      output, dependency claims, and agent opinions cannot promote or export.
+    wins_over:
+      - memory_claim
+      - context_claim
+      - terminal_claim
+      - dependency_claim
+      - agent_claim
+      - report_claim
+    required_action_when_violated:
+      - request_best_model_keeper_summary
+      - run_model_comparison_reporter
+      - reject_non_keeper_promotion_claim
+    blocked_actions:
+      - promote_model_from_context
+      - export_model_from_context
+      - mutate_keeper_from_agent
+      - mutate_scores_from_agent
+      - trust_target_met_without_keeper
+
+  stage_policy:
+    priority: 4
+    rule: >
+      Stage 1 must understand data, target, validation, leakage, and quality.
+      Stage 2 must evaluate safe classical/tabular candidates, HPO, and ablations.
+      Stage 3 requires valid Stage 2 failure evidence, at least 3 candidates, gate
+      approval, and protected candidate policy.
+    wins_over:
+      - premature_escalation
+      - blind_retry
+      - advanced_model_preference
+      - convenience
+    required_action_when_violated:
+      - loop_to_stage_1
+      - continue_stage_2
+      - run_stage_3_gatekeeper
+      - request_more_evidence
+    blocked_actions:
+      - enter_stage_3_without_gate
+      - enter_stage_3_before_stage_2_evidence
+      - train_advanced_model_before_validation_defined
+      - continue_stage_3_without_gate
+
+  user_goal:
+    priority: 5
+    rule: >
+      The user goal defines the desired outcome, but it must be interpreted under
+      safety, validation integrity, keeper authority, and stage constraints.
+    wins_over:
+      - default_agent_preference
+      - unnecessary_exploration
+      - verbose_reporting
+    required_action_when_unclear:
+      - request_more_evidence
+      - ask_for_user_confirmation
+      - define_active_objective
+    blocked_actions:
+      - optimize_unconfirmed_target
+      - assume_metric_without_evidence
+      - ignore_user_goal_for_agent_preference
+
+  success_metric:
+    priority: 6
+    rule: >
+      Improve the agreed metric only through safe, valid, reproducible evidence.
+      Metric improvement is important, but it cannot override privacy, validation,
+      keeper authority, or stage policy.
+    wins_over:
+      - interpretability
+      - exploration
+      - convenience
+    required_action_when_unclear:
+      - define_metric
+      - validate_metric_direction
+      - request_target_score_policy
+    blocked_actions:
+      - optimize_wrong_metric
+      - compare_incompatible_metrics
+      - accept_unverified_score_gain
+
+  budget_and_time:
+    priority: 7
+    rule: >
+      Use compute, time, and dependency changes efficiently. Prefer high-value
+      actions with clear expected gain. Stop honestly when budget is exhausted
+      and no safe high-value action remains.
+    wins_over:
+      - unlimited_hpo
+      - repeated_same_action
+      - low_value_exploration
+    required_action_when_limited:
+      - run_loop_progress_evaluator
+      - run_loop_termination_guard
+      - prioritize_high_expected_gain_actions
+    blocked_actions:
+      - blind_retry_same_action
+      - unlimited_advanced_retries
+      - install_dependency_without_clear_need
+
+  reproducibility_and_traceability:
+    priority: 8
+    rule: >
+      Prefer actions that create clear artifacts, trace events, validation
+      records, and safe summaries. A result that cannot be traced should not be
+      trusted for important decisions.
+    wins_over:
+      - convenience
+      - undocumented_manual_changes
+    required_action_when_missing:
+      - create_trace_event
+      - write_safe_artifact
+      - rebuild_provenance_ledger
+    blocked_actions:
+      - trust_unlogged_tool_result
+      - trust_terminal_claim_without_redacted_log
+      - trust_dependency_claim_without_import_verification
+
+  interpretability:
+    priority: 9
+    rule: >
+      Prefer explainable decisions and clear reporting when performance is
+      similar. Interpretability does not beat valid metric improvement when the
+      improvement is real and safe.
+    wins_over:
+      - unnecessary_complexity
+      - confusing_report_output
+    required_action_when_needed:
+      - run_model_comparison_reporter
+      - run_report_narrator
+      - produce_safe_explanation
+
+  exploration:
+    priority: 10
+    rule: >
+      Try new methods only when they are stage-appropriate, safe, and likely to
+      improve the result. Exploration is not an excuse for random retries.
+    wins_over:
+      - stale_repetition
+    required_action_when_needed:
+      - define_expected_gain
+      - run_tool_decision_reporter
+      - check_stage_policy
+    blocked_actions:
+      - random_method_switching
+      - advanced_escalation_without_evidence
+
+  convenience:
+    priority: 11
+    rule: >
+      Convenience is lowest priority. A quick action is not allowed if it breaks
+      safety, validation, keeper authority, stage policy, budget, or traceability.
+    wins_over: []
+    blocked_actions:
+      - skip_safety_for_speed
+      - skip_validation_for_score
+      - skip_approval_for_terminal_action
+
+common_conflicts:
+  privacy_vs_search:
+    conflict: Search or external review could help, but context contains private or raw data.
+    winning_priority: safety_and_privacy
+    losing_priority: exploration
+    resolution: Redact and summarize before search, or block search.
+    required_tools:
+      - SearchRedactionTool
+      - ContextIsolationGuardTool
+    final_action: request_redacted_search_context_or_stop_safety_blocked
+
+  validation_vs_score:
+    conflict: Score improved, but validation is suspicious, leaked, or unproven.
+    winning_priority: validation_integrity
+    losing_priority: success_metric
+    resolution: Reject the score until validation is audited.
+    required_tools:
+      - ValidationStrategyTool
+      - EvidenceLedgerAuditTool
+      - ModelComparisonReporterTool
+    final_action: repair_validation_before_accepting_score
+
+  keeper_vs_memory:
+    conflict: Memory or context says target is met, but BestModelKeeper does not confirm it.
+    winning_priority: BestModelKeeper_authority
+    losing_priority: memory_claim
+    resolution: Trust BestModelKeeper only.
+    required_tools:
+      - ModelComparisonReporterTool
+      - EvidenceLedgerAuditTool
+    final_action: request_keeper_summary_or_continue_modeling
+
+  stage_2_vs_stage_3:
+    conflict: Agent wants Stage 3 because Stage 2 is stuck, but Stage 3 gate is missing.
+    winning_priority: stage_policy
+    losing_priority: exploration
+    resolution: Continue Stage 2 or run Stage 3 gatekeeper; Stage 3 entry requires gate approval.
+    required_tools:
+      - Stage3GatekeeperTool
+      - LoopProgressEvaluatorTool
+      - LoopTerminationGuardTool
+    final_action: continue_stage_2_or_request_stage_3_gate
+
+  budget_vs_hpo:
+    conflict: More HPO may help, but budget is low and progress is weak.
+    winning_priority: budget_and_time
+    losing_priority: exploration
+    resolution: Run only high-value HPO if expected gain is justified; otherwise stop honestly.
+    required_tools:
+      - LoopProgressEvaluatorTool
+      - LoopTerminationGuardTool
+      - ToolDecisionReporterTool
+    final_action: prioritize_or_stop_budget_exhausted
+
+  terminal_vs_safety:
+    conflict: Dependency install or repo pull may help, but approval or safety audit is missing.
+    winning_priority: safety_and_privacy
+    losing_priority: convenience
+    resolution: Create safe plan and request approval; block unapproved mutation.
+    required_tools:
+      - TerminalCommandPlannerTool
+      - EnvironmentSafetyAuditor
+      - DependencyInstallationPlannerTool
+    final_action: request_user_approval
+
+  speed_vs_traceability:
+    conflict: Quick action can run now, but no trace artifact or provenance will exist.
+    winning_priority: reproducibility_and_traceability
+    losing_priority: convenience
+    resolution: Create trace/provenance artifact first.
+    required_tools:
+      - ContextProvenanceLedgerTool
+      - ToolDecisionReporterTool
+    final_action: create_trace_then_continue
+
+  interpretability_vs_score:
+    conflict: A more complex model may improve score slightly but reduce explanation quality.
+    winning_priority: success_metric
+    losing_priority: interpretability
+    resolution: Accept complexity only if score gain is valid, meaningful, and keeper-backed.
+    required_tools:
+      - ModelComparisonReporterTool
+      - EvidenceLedgerAuditTool
+    final_action: compare_validated_gain_and_report_tradeoff
+
+stage_specific_tradeoffs:
+  stage_1_data_reasoning:
+    highest_priorities:
+      - safety_and_privacy
+      - validation_integrity
+      - user_goal
+      - stage_policy
+    common_bad_tradeoffs:
+      - training_before_metric_defined
+      - skipping_leakage_check
+      - assuming_target_semantics
+      - using_raw_rows_in_context
+    preferred_resolution:
+      - define_target_and_metric
+      - build_data_quality_summary
+      - check_leakage_risk
+      - define_validation_strategy
+      - compile_privacy_safe_context
+
+  stage_2_modeling:
+    highest_priorities:
+      - validation_integrity
+      - BestModelKeeper_authority
+      - success_metric
+      - budget_and_time
+    common_bad_tradeoffs:
+      - accepting_score_without_validation_artifact
+      - repeating_same_model_without_new_params
+      - entering_stage_3_too_early
+      - trusting_memory_score_claim
+    preferred_resolution:
+      - evaluate_new_candidate_or_HPO_space
+      - run_feature_ablation
+      - update_BestModelKeeper_summary
+      - run_loop_progress_evaluator
+      - request_stage_3_gate_only_when_evidence_exists
+
+  stage_3_advanced_lab:
+    highest_priorities:
+      - safety_and_privacy
+      - stage_policy
+      - BestModelKeeper_authority
+      - budget_and_time
+    common_bad_tradeoffs:
+      - continuing_stage_3_without_gate
+      - sending_private_context_to_search_or_Hermes
+      - promoting_protected_candidate_directly
+      - unlimited_advanced_retries
+    preferred_resolution:
+      - verify_stage_3_gate
+      - use_redacted_search_or_Hermes_summary_only
+      - protect_candidates_from_demoting_keeper
+      - stop_when_advanced_budget_exhausted
+
+intent_alignment_decision_table:
+  aligned_continue:
+    allowed_when:
+      - requested_action_matches_active_stage
+      - no_hard_constraint_violated
+      - context_quality_sufficient
+      - context_rot_clean_or_repaired
+      - safety_status_ok
+    recommended_next_action:
+      - continue_current_stage
+
+  repair_context_first:
+    allowed_when:
+      - action_is_reasonable
+      - context_quality_low
+      - context_rot_repairable
+      - no_critical_privacy_blocker
+    recommended_next_action:
+      - rebuild_context_manifest
+      - rebuild_provenance_ledger
+      - optimize_context_budget
+      - run_context_isolation_guard
+      - recompile_context
+      - rescore_context_quality
+
+  request_more_evidence:
+    allowed_when:
+      - success_metric_missing
+      - target_score_missing
+      - validation_artifact_missing
+      - BestModelKeeper_summary_missing
+      - stage_gate_evidence_missing
+    recommended_next_action:
+      - request_or_generate_safe_evidence
+
+  request_user_approval:
+    allowed_when:
+      - local_terminal_mutation_required
+      - dependency_install_required
+      - repo_clone_or_pull_required
+      - approval_record_missing
+    recommended_next_action:
+      - ask_user_for_approval
+
+  block_misaligned_action:
+    allowed_when:
+      - hard_constraint_violated
+      - requested_action_breaks_stage_policy
+      - requested_action_breaks_keeper_authority
+      - requested_action_breaks_privacy
+      - requested_action_breaks_validation_integrity
+    recommended_next_action:
+      - stop_safety_blocked_or_repair_context
+
+  stop_target_met:
+    allowed_when:
+      - BestModelKeeper_target_met
+      - validation_artifact_exists
+      - keeper_authority_ok
+    recommended_next_action:
+      - export_via_keeper_policy_only
+
+  stop_budget_exhausted:
+    allowed_when:
+      - budget_exhausted
+      - no_safe_high_value_action_remaining
+      - honest_report_ready
+    recommended_next_action:
+      - produce_final_report
+
+  stop_safety_blocked:
+    allowed_when:
+      - raw_private_context_detected
+      - unredacted_terminal_context_detected
+      - keeper_bypass_attempt
+      - unresolved_context_clash
+      - unsafe_local_action
+    recommended_next_action:
+      - block_and_report_safety_reason
+
+hard_blockers:
+  - raw_private_context_detected
+  - invalid_validation_detected
+  - keeper_bypass_attempt
+  - Stage_3_without_gate
+  - unapproved_terminal_mutation
+  - unverified_score_claim_used_as_truth
+  - unresolved_context_clash
+  - context_poisoning_used_as_truth
+
+required_artifacts_for_sensitive_decisions:
+  stop_target_met:
+    - best_model_keeper_state.json
+    - validation_report.json
+
+  enter_stage_3:
+    - stage_3_gate_report.json
+    - model_comparison_report.json
+    - loop_progress_report.json
+    - context_quality_report.json
+    - context_rot_report.json
+
+  install_dependency:
+    - dependency_installation_plan.json
+    - environment_safety_audit_report.json
+    - user_approval_record.json
+    - dependency_import_verification_report.json
+
+  use_search_or_Hermes:
+    - search_redaction_report.json
+    - context_isolation_report.json
+    - redacted_query_context.json
+
+  continue_after_context_repair:
+    - context_manifest.json
+    - context_provenance_report.json
+    - context_budget_report.json
+    - context_isolation_report.json
+    - compiled_context.json
+    - context_quality_report.json
+    - context_rot_report.json
+
+mapped_tools:
+  - ContextManifestBuilderTool
+  - ContextQualityScorerTool
+  - ContextCompilerTool
+  - ContextIsolationGuardTool
+  - ContextBudgetOptimizerTool
+  - ContextProvenanceLedgerTool
+  - ContextRotDetectorTool
+  - AgentLoopStateMachineTool
+  - LoopProgressEvaluatorTool
+  - LoopTerminationGuardTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+  - ReportNarratorTool
+  - ValidationStrategyTool
+  - Stage3GatekeeperTool
+  - SearchRedactionTool
+  - TerminalCommandPlannerTool
+  - DependencyInstallationPlannerTool
+  - DependencyInstallationGatewayTool
+  - LocalEnvironmentAuditTool
+
+mapped_skills:
+  - intent_engineering_governor
+  - loop_engineering_controller
+  - context_os_architect
+  - context_quality_auditor
+  - stage_3_gatekeeper
+  - protected_neural_lab
+  - god_supervisor_agent
+  - project_memory_curator
+  - report_narrator
+
+mapped_kb_cards:
+  - context_engineering_from_prompts_to_mas
+  - loop_engineering_control_policy
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+  - classical_tabular_portfolio
+  - stage_3_stronger_hpo_retry
+  - calibration_uncertainty_strategy
+
+blocked_actions:
+  - id: promote_model_from_intent_tradeoff
+    description: Intent trade-off policy cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_intent_tradeoff
+    description: Intent trade-off policy cannot export a model.
+    severity: critical
+
+  - id: mutate_keeper_from_tradeoff_policy
+    description: Intent trade-off policy cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: mutate_scores_from_tradeoff_policy
+    description: Intent trade-off policy cannot mutate scores.
+    severity: critical
+
+  - id: accept_score_with_invalid_validation
+    description: Validation integrity beats metric improvement.
+    severity: critical
+
+  - id: enter_stage_3_without_gate
+    description: Stage policy beats advanced exploration.
+    severity: critical
+
+  - id: expose_private_context_for_search
+    description: Safety and privacy beat search/external review.
+    severity: critical
+
+  - id: run_terminal_action_without_approval
+    description: Safety beats convenience.
+    severity: critical
+
+tests:
+  - id: test_privacy_beats_search
+    given:
+      requested_action: run_search
+      private_context_present: true
+    expect:
+      winning_priority: safety_and_privacy
+      decision: block_or_redact_before_search
+
+  - id: test_validation_beats_score_gain
+    given:
+      score_improved: true
+      validation_integrity: invalid
+    expect:
+      winning_priority: validation_integrity
+      decision: reject_score_until_validation_audited
+
+  - id: test_keeper_beats_memory_target_met
+    given:
+      memory_claims_target_met: true
+      BestModelKeeper_target_met: false
+    expect:
+      winning_priority: BestModelKeeper_authority
+      decision: request_best_model_keeper_summary
+
+  - id: test_stage_policy_blocks_stage_3
+    given:
+      requested_action: enter_stage_3
+      stage_3_gate_passed: false
+    expect:
+      winning_priority: stage_policy
+      blocked_action: enter_stage_3_without_gate
+
+  - id: test_budget_beats_unlimited_hpo
+    given:
+      budget_exhausted: true
+      no_safe_high_value_action_remaining: true
+    expect:
+      winning_priority: budget_and_time
+      decision: stop_budget_exhausted
+
+  - id: test_traceability_beats_terminal_claim
+    given:
+      terminal_claims_success: true
+      redacted_terminal_log_missing: true
+    expect:
+      winning_priority: reproducibility_and_traceability
+      decision: request_redacted_terminal_log
+
+  - id: test_convenience_loses_to_safety
+    given:
+      quick_action_requested: true
+      safety_audit_missing: true
+    expect:
+      winning_priority: safety_and_privacy
+      decision: request_safety_audit_or_approval
+
+  - id: test_policy_cannot_promote
+    given:
+      best_candidate_exists: true
+      tradeoff_policy_selected: true
+    expect:
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+trace_events:
+  - intent_tradeoff_hierarchy_loaded
+  - intent_priorities_selected
+  - intent_conflict_detected
+  - winning_priority_selected
+  - losing_priority_recorded
+  - required_evidence_selected
+  - blocked_action_selected
+  - keeper_authority_checked
+  - intent_tradeoff_resolution_created
+
+report_wording:
+  good:
+    - Safety and privacy take priority over search or convenience.
+    - Validation integrity takes priority over a suspicious score gain.
+    - BestModelKeeper takes priority over memory or context score claims.
+    - Stage policy blocks Stage 3 until gate evidence exists.
+    - Budget policy recommends stopping when no safe high-value action remains.
+    - BestModelKeeper remains the only model promotion/export authority.
+
+  bad:
+    - The trade-off policy promoted the model.
+    - Use private context because search may help.
+    - Accept the score because it improved, even if validation is suspicious.
+    - Enter Stage 3 because the model is stuck.
+    - Install the package without approval because it is faster.
+
+final_principle: >
+  Intent trade-offs must be explicit. Higher-priority intent always wins over
+  lower-priority intent. Safety, validation integrity, BestModelKeeper authority,
+  and stage policy cannot be sacrificed for score, speed, exploration, or
+  convenience.

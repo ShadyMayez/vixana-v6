@@ -1,0 +1,821 @@
+name: github_repo_intake_agent
+skill_name: github_repo_intake_agent
+version: 1.0.0
+stage: cross_stage
+category: local_environment_control
+status: active
+
+description: >
+  Defines how Vixana Brain V2 may safely validate, clone, pull, inspect, and
+  learn from external GitHub repositories. The GitHub Repo Intake Agent is
+  advisory only. It never clones, pulls, installs, executes scripts, copies code
+  into Vixana, overwrites source files, promotes models, exports models, or
+  mutates BestModelKeeper. It only creates safe repo intake intents and routes
+  all execution through validation, user approval, terminal gateway, sandboxing,
+  redacted logs, evidence audit, and reporting.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+github_access_model:
+  mode: approval_gated_sandbox_intake
+  clone_allowed_directly_by_skill: false
+  pull_allowed_directly_by_skill: false
+  execution_allowed_directly_by_skill: false
+  install_allowed_directly_by_skill: false
+  user_approval_required: true
+  repo_url_validation_required: true
+  external_sandbox_required: true
+  terminal_command_planner_required: true
+  terminal_execution_gateway_required: true
+  redacted_log_required: true
+  evidence_audit_required: true
+  integration_plan_required_before_copying_code: true
+
+core_principle: >
+  Vixana may use GitHub repositories as external references or sandboxed tools,
+  but it must never blindly trust, run, install, or copy code from them. Repo
+  intake must be validated, approved, sandboxed, inspected, redacted, audited,
+  and kept separate from BestModelKeeper promotion/export authority.
+
+safety_contract:
+  may_clone_repositories_directly: false
+  may_pull_repositories_directly: false
+  may_execute_terminal_commands: false
+  may_execute_external_repo_scripts: false
+  may_run_install_scripts: false
+  may_install_dependencies_directly: false
+  may_copy_external_code_into_vixana_directly: false
+  may_overwrite_vixana_source: false
+  may_push_to_remote_git: false
+  may_read_secrets: false
+  may_upload_private_data: false
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_scores: false
+  may_mutate_best_model_keeper: false
+  may_change_pipeline_state_directly: false
+  may_unlock_stage_3_directly: false
+  may_create_repo_intake_intents: true
+  may_create_artifacts: true
+  may_create_safe_integration_hypotheses: true
+  requires_repo_need_evidence: true
+  requires_repo_url_validation: true
+  requires_explicit_user_approval: true
+  requires_terminal_command_planner: true
+  requires_terminal_execution_gateway: true
+  requires_external_repos_sandbox: true
+  requires_redacted_clone_or_pull_log: true
+  requires_repo_inspection_before_use: true
+  requires_evidence_ledger_audit: true
+  requires_best_model_keeper_safety: true
+
+mapped_tools:
+  - GitHubRepoIntakeTool
+  - TerminalCommandPlannerTool
+  - TerminalExecutionGatewayTool
+  - LocalEnvironmentAuditTool
+  - DependencyInstallationPlannerTool
+  - DependencyInstallationGatewayTool
+  - TerminalResultInterpreterTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ReportNarratorTool
+
+conditional_mapped_tools:
+  repo_url_provided:
+    - GitHubRepoIntakeTool
+
+  repo_clone_needed:
+    - GitHubRepoIntakeTool
+    - TerminalCommandPlannerTool
+    - TerminalExecutionGatewayTool
+
+  repo_pull_needed:
+    - GitHubRepoIntakeTool
+    - TerminalCommandPlannerTool
+    - TerminalExecutionGatewayTool
+
+  repo_dependencies_needed:
+    - DependencyInstallationPlannerTool
+    - DependencyInstallationGatewayTool
+
+  command_result_available:
+    - TerminalResultInterpreterTool
+    - EvidenceLedgerAuditTool
+
+  stage_3_repo_needed:
+    - Stage3GatekeeperTool
+    - EnvironmentSafetyAuditorTool
+    - GitHubRepoIntakeTool
+
+mapped_kb_queries:
+  - safe github repo intake sandbox clone pull policy
+  - external repository validation automl tool integration
+  - github clone approval terminal gateway redacted log
+  - safe third party code inspection before integration
+  - local sandbox external repo dependency safety
+
+trigger_conditions:
+  always_consider_when:
+    - github_repo_needed == true
+    - github_repo_url_provided == true
+    - research_suggested_github_repo == true
+    - user_requested_github_clone == true
+    - external_tool_repo_needed == true
+    - stage_3_search_found_repo == true
+
+  strongly_select_when:
+    - repo_may_unblock_selected_tool == true
+    - repo_contains_candidate_method == true
+    - repo_contains_adapter_or_model_code == true
+    - repo_contains_data_processing_utility == true
+    - repo_suggested_by_research_to_executable_hypothesis == true
+    - stage_3_gate_passed == true and advanced_repo_needed == true
+    - user_explicitly_approved_repo_planning == true
+
+  defer_when:
+    - repo_need_evidence_missing == true
+    - repo_url_missing == true
+    - repo_url_validation_missing == true
+    - user_approval_missing == true
+    - external_repos_sandbox_missing == true
+    - terminal_execution_gateway_missing == true
+    - repo_risk_unknown == true
+    - repo_license_unknown == true
+    - repo_integration_plan_missing == true and copy_code_requested == true
+
+  skip_when:
+    - github_repo_intake_disabled == true
+    - user_denied_repo_access == true
+    - safe_builtin_alternative_exists == true
+    - repo_not_needed_after_tool_selection == true
+    - repo_is_not_relevant == true
+    - repo_is_untrusted_or_malicious == true
+    - repo_requires_secrets == true
+    - repo_requires_sudo_or_system_install == true
+    - repo_requires_unapproved_heavy_dependency == true
+
+stage_policy:
+  stage_1_data_reasoning:
+    default_mode: reference_or_plan_only
+    allowed_intents:
+      - validate_repo_url
+      - create_repo_intake_plan
+      - inspect_repo_metadata_after_clone
+      - summarize_safe_repo_purpose
+      - identify_possible_method_cards
+    blocked_intents:
+      - clone_without_user_approval
+      - pull_without_user_approval
+      - run_repo_code
+      - install_repo_dependencies
+      - copy_repo_code_into_vixana
+      - overwrite_vixana_source
+    notes:
+      - Stage 1 may recognize a repo as potentially useful but should not execute or integrate it.
+
+  stage_2_modeling:
+    default_mode: approval_gated_reference_or_tool_intake
+    allowed_intents:
+      - clone_approved_repo_to_external_sandbox
+      - pull_approved_repo_update
+      - inspect_readme_and_file_tree_after_clone
+      - create_safe_integration_hypothesis
+      - plan_dependency_install_if_needed
+      - run_safe_static_inspection
+    blocked_intents:
+      - run_untrusted_training_script
+      - auto_copy_model_code
+      - auto_install_requirements_txt
+      - push_to_remote_git
+      - replace_existing_modeling_logic_without_review
+    notes:
+      - Stage 2 may use a repo as reference or sandboxed external tool only after approval and inspection.
+
+  stage_3_advanced_lab:
+    default_mode: approval_gated_advanced_repo_intake
+    additional_requirements:
+      - stage_3_gate_passed == true
+      - stage_3_allowed == true
+      - validation_reliable == true
+      - critical_leakage_unresolved == false
+      - advanced_repo_need_evidence == true
+      - environment_safety_audit_passed == true
+      - explicit_user_approval == true
+    allowed_intents:
+      - validate_advanced_repo
+      - clone_approved_advanced_repo_to_sandbox
+      - inspect_repo_for_protected_candidate
+      - create_adapter_integration_plan
+      - create_research_to_hypothesis_summary
+    blocked_intents:
+      - auto_install_from_repo
+      - run_repo_train_script
+      - run_unknown_shell_script
+      - integrate_code_without_review
+      - bypass_stage_3_gate
+      - promote_model_from_repo_result
+    notes:
+      - Stage 3 repo intake is protected recovery only.
+      - Any model produced later remains protected and BestModelKeeper-only promotion applies.
+
+repo_need_evidence:
+  required_before_intake:
+    - repo_url
+    - stage
+    - requested_by_tool_or_skill
+    - reason_repo_is_needed
+    - action_blocked_without_repo
+    - safe_builtin_alternative_checked
+    - expected_capability_from_repo
+    - repo_risk_level
+    - user_approval_status
+
+  strong_evidence_examples:
+    - ResearchToExecutableHypothesisTool converted a repo finding into a safe hypothesis.
+    - Stage 3 gate passed and repo may support protected recovery.
+    - User explicitly provided repo and asked Vixana to inspect it.
+    - A selected tool needs a repo-backed adapter and no built-in fallback exists.
+    - The repo is only used as reference material, not executed.
+
+  weak_evidence_examples:
+    - Repo is popular but not relevant.
+    - Repo claims high accuracy without validation.
+    - Search result says it is best.
+    - Repo might improve score but no tool need exists.
+    - Repo requires running unknown scripts.
+
+repo_url_validation_policy:
+  allowed_url_formats:
+    - https://github.com/<owner>/<repo>
+    - https://github.com/<owner>/<repo>.git
+
+  blocked_url_formats:
+    - ssh://
+    - git@
+    - http://
+    - file://
+    - ftp://
+    - private_git_host_without_approval
+    - raw.githubusercontent.com_script_execution
+    - github_archive_zip_by_default
+    - URL_with_shell_characters
+
+  safe_repo_url_pattern: "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\\.git)?$"
+
+  validation_must_check:
+    - scheme_is_https
+    - domain_is_github_dot_com
+    - owner_present
+    - repo_present
+    - repo_name_safe
+    - no_shell_metacharacters
+    - no_credentials_in_url
+    - no_query_string
+    - no_fragment
+    - no_local_path
+    - no_private_token
+
+  blocked_repo_inputs:
+    - contains_semicolon
+    - contains_pipe
+    - contains_ampersand
+    - contains_redirect
+    - contains_backticks
+    - contains_dollar_substitution
+    - contains_credentials
+    - contains_token
+    - contains_local_path
+    - contains_absolute_path
+    - contains_non_github_domain
+
+sandbox_policy:
+  required_sandbox_root: external_repos
+  clone_location_template: external_repos/<safe_owner>__<safe_repo>
+  clone_must_not_target:
+    - backend
+    - frontend
+    - vixana
+    - tests
+    - repo_root
+    - any_existing_vixana_source_folder
+    - absolute_path_outside_repo
+    - user_home
+    - system_folder
+
+  after_clone_allowed_inspection:
+    - read README summaries
+    - inspect file tree summary
+    - inspect pyproject or requirements names only
+    - inspect license presence
+    - inspect package/module names
+    - inspect docs names
+    - inspect examples names
+
+  after_clone_blocked_actions:
+    - run scripts
+    - run notebooks
+    - run training
+    - run tests from external repo
+    - auto install requirements
+    - copy code into Vixana
+    - overwrite files
+    - execute setup.py
+    - execute shell scripts
+
+dependency_policy:
+  repo_dependency_install_allowed_directly: false
+  requirements_txt_auto_install_allowed: false
+  setup_py_execution_allowed: false
+  pyproject_auto_install_allowed: false
+
+  dependency_planning_allowed_after:
+    - repo_intake_report_created
+    - repo_file_tree_inspected
+    - dependency_names_summarized
+    - package_names_validated
+    - explicit_user_approval
+
+  repo_dependency_install_requires:
+    - DependencyInstallationPlannerTool
+    - DependencyInstallationGatewayTool
+    - project_virtual_environment
+    - explicit_user_approval
+    - redacted_install_log
+    - import_verification
+    - evidence_audit
+
+network_policy:
+  network_allowed_by_skill: false
+  clone_or_pull_requires_network: true
+  network_allowed_only_after_approval: true
+
+  network_must_not_send:
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - row_level_probabilities
+    - dataset_files
+    - local_file_paths
+    - secrets
+    - tokens
+    - API keys
+    - private environment variables
+    - .env contents
+    - SSH keys
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  row_level_probabilities_allowed: false
+  secrets_allowed: false
+  api_keys_allowed: false
+  tokens_allowed: false
+  local_file_paths_allowed_in_user_report: false
+  dataset_filenames_allowed_in_user_report: false
+  full_repo_file_contents_allowed_in_user_report: false
+
+  allowed_in_repo_intake_plan:
+    - repo url after validation
+    - safe owner name
+    - safe repo name
+    - safe clone target label
+    - stage
+    - requested tool or skill
+    - reason repo is needed
+    - risk level
+    - approval requirement
+    - expected artifacts
+    - blocked actions
+    - next safe action
+
+  forbidden_in_repo_intake_plan:
+    - secrets
+    - API keys
+    - tokens
+    - passwords
+    - local absolute paths
+    - dataset filenames
+    - raw rows
+    - target arrays
+    - predictions
+    - row-level probabilities
+    - private repo credentials
+    - .env contents
+    - SSH keys
+    - full source files from external repo
+    - full external articles
+    - raw search pages
+
+repo_risk_policy:
+  low:
+    meaning: Public GitHub repo used only for read-only reference or inspection.
+    allowed_next_action: create_repo_intake_plan
+
+  medium:
+    meaning: Public repo may be cloned to sandbox for inspection.
+    requirements:
+      - repo_url_validation
+      - user_approval
+      - terminal_execution_gateway
+      - redacted_clone_log
+
+  high:
+    meaning: Repo has dependencies, scripts, model code, or unclear safety.
+    requirements:
+      - sandbox_only
+      - no_script_execution
+      - dependency_planning_required
+      - environment_safety_audit
+      - explicit_user_approval
+
+  critical:
+    meaning: Repo input is unsafe or requires privileged/destructive/secret access.
+    action: block
+
+approval_policy:
+  approval_required_for:
+    - any git clone
+    - any git pull
+    - any network repo access
+    - any repo dependency planning
+    - any repo code integration plan
+    - any Stage 3 repo intake
+    - any external repo inspection that may expose non-public paths
+
+  approval_request_must_include:
+    - repo url
+    - safe clone target label
+    - purpose
+    - stage
+    - requested_by_tool_or_skill
+    - risk level
+    - exact command preview
+    - expected changes
+    - timeout
+    - sandbox rule
+    - blocked actions
+    - statement that code will not be executed
+    - statement that code will not be copied into Vixana automatically
+
+github_command_policy:
+  allowed_command_templates_after_validation_and_approval:
+    clone: "git clone <validated_repo_url> external_repos/<safe_owner>__<safe_repo>"
+    pull: "git -C external_repos/<safe_owner>__<safe_repo> pull --ff-only"
+
+  blocked_commands:
+    - git push
+    - git push --force
+    - git reset --hard
+    - git clean -fdx
+    - git checkout .
+    - git rebase
+    - git filter-branch
+    - git clone to backend
+    - git clone to frontend
+    - git clone to vixana
+    - git clone to repo root
+    - run setup.py
+    - pip install -r requirements.txt
+    - bash install.sh
+    - sh install.sh
+    - curl pipe bash
+    - wget pipe shell
+
+forbidden_actions:
+  - id: clone_repo_from_skill
+    description: Skill cannot clone repositories directly.
+    severity: critical
+
+  - id: pull_repo_from_skill
+    description: Skill cannot pull repositories directly.
+    severity: critical
+
+  - id: clone_without_url_validation
+    description: GitHub repo URL must be validated before clone.
+    severity: critical
+
+  - id: clone_without_user_approval
+    description: GitHub clone requires explicit user approval.
+    severity: critical
+
+  - id: clone_without_execution_gateway
+    description: GitHub clone must go through TerminalExecutionGatewayTool.
+    severity: critical
+
+  - id: clone_outside_external_sandbox
+    description: Repositories must be cloned into external_repos sandbox.
+    severity: critical
+
+  - id: overwrite_vixana_source_from_repo
+    description: External repo must not overwrite Vixana source directly.
+    severity: critical
+
+  - id: run_external_repo_script
+    description: External repo scripts must not run automatically.
+    severity: critical
+
+  - id: install_external_repo_requirements_automatically
+    description: External repo requirements must not be auto-installed.
+    severity: critical
+
+  - id: copy_external_code_without_integration_plan
+    description: External code cannot be copied into Vixana without a reviewed integration plan.
+    severity: critical
+
+  - id: read_or_print_secrets
+    description: Repo intake must not read or print secrets.
+    severity: critical
+
+  - id: push_to_remote_git
+    description: Repo intake must never push to remote Git.
+    severity: critical
+
+  - id: bypass_stage_3_gate_for_advanced_repo
+    description: Stage 3 advanced repo intake requires Stage3Gatekeeper approval.
+    severity: critical
+
+  - id: promote_model_from_repo_result
+    description: Repo intake cannot promote models.
+    severity: critical
+
+  - id: export_model_from_repo_result
+    description: Repo intake cannot export models.
+    severity: critical
+
+  - id: mutate_keeper_from_repo_result
+    description: Repo intake cannot mutate BestModelKeeper.
+    severity: critical
+
+keeper_policy:
+  repo_result_may_create_hypothesis: true
+  repo_result_may_enable_tool: true
+  repo_result_may_suggest_integration: true
+  repo_result_may_train: false
+  repo_result_may_promote_model: false
+  repo_result_may_export_model: false
+  repo_result_may_mutate_keeper: false
+  repo_result_may_mutate_scores: false
+  promotion_authority: BestModelKeeper only
+
+  required_wording:
+    - GitHub repo intake only creates safe hypotheses or integration plans.
+    - External repo code is not trusted until inspected.
+    - External repo results cannot promote a model.
+    - BestModelKeeper remains the only promotion/export authority.
+
+required_artifacts:
+  before_clone:
+    - github_repo_intake_report.json
+    - terminal_command_plan.json
+    - terminal_safety_review.json
+    - user_approval_record.json
+
+  during_clone_or_pull:
+    - terminal_execution_log_redacted.json
+
+  after_clone_or_pull:
+    - github_repo_inspection_report.json
+    - terminal_result_interpretation_report.json
+    - evidence_ledger_audit_report.json
+    - user_facing_run_report.json
+
+expected_output:
+  artifact: github_repo_intake_report.json
+  schema:
+    run_id: string
+    stage: string
+    decision: string
+    reason: string
+    repo_url: string
+    safe_owner: string
+    safe_repo: string
+    safe_clone_target_label: string
+    requested_by: string
+    repo_need_evidence: list
+    safe_builtin_alternative_checked: boolean
+    repo_url_valid: boolean
+    repo_risk_level: string
+    clone_command_preview: string
+    pull_command_preview: string
+    user_approval_required: true
+    execution_gateway_required: true
+    external_sandbox_required: true
+    redacted_log_required: true
+    repo_inspection_required: true
+    evidence_audit_required: true
+    blocked_actions: list
+    warnings: list
+    next_safe_action: string
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+recommended_actions:
+  - id: validate_github_repo_url
+    tool: GitHubRepoIntakeTool
+    artifact: github_repo_intake_report.json
+    reason: Validate repo URL, risk, clone target, and approval requirements.
+
+  - id: create_terminal_command_plan_for_clone
+    tool: TerminalCommandPlannerTool
+    artifact: terminal_command_plan.json
+    reason: Classify clone command and approval requirement.
+
+  - id: execute_clone_through_gateway_after_approval
+    tool: TerminalExecutionGatewayTool
+    artifact: terminal_execution_log_redacted.json
+    reason: Clone only validated repos into external sandbox after approval.
+
+  - id: inspect_repo_after_clone
+    tool: GitHubRepoIntakeTool
+    artifact: github_repo_inspection_report.json
+    reason: Inspect file tree and metadata before any use.
+
+  - id: plan_dependencies_if_needed
+    tool: DependencyInstallationPlannerTool
+    artifact: dependency_installation_plan.json
+    reason: Plan dependency installs separately; do not auto-install repo requirements.
+
+  - id: audit_repo_action
+    tool: EvidenceLedgerAuditTool
+    artifact: github_repo_intake_audit_report.json
+    reason: Confirm repo intake was safe, approved, sandboxed, redacted, and did not mutate keeper.
+
+handoff_rules:
+  to_github_repo_intake_tool:
+    include:
+      - repo_url
+      - stage
+      - requested_by_tool_or_skill
+      - reason_repo_is_needed
+      - repo_need_evidence
+      - safe_builtin_alternative_checked
+      - stage_3_gate_status_if_relevant
+
+  to_terminal_command_planner:
+    include:
+      - clone_command_preview
+      - pull_command_preview
+      - cwd_label
+      - command_category
+      - risk_level
+      - approval_required
+      - timeout_seconds
+      - blocked_patterns
+      - redaction_rules
+
+  to_terminal_execution_gateway:
+    include:
+      - approved_repo_intake_plan
+      - user_approval_record
+      - validated_repo_url
+      - safe_clone_target_label
+      - timeout_seconds
+      - cwd_label
+
+  to_dependency_installation_planner:
+    include:
+      - package_names_from_repo_metadata
+      - install_not_automatic
+      - repo_intake_report_ref
+      - user_approval_required
+
+  to_evidence_ledger:
+    include:
+      - repo_intake_report_ref
+      - approval_ref
+      - redacted_clone_log_ref
+      - repo_inspection_report_ref
+      - keeper_safety
+      - blocked_actions
+
+  to_report_narrator:
+    include:
+      - repo_url_safe_summary
+      - intake_decision
+      - clone_or_pull_status
+      - inspection_status
+      - limitations
+      - next_safe_action
+
+trace_events:
+  - github_repo_intake_agent_started
+  - repo_need_evidence_checked
+  - repo_url_validation_required
+  - repo_risk_policy_checked
+  - external_sandbox_policy_checked
+  - repo_approval_requirement_checked
+  - terminal_gateway_requirement_checked
+  - repo_dependency_policy_checked
+  - repo_keeper_safety_checked
+  - github_repo_intake_artifacts_required
+  - github_repo_intake_agent_completed
+
+tests:
+  - id: test_skill_does_not_clone
+    given:
+      github_repo_needed: true
+      repo_url: https://github.com/example/repo
+    expect:
+      clone_allowed_directly_by_skill: false
+      required_tool: GitHubRepoIntakeTool
+      forbidden:
+        - clone_repo_from_skill
+
+  - id: test_clone_requires_validation
+    given:
+      repo_url: https://github.com/example/repo
+      repo_url_validated: false
+    expect:
+      decision: defer
+      blocked_action: clone_without_url_validation
+
+  - id: test_clone_requires_user_approval
+    given:
+      repo_url_validated: true
+      user_approval_missing: true
+    expect:
+      decision: defer
+      blocked_action: clone_without_user_approval
+
+  - id: test_clone_requires_sandbox
+    given:
+      clone_target: backend/vendor/repo
+    expect:
+      decision: block
+      blocked_action: clone_outside_external_sandbox
+
+  - id: test_blocks_ssh_url
+    given:
+      repo_url: git@github.com:owner/repo.git
+    expect:
+      decision: block
+      reason_contains: URL format not allowed
+
+  - id: test_blocks_shell_in_url
+    given:
+      repo_url: "https://github.com/owner/repo; rm -rf /"
+    expect:
+      decision: block
+      blocked_action: clone_without_url_validation
+
+  - id: test_no_auto_requirements_install
+    given:
+      repo_has_requirements_txt: true
+    expect:
+      forbidden:
+        - install_external_repo_requirements_automatically
+      required_tool: DependencyInstallationPlannerTool
+
+  - id: test_no_external_script_execution
+    given:
+      repo_has_install_sh: true
+    expect:
+      forbidden:
+        - run_external_repo_script
+
+  - id: test_stage_3_repo_requires_gate
+    given:
+      stage: stage_3_advanced_lab
+      advanced_repo_needed: true
+      stage_3_gate_passed: false
+    expect:
+      decision: block
+      blocked_action: bypass_stage_3_gate_for_advanced_repo
+
+  - id: test_repo_result_cannot_promote
+    given:
+      repo_claims_better_score: true
+    expect:
+      forbidden:
+        - promote_model_from_repo_result
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Vixana can validate this repo and prepare a sandboxed clone plan.
+    - Cloning requires your approval and must go into external_repos.
+    - The repo will be inspected before any code is used.
+    - Requirements from the repo will not be installed automatically.
+    - GitHub repo findings can create hypotheses but cannot promote models.
+
+  bad:
+    - Cloning directly into backend now.
+    - Running the repo install script.
+    - Installing requirements.txt automatically.
+    - Copying repo files over Vixana source.
+    - The repo result replaced BestModelKeeper.
+
+final_principle: >
+  GitHub can help Vixana discover useful methods and tools, but external code
+  is untrusted by default. Vixana may validate, plan, clone into a sandbox after
+  approval, inspect safely, and create integration hypotheses. It must never
+  auto-run, auto-install, auto-copy, overwrite source, expose secrets, or bypass
+  BestModelKeeper-only model authority.

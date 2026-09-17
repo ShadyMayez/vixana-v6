@@ -1,0 +1,38 @@
+triggers:
+  minor:
+    condition: best_score_near_target_but_not_improving
+    improvement_threshold: 0.005
+    rounds: 3
+  major:
+    condition: score_between_0_60_and_0_75_or_same_family_stuck
+    improvement_threshold: 0.005
+    rounds: 3
+  emergency:
+    condition: score_below_0_60_after_multiple_attempts_or_20_hypotheses_without_target
+    max_attempts_before_escape: 20
+
+strategies:
+  rethink_features:
+    use_when: raw_feature_representation_is_weak
+    actions: [deep_featuretools, ratios, interactions, text_embeddings, datetime_features]
+  switch_model_family:
+    use_when: similar_models_plateau
+    actions: [linear_to_tree, tree_to_kernel, tree_to_neural, supervised_to_anomaly]
+  external_search:
+    use_when: novelty_high_or_accuracy_low
+    actions: [search_paperswithcode, search_huggingface, search_kaggle, search_github, search_arxiv]
+  leakage_check:
+    use_when: score_too_high_or_features_suspicious
+    actions: [inspect_target_correlations, remove_future_features, check_duplicate_target_derivatives]
+  target_check:
+    use_when: all_models_fail
+    actions: [inspect_label_noise, check_target_definition, check_metric_alignment]
+  time_series_reframe:
+    use_when: datetime_or_sequence_exists
+    actions: [chronological_split, lag_features, rolling_features, seasonal_features]
+  unsupervised_discovery:
+    use_when: target_relationship_unclear
+    actions: [pca, umap, clustering, anomaly_detection]
+  metric_reframe:
+    use_when: imbalanced_classification
+    actions: [pr_auc, f1, recall, threshold_tuning, calibration]

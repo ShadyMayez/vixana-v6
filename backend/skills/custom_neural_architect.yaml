@@ -1,0 +1,36 @@
+name: custom_neural_architect
+description: >
+  Neural architecture escalation skill for Vixana. Runs when the stuck sign
+  fires on trusted data and seeds a KB-gated custom tabular neural candidate
+  before deeper custom-model-lab escalation.
+
+trigger_conditions:
+  runtime_trigger: stuck_sign_triggered_on_trusted_data
+  require_trusted_run: true
+  run_after:
+    - stuck_sign_escape
+
+capabilities:
+  - neural_architecture_planning
+  - neural_network_decision_gate
+  - architecture_search
+  - high_cardinality_embedding_strategy
+  - temporal_neural_strategy
+  - portable_neural_export_planning
+
+priority: 0.9
+confidence_boost: 0.16
+
+outputs:
+  - neural_architecture_plan
+  - ui_message
+  - next_hypotheses
+  - export_plan
+
+rules:
+  - never_hide_leakage_with_neural_models
+  - call_should_try_neural_network_before_training
+  - use_neural_quantile_preprocessing
+  - require_safe_classical_baseline_before_neural_handoff
+  - compare_neural_candidates_against_safe_baseline
+  - keep_baseline_if_neural_model_does_not_beat_it

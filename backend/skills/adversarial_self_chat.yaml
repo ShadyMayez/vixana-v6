@@ -1,0 +1,33 @@
+name: adversarial_self_chat
+description: >
+  Runtime debate skill for Vixana. Uses a proposer and skeptic to challenge
+  high-complexity decisions on standard tabular runs and keep the pipeline
+  aligned with the strongest measured evidence.
+
+trigger_conditions:
+  orchestration_only: true
+  task_type: classification
+
+capabilities:
+  - debate_driven_next_step_selection
+  - complexity_penalty_reasoning
+  - lean_tabular_branching
+  - plateau_skeptic_review
+  - target_not_met_followup_filtering
+
+priority: 0.97
+confidence_boost: 0.0
+
+outputs:
+  - debate_trace
+  - debate_decisions
+  - recommended_action
+  - rejected_action
+  - evidence_used
+  - safe_to_continue
+
+rules:
+  - prefer_lower_complexity_when_evidence_is_close
+  - require_evidence_for_escalation
+  - reject_broad_search_without_strong_clues
+  - reject_heavy_plateau_escalation_in_lean_tabular_mode

@@ -1,0 +1,125 @@
+{
+  "components": {
+    "budget": {
+      "accounting_rule": "ONE precommitted rule for all arms: measured wall clock covers setup, training and inference inside the arm's run. Fixture load and package installation are excluded and happened outside benchmark time (none required).",
+      "gpu": "disabled",
+      "max_experiments": 12,
+      "max_generative_calls": 60,
+      "max_wall_seconds": 3600.0,
+      "n_jobs": 1,
+      "threads": 1
+    },
+    "candidate_registry": {
+      "registration_sha256": "3fd6e9fc938c9c1dd0328b1293a581e89b6d566d4721ac29244bfc4eecf20043",
+      "space_digest": "a6361d2706da4b2e698d58ef3bd407696fb7c50f74a2a763f98633524fbac081",
+      "space_version": "v6.candidates.1.0.0"
+    },
+    "code_revision": {
+      "accepted_base_revision": "454c231d8d4f1bcded4a30cf5f7fe8b7c37f7478",
+      "source_files": {
+        "backend/accuracy/active_path_policy.py": "c9fe2ed99be6dbf7c97bce5a4e9b91eb692423d75b922695e80f775dd28f2ae4",
+        "backend/accuracy/phase0_harness.py": "48d5489d798006956d0c44ac9f461050e59b152d6fa98da8e252756d250a7090",
+        "backend/accuracy/phase0_run.py": "5ee65d235ba5a736dcd27b7efd4c38fa61e14898144a0d2f1f420f830c5fbc08",
+        "backend/brain/v5/split_policy.py": "3ae055544763d5e4243a95a7b872108db326720e3755c24984b6be9a65b5925c",
+        "backend/brain/v5/v4_gateway.py": "4a547650a7292e8993dfa6b93cbe9b2de72a63511d854dba8a43b5af6d32801d",
+        "backend/brain/v5/v6_arms.py": "b59598daaec845b5db8f337575e192f99817ecefb20db25cd55fc01c9c49f548",
+        "backend/config/operational_paths.json": "3fdd065ecde8e336f31314755acd32e5fc278af541c153cde7b19b2934fad05f",
+        "backend/runtime_paths.py": "1e72db7722c1e288d29b14b49caa65d41606cac297c8f12daa99bd854b63a7d9",
+        "docs/v6/v6_arm_registration.json": "3fd6e9fc938c9c1dd0328b1293a581e89b6d566d4721ac29244bfc4eecf20043"
+      },
+      "source_tree_digest": "44faa0a69edf02369b9c48d7d01194523bd91c8035d17c451da86a7ef53e29e1"
+    },
+    "dataset_manifest": {
+      "datasets": {
+        "v6_cls": {
+          "path": "test/nada test/train.csv",
+          "sha256": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0"
+        },
+        "v6_reg": {
+          "path": "docs/v6/fixtures/v6_regression_study.csv",
+          "sha256": "0681501516df32dd1447c7a02248c564ab60f3dadd7eecde2927e83167633b3d"
+        }
+      },
+      "operational_manifest_path": "backend/config/operational_paths.json",
+      "operational_manifest_sha256": "3fdd065ecde8e336f31314755acd32e5fc278af541c153cde7b19b2934fad05f",
+      "phase0_provenance_path": "docs/accuracy/phase0_provenance_manifest.json",
+      "phase0_provenance_sha256": "90e859e99ef49452a8a376cabb3179e146103a8de7b69f6c8fbe0366de212a15"
+    },
+    "feature_schema_and_transforms": {
+      "studies": {
+        "v6_cls": {
+          "ordered_raw_features_digest": "ef1109f80bd6f4388d385f0bd9fbab41738776d4d050041e9b9b611cedf214d7",
+          "target": "Drafted"
+        },
+        "v6_reg": {
+          "ordered_raw_features_digest": "b7fa33f213a9355ab2b46a01d8dff4a9f80038d939fd7e662727b5d1d47af091",
+          "target": "yield_grams"
+        }
+      },
+      "transform_ast_digest": "dd2ef6ff97146f125f6acf740b04b79325c797051f69c34f3080aa9fb1e26e0c",
+      "transform_symbols": [
+        "_feature_frame",
+        "_build_preprocessor"
+      ]
+    },
+    "locked_environment": {
+      "dependency_lock": {
+        "path": "docs/v8/migration/v8c-lock-3.12.13.txt",
+        "sha256": "03b22c1d8ea2ce1124d52dc80349ea932528670dc79c4988167b8a9e3899fb82"
+      },
+      "locked_package_count": 278,
+      "locked_packages_digest": "23ffea6fdd668f4744710d38acf2fa308cc3409afaefd1210614a01e23b52df9",
+      "python_version": "3.12.13"
+    },
+    "metric_and_threshold_policy": {
+      "v6_cls": {
+        "metric": "balanced_accuracy",
+        "prediction_policy": "estimator.predict",
+        "threshold_policy": "MODEL_DEFAULT_NOT_TUNED"
+      },
+      "v6_reg": {
+        "metric": "rmse",
+        "prediction_policy": "estimator.predict",
+        "threshold_policy": "NOT_APPLICABLE"
+      }
+    },
+    "seeds": {
+      "fold_seed": 42,
+      "generative_seed": 42,
+      "model_seed": 42
+    },
+    "split_and_fold_identities": {
+      "fold_metric_ast_digest": "788637f12afef1544a7fae3202462b41e3baadc00d8cc303a63955bde3163d2b",
+      "fold_metric_symbols": [
+        "_fold_assignment",
+        "_metric_score",
+        "_evaluate_out_of_fold",
+        "_fit_search_candidate"
+      ],
+      "studies": {
+        "v6_cls": {
+          "custody_artifact_sha256": "ab86d8f6475bd2bdcdac424b76543709cb3b53b9c2ee09a336b96a4ebe3df5a1",
+          "fold_assignment_digest": "3778ef8702c3e97c26ae46d103778a27e10a1d31806ba91e905fa2f0320cda23",
+          "fold_count": 5,
+          "search_count": 1820,
+          "search_membership_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+          "seed": 42,
+          "shuffle": true,
+          "splitter": "StratifiedKFold"
+        },
+        "v6_reg": {
+          "custody_artifact_sha256": "710c7a331ca49f91c2a8dd953c8fbe478a6628f47dc6119b06542c00350581e9",
+          "fold_assignment_digest": "2a5edf0c8ab100c03ffa85dfc1c1e31781be649d77f73f588fe0e4596b2cb707",
+          "fold_count": 5,
+          "search_count": 5916,
+          "search_membership_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+          "seed": 42,
+          "shuffle": true,
+          "splitter": "KFold"
+        }
+      }
+    }
+  },
+  "receipt_digest": "5f2c285e016c35ad2e97ce853b678d1ddc5e7a04672c99dcd1b595b1125a0c94",
+  "schema_version": "vixana.phase0-harness-receipt.1"
+}

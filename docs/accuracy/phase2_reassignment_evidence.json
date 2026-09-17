@@ -1,0 +1,62 @@
+{
+  "decision_basis": "ENTITY_LEAKAGE_EVIDENCE",
+  "decision_timing": "before_any_score_under_either_temporal_policy_existed",
+  "distinct_unit_of_prediction_ids": 1820,
+  "entity_leakage_present": false,
+  "provenance": "Historical record of the Phase 2 promotion-channel reassignment. Derived from the v6_cls SEARCH partition before any score existed under either temporal policy. Moved out of engine code in Phase 2.5 Package D; values unchanged.",
+  "recurrent_unit_of_prediction_ids": 0,
+  "ruling": "School recurrence is an environment attribute, not entity contamination; grouped-temporal estimates the uncommon unseen-school case and is secondary",
+  "schema_version": "vixana.accuracy.policy-reassignment-evidence.1",
+  "score_observed_before_reassignment": false,
+  "search_rows": 1820,
+  "seen_school_rate_range": {
+    "maximum": 0.956,
+    "minimum": 0.8473282442748091
+  },
+  "seen_school_validation_evidence": [
+    {
+      "fold_index": 1,
+      "seen_school_rate": 0.8473282442748091,
+      "seen_school_validation_rows": 222,
+      "validation_rows": 262,
+      "validation_year": 2010
+    },
+    {
+      "fold_index": 2,
+      "seen_school_rate": 0.935251798561151,
+      "seen_school_validation_rows": 260,
+      "validation_rows": 278,
+      "validation_year": 2011
+    },
+    {
+      "fold_index": 3,
+      "seen_school_rate": 0.9233716475095786,
+      "seen_school_validation_rows": 241,
+      "validation_rows": 261,
+      "validation_year": 2012
+    },
+    {
+      "fold_index": 4,
+      "seen_school_rate": 0.921875,
+      "seen_school_validation_rows": 236,
+      "validation_rows": 256,
+      "validation_year": 2013
+    },
+    {
+      "fold_index": 5,
+      "seen_school_rate": 0.95,
+      "seen_school_validation_rows": 247,
+      "validation_rows": 260,
+      "validation_year": 2014
+    },
+    {
+      "fold_index": 6,
+      "seen_school_rate": 0.956,
+      "seen_school_validation_rows": 239,
+      "validation_rows": 250,
+      "validation_year": 2015
+    }
+  ],
+  "study_id": "v6_cls",
+  "unit_of_prediction_column": "Id"
+}

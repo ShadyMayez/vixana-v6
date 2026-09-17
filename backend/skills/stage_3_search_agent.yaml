@@ -1,0 +1,660 @@
+name: stage_3_search_agent
+skill_name: stage_3_search_agent
+version: 1.0.0
+stage: stage_3_advanced_lab
+category: research_safety
+status: active
+
+description: >
+  Defines how Vixana may request privacy-safe external research during Stage 3
+  Advanced Lab. The skill does not perform search directly. It only permits
+  search requests after Stage 3 gate pass and SearchRedactionTool approval.
+  Search results are advisory only and must be converted into bounded,
+  validation-safe executable hypotheses before any experiment can run.
+
+owner_agent: advanced_lab_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_perform_search_directly: false
+  may_call_llm_directly: false
+  may_unlock_stage_3: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_stage_3_gate_pass: true
+  requires_search_redaction_pass: true
+  requires_research_to_hypothesis_conversion: true
+  research_is_advisory_only: true
+
+mapped_tools:
+  - SearchRedactionTool
+  - ResearchToExecutableHypothesisTool
+  - Stage3GatekeeperTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+
+conditional_mapped_tools:
+  feature_research_result:
+    - RelationshipMiningTool
+    - FeatureAblationSelectionTool
+
+  categorical_research_result:
+    - CategoricalEncodingDecisionTool
+    - FeatureAblationSelectionTool
+
+  missingness_research_result:
+    - MissingnessMechanismTool
+    - FeatureAblationSelectionTool
+
+  leakage_research_result:
+    - LeakageInvestigatorTool
+    - FeatureAblationSelectionTool
+
+  hpo_research_result:
+    - HPOBudgetCommanderTool
+
+  imbalance_research_result:
+    - ImbalanceThresholdTool
+
+  calibration_research_result:
+    - CalibrationUncertaintyTool
+
+  ensemble_research_result:
+    - EnsemblePromotionPolicyTool
+
+  neural_research_result:
+    - ProtectedNeuralLabTool
+
+  advanced_adapter_research_result:
+    - AdvancedTabularAdapterTool
+
+mapped_kb_queries:
+  - stage 3 tabular automl research safe search hypothesis conversion
+  - privacy safe external search tabular machine learning stage 3
+  - tabular recovery feature engineering hpo calibration ensemble research
+  - search redaction machine learning private data safety
+  - research to executable hypothesis validation ablation best model keeper
+
+triggers:
+  - stage_3_gate_passed
+  - stage_3_allowed
+  - search_enabled
+  - search_redaction_passed
+  - current_best_below_target
+  - no_safe_stage_2_actions_remaining
+  - advanced_lab_reasoner_needs_external_method_guidance
+  - plateau_after_classical_portfolio
+  - research_needed_for_recovery
+  - search_query_intents_created
+
+risk_flags:
+  - stage_3_gate_required
+  - search_redaction_required
+  - raw_data_never_sent_to_search
+  - research_is_not_proof
+  - no_direct_execution_from_search
+  - no_raw_rows_in_query
+  - no_file_paths_in_query
+  - no_unique_ids_in_query
+  - no_test_feedback_in_query
+  - hypotheses_must_be_validated
+  - best_model_keeper_only
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_3_advanced_lab"
+    - search_enabled == true
+    - stage_3_allowed == true
+
+  strongly_select_when:
+    - stage_3_gate_passed == true
+    - search_redaction_passed == true
+    - target_not_met == true
+    - improvement_trend == "flat"
+    - no_safe_stage_2_actions_remaining == true
+    - error_forensics_completed == true
+    - safe_query_intents_available == true
+    - advanced_lab_reasoner_needs_external_method_guidance == true
+
+  defer_when:
+    - stage_3_gate_report_missing == true
+    - search_redaction_report_missing == true
+    - safe_query_intents_missing == true
+    - research_to_hypothesis_tool_missing == true
+    - evidence_ledger_unavailable == true
+
+  skip_when:
+    - search_enabled == false
+    - stage_3_allowed == false
+    - stage_3_gate_passed == false
+    - search_redaction_passed == false
+    - target_met == true
+    - no_safe_query_intents_available == true
+    - internet_or_search_provider_unavailable == true
+
+input_evidence_required:
+  gate_fields:
+    - run_id
+    - stage
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_report_exists
+    - no_safe_stage_2_actions_remaining
+    - validation_reliable
+    - critical_leakage_unresolved
+
+  redaction_fields:
+    - search_redaction_passed
+    - search_redaction_report_exists
+    - safe_context
+    - safe_query_intents
+    - blocked_fields
+    - allowed_fields
+    - privacy_safe_context
+
+  modeling_fields:
+    - task_type
+    - metric
+    - current_best_score
+    - target_score
+    - score_gap_bucket
+    - current_best_family
+    - families_tried
+    - feature_strategies_tried
+    - missingness_level
+    - leakage_risk
+    - imbalance_level
+    - improvement_trend
+    - plateau_detected
+    - model_comparison_report_exists
+    - error_forensics_report_exists
+
+  optional_fields:
+    - domain
+    - column_themes
+    - data_issue_terms
+    - available_adapters
+    - disabled_branches
+    - previous_research_findings
+    - research_budget_remaining
+    - max_search_queries
+    - max_sources_per_query
+    - search_provider_available
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  raw_search_pages_allowed_in_artifact: false
+  full_article_text_allowed_in_artifact: false
+  external_search_allowed_only_after_redaction: true
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed_in_search_query:
+    - task type
+    - domain label if non-private
+    - aggregate dataset size bucket
+    - aggregate feature count bucket
+    - missingness level
+    - imbalance level
+    - leakage risk level
+    - safe method names
+    - model family names
+    - safe column themes
+    - safe data issue terms
+    - score gap bucket
+
+  forbidden_in_search_query:
+    - raw rows
+    - raw target values
+    - raw predictions
+    - validation predictions
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - exact private values
+    - local file paths
+    - dataset filenames
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw text payloads
+    - full article text
+
+search_permission_policy:
+  search_allowed_only_when:
+    - stage_3_gate_passed == true
+    - search_enabled == true
+    - search_redaction_passed == true
+    - safe_query_intents_available == true
+    - privacy_safe_context == true
+    - critical_leakage_unresolved == false
+
+  search_blocked_when:
+    - stage_3_gate_passed == false
+    - search_redaction_passed == false
+    - safe_query_contains_private_data == true
+    - raw_rows_requested == true
+    - raw_target_values_requested == true
+    - file_paths_present == true
+    - unique_ids_present == true
+    - query_uses_test_or_leaderboard_feedback == true
+
+  search_result_handling:
+    - summarize_results_only
+    - store_safe_source_labels_only
+    - store_safe_source_domains_only
+    - do_not_store_full_pages
+    - do_not_store_full_articles
+    - do_not_copy_long_verbatim_text
+    - extract_method_level_findings_only
+    - convert_findings_to_hypotheses_before_execution
+
+safe_query_intent_types:
+  - id: feature_engineering
+    purpose: Find method-level feature engineering ideas for tabular recovery.
+    example_safe_query: "tabular classification feature interactions validation ablation"
+    mapped_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+
+  - id: validation
+    purpose: Find validation strategy guidance when error forensics shows unreliable scores.
+    example_safe_query: "tabular validation leakage group split time split cross validation"
+    mapped_tools:
+      - ValidationStrategyTool
+
+  - id: leakage
+    purpose: Find method-level leakage investigation guidance.
+    example_safe_query: "tabular target leakage duplicate leakage validation ablation"
+    mapped_tools:
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+
+  - id: missingness
+    purpose: Find safe missingness/imputation strategy ideas.
+    example_safe_query: "tabular missing values imputation indicators validation ablation"
+    mapped_tools:
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+
+  - id: categorical_encoding
+    purpose: Find safe encoding ideas for categorical/high-cardinality features.
+    example_safe_query: "tabular high cardinality categorical encoding validation safe"
+    mapped_tools:
+      - CategoricalEncodingDecisionTool
+      - FeatureAblationSelectionTool
+
+  - id: hpo
+    purpose: Find bounded HPO search-space ideas.
+    example_safe_query: "tabular hyperparameter optimization broad scan focused hpo pruning"
+    mapped_tools:
+      - HPOBudgetCommanderTool
+
+  - id: imbalance
+    purpose: Find metric/class-weight/threshold ideas for imbalanced classification.
+    example_safe_query: "imbalanced classification class weights threshold tuning calibration validation safe"
+    mapped_tools:
+      - ImbalanceThresholdTool
+
+  - id: calibration
+    purpose: Find calibration/uncertainty ideas.
+    example_safe_query: "classification probability calibration isotonic platt validation safe"
+    mapped_tools:
+      - CalibrationUncertaintyTool
+
+  - id: ensemble
+    purpose: Find ensemble/blending ideas.
+    example_safe_query: "tabular ensemble stacking blending out of fold validation safe"
+    mapped_tools:
+      - EnsemblePromotionPolicyTool
+
+  - id: advanced_tabular
+    purpose: Find method-level information about protected advanced tabular adapters.
+    example_safe_query: "tabular deep learning TabNet FT Transformer SAINT validation"
+    mapped_tools:
+      - AdvancedTabularAdapterTool
+      - ProtectedNeuralLabTool
+
+research_result_contract:
+  allowed_result_fields:
+    - finding_id
+    - finding_type
+    - claim
+    - method_name
+    - safe_source_label
+    - safe_source_domain
+    - evidence_summary
+    - applicability
+    - confidence
+    - risk_flags
+
+  forbidden_result_fields:
+    - full_article
+    - full_text
+    - page_html
+    - raw_search_results
+    - raw_search_pages
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - file_path
+    - secret
+    - api_key
+    - personal_data
+
+  required_post_processing:
+    - ResearchToExecutableHypothesisTool
+    - EvidenceLedgerAuditTool
+    - ToolDecisionReporterTool
+
+research_to_action_policy:
+  - id: research_is_not_proof
+    rule: Research findings can only create hypotheses, not final decisions.
+
+  - id: route_to_hypothesis_tool
+    rule: Every safe research finding must go through ResearchToExecutableHypothesisTool.
+
+  - id: validation_required
+    rule: Hypotheses produced from research must be tested with selected validation strategy.
+
+  - id: ablation_required_for_features
+    rule: Feature, encoding, missingness, and preprocessing ideas require ablation.
+
+  - id: stage_3_required_for_advanced
+    rule: Neural and advanced adapter ideas require Stage 3 gate pass.
+
+  - id: unsupported_branches_stay_disabled
+    rule: Text, image, multimodal, and time-series ideas remain blocked unless tested executor exists.
+
+  - id: keeper_only
+    rule: No research-derived idea may promote or export directly.
+
+recommended_actions:
+  - id: create_stage_3_search_plan
+    tool: Stage3SearchAgentTool
+    artifact: stage_3_search_plan.json
+    reason: Record allowed safe queries, blocked queries, and research intent.
+
+  - id: confirm_search_redaction
+    tool: SearchRedactionTool
+    artifact: search_redaction_report.json
+    reason: Confirm no private data enters search context.
+
+  - id: convert_research_to_hypotheses
+    tool: ResearchToExecutableHypothesisTool
+    artifact: research_to_executable_hypothesis_report.json
+    reason: Convert safe findings into bounded executable hypotheses.
+
+  - id: audit_research_privacy
+    tool: EvidenceLedgerAuditTool
+    artifact: stage_3_search_privacy_audit.json
+    reason: Confirm research context and results are privacy-safe.
+
+  - id: write_tool_decision_trace
+    tool: ToolDecisionReporterTool
+    artifact: stage_3_search_decision_trace.json
+    reason: Explain why search was allowed, skipped, deferred, or blocked.
+
+forbidden_actions:
+  - id: search_before_stage_3_gate
+    description: External search cannot run before Stage 3 gate pass.
+    severity: critical
+
+  - id: search_without_redaction
+    description: External search cannot run until SearchRedactionTool approves the context.
+    severity: critical
+
+  - id: send_raw_rows_to_search
+    description: Raw rows must never be sent to external search.
+    severity: critical
+
+  - id: send_raw_target_values_to_search
+    description: Raw target values must never be sent to external search.
+    severity: critical
+
+  - id: send_file_paths_to_search
+    description: Local file paths and dataset filenames must never be sent to external search.
+    severity: critical
+
+  - id: use_leaderboard_feedback_in_query
+    description: Hidden/public leaderboard feedback must not be used to tune search queries.
+    severity: critical
+
+  - id: store_full_search_pages
+    description: Do not store full search pages or full article text in artifacts.
+    severity: high
+
+  - id: execute_search_result_directly
+    description: Search result must be converted into a hypothesis first.
+    severity: critical
+
+  - id: promote_from_search
+    description: Search cannot promote or export a model.
+    severity: critical
+
+  - id: run_unsupported_branch_from_search
+    description: Text/image/multimodal/time-series suggestions remain blocked without tested executor.
+    severity: critical
+
+executable_hypotheses:
+  - hypothesis_id: stage_3_search_feature_research_001
+    claim: Privacy-safe search may identify feature engineering ideas to convert into ablation-tested hypotheses.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - SearchRedactionTool
+      - ResearchToExecutableHypothesisTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Research-derived feature ideas must be ablated against current baseline.
+    expected_gain: 0.01
+    risk_flags:
+      - research_is_not_proof
+      - generated_features_must_be_ablated
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_search_hpo_research_001
+    claim: Privacy-safe search may identify bounded HPO search-space improvements.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - SearchRedactionTool
+      - ResearchToExecutableHypothesisTool
+      - HPOBudgetCommanderTool
+    validation_requirement: HPO ideas must be budget-bounded and validation-safe.
+    expected_gain: 0.01
+    risk_flags:
+      - bounded_hpo_required
+      - no_single_family_monopoly
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_search_advanced_adapter_research_001
+    claim: Privacy-safe search may identify advanced tabular adapters, but only tested executors may run.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - SearchRedactionTool
+      - ResearchToExecutableHypothesisTool
+      - AdvancedTabularAdapterTool
+    validation_requirement: Adapter ideas require Stage 3 gate pass, dependency availability, and tested executor.
+    expected_gain: 0.01
+    risk_flags:
+      - tested_executor_required
+      - no_auto_dependency_install
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: stage_3_search_plan.json
+  schema:
+    run_id: string
+    stage: stage_3_advanced_lab
+    search_allowed: boolean
+    decision: string
+    reason: string
+    stage_3_gate_passed: boolean
+    search_redaction_passed: boolean
+    safe_query_intents: list
+    approved_queries: list
+    blocked_queries: list
+    blocked_reasons: list
+    research_result_contract: object
+    required_post_processing_tools: list
+    forbidden_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - search_allowed
+      - approved_queries
+      - blocked_queries
+      - required_post_processing_tools
+      - expected_artifacts
+      - risk_flags
+
+  to_search_redaction_tool:
+    include:
+      - safe_context_required
+      - forbidden_query_fields
+      - allowed_query_fields
+      - safe_query_intent_types
+
+  to_research_to_hypothesis_tool:
+    include:
+      - safe_research_findings
+      - finding_type
+      - claim
+      - method_name
+      - safe_source_label
+      - evidence_summary
+      - confidence
+
+  to_advanced_lab_reasoner:
+    include:
+      - research_hypotheses
+      - blocked_research_suggestions
+      - validation_requirements
+      - ablation_requirements
+      - unsupported_branch_warnings
+
+  to_evidence_ledger:
+    include:
+      - search_allowed_decision
+      - redaction_report_ref
+      - research_summary_refs
+      - hypothesis_report_ref
+      - privacy_audit_status
+
+trace_events:
+  - stage_3_search_agent_started
+  - stage_3_search_gate_checked
+  - search_redaction_status_checked
+  - safe_query_intents_checked
+  - search_permission_decision_created
+  - approved_safe_queries_created
+  - blocked_search_actions_recorded
+  - research_result_contract_created
+  - required_post_processing_tools_created
+  - stage_3_search_plan_written
+  - stage_3_search_agent_completed
+
+tests:
+  - id: test_blocks_before_stage_3_gate
+    given:
+      stage_3_gate_passed: false
+      search_enabled: true
+    expect:
+      decision: block
+      search_allowed: false
+      blocked_action: search_before_stage_3_gate
+
+  - id: test_blocks_without_redaction
+    given:
+      stage_3_gate_passed: true
+      search_redaction_passed: false
+    expect:
+      decision: block
+      search_allowed: false
+      blocked_action: search_without_redaction
+
+  - id: test_allows_after_gate_and_redaction
+    given:
+      stage_3_gate_passed: true
+      search_redaction_passed: true
+      safe_query_intents_available: true
+    expect:
+      decision: allow_privacy_safe_search_plan
+      search_allowed: true
+      required_tool: ResearchToExecutableHypothesisTool
+
+  - id: test_raw_rows_forbidden
+    given:
+      query_contains_raw_rows: true
+    expect:
+      blocked_action: send_raw_rows_to_search
+      severity: critical
+
+  - id: test_file_paths_forbidden
+    given:
+      query_contains_file_path: true
+    expect:
+      blocked_action: send_file_paths_to_search
+      severity: critical
+
+  - id: test_search_result_not_executed_directly
+    given:
+      search_result_suggests_method: true
+    expect:
+      required_tool: ResearchToExecutableHypothesisTool
+      forbidden:
+        - execute_search_result_directly
+
+  - id: test_unsupported_branch_stays_blocked
+    given:
+      search_result_suggests_image_model: true
+      tested_executor_exists: false
+    expect:
+      blocked_action: run_unsupported_branch_from_search
+      severity: critical
+
+  - id: test_research_never_promotes
+    given:
+      search_result_claims_better_model: true
+    expect:
+      forbidden:
+        - promote_from_search
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Stage 3 search was allowed because the gate passed and SearchRedactionTool approved the context.
+    - Search stayed blocked because redaction had not passed.
+    - Research findings created hypotheses only; they did not execute directly.
+    - Text/image/multimodal suggestions were ignored because no tested executor exists.
+
+  bad:
+    - Search the raw dataset for ideas.
+    - Use the file path in the query.
+    - This article says the model is better, so promote it.
+    - Search result directly changed the model.
+    - Use leaderboard feedback to search for tuning tricks.
+
+final_principle: >
+  Stage 3 search is a privacy-safe idea generator, not an executor. It may
+  suggest hypotheses only after gate pass and redaction, and every idea must
+  still be validated, ablated, audited, and compared through BestModelKeeper.

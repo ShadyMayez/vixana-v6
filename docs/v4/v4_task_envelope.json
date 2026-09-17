@@ -1,0 +1,101 @@
+{
+  "envelope_id": "v4_nfl_combine_drafted",
+  "schema_version": "1.0.0",
+  "committed_by": "owner ruling 2026-08-12",
+  "dataset": {
+    "artifact_reference": "test/nada test/train.csv",
+    "artifact_sha256": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0",
+    "rows_total": 3477,
+    "row_selection": "Drafted in {0, 1} \u2014 a general deterministic predicate, never row numbers",
+    "rows_selected": 2781,
+    "rows_excluded": 696,
+    "exclusion_reason": "DATA DEFECT, owner-ruled and documented, not silently dropped: rows 2781-3476 carry their own row index in the Drafted column instead of a label. Verified from bytes: (bad.index == bad.values).all() is True. This is the same corruption already recorded as a project ceiling -- the 82.87-85.20% range was computed over these 696 rows and is INVALID. V-4 excludes them and MUST record the exclusion in the DevelopmentBundle's limitations.",
+    "rows_selected_note": "\u26d4 THE 2781 ROWS ARE THE LABEL-VALID UNIVERSE, NOT THE DEVELOPMENT-ACCESSIBLE SET. The original wording conflated eligibility with access. V-4 may read ONLY the search partition."
+  },
+  "target_column": "Drafted",
+  "prediction_unit": "one combine participant (one row)",
+  "objective": "predict whether a participant was drafted",
+  "task_type": "binary",
+  "task_type_authority": "COMMITTED, not inferred. A role may PROPOSE a task type; deterministic validation and this envelope decide it.",
+  "primary_metric": "balanced_accuracy",
+  "metric_direction": "MAXIMIZE",
+  "metric_rationale": "owner-ruled. The labelled subset is imbalanced at 1803/978 (~65/35), where plain accuracy is scored 0.65 by a constant predictor -- the vacuity shape that made two holdout tests meaningless earlier in this project.",
+  "positive_class": 1,
+  "cost_semantics": "symmetric; no asymmetric misclassification cost committed",
+  "group_key": null,
+  "time_key": null,
+  "ordering_semantics": null,
+  "group_time_note": "EXPLICITLY NULL, not unexamined. `School` (253 distinct) and `Year` (11 distinct) are plausible group and temporal keys. The Data and Split-Risk Agent is expected to PROPOSE them as split-risk findings; this envelope does not pre-empt that role, and custody alone may commit a split.",
+  "protected_partition_policy": "NO PROTECTED ACCESS IN V-4. Development/OOF evidence only. Plan section 9.3 and line 430: V-4 and V-5 cannot inspect or consume confirmation data. The bundle must carry proof that no protected event occurred.",
+  "development_validation_policy": "out-of-fold cross-validation WITHIN the 1780-row search partition only; folds committed by custody. The 445 confirmation and 556 terminal rows are sealed for V-4 and V-5 and are opened only at V-6.",
+  "resource_budget": {
+    "max_wall_seconds": 3600,
+    "max_experiments": 12,
+    "max_generative_calls": 60
+  },
+  "allowed_capability_profile": "registered model families and allowlisted transforms only; no agent-generated code execution",
+  "seeds": {
+    "seed": 42,
+    "stage1_seed": 42,
+    "stage2_seed": 42
+  },
+  "privacy_export_policy": "no raw rows, paths or credentials leave the deterministic services; agent-facing evidence is EvidenceBundle only",
+  "custody_partitions": {
+    "derivation": "generate_three_way_split(split_policy.py:240), search_ratio=0.64, confirmation_ratio=0.16, seed=42, stratified. Re-derived from shipped code at V-4 recon; the recalled counts were NOT trusted.",
+    "split_hash": "5a6c8292295c86ec",
+    "disjoint_verified": true,
+    "search": {
+      "rows": 1780,
+      "content_digest": "41fb2ef5d487446c",
+      "pos_rate": 0.6483,
+      "v4_access": "READ \u2014 the ONLY partition V-4 may touch",
+      "label_summary_note": "pos_rate retained: the search partition IS V-4-accessible"
+    },
+    "confirmation": {
+      "rows": 445,
+      "content_digest": "30d29fcfd340eafe",
+      "v4_access": "SEALED \u2014 no train, no profile, no label exposure",
+      "label_summary": "WITHHELD \u2014 protected-label summary, not V-4-accessible evidence"
+    },
+    "terminal": {
+      "rows": 556,
+      "content_digest": "4c54124b59545c9a",
+      "v4_access": "SEALED \u2014 no train, no profile, no label exposure",
+      "label_summary": "WITHHELD \u2014 protected-label summary, not V-4-accessible evidence"
+    },
+    "protected_label_summary_policy": "\u26d4 Positive rates for the confirmation and terminal partitions WERE OBSERVED during pre-run custody recon and are DELIBERATELY EXCLUDED from this envelope and from the V-4 study. A class-balance figure is a summary of protected labels. It must not appear in any prompt, EvidenceBundle, DevelopmentBundle, tool response or agent context. Only IDs, counts, commitment digests and sealed status cross the boundary."
+  },
+  "excluded_rows_evidence": {
+    "rule": "Drafted not in {0,1} -> invalid label",
+    "rule_form": "GENERAL AND DETERMINISTIC. Row numbers are fixture evidence, never engine logic. backend/brain/v5/data_capability.py:47 already implements exactly this predicate.",
+    "count": 696,
+    "identity_digest_note": "excluded row identities and digests are emitted as fixture evidence in the DevelopmentBundle"
+  },
+  "v4_initial_state": {
+    "must_contain": [
+      "search partition rows and labels",
+      "protected partition IDs, counts, commitment digests, sealed status"
+    ],
+    "must_not_contain": [
+      "confirmation or terminal labels",
+      "confirmation or terminal class rates",
+      "confirmation or terminal features",
+      "confirmation or terminal results"
+    ],
+    "note": "The run begins from FRESH state. profile_dataset, risk detection, transformation, OOF work and diagnostics operate on the 1780-row search partition ONLY."
+  },
+  "propose_split_authority": "propose_split MUST NOT replace the committed partition. It may propose or validate split SEMANTICS; custody returns the existing committed assignment or REFUSES an incompatible proposal. split_hash 5a6c8292295c86ec is committed.",
+  "custody_artifact": {
+    "reference": "docs/v4/custody/v4_search_membership.json",
+    "schema_version": "1.0.0",
+    "artifact": "v4_search_membership",
+    "expected_sha256": "12966177a733d2d97d5c3ab86879c99dc496f22186573a95791a13f36066a2c9",
+    "expected_membership_digest": "e2639118c806031fad893f268fe525fc3ccc506809dcf2b1067e3c1071766bf3",
+    "lineage": {
+      "dataset_sha256": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0",
+      "split_hash": "5a6c8292295c86ec1c68bdcbce38ed037b391115c306038ed509aeb1a1c1082c",
+      "split_policy_digest": "b39f6ca5dbd4f86c3db48dc141f9196f54d566b2fd4d872801b724e489dedacd"
+    },
+    "loader_contract": "\u26d4 GENERIC. Production code MUST NOT hardcode this path. The loader resolves the supplied artifact, verifies its digest and lineage, validates its schema, exposes ONLY the committed search identities, and fails closed on missing, altered, mismatched or protected content. V-5 supplies a different artifact path with NO code change."
+  }
+}

@@ -1,0 +1,566 @@
+{
+  "seeds": [
+    "backend.governance.signer._generate_and_store_key",
+    "backend.governance.signer._write_trusted_key_registry",
+    "backend.governance.signer.create_signing_capability",
+    "backend.governance.signer.register_local_development_key",
+    "backend.governance.signer.sign_payload"
+  ],
+  "files_parsed": 576,
+  "unparsed_files": [],
+  "unresolved": [],
+  "production_minters": [
+    {
+      "module": "backend.brain.v5.confirmation_outcomes",
+      "function": "__init__",
+      "sites": [
+        "backend/brain/v5/confirmation_outcomes.py:110 -> signer.register_local_development_key",
+        "backend/brain/v5/confirmation_outcomes.py:111 -> signer.sign_payload",
+        "backend/brain/v5/confirmation_outcomes.py:114 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "_record_binding",
+      "sites": [
+        "backend/governance/custody.py:468 -> signer.register_local_development_key",
+        "backend/governance/custody.py:469 -> signer.sign_payload",
+        "backend/governance/custody.py:469 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "bind_finalist",
+      "sites": [
+        "backend/governance/custody.py:485 -> custody._record_binding"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "bind_terminal_artifact",
+      "sites": [
+        "backend/governance/custody.py:533 -> custody._record_binding"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "consume_partition",
+      "sites": [
+        "backend/governance/custody.py:622 -> signer.register_local_development_key",
+        "backend/governance/custody.py:623 -> signer.sign_payload",
+        "backend/governance/custody.py:623 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "issue_confirmation_receipt",
+      "sites": [
+        "backend/governance/custody.py:422 -> signer.register_local_development_key",
+        "backend/governance/custody.py:430 -> signer.sign_payload",
+        "backend/governance/custody.py:430 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "issue_study_authorization",
+      "sites": [
+        "backend/governance/custody.py:342 -> signer.register_local_development_key",
+        "backend/governance/custody.py:369 -> signer.sign_payload",
+        "backend/governance/custody.py:369 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.custody",
+      "function": "reserve_partition",
+      "sites": [
+        "backend/governance/custody.py:595 -> signer.register_local_development_key",
+        "backend/governance/custody.py:596 -> signer.sign_payload",
+        "backend/governance/custody.py:596 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "backend.governance.init_custody",
+      "function": "<module>",
+      "sites": [
+        "backend/governance/init_custody.py:129 -> init_custody.main"
+      ]
+    },
+    {
+      "module": "backend.governance.init_custody",
+      "function": "initialise",
+      "sites": [
+        "backend/governance/init_custody.py:103 -> signer.register_local_development_key"
+      ]
+    },
+    {
+      "module": "backend.governance.init_custody",
+      "function": "main",
+      "sites": [
+        "backend/governance/init_custody.py:117 -> init_custody.initialise"
+      ]
+    },
+    {
+      "module": "backend.governance.signer",
+      "function": "_private_key",
+      "sites": [
+        "backend/governance/signer.py:130 -> signer._generate_and_store_key"
+      ]
+    },
+    {
+      "module": "backend.governance.signer",
+      "function": "register_local_development_key",
+      "sites": [
+        "backend/governance/signer.py:223 -> signer._private_key",
+        "backend/governance/signer.py:232 -> signer._write_trusted_key_registry"
+      ]
+    },
+    {
+      "module": "backend.governance.signer",
+      "function": "sign_payload",
+      "sites": [
+        "backend/governance/signer.py:248 -> signer._private_key"
+      ]
+    }
+  ],
+  "nonproduction_minters": [
+    {
+      "module": "docs.wp1_independent_runtime_attack",
+      "function": "<module>",
+      "sites": [
+        "docs/wp1_independent_runtime_attack.py:105 -> signer.create_signing_capability",
+        "docs/wp1_independent_runtime_attack.py:106 -> signer.register_local_development_key",
+        "docs/wp1_independent_runtime_attack.py:111 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:123 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:242 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:264 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:274 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:291 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:317 -> signer.sign_payload",
+        "docs/wp1_independent_runtime_attack.py:223 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "docs.wp2_independent_custody_attack",
+      "function": "<module>",
+      "sites": [
+        "docs/wp2_independent_custody_attack.py:193 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:225 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:228 -> signer.sign_payload",
+        "docs/wp2_independent_custody_attack.py:286 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:288 -> custody.reserve_partition",
+        "docs/wp2_independent_custody_attack.py:471 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:500 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:111 -> signer.register_local_development_key",
+        "docs/wp2_independent_custody_attack.py:229 -> signer.create_signing_capability",
+        "docs/wp2_independent_custody_attack.py:232 -> custody.reserve_partition",
+        "docs/wp2_independent_custody_attack.py:507 -> wp2_independent_custody_attack._auth",
+        "docs/wp2_independent_custody_attack.py:203 -> custody.reserve_partition",
+        "docs/wp2_independent_custody_attack.py:293 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "docs.wp2_independent_custody_attack",
+      "function": "_auth",
+      "sites": [
+        "docs/wp2_independent_custody_attack.py:180 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "docs.wp3_independent_artefacts_attack",
+      "function": "<module>",
+      "sites": [
+        "docs/wp3_independent_artefacts_attack.py:199 -> wp3_independent_artefacts_attack._custody_confirmation_receipt",
+        "docs/wp3_independent_artefacts_attack.py:173 -> wp3_independent_artefacts_attack._custody_confirmation_receipt"
+      ]
+    },
+    {
+      "module": "docs.wp3_independent_artefacts_attack",
+      "function": "_custody_confirmation_receipt",
+      "sites": [
+        "docs/wp3_independent_artefacts_attack.py:53 -> signer.register_local_development_key",
+        "docs/wp3_independent_artefacts_attack.py:61 -> custody.issue_study_authorization",
+        "docs/wp3_independent_artefacts_attack.py:67 -> custody.issue_confirmation_receipt"
+      ]
+    },
+    {
+      "module": "tests.backend.test_confirmation_outcomes",
+      "function": "_authorization",
+      "sites": [
+        "tests/backend/test_confirmation_outcomes.py:56 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_confirmation_outcomes",
+      "function": "test_n4_confirmation_failure_receipt_refuses_pass",
+      "sites": [
+        "tests/backend/test_confirmation_outcomes.py:88 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_confirmation_outcomes.py:88 -> test_confirmation_outcomes._authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_confirmation_outcomes",
+      "function": "test_n5_failure_receipt_is_signed_and_verifies_against_trusted_registry",
+      "sites": [
+        "tests/backend/test_confirmation_outcomes.py:101 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_confirmation_outcomes.py:101 -> test_confirmation_outcomes._authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_confirmation_outcomes",
+      "function": "test_n6_tampered_failure_receipt_does_not_verify",
+      "sites": [
+        "tests/backend/test_confirmation_outcomes.py:113 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_confirmation_outcomes.py:113 -> test_confirmation_outcomes._authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "_issue",
+      "sites": [
+        "tests/backend/test_custodian.py:49 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s1_legitimate_issue_reserve_consume_cycle",
+      "sites": [
+        "tests/backend/test_custodian.py:61 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:62 -> custody.reserve_partition",
+        "tests/backend/test_custodian.py:63 -> custody.consume_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s2_forged_authorization_signature_is_rejected",
+      "sites": [
+        "tests/backend/test_custodian.py:118 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:128 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s3_duplicate_study_event_reservation_is_rejected",
+      "sites": [
+        "tests/backend/test_custodian.py:133 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:134 -> custody.reserve_partition",
+        "tests/backend/test_custodian.py:137 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s4_second_active_reservation_for_study_is_rejected",
+      "sites": [
+        "tests/backend/test_custodian.py:142 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:143 -> custody.reserve_partition",
+        "tests/backend/test_custodian.py:146 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s5_consumed_content_cannot_be_relabelled_for_another_study",
+      "sites": [
+        "tests/backend/test_custodian.py:151 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:152 -> custody.consume_partition",
+        "tests/backend/test_custodian.py:160 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:153 -> custody.reserve_partition",
+        "tests/backend/test_custodian.py:163 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s6_unknown_event_type_fails_closed",
+      "sites": [
+        "tests/backend/test_custodian.py:172 -> test_custodian._issue",
+        "tests/backend/test_custodian.py:175 -> custody.reserve_partition"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custodian",
+      "function": "test_s7_non_millisecond_issue_timestamps_are_rejected",
+      "sites": [
+        "tests/backend/test_custodian.py:181 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "_issue",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:43 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b10_terminal_retry_is_idempotent_and_distinct_retry_fails_closed",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:139 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:140 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:141 -> custody.bind_terminal_artifact",
+        "tests/backend/test_custody_bindings.py:146 -> custody.bind_terminal_artifact",
+        "tests/backend/test_custody_bindings.py:154 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b11_authorization_uses_manifest_partition_sizes",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:165 -> custody.issue_study_authorization"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b1_bind_finalist_succeeds_once",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:54 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:54 -> custody.bind_finalist"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b2_identical_finalist_retry_returns_stored_binding",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:61 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:62 -> custody.bind_finalist",
+        "tests/backend/test_custody_bindings.py:63 -> custody.bind_finalist"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b3_distinct_second_finalist_binding_fails_closed",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:69 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:70 -> custody.bind_finalist",
+        "tests/backend/test_custody_bindings.py:73 -> custody.bind_finalist"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b4_terminal_binding_succeeds_with_pass_receipt",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:77 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:78 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:80 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b5_terminal_binding_refuses_fail",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:91 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:92 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:95 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b6_terminal_binding_refuses_inconclusive",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:99 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:100 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:103 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b7_unrecognised_outcome_fails_closed_before_receipt_can_be_signed",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:110 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:110 -> test_custody_bindings._issue"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b8_absent_receipt_fails_closed",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:115 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:115 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_custody_bindings",
+      "function": "test_b9_receipt_failing_signature_verification_is_refused",
+      "sites": [
+        "tests/backend/test_custody_bindings.py:119 -> test_custody_bindings._issue",
+        "tests/backend/test_custody_bindings.py:120 -> custody.issue_confirmation_receipt",
+        "tests/backend/test_custody_bindings.py:133 -> custody.bind_terminal_artifact"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "signing_capability",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:70 -> signer.create_signing_capability"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t11_signer_fails_closed_without_key_environment_variable",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:188 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t2_schema_invalid_payload_is_refused_before_signing",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:102 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t3_float_seconds_timestamp_is_rejected",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:114 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t4_integer_seconds_timestamp_is_rejected_by_floor",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:120 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t5_integer_milliseconds_timestamp_is_accepted",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:125 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:126 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t6_integer_nanoseconds_timestamp_is_rejected",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:133 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t7_malformed_study_digest_is_rejected",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:139 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t8_well_formed_study_digest_is_accepted",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:145 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:146 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_t9_tampering_with_a_signed_field_fails_verification",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:153 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:154 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_trusted_registry_missing_file_and_malformed_entry_have_distinct_failures",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:253 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:254 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u1_round_trip_uses_registered_trusted_key",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:78 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:79 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u2_attacker_keypair_is_unknown_to_the_registry",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:197 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:198 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u3_payload_key_id_absent_from_registry_is_unknown",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:216 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:217 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u4_unset_trusted_registry_environment_fails_closed_without_path",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:229 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:230 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u5_unparseable_trusted_registry_fails_closed",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:242 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:243 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u7_post_signature_tampering_fails_verification",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:269 -> signer.register_local_development_key",
+        "tests/backend/test_governance_runtime_identity.py:270 -> signer.sign_payload"
+      ]
+    },
+    {
+      "module": "tests.backend.test_governance_runtime_identity",
+      "function": "test_u9_signing_requires_an_explicit_capability_token",
+      "sites": [
+        "tests/backend/test_governance_runtime_identity.py:305 -> signer.sign_payload"
+      ]
+    }
+  ],
+  "mint_caller_gates": [
+    {
+      "function": "create_signing_capability",
+      "parameters": [],
+      "caller_identity_parameters": [],
+      "accepts_caller_identity": false
+    },
+    {
+      "function": "_generate_and_store_key",
+      "parameters": [
+        "key_path"
+      ],
+      "caller_identity_parameters": [],
+      "accepts_caller_identity": false
+    },
+    {
+      "function": "_write_trusted_key_registry",
+      "parameters": [
+        "registry"
+      ],
+      "caller_identity_parameters": [],
+      "accepts_caller_identity": false
+    },
+    {
+      "function": "register_local_development_key",
+      "parameters": [],
+      "caller_identity_parameters": [],
+      "accepts_caller_identity": false
+    },
+    {
+      "function": "sign_payload",
+      "parameters": [
+        "payload",
+        "schema_name",
+        "capability"
+      ],
+      "caller_identity_parameters": [
+        "capability"
+      ],
+      "accepts_caller_identity": true
+    }
+  ]
+}

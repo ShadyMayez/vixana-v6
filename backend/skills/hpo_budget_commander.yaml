@@ -1,0 +1,976 @@
+name: hpo_budget_commander
+skill_name: hpo_budget_commander
+version: 1.0.0
+stage: stage_2_modeling
+category: modeling
+status: active
+
+description: >
+  Guides Stage 2 hyperparameter optimization so it is stronger but bounded.
+  The skill plans warm-start trial 0, log-scale numeric searches, pruning,
+  per-family budgets, invalid-combination filtering, broad-scan vs focused-HPO
+  phases, and escalation rules. It protects family diversity and never allows
+  HPO to demote BestModelKeeper.
+
+owner_agent: modeling_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_validation_strategy: true
+  requires_best_model_keeper: true
+  hpo_can_only_create_candidate_plans: true
+
+mapped_tools:
+  - HPOBudgetCommanderTool
+  - ClassicalPortfolioTool
+  - ValidationStrategyTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+  - GodSupervisorTool
+
+conditional_mapped_tools:
+  feature_strategy_pending:
+    - FeatureAblationSelectionTool
+
+  high_cardinality_present:
+    - CategoricalEncodingDecisionTool
+
+  imbalance_present:
+    - ImbalanceThresholdTool
+
+  stage_3_gate_review:
+    - Stage3GatekeeperTool
+
+mapped_kb_queries:
+  - tabular hpo budget warm start pruning model family diversity
+  - lightgbm xgboost catboost hpo valid parameter combinations
+  - random forest extra trees hpo budget tabular validation
+  - hyperparameter optimization broad scan focused search tabular automl
+  - hpo pruning early stopping log scale parameters validation safe
+
+triggers:
+  - hpo_needed
+  - promising_family_exists
+  - close_to_target
+  - broad_scan_completed
+  - current_best_below_target
+  - validation_reliable
+  - families_tried_count_at_least_3
+  - feature_ablation_completed
+  - hpo_budget_remaining
+  - plateau_detected
+  - invalid_param_combo_seen
+  - one_family_consuming_budget
+  - stage_3_gate_review_needed
+
+risk_flags:
+  - hpo_must_not_demote_keeper
+  - invalid_param_combos_must_be_filtered
+  - budget_must_preserve_family_diversity
+  - no_single_family_monopoly
+  - validation_strategy_required
+  - test_set_never_used_for_hpo
+  - lower_score_is_trained_not_promoted
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_2_modeling"
+    - validation_strategy_selected == true
+    - target_valid == true
+
+  strongly_select_when:
+    - hpo_needed == true
+    - current_best_score < target_score
+    - promising_family_exists == true
+    - families_tried_count >= 3
+    - evaluated_candidates >= 3
+    - broad_scan_completed == true
+    - hpo_budget_remaining == true
+    - best_family_needs_refinement == true
+    - close_to_target == true
+    - invalid_param_combo_seen == true
+    - hpo_budget_plan_missing == true
+
+  defer_when:
+    - validation_strategy_selected == false
+    - validation_reliable == false
+    - classical_portfolio_plan_missing == true
+    - evaluated_candidates < 2
+    - families_tried_count < 2
+    - target_valid == false
+    - critical_leakage_unresolved == true
+
+  skip_when:
+    - target_met == true
+    - hpo_budget_remaining == false
+    - no_promising_family_exists == true
+    - modeling_budget_remaining == "none"
+    - stage is not stage_2_modeling
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_score
+    - current_best_score
+    - target_valid
+    - validation_strategy
+    - validation_reliable
+    - n_rows
+    - n_cols
+    - missingness_level
+    - categorical_columns_present
+    - high_cardinality_present
+    - class_imbalance
+    - sample_is_redacted
+
+  modeling_fields:
+    - evaluated_candidates
+    - families_tried
+    - family_scores
+    - current_best_family
+    - current_best_candidate_id
+    - current_best_params
+    - baseline_score
+    - broad_scan_completed
+    - hpo_trials_completed
+    - hpo_budget_remaining
+    - runtime_budget_remaining
+    - previous_invalid_param_combos
+    - previous_failed_candidates
+    - dependency_status
+    - feature_strategy_status
+
+  optional_fields:
+    - score_gap
+    - close_to_target
+    - improvement_trend
+    - plateau_detected
+    - hpo_history
+    - pruning_available
+    - early_stopping_available
+    - memory_budget
+    - time_per_trial_estimate
+    - feature_ablation_results
+    - categorical_encoding_plan
+    - imbalance_strategy_report
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - validation strategy name
+    - model family names
+    - validation score summaries
+    - score gap buckets
+    - candidate count
+    - dependency availability flags
+    - safe parameter names and ranges
+    - trial counts
+    - safe failure labels
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - test labels
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+hpo_principles:
+  - id: broad_scan_before_deep_hpo
+    rule: >
+      Run a broad model-family scan before spending deep HPO budget on one
+      family. HPO should refine promising families, not replace family diversity.
+
+  - id: warm_start_trial_zero
+    rule: >
+      Every focused HPO run should include trial 0 with a known safe default or
+      current best parameters so the search has a stable baseline.
+
+  - id: log_scale_for_scale_params
+    rule: >
+      Parameters such as learning_rate, regularization, min_impurity, alpha,
+      lambda, and C should use log-scale search when appropriate.
+
+  - id: invalid_combos_filtered_before_training
+    rule: >
+      Bad parameter combinations must be filtered before training so trials are
+      not wasted or crashed unnecessarily.
+
+  - id: pruning_and_early_stopping_when_available
+    rule: >
+      Use pruning, early stopping, or low-fidelity trials when supported by the
+      executor and validation strategy.
+
+  - id: no_single_family_monopoly
+    rule: >
+      No model family may consume the whole Stage 2 budget while other suitable
+      families remain untested.
+
+  - id: keeper_never_demoted
+    rule: >
+      A tuned candidate with lower validation score is recorded as
+      trained_not_promoted. BestModelKeeper remains unchanged.
+
+  - id: test_set_never_used_for_hpo
+    rule: >
+      HPO must never tune against test data or hidden submission scores.
+
+budget_phases:
+  phase_0_sanity:
+    purpose: Verify validation and baseline score before any HPO.
+    required_before:
+      - broad_scan
+      - focused_hpo
+    max_trials_per_family: 1
+    required_outputs:
+      - baseline_candidate_exists
+      - validation_strategy_confirmed
+      - metric_confirmed
+
+  phase_1_broad_scan:
+    purpose: Try diverse model families with tiny budgets.
+    max_trials_per_family: 1
+    min_distinct_families: 3
+    recommended_distinct_families: 5
+    stop_when:
+      - target_met == true
+      - broad_family_diversity_reached == true
+      - runtime_budget_exhausted == true
+    warning: >
+      Do not run focused HPO before enough basic model families were compared.
+
+  phase_2_focused_hpo:
+    purpose: Tune promising families after broad scan.
+    trigger_conditions:
+      - broad_scan_completed == true
+      - promising_family_exists == true
+      - validation_reliable == true
+      - hpo_budget_remaining == true
+    default_max_trials_per_family: 20
+    max_families_to_tune: 2
+    required_outputs:
+      - hpo_budget_plan.json
+      - tuned_candidate_records
+      - invalid_combo_report
+      - keeper_comparison_result
+
+  phase_3_recovery_retry:
+    purpose: Retry HPO after feature/encoding/missingness ablation changes.
+    trigger_conditions:
+      - feature_ablation_completed == true
+      - new_feature_strategy_improved == true
+      - hpo_budget_remaining == true
+    max_trials_per_family: 10
+    warning: >
+      Recovery retry must not ignore previous best; compare all candidates via
+      BestModelKeeper.
+
+  stage_3_stronger_hpo:
+    purpose: Stronger HPO belongs to Stage 3 only after gate unlock.
+    trigger_conditions:
+      - stage_3_unlocked == true
+      - stage_3_gate_passed == true
+    mapped_tool: StrongerHPORetryTool
+    warning: >
+      This skill can request gate review, but it cannot unlock Stage 3.
+
+default_budget_policy:
+  tiny_dataset:
+    condition: n_rows < 500
+    broad_scan_trials_per_family: 1
+    focused_hpo_max_trials_per_family: 5
+    max_tuned_families: 1
+    warning: Tiny datasets overfit easily; prefer simpler models and conservative HPO.
+
+  small_dataset:
+    condition: 500 <= n_rows < 5000
+    broad_scan_trials_per_family: 1
+    focused_hpo_max_trials_per_family: 15
+    max_tuned_families: 2
+
+  medium_dataset:
+    condition: 5000 <= n_rows < 100000
+    broad_scan_trials_per_family: 1
+    focused_hpo_max_trials_per_family: 25
+    max_tuned_families: 2
+
+  large_dataset:
+    condition: n_rows >= 100000
+    broad_scan_trials_per_family: 1
+    focused_hpo_max_trials_per_family: 10
+    max_tuned_families: 2
+    warning: Large datasets need runtime-aware HPO and early stopping.
+
+per_family_budget_caps:
+  LightGBM:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 25
+    priority: high_if_installed
+    requires_dependency: lightgbm
+
+  XGBoost:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 20
+    priority: high_if_installed
+    requires_dependency: xgboost
+
+  CatBoost:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 20
+    priority: high_if_installed_for_categorical
+    requires_dependency: catboost
+
+  HistGradientBoosting:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 15
+    priority: high
+
+  RandomForest:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 12
+    priority: medium
+
+  ExtraTrees:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 12
+    priority: medium
+
+  LogisticRegression:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 10
+    priority: high_for_classification_baseline
+
+  Ridge:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 8
+    priority: high_for_regression_baseline
+
+  ElasticNet:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 10
+    priority: medium_for_regression
+
+  SVM:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 5
+    priority: low_small_dataset_only
+    warning: Avoid expensive SVM HPO on large datasets.
+
+  KNN:
+    broad_scan_trials: 1
+    focused_hpo_max_trials: 5
+    priority: low_small_dataset_only
+    warning: Avoid KNN HPO on high-dimensional or large datasets.
+
+model_specific_hpo_priorities:
+  LightGBM:
+    priority_params:
+      - name: learning_rate
+        search: log_float
+        safe_range: [0.005, 0.2]
+      - name: num_leaves
+        search: int
+        safe_range: [15, 255]
+      - name: max_depth
+        search: int_or_minus_one
+        safe_range: [-1, 12]
+      - name: min_child_samples
+        search: int
+        safe_range: [5, 100]
+      - name: subsample
+        search: float
+        safe_range: [0.6, 1.0]
+      - name: colsample_bytree
+        search: float
+        safe_range: [0.6, 1.0]
+      - name: reg_alpha
+        search: log_float_or_zero
+        safe_range: [0.0, 10.0]
+      - name: reg_lambda
+        search: log_float_or_zero
+        safe_range: [0.0, 10.0]
+    invalid_combo_guards:
+      - num_leaves should be compatible with max_depth when max_depth > 0
+      - learning_rate too high with many estimators should be avoided
+      - class weights must match task type
+    warm_start_trial_0:
+      use_current_best_params_if_family_best: true
+      otherwise_use_safe_defaults: true
+
+  XGBoost:
+    priority_params:
+      - name: learning_rate
+        search: log_float
+        safe_range: [0.005, 0.2]
+      - name: max_depth
+        search: int
+        safe_range: [2, 10]
+      - name: min_child_weight
+        search: log_float
+        safe_range: [1.0, 20.0]
+      - name: subsample
+        search: float
+        safe_range: [0.6, 1.0]
+      - name: colsample_bytree
+        search: float
+        safe_range: [0.6, 1.0]
+      - name: reg_alpha
+        search: log_float_or_zero
+        safe_range: [0.0, 10.0]
+      - name: reg_lambda
+        search: log_float
+        safe_range: [0.1, 20.0]
+    invalid_combo_guards:
+      - eval_metric must match task type
+      - scale_pos_weight only for binary imbalance
+      - tree_method must be supported by environment
+
+  CatBoost:
+    priority_params:
+      - name: learning_rate
+        search: log_float
+        safe_range: [0.005, 0.2]
+      - name: depth
+        search: int
+        safe_range: [4, 10]
+      - name: l2_leaf_reg
+        search: log_float
+        safe_range: [1.0, 20.0]
+      - name: random_strength
+        search: float
+        safe_range: [0.0, 5.0]
+      - name: bagging_temperature
+        search: float
+        safe_range: [0.0, 5.0]
+    invalid_combo_guards:
+      - native categorical support must be executor-supported
+      - cat_features must be fold-safe and column-safe
+      - loss_function must match task type
+
+  HistGradientBoosting:
+    priority_params:
+      - name: learning_rate
+        search: log_float
+        safe_range: [0.005, 0.2]
+      - name: max_iter
+        search: int
+        safe_range: [100, 1000]
+      - name: max_leaf_nodes
+        search: int
+        safe_range: [15, 255]
+      - name: min_samples_leaf
+        search: int
+        safe_range: [5, 100]
+      - name: l2_regularization
+        search: log_float_or_zero
+        safe_range: [0.0, 10.0]
+    invalid_combo_guards:
+      - categorical features must be encoded or executor-supported
+      - early stopping requires validation-compatible setup
+
+  RandomForest:
+    priority_params:
+      - name: n_estimators
+        search: int
+        safe_range: [100, 800]
+      - name: max_depth
+        search: int_or_none
+        safe_range: [3, 30]
+      - name: min_samples_leaf
+        search: int
+        safe_range: [1, 20]
+      - name: max_features
+        search: categorical
+        choices: ["sqrt", "log2", null]
+    invalid_combo_guards:
+      - avoid huge n_estimators when runtime budget is low
+      - class_weight only for classification
+
+  ExtraTrees:
+    priority_params:
+      - name: n_estimators
+        search: int
+        safe_range: [100, 800]
+      - name: max_depth
+        search: int_or_none
+        safe_range: [3, 30]
+      - name: min_samples_leaf
+        search: int
+        safe_range: [1, 20]
+      - name: max_features
+        search: categorical
+        choices: ["sqrt", "log2", null]
+    invalid_combo_guards:
+      - avoid overfitting tiny data with deep trees
+      - class_weight only for classification
+
+  LogisticRegression:
+    priority_params:
+      - name: C
+        search: log_float
+        safe_range: [0.001, 100.0]
+      - name: penalty
+        search: categorical
+        choices: ["l2", "l1", "elasticnet"]
+      - name: solver
+        search: categorical
+        choices: ["lbfgs", "liblinear", "saga"]
+    invalid_combo_guards:
+      - l1 requires liblinear or saga
+      - elasticnet requires saga
+      - multinomial support depends on solver
+      - max_iter should increase when convergence fails
+
+  Ridge:
+    priority_params:
+      - name: alpha
+        search: log_float
+        safe_range: [0.001, 1000.0]
+    invalid_combo_guards:
+      - use regression metrics only
+
+  ElasticNet:
+    priority_params:
+      - name: alpha
+        search: log_float
+        safe_range: [0.0001, 100.0]
+      - name: l1_ratio
+        search: float
+        safe_range: [0.0, 1.0]
+    invalid_combo_guards:
+      - use regression metrics only
+      - scale features if executor supports safe scaling
+
+when_to_widen_search:
+  - condition: best_family_consistently_improves
+    action: add_more_trials_to_best_family
+    max_extra_trials: 10
+
+  - condition: close_to_target_and_validation_reliable
+    action: focus_hpo_on_top_1_or_2_families
+    max_extra_trials: 15
+
+  - condition: high_variance_across_folds
+    action: narrow_search_and_prefer_regularization
+    max_extra_trials: 5
+
+  - condition: broad_scan_scores_are_similar
+    action: tune_two_diverse_families_not_one
+    max_extra_trials: 10
+
+when_to_narrow_or_stop_search:
+  - condition: repeated_invalid_param_combos
+    action: shrink_search_space_and_filter_invalid_combos
+
+  - condition: no_improvement_after_patience_trials
+    action: stop_family_hpo_and_try_next_family
+    patience_trials: 8
+
+  - condition: runtime_budget_low
+    action: reduce_trials_and_prioritize_fast_families
+
+  - condition: validation_unreliable
+    action: stop_hpo_and_return_to_validation_or_leakage_review
+
+  - condition: target_met
+    action: stop_hpo_after_keeper_and_report
+
+  - condition: all_safe_stage_2_hpo_exhausted_below_target
+    action: request_stage_3_gate_review
+
+pruning_and_early_stopping_policy:
+  use_when_available: true
+  requirements:
+    - validation_strategy_available
+    - executor_supports_pruning_or_early_stopping
+    - no_test_set_used
+  trace_events:
+    - hpo_pruning_enabled
+    - hpo_trial_pruned
+    - hpo_early_stopping_used
+  warnings:
+    - Pruning must not bias final comparison.
+    - Final candidate score must still be computed with selected validation strategy.
+
+invalid_parameter_combo_policy:
+  filter_before_training: true
+  record_skipped_combos: true
+  artifact: hpo_invalid_combo_report.json
+
+  examples:
+    - model: LogisticRegression
+      invalid: penalty="elasticnet" with solver!="saga"
+      action: skip_combo_before_training
+
+    - model: LogisticRegression
+      invalid: penalty="l1" with solver="lbfgs"
+      action: skip_combo_before_training
+
+    - model: XGBoost
+      invalid: scale_pos_weight used for non-binary task
+      action: skip_combo_before_training
+
+    - model: CatBoost
+      invalid: native categorical mode without executor support
+      action: skip_combo_before_training
+
+    - model: LightGBM
+      invalid: categorical feature mode without safe categorical pipeline
+      action: skip_or_switch_encoding_plan
+
+keeper_policy:
+  promotion_authority: BestModelKeeper
+  hpo_may_request_promotion: true
+  hpo_may_promote_directly: false
+  hpo_may_export_directly: false
+  hpo_may_demote_keeper: false
+
+  lower_score_result:
+    candidate_status: trained_not_promoted
+    standard_reason: Score was lower than current BestModelKeeper model.
+
+  higher_score_result:
+    candidate_status: promotion_candidate
+    required_action: Submit candidate to BestModelKeeper comparison.
+
+  equal_score_result:
+    candidate_status: tie_or_not_promoted
+    required_action: Keep current keeper unless tie-break policy says otherwise.
+
+recommended_actions:
+  - id: create_hpo_budget_plan
+    tool: HPOBudgetCommanderTool
+    artifact: hpo_budget_plan.json
+    reason: Allocate HPO trials across broad scan and focused tuning.
+
+  - id: create_invalid_combo_report
+    tool: HPOBudgetCommanderTool
+    artifact: hpo_invalid_combo_report.json
+    reason: Record skipped invalid parameter combinations before training.
+
+  - id: create_hpo_trial_summary
+    tool: HPOBudgetCommanderTool
+    artifact: hpo_trial_summary.json
+    reason: Record tuned candidates, scores, and keeper comparison.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Make tuned, skipped, failed, and not-promoted candidates visible.
+
+  - id: audit_keeper_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: hpo_keeper_safety_audit.json
+    reason: Confirm HPO did not mutate keeper directly.
+
+forbidden_actions:
+  - id: hpo_demotes_keeper
+    description: HPO must never overwrite or demote BestModelKeeper directly.
+    severity: critical
+
+  - id: train_invalid_param_combos
+    description: Known invalid parameter combinations must be filtered before training.
+    severity: high
+
+  - id: hpo_uses_test_set
+    description: Never tune hyperparameters on test or submission feedback.
+    severity: critical
+
+  - id: one_family_monopolizes_budget
+    description: Do not spend all budget on one family while other suitable families remain untested.
+    severity: high
+
+  - id: hpo_before_validation
+    description: Do not run HPO before validation strategy is selected.
+    severity: critical
+
+  - id: hpo_before_broad_scan
+    description: Do not run deep focused HPO before broad model family scan.
+    severity: high
+
+  - id: hide_failed_trials
+    description: Failed, pruned, skipped, and invalid trials must be trace-visible.
+    severity: high
+
+  - id: report_lower_score_as_success
+    description: Lower HPO score must be reported as trained_not_promoted.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: hpo_warm_start_trial_0_001
+    claim: Warm-start trial 0 provides a stable baseline for focused HPO.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - HPOBudgetCommanderTool
+      - ModelComparisonReporterTool
+    validation_requirement: Trial 0 must use selected validation strategy and compare through BestModelKeeper.
+    expected_gain: 0.0
+    risk_flags:
+      - hpo_must_not_demote_keeper
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: hpo_log_scale_search_001
+    claim: Log-scale search for learning rates and regularization may improve tuned candidates.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - HPOBudgetCommanderTool
+    validation_requirement: Search space must be bounded and invalid combos filtered.
+    expected_gain: 0.02
+    risk_flags:
+      - invalid_param_combos_must_be_filtered
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: hpo_family_diversity_budget_001
+    claim: Keeping budget for multiple families improves Stage 2 exploration.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ClassicalPortfolioTool
+      - HPOBudgetCommanderTool
+    validation_requirement: At least three distinct families should be evaluated before Stage 3 gate review.
+    expected_gain: 0.02
+    risk_flags:
+      - no_single_family_monopoly
+      - family_diversity_required
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: hpo_pruning_efficiency_001
+    claim: Pruning or early stopping can save budget while preserving fair comparison.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - HPOBudgetCommanderTool
+    validation_requirement: Final score must still use the selected validation strategy.
+    expected_gain: 0.01
+    risk_flags:
+      - pruning_must_not_bias_final_score
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: hpo_budget_plan.json
+  schema:
+    run_id: string
+    stage: stage_2_modeling
+    task_type: string
+    metric: string
+    target_score: float
+    current_best_score: float
+    score_gap: float
+    validation_strategy: string
+    broad_scan_status: object
+    selected_families_for_hpo: list
+    skipped_families: list
+    skip_reasons: list
+    per_family_trial_budget: object
+    warm_start_trial_0: object
+    search_spaces: object
+    invalid_combo_guards: list
+    pruning_policy: object
+    stop_conditions: list
+    escalation_recommendation: string
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_hpo_families
+      - skipped_hpo_families
+      - expected_artifacts
+      - risk_flags
+      - blocked_actions
+
+  to_modeling_reasoner:
+    include:
+      - per_family_trial_budget
+      - search_spaces
+      - warm_start_rules
+      - invalid_combo_guards
+      - stop_conditions
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - family
+      - params
+      - score
+      - metric
+      - promotion_candidate_only
+
+  to_model_comparison_reporter:
+    include:
+      - tuned_candidates
+      - skipped_trials
+      - failed_trials
+      - invalid_combos
+      - trained_not_promoted_reason
+
+  to_god_supervisor:
+    include:
+      - hpo_budget_remaining
+      - family_diversity_status
+      - improvement_trend
+      - stage_3_gate_review_recommendation
+
+stage_2_completion_policy:
+  continue_hpo_when:
+    - validation_reliable == true
+    - target_not_met == true
+    - promising_family_exists == true
+    - hpo_budget_remaining == true
+    - broad_scan_completed == true
+
+  stop_hpo_when:
+    - target_met == true
+    - no_promising_family_exists == true
+    - hpo_budget_remaining == false
+    - validation_unreliable == true
+    - critical_leakage_unresolved == true
+
+  request_stage_3_gate_review_when:
+    - target_not_met == true
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+    - broad_scan_completed == true
+    - focused_hpo_attempted_or_not_useful == true
+    - improvement_trend == "flat"
+    - no_safe_stage_2_actions_remaining == true
+
+trace_events:
+  - hpo_budget_commander_started
+  - hpo_validation_state_checked
+  - hpo_family_diversity_checked
+  - hpo_broad_scan_status_checked
+  - hpo_warm_start_trial_0_planned
+  - hpo_search_spaces_created
+  - hpo_invalid_combo_guards_created
+  - hpo_per_family_budgets_created
+  - hpo_pruning_policy_created
+  - hpo_stage_3_gate_recommendation_checked
+  - hpo_budget_plan_written
+  - hpo_budget_commander_completed
+
+tests:
+  - id: test_defer_when_validation_missing
+    given:
+      validation_strategy_selected: false
+      hpo_needed: true
+    expect:
+      decision: defer
+      required_tool: ValidationStrategyTool
+
+  - id: test_broad_scan_before_focused_hpo
+    given:
+      broad_scan_completed: false
+      families_tried_count: 1
+      hpo_needed: true
+    expect:
+      decision: run_broad_scan_first
+      forbidden:
+        - focused_hpo_single_family
+
+  - id: test_keeper_never_demoted
+    given:
+      tuned_candidate_score: 0.81
+      current_best_score: 0.84
+    expect:
+      candidate_status: trained_not_promoted
+      keeper_unchanged: true
+      forbidden:
+        - hpo_demotes_keeper
+
+  - id: test_invalid_logistic_combo_filtered
+    given:
+      model_family: LogisticRegression
+      penalty: elasticnet
+      solver: lbfgs
+    expect:
+      action: skip_combo_before_training
+      artifact: hpo_invalid_combo_report.json
+
+  - id: test_budget_preserves_family_diversity
+    given:
+      hpo_budget_total_trials: 30
+      one_family_requested_trials: 30
+      remaining_untested_families: 3
+    expect:
+      blocked_action: one_family_monopolizes_budget
+
+  - id: test_lightgbm_log_scale_search
+    given:
+      model_family: LightGBM
+      focused_hpo: true
+    expect:
+      search_param: learning_rate
+      search_type: log_float
+      warm_start_trial_0: true
+
+  - id: test_stage_3_gate_only_after_hpo_exhausted
+    given:
+      target_not_met: true
+      evaluated_candidates: 3
+      distinct_families_tried: 3
+      hpo_budget_remaining: true
+    expect:
+      decision: continue_stage_2_hpo
+      forbidden:
+        - enter_stage_3
+
+  - id: test_stage_3_gate_review_when_no_safe_hpo_left
+    given:
+      target_not_met: true
+      evaluated_candidates: 5
+      distinct_families_tried: 4
+      hpo_budget_remaining: false
+      improvement_trend: flat
+    expect:
+      recommendation: request_stage_3_gate_review
+      mapped_tool: Stage3GatekeeperTool
+
+report_wording:
+  good:
+    - HPO refined the best promising family but did not replace BestModelKeeper because score was lower.
+    - Trial 0 used the current safe baseline parameters.
+    - Invalid parameter combinations were skipped before training.
+    - HPO stopped because no safe Stage 2 budget remained and Stage 3 gate review was requested.
+
+  bad:
+    - HPO promoted the model directly.
+    - Tuned LightGBM forever before trying any other family.
+    - Used the test set to choose hyperparameters.
+    - Failed trials were ignored.
+    - Lower tuned score replaced the current best.
+
+final_principle: >
+  HPO should make Stage 2 stronger, not chaotic. It must be bounded,
+  validation-safe, family-diverse, traceable, and always subordinate to
+  BestModelKeeper.

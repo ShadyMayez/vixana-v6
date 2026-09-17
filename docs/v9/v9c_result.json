@@ -1,0 +1,136 @@
+{
+  "study": "v6_cls",
+  "q_max": 0.005563,
+  "n": 700,
+  "wins": 13,
+  "q": 0.018571428571428572,
+  "ci": [
+    0.01088473676742028,
+    0.03151343918580556
+  ],
+  "verdict": "NOT_ADMISSIBLE",
+  "p_best_of_40": 0.5275586717820757,
+  "pool": 58,
+  "distinct_pairs_available": 1653,
+  "committed_stop": 1000,
+  "pre_registration": "v9c_endpoint_preregistration.md",
+  "winners": [
+    {
+      "framing": "identity | Sprint_40yd >= 4.43 & Position_Type != 'kicking_specialist' | balanced_accuracy",
+      "mean_delta": 0.010331046025104595,
+      "stdev_delta": 0.004804165136734817,
+      "columns": [
+        "Position_Type",
+        "Sprint_40yd"
+      ]
+    },
+    {
+      "framing": "identity | Position != 'OG' & Shuttle >= 4.07 | balanced_accuracy",
+      "mean_delta": 0.010306276150627602,
+      "stdev_delta": 0.009229604904575285,
+      "columns": [
+        "Position",
+        "Shuttle"
+      ]
+    },
+    {
+      "framing": "identity | Shuttle >= 4.07 & Id >= 254.22746838671503 | balanced_accuracy",
+      "mean_delta": 0.009233138075313807,
+      "stdev_delta": 0.005221825769318553,
+      "columns": [
+        "Id",
+        "Shuttle"
+      ]
+    },
+    {
+      "framing": "identity | Position != 'CB' & School != 'Baylor' | balanced_accuracy",
+      "mean_delta": 0.007663263598326364,
+      "stdev_delta": 0.006232529290036854,
+      "columns": [
+        "Position",
+        "School"
+      ]
+    },
+    {
+      "framing": "identity | Sprint_40yd >= 4.43 & Position != 'OG' | balanced_accuracy",
+      "mean_delta": 0.00653322175732216,
+      "stdev_delta": 0.004711753004536975,
+      "columns": [
+        "Position",
+        "Sprint_40yd"
+      ]
+    },
+    {
+      "framing": "identity | Sprint_40yd >= 4.43 & Position_Type != 'other_special' | balanced_accuracy",
+      "mean_delta": 0.006075313807531369,
+      "stdev_delta": 0.002829500436970549,
+      "columns": [
+        "Position_Type",
+        "Sprint_40yd"
+      ]
+    },
+    {
+      "framing": "identity | Sprint_40yd >= 4.43 & Position != 'LS' | balanced_accuracy",
+      "mean_delta": 0.006075313807531369,
+      "stdev_delta": 0.002829500436970549,
+      "columns": [
+        "Position",
+        "Sprint_40yd"
+      ]
+    },
+    {
+      "framing": "identity | Shuttle >= 4.15 & Weight >= 85.72895793 | balanced_accuracy",
+      "mean_delta": 0.005956820083682035,
+      "stdev_delta": 0.005677077543297138,
+      "columns": [
+        "Shuttle",
+        "Weight"
+      ]
+    },
+    {
+      "framing": "identity | Id >= 254.22746838671503 & Position != 'LS' | balanced_accuracy",
+      "mean_delta": 0.005188284518828445,
+      "stdev_delta": 0.003538054729715344,
+      "columns": [
+        "Id",
+        "Position"
+      ]
+    },
+    {
+      "framing": "identity | Position != 'TE' & School != 'Baylor' | balanced_accuracy",
+      "mean_delta": 0.005159497907949784,
+      "stdev_delta": 0.002904653114610513,
+      "columns": [
+        "Position",
+        "School"
+      ]
+    },
+    {
+      "framing": "identity | School != 'Baylor' & Position_Type != 'kicking_specialist' | balanced_accuracy",
+      "mean_delta": 0.00469154811715482,
+      "stdev_delta": 0.0018285904795092213,
+      "columns": [
+        "Position_Type",
+        "School"
+      ]
+    },
+    {
+      "framing": "identity | Position != 'TE' & Position_Type != 'kicking_specialist' | balanced_accuracy",
+      "mean_delta": 0.0038815062761506256,
+      "stdev_delta": 0.0038435434127810043,
+      "columns": [
+        "Position",
+        "Position_Type"
+      ]
+    },
+    {
+      "framing": "identity | Broad_Jump >= 251.46 & Position_Type != 'kicking_specialist' | balanced_accuracy",
+      "mean_delta": 0.0038225941422594277,
+      "stdev_delta": 0.002708674799894428,
+      "columns": [
+        "Broad_Jump",
+        "Position_Type"
+      ]
+    }
+  ]
+}

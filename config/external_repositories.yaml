@@ -1,0 +1,314 @@
+# Vixana External Repository Registry
+# ====================================
+# Each entry documents an external AutoML system evaluated for integration.
+# Only "production" or "benchmark_sidecar" status repos are used at runtime.
+# All others are research-only references.
+
+repositories:
+
+  - name: FLAML
+    source_url: https://microsoft.github.io/FLAML/
+    repository_url: https://github.com/microsoft/FLAML
+    commit_or_tag: "v2.3.4"
+    license: MIT
+    copyright_requirements: "Copyright (c) Microsoft Corporation"
+    purpose: "Fast, lightweight AutoML with cost-aware search and successive halving"
+    relevant_stage: "stage_2"
+    capabilities:
+      - cost_frugal_hpo
+      - successive_halving
+      - learner_selection
+      - custom_learner_api
+      - zero_shot_automl
+    integration_mode: adapter
+    dependency_requirements:
+      - "flaml>=2.0"
+    resource_requirements:
+      memory_mb: 500
+      gpu_required: false
+    security_status: audited
+    smoke_test_status: pending
+    benchmark_status: pending
+    production_status: adapter_candidate
+    reason_for_inclusion: "Already in requirements.txt. Clean API. MIT license. Cost-aware search complements Optuna."
+    reason_for_exclusion: null
+
+  - name: AutoGluon-Tabular
+    source_url: https://auto.gluon.ai/
+    repository_url: https://github.com/autogluon/autogluon
+    commit_or_tag: "v1.2.0"
+    license: Apache-2.0
+    copyright_requirements: "Copyright Amazon.com, Inc."
+    purpose: "State-of-the-art weighted greedy ensemble selection, multi-layer stacking, dataset-aware model routing"
+    relevant_stage: "stage_2"
+    capabilities:
+      - weighted_greedy_ensemble
+      - multi_layer_stacking
+      - model_portfolio_selection
+      - dataset_fingerprinting
+      - adaptive_budget_allocation
+    integration_mode: research_extract
+    dependency_requirements:
+      - "autogluon.tabular>=1.0"
+    resource_requirements:
+      memory_mb: 4000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Extract ensemble selection and dataset profiling algorithms. Too heavy for default install."
+    reason_for_exclusion: "~2GB install size, complex dependency tree, may conflict with existing torch"
+
+  - name: SMAC3
+    source_url: https://automl.github.io/SMAC3/
+    repository_url: https://github.com/automl/SMAC3
+    commit_or_tag: "v2.2.0"
+    license: BSD-3-Clause
+    copyright_requirements: "Copyright (c) 2016-2024 AutoML.org"
+    purpose: "Bayesian optimization with multi-fidelity and instance-specific tuning"
+    relevant_stage: "stage_2"
+    capabilities:
+      - bayesian_hpo
+      - multi_fidelity
+      - successive_halving
+      - hyperband
+      - instance_features
+    integration_mode: optional_adapter
+    dependency_requirements:
+      - "smac>=2.0"
+    resource_requirements:
+      memory_mb: 300
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Superior Bayesian HPO for complex search spaces. Clean BSD license."
+    reason_for_exclusion: "Optuna already handles HPO adequately for current pipeline"
+
+  - name: TabPFN
+    source_url: https://arxiv.org/abs/2207.01848
+    repository_url: https://github.com/PriorLabs/TabPFN
+    commit_or_tag: "v2.0.0"
+    license: Apache-2.0
+    copyright_requirements: "Copyright PriorLabs"
+    purpose: "Zero-shot tabular prediction via pre-trained prior-data fitted network"
+    relevant_stage: "stage_2"
+    capabilities:
+      - zero_shot_prediction
+      - in_context_learning
+      - uncertainty_estimation
+      - small_dataset_specialist
+    integration_mode: benchmark_sidecar
+    dependency_requirements:
+      - "tabpfn>=2.0"
+    resource_requirements:
+      memory_mb: 2000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Excellent on datasets < 10K rows. Zero-shot — no HPO needed. Diverse ensemble member."
+    reason_for_exclusion: "Size-limited (10K rows max). Python 3.14 compatibility unverified."
+
+  - name: LightAutoML
+    source_url: https://lightautoml.readthedocs.io/
+    repository_url: https://github.com/sb-ai-lab/LightAutoML
+    commit_or_tag: "v0.3.8"
+    license: Apache-2.0
+    copyright_requirements: "Copyright Sber AI Lab"
+    purpose: "Strong preprocessing heuristics, feature type inference, model selection"
+    relevant_stage: "stage_1"
+    capabilities:
+      - feature_type_inference
+      - preprocessing_recipes
+      - model_selection_heuristics
+      - tabular_nn_pipeline
+    integration_mode: research_extract
+    dependency_requirements:
+      - "lightautoml>=0.3.7"
+    resource_requirements:
+      memory_mb: 1000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Strong preprocessing pipeline to extract patterns for Stage 1 improvements."
+    reason_for_exclusion: "Limited community, Russian documentation primary"
+
+  - name: auto-sklearn
+    source_url: https://automl.github.io/auto-sklearn/
+    repository_url: https://github.com/automl/auto-sklearn
+    commit_or_tag: "v0.15.0"
+    license: BSD-3-Clause
+    copyright_requirements: "Copyright (c) AutoML.org"
+    purpose: "Meta-learning warm-start from dataset meta-features, algorithm selection"
+    relevant_stage: "stage_2"
+    capabilities:
+      - meta_learning
+      - warm_start_from_similar_datasets
+      - algorithm_selection
+    integration_mode: research_only
+    dependency_requirements:
+      - "auto-sklearn>=0.15"
+    resource_requirements:
+      memory_mb: 500
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: not_attempted
+    production_status: rejected
+    reason_for_inclusion: null
+    reason_for_exclusion: "Requires Python <= 3.11. Incompatible with Python 3.14."
+
+  - name: TPOT2
+    source_url: https://epistasislab.github.io/tpot2/
+    repository_url: https://github.com/EpistasisLab/tpot2
+    commit_or_tag: "v2.0.5"
+    license: LGPL-3.0
+    copyright_requirements: "Copyright (c) 2015-2024 University of Pennsylvania"
+    purpose: "Genetic programming pipeline optimization, feature construction"
+    relevant_stage: "stage_4"
+    capabilities:
+      - genetic_pipeline_optimization
+      - automated_feature_construction
+      - pipeline_composition
+    integration_mode: research_only
+    dependency_requirements:
+      - "tpot>=0.12"
+    resource_requirements:
+      memory_mb: 1000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: not_attempted
+    production_status: research_only
+    reason_for_inclusion: "Already in requirements.txt. Genetic feature construction ideas."
+    reason_for_exclusion: "LGPL license complicates distribution. Slow convergence."
+
+  - name: H2O-AutoML
+    source_url: https://h2o.ai/
+    repository_url: https://github.com/h2oai/h2o-3
+    commit_or_tag: "3.46.0.1"
+    license: Apache-2.0
+    copyright_requirements: "Copyright H2O.ai"
+    purpose: "Stacked ensemble architecture reference, XGBoost/GBM/DRF/GLM stack"
+    relevant_stage: "stage_2"
+    capabilities:
+      - stacked_ensemble
+      - automatic_model_selection
+      - cross_validation_framework
+    integration_mode: research_only
+    dependency_requirements:
+      - "h2o>=3.46"
+    resource_requirements:
+      memory_mb: 4000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: not_attempted
+    production_status: research_only
+    reason_for_inclusion: "Reference for stacked ensemble architecture patterns."
+    reason_for_exclusion: "Java-based runtime. Heavy. Not suitable for direct Python adapter."
+
+  - name: FEDOT
+    source_url: https://fedot.readthedocs.io/
+    repository_url: https://github.com/aimclub/FEDOT
+    commit_or_tag: "v0.7.3"
+    license: BSD-3-Clause
+    copyright_requirements: "Copyright NSS Lab"
+    purpose: "Graph-based pipeline composition, composable ML workflows"
+    relevant_stage: "stage_2"
+    capabilities:
+      - graph_pipeline_composition
+      - automated_preprocessing
+      - multi_objective_optimization
+    integration_mode: research_only
+    dependency_requirements:
+      - "fedot>=0.7"
+    resource_requirements:
+      memory_mb: 500
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: not_attempted
+    production_status: research_only
+    reason_for_inclusion: "Interesting graph-based pipeline composition patterns."
+    reason_for_exclusion: "Niche community. Limited benchmark evidence."
+
+  - name: TabM
+    source_url: https://arxiv.org/abs/2410.24210
+    repository_url: https://github.com/yandex-research/tabm
+    commit_or_tag: "main"
+    license: MIT
+    copyright_requirements: "Copyright Yandex Research"
+    purpose: "Strong masked tabular model combining MLP with batch ensembling"
+    relevant_stage: "stage_3"
+    capabilities:
+      - tabular_neural_model
+      - batch_ensembling
+      - simple_architecture
+    integration_mode: benchmark_sidecar
+    dependency_requirements:
+      - torch
+    resource_requirements:
+      memory_mb: 1000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Strong recent results on tabular benchmarks. Simple architecture."
+    reason_for_exclusion: "Needs Stage 3 activation. Research maturity unclear."
+
+  - name: FT-Transformer
+    source_url: https://arxiv.org/abs/2106.11959
+    repository_url: https://github.com/yandex-research/rtdl-revisiting-models
+    commit_or_tag: "main"
+    license: MIT
+    copyright_requirements: "Copyright Yandex Research"
+    purpose: "Feature tokenizer + transformer for tabular data"
+    relevant_stage: "stage_3"
+    capabilities:
+      - tabular_transformer
+      - feature_tokenization
+      - attention_based_feature_interaction
+    integration_mode: benchmark_sidecar
+    dependency_requirements:
+      - torch
+    resource_requirements:
+      memory_mb: 2000
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Already referenced in research_broker.py. Strong paper results."
+    reason_for_exclusion: "Stage 3 only. Needs lazy activation."
+
+  - name: RealMLP
+    source_url: https://arxiv.org/abs/2407.04491
+    repository_url: https://github.com/yandex-research/tabm
+    commit_or_tag: "main"
+    license: MIT
+    copyright_requirements: "Copyright Yandex Research"
+    purpose: "Tuned MLP baseline that matches or beats tree models on many datasets"
+    relevant_stage: "stage_3"
+    capabilities:
+      - tuned_mlp
+      - simple_neural_baseline
+    integration_mode: benchmark_sidecar
+    dependency_requirements:
+      - torch
+    resource_requirements:
+      memory_mb: 500
+      gpu_required: false
+    security_status: pending
+    smoke_test_status: not_attempted
+    benchmark_status: pending
+    production_status: research_only
+    reason_for_inclusion: "Strong tuned MLP baseline. Simple to implement."
+    reason_for_exclusion: "Stage 3 only."

@@ -1,0 +1,40 @@
+{
+  "claim": "CONDITIONAL TRANSFER. Not established beyond that.",
+  "mechanism_hypothesis_tested_and_REJECTED": {
+    "correlation": 0.5295,
+    "evidence_against": "breast_cancer has |tau-0.5|=0.24, comparable to v6_cls's 0.20, yet gains +0.0034 against v6_cls's +0.0465",
+    "hypothesis": "the gain tracks |optimal_tau - 0.5|",
+    "n_datasets": 3,
+    "verdict": "r=0.53 on three points is not evidence. The hypothesis is rejected, not weakly supported."
+  },
+  "schema_version": "vixana.accuracy.phase18-mechanism.1",
+  "studies": {
+    "breast_cancer": {
+      "ba_at_half": 0.9468579884784103,
+      "distance_from_half": 0.24,
+      "gain": 0.003389091485650697,
+      "optimal_tau": 0.74,
+      "pos_rate": 0.6274165202108963
+    },
+    "digits_8_vs_rest": {
+      "ba_at_half": 0.8627807168504472,
+      "distance_from_half": 0.475,
+      "gain": 0.05589903754222714,
+      "optimal_tau": 0.025,
+      "pos_rate": 0.09682804674457429
+    },
+    "v6_cls": {
+      "ba_at_half": 0.5926326359832635,
+      "distance_from_half": 0.20000000000000007,
+      "gain": 0.046460251046025136,
+      "optimal_tau": 0.7000000000000001,
+      "pos_rate": 0.6565934065934066
+    }
+  },
+  "what_can_honestly_be_said": [
+    "The cross-fitted threshold transferred to 1 of 2 external datasets (digits_8_vs_rest, +0.05).",
+    "It did not transfer to breast_cancer, which was already at BA 0.947 at tau=0.5.",
+    "A plausible reading is that a well-separated problem has bimodal probabilities, so moving tau inside the gap reclassifies almost nothing -- but three datasets cannot establish that and it is recorded as a hypothesis, not a mechanism.",
+    "Scope of the capability claim: the protocol is worth RUNNING on any study, because it is cheap and its own paired MDE says whether it helped. The GAIN is not general."
+  ]
+}

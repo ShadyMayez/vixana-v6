@@ -1,0 +1,54 @@
+{
+  "manifest_digest": "16938e674604fbe7d1ba9e8a5a0dce01acfb8dc1c8c8e9cec4ee9d3f0c2acaed",
+  "note": "Phase 17 is NOT executable. This dossier records why, per the plan's own preconditions.",
+  "payload": {
+    "budget": "committed before any run; HPO 30 trials, plateau-stopped at 13",
+    "calibrator": "isotonic (Brier 0.2364->0.1992, log_loss 0.7887->0.5819; BA within noise)",
+    "confirmation_criterion": {
+      "criterion_ref": null,
+      "direction": null,
+      "floor": null,
+      "metric": "balanced_accuracy"
+    },
+    "dataset_digest": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0",
+    "decision_threshold": "cross-fitted; identity tau=0.7700, isotonic tau=0.5850",
+    "ensemble_weights": null,
+    "environment_digest": "lightgbm 4.6.0 / xgboost 3.2.0 / catboost 1.2.10 / sklearn 1.8.0 / optuna 4.8.0",
+    "feature_recipe": {
+      "pass_a": [],
+      "pass_b": [
+        "fold_local_median_imputation",
+        "fold_local_ordinal_encoding"
+      ],
+      "promoted_groups": [],
+      "quarantined": [
+        "Id",
+        "Age"
+      ],
+      "rejected_groups": [
+        {
+          "delta": 0.0,
+          "group": "missing_indicators",
+          "reason": "inert for a GBDT with native NaN handling"
+        }
+      ]
+    },
+    "fold_definition": "StratifiedKFold(5) x seeds[42,7,314]; temporal-primary channel for promotion",
+    "hyperparameters": "library defaults; HPO retained defaults (delta -0.0013, MDE 0.0104)",
+    "model_bytes_digest": null,
+    "model_family": "UNRESOLVED: lightgbm and catboost within noise across 10 seeds"
+  },
+  "readiness": {
+    "blockers": [
+      "confirmation_criterion.criterion_ref is null; confirmation would return INCONCLUSIVE / CONFIRMATION_UNCOMPUTABLE. B-1 must close first.",
+      "the confirmation path has not been executed end to end on a spendable input; the first real run must not be the first run",
+      "no fresh confirmation entitlement; the prior one is spent and cannot be reused or reset"
+    ],
+    "criterion_registered": false,
+    "dry_run_passed": false,
+    "entitlement_fresh": false,
+    "manifest_digest": "16938e674604fbe7d1ba9e8a5a0dce01acfb8dc1c8c8e9cec4ee9d3f0c2acaed",
+    "ready": false
+  },
+  "schema_version": "vixana.accuracy.phase16-readiness.1"
+}

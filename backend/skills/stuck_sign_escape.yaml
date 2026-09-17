@@ -1,0 +1,39 @@
+name: stuck_sign_escape
+description: >
+  Plateau escape skill for Vixana. Runs when the search is stuck below target
+  or the current loop is lazily swapping similar models without improving the
+  data representation, validation policy, or feature plan.
+
+trigger_conditions:
+  runtime_trigger: plateau_below_target
+  run_after:
+    - plateau_awareness
+  run_before:
+    - custom_neural_architect
+
+capabilities:
+  - plateau_detection
+  - trust_repair
+  - validation_repair
+  - preprocessing_expansion
+  - feature_engineering_expansion
+  - external_search_planning
+  - model_family_escape
+
+priority: 0.95
+confidence_boost: 0.18
+
+outputs:
+  - stuck_sign_event
+  - ui_message
+  - forbidden_next_steps
+  - escape_plan
+  - next_hypotheses
+  - search_plan
+
+rules:
+  - treat_plateau_as_evidence
+  - forbid_lazy_model_swapping
+  - prefer_representation_change_before_model_swap
+  - repair_target_leakage_and_validation_before_neural_handoff
+  - handoff_to_custom_neural_architect_only_if_still_stuck

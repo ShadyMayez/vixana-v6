@@ -1,0 +1,25 @@
+{
+  "manifest_version": "13.0",
+  "controlling_plan_digest": "9a8680d07943d8f6afd8deed3a2f0dab792e64d8f2c31dac6da6f6aedb905e19",
+  "specification_version": "Vixana Baseline 2.1 (Candidate for Freeze Normative Spec)",
+  "package_integrity_policy": "Exact directory file-set verification for all 15 files under docs/v6_governance_wp0/; stored SHA-256 digests verified for the 14 non-manifest contract files; external archive digest binding the package.",
+  "artifact_digests": {
+    "vixana_baseline_2_1_normative_spec.md": "ea8df91c7c9bffff1d865652729dc7a60d86d98bae3387ecbb6f2295aafdcb18",
+    "clause_registry.md": "6ff23609214660704713417bdbf56f8263026e80573dcbcdc283edd4725201b1",
+    "invariants.yaml": "059de403b6c8c6b1383e3d74d07e52fb70472577adcff1266cd13b13c2f52476",
+    "normative_schema_registry.md": "197c74dd9b67eaa6df239c591f204970945d3c13b3c390b6734cebcf0cf88f98",
+    "state_transition_table.md": "cec3e5e6f33fcd138cbcb5760b58da7befa042e7b77a7af2173756eb9d983f90",
+    "role_authority_matrix.md": "4f798635249522fcbd191f2d1aa1fa09b50b09240ad416a0e0d936cde5b55d7e",
+    "threat_model_and_process_identity.md": "de2c1d2693a537dbe747ed23dee86e8a8acfcaf41a0f1507466c797806934e28",
+    "test_catalog.md": "5f258294d00605449c949395e2ba99f55abf6153e2e027ea0602a69a5c14be4b",
+    "acceptance_evidence_matrix.md": "9eed8a364635e3353e7d213d48a50325988dc89e36c91f7a70d96ee7159f0444",
+    "master_plan_closure_table.md": "e81bc485794cbf4479b09809fdd46073206e2106d9224fbdb43a90d6552942f9",
+    "contradiction_and_dangling_reference_scan.md": "35283b0596b8181f5f08df8075cb13f22b4521b63fdc67399f6c8f6d30d958e0",
+    "inspected_worktree_manifest.json": "31638c89480c2cd891a35759a0fa82a047eea421d2ad449acd2ac1d59400ec24",
+    "validate_wp0_pack.py": "c9c62df3bba46c4517b5b8439748490dd8956f9fb71334ca6ec06438414157bc",
+    "wp0_deferred_obligations.json": "387d57716e3820affeb41b44e50298b2df90daaa6038527fbea27a3c61e7266d"
+  },
+  "validation_tools": {
+    "validate_wp0_pack.py": "034b73c5326e83cd06d0b506ba3bfa57e387ebb6bcc3ef6a51344313eb8c33cb"
+  }
+}

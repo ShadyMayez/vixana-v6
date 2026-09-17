@@ -1,0 +1,14 @@
+{
+  "suite": "deterministic_qa_fixture_campaign",
+  "command": "backend/.venv312/bin/python -m pytest -q tests/backend/test_qa_fixture_campaign.py tests/backend/test_qa_trace_contract.py tests/backend/test_research_contract.py tests/backend/test_browser_use_research_provider.py tests/backend/test_cloud_research_hitl.py tests/backend/test_v5_correctness_foundation.py tests/backend/test_schema_drift_guard.py tests/backend/test_schema_extensions.py",
+  "passed": 29,
+  "failed": 0,
+  "skipped": 0,
+  "categories": ["manifest", "holdout", "workflow", "browser", "hpo", "package", "redaction", "leakage"],
+  "policy": {
+    "holdout_access": "denied_in_decision_records",
+    "browser_mode": "opt_in_fixture_only",
+    "package_install": "research_only_for_unknown_registry_entries",
+    "private_chain_of_thought": "not_collected"
+  }
+}

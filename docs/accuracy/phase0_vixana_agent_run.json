@@ -1,0 +1,56 @@
+{
+  "code_revision": {
+    "accepted_base_revision": "454c231d8d4f1bcded4a30cf5f7fe8b7c37f7478",
+    "source_files": {
+      "backend/accuracy/active_path_policy.py": "c9fe2ed99be6dbf7c97bce5a4e9b91eb692423d75b922695e80f775dd28f2ae4",
+      "backend/accuracy/phase0_harness.py": "8e397c45e45aeae1231103540161d85660b0df46a7098a2a7c9a6f7bc718e8f0",
+      "backend/accuracy/phase0_run.py": "b35474091f55c1a10a56f9b971d36465421dcac545d3126023770a1466edcf2b",
+      "backend/brain/v5/split_policy.py": "3ae055544763d5e4243a95a7b872108db326720e3755c24984b6be9a65b5925c",
+      "backend/brain/v5/v4_gateway.py": "4a547650a7292e8993dfa6b93cbe9b2de72a63511d854dba8a43b5af6d32801d",
+      "backend/brain/v5/v6_arms.py": "53663872b7bb1f319cec6a84a692dc143ab910ec4981502ab43eb1720f8eaaba",
+      "backend/config/operational_paths.json": "3fdd065ecde8e336f31314755acd32e5fc278af541c153cde7b19b2934fad05f",
+      "backend/runtime_paths.py": "6dd9be47fc9605eaf7eb684677001970220ac1e1dc6b6cba0fc416b3fedb19a9",
+      "docs/v6/v6_arm_registration.json": "3fd6e9fc938c9c1dd0328b1293a581e89b6d566d4721ac29244bfc4eecf20043"
+    },
+    "source_tree_digest": "a5e830221231712a2bbb5a930f806947b2fdb38bd260a803db99f6aa5617343f"
+  },
+  "entitlement_ledger_sha256": "75148217025610277fb98119a9d22a88aa885f45094965bb3aa9c4016bb97100",
+  "harness_receipt_digest": "e0487deeeb2b939b735716dfd0e1cd8fe403c04a0d28fe05df14d302ddd8af7d",
+  "identity": {
+    "effective_uid": 961,
+    "effective_user": "vixana-agent",
+    "project_root": "/srv/vixana",
+    "python_environment_prefix": "/srv/vixana/backend/.venv312",
+    "python_executable": "/srv/vixana/backend/.venv312/bin/python",
+    "working_directory": "/srv/vixana"
+  },
+  "locked_environment": {
+    "dependency_lock": {
+      "path": "docs/v8/migration/v8c-lock-3.12.13.txt",
+      "sha256": "03b22c1d8ea2ce1124d52dc80349ea932528670dc79c4988167b8a9e3899fb82"
+    },
+    "locked_package_count": 278,
+    "locked_packages_digest": "23ffea6fdd668f4744710d38acf2fa308cc3409afaefd1210614a01e23b52df9",
+    "python_version": "3.12.13"
+  },
+  "manifest_digest": "90e859e99ef49452a8a376cabb3179e146103a8de7b69f6c8fbe0366de212a15",
+  "protected_reads": 0,
+  "schema_version": "vixana.phase0-vixana-agent-run.1",
+  "status": "PASS",
+  "studies": {
+    "v6_cls": {
+      "candidate_digest": "7fc5ee4cf3a4309287c1490dd20e9d2b84820357ec68e387f211595c7a7579bd",
+      "executed_experiments": 1,
+      "fit_evidence_digest": "bc604e24affe46ab3052db3b3cec36b7120f530b3c2ad19ec5c68363a8d038c1",
+      "identity_digest": "4e7aa955e1646da6da8b3694eab6278d95bba75db7a3b5b19c9712c396a51721",
+      "protected_rows_received": 0
+    },
+    "v6_reg": {
+      "candidate_digest": "56b8bdd885ee853cfc6c6a1d646a1add71b6fa9e42bdd42a7eaef25fa418e470",
+      "executed_experiments": 1,
+      "fit_evidence_digest": "8762ff9d679b6b040a27dfcb0644fb13d84b1b56f665dcf95673eb50f88c7b59",
+      "identity_digest": "427effbe8d463757b042495e459a292973b68df5826c5d15652c147173744cd0",
+      "protected_rows_received": 0
+    }
+  }
+}

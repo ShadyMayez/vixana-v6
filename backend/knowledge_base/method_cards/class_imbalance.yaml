@@ -1,0 +1,15 @@
+id: class_imbalance
+title: Class Imbalance
+category: evaluation
+problem_patterns: [majority baseline high, minority errors dominate, accuracy misleading]
+trigger_conditions: [imbalance_ratio_high, recall_gap, balanced_accuracy_low]
+diagnostic_tests: [class_weight_check, balanced_metric_check, sampling_strategy_check]
+recommended_interventions: [class_weight balanced, threshold tuning, balanced accuracy, AUCPR tracking, imbalanced-learn resampling if safe, SMOTENC for mixed data, BalancedRandomForestClassifier]
+anti_patterns: [accuracy-only reporting on imbalanced data]
+expected_signal: [minority performance improves without leakage]
+failure_signs: [sampling only helps under weak validation]
+safe_validation_rules: [resample inside folds only]
+experiment_templates: [class_weight_histgb, balanced_threshold_branch]
+dependencies: [imbalanced_learn]
+source_refs: [sklearn_threshold_tuning, sklearn_calibration, imbalanced_learn_docs]
+priority: 0.9

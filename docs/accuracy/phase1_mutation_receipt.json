@@ -1,0 +1,35 @@
+{
+  "controlled_mutations": {
+    "M1": {
+      "after_restore_sha256": "56126851317a3322a55878b2799d782e52ccea1658ce4a86419864424cedda5e",
+      "before_sha256": "56126851317a3322a55878b2799d782e52ccea1658ce4a86419864424cedda5e",
+      "expected_failure": "model-seed variance vectors are identical and collapse to zero",
+      "mutation": "candidate.estimator_factory(model_seed) -> candidate.estimator_factory(fold_seed)",
+      "mutated_sha256": "322ddcab8b6bb881763d44d1d9ffb75a16639cef4df430241b34c0b27c7b9ce1",
+      "named_test": "test_t2_model_seed_only_changes_model_variance_not_fold_assignment",
+      "result": "FAILED_AS_INTENDED",
+      "restored_byte_identically": true
+    },
+    "M2": {
+      "after_restore_sha256": "56126851317a3322a55878b2799d782e52ccea1658ce4a86419864424cedda5e",
+      "before_sha256": "56126851317a3322a55878b2799d782e52ccea1658ce4a86419864424cedda5e",
+      "expected_failure": "corrected and naive confidence-interval widths are equal",
+      "mutation": "Nadeau-Bengio correction factor -> naive 1/n factor",
+      "mutated_sha256": "a1817aca2d2f9ec6fcd06d5ea3db27cfe03a624b29e459b81d94a144f00ea28d",
+      "named_test": "test_t5_nadeau_bengio_interval_is_strictly_wider_than_naive_interval",
+      "observed_equal_width": 0.042762150677020674,
+      "result": "FAILED_AS_INTENDED",
+      "restored_byte_identically": true
+    }
+  },
+  "p3_selection_negative_control": {
+    "after_restore_sha256": "ff716fe58d38f37e27293c5dcc9af0f9c331c13bd91329a9ff0fdf9ac4388917",
+    "before_sha256": "ff716fe58d38f37e27293c5dcc9af0f9c331c13bd91329a9ff0fdf9ac4388917",
+    "content_binding_check": "FAILED_AS_INTENDED",
+    "identity_check": "FAILED_AS_INTENDED",
+    "intruding_confirmation_identity": "r4",
+    "mutated_sha256": "8f1fca97c690ffc90148dfb95c8445734c2ba6e80b669f981530ab55c9526e94",
+    "restored_byte_identically": true
+  },
+  "schema_version": "vixana.accuracy.phase1-mutations.1"
+}

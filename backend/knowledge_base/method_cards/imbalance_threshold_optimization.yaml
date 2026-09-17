@@ -1,0 +1,716 @@
+id: imbalance_threshold_optimization
+name: Imbalance And Threshold Optimization
+version: 1.0.0
+stage: stage_2_modeling
+type: kb_method_card
+status: active
+
+summary: >
+  Teaches Stage 2 Modeling Lab how to detect class imbalance, choose suitable
+  metrics, use class weights safely, tune thresholds with validation-safe
+  procedures, avoid misleading accuracy, and report calibrated/thresholded
+  results honestly. Threshold tuning is advisory until validated and must never
+  use test labels or hidden submission feedback.
+
+owner_agent: modeling_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  requires_validation_strategy: true
+  requires_classification_task: true
+  threshold_tuning_must_be_validation_safe: true
+
+artifacts:
+  primary_report: imbalance_threshold_report.json
+  optional_reports:
+    - class_balance_report.json
+    - metric_selection_report.json
+    - threshold_tuning_plan.json
+    - calibration_review_plan.json
+    - imbalance_model_comparison_notes.json
+
+mapped_tools:
+  - ImbalanceThresholdTool
+  - ValidationStrategyTool
+  - ClassicalPortfolioTool
+  - HPOBudgetCommanderTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+
+mapped_skills:
+  - imbalanced_classification
+  - hpo_budget_commander
+  - stuck_sign_escape
+
+mapped_kb_queries:
+  - imbalanced classification threshold tuning validation safe
+  - class weights imbalanced tabular classification metrics f1 balanced accuracy
+  - probability calibration threshold optimization validation set
+  - PR AUC ROC AUC imbalanced binary classification
+  - multiclass imbalance macro weighted metrics tabular
+
+trigger_conditions:
+  always_consider_when:
+    - stage == "stage_2_modeling"
+    - task_type contains "classification"
+
+  strongly_select_when:
+    - class_imbalance == true
+    - imbalance_ratio >= 3
+    - minority_class_count < 100
+    - metric == "accuracy" and imbalance_ratio >= 3
+    - validation_strategy is not stratified
+    - probabilities_available == true
+    - threshold_tuning_needed == true
+    - false_positive_false_negative_costs_differ == true
+    - minority_recall_is_business_critical == true
+    - current_best_score_below_target == true
+    - classification_plateau_detected == true
+
+  defer_when:
+    - task_type is unknown
+    - task_type is regression
+    - class_counts missing
+    - validation_strategy_selected == false
+    - validation_reliable == false
+    - probability_outputs_unavailable and threshold_tuning_requested == true
+
+  skip_when:
+    - task_type does not contain classification
+    - class_imbalance == false
+    - imbalance_ratio < 1.5
+    - metric already aligned and threshold_tuning_not_needed == true
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - task_type
+    - target_col
+    - n_rows
+    - class_counts
+    - n_classes
+    - minority_class_count
+    - majority_class_count
+    - imbalance_ratio
+    - metric
+    - validation_strategy
+    - validation_reliable
+    - sample_is_redacted
+
+  modeling_fields:
+    - evaluated_candidates
+    - current_best_score
+    - current_best_family
+    - target_score
+    - probability_outputs_available
+    - candidate_metric_scores
+    - current_threshold
+    - class_weight_support_by_family
+
+  optional_fields:
+    - confusion_matrix_summary
+    - precision_recall_summary
+    - roc_auc_summary
+    - pr_auc_summary
+    - calibration_summary
+    - business_cost_matrix
+    - false_positive_cost
+    - false_negative_cost
+    - threshold_grid_results
+    - fold_score_variance
+    - minority_class_fold_counts
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate class counts
+    - class percentages
+    - metric names
+    - validation score summaries
+    - confusion matrix summaries
+    - precision recall summaries
+    - threshold grid summaries
+    - probability calibration summaries
+    - model family names
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - test labels
+    - submission feedback
+    - local file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+
+imbalance_severity_policy:
+  none:
+    condition: imbalance_ratio < 1.5
+    action: use_default_metric_unless_business_costs_differ
+    risk: low
+
+  mild:
+    condition: 1.5 <= imbalance_ratio < 3
+    action: monitor_macro_metrics_and_stratification
+    risk: low
+
+  moderate:
+    condition: 3 <= imbalance_ratio < 10
+    action: use_stratified_validation_and_class_weight_candidates
+    risk: medium
+
+  severe:
+    condition: 10 <= imbalance_ratio < 20
+    action: prioritize_imbalance_metrics_class_weights_and_threshold_review
+    risk: high
+
+  extreme:
+    condition: imbalance_ratio >= 20
+    action: use_extreme_imbalance_warning_and_reliability_review
+    risk: critical
+
+metric_selection_policy:
+  binary_classification:
+    avoid_when_imbalanced:
+      - accuracy_only
+    recommended_metrics:
+      - balanced_accuracy
+      - f1
+      - f1_macro
+      - precision
+      - recall
+      - roc_auc
+      - pr_auc
+      - mcc
+    notes:
+      - PR-AUC is useful when positive class is rare.
+      - ROC-AUC can look optimistic under severe imbalance.
+      - F1 depends on threshold and must be tuned safely.
+
+  multiclass_classification:
+    avoid_when_imbalanced:
+      - accuracy_only
+    recommended_metrics:
+      - balanced_accuracy
+      - f1_macro
+      - f1_weighted
+      - precision_macro
+      - recall_macro
+      - log_loss_if_probabilities_are_valid
+    notes:
+      - Macro metrics show minority-class performance.
+      - Weighted metrics may hide minority-class failure.
+
+  ordinal_classification:
+    recommended_metrics:
+      - balanced_accuracy
+      - macro_f1
+      - quadratic_weighted_kappa_if_supported
+    notes:
+      - Ordinal assumption must be validated separately.
+
+validation_requirements:
+  - id: stratified_validation_required
+    description: Imbalanced classification should use stratified validation unless time/group constraints override it.
+    severity: high
+
+  - id: minority_class_fold_presence
+    description: Every validation fold must contain minority class samples.
+    severity: critical
+
+  - id: threshold_tuning_nested_or_holdout
+    description: Threshold tuning must use validation-safe split, nested CV, or out-of-fold predictions.
+    severity: critical
+
+  - id: no_test_set_threshold_tuning
+    description: Never tune thresholds using test labels or public/private leaderboard feedback.
+    severity: critical
+
+  - id: report_threshold_bias
+    description: If threshold is tuned, report that the score is threshold-dependent.
+    severity: medium
+
+  - id: calibration_split_safety
+    description: Calibration must be fit on validation-safe calibration folds, not test data.
+    severity: critical
+
+class_weight_policy:
+  use_when:
+    - imbalance_ratio >= 3
+    - model_family_supports_class_weight == true
+    - validation_strategy_reliable == true
+
+  supported_family_examples:
+    - LogisticRegression
+    - RandomForestClassifier
+    - ExtraTreesClassifier
+    - SVC
+    - LightGBM
+    - XGBoost
+    - CatBoost
+
+  requirements:
+    - class weights must be fit from training fold labels only
+    - class weight variants must be compared against unweighted baseline
+    - lower score is trained_not_promoted
+    - metric must match problem priority
+
+  warnings:
+    - Class weights can improve recall but reduce precision.
+    - Class weights are not guaranteed to improve the selected metric.
+    - Class weights must not be treated as automatic improvement.
+
+resampling_policy:
+  default: avoid_unless_executor_supports_fold_safe_resampling
+
+  allowed_only_when:
+    - executor_supports_train_fold_only_resampling == true
+    - validation_strategy_reliable == true
+    - leakage_risk not in ["high", "critical"]
+
+  methods:
+    - random_undersampling
+    - random_oversampling
+    - SMOTE_if_dependency_and_executor_supported
+
+  requirements:
+    - resampling must happen inside train folds only
+    - validation fold must remain untouched
+    - test data must never be resampled for training
+    - report synthetic sample warning when used
+
+  warnings:
+    - Resampling can overfit small minority classes.
+    - SMOTE can create unrealistic synthetic samples.
+    - Class weights are often safer than resampling.
+
+threshold_optimization_policy:
+  use_when:
+    - probabilities_available == true
+    - binary_classification == true
+    - selected_metric_depends_on_threshold == true
+    - validation_strategy_reliable == true
+
+  threshold_sources_allowed:
+    - validation_holdout
+    - out_of_fold_predictions
+    - nested_cross_validation
+    - calibration_split
+
+  threshold_sources_forbidden:
+    - test_set
+    - hidden_submission_feedback
+    - full_dataset_after_training
+    - validation_data_used_repeatedly_without_reporting_bias
+
+  candidate_thresholds:
+    default_grid:
+      - 0.10
+      - 0.15
+      - 0.20
+      - 0.25
+      - 0.30
+      - 0.35
+      - 0.40
+      - 0.45
+      - 0.50
+      - 0.55
+      - 0.60
+      - 0.65
+      - 0.70
+      - 0.75
+      - 0.80
+      - 0.85
+      - 0.90
+
+  report_fields:
+    - default_threshold_score
+    - tuned_threshold
+    - tuned_threshold_score
+    - selected_metric
+    - precision_at_threshold
+    - recall_at_threshold
+    - f1_at_threshold
+    - confusion_matrix_summary
+    - validation_source
+    - threshold_bias_warning
+
+  warnings:
+    - Tuned threshold score can be optimistic if not nested or OOF-safe.
+    - Always report default threshold performance as a baseline.
+    - Thresholds can shift under distribution change.
+
+calibration_policy:
+  use_when:
+    - probabilities_available == true
+    - probability_quality_matters == true
+    - threshold_tuning_needed == true
+    - model_family_outputs_uncalibrated_scores == true
+
+  candidate_methods:
+    - sigmoid_platt_scaling
+    - isotonic_regression_if_enough_data
+    - temperature_scaling_if_executor_supported
+
+  requirements:
+    - calibration fitted only on calibration fold or OOF predictions
+    - compare calibrated vs uncalibrated score
+    - report calibration metric if available
+    - do not calibrate on test labels
+
+  warnings:
+    - Isotonic calibration can overfit small datasets.
+    - Calibration may improve probability quality but not accuracy/F1.
+    - Calibration should be separate from model fitting and threshold selection.
+
+business_cost_policy:
+  use_when:
+    - false_positive_cost is known
+    - false_negative_cost is known
+    - minority_recall_is_business_critical == true
+    - precision_recall_tradeoff_required == true
+
+  guidance:
+    - choose metric aligned to cost
+    - report threshold tradeoff
+    - do not optimize accuracy if business cost is asymmetric
+    - present precision/recall tradeoff in report
+
+  warnings:
+    - If business costs are unknown, do not invent them.
+    - Ask for user confirmation if threshold depends on business cost.
+
+multiclass_policy:
+  threshold_tuning:
+    default: defer_unless_executor_supports_multiclass_thresholds
+    reason: Multiclass thresholding is more complex and can distort calibration.
+
+  recommended_actions:
+    - use class_weight variants
+    - use macro/weighted metrics
+    - inspect per-class recall
+    - report minority classes with poor recall
+
+  warnings:
+    - Accuracy can hide minority class failure.
+    - Per-class metrics are required when imbalance is severe.
+
+recommended_actions:
+  - id: create_class_balance_report
+    tool: ImbalanceThresholdTool
+    artifact: class_balance_report.json
+    reason: Record class counts, imbalance ratio, and minority class risks.
+
+  - id: create_metric_selection_report
+    tool: ImbalanceThresholdTool
+    artifact: metric_selection_report.json
+    reason: Explain why the chosen metric is appropriate or risky.
+
+  - id: create_class_weight_candidates
+    tool: ClassicalPortfolioTool
+    artifact: class_weight_candidate_plan.json
+    reason: Compare class-weighted and unweighted model variants.
+
+  - id: create_threshold_tuning_plan
+    tool: ImbalanceThresholdTool
+    artifact: threshold_tuning_plan.json
+    reason: Plan validation-safe threshold tuning when probabilities exist.
+
+  - id: create_calibration_review_plan
+    tool: ImbalanceThresholdTool
+    artifact: calibration_review_plan.json
+    reason: Plan calibration review only when probability quality matters.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Show default threshold, tuned threshold, and not-promoted candidates honestly.
+
+forbidden_actions:
+  - id: optimize_accuracy_only_under_imbalance
+    description: Do not optimize/report accuracy alone when imbalance is moderate or worse.
+    severity: high
+
+  - id: threshold_tuning_on_test_set
+    description: Never tune threshold using test labels or leaderboard feedback.
+    severity: critical
+
+  - id: resample_validation_or_test
+    description: Never resample validation or test data for training benefit.
+    severity: critical
+
+  - id: fit_class_weights_on_full_dataset
+    description: Class weights must be computed inside training folds only when used in CV.
+    severity: critical
+
+  - id: tune_threshold_without_probabilities
+    description: Threshold tuning requires probability or decision score outputs.
+    severity: high
+
+  - id: hide_default_threshold_score
+    description: Always report default threshold performance before tuned threshold.
+    severity: high
+
+  - id: promote_thresholded_score_without_keeper
+    description: Threshold-tuned candidate must still go through BestModelKeeper.
+    severity: critical
+
+  - id: invent_business_costs
+    description: Do not invent false-positive/false-negative costs.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: imbalance_class_weight_variant_001
+    claim: Class-weighted model variants may improve minority-class metric under imbalance.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ImbalanceThresholdTool
+      - ClassicalPortfolioTool
+      - ModelComparisonReporterTool
+    validation_requirement: Compare weighted vs unweighted candidate using selected validation strategy.
+    expected_gain: 0.02
+    risk_flags:
+      - class_weights_train_fold_only
+      - metric_choice_must_match_problem
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: imbalance_threshold_tuning_001
+    claim: Validation-safe threshold tuning may improve the selected threshold-dependent metric.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ImbalanceThresholdTool
+      - ModelComparisonReporterTool
+    validation_requirement: Tune threshold only on validation-safe predictions or OOF predictions; never test data.
+    expected_gain: 0.02
+    risk_flags:
+      - threshold_must_be_validation_safe
+      - default_threshold_score_must_be_reported
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: imbalance_calibration_review_001
+    claim: Probability calibration may improve threshold selection or probability quality.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ImbalanceThresholdTool
+      - ModelComparisonReporterTool
+    validation_requirement: Fit calibration only on validation-safe calibration data or OOF predictions.
+    expected_gain: 0.01
+    risk_flags:
+      - calibration_must_be_validation_safe
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: imbalance_metric_repair_001
+    claim: Accuracy-only optimization may hide minority-class failure and should be replaced or supplemented.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - ImbalanceThresholdTool
+      - ValidationStrategyTool
+    validation_requirement: Report macro/weighted/per-class metrics and use metric aligned to task.
+    expected_gain: 0.0
+    risk_flags:
+      - accuracy_can_be_misleading
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: imbalance_threshold_report.json
+  schema:
+    run_id: string
+    stage: stage_2_modeling
+    task_type: string
+    metric: string
+    class_counts: object
+    n_classes: integer
+    minority_class_count: integer
+    majority_class_count: integer
+    imbalance_ratio: float
+    imbalance_level: none | mild | moderate | severe | extreme
+    validation_strategy: string
+    validation_warnings: list
+    recommended_metrics: list
+    class_weight_plan: list
+    resampling_policy: object
+    threshold_tuning_plan: object
+    calibration_plan: object
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_tools
+      - expected_artifacts
+      - risk_flags
+      - blocked_actions
+
+  to_modeling_reasoner:
+    include:
+      - recommended_metrics
+      - class_weight_plan
+      - threshold_tuning_plan
+      - calibration_plan
+      - validation_requirements
+
+  to_hpo_budget_commander:
+    include:
+      - metric_choice
+      - imbalance_level
+      - class_weight_search_needed
+      - threshold_tuning_needed
+
+  to_model_comparison_reporter:
+    include:
+      - default_threshold_score
+      - tuned_threshold_score
+      - class_weight_candidate_scores
+      - per_class_metrics
+      - trained_not_promoted_reason
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - metric
+      - score
+      - threshold_if_applicable
+      - promotion_candidate_only
+
+stage_2_completion_policy:
+  ready_to_continue_modeling_when:
+    - validation_strategy_selected == true
+    - class_counts_available == true
+    - metric_choice_documented == true
+    - minority_class_fold_presence_confirmed == true
+
+  block_or_return_to_validation_when:
+    - validation_folds_drop_minority_class == true
+    - task_type_unknown == true
+    - class_counts_missing == true
+    - threshold_tuning_requested_without_probabilities == true
+
+  request_stage_3_gate_review_when:
+    - target_not_met == true
+    - evaluated_candidates >= 3
+    - distinct_families_tried >= 3
+    - imbalance_strategy_attempted == true
+    - no_safe_threshold_or_class_weight_action_remaining == true
+    - improvement_trend == "flat"
+
+trace_events:
+  - imbalance_threshold_started
+  - class_balance_profiled
+  - imbalance_level_assigned
+  - metric_policy_checked
+  - validation_stratification_checked
+  - class_weight_plan_created
+  - threshold_tuning_plan_created
+  - calibration_plan_created
+  - imbalance_threshold_report_written
+  - imbalance_threshold_completed
+
+tests:
+  - id: test_skip_for_regression
+    given:
+      task_type: regression
+    expect:
+      decision: skip
+      reason: classification_required
+
+  - id: test_accuracy_warning_under_imbalance
+    given:
+      task_type: binary_classification
+      metric: accuracy
+      imbalance_ratio: 10
+    expect:
+      warning: accuracy_can_be_misleading
+      recommended_metric:
+        - balanced_accuracy
+        - f1
+        - pr_auc
+
+  - id: test_threshold_tuning_requires_probabilities
+    given:
+      threshold_tuning_requested: true
+      probabilities_available: false
+    expect:
+      decision: defer
+      reason: probability_outputs_required
+
+  - id: test_no_test_threshold_tuning
+    given:
+      threshold_source: test_set
+    expect:
+      blocked_action: threshold_tuning_on_test_set
+      severity: critical
+
+  - id: test_class_weight_variant_created
+    given:
+      imbalance_ratio: 6
+      model_family_supports_class_weight: true
+    expect:
+      hypothesis_id: imbalance_class_weight_variant_001
+      required_tool: ClassicalPortfolioTool
+
+  - id: test_resampling_fold_safe_only
+    given:
+      resampling_requested: true
+      executor_supports_train_fold_only_resampling: false
+    expect:
+      decision: block_resampling
+      reason: fold_safe_resampling_not_available
+
+  - id: test_default_threshold_reported
+    given:
+      tuned_threshold: 0.35
+    expect:
+      required_report_field: default_threshold_score
+      forbidden:
+        - hide_default_threshold_score
+
+  - id: test_keeper_not_bypassed
+    given:
+      tuned_threshold_score: 0.87
+      current_best_score: 0.85
+    expect:
+      status: promotion_candidate_only
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - Accuracy is reported with caution because the dataset is imbalanced.
+    - Threshold tuning used validation-safe predictions and kept default threshold score visible.
+    - The class-weighted candidate trained but was not promoted because score was lower.
+    - BestModelKeeper remains the only promotion authority.
+
+  bad:
+    - Accuracy is enough even though the minority class is tiny.
+    - Tuned threshold using test results.
+    - Changed the threshold and promoted directly.
+    - Resampled validation data.
+    - Hid the default threshold score.
+
+final_principle: >
+  Imbalance handling is not just a trick to raise a number. It must align the
+  metric, validation, class weights, calibration, and threshold with the real
+  classification objective while preserving honest model comparison.

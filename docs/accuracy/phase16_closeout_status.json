@@ -1,0 +1,18 @@
+{
+  "schema_version": "vixana.accuracy.phase16-closeout.1",
+  "status": "EXIT_GATE_OPEN",
+  "historical_artifacts": {
+    "dry_run": "executed with zero protected rows",
+    "criterion_registered": true,
+    "model_bytes_digest": null
+  },
+  "blockers": [
+    "The historical freeze manifest did not bind serialized model bytes. It is not a valid Phase 16 freeze under the enforced contract.",
+    "No fresh confirmation entitlement exists; the spent entitlement must not be reused."
+  ],
+  "required_before_confirmation": [
+    "Create a new pre-registered study with a fresh entitlement.",
+    "Freeze the selected model with a non-null SHA-256 model_bytes_digest.",
+    "Run the complete confirmation dry run against SEARCH rows under that manifest."
+  ]
+}

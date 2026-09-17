@@ -1,0 +1,7 @@
+id: catboost
+title: CatBoost
+trusted_level: official_docs
+topics: [native categorical support, ordered boosting, missing values]
+primary_urls:
+  - https://catboost.ai/docs/en/concepts/python-reference_catboostclassifier
+

@@ -1,0 +1,35 @@
+# Reference unit. Owner installation is performed by install_vixana_runner.sh.
+[Unit]
+Description=Vixana persistent test job runner
+After=local-fs.target
+
+[Service]
+Type=simple
+User=vixana-agent
+Group=vixana-agent
+WorkingDirectory=/opt/vixana-runner/source
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPYCACHEPREFIX=/var/lib/vixana-runner/env/pycache
+Environment=XDG_CACHE_HOME=/var/lib/vixana-runner/env/xdg-cache
+Environment=MPLCONFIGDIR=/var/lib/vixana-runner/env/mplconfig
+Environment=HOME=/var/lib/vixana-runner/env/home
+ExecStart=/opt/vixana-runner/source/backend/.venv312/bin/python -m backend.runner.cli --repo-root /opt/vixana-runner/source --spool-root /var/lib/vixana-runner worker --python /srv/vixana/backend/.venv312/bin/python
+Restart=on-failure
+RestartSec=5s
+UMask=0027
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/vixana-runner
+BindReadOnlyPaths=/srv/vixana:/opt/vixana-runner/source
+BindPaths=/var/lib/vixana-runner/work:/srv/vixana
+InaccessiblePaths=-/var/lib/vixana-custody -/run/vixana-custody
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+PrivateNetwork=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

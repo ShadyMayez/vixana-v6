@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vixana Tabular Time-Series"
+  short_description: "Temporal tabular data intelligence, feature engineering, validation, and model selection for Vixana"
+  icon: "clock"
+  brand_color: "#6D5DF6"

@@ -1,0 +1,16 @@
+id: feature_importance_iteration
+title: Feature Importance Iteration
+category: feature_engineering
+problem_patterns: [model plateau, unstable top features, unclear which family matters]
+trigger_conditions: [permutation_or_shap_available, clue_delta_positive, feature_family_ablation_done]
+diagnostic_tests: [permutation_importance, feature_family_ablation, top_feature_stability]
+recommended_interventions: [drop noisy families, deepen strong families, build interactions around stable top features]
+anti_patterns: [trusting a single importance plot blindly]
+expected_signal: [top features become more stable and actionable]
+failure_signs: [importance dominated by id-like or leakage-prone signals]
+safe_validation_rules: [importance on safe validation only]
+experiment_templates: [permutation_feedback_loop, stable_family_expansion]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.87
+

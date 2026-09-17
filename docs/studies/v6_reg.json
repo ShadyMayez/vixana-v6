@@ -1,0 +1,32 @@
+{
+  "custody_receipt_path": "docs/v6/custody/v6_reg_search_membership.json",
+  "expectations": {
+    "dataset_sha256": {
+      "binding_expectation": {
+        "reason": "validate_study_source validates the bytes at source_path, so the Phase-0 raw-source digest is the binding expectation",
+        "source": "docs/accuracy/phase0_provenance_manifest.json#studies.v6_reg.dataset.sha256",
+        "value": "0681501516df32dd1447c7a02248c564ab60f3dadd7eecde2927e83167633b3d"
+      },
+      "recorded_evidence": {
+        "source": "docs/v6/custody/v6_reg_search_membership.json#dataset_sha256",
+        "status": "UNRESOLVED_OUT_OF_SCOPE",
+        "value": "c83fb84d46ec1bece227039f56abe09247c97870adbfccfdbfaaf69e92453030"
+      }
+    },
+    "row_count": 14400,
+    "search_count": 5916
+  },
+  "feature_exclusions": [],
+  "group_key": null,
+  "quarantined_columns": [],
+  "source_path": "docs/v6/fixtures/v6_regression_study.csv",
+  "study_id": "v6_reg",
+  "target_column": "yield_grams",
+  "target_normalization": null,
+  "task_type": "regression",
+  "time_key": null,
+  "time_policy": {
+    "expected_order": null,
+    "ordering": null
+  }
+}

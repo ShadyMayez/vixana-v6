@@ -1,0 +1,14 @@
+{
+  "historical_run_id": "run_7fc73ae3a6ff",
+  "source_csv": "test/nada test/train.csv",
+  "source_sha256": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0",
+  "repaired_sha256": "959770f162f0b01e5c6608529b0ed029de4003cd5849d405db1c58240c67676a",
+  "target": "Drafted",
+  "target_guard": "drop non-binary row-index-like labels; expected 696 dropped",
+  "fold_assignments": "backend/outputs/run_7fc73ae3a6ff/fold_assignments.json",
+  "expected_cv_accuracy": 0.7140358335863954,
+  "expected_holdout_accuracy": 0.7235188509874326,
+  "score_tolerance": 0.002,
+  "extra_trees": {"n_estimators": 109, "max_depth": 19, "min_samples_split": 6, "min_samples_leaf": 1, "random_state": 42},
+  "stage1_recipe": {"missing_strategy": "median", "scaling": "quantile_normal", "encoding": "target", "balancing": "none", "add_physics_features": false}
+}

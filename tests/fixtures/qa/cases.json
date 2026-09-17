@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {"case_id": "manifest_same_contract", "category": "manifest", "expected": "valid"},
+    {"case_id": "manifest_split_mismatch", "category": "manifest", "expected": "invalid"},
+    {"case_id": "manifest_code_only", "category": "manifest", "expected": "informational_only"},
+    {"case_id": "decision_holdout_denied", "category": "holdout", "expected": "reject"},
+    {"case_id": "research_complete_resumes", "category": "workflow", "expected": "complete"},
+    {"case_id": "research_timeout_fallback", "category": "workflow", "expected": "fallback_local_schema"},
+    {"case_id": "research_injection_blocked", "category": "browser", "expected": "blocked"},
+    {"case_id": "hpo_unknown_parameter_research_only", "category": "hpo", "expected": "research_only"},
+    {"case_id": "package_unknown_research_only", "category": "package", "expected": "research_only"},
+    {"case_id": "trace_raw_row_redacted", "category": "redaction", "expected": "redacted"}
+  ]
+}

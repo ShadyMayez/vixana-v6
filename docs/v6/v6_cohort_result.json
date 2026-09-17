@@ -1,0 +1,74 @@
+[
+  {
+    "handle": "c60e80791cbf9d78",
+    "arm": "A_deterministic",
+    "study": "v6_cls",
+    "criterion_id": "V6-CLS-CRITERION",
+    "confirmation_score": 0.6167608286252354,
+    "confirmation_baseline_score": 0.5,
+    "accepted": true
+  },
+  {
+    "handle": "01e8ae7ba9ccf640",
+    "arm": "B_single_agent",
+    "study": "v6_cls",
+    "criterion_id": "V6-CLS-CRITERION",
+    "confirmation_score": 0.5907250470809793,
+    "confirmation_baseline_score": 0.5,
+    "accepted": false
+  },
+  {
+    "handle": "089f2b0f07ff35c9",
+    "arm": "C_agent_team",
+    "study": "v6_cls",
+    "criterion_id": "V6-CLS-CRITERION",
+    "confirmation_score": 0.6240112994350282,
+    "confirmation_baseline_score": 0.5,
+    "accepted": true
+  },
+  {
+    "handle": "7ccb08c54861b63e",
+    "arm": "D_external_automl",
+    "study": "v6_cls",
+    "criterion_id": "V6-CLS-CRITERION",
+    "confirmation_score": 0.607391713747646,
+    "confirmation_baseline_score": 0.5,
+    "accepted": true
+  },
+  {
+    "handle": "7466b9b6214a08af",
+    "arm": "A_deterministic",
+    "study": "v6_reg",
+    "criterion_id": "V6-REG-CRITERION",
+    "confirmation_score": 15.322151232166354,
+    "confirmation_baseline_score": 23.175321539285292,
+    "accepted": true
+  },
+  {
+    "handle": "fa6cf8388853b54c",
+    "arm": "B_single_agent",
+    "study": "v6_reg",
+    "criterion_id": "V6-REG-CRITERION",
+    "confirmation_score": 12.956168038794528,
+    "confirmation_baseline_score": 23.175321539285292,
+    "accepted": true
+  },
+  {
+    "handle": "2ec2d3fd2e2deddd",
+    "arm": "C_agent_team",
+    "study": "v6_reg",
+    "criterion_id": "V6-REG-CRITERION",
+    "confirmation_score": 12.890311871359865,
+    "confirmation_baseline_score": 23.175321539285292,
+    "accepted": true
+  },
+  {
+    "handle": "725fd132c7df232f",
+    "arm": "D_external_automl",
+    "study": "v6_reg",
+    "criterion_id": "V6-REG-CRITERION",
+    "confirmation_score": 12.864508446244582,
+    "confirmation_baseline_score": 23.175321539285292,
+    "accepted": true
+  }
+]

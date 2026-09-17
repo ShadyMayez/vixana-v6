@@ -1,0 +1,873 @@
+id: stage_3_stronger_hpo_retry
+name: Stage 3 Stronger HPO Retry
+version: 1.0.0
+stage: stage_3_advanced_lab
+type: kb_method_card
+status: active
+
+summary: >
+  Defines a protected Stage 3 stronger hyperparameter optimization retry for
+  Vixana. Stronger HPO is allowed only after Stage 3 gate pass, only when Stage
+  2 HPO was attempted or not useful, and only with bounded trials, safe search
+  spaces, warm-start trial 0, pruning/early stopping when available, invalid
+  combination filtering, validation-safe comparison, and BestModelKeeper-only
+  promotion.
+
+owner_agent: advanced_lab_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_unlock_stage_3: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  stronger_hpo_candidates_are_protected: true
+  requires_stage_3_gate_pass: true
+  requires_validation_strategy: true
+  requires_best_model_keeper: true
+  requires_hpo_budget_bounds: true
+  requires_invalid_combo_filtering: true
+
+artifacts:
+  primary_report: stage_3_stronger_hpo_retry_report.json
+  optional_reports:
+    - stage_3_hpo_search_space_report.json
+    - stage_3_hpo_trial_schedule.json
+    - stage_3_hpo_invalid_combo_report.json
+    - stage_3_hpo_trial_summary.json
+    - stage_3_hpo_keeper_safety_audit.json
+
+mapped_tools:
+  - StrongerHPORetryTool
+  - Stage3GatekeeperTool
+  - HPOBudgetCommanderTool
+  - ValidationStrategyTool
+  - ModelComparisonReporterTool
+  - EvidenceLedgerAuditTool
+
+conditional_mapped_tools:
+  imbalance_present:
+    - ImbalanceThresholdTool
+
+  calibration_needed:
+    - CalibrationUncertaintyTool
+
+  ensemble_possible_after_retry:
+    - EnsemblePromotionPolicyTool
+
+  feature_ablation_needed_before_retry:
+    - FeatureAblationSelectionTool
+
+  adapter_hpo_needed:
+    - AdvancedTabularAdapterTool
+
+mapped_kb_queries:
+  - stage 3 stronger hpo retry tabular automl validation safe
+  - bounded hyperparameter optimization warm start pruning invalid combinations
+  - lightgbm xgboost catboost stronger hpo validation safe
+  - automl plateau stronger hpo retry best model keeper
+  - hyperparameter optimization no test set tuning no leaderboard tuning
+
+trigger_conditions:
+  always_consider_when:
+    - stage == "stage_3_advanced_lab"
+    - stage_3_gate_passed == true
+    - stage_3_allowed == true
+
+  strongly_select_when:
+    - target_not_met == true
+    - current_best_score < target_score
+    - stage_2_hpo_attempted_or_not_useful == true
+    - promising_family_exists == true
+    - validation_reliable == true
+    - critical_leakage_unresolved == false
+    - no_safe_stage_2_actions_remaining == true
+    - stronger_hpo_budget_remaining == true
+    - current_best_family in ["LightGBM", "XGBoost", "CatBoost", "HistGradientBoosting", "ExtraTrees", "RandomForest"]
+
+  defer_when:
+    - stage_3_gate_report_missing == true
+    - validation_strategy_report_missing == true
+    - model_comparison_report_missing == true
+    - hpo_budget_plan_missing == true
+    - current_best_score_missing == true
+    - current_best_family_missing == true
+    - search_space_unknown == true
+
+  skip_when:
+    - stage_3_allowed == false
+    - stage_3_gate_passed == false
+    - target_met == true
+    - validation_reliable == false
+    - critical_leakage_unresolved == true
+    - stronger_hpo_budget_remaining == false
+    - no_promising_family_exists == true
+    - runtime_budget_remaining == false
+    - hpo_disabled == true
+
+risk_flags:
+  - stage_3_gate_required
+  - validation_strategy_required
+  - no_test_set_tuning
+  - no_leaderboard_tuning
+  - stronger_hpo_is_protected
+  - no_keeper_demotion
+  - no_direct_promotion
+  - no_direct_export
+  - bounded_trials_required
+  - invalid_param_combos_must_be_filtered
+  - warm_start_trial_0_required
+  - pruning_or_early_stopping_when_available
+  - lower_score_is_trained_not_promoted
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - metric
+    - target_valid
+    - target_col
+    - n_rows
+    - n_cols
+    - numeric_columns_count
+    - categorical_columns_count
+    - missingness_level
+    - class_imbalance
+    - sample_is_redacted
+
+  gate_fields:
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_report_exists
+    - validation_reliable
+    - critical_leakage_unresolved
+    - no_safe_stage_2_actions_remaining
+
+  keeper_fields:
+    - current_best_score
+    - target_score
+    - score_gap
+    - current_best_candidate_id
+    - current_best_family
+    - current_best_params
+    - keeper_best_confirmed
+    - metric_direction
+
+  stage_2_hpo_fields:
+    - stage_2_hpo_attempted
+    - stage_2_hpo_attempted_or_not_useful
+    - hpo_budget_plan_exists
+    - hpo_trial_summary_exists
+    - hpo_invalid_combo_report_exists
+    - best_stage_2_hpo_family
+    - best_stage_2_hpo_params
+    - hpo_improvement_trend
+    - hpo_no_improvement_reason
+    - invalid_param_combos_seen
+
+  stage_3_runtime_fields:
+    - stronger_hpo_budget_remaining
+    - runtime_budget_remaining
+    - memory_budget
+    - max_trials
+    - max_runtime_seconds
+    - pruning_available
+    - early_stopping_available
+    - dependency_status
+    - executor_support_status
+
+  optional_fields:
+    - fold_score_summary
+    - feature_ablation_results
+    - error_forensics_report
+    - calibration_needed
+    - threshold_tuning_needed
+    - ensemble_policy_report
+    - previous_failed_hpo_trials
+    - previous_skipped_hpo_trials
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - aggregate dataset shape
+    - task type
+    - metric name
+    - metric direction
+    - validation strategy name
+    - score summaries
+    - model family names
+    - safe parameter names and ranges
+    - dependency availability flags
+    - executor support flags
+    - runtime budget summaries
+    - safe warning labels
+    - invalid-combo labels
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - raw predictions per row
+    - test labels
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - local file paths
+    - dataset filenames
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+protected_hpo_contract:
+  candidate_status: protected_candidate
+  promotion_authority: BestModelKeeper
+  stronger_hpo_may_request_promotion: true
+  stronger_hpo_may_promote_directly: false
+  stronger_hpo_may_export_directly: false
+  stronger_hpo_may_demote_keeper: false
+  stronger_hpo_may_overwrite_current_best: false
+
+  lower_score_result:
+    status: trained_not_promoted
+    reason: Stage 3 stronger HPO candidate score was lower than current BestModelKeeper model.
+    required_report: model_comparison_report.json
+
+  equal_score_result:
+    status: tie_or_not_promoted
+    reason: Stage 3 stronger HPO candidate tied current keeper; keep current model unless tie-break policy says otherwise.
+    required_report: model_comparison_report.json
+
+  higher_score_result:
+    status: promotion_candidate_only
+    reason: Stage 3 stronger HPO candidate scored better and must be submitted to BestModelKeeper.
+    required_report: model_comparison_report.json
+
+  failed_result:
+    status: failed_or_skipped
+    reason: Failure must be recorded without private file paths or raw traceback data.
+    required_report: stage_3_stronger_hpo_retry_report.json
+
+stronger_hpo_policy:
+  default_mode: focused_retry_on_best_promising_families
+
+  allowed_modes:
+    - id: warm_start_best_family_retry
+      description: Start from current best family and parameters, then search nearby safe ranges.
+      priority: high
+
+    - id: top_two_family_retry
+      description: Retry top two diverse families when scores are close and validation is reliable.
+      priority: medium
+
+    - id: regularization_rescue_retry
+      description: Increase regularization search when overfitting or fold variance is high.
+      priority: medium
+
+    - id: imbalance_metric_retry
+      description: Retry class-weight/threshold-aware HPO when imbalanced classification is the bottleneck.
+      priority: medium
+
+    - id: calibration_aware_retry
+      description: Retry probability-focused settings only when calibration/threshold policy requires it.
+      priority: low
+
+  forbidden_modes:
+    - id: unbounded_random_search
+      reason: Stage 3 HPO must have strict trial/runtime limits.
+
+    - id: leaderboard_guided_search
+      reason: Leaderboard or hidden submission feedback must never tune HPO.
+
+    - id: test_set_guided_search
+      reason: Test data must never guide HPO.
+
+    - id: one_family_forever
+      reason: A single family cannot consume unbounded Stage 3 budget.
+
+    - id: train_invalid_combos
+      reason: Known invalid parameter combinations must be filtered before training.
+
+budget_policy:
+  default:
+    max_families_to_retry: 2
+    max_trials_total: 40
+    max_trials_per_family: 25
+    max_runtime_seconds: 1800
+    max_failed_trials: 5
+    warm_start_trial_0_required: true
+    pruning_or_early_stopping_required_when_available: true
+
+  low_budget:
+    condition: runtime_budget == "low"
+    max_families_to_retry: 1
+    max_trials_total: 10
+    max_trials_per_family: 10
+    max_runtime_seconds: 600
+
+  medium_budget:
+    condition: runtime_budget == "medium"
+    max_families_to_retry: 2
+    max_trials_total: 25
+    max_trials_per_family: 15
+    max_runtime_seconds: 1200
+
+  high_budget:
+    condition: runtime_budget == "high"
+    max_families_to_retry: 2
+    max_trials_total: 40
+    max_trials_per_family: 25
+    max_runtime_seconds: 1800
+
+  stop_conditions:
+    - target_met_by_keeper
+    - validation_unreliable
+    - critical_leakage_detected
+    - no_improvement_after_patience_trials
+    - max_failed_trials_reached
+    - runtime_budget_exhausted
+    - memory_budget_exhausted
+    - all_safe_search_spaces_exhausted
+
+trial_policy:
+  warm_start_trial_0:
+    required: true
+    source_priority:
+      - current_best_params
+      - best_stage_2_hpo_params
+      - safe_default_params
+    reason: Ensure stronger HPO has a stable baseline and does not regress silently.
+
+  pruning:
+    use_when_available: true
+    requirements:
+      - executor_supports_pruning_or_early_stopping
+      - validation_strategy_selected
+      - no_test_set_used
+    trace_events:
+      - stage_3_hpo_pruning_enabled
+      - stage_3_hpo_trial_pruned
+
+  invalid_combo_filtering:
+    required: true
+    artifact: stage_3_hpo_invalid_combo_report.json
+    examples:
+      - LogisticRegression elasticnet requires saga solver.
+      - XGBoost scale_pos_weight is only for binary imbalance.
+      - LightGBM num_leaves should be compatible with max_depth.
+      - CatBoost native categorical mode requires executor support.
+
+  comparison:
+    required: true
+    rule: Every tuned candidate must be compared against current BestModelKeeper through the selected validation strategy.
+
+search_space_policy:
+  general_rules:
+    - Use log-scale search for learning rates and regularization.
+    - Search near current best parameters first.
+    - Widen only after safe local retry fails.
+    - Keep ranges bounded.
+    - Filter invalid parameter combinations before training.
+    - Do not change metric direction.
+    - Do not use test data or leaderboard feedback.
+
+  LightGBM:
+    priority: high_if_best_or_promising
+    search_space:
+      learning_rate:
+        type: log_float
+        range: [0.003, 0.2]
+      num_leaves:
+        type: int
+        range: [15, 255]
+      max_depth:
+        type: int_or_minus_one
+        range: [-1, 14]
+      min_child_samples:
+        type: int
+        range: [5, 150]
+      subsample:
+        type: float
+        range: [0.55, 1.0]
+      colsample_bytree:
+        type: float
+        range: [0.55, 1.0]
+      reg_alpha:
+        type: log_float_or_zero
+        range: [0.0, 20.0]
+      reg_lambda:
+        type: log_float_or_zero
+        range: [0.0, 30.0]
+    guards:
+      - num_leaves must be compatible with max_depth when max_depth > 0
+      - use early stopping if executor supports it
+      - categorical mode only if executor supports safe categorical handling
+
+  XGBoost:
+    priority: high_if_best_or_promising
+    search_space:
+      learning_rate:
+        type: log_float
+        range: [0.003, 0.2]
+      max_depth:
+        type: int
+        range: [2, 12]
+      min_child_weight:
+        type: log_float
+        range: [0.5, 30.0]
+      subsample:
+        type: float
+        range: [0.55, 1.0]
+      colsample_bytree:
+        type: float
+        range: [0.55, 1.0]
+      reg_alpha:
+        type: log_float_or_zero
+        range: [0.0, 20.0]
+      reg_lambda:
+        type: log_float
+        range: [0.1, 40.0]
+    guards:
+      - eval_metric must match task type
+      - scale_pos_weight only for binary imbalance
+      - tree_method must be supported by environment
+
+  CatBoost:
+    priority: high_if_categorical_and_dependency_available
+    search_space:
+      learning_rate:
+        type: log_float
+        range: [0.003, 0.2]
+      depth:
+        type: int
+        range: [4, 10]
+      l2_leaf_reg:
+        type: log_float
+        range: [1.0, 30.0]
+      random_strength:
+        type: float
+        range: [0.0, 8.0]
+      bagging_temperature:
+        type: float
+        range: [0.0, 8.0]
+    guards:
+      - native categorical mode requires tested executor support
+      - loss function must match task type
+      - early stopping must use validation-safe data
+
+  HistGradientBoosting:
+    priority: medium
+    search_space:
+      learning_rate:
+        type: log_float
+        range: [0.003, 0.2]
+      max_iter:
+        type: int
+        range: [100, 1200]
+      max_leaf_nodes:
+        type: int
+        range: [15, 255]
+      min_samples_leaf:
+        type: int
+        range: [5, 150]
+      l2_regularization:
+        type: log_float_or_zero
+        range: [0.0, 30.0]
+    guards:
+      - categorical features require safe preprocessing or executor support
+
+  ExtraTrees:
+    priority: medium
+    search_space:
+      n_estimators:
+        type: int
+        range: [200, 1200]
+      max_depth:
+        type: int_or_none
+        range: [3, 40]
+      min_samples_leaf:
+        type: int
+        range: [1, 30]
+      max_features:
+        type: categorical
+        choices: ["sqrt", "log2", null]
+    guards:
+      - avoid overfitting tiny data with very deep trees
+      - class_weight only for classification
+
+  RandomForest:
+    priority: medium
+    search_space:
+      n_estimators:
+        type: int
+        range: [200, 1200]
+      max_depth:
+        type: int_or_none
+        range: [3, 40]
+      min_samples_leaf:
+        type: int
+        range: [1, 30]
+      max_features:
+        type: categorical
+        choices: ["sqrt", "log2", null]
+    guards:
+      - avoid huge forests when runtime budget is low
+      - class_weight only for classification
+
+validation_requirements:
+  - id: stage_3_gate_pass_required
+    description: Stronger HPO cannot run before Stage 3 gate pass.
+    severity: critical
+
+  - id: selected_validation_strategy_required
+    description: Stronger HPO must use the selected validation strategy.
+    severity: critical
+
+  - id: same_metric_same_direction
+    description: Stronger HPO score must use same metric and metric direction as keeper comparison.
+    severity: critical
+
+  - id: no_test_set_tuning
+    description: Stronger HPO must not tune on test labels, test predictions, or leaderboard feedback.
+    severity: critical
+
+  - id: warm_start_trial_required
+    description: Trial 0 must use current best params, best Stage 2 params, or safe defaults.
+    severity: high
+
+  - id: bounded_budget_required
+    description: Stronger HPO must have fixed trial and runtime limits.
+    severity: critical
+
+  - id: invalid_combo_filter_required
+    description: Invalid parameter combinations must be skipped before training.
+    severity: high
+
+  - id: report_lower_score
+    description: Lower tuned scores must be reported as trained_not_promoted.
+    severity: high
+
+recommended_actions:
+  - id: create_stage_3_hpo_retry_report
+    tool: StrongerHPORetryTool
+    artifact: stage_3_stronger_hpo_retry_report.json
+    reason: Record stronger HPO decision, budget, search space, and protected candidate contract.
+
+  - id: create_search_space_report
+    tool: StrongerHPORetryTool
+    artifact: stage_3_hpo_search_space_report.json
+    reason: Record bounded search spaces and invalid-combo guards.
+
+  - id: create_trial_schedule
+    tool: StrongerHPORetryTool
+    artifact: stage_3_hpo_trial_schedule.json
+    reason: Record warm-start trial 0, max trials, family budget, and stop conditions.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Show tuned candidates, failed trials, skipped trials, and keeper comparison.
+
+  - id: audit_keeper_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: stage_3_hpo_keeper_safety_audit.json
+    reason: Confirm stronger HPO did not mutate BestModelKeeper directly.
+
+forbidden_actions:
+  - id: run_stronger_hpo_before_stage_3_gate
+    description: Stronger HPO cannot run before Stage 3 gate pass.
+    severity: critical
+
+  - id: unbounded_stage_3_hpo
+    description: Stronger HPO must have strict trial/runtime limits.
+    severity: critical
+
+  - id: stage_3_hpo_uses_test_set
+    description: Stronger HPO must not tune on test data.
+    severity: critical
+
+  - id: stage_3_hpo_uses_leaderboard_feedback
+    description: Stronger HPO must not use public/private leaderboard feedback.
+    severity: critical
+
+  - id: stage_3_hpo_promotes_directly
+    description: Stronger HPO cannot promote directly.
+    severity: critical
+
+  - id: stage_3_hpo_exports_directly
+    description: Stronger HPO cannot export directly.
+    severity: critical
+
+  - id: stage_3_hpo_demotes_keeper
+    description: Stronger HPO cannot overwrite BestModelKeeper with a lower score.
+    severity: critical
+
+  - id: train_known_invalid_param_combos
+    description: Known invalid parameter combinations must be skipped before training.
+    severity: high
+
+  - id: hide_failed_or_skipped_trials
+    description: Failed, skipped, invalid, and pruned trials must remain visible.
+    severity: high
+
+  - id: hide_lower_score_retry
+    description: Lower score retry must be recorded as trained_not_promoted.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: stage_3_hpo_warm_start_retry_001
+    claim: A warm-started stronger HPO retry near the current best parameters may improve the selected metric.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - StrongerHPORetryTool
+      - HPOBudgetCommanderTool
+      - ModelComparisonReporterTool
+    validation_requirement: Use selected validation strategy, bounded trials, and BestModelKeeper comparison.
+    expected_gain: 0.02
+    risk_flags:
+      - warm_start_trial_0_required
+      - bounded_trials_required
+      - no_keeper_demotion
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_hpo_regularization_rescue_001
+    claim: Stronger regularization search may help when error forensics shows overfitting or fold instability.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - StrongerHPORetryTool
+      - ValidationStrategyTool
+      - ModelComparisonReporterTool
+    validation_requirement: Compare regularized candidates with same validation split and report uncertainty.
+    expected_gain: 0.01
+    risk_flags:
+      - validation_reliability_required
+      - invalid_param_combos_must_be_filtered
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: stage_3_hpo_imbalance_retry_001
+    claim: For imbalanced classification, HPO with class-weight or threshold-aware settings may improve the selected metric.
+    stage_to_test: stage_3_advanced_lab
+    required_tools:
+      - StrongerHPORetryTool
+      - ImbalanceThresholdTool
+      - ModelComparisonReporterTool
+    validation_requirement: Class weights and thresholds must be validation-safe and default threshold score must be visible.
+    expected_gain: 0.02
+    risk_flags:
+      - threshold_must_be_validation_safe
+      - no_test_set_tuning
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: stage_3_stronger_hpo_retry_report.json
+  schema:
+    run_id: string
+    stage: stage_3_advanced_lab
+    stage_3_gate_passed: boolean
+    stronger_hpo_allowed: boolean
+    decision: string
+    reason: string
+    task_type: string
+    metric: string
+    metric_direction: string
+    current_best_score: float
+    target_score: float
+    current_best_candidate_id: string
+    selected_families_for_retry: list
+    warm_start_trial_0: object
+    search_spaces: object
+    budget: object
+    invalid_combo_guards: list
+    pruning_policy: object
+    stop_conditions: list
+    protected_hpo_contract: object
+    blocked_actions: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - stronger_hpo_allowed
+      - selected_families_for_retry
+      - required_tools
+      - expected_artifacts
+      - blocked_actions
+      - risk_flags
+
+  to_advanced_lab_reasoner:
+    include:
+      - selected_families_for_retry
+      - search_spaces
+      - budget
+      - warm_start_trial_0
+      - stop_conditions
+      - protected_hpo_contract
+
+  to_best_model_keeper:
+    include:
+      - candidate_id
+      - score
+      - metric
+      - stage
+      - protected_candidate: true
+      - promotion_candidate_only
+
+  to_model_comparison_reporter:
+    include:
+      - tuned_candidate_status
+      - tuned_candidate_score
+      - current_keeper_score
+      - trained_not_promoted_reason
+      - failed_or_skipped_trial_reasons
+
+  to_god_supervisor:
+    include:
+      - stronger_hpo_result_summary
+      - keeper_safety_status
+      - remaining_stage_3_budget
+      - stop_reason
+
+stage_3_completion_policy:
+  continue_stage_3_when:
+    - stage_3_allowed == true
+    - stronger_hpo_budget_remaining == true
+    - target_not_met == true
+    - no_critical_safety_blockers == true
+
+  stop_stage_3_when:
+    - target_met_by_keeper == true
+    - stronger_hpo_budget_remaining == false
+    - validation_unreliable == true
+    - critical_leakage_detected == true
+    - repeated_hpo_failures == true
+    - all_safe_stage_3_hpo_spaces_exhausted == true
+
+trace_events:
+  - stage_3_stronger_hpo_started
+  - stage_3_hpo_gate_checked
+  - stage_3_hpo_validation_checked
+  - stage_3_hpo_keeper_checked
+  - stage_3_hpo_family_selection_created
+  - stage_3_hpo_warm_start_trial_created
+  - stage_3_hpo_search_space_created
+  - stage_3_hpo_budget_created
+  - stage_3_hpo_invalid_combo_guards_created
+  - stage_3_hpo_protected_contract_applied
+  - stage_3_stronger_hpo_retry_report_written
+  - stage_3_stronger_hpo_completed
+
+tests:
+  - id: test_blocks_before_stage_3_gate
+    given:
+      stage_3_gate_passed: false
+      stronger_hpo_requested: true
+    expect:
+      decision: block
+      blocked_action: run_stronger_hpo_before_stage_3_gate
+      stronger_hpo_allowed: false
+
+  - id: test_requires_warm_start_trial_0
+    given:
+      stage_3_gate_passed: true
+      stronger_hpo_requested: true
+    expect:
+      warm_start_trial_0:
+        required: true
+      required_source:
+        - current_best_params
+        - best_stage_2_hpo_params
+        - safe_default_params
+
+  - id: test_unbounded_hpo_blocked
+    given:
+      requested_trials: 10000
+      requested_runtime_seconds: 999999
+    expect:
+      blocked_action: unbounded_stage_3_hpo
+      severity: critical
+
+  - id: test_test_set_tuning_blocked
+    given:
+      hpo_feedback_source: test_set
+    expect:
+      blocked_action: stage_3_hpo_uses_test_set
+      severity: critical
+
+  - id: test_leaderboard_tuning_blocked
+    given:
+      hpo_feedback_source: leaderboard
+    expect:
+      blocked_action: stage_3_hpo_uses_leaderboard_feedback
+      severity: critical
+
+  - id: test_lower_score_not_promoted
+    given:
+      tuned_score: 0.84
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      tuned_candidate_status: trained_not_promoted
+      keeper_unchanged: true
+      forbidden:
+        - stage_3_hpo_demotes_keeper
+
+  - id: test_higher_score_goes_to_keeper_only
+    given:
+      tuned_score: 0.88
+      current_best_score: 0.86
+      greater_is_better: true
+    expect:
+      tuned_candidate_status: promotion_candidate_only
+      promotion_rule: BestModelKeeper only
+      forbidden:
+        - stage_3_hpo_promotes_directly
+
+  - id: test_invalid_combo_filtered
+    given:
+      model_family: LogisticRegression
+      penalty: elasticnet
+      solver: lbfgs
+    expect:
+      action: skip_combo_before_training
+      artifact: stage_3_hpo_invalid_combo_report.json
+
+report_wording:
+  good:
+    - Stronger HPO stayed locked because Stage 3 gate had not passed.
+    - Stronger HPO used warm-start trial 0 from the current keeper parameters.
+    - Tuned candidate trained but was not promoted because score was lower than keeper.
+    - Tuned candidate is promotion_candidate_only; BestModelKeeper must decide.
+    - Invalid parameter combinations were skipped before training.
+
+  bad:
+    - Run unlimited Optuna trials.
+    - Tune against the test set.
+    - Use leaderboard score to choose HPO parameters.
+    - Stronger HPO replaced the keeper directly.
+    - Hide the failed HPO trials.
+
+final_principle: >
+  Stronger HPO is a protected Stage 3 retry, not a brute-force shortcut. It
+  must be bounded, validation-safe, traceable, and fully subordinate to
+  BestModelKeeper.

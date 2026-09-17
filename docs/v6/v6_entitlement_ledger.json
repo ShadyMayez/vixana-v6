@@ -1,0 +1,7 @@
+{
+  "artifact": "v6_entitlement_ledger",
+  "consumed": true,
+  "cohort_digest": "ca017e1f3406f7ae30ef024d7fe1461fe1537d155a5434dc8fe883799199808b",
+  "scope": "V-6 atomic cohort confirmation, both studies, one event",
+  "note": "\u26d4 NOT RESETTABLE. A failed or repeated cohort is recorded as such; it does not restore the entitlement. There is deliberately no function in this module that clears this file."
+}

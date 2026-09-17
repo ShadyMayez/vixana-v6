@@ -1,0 +1,16 @@
+id: leakage_detection
+title: Leakage Detection
+category: validation
+problem_patterns: [id dominance, group leakage, suspiciously high score, future leakage]
+trigger_conditions: [id_like_columns_not_empty, shap_warning, requires_group_validation, time_series_detected]
+diagnostic_tests: [drop_id_columns_retrain, grouped_split_check, time_order_check, permutation_sanity]
+recommended_interventions: [remove_id_features, grouped_validation, chronological_validation, leakage_report]
+anti_patterns: [random split on grouped or temporal data, trusting id-heavy SHAP]
+expected_signal: [safe score remains stable, suspicious dominance disappears]
+failure_signs: [safe retrain collapses heavily, leakage persists]
+safe_validation_rules: [fit preprocessing inside folds, no future information]
+experiment_templates: [safe_retrain_without_ids, grouped_validation_retry]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.99
+

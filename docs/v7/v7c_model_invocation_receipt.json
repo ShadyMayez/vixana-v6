@@ -1,0 +1,267 @@
+{
+  "authored_by": "backend/brain/v5/v7c_proposal.py",
+  "schema_version": "v7c.proposal.1.0.0",
+  "invocations": [
+    {
+      "invocation_id": "v6_cls.0",
+      "transport": "real_local_model",
+      "mock_fallback_used": false,
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "model": "qwen3:4b-q4_K_M",
+      "elapsed_seconds": 8.187,
+      "eval_count": 68,
+      "done_reason": "stop",
+      "prompt_digest": "3fb1a52d014ae9cba1559f5808d721831fbeb7a8ad0c99c3158fc0ef15cece60",
+      "response_text": "{\"proposals\": [{\"family\": \"HistGradientBoosting\", \"params\": {\"learning_rate\": 0.2, \"max_depth\": 8, \"max_iter\": 400, \"l2_regularization\": 5.0}, \"rationale\": \"Higher depth and regularization for complex patterns\"}]}",
+      "response_digest": "f9736f71e2a4ceb3af97113c99f3c3c417fa3e375a301fbc9687b8170babb962",
+      "parsed_candidate_ids": [
+        "prop_c4a71dcc3c"
+      ],
+      "parsed_proposal_digests": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "digest": "c4a71dcc3c14696d9e1698916ab65a2ab3fb4686001a4b6912eb9d084b356e91"
+        }
+      ],
+      "proposals": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "family": "HistGradientBoosting",
+          "params": {
+            "learning_rate": 0.2,
+            "max_depth": 8,
+            "max_iter": 400,
+            "l2_regularization": 5.0
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Higher depth and regularization for complex patterns",
+          "nearest_listed_candidate": "hgb_default",
+          "min_prediction_disagreement_vs_listed": 0.091209,
+          "evaluation": {
+            "scoring_regime": "out_of_fold",
+            "score": 0.6541154811715482,
+            "metric": "balanced_accuracy",
+            "prediction_distinct_values": 2,
+            "folds": 5
+          }
+        }
+      ]
+    },
+    {
+      "invocation_id": "v6_cls.1",
+      "transport": "real_local_model",
+      "mock_fallback_used": false,
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "model": "qwen3:4b-q4_K_M",
+      "elapsed_seconds": 12.3125,
+      "eval_count": 219,
+      "done_reason": "stop",
+      "prompt_digest": "3fb1a52d014ae9cba1559f5808d721831fbeb7a8ad0c99c3158fc0ef15cece60",
+      "response_text": "{\"proposals\": [{\"family\": \"HistGradientBoosting\", \"params\": {\"learning_rate\": 0.2, \"max_depth\": 8, \"max_iter\": 400, \"l2_regularization\": 5.0}, \"rationale\": \"Higher depth, stronger regularization, and increased iteration for complex learning\"}, {\"family\": \"ExtraTrees\", \"params\": {\"n_estimators\": 400, \"min_samples_leaf\": 5, \"max_depth\": 35}, \"rationale\": \"Larger ensemble, deeper trees, and higher leaf constraints for richer feature interactions\"}, {\"family\": \"RandomForest\", \"params\": {\"n_estimators\": 450, \"min_samples_leaf\": 10, \"max_depth\": 38, \"min_samples_split\": 10}, \"rationale\": \"Larger ensemble, deeper trees, and stricter splitting for more complex decision boundaries\"}, {\"family\": \"Linear\", \"params\": {}, \"rationale\": \"Baseline linear model with no parameters for comparison\"}]}",
+      "response_digest": "56ea095e286d62b320e3b37baa8867ea502e8daf9247b7f70ec3daa8d29e9d4c",
+      "parsed_candidate_ids": [
+        "prop_c4a71dcc3c",
+        "prop_6523a56c1b",
+        "prop_793546b589",
+        "prop_2c78fe2be7"
+      ],
+      "parsed_proposal_digests": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "digest": "c4a71dcc3c14696d9e1698916ab65a2ab3fb4686001a4b6912eb9d084b356e91"
+        },
+        {
+          "candidate_id": "prop_6523a56c1b",
+          "digest": "6523a56c1baa089bdcdc596c7a1d8db91852a6b3be6426f1969dde0ac7439a02"
+        },
+        {
+          "candidate_id": "prop_793546b589",
+          "digest": "793546b5899921c213fb3701870dffffb4a594c64c27dde1e2720321455caefa"
+        },
+        {
+          "candidate_id": "prop_2c78fe2be7",
+          "digest": "2c78fe2be747ed6dcf3e8d10abf635c39d185181fcbc83b8cb32e7d265816b53"
+        }
+      ],
+      "proposals": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "family": "HistGradientBoosting",
+          "params": {
+            "learning_rate": 0.2,
+            "max_depth": 8,
+            "max_iter": 400,
+            "l2_regularization": 5.0
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Higher depth, stronger regularization, and increased iteration for complex learning"
+        },
+        {
+          "candidate_id": "prop_6523a56c1b",
+          "family": "ExtraTrees",
+          "params": {
+            "n_estimators": 400,
+            "min_samples_leaf": 5,
+            "max_depth": 35
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Larger ensemble, deeper trees, and higher leaf constraints for richer feature interactions",
+          "nearest_listed_candidate": "random_forest",
+          "min_prediction_disagreement_vs_listed": 0.098901,
+          "evaluation": {
+            "scoring_regime": "out_of_fold",
+            "score": 0.5430661087866109,
+            "metric": "balanced_accuracy",
+            "prediction_distinct_values": 2,
+            "folds": 5
+          }
+        },
+        {
+          "candidate_id": "prop_793546b589",
+          "family": "RandomForest",
+          "params": {
+            "n_estimators": 450,
+            "min_samples_leaf": 10,
+            "max_depth": 38,
+            "min_samples_split": 10
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Larger ensemble, deeper trees, and stricter splitting for more complex decision boundaries",
+          "nearest_listed_candidate": "random_forest",
+          "min_prediction_disagreement_vs_listed": 0.074725,
+          "evaluation": {
+            "scoring_regime": "out_of_fold",
+            "score": 0.569576569037657,
+            "metric": "balanced_accuracy",
+            "prediction_distinct_values": 2,
+            "folds": 5
+          }
+        },
+        {
+          "candidate_id": "prop_2c78fe2be7",
+          "family": "Linear",
+          "params": {},
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Baseline linear model with no parameters for comparison"
+        }
+      ]
+    },
+    {
+      "invocation_id": "v6_cls.2",
+      "transport": "real_local_model",
+      "mock_fallback_used": false,
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "model": "qwen3:4b-q4_K_M",
+      "elapsed_seconds": 7.5516,
+      "eval_count": 68,
+      "done_reason": "stop",
+      "prompt_digest": "3fb1a52d014ae9cba1559f5808d721831fbeb7a8ad0c99c3158fc0ef15cece60",
+      "response_text": "{\"proposals\": [{\"family\": \"HistGradientBoosting\", \"params\": {\"learning_rate\": 0.2, \"max_depth\": 8, \"max_iter\": 400, \"l2_regularization\": 5.0}, \"rationale\": \"Higher depth and regularization for complex patterns\"}]}",
+      "response_digest": "f9736f71e2a4ceb3af97113c99f3c3c417fa3e375a301fbc9687b8170babb962",
+      "parsed_candidate_ids": [
+        "prop_c4a71dcc3c"
+      ],
+      "parsed_proposal_digests": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "digest": "c4a71dcc3c14696d9e1698916ab65a2ab3fb4686001a4b6912eb9d084b356e91"
+        }
+      ],
+      "proposals": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "family": "HistGradientBoosting",
+          "params": {
+            "learning_rate": 0.2,
+            "max_depth": 8,
+            "max_iter": 400,
+            "l2_regularization": 5.0
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Higher depth and regularization for complex patterns"
+        }
+      ]
+    },
+    {
+      "invocation_id": "v6_cls.3",
+      "transport": "real_local_model",
+      "mock_fallback_used": false,
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "model": "qwen3:4b-q4_K_M",
+      "elapsed_seconds": 11.7838,
+      "eval_count": 219,
+      "done_reason": "stop",
+      "prompt_digest": "3fb1a52d014ae9cba1559f5808d721831fbeb7a8ad0c99c3158fc0ef15cece60",
+      "response_text": "{\"proposals\": [{\"family\": \"HistGradientBoosting\", \"params\": {\"learning_rate\": 0.2, \"max_depth\": 8, \"max_iter\": 400, \"l2_regularization\": 5.0}, \"rationale\": \"Higher depth, stronger regularization, and increased iteration for complex learning\"}, {\"family\": \"ExtraTrees\", \"params\": {\"n_estimators\": 400, \"min_samples_leaf\": 5, \"max_depth\": 35}, \"rationale\": \"Larger ensemble, deeper trees, and higher leaf constraints for richer feature interactions\"}, {\"family\": \"RandomForest\", \"params\": {\"n_estimators\": 450, \"min_samples_leaf\": 10, \"max_depth\": 38, \"min_samples_split\": 10}, \"rationale\": \"Larger ensemble, deeper trees, and stricter splitting for more complex decision boundaries\"}, {\"family\": \"Linear\", \"params\": {}, \"rationale\": \"Baseline linear model with no parameters for comparison\"}]}",
+      "response_digest": "56ea095e286d62b320e3b37baa8867ea502e8daf9247b7f70ec3daa8d29e9d4c",
+      "parsed_candidate_ids": [
+        "prop_c4a71dcc3c",
+        "prop_6523a56c1b",
+        "prop_793546b589",
+        "prop_2c78fe2be7"
+      ],
+      "parsed_proposal_digests": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "digest": "c4a71dcc3c14696d9e1698916ab65a2ab3fb4686001a4b6912eb9d084b356e91"
+        },
+        {
+          "candidate_id": "prop_6523a56c1b",
+          "digest": "6523a56c1baa089bdcdc596c7a1d8db91852a6b3be6426f1969dde0ac7439a02"
+        },
+        {
+          "candidate_id": "prop_793546b589",
+          "digest": "793546b5899921c213fb3701870dffffb4a594c64c27dde1e2720321455caefa"
+        },
+        {
+          "candidate_id": "prop_2c78fe2be7",
+          "digest": "2c78fe2be747ed6dcf3e8d10abf635c39d185181fcbc83b8cb32e7d265816b53"
+        }
+      ],
+      "proposals": [
+        {
+          "candidate_id": "prop_c4a71dcc3c",
+          "family": "HistGradientBoosting",
+          "params": {
+            "learning_rate": 0.2,
+            "max_depth": 8,
+            "max_iter": 400,
+            "l2_regularization": 5.0
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Higher depth, stronger regularization, and increased iteration for complex learning"
+        },
+        {
+          "candidate_id": "prop_6523a56c1b",
+          "family": "ExtraTrees",
+          "params": {
+            "n_estimators": 400,
+            "min_samples_leaf": 5,
+            "max_depth": 35
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Larger ensemble, deeper trees, and higher leaf constraints for richer feature interactions"
+        },
+        {
+          "candidate_id": "prop_793546b589",
+          "family": "RandomForest",
+          "params": {
+            "n_estimators": 450,
+            "min_samples_leaf": 10,
+            "max_depth": 38,
+            "min_samples_split": 10
+          },
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Larger ensemble, deeper trees, and stricter splitting for more complex decision boundaries"
+        },
+        {
+          "candidate_id": "prop_2c78fe2be7",
+          "family": "Linear",
+          "params": {},
+          "schema_version": "v7c.proposal.1.0.0",
+          "rationale": "Baseline linear model with no parameters for comparison"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "custody_receipt_path": "docs/v6/custody/v6_cls_search_membership.json",
+  "expectations": {
+    "dataset_sha256": {
+      "binding_expectation": {
+        "reason": "validate_study_source validates the bytes at source_path, so the Phase-0 raw-source digest is the binding expectation",
+        "source": "docs/accuracy/phase0_provenance_manifest.json#studies.v6_cls.dataset.sha256",
+        "value": "73b6f9de4ac8c55a8261bd584f4b433950d0a80728496c786b251d07783266a0"
+      },
+      "recorded_evidence": {
+        "source": "docs/v6/custody/v6_cls_search_membership.json#dataset_sha256",
+        "status": "UNRESOLVED_OUT_OF_SCOPE",
+        "value": "b84799fd2e34baa887e0daee17c65090a0ed7fc357bc024c56e3b233eea752cb"
+      }
+    },
+    "row_count": 3477,
+    "search_count": 1820
+  },
+  "feature_exclusions": [],
+  "group_key": "School",
+  "quarantine_rationale": {
+    "Age": "POST-OUTCOME. Present for 99.3% of positives vs 60.6% of negatives; its missing-indicator alone scores balanced accuracy 0.6935. A GBDT with native NaN handling consumes it without needing an indicator column (Phase 4.1/4.3).",
+    "Id": "cardinality ratio 1.0 with integral values -- an enumeration, not a measurement (Phase 4.1)"
+  },
+  "quarantined_columns": [
+    "Age",
+    "Id"
+  ],
+  "source_path": "test/nada test/train.csv",
+  "study_id": "v6_cls",
+  "target_column": "Drafted",
+  "target_normalization": "binary_int_isin_0_1",
+  "task_type": "binary",
+  "time_key": "Year",
+  "time_policy": {
+    "expected_order": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015
+    ],
+    "explicitly_not_time": [
+      "Age"
+    ],
+    "ordering": "ascending"
+  }
+}

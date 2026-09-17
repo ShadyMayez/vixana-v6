@@ -1,0 +1,26 @@
+---
+name: vixana-physics-math
+description: >
+  Physics and mathematics domain knowledge for Vixana. Use this skill whenever a dataset
+  contains physical or mathematical structure that standard ML ignores: sports biomechanics
+  (NFL combine, NBA draft, athletic metrics), classical mechanics (velocity, force, energy,
+  momentum), thermodynamics (temperature, pressure, volume, ideal gas law), electromagnetism
+  (voltage, current, resistance, Ohm's law, power), fluid dynamics (Reynolds number, Mach,
+  Bernoulli), materials science (stress, strain, Young's modulus), signal and wave physics
+  (FFT, Fourier features, periodicity), chemical kinetics (Arrhenius, half-life, Michaelis-Menten),
+  population dynamics (exponential/logistic growth, SIR model), power laws, allometric scaling,
+  and mathematical structure (periodicity, log-linear relationships, dimensionless groups).
+compatibility: "Python >=3.11. Requires: numpy, pandas, scipy (optional: torch for physics NN layers)"
+
+trigger_conditions:
+  # Broad trigger: activate on any dataset with >= 3 numeric columns.
+  # PhysicsMathAgent's detect_physics_signature() makes the definitive call.
+  n_cols: ">=3"
+
+confidence_boost: 0.08
+
+notes: >
+  When triggered, PhysicsMathAgent runs detect_physics_signature() and build_physics_features()
+  BEFORE standard ML hypothesis generation. New columns are prefixed `phys_` and are passed
+  into the enriched DataFrame. Conservation law checks are also run as data-quality flags.
+  Priority logic: sports/high-confidence → before_ml; moderate → alongside_ml; weak → after_plateau.

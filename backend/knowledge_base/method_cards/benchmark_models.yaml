@@ -1,0 +1,16 @@
+id: benchmark_models
+title: Benchmark Models
+category: model_selection
+problem_patterns: [target not met, Vixana below user benchmark, unclear ceiling]
+trigger_conditions: [best_score_below_target, user_benchmark_present, benchmark_gap_large]
+diagnostic_tests: [dummy_baseline, logistic_baseline, tree_baseline, autogluon_if_available, tabpfn_if_small]
+recommended_interventions: [run DummyClassifier baseline, run simple linear baseline, run tree baseline, run AutoGluon best if installed, run TabPFN if small dataset and available]
+anti_patterns: [claiming plateau without a strong benchmark]
+expected_signal: [benchmark exposes orchestration weakness or data ceiling]
+failure_signs: [Vixana remains below strong benchmark]
+safe_validation_rules: [same split and metric for all benchmarks]
+experiment_templates: [autogluon_best_benchmark, tabpfn_small_data_probe]
+dependencies: [autogluon, tabpfn]
+source_refs: [autogluon_tabular, tabpfn_paper]
+priority: 0.93
+

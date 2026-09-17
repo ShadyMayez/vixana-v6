@@ -1,0 +1,16 @@
+id: validation_strategy
+title: Validation Strategy
+category: validation
+problem_patterns: [entity leakage, time dependence, wrong split family, target not met under weak split]
+trigger_conditions: [requires_group_validation, datetime_cols_present, time_series_detected, repeated_entities_detected]
+diagnostic_tests: [group_split_gap_check, chronological_split_gap_check, stratification_check]
+recommended_interventions: [GroupKFold, StratifiedGroupKFold, TimeSeriesSplit, blocked_split]
+anti_patterns: [plain random split when groups or time exist]
+expected_signal: [validation becomes trustworthy, clue quality improves]
+failure_signs: [large score collapse under safe split]
+safe_validation_rules: [pipeline-inside-folds, no leakage-prone encoders outside folds]
+experiment_templates: [group_validation_retry, chronological_retry]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.97
+

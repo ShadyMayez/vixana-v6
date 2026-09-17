@@ -1,0 +1,53 @@
+id: export_formats
+title: Export Formats and Portability
+category: deployment
+summary: Choose portable export formats and validate them in a clean environment before calling the run export-ready.
+problem_patterns:
+  - model artifact depends on backend-only classes
+  - export succeeds locally but fails in Kaggle or Colab
+  - target not met but export is presented as production-ready
+trigger_conditions:
+  - export_requested
+  - portable_model_required
+  - best_score_below_target
+diagnostic_tests:
+  - clean_subprocess_load_check
+  - portable_bundle_manifest_check
+  - relative_asset_reference_check
+recommended_interventions:
+  - export ONNX when the pipeline is portable enough
+  - export pure sklearn pipeline or native model format
+  - validate clean-environment loading
+  - bundle inference script and requirements
+  - mark export experimental when target is not met
+anti_patterns:
+  - pickling hidden backend classes into model.joblib
+  - shipping broken report asset paths
+safe_validation_rules:
+  - validate the exported artifact after save
+  - only label export production-ready when trust and target criteria pass
+expected_signal:
+  - bundle loads without backend package imports
+  - report assets stay relative and intact
+failure_signs:
+  - clean subprocess cannot load the artifact
+  - exported status conflicts with trust state
+experiment_templates:
+  - native_export_validation
+  - clean_env_bundle_probe
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - xgboost_model_io
+  - lightgbm_docs
+  - onnx_docs
+priority: 0.9
+local_feasibility: high
+estimated_cost: low
+supports_tasks: [classification, regression, time_series]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, r2, rmse, mae]
+notes:
+  - Export status should stay experimental when trust or target gates fail.

@@ -1,0 +1,11 @@
+name: small_dataset
+trigger_conditions:
+  n_rows: "<500"
+confidence_boost: 0.1
+preprocessing:
+  - StrongRegularization
+  - LOOCV
+model: Ridge
+hyperparams:
+  alpha: 1.5
+notes: Favor regularized linear baselines when the sample size is too small for high-variance models.

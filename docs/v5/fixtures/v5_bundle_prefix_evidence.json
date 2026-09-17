@@ -1,0 +1,107 @@
+{
+ "manifest": {
+  "bundle_schema_version": "1.0.0",
+  "study": "v5_synthetic_regression_yield",
+  "evidence_scope": "DEVELOPMENT"
+ },
+ "task_envelope": {
+  "objective": "predict continuous yield in grams",
+  "task_type": "regression",
+  "primary_metric": "rmse",
+  "metric_direction": "MINIMIZE"
+ },
+ "digests": {
+  "search_content_digest": "58cc51bef73f4cb4",
+  "split_hash": "c5b8ee9d17812e66a207b9cef57ea3f2e5a978caa7273400c881fa5eb68bdaf3",
+  "receipt": "receipt-ec015c8203aa4c7abfa2b294e0504cba"
+ },
+ "handoff_graph": [
+  {
+   "from": "local_model_adapter",
+   "to": "deterministic_admission",
+   "receipt_id": "receipt-ec015c8203aa4c7abfa2b294e0504cba"
+  }
+ ],
+ "experiments": [
+  {
+   "experiment_id": "experiment-d456d3f50b4648abab49b0c096a9ac34",
+   "model_family": "random_forest",
+   "status": "executed",
+   "evidence_scope": "DEVELOPMENT"
+  }
+ ],
+ "oof_metrics": {
+  "primary": 0.5,
+  "metric": "rmse",
+  "evidence_scope": "DEVELOPMENT"
+ },
+ "uncertainty": {
+  "method": "OOF folds",
+  "note": "development evidence only"
+ },
+ "frozen_development_candidate": {
+  "candidate_id": "feature-0fdb721404714caea1f300b252fe05fc",
+  "confirmation_status": "NOT_EVALUATED",
+  "confirmation_receipt": null
+ },
+ "rejected_proposals": [
+  {
+   "seeded_case_id": "SEED-01",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-02",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-03",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-04",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-05",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-06",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-07",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  },
+  {
+   "seeded_case_id": "SEED-08",
+   "reason": "deterministic V-4 validator rejected committed invalid case"
+  }
+ ],
+ "verifier_findings": [
+  {
+   "finding": "all seeded invalid cases linked to deterministic rejection"
+  }
+ ],
+ "budget_ledger": {
+  "experiments_used": 1,
+  "generative_calls_used": 1
+ },
+ "resource_ledger": [
+  {
+   "lease_id": "lease-222ac10564b94134b0f1bdd0e0751477",
+   "kind": "llm_inference",
+   "scope": "scheduling"
+  }
+ ],
+ "limitations": "696 index-valued rows were excluded by the owner-committed invalid-label rule; all scores are DEVELOPMENT OOF evidence, not confirmation.",
+ "no_protected_event_proof": {
+  "protected_reads": 0,
+  "sealed_content_exported": false,
+  "sealed_identity_usage": [
+   "denial_check",
+   "disjointness_check"
+  ]
+ },
+ "integrity_digest": "892618c7672c2139"
+}

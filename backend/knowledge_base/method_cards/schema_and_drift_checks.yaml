@@ -1,0 +1,54 @@
+id: schema_and_drift_checks
+title: Schema and Drift Checks
+category: data_quality
+summary: Run always-on schema validation, expectation checks, and drift-aware dataset audits before treating model search as the primary problem.
+problem_patterns:
+  - upstream data pipelines can change silently
+  - schema or value distribution shifts invalidate past assumptions
+  - target or feature quality changes between runs
+trigger_conditions:
+  - dataset_loaded
+  - upstream_pipeline_changed
+  - warnings_not_empty
+  - target_repair_applied
+diagnostic_tests:
+  - schema_expectation_check
+  - distribution_shift_check
+  - value_range_audit
+  - dataset_fingerprint_compare
+recommended_interventions:
+  - run schema expectation checks before training
+  - run tabular drift and quality checks on critical features
+  - compare dataset fingerprints against prior successful runs
+  - block strong conclusions when core schema assumptions break
+anti_patterns:
+  - assuming the data contract stayed stable because the file loaded
+  - treating broken upstream data as a pure model-selection problem
+safe_validation_rules:
+  - validate the dataset before feature engineering and before export
+  - repeat critical checks after target repair or major cleanup
+expected_signal:
+  - broken data contracts are caught before expensive search
+  - unstable runs are explained by quality changes instead of random trial-and-error
+failure_signs:
+  - repeated runs fail in new ways after silent upstream changes
+  - target or feature ranges keep violating prior assumptions
+experiment_templates:
+  - schema_expectation_audit
+  - drift_recheck_before_training
+dependencies: []
+offline_local_support:
+  works_offline: true
+  requires_optional_library: false
+  library_names: []
+source_refs:
+  - great_expectations_docs
+  - evidently_docs
+  - dvc_docs
+priority: 0.91
+local_feasibility: high
+estimated_cost: low
+supports_tasks: [classification, regression, forecasting, anomaly_detection]
+supports_metrics: [accuracy, f1, roc_auc, balanced_accuracy, pr_auc, r2, rmse, mae, mape]
+notes:
+  - This card is always-on and should shape the run before plateau recovery is needed.

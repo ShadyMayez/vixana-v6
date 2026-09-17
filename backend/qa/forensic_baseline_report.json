@@ -1,0 +1,142 @@
+{
+  "report_type": "qa_forensic_baseline",
+  "captured_at": "2026-07-31T16:45:57Z",
+  "repository": {
+    "path": "/home/shady/Vixana",
+    "branch": "main",
+    "head_commit": "d0fdc8ecd3459bbdb890dccf2234f5ae264e04fb",
+    "dirty": true,
+    "tracked_changed_files": 39,
+    "v5_backend_and_test_changed_files": 14,
+    "dirty_scope_sha256": "fa54d6da970694b9a1542521eccdff4fb6d524fdbd59a3c190eebcdded61fa95",
+    "note": "Existing user changes are preserved; this report is not a clean-tree claim."
+  },
+  "dependencies": {
+    "requirements_sha256": "bc5c606494c3807249974b505565170396da41f6c28eb991d17bc76625ad9a86",
+    "package_lock_sha256": "1893c42baf0ac0a88cfe3779b4f60e778a94673364a41e320ceee18a336bf79c",
+    "root_package_json_sha256": "687f6f82cf69f789f5c980c993fde6af99ae442d6dd2a064ce2b4bc9b72d17ea",
+    "pip_freeze_sha256": "d9b87352667253b555b7c66a65e521a3dda5a291bebfde060e8a4ca9207142cf",
+    "pip_check": {
+      "status": "failed",
+      "findings": [
+        "huggingface-hub 1.21.0 requires click>=8.4.0 but click 8.3.1 is installed",
+        "litellm 1.90.0 requires openai>=2.20.0,<3.0.0 but openai 2.16.0 is installed"
+      ]
+    }
+  },
+  "existing_artifacts": {
+    "trace_jsonl_runs": [
+      "run_finalist_retry_test",
+      "run_lean_debate_test",
+      "run_learning_cycle_retry_test",
+      "run_supervisor_test"
+    ],
+    "browser_research_artifacts": [],
+    "historical_replay_report": "backend/outputs/run_7fc73ae3a6ff/replay_provenance.json"
+  },
+  "baseline_campaign": {
+    "command": "backend/.venv312/bin/python -m pytest -q tests/backend/test_research_contract.py tests/backend/test_browser_use_research_provider.py tests/backend/test_cloud_research_hitl.py tests/backend/test_v5_correctness_foundation.py",
+    "passed": 10,
+    "failed": 4,
+    "status": "blocked_by_reproducible_contract_findings",
+    "findings": [
+      {
+        "finding_id": "F-0001",
+        "severity": "P1",
+        "component": "ResearchBroker event forwarding",
+        "symptom": "Provider events raise TypeError because event is passed both positionally and as a keyword.",
+        "reproduction": "test_broker_coalesces_and_persists_complete_brief",
+        "expected": "Provider progress events are persisted and published once.",
+        "actual": "The first provider event aborts the request.",
+        "status": "verified_fixed",
+        "verification": "Focused safety suite: 17 passed"
+      },
+      {
+        "finding_id": "F-0002",
+        "severity": "P1",
+        "component": "ResearchBroker rejected-request fallback",
+        "symptom": "Disabled/invalid requests return a skipped brief without hpo_review.mode.",
+        "reproduction": "test_disabled_or_invalid_request_falls_back_without_provider",
+        "expected": "Every non-complete result records fallback_local_schema.",
+        "actual": "The fallback review field is absent.",
+        "status": "verified_fixed",
+        "verification": "Focused safety suite: 17 passed"
+      },
+      {
+        "finding_id": "F-0003",
+        "severity": "P2",
+        "component": "Redaction regression test",
+        "symptom": "The test searches the entire profile and treats legitimate model parameter substrings as raw column leakage.",
+        "reproduction": "test_redacted_profile_has_no_raw_labels_or_column_names",
+        "expected": "Only source column records are checked for raw names.",
+        "actual": "min_child_weight causes a false failure for source column weight.",
+        "status": "verified_fixed",
+        "verification": "Focused safety suite: 17 passed"
+      },
+      {
+        "finding_id": "F-0004",
+        "severity": "P1",
+        "component": "BrowserResearchProvider dependency environment",
+        "symptom": "pip check reports incompatible click and openai versions after browser-use installation.",
+        "reproduction": "backend/.venv312/bin/python -m pip check",
+        "expected": "The audited environment has a consistent dependency graph.",
+        "actual": "Two package conflicts remain.",
+        "status": "source_fixed_env_rebuild_required",
+        "verification": "browser-use removed from the main requirements; pinned worker requirements and Docker isolated venv added. Existing local venv still contains the old package and must be rebuilt."
+      },
+      {
+        "finding_id": "F-0005",
+        "severity": "P2",
+        "component": "Context auditor fixture/parser boundary",
+        "symptom": "The relevance test writes plain text with a .docx suffix; the DOCX parser correctly rejects it and related_files is empty.",
+        "reproduction": "tests/backend/test_context_auditor.py::test_context_relevance_auditor",
+        "expected": "The fixture uses a valid DOCX container or the auditor explicitly supports text fixtures.",
+        "actual": "The test fixture is malformed and produces a parser warning.",
+        "status": "verified_fixed",
+        "verification": "Targeted context/EBM suite: 3 passed, 1 optional skip"
+      },
+      {
+        "finding_id": "F-0006",
+        "severity": "P2",
+        "component": "Optional EBM dependency",
+        "symptom": "The EBM test imports interpret, which is not installed in the audited environment.",
+        "reproduction": "tests/backend/test_ebm_model.py::test_ebm_pipeline_training",
+        "expected": "Optional capability tests are dependency-gated or the capability is explicitly installed and pinned.",
+        "actual": "Collection fails with ModuleNotFoundError.",
+        "status": "verified_fixed_optional",
+        "verification": "EBM test now skips explicitly when optional interpret.glassbox is unavailable"
+      },
+      {
+        "finding_id": "F-0007",
+        "severity": "P1",
+        "component": "Stage 1 prompt/schema contract",
+        "symptom": "SherlockLeadAgent.synthesise does not mention named_interactions and n_hash_features from PlanSchemaV2.",
+        "reproduction": "tests/backend/test_schema_drift_guard.py::test_planschema_v2_fields_referenced_in_sherlock_prompt",
+        "expected": "Every LLM-configurable schema field is represented in the prompt contract.",
+        "actual": "Two fields are missing, allowing schema drift.",
+        "status": "verified_fixed",
+        "verification": "Focused schema/safety subset: 19 passed"
+      },
+      {
+        "finding_id": "F-0008",
+        "severity": "P2",
+        "component": "Frequency encoding regression expectation",
+        "symptom": "A legacy test expects School_freq from global feature engineering.",
+        "reproduction": "tests/backend/test_schema_extensions.py::test_data_transform_executor_named_interactions_and_encoding",
+        "expected": "Frequency encoding is fitted inside a fold-local transformer per the correctness plan.",
+        "actual": "Global executor correctly omits School_freq, but the stale test fails.",
+        "status": "verified_fixed",
+        "verification": "Focused schema/safety subset: 19 passed; test now asserts fold-local FrequencyEncoder behavior"
+      }
+    ]
+  },
+  "next_action": "Repair exactly one root cause, beginning with F-0001, then rerun its regression and the safety suite.",
+  "full_backend_campaign": {
+    "command": "backend/.venv312/bin/python -m pytest -q tests/backend",
+    "passed_before_interrupt": 229,
+    "failed": 4,
+    "interrupted": true,
+    "elapsed_seconds_approx": 595,
+    "findings": ["F-0005", "F-0006", "F-0007", "F-0008"]
+  }
+}

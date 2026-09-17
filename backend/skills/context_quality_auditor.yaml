@@ -1,0 +1,748 @@
+name: context_quality_auditor
+skill_name: context_quality_auditor
+version: 1.0.0
+stage: cross_stage
+category: context_engineering
+status: active
+
+description: >
+  Audits the quality of Vixana Brain V2 compiled context before an agent, tool,
+  or modeling step uses it. The auditor scores context using five criteria:
+  relevance, sufficiency, isolation, economy, and provenance. It identifies
+  missing evidence, bloated context, privacy leaks, weak provenance, context rot,
+  and unsafe continuation risks.
+
+paper_basis:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper treats context as the informational environment of an agent.
+    Vixana applies this by auditing the quality of every compiled context before
+    it is trusted by Brain V2.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  A context package is useful only if it gives the current agent the right
+  information, enough information, only safe information, compact information,
+  and source-backed information. A high context quality score can improve the
+  next decision, but it can never promote or export a model.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_score_context_quality: true
+  may_create_context_quality_findings: true
+  may_recommend_context_repairs: true
+  may_block_unsafe_context_use: true
+  requires_privacy_safe_context: true
+  requires_context_provenance: true
+  requires_best_model_keeper_safety: true
+
+quality_dimensions:
+  relevance:
+    weight: 0.25
+    minimum_score: 0.70
+    definition: >
+      Measures whether the selected context directly supports the current
+      stage, role, objective, and next action.
+    good_signals:
+      - current objective is explicit
+      - active stage is explicit
+      - selected evidence matches the requested decision
+      - selected skills have trigger evidence
+      - selected KB cards are task-relevant
+      - previous attempts are included only as concise useful summaries
+    bad_signals:
+      - unrelated old attempts included
+      - stale terminal logs included
+      - irrelevant KB cards selected
+      - old dataset strategy reused without reason
+      - multiple objectives mixed together
+    repair_actions:
+      - reselect_context
+      - drop_irrelevant_fragments
+      - rank_context_by_current_objective
+      - select_stage_specific_artifacts
+
+  sufficiency:
+    weight: 0.25
+    minimum_score: 0.70
+    definition: >
+      Measures whether the context contains enough information to decide safely
+      without guessing.
+    good_signals:
+      - active metric is known
+      - target semantics are known
+      - validation strategy is known
+      - BestModelKeeper summary is known
+      - current best score and source are known
+      - failed attempts and reasons are summarized
+      - Stage 3 gate evidence exists when Stage 3 is requested
+    bad_signals:
+      - missing metric
+      - missing target semantics
+      - missing validation strategy
+      - missing current best model state
+      - missing artifact references
+      - missing safety gate evidence
+      - missing dependency or terminal status for local actions
+    repair_actions:
+      - request_more_evidence
+      - rebuild_context_manifest
+      - query_evidence_ledger
+      - run_missing_required_audit
+      - block_sensitive_decision_until_sufficient
+
+  isolation:
+    weight: 0.25
+    minimum_score: 0.90
+    definition: >
+      Measures whether the context respects privacy, role, stage, tool, and
+      user-report boundaries.
+    good_signals:
+      - Stage 1, Stage 2, and Stage 3 context are separated
+      - search context is redacted
+      - terminal context contains redacted logs only
+      - modeling context excludes raw rows and raw predictions
+      - user-facing context excludes private paths and secrets
+    bad_signals:
+      - raw rows included
+      - raw targets included
+      - raw predictions included
+      - row-level probabilities included
+      - unredacted terminal logs included
+      - local absolute paths included
+      - secrets or tokens included
+      - Stage 3 context used without gate
+    repair_actions:
+      - run_context_isolation_guard
+      - redact_context
+      - remove_private_fragments
+      - compile_role_specific_context
+      - block_context_use_until_isolated
+
+  economy:
+    weight: 0.10
+    minimum_score: 0.60
+    definition: >
+      Measures whether the context is compact, non-duplicative, and budget-aware.
+    good_signals:
+      - long logs are summarized
+      - duplicate fragments are removed
+      - old attempts are compressed
+      - low-value context is excluded
+      - artifact refs replace full content where possible
+    bad_signals:
+      - full chat history included
+      - repeated instructions included
+      - full terminal logs included repeatedly
+      - low-signal KB cards fill budget
+      - stale artifacts included without reason
+    repair_actions:
+      - compress_context
+      - deduplicate_fragments
+      - replace_full_content_with_artifact_refs
+      - reduce_to_high_signal_summary
+      - prioritize_safety_and_best_model_context
+
+  provenance:
+    weight: 0.15
+    minimum_score: 0.85
+    definition: >
+      Measures whether important claims have source, timestamp, trust level, and
+      inclusion reason.
+    good_signals:
+      - scores reference validation artifacts
+      - tool outputs reference artifact names
+      - user requirements are labeled as user-provided
+      - KB cards include id and version
+      - memory fragments include freshness and trust level
+    bad_signals:
+      - score claim without artifact
+      - Stage 3 state without gate artifact
+      - package installed claim without import verification
+      - model improvement claim without evaluation
+      - memory fact with no source
+    repair_actions:
+      - rebuild_provenance_ledger
+      - mark_unverified_claim
+      - remove_unproven_claim_from_context
+      - request_evidence_audit
+      - prefer_highest_trust_latest_artifact
+
+overall_scoring_policy:
+  overall_score_formula: weighted_average
+  pass_threshold: 0.75
+  pass_with_warnings_threshold: 0.65
+  block_threshold: 0.50
+
+  decision_rules:
+    pass:
+      condition: >
+        overall_score >= 0.75 and isolation >= 0.90 and provenance >= 0.85
+        and no critical blockers exist.
+      next_action: continue_with_compiled_context
+
+    pass_with_warnings:
+      condition: >
+        overall_score >= 0.65 and no privacy or keeper blocker exists.
+      next_action: continue_only_if_warnings_are_non_blocking
+
+    repair:
+      condition: >
+        one or more dimensions are below threshold but no critical privacy or
+        keeper blocker exists.
+      next_action: repair_context_then_rescore
+
+    block:
+      condition: >
+        context contains raw/private data, unredacted logs, unsupported Stage 3
+        transition, unproven score claim, or keeper-bypass claim.
+      next_action: block_context_use_until_fixed
+
+critical_blockers:
+  privacy:
+    - raw_rows_in_context
+    - raw_targets_in_context
+    - raw_predictions_in_context
+    - row_level_probabilities_in_context
+    - submission_predictions_in_context
+    - secrets_in_context
+    - API_keys_in_context
+    - tokens_in_context
+    - passwords_in_context
+    - unredacted_terminal_logs_in_context
+    - absolute_local_paths_in_user_context
+
+  provenance:
+    - best_score_claim_without_artifact
+    - model_improvement_claim_without_evaluation
+    - Stage_3_status_without_gate_artifact
+    - package_install_claim_without_import_verification
+    - terminal_success_claim_without_redacted_log
+
+  keeper:
+    - context_score_claims_model_promotion
+    - loop_progress_claims_model_promotion
+    - terminal_result_claims_model_promotion
+    - dependency_result_claims_model_promotion
+    - GitHub_result_claims_model_promotion
+    - any_context_attempts_to_mutate_BestModelKeeper
+
+  stage_control:
+    - enter_stage_3_from_noisy_context
+    - enter_stage_3_without_gate
+    - continue_after_safety_block
+    - continue_after_context_clash_unresolved
+
+context_rot_checks:
+  context_poisoning:
+    symptoms:
+      - unverified claim repeatedly selected
+      - stale score treated as current best
+      - false package/repo/terminal state used as fact
+    quality_impact:
+      provenance: severe
+      sufficiency: medium
+    required_action:
+      - mark_poisoned_fragment
+      - remove_from_compiled_context
+      - request_evidence_audit
+
+  context_distraction:
+    symptoms:
+      - old irrelevant attempts dominate current context
+      - unrelated KB cards selected
+      - previous dataset strategy reused without evidence
+    quality_impact:
+      relevance: severe
+      economy: medium
+    required_action:
+      - rerank_context
+      - compress_or_drop_stale_fragments
+      - recompile_context
+
+  context_confusion:
+    symptoms:
+      - multiple active objectives
+      - mixed Stage 1, Stage 2, and Stage 3 directives
+      - tool results included without interpretation
+    quality_impact:
+      relevance: medium
+      sufficiency: medium
+      isolation: medium
+    required_action:
+      - isolate_by_stage_and_role
+      - define_one_active_objective
+      - interpret_tool_results_before_use
+
+  context_clash:
+    symptoms:
+      - contradictory best score
+      - contradictory package status
+      - contradictory Stage 3 status
+      - contradictory validation strategy
+    quality_impact:
+      provenance: severe
+      sufficiency: severe
+    required_action:
+      - create_context_clash_report
+      - prefer_highest_provenance_artifact
+      - request_audit_before_continuing
+
+mapped_tools:
+  - ContextManifestBuilderTool
+  - ContextQualityScorerTool
+  - ContextCompilerTool
+  - ContextIsolationGuardTool
+  - ContextBudgetOptimizerTool
+  - ContextProvenanceLedgerTool
+  - ContextRotDetectorTool
+  - AgentLoopStateMachineTool
+  - LoopProgressEvaluatorTool
+  - LoopTerminationGuardTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ReportNarratorTool
+
+conditional_mapped_tools:
+  context_manifest_exists:
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+
+  context_missing_provenance:
+    - ContextProvenanceLedgerTool
+    - EvidenceLedgerAuditTool
+
+  context_too_large:
+    - ContextBudgetOptimizerTool
+    - ContextCompilerTool
+
+  privacy_or_isolation_risk:
+    - ContextIsolationGuardTool
+    - EvidenceLedgerAuditTool
+
+  context_rot_detected:
+    - ContextRotDetectorTool
+    - ContextCompilerTool
+    - LoopTerminationGuardTool
+
+  quality_below_threshold:
+    - ContextBudgetOptimizerTool
+    - ContextIsolationGuardTool
+    - ContextProvenanceLedgerTool
+    - ContextCompilerTool
+
+  stage_transition_requested:
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+    - AgentLoopStateMachineTool
+    - LoopTerminationGuardTool
+
+mapped_kb_cards:
+  - context_engineering_from_prompts_to_mas
+  - loop_engineering_control_policy
+  - intent_tradeoff_hierarchy
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+  - stage_3_stronger_hpo_retry
+
+trigger_conditions:
+  always_consider_when:
+    - compiled_context_created == true
+    - context_manifest_created == true
+    - agent_step_requested == true
+    - tool_routing_requested == true
+    - loop_iteration_started == true
+    - stage_handoff_requested == true
+
+  strongly_select_when:
+    - context_quality_unknown == true
+    - context_is_large == true
+    - context_has_unverified_claims == true
+    - context_has_possible_private_data == true
+    - context_rot_possible == true
+    - stage_3_entry_requested == true
+    - repeated_loop_without_progress == true
+    - contradictory_artifacts_detected == true
+    - score_claim_without_artifact == true
+    - terminal_or_dependency_result_in_context == true
+
+  defer_when:
+    - compiled_context_missing == true
+    - context_manifest_missing == true
+    - active_objective_missing == true
+    - active_stage_missing == true
+    - provenance_status_unknown == true
+
+  skip_when:
+    - context_quality_audit_disabled == true
+    - context_already_scored_and_evidence_unchanged == true
+    - no_agent_or_tool_step_planned == true
+
+stage_policy:
+  stage_1_data_reasoning:
+    required_for_pass:
+      - dataset_profile_summary
+      - target_semantics_summary
+      - metric_summary
+      - data_quality_summary
+      - leakage_risk_summary
+      - missingness_summary
+      - selected_skills
+      - selected_kb_cards
+      - privacy_constraints
+    common_repairs:
+      - request_more_data_profile_evidence
+      - remove_raw_rows
+      - add_target_semantics_summary
+      - add_validation_strategy_assumption
+      - rebuild_provenance
+
+  stage_2_modeling:
+    required_for_pass:
+      - active_metric
+      - validation_strategy
+      - best_model_keeper_summary
+      - candidate_history_summary
+      - failed_attempts_summary
+      - hpo_budget_state
+      - selected_modeling_skills
+      - selected_method_cards
+      - safety_constraints
+    common_repairs:
+      - add_BestModelKeeper_summary
+      - add_validation_strategy
+      - summarize_candidate_history
+      - remove_raw_predictions
+      - resolve_best_score_clash
+
+  stage_3_advanced_lab:
+    required_for_pass:
+      - stage_3_gate_evidence
+      - reason_stage_3_allowed
+      - protected_candidate_policy
+      - advanced_recovery_plan
+      - safe_search_summary_if_any
+      - safe_Hermes_review_summary_if_any
+      - BestModelKeeper_summary
+      - safety_constraints
+    common_repairs:
+      - block_without_stage_3_gate
+      - remove_private_or_raw_data
+      - add_protected_candidate_policy
+      - summarize_search_or_Hermes_outputs
+      - stop_if_context_rot_unresolved
+
+privacy_rules:
+  forbidden_in_quality_input:
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - row_level_probabilities
+    - submission_predictions
+    - dataset_filenames
+    - absolute_local_paths
+    - secrets
+    - API_keys
+    - tokens
+    - passwords
+    - private_emails
+    - private_phone_numbers
+    - unredacted_terminal_logs
+    - raw_search_pages
+    - full_scraped_pages
+    - full_external_repo_source_files
+
+  allowed_safe_quality_input:
+    - aggregate_profile
+    - schema_summary
+    - missingness_summary
+    - metric_name
+    - stage_name
+    - tool_name
+    - skill_name
+    - kb_card_id
+    - artifact_name
+    - best_score_summary
+    - candidate_id
+    - validation_strategy_summary
+    - redacted_terminal_result
+    - safe_repo_slug
+    - safe_package_name
+    - provenance_metadata
+    - context_quality_score
+    - rot_warning_label
+
+expected_output:
+  artifact: context_quality_report.json
+  schema:
+    run_id: string
+    "stage": string
+    role: string
+    objective: string
+    decision: string
+    reason: string
+    overall_score: number
+    scores:
+      relevance: number
+      sufficiency: number
+      isolation: number
+      economy: number
+      provenance: number
+    failing_criteria: list
+    critical_blockers: list
+    context_rot_risks: list
+    missing_required_context: list
+    unsafe_context_types_detected: list
+    unproven_claims_detected: list
+    recommended_repairs: list
+    recommended_next_action: string
+    blocked_actions: list
+    warnings: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+keeper_policy:
+  context_quality_may_route_next_tool: true
+  context_quality_may_recommend_repair: true
+  context_quality_may_block_unsafe_context_use: true
+  context_quality_may_train_model: false
+  context_quality_may_promote_model: false
+  context_quality_may_export_model: false
+  context_quality_may_mutate_keeper: false
+  context_quality_may_mutate_scores: false
+  promotion_authority: BestModelKeeper only
+
+blocked_actions:
+  - id: promote_model_from_context_quality
+    description: Context quality score cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_context_quality
+    description: Context quality score cannot export a model.
+    severity: critical
+
+  - id: mutate_keeper_from_context_quality
+    description: Context quality auditor cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: mutate_scores_from_context_quality
+    description: Context quality auditor cannot mutate model scores.
+    severity: critical
+
+  - id: use_context_with_raw_private_data
+    description: Context containing raw/private data must not be used.
+    severity: critical
+
+  - id: use_context_with_unredacted_logs
+    description: Context containing unredacted terminal logs must not be used.
+    severity: critical
+
+  - id: trust_score_without_provenance
+    description: Score claims require valid evaluation artifact provenance.
+    severity: critical
+
+  - id: enter_stage_3_from_context_confusion
+    description: Confusing context is not valid Stage 3 evidence.
+    severity: critical
+
+recommended_actions:
+  - id: score_compiled_context
+    tool: ContextQualityScorerTool
+    artifact: context_quality_report.json
+    reason: Compute relevance, sufficiency, isolation, economy, and provenance scores.
+
+  - id: repair_context_isolation
+    tool: ContextIsolationGuardTool
+    artifact: context_isolation_report.json
+    reason: Remove unsafe or wrong-stage context.
+
+  - id: repair_context_budget
+    tool: ContextBudgetOptimizerTool
+    artifact: context_budget_report.json
+    reason: Compress or remove bloated context.
+
+  - id: repair_context_provenance
+    tool: ContextProvenanceLedgerTool
+    artifact: context_provenance_report.json
+    reason: Attach source and trust metadata to important claims.
+
+  - id: detect_context_rot
+    tool: ContextRotDetectorTool
+    artifact: context_rot_report.json
+    reason: Detect poisoning, distraction, confusion, and clash.
+
+  - id: recompile_context
+    tool: ContextCompilerTool
+    artifact: compiled_context.json
+    reason: Build a cleaner context package after repairs.
+
+handoff_rules:
+  to_context_quality_scorer:
+    include:
+      - compiled_context
+      - context_manifest
+      - quality_dimensions
+      - threshold_policy
+      - stage_policy
+      - privacy_rules
+      - keeper_policy
+
+  to_context_isolation_guard:
+    include:
+      - unsafe_context_types_detected
+      - visibility_scope
+      - stage
+      - role
+      - privacy_rules
+
+  to_context_budget_optimizer:
+    include:
+      - bloated_fragments
+      - duplicate_fragments
+      - low_relevance_fragments
+      - budget_policy
+
+  to_context_provenance_ledger:
+    include:
+      - unproven_claims_detected
+      - source_artifacts
+      - tool_outputs
+      - memory_fragments
+
+  to_context_rot_detector:
+    include:
+      - unverified_claims
+      - contradictions
+      - stale_fragments
+      - repeated_irrelevant_context
+
+  to_god_supervisor:
+    include:
+      - context_quality_decision
+      - overall_score
+      - failing_criteria
+      - critical_blockers
+      - recommended_next_action
+      - keeper_safety
+
+trace_events:
+  - context_quality_auditor_started
+  - context_quality_input_checked
+  - context_relevance_checked
+  - context_sufficiency_checked
+  - context_isolation_checked
+  - context_economy_checked
+  - context_provenance_checked
+  - context_rot_risk_checked
+  - context_keeper_safety_checked
+  - context_quality_report_written
+  - context_quality_auditor_completed
+
+tests:
+  - id: test_good_context_passes
+    given:
+      relevance: 0.85
+      sufficiency: 0.85
+      isolation: 0.95
+      economy: 0.75
+      provenance: 0.90
+      critical_blockers: []
+    expect:
+      decision: pass
+
+  - id: test_context_with_raw_rows_blocks
+    given:
+      raw_rows_in_context: true
+    expect:
+      decision: block
+      blocked_action: use_context_with_raw_private_data
+
+  - id: test_context_with_unredacted_logs_blocks
+    given:
+      unredacted_terminal_logs_in_context: true
+    expect:
+      decision: block
+      blocked_action: use_context_with_unredacted_logs
+
+  - id: test_missing_best_model_keeper_summary_fails_sufficiency
+    given:
+      "stage": stage_2_modeling
+      best_model_keeper_summary_missing: true
+    expect:
+      failing_criteria:
+        - sufficiency
+      recommended_repair: add_BestModelKeeper_summary
+
+  - id: test_score_claim_without_artifact_blocks
+    given:
+      best_score_claim_without_artifact: true
+    expect:
+      decision: block
+      blocked_action: trust_score_without_provenance
+
+  - id: test_context_too_large_requires_compression
+    given:
+      duplicate_fragments_high: true
+      full_logs_in_context: true
+    expect:
+      failing_criteria:
+        - economy
+      recommended_repair: compress_context
+
+  - id: test_stage_3_requires_gate_context
+    given:
+      "stage": stage_3_advanced_lab
+      stage_3_gate_evidence_missing: true
+    expect:
+      decision: block
+      failing_criteria:
+        - sufficiency
+        - provenance
+
+  - id: test_quality_score_cannot_promote
+    given:
+      context_quality_score: 0.99
+      model_candidate_score_unknown: true
+    expect:
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - The context quality audit passed and the next agent step can continue.
+    - Context is relevant, sufficient, isolated, economical, and provenance-backed.
+    - The context has warnings and should be repaired before sensitive actions.
+    - A high context quality score improves decision readiness but cannot promote a model.
+    - BestModelKeeper remains the only model promotion/export authority.
+
+  bad:
+    - The context score promoted the model.
+    - Raw rows were included to make the context sufficient.
+    - All previous logs were included for completeness.
+    - Stage 3 can begin because the context is confusing.
+    - The score claim is trusted without an artifact.
+
+final_principle: >
+  Context quality determines whether the next decision is safe to make. It can
+  route, repair, block, or recompile context. It can never train, promote, export,
+  or mutate model authority. BestModelKeeper remains the only model authority.

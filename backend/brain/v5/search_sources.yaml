@@ -1,0 +1,42 @@
+# Declarative Provider Tiering for Vixana Research Broker
+
+reason_code_mappings:
+  domain_formula:
+    primary_tier:
+      - name: "arXiv"
+        search_template: "https://arxiv.org/search/?query={query}&searchtype=all"
+        allowed_domains: ["arxiv.org", "www.arxiv.org"]
+      - name: "PapersWithCode"
+        search_template: "https://paperswithcode.com/search?q={query}"
+        allowed_domains: ["paperswithcode.com", "www.paperswithcode.com"]
+    fallback_tier: "google_scholar"
+
+  external_enrichment:
+    primary_tier:
+      - name: "Kaggle Datasets"
+        search_template: "https://www.kaggle.com/datasets?search={query}"
+        allowed_domains: ["kaggle.com", "www.kaggle.com"]
+      - name: "HuggingFace Datasets"
+        search_template: "https://huggingface.co/datasets?search={query}"
+        allowed_domains: ["huggingface.co", "www.huggingface.co"]
+    fallback_tier: "general_web"
+
+  missing_representation:
+    primary_tier:
+      - name: "Google Scholar"
+        search_template: "https://scholar.google.com/scholar?q={query}"
+        allowed_domains: ["scholar.google.com", "google.com"]
+    fallback_tier: "general_web"
+
+  plateau:
+    primary_tier:
+      - name: "Google Search"
+        search_template: "https://www.google.com/search?q={query}"
+        allowed_domains: ["google.com", "www.google.com"]
+    fallback_tier: "arxiv"
+
+default:
+  primary_tier:
+    - name: "Google Search"
+      search_template: "https://www.google.com/search?q={query}"
+      allowed_domains: ["google.com", "www.google.com"]

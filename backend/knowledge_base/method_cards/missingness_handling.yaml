@@ -1,0 +1,16 @@
+id: missingness_handling
+title: Missingness Handling
+category: preprocessing
+problem_patterns: [material missingness, missingness differs by target, model plateau, drill-like values absent]
+trigger_conditions: [missing_cols_over_threshold_count_positive, missingness_related_clue, native_nan_models_available]
+diagnostic_tests: [missing_indicator_ablation, native_nan_model_check, groupwise_imputation_check]
+recommended_interventions: [missing indicators, missing count per row, native NaN models, group-wise imputation, missingness interactions]
+anti_patterns: [single blind imputer for all columns, dropping informative missingness]
+expected_signal: [missingness features yield useful clue]
+failure_signs: [missingness-only branch overfits, no stable gain]
+safe_validation_rules: [fit imputers inside folds]
+experiment_templates: [missing_indicator_family, native_nan_histgb, grouped_imputation_branch]
+dependencies: []
+source_refs: [catboost_classifier]
+priority: 0.95
+

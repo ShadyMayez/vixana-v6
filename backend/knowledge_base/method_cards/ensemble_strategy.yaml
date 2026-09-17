@@ -1,0 +1,16 @@
+id: ensemble_strategy
+title: Ensemble Strategy
+category: ensemble
+problem_patterns: [multiple near-top models, complementary errors, target almost met]
+trigger_conditions: [several_models_close, error_diversity_detected]
+diagnostic_tests: [error_overlap_check, ensemble_gain_check]
+recommended_interventions: [bagging, stacking, weighted ensemble, blending]
+anti_patterns: [ensembling equally weak models before fixing representation]
+expected_signal: [small but real validation gain]
+failure_signs: [ensemble does not beat strongest individual]
+safe_validation_rules: [build ensemble only on safe validation path]
+experiment_templates: [weighted_blend, stacking_after_representation]
+dependencies: [autogluon]
+source_refs: [autogluon_tabular]
+priority: 0.8
+

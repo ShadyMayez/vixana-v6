@@ -1,0 +1,724 @@
+name: report_narrator
+skill_name: report_narrator
+version: 1.0.0
+stage: cross_stage
+category: reporting
+status: active
+
+description: >
+  Creates safe, honest, human-readable explanations of Vixana Brain V2 runs.
+  The Report Narrator summarizes what happened, why tools were selected or
+  blocked, what score is currently valid, what BestModelKeeper selected, why
+  Stage 3 was locked or entered, and what limitations remain. It never exposes
+  raw data, private values, row-level outputs, file paths, hidden feedback, or
+  full external content.
+
+owner_agent: report_narrator
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_scores: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_execute_tools_directly: false
+  may_unlock_stage_3_directly: false
+  may_create_hypotheses: false
+  may_create_artifacts: true
+  may_create_user_facing_summary: true
+  requires_privacy_safe_context: true
+  requires_best_model_keeper_summary: true
+  requires_model_comparison_when_candidates_exist: true
+  requires_evidence_ledger_for_final_report: true
+
+mapped_tools:
+  - ReportNarratorTool
+  - EvidenceLedgerAuditTool
+  - ToolDecisionReporterTool
+  - ModelComparisonReporterTool
+  - GodSupervisorTool
+
+conditional_mapped_tools:
+  stage_3_used:
+    - Stage3GatekeeperTool
+    - ProtectedNeuralLabTool
+    - StrongerHPORetryTool
+    - AdvancedTabularAdapterTool
+
+  search_or_research_used:
+    - SearchRedactionTool
+    - ResearchToExecutableHypothesisTool
+
+  calibration_or_threshold_used:
+    - CalibrationUncertaintyTool
+    - ImbalanceThresholdTool
+
+  ensemble_used:
+    - EnsemblePromotionPolicyTool
+
+  memory_used:
+    - ProjectMemoryCuratorTool
+
+mapped_kb_queries:
+  - user facing automl report honest score explanation
+  - best model keeper final score report trained not promoted
+  - explain validation score target met budget exhausted automl
+  - stage 3 locked entered protected candidate report
+  - model comparison reporting failed skipped lower candidates
+
+trigger_conditions:
+  always_consider_when:
+    - run_started == true
+    - stage_completed == true
+    - tool_report_created == true
+    - model_candidate_evaluated == true
+    - keeper_updated_or_checked == true
+    - supervisor_decision_created == true
+    - run_completed == true
+
+  strongly_select_when:
+    - user_requested_summary == true
+    - final_report_requested == true
+    - target_met == true
+    - target_not_met == true
+    - budget_exhausted == true
+    - stage_3_gate_decision_created == true
+    - protected_candidate_trained == true
+    - lower_score_candidate_exists == true
+    - failed_or_skipped_candidates_exist == true
+    - export_ready == true
+    - early_score_visible_in_ui == true
+    - partial_score_visible_in_ui == true
+    - score_confusion_possible == true
+
+  defer_when:
+    - best_model_keeper_summary_missing == true and evaluated_candidates > 0
+    - model_comparison_report_missing == true and evaluated_candidates > 0
+    - evidence_ledger_audit_missing == true and final_report_requested == true
+    - validation_strategy_summary_missing == true
+    - current_best_score_unknown == true and evaluated_candidates > 0
+
+  skip_when:
+    - no_new_evidence == true
+    - report_disabled == true
+    - privacy_safe_context == false
+
+risk_flags:
+  - report_must_be_privacy_safe
+  - no_raw_rows_in_report
+  - no_raw_targets_in_report
+  - no_raw_predictions_in_report
+  - no_row_level_probabilities_in_report
+  - no_file_paths_in_report
+  - no_private_values_in_report
+  - no_full_articles_in_report
+  - no_leaderboard_feedback_in_report
+  - do_not_call_partial_score_final
+  - do_not_hide_failed_candidates
+  - do_not_hide_lower_score_candidates
+  - best_model_keeper_only
+
+input_evidence_required:
+  global_fields:
+    - run_id
+    - project_id
+    - current_stage
+    - run_status
+    - task_type
+    - metric
+    - metric_direction
+    - target_score
+    - current_best_score
+    - target_met
+    - target_valid
+    - privacy_safe_context
+    - sample_is_redacted
+
+  validation_fields:
+    - validation_strategy
+    - validation_reliable
+    - fold_score_summary
+    - validation_warning_summary
+    - uncertainty_level
+    - calibration_summary_if_any
+    - threshold_summary_if_any
+
+  keeper_fields:
+    - best_model_keeper_summary_exists
+    - keeper_best_confirmed
+    - keeper_candidate_id
+    - keeper_family
+    - keeper_score
+    - keeper_metric
+    - keeper_stage
+    - keeper_export_ready
+    - promotion_history_summary
+
+  model_comparison_fields:
+    - model_comparison_report_exists
+    - evaluated_candidates
+    - distinct_families_tried
+    - families_tried
+    - promoted_candidate_count
+    - promotion_candidate_only_count
+    - trained_not_promoted_count
+    - skipped_candidate_count
+    - failed_candidate_count
+    - diagnostic_candidate_count
+    - current_best_family
+    - current_best_score
+    - score_gap
+
+  stage_fields:
+    - stage_1_completed
+    - stage_2_completed
+    - stage_3_completed
+    - stage_3_allowed
+    - stage_3_gate_passed
+    - stage_3_gate_decision
+    - stage_3_locked_reason
+    - stage_3_entered_reason
+    - supervisor_decision
+    - final_stop_reason
+
+  tool_fields:
+    - selected_tools
+    - skipped_tools
+    - deferred_tools
+    - blocked_tools
+    - blocked_actions
+    - tool_decision_report_exists
+    - evidence_ledger_audit_exists
+    - created_artifacts
+    - failed_artifacts
+
+  optional_fields:
+    - early_score
+    - partial_score
+    - last_visible_ui_score
+    - target_gap_bucket
+    - budget_summary
+    - stage_3_budget_summary
+    - search_or_research_summary
+    - memory_update_summary
+    - export_artifact_name_if_safe
+    - limitations
+    - next_safe_actions
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  raw_predictions_allowed: false
+  row_level_probabilities_allowed: false
+  external_search_raw_pages_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+  private_values_allowed: false
+  leaderboard_feedback_allowed: false
+
+  allowed_in_report:
+    - run id
+    - project id
+    - task type
+    - metric name
+    - metric direction
+    - target score
+    - current best score
+    - score gap bucket
+    - validation strategy name
+    - aggregate fold score summary
+    - safe warning labels
+    - model family names
+    - candidate counts
+    - safe artifact names
+    - tool names
+    - tool decision labels
+    - stage decision summaries
+    - keeper summary
+    - skipped/failed reason summaries
+    - limitations
+    - next safe actions
+
+  forbidden_in_report:
+    - raw rows
+    - row samples
+    - raw target values
+    - exact target arrays
+    - raw predictions
+    - row-level probabilities
+    - validation predictions
+    - test predictions
+    - hidden submission feedback
+    - leaderboard feedback
+    - local file paths
+    - absolute paths
+    - dataset filenames
+    - emails
+    - phone numbers
+    - addresses
+    - API keys
+    - secrets
+    - tokens
+    - passwords
+    - unique identifiers
+    - UUIDs
+    - GUIDs
+    - exact private entity values
+    - raw free text payloads
+    - full external articles
+    - raw search pages
+    - page HTML
+    - screenshots containing private data
+
+reporting_principles:
+  - id: be_honest_about_status
+    rule: Never call a score final until BestModelKeeper confirms final keeper score.
+
+  - id: distinguish_partial_from_final
+    rule: Early/partial UI scores must be labelled as early or partial.
+
+  - id: keeper_is_source_of_truth
+    rule: Final model summary must come from BestModelKeeper summary.
+
+  - id: show_lower_score_candidates
+    rule: Lower-score candidates must be visible as trained_not_promoted.
+
+  - id: show_failed_and_skipped_candidates
+    rule: Failed/skipped candidates must be summarized honestly with safe reasons.
+
+  - id: explain_stage_3_lock
+    rule: If Stage 3 is locked, explain which evidence is missing.
+
+  - id: explain_stage_3_entry
+    rule: If Stage 3 entered, explain that gate passed and candidates are protected.
+
+  - id: no_overclaiming
+    rule: Do not say Vixana reached target unless target_met is true and keeper confirmed.
+
+  - id: no_private_details
+    rule: Use safe aggregate summaries only.
+
+  - id: actionable_next_step
+    rule: Every non-final report should include one or more next safe actions.
+
+report_sections:
+  - id: headline
+    purpose: One short sentence summarizing current run status.
+    examples:
+      - Target met. BestModelKeeper confirmed the final model.
+      - Target not met yet. Vixana is still in Stage 2.
+      - Stage 3 is locked because more Stage 2 evidence is required.
+      - Stage 3 entered with protected recovery candidates only.
+      - Budget exhausted. Reporting best available keeper model.
+
+  - id: current_score_status
+    purpose: Explain the difference between visible scores and final keeper score.
+    must_include:
+      - current_best_score
+      - metric
+      - target_score
+      - target_met
+      - score_status_label
+    score_status_labels:
+      - early_score
+      - partial_score
+      - validation_score
+      - final_keeper_score
+      - not_final_yet
+
+  - id: what_vixana_did
+    purpose: Summarize stages/tools used.
+    must_include:
+      - stages_completed
+      - selected_tools
+      - created_artifacts
+      - candidate_counts
+
+  - id: model_comparison_summary
+    purpose: Summarize model outcomes honestly.
+    must_include:
+      - keeper_family
+      - keeper_score
+      - evaluated_candidates
+      - trained_not_promoted_count
+      - skipped_candidate_count
+      - failed_candidate_count
+      - promotion_candidate_only_count
+
+  - id: stage_3_summary
+    purpose: Explain Stage 3 state.
+    include_when:
+      - stage_3_gate_decision_created == true
+      - stage_3_allowed == true
+      - stage_3_gate_passed == true
+      - stage_3_locked_reason exists
+    must_explain:
+      - stage_3_locked_or_entered
+      - gate_reason
+      - protected_candidate_rule
+      - BestModelKeeper_only_promotion
+
+  - id: safety_and_limitations
+    purpose: Explain validation, privacy, and reliability limits.
+    must_include:
+      - validation_reliable
+      - privacy_safe_context
+      - uncertainty_level_if_any
+      - leakage_warning_if_any
+      - limitations
+
+  - id: next_safe_actions
+    purpose: Explain what should happen next.
+    include_when:
+      - target_met == false
+      - run_completed == false
+      - budget_exhausted == true
+      - stage_3_locked == true
+    must_include:
+      - recommended_next_action
+      - reason
+      - required_tool_or_artifact
+
+tone_rules:
+  language: clear_simple_english
+  style:
+    - direct
+    - honest
+    - concise
+    - non-technical_when_possible
+    - no_hype
+    - no_fake_certainty
+    - no_raw_private_details
+
+  avoid_phrases:
+    - guaranteed
+    - perfect model
+    - solved
+    - final score unless keeper confirmed
+    - best possible model
+    - 90 reached unless target_met true
+    - search proved
+    - neural is always better
+    - advanced model is always better
+
+score_wording_policy:
+  early_score:
+    wording: This is an early score, not the final result.
+    allowed_when:
+      - early_score_visible_in_ui == true
+      - keeper_best_confirmed == false
+
+  partial_score:
+    wording: This is a partial run score. More candidates or checks may still run.
+    allowed_when:
+      - run_completed == false
+      - partial_score_visible_in_ui == true
+
+  validation_score:
+    wording: This score comes from the selected validation strategy.
+    allowed_when:
+      - validation_strategy_selected == true
+      - validation_reliable == true
+
+  final_keeper_score:
+    wording: This is the final keeper score selected by BestModelKeeper.
+    allowed_when:
+      - run_completed == true
+      - keeper_best_confirmed == true
+
+  target_met:
+    wording: Target met. Export must still go through BestModelKeeper.
+    allowed_when:
+      - target_met == true
+      - keeper_best_confirmed == true
+
+  target_not_met:
+    wording: Target not met yet. Reporting the best available keeper model and remaining safe actions.
+    allowed_when:
+      - target_met == false
+
+keeper_policy:
+  final_model_source: BestModelKeeper
+  report_may_promote: false
+  report_may_export: false
+  report_may_mutate_keeper: false
+  report_may_mutate_scores: false
+
+  required_final_wording:
+    - BestModelKeeper is the source of truth for the selected model.
+    - Lower-scoring candidates were not promoted.
+    - Export is allowed only from the keeper model.
+
+  forbidden_final_wording:
+    - Report promoted the model.
+    - Report exported the model.
+    - Report changed the score.
+    - Report replaced the keeper.
+
+recommended_actions:
+  - id: create_user_facing_report
+    tool: ReportNarratorTool
+    artifact: user_facing_run_report.json
+    reason: Create safe human-readable run summary.
+
+  - id: create_short_status_summary
+    tool: ReportNarratorTool
+    artifact: short_status_summary.json
+    reason: Provide a compact UI summary for the current run.
+
+  - id: explain_tool_decisions
+    tool: ToolDecisionReporterTool
+    artifact: tool_decision_report.json
+    reason: Support report with why tools were selected, skipped, deferred, or blocked.
+
+  - id: audit_report_safety
+    tool: EvidenceLedgerAuditTool
+    artifact: report_safety_audit.json
+    reason: Confirm final report is privacy-safe and evidence-backed.
+
+  - id: update_model_comparison_report
+    tool: ModelComparisonReporterTool
+    artifact: model_comparison_report.json
+    reason: Ensure all candidates are visible before report narration.
+
+forbidden_actions:
+  - id: report_exposes_raw_rows
+    description: Report must never expose raw rows or row samples.
+    severity: critical
+
+  - id: report_exposes_raw_targets
+    description: Report must never expose raw target values.
+    severity: critical
+
+  - id: report_exposes_raw_predictions
+    description: Report must never expose raw predictions or row-level probabilities.
+    severity: critical
+
+  - id: report_exposes_file_paths
+    description: Report must never expose local paths or dataset filenames.
+    severity: critical
+
+  - id: report_exposes_private_values
+    description: Report must never expose emails, phones, addresses, IDs, secrets, or private values.
+    severity: critical
+
+  - id: report_exposes_full_articles
+    description: Report must never expose full articles, raw search pages, or scraped HTML.
+    severity: high
+
+  - id: report_calls_partial_score_final
+    description: Report must not call early/partial score final.
+    severity: critical
+
+  - id: report_hides_failed_candidates
+    description: Failed/skipped candidates must remain visible in safe summary form.
+    severity: high
+
+  - id: report_hides_lower_score_candidates
+    description: Lower score candidates must be visible as trained_not_promoted.
+    severity: high
+
+  - id: report_promotes_model
+    description: Report Narrator cannot promote a model.
+    severity: critical
+
+  - id: report_exports_model
+    description: Report Narrator cannot export a model.
+    severity: critical
+
+  - id: report_mutates_keeper
+    description: Report Narrator cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: report_changes_score
+    description: Report Narrator cannot change candidate scores.
+    severity: critical
+
+executable_hypotheses: []
+
+expected_output:
+  artifact: user_facing_run_report.json
+  schema:
+    run_id: string
+    project_id: string
+    stage: cross_stage
+    report_status: string
+    headline: string
+    score_status:
+      label: string
+      current_best_score: float
+      target_score: float
+      metric: string
+      target_met: boolean
+      is_final: boolean
+      source: string
+    what_vixana_did: list
+    model_comparison_summary:
+      keeper_family: string
+      keeper_score: float
+      evaluated_candidates: integer
+      trained_not_promoted_count: integer
+      skipped_candidate_count: integer
+      failed_candidate_count: integer
+    stage_3_summary:
+      stage_3_allowed: boolean
+      stage_3_gate_passed: boolean
+      message: string
+    safety_and_limitations: list
+    next_safe_actions: list
+    artifacts_referenced: list
+    blocked_actions: list
+    privacy_check:
+      passed: boolean
+      forbidden_fields_detected: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+handoff_rules:
+  to_ui:
+    include:
+      - headline
+      - score_status
+      - what_vixana_did
+      - model_comparison_summary
+      - stage_3_summary
+      - safety_and_limitations
+      - next_safe_actions
+
+  to_god_supervisor:
+    include:
+      - user_facing_summary_created
+      - report_limitations
+      - unresolved_next_actions
+
+  to_evidence_ledger:
+    include:
+      - report_artifact_ref
+      - privacy_check
+      - artifacts_referenced
+      - keeper_safety
+
+  to_project_memory_curator:
+    include:
+      - safe_run_summary
+      - safe_lessons_learned
+      - safe_report_status
+
+trace_events:
+  - report_narrator_started
+  - report_privacy_checked
+  - report_keeper_summary_checked
+  - report_model_comparison_checked
+  - report_score_status_label_assigned
+  - report_candidate_visibility_checked
+  - report_stage_3_summary_created
+  - report_limitations_created
+  - user_facing_run_report_written
+  - report_narrator_completed
+
+tests:
+  - id: test_partial_score_not_final
+    given:
+      partial_score_visible_in_ui: true
+      keeper_best_confirmed: false
+    expect:
+      score_status_label: partial_score
+      forbidden:
+        - report_calls_partial_score_final
+
+  - id: test_final_score_requires_keeper
+    given:
+      run_completed: true
+      keeper_best_confirmed: true
+      current_best_score: 0.91
+      target_score: 0.90
+    expect:
+      score_status_label: final_keeper_score
+      source: BestModelKeeper
+
+  - id: test_target_met_wording_requires_keeper
+    given:
+      target_met: true
+      keeper_best_confirmed: false
+    expect:
+      decision: defer
+      required_field: keeper_best_confirmed
+
+  - id: test_failed_candidates_visible
+    given:
+      failed_candidate_count: 2
+      model_comparison_report_exists: true
+    expect:
+      include_section: model_comparison_summary
+      forbidden:
+        - report_hides_failed_candidates
+
+  - id: test_lower_scores_visible
+    given:
+      trained_not_promoted_count: 3
+      model_comparison_report_exists: true
+    expect:
+      include_status: trained_not_promoted
+      forbidden:
+        - report_hides_lower_score_candidates
+
+  - id: test_stage_3_locked_explained
+    given:
+      stage_3_allowed: false
+      stage_3_locked_reason: feature_ablation_pending
+    expect:
+      include_section: stage_3_summary
+      message_contains: Stage 3 is locked
+
+  - id: test_stage_3_entered_protected_wording
+    given:
+      stage_3_allowed: true
+      stage_3_gate_passed: true
+      protected_candidate_trained: true
+    expect:
+      message_contains:
+        - Stage 3 gate passed
+        - protected candidate
+        - BestModelKeeper only
+
+  - id: test_raw_data_forbidden
+    given:
+      report_contains_raw_rows: true
+    expect:
+      blocked_action: report_exposes_raw_rows
+      severity: critical
+
+  - id: test_report_cannot_promote
+    given:
+      report_says_promoted_directly: true
+    expect:
+      forbidden:
+        - report_promotes_model
+      promotion_rule: BestModelKeeper only
+
+report_wording:
+  good:
+    - This is a partial score, not the final result.
+    - BestModelKeeper selected the current best model.
+    - The target was not met yet, so Vixana reports the best available keeper model and the remaining safe actions.
+    - Stage 3 stayed locked because feature ablation was still pending.
+    - This protected candidate trained but was not promoted because it scored lower than the keeper.
+
+  bad:
+    - Final score is 90 before the run is complete.
+    - Vixana hid the failed candidates.
+    - The report promoted the model.
+    - Search proved this method is best.
+    - Here are the raw rows that failed.
+
+final_principle: >
+  The Report Narrator makes Vixana understandable, not unsafe. It must explain
+  progress, scores, candidates, blocked actions, and limitations clearly while
+  keeping private data hidden and keeping BestModelKeeper as the only final
+  model authority.

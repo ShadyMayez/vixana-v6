@@ -1,0 +1,2138 @@
+{
+  "grammar_version": "v9.framing.2.0.0",
+  "seeds": [
+    11,
+    23,
+    42,
+    57,
+    91
+  ],
+  "fixed_model": "hgb_default",
+  "target_valid_per_study": 40,
+  "thresholds_committed_at": "44833bc",
+  "studies": {
+    "v6_cls": {
+      "default_framing": "identity | all rows | balanced_accuracy",
+      "default_mean_score": 0.6424455230125523,
+      "draws": 257,
+      "compared": 40,
+      "wins": 2,
+      "incomparable_task_type_change": 0,
+      "rejected_by_grammar": 217,
+      "win_rate": 0.05,
+      "ruling": "RUN",
+      "best_delta": 0.006397322175732212,
+      "records": [
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Bench_Press_Reps <= 12.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0324) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Position_Type != 'backs_receivers' | balanced_accuracy",
+          "mean_delta": -0.01682276150627613,
+          "stdev_delta": 0.009163660719889983,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1846) | Vertical_Jump >= 78.74 & Sprint_40yd <= 4.51 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Position != 'CB' | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0683) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Weight <= 84.82177319 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Shuttle <= 4.09 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Height >= 1.8542 | balanced_accuracy",
+          "mean_delta": -0.009504267782426768,
+          "stdev_delta": 0.004005030781888406,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Broad_Jump >= 259.08 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.085) | Player_Type == 'offense' & Broad_Jump <= 259.08 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Bench_Press_Reps <= 14.0 & Weight <= 96.16158244 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Sprint_40yd <= 4.53 & Bench_Press_Reps <= 12.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0147) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Id >= 604.36216559962 & School != 'Washington St.' | balanced_accuracy",
+          "mean_delta": -0.00536234309623429,
+          "stdev_delta": 0.0052464783347599755,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Player_Type != 'offense' | balanced_accuracy",
+          "reason": "restriction retains 889/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Id <= 279.63992346606506 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Age >= 22.0 | balanced_accuracy",
+          "mean_delta": -0.06200903765690376,
+          "stdev_delta": 0.004594586042234248,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Bench_Press_Reps >= 15.0 | balanced_accuracy",
+          "mean_delta": -0.004838158995815878,
+          "stdev_delta": 0.007960476447635957,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Id >= 723.8328721539608 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Agility_3cone <= 6.99 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Agility_3cone <= 6.98 & Player_Type != 'special_teams' | balanced_accuracy",
+          "reason": "restriction retains 398/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Agility_3cone >= 6.88 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0779) | Shuttle <= 4.28 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Agility_3cone <= 6.87 & Position != 'OG' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Age <= 22.0 | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1306) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1566) | Agility_3cone >= 6.99 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Vertical_Jump >= 78.74 & Position_Type != 'other_special' | balanced_accuracy",
+          "mean_delta": -0.005352970711297078,
+          "stdev_delta": 0.0031539937898458657,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Agility_3cone <= 7.03 | balanced_accuracy",
+          "reason": "restriction retains 460/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | School == 'Jackson St.' & Age <= 22.0 | balanced_accuracy",
+          "reason": "restriction retains 0/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Year <= 2010.0 & Year <= 2010.0 | balanced_accuracy",
+          "reason": "restriction retains 515/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Broad_Jump >= 279.46662972082447 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Vertical_Jump >= 71.12 | balanced_accuracy",
+          "mean_delta": -0.008304602510460257,
+          "stdev_delta": 0.00708886765337471,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Shuttle <= 4.22 & Broad_Jump >= 259.08 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Age >= 22.0 & Agility_3cone >= 6.84 | balanced_accuracy",
+          "reason": "restriction retains 678/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Vertical_Jump <= 81.28 & Agility_3cone <= 6.79 | balanced_accuracy",
+          "reason": "restriction retains 12/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Weight <= 93.44002822 | balanced_accuracy",
+          "reason": "restriction retains 459/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Year <= 2011.0 & Vertical_Jump <= 77.47 | balanced_accuracy",
+          "reason": "restriction retains 175/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Weight <= 98.88313666 | balanced_accuracy",
+          "reason": "restriction retains 694/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1965) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Shuttle <= 4.11 & Height >= 1.8034 | balanced_accuracy",
+          "reason": "restriction retains 118/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Player_Type == 'special_teams' | balanced_accuracy",
+          "reason": "restriction retains 60/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1373) | Weight <= 92.53284348 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Sprint_40yd <= 4.58 & Vertical_Jump <= 66.04 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0161) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1481) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Height >= 1.8288 & Position != 'WR' | balanced_accuracy",
+          "mean_delta": -0.019038661087866116,
+          "stdev_delta": 0.005887267316679764,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position == 'OG' & Shuttle >= 4.1 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Weight <= 88.90410452 & Year <= 2010.0 | balanced_accuracy",
+          "reason": "restriction retains 73/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Age >= 22.0 & Position == 'P' | balanced_accuracy",
+          "reason": "restriction retains 11/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Height >= 1.778 | balanced_accuracy",
+          "mean_delta": -0.004802677824267754,
+          "stdev_delta": 0.005681278180354705,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1685) | Player_Type == 'offense' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0225) | Age >= 21.0 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Shuttle >= 4.2 & School == 'Missouri Western St.' | balanced_accuracy",
+          "reason": "restriction retains 2/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Height <= 1.7526 & Shuttle >= 4.18 | balanced_accuracy",
+          "reason": "restriction retains 46/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Broad_Jump <= 287.02 & Id >= 164.25884737347687 | balanced_accuracy",
+          "reason": "restriction retains 558/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Sprint_40yd <= 4.44 | balanced_accuracy",
+          "reason": "restriction retains 190/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Shuttle >= 4.15 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position != 'OT' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Weight >= 93.89362059 & Bench_Press_Reps <= 12.0 | balanced_accuracy",
+          "reason": "restriction retains 29/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Weight <= 91.62565874 & School == 'Pittsburgh' | balanced_accuracy",
+          "reason": "restriction retains 4/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0478) | School == 'Hartwick' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0949) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Agility_3cone <= 7.04 | balanced_accuracy",
+          "reason": "restriction retains 474/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0572) | Position_Type == 'other_special' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0164) | Height <= 1.8034 & Player_Type != 'special_teams' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1155) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position_Type == 'kicking_specialist' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Agility_3cone <= 6.82 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Sprint_40yd <= 4.51 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Position_Type != 'defensive_lineman' | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Year <= 2010.0 | balanced_accuracy",
+          "reason": "restriction retains 515/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Position_Type == 'other_special' | balanced_accuracy",
+          "reason": "restriction retains 8/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0252) | Shuttle >= 4.07 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Player_Type != 'offense' & School == 'Cal Poly' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Player_Type != 'defense' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1323) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Sprint_40yd <= 4.62 | balanced_accuracy",
+          "reason": "restriction retains 734/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1267) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Weight <= 91.62565874 | balanced_accuracy",
+          "reason": "restriction retains 386/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Agility_3cone >= 6.77 & Age >= 21.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1783) | Broad_Jump <= 259.08 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Weight >= 96.61517481 & Sprint_40yd <= 4.53 | balanced_accuracy",
+          "reason": "restriction retains 115/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Sprint_40yd <= 4.5 & Height <= 1.8034 | balanced_accuracy",
+          "reason": "restriction retains 177/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1362) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1777) | Position != 'SS' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | School == 'UCLA' & Sprint_40yd <= 4.46 | balanced_accuracy",
+          "reason": "restriction retains 0/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position_Type != 'backs_receivers' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Year >= 2010.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Position == 'LS' | balanced_accuracy",
+          "reason": "restriction retains 8/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1173) | Broad_Jump >= 287.02 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Year >= 2009.0 & School != 'Rice' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1742) | Position_Type != 'defensive_back' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0478) | Broad_Jump >= 287.02 & Height >= 1.8034 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0769) | Height <= 1.778 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Age >= 21.0 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Weight >= 87.08973504 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0977) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1222) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.012) | Broad_Jump >= 261.62 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Age <= 21.0 & Shuttle <= 4.08 | balanced_accuracy",
+          "reason": "restriction retains 34/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1072) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Age >= 22.0 & Id <= 159.15845243080793 | balanced_accuracy",
+          "reason": "restriction retains 61/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position_Type == 'backs_receivers' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Broad_Jump >= 276.86 | balanced_accuracy",
+          "mean_delta": 0.0019133054393305482,
+          "stdev_delta": 0.006477425347116443,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.116) | Broad_Jump >= 281.94 & Age <= 21.0 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0543) | School == 'Cincinnati' & Position_Type != 'defensive_back' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0663) | Shuttle <= 4.15 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Player_Type == 'offense' & Year >= 2009.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Player_Type != 'special_teams' | balanced_accuracy",
+          "mean_delta": 0.004149958158995814,
+          "stdev_delta": 0.0038872211670824557,
+          "won": true
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Sprint_40yd >= 4.6 & Player_Type == 'offense' | balanced_accuracy",
+          "reason": "restriction retains 593/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.185) | Agility_3cone >= 6.9 & Shuttle <= 4.18 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Vertical_Jump <= 80.01 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.034) | Agility_3cone <= 7.010493013084423 & Id >= 407.9749886376418 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Year <= 2011.0 | balanced_accuracy",
+          "reason": "restriction retains 793/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Bench_Press_Reps >= 19.0 & Shuttle <= 4.15 | balanced_accuracy",
+          "reason": "restriction retains 80/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1069) | Bench_Press_Reps >= 17.0 & Player_Type != 'offense' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Agility_3cone <= 6.96 & Sprint_40yd >= 4.5 | balanced_accuracy",
+          "reason": "restriction retains 234/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Agility_3cone >= 6.94 & Position_Type != 'offensive_lineman' | balanced_accuracy",
+          "reason": "restriction retains 695/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Age >= 22.0 & Id >= 1006.6492083582175 | balanced_accuracy",
+          "reason": "restriction retains 726/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1411) | Bench_Press_Reps >= 13.0 & Position != 'WR' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Height >= 1.8288 & Age <= 21.0 | balanced_accuracy",
+          "reason": "restriction retains 305/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Id <= 250.00459766584342 | balanced_accuracy",
+          "reason": "restriction retains 169/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1922) | Player_Type != 'special_teams' & Position_Type == 'other_special' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Broad_Jump <= 287.02 & Broad_Jump >= 247.3607343602759 | balanced_accuracy",
+          "reason": "restriction retains 511/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Bench_Press_Reps <= 14.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Height >= 1.8034 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1454) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Weight >= 85.27536556 | balanced_accuracy",
+          "mean_delta": 0.0038714644351464543,
+          "stdev_delta": 0.006762412052508658,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0213) | Id >= 351.8854446336132 & Agility_3cone <= 6.97 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | School == 'Hawaii' & Weight >= 87.99691978 | balanced_accuracy",
+          "reason": "restriction retains 8/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Player_Type != 'defense' & Bench_Press_Reps >= 14.0 | balanced_accuracy",
+          "reason": "restriction retains 598/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Position_Type != 'defensive_back' | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1969) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Bench_Press_Reps >= 15.0 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0505) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Id >= 744.2640587448152 & Weight <= 95.70799007 | balanced_accuracy",
+          "reason": "restriction retains 411/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Shuttle >= 4.15 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0906) | Sprint_40yd >= 4.49 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | School == 'West Texas A&M' & Vertical_Jump >= 76.2 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0802) | Broad_Jump >= 281.94 & Player_Type == 'special_teams' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | School == 'Fordham' | balanced_accuracy",
+          "reason": "restriction retains 1/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Weight >= 91.63586356581189 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.174) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Weight <= 95.2543977 & Id >= 676.677009533162 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Id <= 570.1779111426736 | balanced_accuracy",
+          "reason": "restriction retains 381/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1119) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Position_Type == 'kicking_specialist' & School != 'New Mexico' | balanced_accuracy",
+          "reason": "restriction retains 52/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Id >= 750.2748485462075 | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Id >= 659.5072683110322 | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.019) | Agility_3cone >= 6.99 & Age >= 21.0 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1297) | Vertical_Jump >= 76.2 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | School != 'Rutgers' & Vertical_Jump >= 76.2 | balanced_accuracy",
+          "mean_delta": 0.00013255230125528428,
+          "stdev_delta": 0.005327769277145223,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Position_Type != 'kicking_specialist' & Vertical_Jump <= 74.93 | balanced_accuracy",
+          "reason": "restriction retains 309/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1474) | School == 'Chadron St.' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0309) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | all rows | balanced_accuracy",
+          "reason": "transform 'binarize_at' is not invertible"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Shuttle >= 4.08 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1822) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Agility_3cone <= 6.81 | balanced_accuracy",
+          "reason": "restriction retains 161/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Height <= 1.8542 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | School != 'New Mexico' & School != 'Virginia Tech' | balanced_accuracy",
+          "mean_delta": 0.006397322175732212,
+          "stdev_delta": 0.0014981826259928585,
+          "won": true
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1982) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Year >= 2010.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Position_Type == 'line_backer' & Year >= 2011.0 | balanced_accuracy",
+          "reason": "restriction retains 158/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Player_Type == 'offense' | balanced_accuracy",
+          "mean_delta": -0.006959665271966542,
+          "stdev_delta": 0.0027729852963279743,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1461) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | School == 'West Texas A&M' & Height <= 1.7526 | balanced_accuracy",
+          "reason": "restriction retains 0/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | all rows | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | School == 'Valdosta St.' & Height <= 1.8288 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Age >= 22.0 | balanced_accuracy",
+          "mean_delta": -0.06200903765690376,
+          "stdev_delta": 0.004594586042234248,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | Age >= 21.0 | balanced_accuracy",
+          "mean_delta": -0.06252251046025104,
+          "stdev_delta": 0.006720845303517226,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Position != 'DT' & Age >= 21.0 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1625) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Player_Type == 'special_teams' | balanced_accuracy",
+          "reason": "restriction retains 60/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(0) | Position != 'FB' | balanced_accuracy",
+          "reason": "binarize_at left a single-valued training target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Year >= 2010.0 & Player_Type != 'offense' | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Bench_Press_Reps >= 19.0 | balanced_accuracy",
+          "reason": "restriction retains 869/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0882) | Id >= 834.0943418757615 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | Broad_Jump <= 259.08 & Sprint_40yd <= 4.5 | balanced_accuracy",
+          "reason": "restriction retains 0/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0519) | Vertical_Jump <= 71.12 | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Height <= 1.778 & Player_Type != 'defense' | balanced_accuracy",
+          "reason": "restriction retains 137/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "binarize_at(1) | Shuttle >= 4.23 & School == 'Clemson' | balanced_accuracy",
+          "reason": "restriction retains 21/1820 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | Bench_Press_Reps <= 12.0 & Agility_3cone <= 6.85 | balanced_accuracy",
+          "reason": "'log1p' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are admi"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0292) | Id >= 800.2655069981116 & Position_Type != 'offensive_lineman' | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0258) | all rows | balanced_accuracy",
+          "reason": "'winsorize' produces a continuous target, which a binary study cannot train or score; only identity and binarize_at are "
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | balanced_accuracy",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        }
+      ]
+    },
+    "v6_reg": {
+      "default_framing": "identity | all rows | rmse",
+      "default_mean_score": 12.562050402323353,
+      "draws": 138,
+      "compared": 40,
+      "wins": 7,
+      "incomparable_task_type_change": 40,
+      "rejected_by_grammar": 58,
+      "win_rate": 0.175,
+      "ruling": "RUN",
+      "best_delta": 0.34540877269069414,
+      "records": [
+        {
+          "status": "REJECTED",
+          "framing": "log1p | material_class == 'alpha' | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(77.7517) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0324) | all rows | rmse",
+          "mean_delta": 0.2937078867010879,
+          "stdev_delta": 0.04211119343050319,
+          "won": true
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | ambient_unrelated >= 61.33519205951667 | rmse",
+          "mean_delta": -0.03445313166011772,
+          "stdev_delta": 0.027811704071701315,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_primary <= 35.06356913095873 | rmse",
+          "reason": "restriction retains 616/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(71.7369) | ambient_unrelated >= 75.82330769299092 | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(67.6725) | record_id != 'rec_033_0066' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0796) | record_id == 'rec_039_0073' | rmse",
+          "reason": "restriction retains 1/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0368) | record_id != 'rec_031_0039' & site_id == 'site_042' | rmse",
+          "reason": "restriction retains 102/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(64.0406) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.085) | site_id == 'site_054' & sensor_secondary >= -0.5788366796790702 | rmse",
+          "reason": "restriction retains 74/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0624) | material_class == 'beta' | rmse",
+          "reason": "restriction retains 1780/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(71.162) | material_class == 'alpha' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0147) | all rows | rmse",
+          "mean_delta": 0.34540877269069414,
+          "stdev_delta": 0.052585074243193294,
+          "won": true
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | record_id == 'rec_056_0041' & sensor_primary <= 37.46957061378443 | rmse",
+          "reason": "restriction retains 0/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | ambient_unrelated >= 85.35955503377683 | rmse",
+          "mean_delta": -0.26988103498010185,
+          "stdev_delta": 0.049673433206231084,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | record_id != 'rec_016_0080' | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | period >= 32.0 | rmse",
+          "mean_delta": -1.1533189334677023,
+          "stdev_delta": 0.04312085328594029,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | period <= 23.0 | rmse",
+          "reason": "restriction retains 1392/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(78.7262) | record_id == 'rec_075_0044' | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1504) | site_id == 'site_078' | rmse",
+          "reason": "restriction retains 102/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | ambient_unrelated >= 79.0913551222522 | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1523) | ambient_unrelated >= 87.25148699813595 & period <= 28.0 | rmse",
+          "reason": "restriction retains 1152/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_secondary <= -0.7848977215219388 | rmse",
+          "reason": "restriction retains 1244/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(89.6202) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(73.6601) | record_id != 'rec_004_0029' | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(67.5321) | material_class != 'gamma' & record_id != 'rec_027_0096' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | material_class == 'beta' & sensor_secondary >= -1.4484816176459123 | rmse",
+          "reason": "restriction retains 1646/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | material_class != 'gamma' | rmse",
+          "mean_delta": -0.31769995814380786,
+          "stdev_delta": 0.03839863909409812,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | ambient_unrelated >= 76.8529003316296 | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(75.4991) | period <= 39.0 & site_id != 'site_013' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | material_class == 'alpha' | rmse",
+          "mean_delta": -0.7006664596144396,
+          "stdev_delta": 0.07575167437397543,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1413) | site_id == 'site_055' & record_id == 'rec_069_0035' | rmse",
+          "reason": "restriction retains 0/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | period <= 21.0 & material_class == 'beta' | rmse",
+          "reason": "restriction retains 374/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(85.26) | material_class != 'alpha' & sensor_weak >= 4.1680512874380655 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_weak <= 3.678028700654995 | rmse",
+          "reason": "restriction retains 1466/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | site_id != 'site_080' & material_class != 'beta' | rmse",
+          "mean_delta": -0.7846789966255837,
+          "stdev_delta": 0.04557843230258167,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | record_id != 'rec_039_0021' | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(87.3419) | period >= 36.0 | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(64.7897) | sensor_secondary >= -0.8102522596457516 & site_id != 'site_084' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(72.4166) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | period <= 29.0 | rmse",
+          "reason": "restriction retains 1740/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(72.7112) | ambient_unrelated >= 85.13893989667226 | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1598) | sensor_secondary >= -0.9735743038017898 | rmse",
+          "mean_delta": -1.1904745599252613,
+          "stdev_delta": 0.030696449010357278,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | site_id != 'site_069' & site_id == 'site_087' | rmse",
+          "reason": "restriction retains 102/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | sensor_secondary >= -0.5193 & sensor_secondary >= -0.6949106835683718 | rmse",
+          "mean_delta": -0.30076633385451534,
+          "stdev_delta": 0.02528465369804415,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_weak <= 2.978649705294546 & site_id != 'site_022' | rmse",
+          "reason": "restriction retains 885/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(86.381) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | period >= 31.0 & period >= 19.0 | rmse",
+          "mean_delta": -0.7066754457933435,
+          "stdev_delta": 0.019980977908336382,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(72.7788) | ambient_unrelated >= 92.15247895904366 | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0225) | period >= 8.0 | rmse",
+          "mean_delta": 0.27376148055900024,
+          "stdev_delta": 0.06094262476930957,
+          "won": true
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(73.8988) | record_id == 'rec_026_0071' & sensor_primary <= 46.731450846224604 | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(87.0556) | sensor_secondary <= -1.5975242938372374 & sensor_primary >= 34.50968870779362 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | record_id != 'rec_078_0090' & record_id == 'rec_004_0005' | rmse",
+          "reason": "restriction retains 1/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_secondary <= -0.8406372054443951 | rmse",
+          "reason": "restriction retains 1148/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(67.1026) | sensor_weak <= 3.9891 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.078) | material_class == 'alpha' & period <= 39.0 | rmse",
+          "reason": "restriction retains 1186/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(70.4747) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | record_id == 'rec_078_0051' & record_id != 'rec_003_0080' | rmse",
+          "reason": "restriction retains 1/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | sensor_secondary >= -0.850138327588819 & record_id != 'rec_049_0083' | rmse",
+          "mean_delta": -0.24555679115721746,
+          "stdev_delta": 0.013742434005705385,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(84.1699) | period >= 14.0 & ambient_unrelated <= 70.5243814564884 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | material_class == 'alpha' | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(76.9159) | sensor_secondary <= -1.01587388867925 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_primary <= 31.63021201786808 | rmse",
+          "reason": "restriction retains 366/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0762) | sensor_secondary >= -1.4356132379757833 | rmse",
+          "mean_delta": -0.10536720536140506,
+          "stdev_delta": 0.051396463799843466,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | site_id == 'site_026' | rmse",
+          "reason": "restriction retains 102/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.057) | all rows | rmse",
+          "mean_delta": 0.11771503919012219,
+          "stdev_delta": 0.0442372801205655,
+          "won": true
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(74.5935) | sensor_secondary <= -0.276415550215329 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | material_class != 'gamma' & sensor_weak <= 1.8543158474103136 | rmse",
+          "reason": "restriction retains 265/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | all rows | rmse",
+          "mean_delta": 0.0,
+          "stdev_delta": 0.0,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0329) | material_class != 'alpha' | rmse",
+          "reason": "restriction retains 2918/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(80.2218) | site_id == 'site_011' | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0252) | period >= 9.0 | rmse",
+          "mean_delta": 0.26595547437426814,
+          "stdev_delta": 0.045321172819158415,
+          "won": true
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0515) | all rows | rmse",
+          "mean_delta": 0.16693427468304342,
+          "stdev_delta": 0.04109417069008086,
+          "won": true
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(79.1465) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | sensor_weak <= 2.8763267295149233 | rmse",
+          "reason": "restriction retains 836/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | ambient_unrelated >= 92.85322589360354 & sensor_secondary <= -0.8950590985287126 | rmse",
+          "reason": "restriction retains 650/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1267) | all rows | rmse",
+          "mean_delta": -0.6478306671352797,
+          "stdev_delta": 0.0446584803840295,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(76.5993) | sensor_weak <= 3.387293842281187 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | sensor_primary >= 32.77150529515322 & period <= 25.0 | rmse",
+          "reason": "restriction retains 1389/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1783) | sensor_weak >= 4.308366986762359 | rmse",
+          "mean_delta": -1.5086198667037085,
+          "stdev_delta": 0.04722894525683993,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | sensor_weak >= 4.159401639815483 & ambient_unrelated <= 81.11556455474569 | rmse",
+          "reason": "restriction retains 939/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(82.2574) | ambient_unrelated <= 76.26263480024939 & sensor_secondary <= -0.8236672248836692 | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1362) | all rows | rmse",
+          "mean_delta": -0.779241492811326,
+          "stdev_delta": 0.03545285077738101,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1777) | sensor_weak <= 4.2776420256045355 | rmse",
+          "reason": "restriction retains 2105/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(88.5191) | ambient_unrelated >= 92.46727024813941 & sensor_secondary <= -1.1236510935558557 | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(65.6474) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(77.2754) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "identity | period <= 25.0 | rmse",
+          "reason": "restriction retains 1508/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(78.3003) | sensor_primary <= 44.53627644256652 & site_id == 'site_006' | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | ambient_unrelated <= 89.528402474008 | rmse",
+          "reason": "restriction retains 2085/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(85.4157) | sensor_secondary >= -0.6807263360203751 & period <= 40.0 | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0313) | all rows | rmse",
+          "mean_delta": 0.2910788777845827,
+          "stdev_delta": 0.03987555578184462,
+          "won": true
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.0769) | sensor_secondary <= -1.401332745447463 | rmse",
+          "reason": "restriction retains 478/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(74.348) | period >= 6.0 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | sensor_weak >= 2.606665487946743 | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.0977) | all rows | rmse",
+          "mean_delta": -0.2645178678736947,
+          "stdev_delta": 0.03376836529647431,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1222) | all rows | rmse",
+          "mean_delta": -0.5673543931756526,
+          "stdev_delta": 0.043918524807353206,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.012) | sensor_primary <= 42.73082139521935 | rmse",
+          "reason": "restriction retains 1621/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(89.6273) | period <= 7.0 & ambient_unrelated >= 92.95739171941138 | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1072) | all rows | rmse",
+          "mean_delta": -0.3822774750940642,
+          "stdev_delta": 0.04712582683839503,
+          "won": false
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | period >= 35.0 & record_id != 'rec_003_0042' | rmse",
+          "mean_delta": -0.9595344003730112,
+          "stdev_delta": 0.024439773534457202,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(67.6077) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(79.421) | sensor_secondary >= -0.4900484559150507 & period <= 10.0 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.1076) | material_class == 'gamma' | rmse",
+          "reason": "restriction retains 1138/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | sensor_primary >= 35.400070328442695 & sensor_secondary <= -0.9909853477425044 | rmse",
+          "reason": "restriction retains 792/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.1411) | sensor_primary >= 33.33725079300059 | rmse",
+          "mean_delta": -1.051779793193171,
+          "stdev_delta": 0.04764426760826312,
+          "won": false
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | sensor_primary >= 34.10717077942347 & sensor_primary >= 34.126056153861484 | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(79.1026) | material_class != 'gamma' & ambient_unrelated >= 90.85294928627765 | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "log1p | all rows | rmse",
+          "reason": "log1p requires a non-negative target"
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(76.475) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "REJECTED",
+          "framing": "winsorize(0.185) | period <= 9.0 & ambient_unrelated >= 77.66390581038004 | rmse",
+          "reason": "restriction retains 468/5916 training rows, below the 50% floor; that is a subsample, not a framing"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "winsorize(0.168) | period >= 29.0 | rmse",
+          "mean_delta": -2.009695107816756,
+          "stdev_delta": 0.04201206141146389,
+          "won": false
+        },
+        {
+          "status": "INCOMPARABLE_TASK_TYPE_CHANGE",
+          "framing": "binarize_at(85.9492) | all rows | balanced_accuracy"
+        },
+        {
+          "status": "COMPARED",
+          "framing": "identity | record_id != 'rec_009_0030' | rmse",
+          "mean_delta": -0.004574436269770032,
+          "stdev_delta": 0.01621857513996209,
+          "won": false
+        }
+      ]
+    }
+  }
+}

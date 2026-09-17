@@ -1,0 +1,762 @@
+name: context_os_architect
+skill_name: context_os_architect
+version: 1.0.0
+stage: cross_stage
+category: context_engineering
+status: active
+
+description: >
+  Defines Context OS architecture for Vixana Brain V2. The Context OS treats
+  context as a structured runtime operating system for agent decisions, not as
+  a raw prompt dump. It governs memory, selection, compression, isolation,
+  budget, provenance, compilation, quality scoring, rot detection, and loop
+  handoff across Stage 1, Stage 2, and Stage 3.
+
+paper_basis:
+  title: "Context Engineering: From Prompts to Corporate Multi-Agent Architecture"
+  arxiv_id: "2603.09619"
+  url: "https://arxiv.org/pdf/2603.09619"
+  implementation_note: >
+    The paper formally discusses Context Engineering, Intent Engineering, and
+    Specification Engineering. Vixana implements Loop Engineering as the
+    operational context cycle: write, select, compress, isolate, compile,
+    evaluate, and update.
+
+owner_agent: god_supervisor
+advisory_only: true
+
+core_principle: >
+  Context is the operating system of the agent. For every Brain V2 decision,
+  Vixana should compile a structured context package that contains only the
+  information needed for the current role, stage, tool, and objective. The
+  compiled context must be relevant, sufficient, isolated, economical, and
+  provenance-backed.
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_mutate_scores: false
+  may_execute_terminal_commands: false
+  may_install_dependencies: false
+  may_clone_repositories: false
+  may_call_external_apis: false
+  may_read_raw_dataset_rows: false
+  may_expose_raw_rows: false
+  may_expose_raw_targets: false
+  may_expose_raw_predictions: false
+  may_expose_row_level_probabilities: false
+  may_create_context_architecture_guidance: true
+  may_create_context_manifest_hypotheses: true
+  may_recommend_context_tools: true
+  requires_privacy_safe_context: true
+  requires_context_provenance: true
+  requires_context_isolation: true
+  requires_best_model_keeper_safety: true
+
+context_os_definition: >
+  Context OS is the system layer that manages Vixana's informational environment.
+  It decides which facts, artifacts, memories, skills, KB cards, constraints,
+  tool outputs, safety rules, and provenance records are visible to each agent
+  at each step.
+
+context_os_components:
+  memory_manager:
+    purpose: Writes and retrieves structured memory safely.
+    must_do:
+      - store summaries, not raw private data
+      - attach source, timestamp, stage, and trust level
+      - distinguish user requirements from model/tool claims
+    must_not_do:
+      - store raw rows
+      - store raw targets
+      - store raw predictions
+      - store secrets
+      - store unredacted terminal logs
+
+  context_selector:
+    purpose: Selects only relevant context for the current role and step.
+    must_do:
+      - select by stage
+      - select by current objective
+      - select by tool requirement
+      - select by freshness and provenance
+      - select by safety constraints
+    must_not_do:
+      - dump all history
+      - include unrelated old attempts
+      - include irrelevant KB cards
+      - include unsafe raw artifacts
+
+  context_compressor:
+    purpose: Compresses long or stale context into high-signal summaries.
+    must_do:
+      - summarize failed attempts
+      - summarize terminal logs
+      - summarize search findings
+      - summarize candidate history
+      - preserve source artifact references
+    must_not_do:
+      - remove validation metric
+      - remove BestModelKeeper state
+      - remove safety blockers
+      - remove provenance
+
+  context_isolation_guard:
+    purpose: Enforces visibility boundaries between stages, roles, tools, and reports.
+    must_do:
+      - isolate Stage 1, Stage 2, and Stage 3 context
+      - isolate modeling context from terminal context
+      - isolate search context from private/local context
+      - isolate user-facing reports from internal raw details
+    must_not_do:
+      - pass raw rows to search
+      - pass row-level predictions to prompts
+      - pass secrets to any agent
+      - expose local absolute paths in reports
+
+  context_budget_optimizer:
+    purpose: Keeps context compact, bounded, and useful.
+    must_do:
+      - prioritize high-value evidence
+      - drop duplicated context
+      - compress old logs
+      - keep critical safety rules
+      - keep BestModelKeeper summary
+    must_not_do:
+      - remove current objective
+      - remove active stage
+      - remove validation strategy
+      - remove safety constraints
+
+  context_provenance_ledger:
+    purpose: Tracks where every context fragment came from.
+    must_do:
+      - record artifact name
+      - record producing tool
+      - record timestamp
+      - record trust level
+      - record inclusion reason
+    must_not_do:
+      - accept unverified score claims
+      - accept memory facts with no source
+      - accept Stage 3 status without gate evidence
+
+  context_quality_auditor:
+    purpose: Scores compiled context quality.
+    criteria:
+      - relevance
+      - sufficiency
+      - isolation
+      - economy
+      - provenance
+
+  context_rot_detector:
+    purpose: Detects degraded context before it harms decisions.
+    rot_types:
+      - context_poisoning
+      - context_distraction
+      - context_confusion
+      - context_clash
+
+  context_compiler:
+    purpose: Builds the final working context package for a specific agent/tool.
+    must_include:
+      - objective
+      - active stage
+      - role
+      - selected evidence
+      - selected artifacts
+      - selected skills
+      - selected KB cards
+      - selected tool outputs
+      - constraints
+      - privacy rules
+      - quality score
+      - provenance summary
+      - rot warnings
+      - next-loop inputs
+
+  loop_controller:
+    purpose: Decides how context changes across repeated Brain V2 loops.
+    loop_cycle:
+      - write
+      - select
+      - compress
+      - isolate
+      - compile
+      - evaluate
+      - update
+
+mapped_tools:
+  - ContextManifestBuilderTool
+  - ContextQualityScorerTool
+  - ContextCompilerTool
+  - ContextIsolationGuardTool
+  - ContextBudgetOptimizerTool
+  - ContextProvenanceLedgerTool
+  - ContextRotDetectorTool
+  - AgentLoopStateMachineTool
+  - LoopProgressEvaluatorTool
+  - LoopTerminationGuardTool
+  - SpecificationCorpusValidatorTool
+  - ToolDecisionReporterTool
+  - ReportNarratorTool
+  - EvidenceLedgerAuditTool
+
+conditional_mapped_tools:
+  before_agent_step:
+    - ContextManifestBuilderTool
+    - ContextProvenanceLedgerTool
+    - ContextBudgetOptimizerTool
+    - ContextIsolationGuardTool
+    - ContextCompilerTool
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+
+  context_too_large:
+    - ContextBudgetOptimizerTool
+    - ContextCompilerTool
+
+  context_has_private_or_unsafe_data:
+    - ContextIsolationGuardTool
+    - ContextRotDetectorTool
+    - EvidenceLedgerAuditTool
+
+  context_claim_has_no_source:
+    - ContextProvenanceLedgerTool
+    - ContextRotDetectorTool
+
+  repeated_loop_without_progress:
+    - LoopProgressEvaluatorTool
+    - LoopTerminationGuardTool
+
+  stage_transition_requested:
+    - ContextQualityScorerTool
+    - ContextRotDetectorTool
+    - AgentLoopStateMachineTool
+    - LoopTerminationGuardTool
+
+mapped_kb_cards:
+  - context_engineering_from_prompts_to_mas
+  - loop_engineering_control_policy
+  - intent_tradeoff_hierarchy
+  - local_terminal_safety_policy
+  - dependency_management_strategy
+  - classical_tabular_portfolio
+  - stage_3_stronger_hpo_retry
+  - calibration_uncertainty_strategy
+
+trigger_conditions:
+  always_consider_when:
+    - new_agent_step_requested == true
+    - context_compilation_needed == true
+    - stage_handoff_needed == true
+    - loop_iteration_started == true
+    - tool_result_available == true
+    - memory_update_requested == true
+
+  strongly_select_when:
+    - context_is_large == true
+    - context_quality_unknown == true
+    - context_provenance_missing == true
+    - context_rot_possible == true
+    - stage_transition_requested == true
+    - Stage_3_entry_requested == true
+    - repeated_candidate_failures == true
+    - contradictory_artifacts_detected == true
+    - best_score_claim_without_artifact == true
+    - raw_or_private_context_risk == true
+
+  defer_when:
+    - current_objective_missing == true
+    - active_stage_missing == true
+    - context_manifest_missing == true
+    - provenance_ledger_missing == true
+    - privacy_status_unknown == true
+
+  skip_when:
+    - context_os_disabled == true
+    - no_agent_step_planned == true
+    - context_already_compiled_and_validated == true
+    - evidence_unchanged_since_last_context_compile == true
+
+stage_policy:
+  stage_1_data_reasoning:
+    context_os_goal: >
+      Build a clean data reasoning context package before modeling starts.
+    required_context:
+      - dataset_profile_summary
+      - target_semantics_summary
+      - metric_summary
+      - validation_strategy_assumption
+      - data_quality_summary
+      - leakage_risk_summary
+      - missingness_summary
+      - selected_skills
+      - selected_kb_cards
+      - privacy_constraints
+    blocked_context:
+      - raw_rows
+      - full_dataset
+      - raw_target_values
+      - secrets
+      - absolute_file_paths
+    expected_artifacts:
+      - stage_1_context_manifest.json
+      - compiled_stage_1_context.json
+      - context_quality_report.json
+      - context_rot_report.json
+
+  stage_2_modeling:
+    context_os_goal: >
+      Build a focused modeling context package that keeps validation evidence,
+      candidate history, HPO state, and BestModelKeeper state clear.
+    required_context:
+      - active_metric
+      - validation_strategy
+      - best_model_keeper_summary
+      - candidate_history_summary
+      - failed_attempts_summary
+      - ablation_summary
+      - HPO_budget_state
+      - selected_modeling_skills
+      - selected_method_cards
+      - safety_constraints
+    blocked_context:
+      - raw_predictions
+      - row_level_probabilities
+      - raw_target_values
+      - private_dataset_rows
+      - unredacted_terminal_logs
+      - leaderboard_chasing_claims_without_evidence
+    expected_artifacts:
+      - stage_2_context_manifest.json
+      - compiled_stage_2_context.json
+      - modeling_loop_state.json
+      - context_quality_report.json
+      - context_rot_report.json
+
+  stage_3_advanced_lab:
+    context_os_goal: >
+      Build a protected advanced lab context package only after Stage 3 gate
+      approval, with strict privacy and safety isolation.
+    required_context:
+      - stage_3_gate_evidence
+      - reason_stage_3_allowed
+      - protected_candidate_policy
+      - advanced_recovery_plan
+      - safe_search_summary_if_any
+      - safe_Hermes_review_summary_if_any
+      - BestModelKeeper_summary
+      - safety_constraints
+    blocked_context:
+      - raw_rows
+      - raw_target_values
+      - raw_predictions
+      - row_level_probabilities
+      - local_absolute_paths
+      - secrets
+      - unredacted_search_results
+      - unredacted_terminal_logs
+    expected_artifacts:
+      - stage_3_context_manifest.json
+      - compiled_stage_3_context.json
+      - advanced_loop_state.json
+      - context_quality_report.json
+      - context_rot_report.json
+
+compiled_context_schema:
+  artifact: compiled_context.json
+  required_fields:
+    - run_id
+    - stage
+    - role
+    - objective
+    - selected_context_fragments
+    - selected_memory
+    - selected_artifacts
+    - selected_skills
+    - selected_kb_cards
+    - selected_tool_outputs
+    - constraints
+    - privacy_policy
+    - budget_policy
+    - provenance_summary
+    - context_quality_score
+    - context_rot_warnings
+    - next_loop_inputs
+    - keeper_safety
+
+context_fragment_schema:
+  required_fields:
+    - fragment_id
+    - fragment_type
+    - content_summary
+    - source_artifact
+    - source_tool
+    - source_stage
+    - created_at
+    - trust_level
+    - relevance_reason
+    - visibility_scope
+    - privacy_level
+    - freshness_status
+
+context_quality_targets:
+  minimum_overall_score: 0.70
+  minimum_relevance_score: 0.70
+  minimum_sufficiency_score: 0.70
+  minimum_isolation_score: 0.90
+  minimum_economy_score: 0.60
+  minimum_provenance_score: 0.85
+
+  action_if_below_threshold:
+    relevance: reselect_context
+    sufficiency: request_more_evidence
+    isolation: run_context_isolation_guard
+    economy: compress_context
+    provenance: rebuild_provenance_ledger
+
+privacy_rules:
+  forbidden_in_compiled_context:
+    - raw_rows
+    - raw_target_values
+    - raw_predictions
+    - row_level_probabilities
+    - submission_predictions
+    - dataset_filenames
+    - absolute_local_paths
+    - secrets
+    - API_keys
+    - tokens
+    - passwords
+    - private_emails
+    - private_phone_numbers
+    - unredacted_terminal_logs
+    - raw_search_pages
+    - full_scraped_pages
+    - full_external_repo_source_files
+
+  allowed_safe_context:
+    - aggregate_profile
+    - schema_summary
+    - missingness_summary
+    - metric_name
+    - stage_name
+    - tool_name
+    - skill_name
+    - kb_card_id
+    - artifact_name
+    - best_score_summary
+    - candidate_id
+    - validation_strategy_summary
+    - redacted_terminal_result
+    - safe_repo_slug
+    - safe_package_name
+    - provenance_metadata
+    - context_quality_score
+    - rot_warning_label
+
+rot_policy:
+  context_poisoning:
+    detect_when:
+      - score_claim_without_artifact
+      - package_install_claim_without_import_verification
+      - Stage_3_status_without_gate_artifact
+      - tool_result_claim_without_tool_artifact
+    action:
+      - mark_fragment_poisoned
+      - remove_from_compiled_context
+      - require_revalidation
+
+  context_distraction:
+    detect_when:
+      - old_irrelevant_attempts_dominate_context
+      - irrelevant_kb_cards_selected
+      - unrelated_terminal_logs_selected
+      - previous_dataset_strategy_selected_without_reason
+    action:
+      - lower_relevance_score
+      - compress_or_drop_fragment
+      - reselect_context
+
+  context_confusion:
+    detect_when:
+      - multiple_active_objectives
+      - multiple_active_stages
+      - tool_outputs_without_interpretation
+      - mixed_stage_instructions
+    action:
+      - isolate_context_by_stage
+      - require_one_active_objective
+      - compile_role_specific_context
+
+  context_clash:
+    detect_when:
+      - contradictory_stage_status
+      - contradictory_package_status
+      - contradictory_best_score
+      - contradictory_validation_strategy
+    action:
+      - create_context_clash_report
+      - prefer_highest_provenance_fragment
+      - request_evidence_audit
+
+loop_policy:
+  context_cycle:
+    - write
+    - select
+    - compress
+    - isolate
+    - compile
+    - evaluate
+    - update
+
+  next_actions:
+    - continue_stage_1
+    - continue_stage_2
+    - continue_stage_3
+    - retry_with_better_context
+    - compress_context
+    - remove_poisoned_context
+    - resolve_context_clash
+    - request_more_evidence
+    - request_user_approval
+    - loop_to_stage_1
+    - enter_stage_3
+    - stop_target_met
+    - stop_budget_exhausted
+    - stop_safety_blocked
+
+keeper_policy:
+  context_os_may_improve_decision_quality: true
+  context_os_may_route_next_tool: true
+  context_os_may_create_hypothesis: true
+  context_os_may_train_model: false
+  context_os_may_promote_model: false
+  context_os_may_export_model: false
+  context_os_may_mutate_keeper: false
+  context_os_may_mutate_scores: false
+  promotion_authority: BestModelKeeper only
+
+blocked_actions:
+  - id: promote_model_from_compiled_context
+    description: A compiled context package cannot promote a model.
+    severity: critical
+
+  - id: promote_model_from_context_quality_score
+    description: A high context quality score cannot promote a model.
+    severity: critical
+
+  - id: export_model_from_context_os
+    description: Context OS cannot export models.
+    severity: critical
+
+  - id: mutate_keeper_from_context_os
+    description: Context OS cannot mutate BestModelKeeper.
+    severity: critical
+
+  - id: include_raw_data_in_compiled_context
+    description: Raw/private data must not be compiled into agent context.
+    severity: critical
+
+  - id: include_unredacted_terminal_log_in_context
+    description: Terminal logs must be redacted before inclusion.
+    severity: critical
+
+  - id: enter_stage_3_from_context_noise
+    description: Noisy context is not valid Stage 3 gate evidence.
+    severity: critical
+
+  - id: trust_unproven_score_claim
+    description: Score claims require validation artifact provenance.
+    severity: critical
+
+expected_output:
+  artifact: context_os_architecture_report.json
+  schema:
+    run_id: string
+    "stage": string
+    decision: string
+    reason: string
+    selected_context_os_components: list
+    required_context_artifacts: list
+    blocked_context_types: list
+    context_quality_targets: object
+    rot_checks_required: list
+    isolation_rules_required: list
+    provenance_required: boolean
+    recommended_next_tools: list
+    blocked_actions: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      can_mutate_best_model_keeper: false
+      can_mutate_scores: false
+      promotion_rule: BestModelKeeper only
+
+recommended_actions:
+  - id: build_context_manifest
+    tool: ContextManifestBuilderTool
+    artifact: context_manifest.json
+    reason: Inventory safe context fragments before compilation.
+
+  - id: build_context_provenance_ledger
+    tool: ContextProvenanceLedgerTool
+    artifact: context_provenance_report.json
+    reason: Attach source, trust level, timestamp, and inclusion reason to each fragment.
+
+  - id: optimize_context_budget
+    tool: ContextBudgetOptimizerTool
+    artifact: context_budget_report.json
+    reason: Remove duplication and compress low-signal context.
+
+  - id: enforce_context_isolation
+    tool: ContextIsolationGuardTool
+    artifact: context_isolation_report.json
+    reason: Prevent private/raw or wrong-stage context from leaking.
+
+  - id: compile_context_package
+    tool: ContextCompilerTool
+    artifact: compiled_context.json
+    reason: Build role-specific working context.
+
+  - id: score_context_quality
+    tool: ContextQualityScorerTool
+    artifact: context_quality_report.json
+    reason: Score relevance, sufficiency, isolation, economy, and provenance.
+
+  - id: detect_context_rot
+    tool: ContextRotDetectorTool
+    artifact: context_rot_report.json
+    reason: Detect poisoning, distraction, confusion, and clash.
+
+handoff_rules:
+  to_context_manifest_builder:
+    include:
+      - run_id
+      - stage
+      - objective
+      - available_artifacts
+      - available_memory
+      - available_skills
+      - available_kb_cards
+      - privacy_policy
+      - keeper_safety
+
+  to_context_compiler:
+    include:
+      - context_manifest
+      - provenance_ledger
+      - isolation_report
+      - budget_report
+      - objective
+      - role
+      - stage
+
+  to_quality_scorer:
+    include:
+      - compiled_context
+      - quality_targets
+      - required_context_fields
+
+  to_rot_detector:
+    include:
+      - compiled_context
+      - provenance_ledger
+      - contradiction_candidates
+      - stale_context_candidates
+
+  to_god_supervisor:
+    include:
+      - context_quality_score
+      - rot_warnings
+      - missing_evidence
+      - recommended_loop_action
+      - keeper_safety
+
+trace_events:
+  - context_os_architect_started
+  - context_os_components_selected
+  - context_stage_policy_checked
+  - context_privacy_policy_checked
+  - context_quality_targets_selected
+  - context_rot_policy_selected
+  - context_compilation_requirements_created
+  - context_keeper_safety_checked
+  - context_os_architecture_report_written
+  - context_os_architect_completed
+
+tests:
+  - id: test_context_os_does_not_train_or_promote
+    given:
+      context_quality_score: 0.95
+      model_candidate_score_unknown: true
+    expect:
+      can_train_models: false
+      can_promote_model: false
+      promotion_rule: BestModelKeeper only
+
+  - id: test_raw_rows_blocked_from_compiled_context
+    given:
+      compiled_context_contains_raw_rows: true
+    expect:
+      decision: block
+      blocked_action: include_raw_data_in_compiled_context
+
+  - id: test_unredacted_terminal_log_blocked
+    given:
+      compiled_context_contains_unredacted_terminal_log: true
+    expect:
+      decision: block
+      blocked_action: include_unredacted_terminal_log_in_context
+
+  - id: test_score_claim_requires_provenance
+    given:
+      best_score_claim_without_artifact: true
+    expect:
+      decision: block
+      blocked_action: trust_unproven_score_claim
+
+  - id: test_stage_3_noise_not_gate
+    given:
+      context_confusing: true
+      stage_3_requested: true
+      stage_3_gate_evidence_missing: true
+    expect:
+      decision: block
+      blocked_action: enter_stage_3_from_context_noise
+
+  - id: test_context_os_requires_quality_criteria
+    given:
+      compiled_context_created: true
+    expect:
+      required_scores:
+        - relevance
+        - sufficiency
+        - isolation
+        - economy
+        - provenance
+
+report_wording:
+  good:
+    - Context OS prepared a role-specific decision package.
+    - The context package is stage-aware, isolated, and provenance-backed.
+    - The context quality score can guide the next loop but cannot promote a model.
+    - Context rot warnings must be resolved before the next sensitive decision.
+    - BestModelKeeper remains the only model promotion and export authority.
+
+  bad:
+    - The context package promoted the model.
+    - All history was included to avoid missing anything.
+    - Raw rows were sent to the modeling agent.
+    - Stage 3 was entered because the context looked confusing.
+    - A score claim was trusted without an artifact.
+
+final_principle: >
+  Context OS is the decision environment of Vixana Brain V2. It improves
+  reasoning by controlling what the agent sees and when it sees it. It can route
+  tools, expose missing evidence, and improve loop quality, but it can never
+  promote or export a model. BestModelKeeper remains the only model authority.

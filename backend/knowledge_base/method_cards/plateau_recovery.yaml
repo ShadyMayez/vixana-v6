@@ -1,0 +1,16 @@
+id: plateau_recovery
+title: Plateau Recovery
+category: feature_engineering
+problem_patterns: [score below target after repeated attempts, lazy model swapping, clue not followed]
+trigger_conditions: [best_score_below_target, serious_attempts_gte_3, improvement_lt_0_005]
+diagnostic_tests: [stage_budget_check, clue_strength_check, benchmark_gap_check]
+recommended_interventions: [representation search, encoding tournament, stronger benchmarks, custom neural only after evidence]
+anti_patterns: [calling 0.72 close to 0.90, tiny HPO loops after plateau]
+expected_signal: [new clue-driven branches appear]
+failure_signs: [no useful clue after deeper search]
+safe_validation_rules: [same metric and safe split across plateau branches]
+experiment_templates: [stage2_representation_cycle, stage3_swarm_cycle]
+dependencies: []
+source_refs: [sklearn_cv]
+priority: 0.99
+

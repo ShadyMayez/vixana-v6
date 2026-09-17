@@ -1,0 +1,17 @@
+name: many_features
+trigger_conditions:
+  n_cols: ">50"
+confidence_boost: 0.07
+preprocessing:
+  - PCA
+  - SelectKBest
+recommended_processing_families:
+  - robust_linear_safe
+  - ordinal_frequency_tree
+starter_templates:
+  - stage2_logreg_robust_linear_safe
+  - stage2_rf_ordinal_frequency_hpo
+model: LogisticRegression
+hyperparams:
+  C: 0.8
+notes: Reduce dimensionality before model search when the feature count is large relative to sample size.

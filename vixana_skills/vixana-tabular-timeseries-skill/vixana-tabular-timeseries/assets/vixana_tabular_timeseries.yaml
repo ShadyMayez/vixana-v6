@@ -1,0 +1,27 @@
+name: vixana_tabular_timeseries
+description: Detects and handles tabular time-series data using leakage-safe validation, temporal feature engineering, model selection, local-safe research, and reproducible reporting.
+priority: 0.92
+run_after: [sherlock_agent]
+run_before: [data_profiler, feature_engineer, hypothesis_orchestrator, training_loop]
+triggers:
+  - timestamp column detected
+  - date-like feature detected
+  - panel id plus time detected
+  - forecasting target detected
+  - temporal leakage risk detected
+  - delayed label or prediction horizon detected
+outputs:
+  - temporal_profile
+  - leakage_risks
+  - validation_strategy
+  - temporal_feature_plan
+  - temporal_model_plan
+  - safe_external_search_plan
+rules:
+  - never_random_split_temporal_data
+  - split_before_feature_engineering
+  - shift_target_lags_and_rolling_features
+  - separate_past_future_static_covariates
+  - fit_transformers_inside_folds
+  - compare_against_temporal_baselines
+  - report_temporal_assumptions

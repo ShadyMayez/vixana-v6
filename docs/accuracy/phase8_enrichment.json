@@ -1,0 +1,35 @@
+{
+  "baseline": 0.6470158995815899,
+  "family": "catboost",
+  "groups": {
+    "cohort_rank_and_positional_z": {
+      "consistency": 0.4,
+      "delta": -0.001371046025104561,
+      "mde": 0.020404851600215025,
+      "mean": 0.6456448535564855,
+      "promote": false
+    },
+    "prior_period_group_rate": {
+      "consistency": 0.4,
+      "delta": -0.0031276987447698356,
+      "mde": 0.010415942383429582,
+      "mean": 0.6438882008368201,
+      "promote": false
+    }
+  },
+  "probes": {
+    "prior_rate_uses_labels_so_fold_restricted": true,
+    "rank_within_period_label_free": true
+  },
+  "quarantined": [
+    "Id",
+    "Age"
+  ],
+  "roles": {
+    "group": "School",
+    "position_group": "Position_Type",
+    "time": "Year"
+  },
+  "schema_version": "vixana.accuracy.phase8-enrichment.1",
+  "study_id": "v6_cls"
+}

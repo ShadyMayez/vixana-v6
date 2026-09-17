@@ -1,0 +1,6 @@
+id: ml_books
+title: Practical ML Books
+trusted_level: book
+topics: [feature engineering, system design, interpretability]
+primary_urls:
+  - https://bookdown.org/max/FES/

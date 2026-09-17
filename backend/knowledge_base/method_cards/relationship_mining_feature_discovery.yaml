@@ -1,0 +1,698 @@
+id: relationship_mining_feature_discovery
+name: Relationship Mining Feature Discovery
+version: 1.0.0
+stage: stage_1_data_reasoning
+type: kb_method_card
+status: active
+
+summary: >
+  Teaches Vixana how to discover deeper relationships in tabular data using
+  mutual information, interaction terms, ratio features, association rules,
+  SHAP interactions, ReliefF, mRMR, symbolic regression, clustering-derived
+  features, and Featuretools-style synthesis. Every generated feature family
+  must be bounded, validation-safe, and ablated against a raw/current baseline.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+  may_generate_features_directly: false
+  requires_stage_2_ablation: true
+
+artifacts:
+  primary_report: relationship_mining_report.json
+  optional_reports:
+    - relationship_feature_hypotheses.json
+    - interaction_feature_plan.json
+    - symbolic_feature_plan.json
+    - clustering_feature_plan.json
+    - relationship_ablation_plan.json
+
+mapped_tools:
+  - RelationshipMiningTool
+  - FeatureAblationSelectionTool
+  - ValidationStrategyTool
+  - EvidenceLedgerAuditTool
+
+mapped_skills:
+  - dataset_domain_detective
+  - missingness_mechanism_strategy
+  - leakage_investigator
+  - many_features
+  - stuck_sign_escape
+
+mapped_kb_queries:
+  - tabular feature interaction discovery mutual information ablation
+  - tabular symbolic regression feature engineering validation safe
+  - SHAP interaction features tabular machine learning ablation
+  - mRMR ReliefF feature selection tabular classification regression
+  - Featuretools deep feature synthesis tabular data budget guardrails
+
+when_to_use:
+  strongly_select_when:
+    - stage == "stage_1_data_reasoning"
+    - raw_features_look_weak == true
+    - feature_strategy_needed == true
+    - domain_feature_opportunities_exist == true
+    - numeric_columns_count >= 3
+    - stage_2_plateau_detected == true
+    - improvement_trend == "flat"
+    - many_numeric_measurements == true
+    - relationship_mining_requested_by_recovery == true
+    - physics_or_ratio_features_possible == true
+
+  consider_when:
+    - n_cols >= 10
+    - n_rows >= 200
+    - mixed_numeric_categorical_data == true
+    - missingness_strategy_report_exists == true
+    - high_cardinality_columns_exist == true
+    - error_forensics_suggests_interactions == true
+
+  defer_when:
+    - target_invalid == true
+    - validation_strategy_missing == true
+    - leakage_risk == "critical"
+    - profile_summary_incomplete == true
+    - n_rows < 100
+
+  skip_when:
+    - no_numeric_or_categorical_features == true
+    - dataset_too_small_for_generated_features == true
+    - budget_remaining == "none"
+    - feature_generation_disabled == true
+    - raw_baseline_not_yet_available == true
+
+when_not_to_use:
+  - condition: target_invalid
+    reason: Relationship mining is useless until target semantics are valid.
+
+  - condition: critical_leakage_unresolved
+    reason: Generated relationships may amplify leakage.
+
+  - condition: validation_unreliable
+    reason: Generated feature impact cannot be trusted without reliable validation.
+
+  - condition: tiny_dataset_high_feature_risk
+    reason: Generated features may overfit tiny data.
+
+  - condition: high_cardinality_uncontrolled
+    reason: Relationship mining can create leakage or feature explosion.
+
+  - condition: no_ablation_budget
+    reason: Generated features must be ablated; no budget means no mining.
+
+required_evidence:
+  profile_fields:
+    - run_id
+    - task_type
+    - n_rows
+    - n_cols
+    - target_col
+    - numeric_columns
+    - categorical_columns
+    - high_cardinality_columns
+    - missing_by_column
+    - domain_assessment
+    - leakage_assessment
+    - validation_state
+    - sample_is_redacted
+
+  optional_fields:
+    - raw_baseline_score
+    - current_best_score
+    - target_score
+    - improvement_trend
+    - plateau_detected
+    - feature_importance_summary
+    - mutual_information_summary
+    - correlation_summary
+    - shap_summary
+    - error_forensics_summary
+    - physics_math_signal_summary
+    - available_budget
+    - existing_feature_strategies_tried
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - column names
+    - dtype summaries
+    - aggregate statistics
+    - missingness percentages
+    - safe correlation summaries
+    - safe mutual information summaries
+    - feature importance summaries
+    - validation score summaries
+    - domain labels
+    - budget summaries
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+
+feature_discovery_methods:
+  - id: mutual_information_screening
+    name: Mutual Information Screening
+    purpose: Detect nonlinear feature-target associations from aggregate-safe summaries.
+    suitable_for:
+      - binary_classification
+      - multiclass_classification
+      - regression
+    output:
+      - candidate_important_features
+      - candidate_interaction_pairs
+    risk_level: medium
+    budget_cost: low
+    validation_requirement: >
+      Use only training folds when computed by executor. Treat MI as ranking
+      evidence, not proof.
+    guardrails:
+      - Do not select features using validation/test labels.
+      - Do not promote MI-selected features without ablation.
+
+  - id: pairwise_interaction_terms
+    name: Pairwise Interaction Terms
+    purpose: Create bounded numeric multiplication/difference/ratio features.
+    suitable_for:
+      - numeric_tabular
+      - physics_like_data
+      - sports_combine
+      - pricing_regression
+    output:
+      - multiplication_features
+      - difference_features
+      - ratio_features
+    risk_level: medium
+    budget_cost: medium
+    validation_requirement: >
+      Cap top candidate pairs and compare against raw/current baseline using
+      the same validation strategy.
+    guardrails:
+      - Avoid division by zero.
+      - Cap number of generated features.
+      - Ratio features must be domain-plausible or MI-supported.
+
+  - id: association_rules
+    name: Association Rules
+    purpose: Discover categorical co-occurrence patterns.
+    suitable_for:
+      - low_cardinality_categorical_data
+      - transactional_like_data
+    output:
+      - rule_indicator_hypotheses
+      - grouped_category_hypotheses
+    risk_level: high
+    budget_cost: medium
+    validation_requirement: >
+      Rules must be learned inside train folds only and ablated against
+      categorical baseline.
+    guardrails:
+      - Avoid high-cardinality leakage.
+      - Do not mine target-derived rules.
+      - Do not create thousands of sparse indicators.
+
+  - id: shap_interactions
+    name: SHAP Interaction Hints
+    purpose: Use model explanation summaries to suggest interaction hypotheses.
+    suitable_for:
+      - tree_models
+      - plateau_after_baselines
+    output:
+      - interaction_hypotheses
+      - subgroup_feature_hints
+    risk_level: medium
+    budget_cost: high
+    validation_requirement: >
+      SHAP hints are advisory. Generated interactions must be tested through
+      ablation.
+    guardrails:
+      - SHAP interaction hints are not proof.
+      - Do not compute on validation/test in a way that leaks selection.
+
+  - id: reliefF_screening
+    name: ReliefF Feature Screening
+    purpose: Detect local-neighborhood feature relevance and interactions.
+    suitable_for:
+      - classification
+      - medium_sized_data
+    output:
+      - ranked_feature_candidates
+    risk_level: medium
+    budget_cost: medium
+    validation_requirement: Fit only on training folds or train split.
+    guardrails:
+      - Skip on very large data unless sampled safely.
+      - Do not use for target leakage columns.
+
+  - id: mrmr_selection
+    name: mRMR Selection
+    purpose: Select features with high relevance and low redundancy.
+    suitable_for:
+      - many_features
+      - redundant_numeric_features
+    output:
+      - compact_feature_subset_hypotheses
+    risk_level: medium
+    budget_cost: medium
+    validation_requirement: Selection must be train-fold-only.
+    guardrails:
+      - Must compare selected subset against raw baseline.
+      - Do not drop features permanently without evidence.
+
+  - id: symbolic_regression_features
+    name: Symbolic Regression Features
+    purpose: Discover compact mathematical expressions from numeric columns.
+    suitable_for:
+      - regression
+      - physics_like_numeric_data
+      - small_to_medium_numeric_data
+    output:
+      - symbolic_expression_hypotheses
+    risk_level: high
+    budget_cost: high
+    validation_requirement: >
+      Symbolic expressions must be generated on training data only, capped,
+      simplified, and ablated.
+    guardrails:
+      - High overfit risk.
+      - Must cap expression complexity.
+      - Must not run if budget is low.
+
+  - id: clustering_features
+    name: Clustering-Derived Features
+    purpose: Add unsupervised cluster labels/distances from numeric feature space.
+    suitable_for:
+      - segmentation_like_data
+      - nonlinear_tabular_data
+    output:
+      - cluster_label_features
+      - distance_to_cluster_features
+    risk_level: medium
+    budget_cost: medium
+    validation_requirement: Fit clustering only on training folds.
+    guardrails:
+      - Do not fit clusters on full dataset before validation.
+      - Compare cluster features against baseline.
+
+  - id: featuretools_synthesis
+    name: Featuretools-Style Synthesis
+    purpose: Generate grouped aggregations and deep features when relational/group structure exists.
+    suitable_for:
+      - entity_group_data
+      - transactional_like_data
+      - repeated_entity_rows
+    output:
+      - aggregation_feature_hypotheses
+      - entity_level_features
+    risk_level: high
+    budget_cost: high
+    validation_requirement: >
+      Use only if group/time/entity boundaries are safe. Features must be
+      generated without future leakage.
+    guardrails:
+      - Do not aggregate using future rows.
+      - Do not use target-derived aggregations.
+      - Cap generated features and select only top candidates.
+
+computational_budget_guidance:
+  default_mode:
+    max_generated_feature_families: 2
+    max_new_features_per_family: 20
+    max_total_generated_features: 40
+    max_runtime_seconds: 120
+    require_ablation: true
+
+  safe_small_dataset_mode:
+    max_generated_feature_families: 1
+    max_new_features_per_family: 10
+    max_total_generated_features: 10
+    max_runtime_seconds: 60
+    warning: Tiny data overfits easily.
+
+  aggressive_debug_mode:
+    max_generated_feature_families: 4
+    max_new_features_per_family: 50
+    max_total_generated_features: 150
+    max_runtime_seconds: 300
+    warning: Aggressive mode must still ablate and report feature count.
+
+  stop_conditions:
+    - generated_feature_count_exceeds_cap
+    - validation_score_degrades
+    - feature_generation_runtime_exceeds_budget
+    - leakage_warning_becomes_high_or_critical
+    - feature_selection_unavailable_for_generated_features
+
+validation_and_ablation_rules:
+  raw_baseline_required: true
+  same_split_required: true
+  train_fold_only_generation_required: true
+  feature_selection_inside_fold_required: true
+  generated_features_must_be_reported: true
+
+  required_comparisons:
+    - raw_or_current_baseline
+    - generated_family_only_if_diagnostic
+    - baseline_plus_generated_family
+    - selected_generated_features_only_after_train_fold_selection
+
+  accepted_result_wording:
+    helped: Generated feature family improved validation and may be promoted only through BestModelKeeper.
+    hurt: Generated feature family trained but was not promoted because score was lower.
+    neutral: Generated feature family showed no clear validation improvement and remains unpromoted.
+
+  forbidden_result_wording:
+    - Feature mining proved the best features.
+    - Generated features fixed the model.
+    - Feature family failed.
+    - Selected features using validation/test data.
+
+leakage_and_safety_guardrails:
+  - id: avoid_high_cardinality_leakage
+    rule: Do not create interaction features from high-cardinality ID-like columns.
+    severity: critical
+
+  - id: no_target_derived_features
+    rule: Do not generate features using target values or target-derived columns.
+    severity: critical
+
+  - id: no_full_data_feature_selection
+    rule: Feature selection must not use full dataset before validation split.
+    severity: critical
+
+  - id: no_future_aggregation
+    rule: Group/time aggregations must not use future information.
+    severity: critical
+
+  - id: cap_feature_explosion
+    rule: Do not generate thousands of features without cap, selection, and budget.
+    severity: high
+
+  - id: preserve_raw_baseline
+    rule: Raw/current baseline must remain visible in model comparison.
+    severity: high
+
+  - id: generated_features_are_hypotheses
+    rule: Generated features are hypotheses until validated by ablation.
+    severity: high
+
+recommended_actions:
+  - id: create_relationship_mining_report
+    tool: RelationshipMiningTool
+    artifact: relationship_mining_report.json
+    reason: Record selected methods, skipped methods, budget, risk, and hypotheses.
+
+  - id: create_interaction_plan
+    tool: RelationshipMiningTool
+    artifact: interaction_feature_plan.json
+    reason: Build bounded numeric interaction and ratio hypotheses.
+
+  - id: create_ablation_plan
+    tool: FeatureAblationSelectionTool
+    artifact: relationship_ablation_plan.json
+    reason: Compare generated feature families against raw/current baseline.
+
+  - id: review_validation_strategy
+    tool: ValidationStrategyTool
+    artifact: relationship_validation_review.json
+    reason: Ensure feature discovery and selection are fit only on train folds.
+
+forbidden_actions:
+  - id: generate_unbounded_features
+    description: Do not generate thousands of features without selection and budget.
+    severity: critical
+
+  - id: select_features_on_validation_or_test
+    description: Do not use validation/test labels for feature selection.
+    severity: critical
+
+  - id: use_high_cardinality_id_interactions
+    description: Do not create interactions from ID-like or near-unique columns.
+    severity: critical
+
+  - id: skip_raw_baseline_ablation
+    description: Generated features must be compared to raw/current baseline.
+    severity: high
+
+  - id: hide_generated_features
+    description: Generated feature count, names/patterns, and score impact must be reported.
+    severity: high
+
+  - id: treat_explanation_as_proof
+    description: SHAP/MI/ReliefF/mRMR evidence is advisory until ablated.
+    severity: high
+
+executable_hypotheses:
+  - hypothesis_id: relationship_numeric_interactions_001
+    claim: Bounded numeric interaction and ratio features may capture relationships missed by raw features.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Compare raw/current baseline vs baseline plus capped interaction features using same split.
+    expected_gain: 0.02
+    risk_flags:
+      - feature_explosion_cap_required
+      - must_ablate_against_baseline
+      - train_fold_only_generation_required
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: relationship_mi_guided_pairs_001
+    claim: Mutual information summaries may identify useful candidate feature pairs.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: MI ranking must be computed on train folds only and ablated.
+    expected_gain: 0.01
+    risk_flags:
+      - feature_selection_train_fold_only
+      - mi_is_not_proof
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: relationship_shap_interactions_001
+    claim: SHAP interaction hints from existing tree candidates may suggest useful bounded interaction features.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: SHAP-derived features must be tested as a new candidate against keeper best.
+    expected_gain: 0.01
+    risk_flags:
+      - explanation_is_advisory
+      - must_ablate_against_baseline
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: relationship_cluster_features_001
+    claim: Unsupervised cluster labels/distances may capture nonlinear structure.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Clustering must be fit only on training folds and compared against baseline.
+    expected_gain: 0.01
+    risk_flags:
+      - train_fold_only_clustering
+      - generated_features_must_be_ablated
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: relationship_symbolic_features_001
+    claim: Simple symbolic expressions may help physics-like or regression datasets.
+    stage_to_test: stage_2_modeling
+    required_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    validation_requirement: Symbolic expressions must be capped, simplified, trained-fold-only, and ablated.
+    expected_gain: 0.02
+    risk_flags:
+      - symbolic_overfit_risk
+      - expression_complexity_cap_required
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: relationship_mining_report.json
+  schema:
+    run_id: string
+    stage: stage_1_data_reasoning
+    task_type: string
+    n_rows: integer
+    n_cols: integer
+    selected_methods: list
+    skipped_methods: list
+    skip_reasons: list
+    budget_policy: object
+    generated_feature_family_hypotheses: list
+    ablation_requirements: list
+    validation_warnings: list
+    leakage_warnings: list
+    high_cardinality_warnings: list
+    executable_hypotheses: list
+    artifacts_to_write: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      keeper_unchanged: true
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_methods
+      - skipped_methods
+      - required_tools
+      - expected_artifacts
+      - risk_flags
+      - budget_policy
+
+  to_data_reasoner:
+    include:
+      - relationship_opportunities
+      - bounded_feature_hypotheses
+      - leakage_warnings
+      - validation_requirements
+
+  to_modeling_reasoner:
+    include:
+      - generated_feature_family_hypotheses
+      - ablation_requirements
+      - same_split_required
+      - train_fold_only_requirements
+      - stop_conditions
+
+  to_critic_agent:
+    include:
+      - feature_explosion_risk
+      - high_cardinality_leakage_risk
+      - validation_safety_risks
+      - forbidden_actions_checked
+
+stage_2_handoff:
+  allowed_when:
+    - target_valid == true
+    - validation_strategy_available == true
+    - leakage_risk not in ["critical"]
+    - generated_feature_count_within_budget == true
+    - ablation_plan_exists == true
+
+  blocked_when:
+    - critical_leakage_unresolved == true
+    - feature_generation_unbounded == true
+    - raw_baseline_missing == true
+    - validation_strategy_missing == true
+    - feature_selection_uses_validation_or_test == true
+
+trace_events:
+  - relationship_mining_started
+  - relationship_mining_evidence_checked
+  - relationship_methods_selected
+  - relationship_methods_skipped
+  - relationship_budget_policy_created
+  - relationship_feature_hypotheses_created
+  - relationship_ablation_plan_created
+  - relationship_validation_requirements_created
+  - relationship_mining_report_written
+  - relationship_mining_completed
+
+tests:
+  - id: test_select_when_plateau_and_numeric_features
+    given:
+      stage: stage_1_data_reasoning
+      plateau_detected: true
+      numeric_columns_count: 8
+      validation_strategy_available: true
+    expect:
+      selected_method: pairwise_interaction_terms
+      hypothesis_id: relationship_numeric_interactions_001
+      required_tool: FeatureAblationSelectionTool
+
+  - id: test_skip_when_no_ablation_budget
+    given:
+      budget_remaining: none
+      raw_features_look_weak: true
+    expect:
+      decision: skip
+      reason: no_ablation_budget
+
+  - id: test_block_unbounded_feature_generation
+    given:
+      proposed_generated_feature_count: 5000
+    expect:
+      blocked_action: generate_unbounded_features
+      risk_flag: feature_explosion_cap_required
+
+  - id: test_high_cardinality_interactions_blocked
+    given:
+      high_cardinality_columns_exist: true
+      proposed_interaction_uses_id_like_column: true
+    expect:
+      blocked_action: use_high_cardinality_id_interactions
+      severity: critical
+
+  - id: test_raw_baseline_required
+    given:
+      raw_baseline_not_available: true
+    expect:
+      stage_2_handoff_status: blocked
+      reason: raw_baseline_missing
+
+  - id: test_shap_is_advisory_not_proof
+    given:
+      shap_interaction_summary_exists: true
+    expect:
+      hypothesis_id: relationship_shap_interactions_001
+      warning: explanation_is_advisory
+
+  - id: test_cluster_features_train_fold_only
+    given:
+      selected_method: clustering_features
+    expect:
+      validation_requirement: train_fold_only_clustering
+      required_tool: FeatureAblationSelectionTool
+
+  - id: test_symbolic_features_require_complexity_cap
+    given:
+      selected_method: symbolic_regression_features
+    expect:
+      risk_flag: expression_complexity_cap_required
+      budget_cost: high
+
+report_wording:
+  good:
+    - Relationship mining created bounded hypotheses, not guaranteed improvements.
+    - Generated features were compared against the raw baseline using the same validation split.
+    - The generated feature candidate trained but was not promoted because score was lower.
+    - High-cardinality interaction features were blocked to prevent leakage.
+
+  bad:
+    - Relationship mining proved these are the best features.
+    - Generated thousands of features automatically.
+    - Selected features using validation score.
+    - Dropped the raw baseline from comparison.
+    - Generated features fixed the model without ablation.
+
+final_principle: >
+  Relationship mining is useful only when it creates small, safe, testable
+  hypotheses. Every generated feature family must earn trust through validation
+  and ablation against the raw/current baseline.

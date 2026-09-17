@@ -1,0 +1,28 @@
+{
+  "committed_floor": 0.7473,
+  "dry_run": {
+    "executed": true,
+    "manifest_digest": "0972b94ba90d12e8b49c2bf9f164e63c28a7e01d646c9de03178f444f010aa4a",
+    "n_rows": 534,
+    "outcome": {
+      "floor": 0.7473,
+      "receipt_written": true,
+      "score": 0.6532159017453134,
+      "verdict": "FAIL"
+    },
+    "protected_rows_touched": 0
+  },
+  "frozen_threshold": 0.65,
+  "manifest_digest": "0972b94ba90d12e8b49c2bf9f164e63c28a7e01d646c9de03178f444f010aa4a",
+  "readiness": {
+    "blockers": [
+      "no fresh confirmation entitlement; the prior one is spent and cannot be reused or reset"
+    ],
+    "criterion_registered": true,
+    "dry_run_passed": true,
+    "entitlement_fresh": false,
+    "manifest_digest": "0972b94ba90d12e8b49c2bf9f164e63c28a7e01d646c9de03178f444f010aa4a",
+    "ready": false
+  },
+  "schema_version": "vixana.accuracy.phase16-dryrun.1"
+}

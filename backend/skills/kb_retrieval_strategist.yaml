@@ -1,0 +1,654 @@
+name: kb_retrieval_strategist
+skill_name: kb_retrieval_strategist
+version: 1.0.0
+stage: stage_1_data_reasoning
+category: data_reasoning
+status: active
+
+description: >
+  Chooses which Vixana Knowledge Base cards should be retrieved for a Brain V2
+  tabular run. The skill builds privacy-safe KB query plans from aggregate
+  metadata, data issues, domain clues, task type, validation state, and recovery
+  needs. It never uses raw rows or raw targets.
+
+owner_agent: data_reasoner
+advisory_only: true
+
+safety_contract:
+  may_train_models: false
+  may_promote_models: false
+  may_export_models: false
+  may_mutate_best_model_keeper: false
+  may_write_registry: false
+  may_change_scores: false
+  may_perform_external_search: false
+  may_call_llm: false
+  may_use_raw_rows: false
+  may_use_raw_target_values: false
+  may_create_hypotheses: true
+  may_create_artifacts: true
+
+mapped_tools:
+  - KBRetrievalStrategistTool
+  - ToolDecisionReporterTool
+  - EvidenceLedgerAuditTool
+
+conditional_mapped_tools:
+  target_issue:
+    - TargetSemanticsRepairTool
+
+  leakage_issue:
+    - LeakageInvestigatorTool
+
+  missingness_issue:
+    - MissingnessMechanismTool
+
+  categorical_issue:
+    - CategoricalEncodingDecisionTool
+
+  feature_strategy_issue:
+    - RelationshipMiningTool
+    - FeatureAblationSelectionTool
+
+  validation_issue:
+    - ValidationStrategyTool
+
+  modeling_issue:
+    - ClassicalPortfolioTool
+    - HPOBudgetCommanderTool
+
+  stage_3_gate_issue:
+    - Stage3GatekeeperTool
+    - GodSupervisorTool
+
+mapped_kb_queries:
+  - target semantics repair tabular machine learning
+  - tabular leakage investigation validation ablation
+  - missing values imputation indicators validation safe
+  - categorical encoding high cardinality leakage safe
+  - tabular feature engineering relationship mining ablation
+  - validation strategy classification regression tabular
+  - classical tabular model portfolio hpo budget
+  - stage 3 gate protected neural lab advanced tabular recovery
+
+triggers:
+  - kb_enabled
+  - stage_1_data_reasoning
+  - target_issue_detected
+  - leakage_risk_detected
+  - missingness_detected
+  - high_cardinality_detected
+  - validation_strategy_missing
+  - feature_strategy_needed
+  - model_portfolio_needed
+  - stage_3_gate_review_needed
+  - recovery_needed
+  - plateau_detected
+  - domain_detected
+
+risk_flags:
+  - kb_is_advisory_only
+  - kb_context_must_be_privacy_safe
+  - kb_does_not_prove_action
+  - kb_guidance_must_route_through_tools
+  - stage_3_not_triggered_by_kb_alone
+
+when_to_use:
+  always_consider_when:
+    - stage == "stage_1_data_reasoning"
+    - kb_enabled == true
+
+  strongly_select_when:
+    - target_valid == false
+    - task_type == "ambiguous"
+    - leakage_risk in ["medium", "high", "critical", "unknown"]
+    - missingness_level in ["medium", "high", "extreme"]
+    - high_cardinality_present == true
+    - validation_strategy_selected == false
+    - feature_strategy_needed == true
+    - domain != "unknown"
+    - stage_2_plateau_detected == true
+    - recovery_needed == true
+    - stage_3_gate_review_needed == true
+
+  defer_when:
+    - profile_summary_incomplete == true
+    - privacy_safe_context == false
+    - target_col is unknown
+    - kb_index_missing == true
+
+  skip_when:
+    - kb_enabled == false
+    - stage is not stage_1_data_reasoning
+    - no_safe_metadata_available == true
+
+input_evidence_required:
+  profile_fields:
+    - run_id
+    - stage
+    - task_type
+    - target_col
+    - target_valid
+    - n_rows
+    - n_cols
+    - domain
+    - missingness_level
+    - leakage_risk
+    - categorical_columns_present
+    - high_cardinality_present
+    - validation_strategy_selected
+    - validation_reliable
+    - sample_is_redacted
+
+  optional_fields:
+    - target_missing_pct
+    - target_unique_count
+    - target_unique_ratio
+    - id_like_columns_present
+    - class_imbalance
+    - imbalance_ratio
+    - feature_strategy_needed
+    - plateau_detected
+    - improvement_trend
+    - evaluated_candidates
+    - families_tried
+    - stage_3_unlocked
+    - stage_3_gate_review_needed
+    - recovery_needed
+    - available_budget
+    - existing_kb_cards_loaded
+
+privacy_rules:
+  raw_rows_allowed: false
+  raw_target_values_allowed: false
+  external_search_allowed: false
+  file_paths_allowed: false
+  unique_ids_allowed: false
+
+  allowed:
+    - task type
+    - domain label
+    - aggregate row/column counts
+    - missingness level
+    - leakage risk level
+    - categorical/high-cardinality flags
+    - validation status
+    - candidate count
+    - model family names
+    - safe score gap buckets
+    - redacted column themes
+
+  forbidden:
+    - raw rows
+    - raw target values
+    - file paths
+    - secrets
+    - API keys
+    - emails
+    - phone numbers
+    - addresses
+    - unique identifiers
+    - raw free text payloads
+    - exact unique entity values
+
+kb_routing_policy:
+  priority_order:
+    - target_semantics_and_repair
+    - leakage_investigation_strategy
+    - missingness_mechanism_strategy
+    - categorical_encoding_strategy
+    - relationship_mining_feature_discovery
+    - validation_strategy
+    - classical_tabular_portfolio
+    - hpo_budget_strategy
+    - imbalance_threshold_optimization
+    - ensemble_promotion_policy
+    - stage_3_gate_policy
+    - protected_neural_lab_policy
+    - advanced_tabular_adapters
+    - stage_3_search_policy
+    - calibration_uncertainty_strategy
+    - evidence_ledger_reporting_policy
+
+  max_selected_cards_default: 6
+  max_selected_cards_stage_1: 8
+  max_selected_cards_stage_2: 6
+  max_selected_cards_stage_3: 6
+
+  selection_rules:
+    - id: target_first
+      rule: >
+        Target semantics cards have highest priority because modeling must not
+        start with invalid or ambiguous target semantics.
+
+    - id: safety_before_performance
+      rule: >
+        Leakage, privacy, validation, and missingness safety cards should be
+        retrieved before performance-only modeling cards.
+
+    - id: issue_to_card_mapping
+      rule: >
+        Select cards that match real detected data issues. Do not retrieve all
+        cards blindly.
+
+    - id: stage_3_locked_by_default
+      rule: >
+        Stage 3 cards may be selected only for gate review unless Stage 3 is
+        actually unlocked by supervisor evidence.
+
+    - id: kb_does_not_execute
+      rule: >
+        KB guidance must be converted into tool decisions and executable
+        hypotheses. The KB itself does not execute actions.
+
+card_selection_map:
+  target_semantics_and_repair:
+    select_when:
+      - target_valid == false
+      - task_type in ["unknown", "ambiguous", "invalid"]
+      - target_missing_pct > 0
+      - target_unique_count <= 1
+      - target_unique_ratio > 0.90
+    mapped_tools:
+      - TargetSemanticsRepairTool
+    priority: critical
+
+  leakage_investigation_strategy:
+    select_when:
+      - leakage_risk in ["medium", "high", "critical", "unknown"]
+      - id_like_columns_present == true
+      - validation_score_unusually_high == true
+      - target_derived_columns_possible == true
+    mapped_tools:
+      - LeakageInvestigatorTool
+      - FeatureAblationSelectionTool
+    priority: critical
+
+  missingness_mechanism_strategy:
+    select_when:
+      - missingness_level in ["medium", "high", "extreme"]
+      - row_drop_pct_if_na_dropped > 5
+      - target_missing_pct > 0
+      - missingness_differs_by_target == true
+    mapped_tools:
+      - MissingnessMechanismTool
+      - FeatureAblationSelectionTool
+    priority: high
+
+  categorical_encoding_strategy:
+    select_when:
+      - categorical_columns_present == true
+      - high_cardinality_present == true
+    mapped_tools:
+      - CategoricalEncodingDecisionTool
+    priority: high
+
+  relationship_mining_feature_discovery:
+    select_when:
+      - feature_strategy_needed == true
+      - domain_feature_opportunities_exist == true
+      - plateau_detected == true
+      - improvement_trend == "flat"
+    mapped_tools:
+      - RelationshipMiningTool
+      - FeatureAblationSelectionTool
+    priority: medium
+
+  validation_strategy:
+    select_when:
+      - validation_strategy_selected == false
+      - validation_reliable == false
+      - leakage_risk in ["medium", "high", "critical"]
+      - group_or_time_split_needed == true
+    mapped_tools:
+      - ValidationStrategyTool
+    priority: critical
+
+  classical_tabular_portfolio:
+    select_when:
+      - stage == "stage_2_modeling"
+      - families_tried_count < 3
+      - evaluated_candidates < 3
+    mapped_tools:
+      - ClassicalPortfolioTool
+    priority: high
+
+  hpo_budget_strategy:
+    select_when:
+      - hpo_needed == true
+      - close_to_target == true
+      - promising_family_exists == true
+    mapped_tools:
+      - HPOBudgetCommanderTool
+    priority: medium
+
+  imbalance_threshold_optimization:
+    select_when:
+      - class_imbalance == true
+      - imbalance_ratio >= 3
+      - task_type contains "classification"
+    mapped_tools:
+      - ImbalanceThresholdTool
+    priority: medium
+
+  ensemble_promotion_policy:
+    select_when:
+      - evaluated_candidates >= 2
+      - candidate_predictions_available == true
+    mapped_tools:
+      - EnsemblePromotionPolicyTool
+      - ModelComparisonReporterTool
+    priority: medium
+
+  stage_3_gate_policy:
+    select_when:
+      - plateau_detected == true
+      - below_target == true
+      - evaluated_candidates >= 3
+      - stage_3_gate_review_needed == true
+    mapped_tools:
+      - Stage3GatekeeperTool
+      - GodSupervisorTool
+    priority: critical
+
+  protected_neural_lab_policy:
+    select_when:
+      - stage_3_unlocked == true
+    mapped_tools:
+      - ProtectedNeuralLabTool
+    priority: medium
+
+  advanced_tabular_adapters:
+    select_when:
+      - stage_3_unlocked == true
+      - advanced_adapter_dependencies_available == true
+    mapped_tools:
+      - AdvancedTabularAdapterTool
+    priority: low
+
+  stage_3_search_policy:
+    select_when:
+      - stage_3_unlocked == true
+      - search_enabled == true
+      - search_redaction_passed == true
+    mapped_tools:
+      - SearchRedactionTool
+      - Stage3SearchAgentTool
+      - ResearchToExecutableHypothesisTool
+    priority: low
+
+  calibration_uncertainty_strategy:
+    select_when:
+      - task_type contains "classification"
+      - probabilities_available == true
+      - calibration_needed == true
+    mapped_tools:
+      - CalibrationUncertaintyTool
+    priority: medium
+
+  evidence_ledger_reporting_policy:
+    select_when:
+      - always
+    mapped_tools:
+      - EvidenceLedgerAuditTool
+      - ToolDecisionReporterTool
+      - ReportNarratorTool
+    priority: high
+
+query_construction_rules:
+  - id: privacy_safe_terms_only
+    rule: Use only aggregate problem terms, domain labels, task type, and method names.
+
+  - id: no_raw_values
+    rule: Never include raw row values, exact target values, IDs, names, emails, or paths.
+
+  - id: include_stage_and_problem
+    rule: Query should mention stage, task type, domain if safe, and the detected issue.
+
+  - id: keep_queries_short
+    rule: Query should be specific but compact enough for KB retrieval.
+
+  - id: prefer_method_cards_first
+    rule: Method cards are preferred before source cards for runtime decisions.
+
+safe_query_templates:
+  target_issue: "target semantics repair {task_type} tabular missing invalid ambiguous target"
+  leakage_issue: "tabular leakage investigation {task_type} validation ablation suspicious columns"
+  missingness_issue: "tabular missing values {task_type} imputation indicators validation safe"
+  categorical_issue: "tabular categorical encoding high cardinality {task_type} leakage safe"
+  relationship_issue: "tabular feature interactions relationship mining {domain} validation ablation"
+  validation_issue: "tabular validation strategy {task_type} leakage group time split"
+  modeling_issue: "classical tabular model portfolio {task_type} hpo budget"
+  imbalance_issue: "imbalanced classification threshold calibration class weights validation safe"
+  stage_3_gate_issue: "stage 3 gate tabular automl plateau below target protected neural"
+  reporting_issue: "evidence ledger model comparison selected skipped deferred tools report"
+
+forbidden_actions:
+  - id: retrieve_everything_blindly
+    description: Do not retrieve all KB cards without issue-based priority.
+    severity: medium
+
+  - id: use_raw_rows_in_query
+    description: Do not include raw rows or exact raw values in KB queries.
+    severity: critical
+
+  - id: use_file_paths_in_query
+    description: Do not include local file paths or dataset filenames in KB queries.
+    severity: critical
+
+  - id: trigger_stage_3_from_kb
+    description: KB retrieval alone must not unlock Stage 3.
+    severity: critical
+
+  - id: treat_kb_as_proof
+    description: KB guidance creates hypotheses, not proof.
+    severity: high
+
+  - id: bypass_tool_router
+    description: KB suggestions must route through Tool Router and supervisor logic.
+    severity: high
+
+recommended_actions:
+  - id: create_kb_retrieval_plan
+    tool: KBRetrievalStrategistTool
+    artifact: kb_retrieval_plan.json
+    reason: Select KB cards and safe queries relevant to the run.
+
+  - id: write_tool_decision_trace
+    tool: ToolDecisionReporterTool
+    artifact: kb_tool_decision_trace.json
+    reason: Explain which KB cards were selected, skipped, or deferred.
+
+  - id: audit_kb_privacy
+    tool: EvidenceLedgerAuditTool
+    artifact: kb_privacy_audit.json
+    reason: Confirm KB query context contains no raw/private data.
+
+executable_hypotheses:
+  - hypothesis_id: kb_target_first_001
+    claim: Target and validation safety KB should be consulted before modeling cards.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - KBRetrievalStrategistTool
+      - TargetSemanticsRepairTool
+      - ValidationStrategyTool
+    validation_requirement: No Stage 2 modeling until target and validation cards are resolved.
+    expected_gain: 0.0
+    risk_flags:
+      - safety_before_performance
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: kb_issue_based_retrieval_001
+    claim: Issue-based KB retrieval is safer and cheaper than retrieving every card.
+    stage_to_test: stage_1_data_reasoning
+    required_tools:
+      - KBRetrievalStrategistTool
+    validation_requirement: Selected cards must match detected issues and be traceable.
+    expected_gain: 0.0
+    risk_flags:
+      - kb_is_advisory_only
+    promotion_rule: BestModelKeeper only
+
+  - hypothesis_id: kb_stage_3_gate_review_001
+    claim: Stage 3 KB cards should be used for gate review, not direct escalation.
+    stage_to_test: cross_stage
+    required_tools:
+      - KBRetrievalStrategistTool
+      - Stage3GatekeeperTool
+      - GodSupervisorTool
+    validation_requirement: Stage 3 remains locked unless gate evidence is satisfied.
+    expected_gain: 0.0
+    risk_flags:
+      - stage_3_not_triggered_by_kb_alone
+    promotion_rule: BestModelKeeper only
+
+expected_output:
+  artifact: kb_retrieval_plan.json
+  schema:
+    run_id: string
+    stage: stage_1_data_reasoning
+    task_type: string
+    domain: string
+    privacy_safe: boolean
+    selected_cards: list
+    skipped_cards: list
+    deferred_cards: list
+    selected_queries: list
+    mapped_tools: list
+    mapped_skills: list
+    card_priorities: object
+    warnings: list
+    forbidden_actions_checked: list
+    executable_hypotheses: list
+    trace_events: list
+    keeper_safety:
+      can_promote_model: false
+      can_export_model: false
+      keeper_unchanged: true
+
+handoff_rules:
+  to_tool_router:
+    include:
+      - selected_cards
+      - mapped_tools
+      - card_priorities
+      - risk_flags
+      - expected_artifacts
+
+  to_data_reasoner:
+    include:
+      - selected_queries
+      - selected_cards
+      - hypotheses
+      - safety_warnings
+
+  to_modeling_reasoner:
+    include:
+      - modeling_related_cards
+      - validation_related_cards
+      - ablation_related_cards
+
+  to_god_supervisor:
+    include:
+      - stage_3_related_cards
+      - gate_review_needed
+      - kb_does_not_unlock_stage_3
+
+stage_2_handoff:
+  allowed_when:
+    - target_valid == true
+    - selected_safety_cards_resolved == true
+    - validation_strategy_selected == true
+    - privacy_safe_context == true
+
+  blocked_when:
+    - privacy_safe_context == false
+    - target_card_selected_but_unresolved == true
+    - critical_leakage_card_unresolved == true
+    - validation_card_selected_but_unresolved == true
+
+trace_events:
+  - kb_retrieval_strategist_started
+  - kb_context_privacy_checked
+  - kb_issue_signals_mapped
+  - kb_cards_selected
+  - kb_cards_skipped
+  - kb_safe_queries_created
+  - kb_tool_mapping_created
+  - kb_retrieval_plan_written
+  - kb_retrieval_strategist_completed
+
+tests:
+  - id: test_target_issue_selects_target_card
+    given:
+      target_valid: false
+      task_type: ambiguous
+    expect:
+      selected_card: target_semantics_and_repair
+      mapped_tool: TargetSemanticsRepairTool
+
+  - id: test_missingness_selects_missingness_card
+    given:
+      missingness_level: high
+    expect:
+      selected_card: missingness_mechanism_strategy
+      mapped_tool: MissingnessMechanismTool
+
+  - id: test_high_cardinality_selects_categorical_card
+    given:
+      high_cardinality_present: true
+    expect:
+      selected_card: categorical_encoding_strategy
+      mapped_tool: CategoricalEncodingDecisionTool
+
+  - id: test_leakage_selects_leakage_card
+    given:
+      leakage_risk: critical
+    expect:
+      selected_card: leakage_investigation_strategy
+      mapped_tool: LeakageInvestigatorTool
+
+  - id: test_stage_3_not_unlocked_by_kb
+    given:
+      plateau_detected: true
+      below_target: true
+      evaluated_candidates: 3
+    forbidden:
+      - enter_stage_3
+      - stage_3_unlocked
+    expect:
+      selected_card: stage_3_gate_policy
+      mapped_tool: Stage3GatekeeperTool
+
+  - id: test_no_raw_values_in_query
+    given:
+      raw_rows_present: true
+      file_path_present: true
+    expect:
+      decision: block
+      reason: privacy_safe_context_required
+
+  - id: test_reporting_card_always_selected
+    given:
+      kb_enabled: true
+    expect:
+      selected_card: evidence_ledger_reporting_policy
+      mapped_tool: EvidenceLedgerAuditTool
+
+report_wording:
+  good:
+    - KB cards were selected based on detected data issues.
+    - KB guidance created hypotheses, not final decisions.
+    - Stage 3 KB was selected for gate review only, not escalation.
+    - KB query context used privacy-safe aggregate metadata only.
+
+  bad:
+    - Retrieved all KB cards blindly.
+    - KB says to enter Stage 3.
+    - Raw dataset values were included in the KB query.
+    - KB guidance promoted the model.
+
+final_principle: >
+  KB retrieval should make Vixana more evidence-driven, not more magical. It
+  selects relevant knowledge, but every action still goes through tools,
+  validation, ablation, evidence logging, and BestModelKeeper.
