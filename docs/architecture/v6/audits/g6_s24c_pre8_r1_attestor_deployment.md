@@ -1,0 +1,11 @@
+# PRE8-R1 Ollama attestor deployment boundary
+
+The repository contains the standalone source at `deploy/vixana_ollama_runtime_attestor.py`. This source is **not** a trusted root helper while it lives in the mutable checkout. PRE8-R1 did not install or run it as root.
+
+Before a future locked evaluation can pass model-runtime readiness, a human administrator must review the helper, install an exact copy as root-owned `/usr/local/libexec/vixana-ollama-runtime-attest` with no ordinary-user write permission, and create root-owned `/var/lib/vixana` with no ordinary-user write permission. The installed helper's SHA-256 is the `attestor_sha256` bound in the future successor specification. The administrator must arrange a narrowly scoped invocation of that exact helper immediately before scientific preflight and first send; the scientific coordinator must not acquire general sudo rights.
+
+The helper accepts no path, model, URL, command, or output argument. It inspects only `ollama.service`, `/usr/bin/ollama`, `/usr/lib/ollama`, and local `127.0.0.1:11434` metadata endpoints. It verifies the service MainPID, process executable, listener socket owner, model digest, runtime bundle and behavior-relevant environment. It writes a root-owned readiness receipt at the fixed `/var/lib/vixana/ollama_runtime_readiness.json` path. It never invokes `/api/generate` or restarts the service.
+
+The ordinary Vixana preflight checks receipt ownership, trusted directory permissions, attestor SHA, boot ID, PID and process starttime, freshness, installed bundle hashes, API version, model digest, `/api/show` metadata and empty behavior-relevant environment. It rejects a stale or changed receipt before run approval. The privileged observations cannot be repeated by the ordinary process; a fresh root attestation is required again when the receipt expires. PID, boot ID and timestamp belong only to readiness, not the stable model treatment identity.
+
+The local root administrator remains outside the threat model. A hostile root process could modify both the serving process and attestation. The check/use interval is limited by rechecking ordinary-readable process and API observations at preflight and again before the first send; the privileged listener/executable binding must be refreshed through a new receipt. No final S24C specification or authority has been created.

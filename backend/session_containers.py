@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import shutil
 import socket
@@ -68,6 +70,124 @@ class SessionContainerError(RuntimeError):
     pass
 
 
+class SessionRouteCustodyConflict(SessionContainerError):
+    reason_code = "AMBIGUOUS_DURABLE_HANDOFF"
+
+
+@dataclass(frozen=True)
+class SessionRunHandoff:
+    """Durable route evidence spanning remote admission and local registration."""
+
+    handoff_id: str
+    orchestrator_request_id: str
+    project_id: str
+    container_identity: str
+    route_owner_identity: str
+    status: str
+    created_at: str
+    remote_run_id: str | None = None
+    remote_admission_receipt_identity: str | None = None
+    remote_admission_receipt_digest: str | None = None
+    remote_dispatch_plan_identity: str | None = None
+    remote_dispatch_plan_digest: str | None = None
+    remote_architecture: str | None = None
+    remote_migration_policy_identity: str | None = None
+    remote_admission_sequence: int | None = None
+    remote_commitment_event_identity: str | None = None
+    failure_type: str | None = None
+    schema_version: str = "vixana.session-run-handoff/1.0"
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "vixana.session-run-handoff/1.0":
+            raise ValueError("unsupported session-run handoff schema")
+        if not self.handoff_id.startswith("route_handoff_"):
+            raise ValueError("route handoff identity is malformed")
+        if not self.orchestrator_request_id.startswith("request_"):
+            raise ValueError("route handoff requires an orchestrator request identity")
+        if not self.project_id.startswith("project_"):
+            raise ValueError("route handoff requires an exact project identity")
+        if self.route_owner_identity != self.project_id:
+            raise ValueError("route handoff owner differs from its project")
+        if self.status not in {
+            "PREPARED",
+            "REMOTE_ADMITTED",
+            "ROUTE_REGISTRATION_FAILED",
+            "ORPHANED_REMOTE_ADMISSION",
+            "COMMITTED",
+        }:
+            raise ValueError("route handoff status is unsupported")
+        remote_fields = (
+            self.remote_run_id,
+            self.remote_admission_receipt_identity,
+            self.remote_admission_receipt_digest,
+            self.remote_dispatch_plan_identity,
+            self.remote_dispatch_plan_digest,
+            self.remote_architecture,
+            self.remote_migration_policy_identity,
+            self.remote_admission_sequence,
+            self.remote_commitment_event_identity,
+        )
+        has_remote = all(remote_fields)
+        if self.status == "PREPARED" and any(remote_fields):
+            raise ValueError("prepared handoff cannot claim a remote admission")
+        if self.status != "PREPARED" and not has_remote:
+            raise ValueError("post-admission handoff requires exact remote custody")
+        if self.status != "PREPARED" and (
+            not str(self.remote_run_id).startswith("run_")
+            or not str(self.remote_admission_receipt_identity).startswith(
+                "migration_receipt_"
+            )
+            or not str(self.remote_dispatch_plan_identity).startswith(
+                "dispatch_plan_"
+            )
+            or not str(self.remote_commitment_event_identity).startswith(
+                "migration_event_"
+            )
+            or not str(self.remote_migration_policy_identity).startswith("migration:")
+            or int(self.remote_admission_sequence or 0) <= 0
+        ):
+            raise ValueError("post-admission handoff remote custody is malformed")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "handoff_id": self.handoff_id,
+            "orchestrator_request_id": self.orchestrator_request_id,
+            "project_id": self.project_id,
+            "container_identity": self.container_identity,
+            "route_owner_identity": self.route_owner_identity,
+            "status": self.status,
+            "created_at": self.created_at,
+            "remote_run_id": self.remote_run_id,
+            "remote_admission_receipt_identity": self.remote_admission_receipt_identity,
+            "remote_admission_receipt_digest": self.remote_admission_receipt_digest,
+            "remote_dispatch_plan_identity": self.remote_dispatch_plan_identity,
+            "remote_dispatch_plan_digest": self.remote_dispatch_plan_digest,
+            "remote_architecture": self.remote_architecture,
+            "remote_migration_policy_identity": self.remote_migration_policy_identity,
+            "remote_admission_sequence": self.remote_admission_sequence,
+            "remote_commitment_event_identity": self.remote_commitment_event_identity,
+            "failure_type": self.failure_type,
+        }
+
+    @property
+    def digest(self) -> str:
+        encoded = json.dumps(
+            self.to_dict(), sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+
+@dataclass(frozen=True)
+class SessionRouteResolution:
+    run_id: str
+    project: SessionProject | None
+    custody: SessionRunHandoff | None
+    stale_project_id: str | None = None
+    recovered: bool = False
+    failure_reason: str | None = None
+
+
 class SessionContainerManager:
     """Local Docker orchestrator for project-scoped Vixana worker containers."""
 
@@ -83,8 +203,10 @@ class SessionContainerManager:
         self.db_path = Path(db_path)
         self.image_name = image_name or os.getenv("VIXANA_SESSION_WORKER_IMAGE", "vixana-session-worker:latest")
         self.workspace_root = Path(workspace_root or os.getenv("VIXANA_SESSION_WORKSPACE_ROOT", self.root_dir / ".vixana_sessions")).resolve()
+        self.handoff_root = self.workspace_root / "_route_handoffs"
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.workspace_root.mkdir(parents=True, exist_ok=True)
+        self.handoff_root.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
     @property
@@ -128,6 +250,96 @@ class SessionContainerManager:
                 CREATE TABLE IF NOT EXISTS session_runs (
                     run_id TEXT PRIMARY KEY,
                     project_id TEXT NOT NULL,
+                    handoff_id TEXT,
+                    orchestrator_request_id TEXT,
+                    container_identity TEXT,
+                    route_owner_identity TEXT,
+                    handoff_status TEXT,
+                    handoff_created_at TEXT,
+                    handoff_schema_version TEXT,
+                    handoff_failure_type TEXT,
+                    remote_admission_receipt_identity TEXT,
+                    remote_admission_receipt_digest TEXT,
+                    remote_dispatch_plan_identity TEXT,
+                    remote_dispatch_plan_digest TEXT,
+                    remote_architecture TEXT,
+                    remote_migration_policy_identity TEXT,
+                    remote_admission_sequence INTEGER,
+                    remote_commitment_event_identity TEXT,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            run_columns = {
+                str(row["name"])
+                for row in conn.execute("PRAGMA table_info(session_runs)").fetchall()
+            }
+            for column, declaration in (
+                ("handoff_id", "TEXT"),
+                ("orchestrator_request_id", "TEXT"),
+                ("container_identity", "TEXT"),
+                ("route_owner_identity", "TEXT"),
+                ("handoff_status", "TEXT"),
+                ("handoff_created_at", "TEXT"),
+                ("handoff_schema_version", "TEXT"),
+                ("handoff_failure_type", "TEXT"),
+                ("remote_admission_receipt_identity", "TEXT"),
+                ("remote_admission_receipt_digest", "TEXT"),
+                ("remote_dispatch_plan_identity", "TEXT"),
+                ("remote_dispatch_plan_digest", "TEXT"),
+                ("remote_architecture", "TEXT"),
+                ("remote_migration_policy_identity", "TEXT"),
+                ("remote_admission_sequence", "INTEGER"),
+                ("remote_commitment_event_identity", "TEXT"),
+            ):
+                if column not in run_columns:
+                    conn.execute(
+                        f"ALTER TABLE session_runs ADD COLUMN {column} {declaration}"
+                    )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS session_run_orphans (
+                    handoff_id TEXT PRIMARY KEY,
+                    orchestrator_request_id TEXT NOT NULL,
+                    project_id TEXT NOT NULL,
+                    container_identity TEXT NOT NULL,
+                    route_owner_identity TEXT NOT NULL,
+                    remote_run_id TEXT NOT NULL,
+                    remote_admission_receipt_identity TEXT NOT NULL,
+                    remote_admission_receipt_digest TEXT NOT NULL,
+                    remote_dispatch_plan_identity TEXT NOT NULL,
+                    remote_dispatch_plan_digest TEXT NOT NULL,
+                    remote_architecture TEXT NOT NULL,
+                    remote_migration_policy_identity TEXT NOT NULL,
+                    remote_admission_sequence INTEGER NOT NULL,
+                    remote_commitment_event_identity TEXT NOT NULL,
+                    failure_type TEXT NOT NULL,
+                    evidence_digest TEXT NOT NULL,
+                    recovery_status TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+            orphan_columns = {
+                str(row["name"])
+                for row in conn.execute(
+                    "PRAGMA table_info(session_run_orphans)"
+                ).fetchall()
+            }
+            if "evidence_digest" not in orphan_columns:
+                conn.execute(
+                    "ALTER TABLE session_run_orphans "
+                    "ADD COLUMN evidence_digest TEXT NOT NULL DEFAULT ''"
+                )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS session_run_mapping_quarantine (
+                    quarantine_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    stale_project_id TEXT NOT NULL,
+                    authoritative_project_id TEXT,
+                    reason TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 )
                 """
@@ -184,20 +396,573 @@ class SessionContainerManager:
             rows = conn.execute("SELECT * FROM session_projects ORDER BY updated_at DESC").fetchall()
         return [self._row_to_project(row).to_dict() for row in rows]
 
-    def record_run(self, run_id: str, project_id: str) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                "INSERT OR REPLACE INTO session_runs (run_id, project_id, created_at) VALUES (?, ?, ?)",
-                (run_id, project_id, _utc_now()),
+    def record_run(
+        self,
+        run_id: str,
+        project_id: str,
+        *,
+        custody: SessionRunHandoff | None = None,
+    ) -> None:
+        if custody is not None and (
+            custody.remote_run_id != run_id
+            or custody.project_id != project_id
+            or custody.route_owner_identity != project_id
+            or custody.status == "PREPARED"
+        ):
+            raise SessionContainerError(
+                "run route registration differs from durable handoff custody"
             )
+        with self._connect() as conn:
+            project = conn.execute(
+                "SELECT 1 FROM session_projects WHERE project_id = ?", (project_id,)
+            ).fetchone()
+            if project is None:
+                raise SessionContainerError(
+                    "run route cannot reference an unknown session-container project"
+                )
+            existing = conn.execute(
+                "SELECT * FROM session_runs WHERE run_id = ?", (run_id,)
+            ).fetchone()
+            if existing is not None and str(existing["project_id"]) != project_id:
+                raise SessionContainerError(
+                    "run is already bound to a different session-container owner"
+                )
+            if existing is None:
+                conn.execute(
+                    """
+                    INSERT INTO session_runs (
+                        run_id, project_id, handoff_id,
+                        orchestrator_request_id, container_identity,
+                        route_owner_identity, handoff_status,
+                        handoff_created_at, handoff_schema_version,
+                        handoff_failure_type,
+                        remote_admission_receipt_identity,
+                        remote_admission_receipt_digest,
+                        remote_dispatch_plan_identity,
+                        remote_dispatch_plan_digest, remote_architecture,
+                        remote_migration_policy_identity,
+                        remote_admission_sequence,
+                        remote_commitment_event_identity, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        run_id,
+                        project_id,
+                        custody.handoff_id if custody else None,
+                        custody.orchestrator_request_id if custody else None,
+                        custody.container_identity if custody else None,
+                        custody.route_owner_identity if custody else None,
+                        custody.status if custody else None,
+                        custody.created_at if custody else None,
+                        custody.schema_version if custody else None,
+                        custody.failure_type if custody else None,
+                        custody.remote_admission_receipt_identity if custody else None,
+                        custody.remote_admission_receipt_digest if custody else None,
+                        custody.remote_dispatch_plan_identity if custody else None,
+                        custody.remote_dispatch_plan_digest if custody else None,
+                        custody.remote_architecture if custody else None,
+                        custody.remote_migration_policy_identity if custody else None,
+                        custody.remote_admission_sequence if custody else None,
+                        custody.remote_commitment_event_identity if custody else None,
+                        _utc_now(),
+                    ),
+                )
+            elif custody is not None and not self._mapping_matches_custody(
+                existing, custody
+            ):
+                raise SessionContainerError(
+                    "existing run route differs from durable handoff custody"
+                )
             conn.execute("UPDATE session_projects SET updated_at = ? WHERE project_id = ?", (_utc_now(), project_id))
 
-    def project_for_run(self, run_id: str) -> SessionProject | None:
+    def prepare_run_handoff(
+        self,
+        *,
+        orchestrator_request_id: str,
+        project: SessionProject,
+    ) -> SessionRunHandoff:
+        identity_body = {
+            "orchestrator_request_id": orchestrator_request_id,
+            "project_id": project.project_id,
+            "container_identity": project.container_name,
+            "route_owner_identity": project.project_id,
+        }
+        encoded = json.dumps(
+            identity_body, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        handoff = SessionRunHandoff(
+            handoff_id=f"route_handoff_{hashlib.sha256(encoded).hexdigest()[:24]}",
+            orchestrator_request_id=orchestrator_request_id,
+            project_id=project.project_id,
+            container_identity=project.container_name,
+            route_owner_identity=project.project_id,
+            status="PREPARED",
+            created_at=_utc_now(),
+        )
+        self._write_handoff(handoff, "prepared")
+        return handoff
+
+    def record_remote_admission(
+        self,
+        prepared: SessionRunHandoff,
+        *,
+        run_id: str,
+        admission_receipt_identity: str,
+        admission_receipt_digest: str,
+        dispatch_plan_identity: str,
+        dispatch_plan_digest: str,
+        architecture: str,
+        migration_policy_identity: str,
+        admission_sequence: int,
+        commitment_event_identity: str,
+    ) -> SessionRunHandoff:
+        if prepared.status != "PREPARED":
+            raise SessionContainerError("remote admission requires a prepared handoff")
+        handoff = SessionRunHandoff(
+            handoff_id=prepared.handoff_id,
+            orchestrator_request_id=prepared.orchestrator_request_id,
+            project_id=prepared.project_id,
+            container_identity=prepared.container_identity,
+            route_owner_identity=prepared.route_owner_identity,
+            status="REMOTE_ADMITTED",
+            created_at=prepared.created_at,
+            remote_run_id=run_id,
+            remote_admission_receipt_identity=admission_receipt_identity,
+            remote_admission_receipt_digest=admission_receipt_digest,
+            remote_dispatch_plan_identity=dispatch_plan_identity,
+            remote_dispatch_plan_digest=dispatch_plan_digest,
+            remote_architecture=architecture,
+            remote_migration_policy_identity=migration_policy_identity,
+            remote_admission_sequence=admission_sequence,
+            remote_commitment_event_identity=commitment_event_identity,
+        )
+        self._write_handoff(handoff, "remote_admitted")
+        return handoff
+
+    def mark_handoff_registration_failed(
+        self,
+        remote: SessionRunHandoff,
+        *,
+        failure: Exception,
+    ) -> SessionRunHandoff:
+        failed = self._advance_handoff(
+            remote,
+            status="ROUTE_REGISTRATION_FAILED",
+            failure_type=type(failure).__name__,
+        )
+        self._write_handoff(failed, "route_registration_failed")
+        return failed
+
+    def mark_handoff_committed(
+        self, remote: SessionRunHandoff
+    ) -> SessionRunHandoff:
+        committed = self._advance_handoff(remote, status="COMMITTED")
+        self._write_handoff(committed, "committed")
+        return committed
+
+    def record_orphaned_remote_admission(
+        self,
+        prepared: SessionRunHandoff,
+        *,
+        run_id: str,
+        admission_receipt_identity: str,
+        admission_receipt_digest: str,
+        dispatch_plan_identity: str,
+        dispatch_plan_digest: str,
+        architecture: str,
+        migration_policy_identity: str,
+        admission_sequence: int,
+        commitment_event_identity: str,
+        failure_stage: str,
+    ) -> SessionRunHandoff:
+        """Persist independent recovery evidence when primary handoff fails."""
+
+        orphan = SessionRunHandoff(
+            handoff_id=prepared.handoff_id,
+            orchestrator_request_id=prepared.orchestrator_request_id,
+            project_id=prepared.project_id,
+            container_identity=prepared.container_identity,
+            route_owner_identity=prepared.route_owner_identity,
+            status="ORPHANED_REMOTE_ADMISSION",
+            created_at=prepared.created_at,
+            remote_run_id=run_id,
+            remote_admission_receipt_identity=admission_receipt_identity,
+            remote_admission_receipt_digest=admission_receipt_digest,
+            remote_dispatch_plan_identity=dispatch_plan_identity,
+            remote_dispatch_plan_digest=dispatch_plan_digest,
+            remote_architecture=architecture,
+            remote_migration_policy_identity=migration_policy_identity,
+            remote_admission_sequence=admission_sequence,
+            remote_commitment_event_identity=commitment_event_identity,
+            failure_type=failure_stage,
+        )
+        now = _utc_now()
         with self._connect() as conn:
-            row = conn.execute("SELECT project_id FROM session_runs WHERE run_id = ?", (run_id,)).fetchone()
-        if not row:
+            existing = conn.execute(
+                "SELECT * FROM session_run_orphans WHERE handoff_id = ?",
+                (orphan.handoff_id,),
+            ).fetchone()
+            if existing is not None:
+                committed = self._orphan_row_to_handoff(existing)
+                if committed.digest != orphan.digest:
+                    raise SessionContainerError(
+                        "orphan recovery identity already contains different evidence"
+                    )
+                return committed
+            conn.execute(
+                """
+                INSERT INTO session_run_orphans (
+                    handoff_id, orchestrator_request_id, project_id,
+                    container_identity, route_owner_identity, remote_run_id,
+                    remote_admission_receipt_identity,
+                    remote_admission_receipt_digest,
+                    remote_dispatch_plan_identity, remote_dispatch_plan_digest,
+                    remote_architecture, remote_migration_policy_identity,
+                    remote_admission_sequence, remote_commitment_event_identity,
+                    failure_type, evidence_digest, recovery_status,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    orphan.handoff_id,
+                    orphan.orchestrator_request_id,
+                    orphan.project_id,
+                    orphan.container_identity,
+                    orphan.route_owner_identity,
+                    orphan.remote_run_id,
+                    orphan.remote_admission_receipt_identity,
+                    orphan.remote_admission_receipt_digest,
+                    orphan.remote_dispatch_plan_identity,
+                    orphan.remote_dispatch_plan_digest,
+                    orphan.remote_architecture,
+                    orphan.remote_migration_policy_identity,
+                    orphan.remote_admission_sequence,
+                    orphan.remote_commitment_event_identity,
+                    orphan.failure_type,
+                    orphan.digest,
+                    "PENDING_RECONCILIATION",
+                    orphan.created_at,
+                    now,
+                ),
+            )
+        return orphan
+
+    def authoritative_handoff_for_run(
+        self, run_id: str
+    ) -> SessionRunHandoff | None:
+        candidates: list[SessionRunHandoff] = []
+        for path in sorted(self.handoff_root.glob("*.remote_admitted.json")):
+            handoff = self._read_handoff(path)
+            if handoff.remote_run_id == run_id:
+                candidates.append(handoff)
+        with self._connect() as conn:
+            orphan_rows = conn.execute(
+                "SELECT * FROM session_run_orphans WHERE remote_run_id = ?",
+                (run_id,),
+            ).fetchall()
+        candidates.extend(self._orphan_row_to_handoff(row) for row in orphan_rows)
+        if not candidates:
             return None
-        return self.get_project(str(row["project_id"]))
+        identities = {
+            json.dumps(
+                item.to_dict(), sort_keys=True, separators=(",", ":")
+            )
+            for item in candidates
+        }
+        if len(identities) != 1:
+            raise SessionRouteCustodyConflict(
+                "conflicting durable route custody exists for one admitted run"
+            )
+        return candidates[0]
+
+    def resolve_run_route(self, run_id: str) -> SessionRouteResolution:
+        """Validate the route cache against durable custody and reconcile it."""
+
+        mapping_record = self._mapping_record(run_id)
+        mapped_project_id = (
+            str(mapping_record["project_id"])
+            if mapping_record is not None
+            else None
+        )
+        mapping = (
+            self.get_project(mapped_project_id)
+            if mapped_project_id is not None
+            else None
+        )
+        try:
+            custody = self.authoritative_handoff_for_run(run_id)
+        except SessionRouteCustodyConflict:
+            if mapped_project_id is not None:
+                self._quarantine_run_mapping(
+                    run_id=run_id,
+                    stale_project_id=mapped_project_id,
+                    authoritative_project_id=None,
+                    reason="AMBIGUOUS_DURABLE_HANDOFF",
+                )
+            raise
+        if custody is None:
+            if mapped_project_id is not None:
+                self._quarantine_run_mapping(
+                    run_id=run_id,
+                    stale_project_id=mapped_project_id,
+                    authoritative_project_id=None,
+                    reason="MISSING_DURABLE_HANDOFF",
+                )
+                return SessionRouteResolution(
+                    run_id=run_id,
+                    project=None,
+                    custody=None,
+                    stale_project_id=mapped_project_id,
+                    failure_reason="MISSING_DURABLE_HANDOFF",
+                )
+            return SessionRouteResolution(run_id=run_id, project=None, custody=None)
+
+        stale_project_id = None
+        if mapping_record is not None and not self._mapping_matches_custody(
+            mapping_record, custody
+        ):
+            stale_project_id = mapped_project_id
+            self._quarantine_run_mapping(
+                run_id=run_id,
+                stale_project_id=mapped_project_id,
+                authoritative_project_id=custody.project_id,
+                reason="STALE_ROUTE_MAPPING",
+            )
+            mapping_record = None
+            mapped_project_id = None
+            mapping = None
+
+        project = self.get_project(custody.project_id)
+        if (
+            project is None
+            or project.container_name != custody.container_identity
+            or custody.route_owner_identity != custody.project_id
+            or custody.remote_run_id != run_id
+        ):
+            if mapped_project_id is not None:
+                self._quarantine_run_mapping(
+                    run_id=run_id,
+                    stale_project_id=mapped_project_id,
+                    authoritative_project_id=custody.project_id,
+                    reason="DURABLE_ROUTE_OWNER_UNAVAILABLE",
+                )
+            return SessionRouteResolution(
+                run_id=run_id,
+                project=None,
+                custody=custody,
+                stale_project_id=stale_project_id,
+                failure_reason="DURABLE_ROUTE_OWNER_UNAVAILABLE",
+            )
+
+        recovered = mapping is None
+        if mapping is None:
+            self.record_run(run_id, custody.project_id, custody=custody)
+        try:
+            self.mark_handoff_committed(custody)
+        except SessionContainerError:
+            # The exact database mapping is already restored. The primary
+            # handoff receipt may remain in its earlier immutable phase.
+            pass
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE session_run_orphans
+                SET recovery_status = ?, updated_at = ?
+                WHERE remote_run_id = ?
+                """,
+                ("RECONCILED", _utc_now(), run_id),
+            )
+        return SessionRouteResolution(
+            run_id=run_id,
+            project=project,
+            custody=custody,
+            stale_project_id=stale_project_id,
+            recovered=recovered,
+        )
+
+    def recover_run_route(self, run_id: str) -> SessionProject | None:
+        """Rebuild one missing route from durable remote-admission evidence."""
+
+        resolution = self.resolve_run_route(run_id)
+        if resolution.failure_reason is not None:
+            raise SessionContainerError(resolution.failure_reason)
+        return resolution.project
+
+    def project_for_run(self, run_id: str) -> SessionProject | None:
+        project_id = self._mapped_project_id(run_id)
+        return self.get_project(project_id) if project_id is not None else None
+
+    def _mapped_project_id(self, run_id: str) -> str | None:
+        row = self._mapping_record(run_id)
+        return None if row is None else str(row["project_id"])
+
+    def _mapping_record(self, run_id: str) -> sqlite3.Row | None:
+        with self._connect() as conn:
+            return conn.execute(
+                "SELECT * FROM session_runs WHERE run_id = ?", (run_id,)
+            ).fetchone()
+
+    @staticmethod
+    def _mapping_matches_custody(
+        row: sqlite3.Row,
+        custody: SessionRunHandoff,
+    ) -> bool:
+        return (
+            str(row["run_id"]) == custody.remote_run_id
+            and str(row["project_id"]) == custody.project_id
+            and str(row["handoff_id"]) == custody.handoff_id
+            and str(row["orchestrator_request_id"])
+            == custody.orchestrator_request_id
+            and str(row["container_identity"]) == custody.container_identity
+            and str(row["route_owner_identity"]) == custody.route_owner_identity
+            and str(row["handoff_status"]) == custody.status
+            and str(row["handoff_created_at"]) == custody.created_at
+            and str(row["handoff_schema_version"]) == custody.schema_version
+            and str(row["handoff_failure_type"]) == str(custody.failure_type)
+            and str(row["remote_admission_receipt_identity"])
+            == custody.remote_admission_receipt_identity
+            and str(row["remote_admission_receipt_digest"])
+            == custody.remote_admission_receipt_digest
+            and str(row["remote_dispatch_plan_identity"])
+            == custody.remote_dispatch_plan_identity
+            and str(row["remote_dispatch_plan_digest"])
+            == custody.remote_dispatch_plan_digest
+            and str(row["remote_architecture"]) == custody.remote_architecture
+            and str(row["remote_migration_policy_identity"])
+            == custody.remote_migration_policy_identity
+            and int(row["remote_admission_sequence"] or 0)
+            == custody.remote_admission_sequence
+            and str(row["remote_commitment_event_identity"])
+            == custody.remote_commitment_event_identity
+        )
+
+    def _advance_handoff(
+        self,
+        handoff: SessionRunHandoff,
+        *,
+        status: str,
+        failure_type: str | None = None,
+    ) -> SessionRunHandoff:
+        return SessionRunHandoff(
+            handoff_id=handoff.handoff_id,
+            orchestrator_request_id=handoff.orchestrator_request_id,
+            project_id=handoff.project_id,
+            container_identity=handoff.container_identity,
+            route_owner_identity=handoff.route_owner_identity,
+            status=status,
+            created_at=handoff.created_at,
+            remote_run_id=handoff.remote_run_id,
+            remote_admission_receipt_identity=handoff.remote_admission_receipt_identity,
+            remote_admission_receipt_digest=handoff.remote_admission_receipt_digest,
+            remote_dispatch_plan_identity=handoff.remote_dispatch_plan_identity,
+            remote_dispatch_plan_digest=handoff.remote_dispatch_plan_digest,
+            remote_architecture=handoff.remote_architecture,
+            remote_migration_policy_identity=handoff.remote_migration_policy_identity,
+            remote_admission_sequence=handoff.remote_admission_sequence,
+            remote_commitment_event_identity=handoff.remote_commitment_event_identity,
+            failure_type=failure_type,
+        )
+
+    def _orphan_row_to_handoff(self, row: sqlite3.Row) -> SessionRunHandoff:
+        handoff = SessionRunHandoff(
+            handoff_id=str(row["handoff_id"]),
+            orchestrator_request_id=str(row["orchestrator_request_id"]),
+            project_id=str(row["project_id"]),
+            container_identity=str(row["container_identity"]),
+            route_owner_identity=str(row["route_owner_identity"]),
+            status="ORPHANED_REMOTE_ADMISSION",
+            created_at=str(row["created_at"]),
+            remote_run_id=str(row["remote_run_id"]),
+            remote_admission_receipt_identity=str(
+                row["remote_admission_receipt_identity"]
+            ),
+            remote_admission_receipt_digest=str(
+                row["remote_admission_receipt_digest"]
+            ),
+            remote_dispatch_plan_identity=str(row["remote_dispatch_plan_identity"]),
+            remote_dispatch_plan_digest=str(row["remote_dispatch_plan_digest"]),
+            remote_architecture=str(row["remote_architecture"]),
+            remote_migration_policy_identity=str(
+                row["remote_migration_policy_identity"]
+            ),
+            remote_admission_sequence=int(row["remote_admission_sequence"]),
+            remote_commitment_event_identity=str(
+                row["remote_commitment_event_identity"]
+            ),
+            failure_type=str(row["failure_type"]),
+        )
+        evidence_digest = str(row["evidence_digest"])
+        if not evidence_digest or evidence_digest != handoff.digest:
+            raise SessionContainerError(
+                "orphaned remote-admission evidence digest differs"
+            )
+        return handoff
+
+    def _quarantine_run_mapping(
+        self,
+        *,
+        run_id: str,
+        stale_project_id: str,
+        authoritative_project_id: str | None,
+        reason: str,
+    ) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM session_runs WHERE run_id = ?", (run_id,))
+            conn.execute(
+                """
+                INSERT INTO session_run_mapping_quarantine (
+                    run_id, stale_project_id, authoritative_project_id,
+                    reason, created_at
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    stale_project_id,
+                    authoritative_project_id,
+                    reason,
+                    _utc_now(),
+                ),
+            )
+
+    def _handoff_path(self, handoff_id: str, phase: str) -> Path:
+        return self.handoff_root / f"{handoff_id}.{phase}.json"
+
+    def _write_handoff(self, handoff: SessionRunHandoff, phase: str) -> None:
+        path = self._handoff_path(handoff.handoff_id, phase)
+        payload = handoff.to_dict()
+        payload["record_digest"] = handoff.digest
+        serialized = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+        if path.exists():
+            existing = self._read_handoff(path)
+            if existing.digest != handoff.digest:
+                raise SessionContainerError(
+                    "route handoff phase already contains different evidence"
+                )
+            return
+        try:
+            with path.open("x", encoding="utf-8") as handle:
+                handle.write(serialized)
+        except FileExistsError:
+            existing = self._read_handoff(path)
+            if existing.digest != handoff.digest:
+                raise SessionContainerError(
+                    "route handoff phase raced with different evidence"
+                )
+
+    def _read_handoff(self, path: Path) -> SessionRunHandoff:
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            expected = str(raw.pop("record_digest"))
+            handoff = SessionRunHandoff(**raw)
+        except Exception as exc:
+            raise SessionContainerError(
+                f"invalid durable route handoff: {path.name}"
+            ) from exc
+        if handoff.digest != expected:
+            raise SessionContainerError(
+                f"durable route handoff digest mismatch: {path.name}"
+            )
+        return handoff
 
     def stop_project(self, project_id: str) -> dict[str, Any]:
         project = self.require_project(project_id)

@@ -21,7 +21,7 @@ import pandas as pd
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, Body
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from sklearn.preprocessing import LabelEncoder
 
@@ -93,11 +93,64 @@ from .runtime.architecture_mode import (
     is_legacy_linear,
     is_v4_pipeline,
     is_v5_pipeline,
+    is_v6_pipeline,
     refuse_if_ungoverned,
     resolve_architecture_mode,
 )
+from .automl.v6.authorization import WorkloadKind
+from .automl.v6.canonical import canonical_digest, to_primitive
+from .automl.v6.gate5_types import (
+    AdmissionCommitment,
+    AdmissionDecisionCode,
+    ArchitectureDispatchPlan,
+    ArchitectureIntegrityError,
+    ArchitectureStatusEnvelope,
+    ExecutionLocation,
+    ExecutionRouteIdentity,
+    MigrationEventType,
+    MigrationPolicy,
+    MigrationReceipt,
+    dispatch_plan_from_dict,
+    execution_route_from_dict,
+    migration_receipt_from_dict,
+)
+from .automl.v6.migration import (
+    MigrationAdmissionAuthority,
+    MigrationAdmissionRequest,
+    input_contract_digest,
+)
+from .automl.v6.migration_ledger import MigrationEventLedger
+from .automl.v6.gate5_inputs import (
+    context_identities_digest,
+    context_paths_digest,
+    digest_path,
+    digest_stream_preserving_position,
+)
+from .automl.v6.gate5_custody import (
+    GATE5_CUSTODY_FILENAME,
+    PersistedGate5Custody,
+    load_gate5_custody,
+    write_gate5_custody,
+)
+from .automl.v6.production_dispatch import (
+    AdapterRegistration,
+    ArchitectureAdapterRegistry,
+    classify_production_completion_state,
+    ProductionAdapterResult,
+    ProductionArchitectureAdapter,
+    ProductionDispatchAuthority,
+    ProductionExecutionRequest,
+    refusal_envelope,
+)
 from .runtime.hybrid_v3_pipeline import run_hybrid_v3_pipeline
-from .session_containers import SessionContainerError, SessionContainerManager
+from .session_containers import (
+    SessionContainerError,
+    SessionContainerManager,
+    SessionProject,
+    SessionRouteCustodyConflict,
+    SessionRouteResolution,
+    SessionRunHandoff,
+)
 from .llm import AgentModelRole, SharedOllamaClient, get_default_coder_model, get_default_reasoning_model
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -110,6 +163,29 @@ OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 mlflow.set_tracking_uri("file:./mlruns")
 logger = logging.getLogger(__name__)
+
+GATE5_MIGRATION_LEDGER = MigrationEventLedger(OUTPUTS_DIR / "_migration")
+GATE5_MIGRATION_AUTHORITY = MigrationAdmissionAuthority(
+    policy=MigrationPolicy(),
+    ledger=GATE5_MIGRATION_LEDGER,
+)
+GATE5_REQUEST_WORKLOAD = WorkloadKind.TRAINING_WORKER
+GATE5_ADAPTER_REGISTRY: ArchitectureAdapterRegistry | None = None
+GATE5_DISPATCH_AUTHORITY: ProductionDispatchAuthority | None = None
+
+
+def _gate5_setup_checkpoint(stage: str) -> None:
+    """Stable instrumentation seam for post-admission setup stages."""
+
+    if not stage:
+        raise ValueError("Gate 5 setup stage is required")
+
+
+def _gate5_resume_checkpoint(stage: str) -> None:
+    """Stable fault-injection seam for post-custody resume setup."""
+
+    if not stage:
+        raise ValueError("Gate 5 resume stage is required")
 
 app = FastAPI(title="Vixana Backend")
 allowed_origins = ["*"]
@@ -273,11 +349,251 @@ def _proxy_json_to_worker(method: str, project_id: str, path: str, **kwargs) -> 
     return payload
 
 
+def _record_route_custody_failure(
+    *,
+    run_id: str,
+    reason_code: str,
+    detail: str,
+    custody: SessionRunHandoff | None = None,
+    receipt: MigrationReceipt | None = None,
+    plan: ArchitectureDispatchPlan | None = None,
+    stale_project_id: str | None = None,
+    recovered: bool = False,
+    terminal: bool,
+    failure_stage: str = "ROUTE_CUSTODY_VERIFICATION",
+) -> None:
+    state = RUNS.get(run_id)
+    receipt_payload = state.get("migration_receipt", {}) if state else {}
+    plan_payload = state.get("dispatch_plan", {}) if state else {}
+    policy_identity = (
+        custody.remote_migration_policy_identity
+        if custody is not None
+        else (
+            receipt.migration_policy_identity
+            if receipt is not None
+            else receipt_payload.get("migration_policy_identity")
+        )
+    ) or GATE5_MIGRATION_AUTHORITY.policy.identity.value
+    refs = tuple(
+        value
+        for value in (
+            custody.handoff_id if custody else None,
+            (
+                custody.remote_admission_receipt_identity
+                if custody
+                else receipt.receipt_id if receipt is not None else receipt_payload.get("receipt_id")
+            ),
+            (
+                custody.remote_dispatch_plan_identity
+                if custody
+                else plan.plan_id if plan is not None else plan_payload.get("plan_id")
+            ),
+        )
+        if isinstance(value, str) and value
+    )
+    payload = {
+        "reason_code": reason_code,
+        "failure_stage": failure_stage,
+        "detail": detail[:500],
+        "stale_project_id": stale_project_id,
+        "authoritative_project_id": custody.project_id if custody else None,
+        "remote_run_id": custody.remote_run_id if custody else run_id,
+        "remote_architecture": (
+            custody.remote_architecture
+            if custody
+            else plan.architecture if plan is not None else None
+        ),
+        "recovered": recovered,
+    }
+    duplicate = any(
+        event.run_id == run_id
+        and event.event_type is MigrationEventType.ARCHITECTURE_INTEGRITY_FAILURE
+        and event.payload.get("reason_code") == reason_code
+        for event in GATE5_MIGRATION_AUTHORITY.ledger.events[-4:]
+    )
+    if not duplicate:
+        GATE5_MIGRATION_AUTHORITY.ledger.append(
+            MigrationEventType.ARCHITECTURE_INTEGRITY_FAILURE,
+            request_id=(custody.orchestrator_request_id if custody else None),
+            run_id=run_id,
+            migration_policy_identity=str(policy_identity),
+            evidence_refs=refs,
+            payload=payload,
+        )
+    if terminal:
+        has_failure = any(
+            event.run_id == run_id
+            and event.event_type is MigrationEventType.RUN_FAILED
+            and event.payload.get("reason_code") == reason_code
+            for event in GATE5_MIGRATION_AUTHORITY.ledger.events[-4:]
+        )
+        if not has_failure:
+            GATE5_MIGRATION_AUTHORITY.ledger.append(
+                MigrationEventType.RUN_FAILED,
+                request_id=(custody.orchestrator_request_id if custody else None),
+                run_id=run_id,
+                migration_policy_identity=str(policy_identity),
+                evidence_refs=refs,
+                payload=payload,
+            )
+        if state is not None:
+            state["status"] = "failed"
+            state["stage"] = "failed"
+            state["error"] = detail[:500]
+            state["gate5_failure_stage"] = failure_stage
+
+
+def _resolve_authoritative_container_route(
+    run_id: str,
+    *,
+    failure_stage: str = "ROUTE_CUSTODY_VERIFICATION",
+) -> SessionProject | None:
+    try:
+        resolution: SessionRouteResolution = SESSION_CONTAINERS.resolve_run_route(
+            run_id
+        )
+    except SessionContainerError as exc:
+        _record_route_custody_failure(
+            run_id=run_id,
+            reason_code=(
+                exc.reason_code
+                if isinstance(exc, SessionRouteCustodyConflict)
+                else "ROUTE_CUSTODY_INVALID"
+            ),
+            detail=str(exc),
+            terminal=True,
+            failure_stage=failure_stage,
+        )
+        raise HTTPException(
+            status_code=409,
+            detail=f"session-container route custody failed closed: {exc}",
+        ) from exc
+    if resolution.stale_project_id is not None:
+        _record_route_custody_failure(
+            run_id=run_id,
+            reason_code="STALE_ROUTE_MAPPING",
+            detail="runtime route mapping differed from durable handoff custody",
+            custody=resolution.custody,
+            stale_project_id=resolution.stale_project_id,
+            recovered=resolution.project is not None,
+            terminal=resolution.project is None,
+            failure_stage=failure_stage,
+        )
+    if resolution.failure_reason is not None:
+        _record_route_custody_failure(
+            run_id=run_id,
+            reason_code=resolution.failure_reason,
+            detail="authoritative session-container route could not be reconstructed",
+            custody=resolution.custody,
+            stale_project_id=resolution.stale_project_id,
+            terminal=True,
+            failure_stage=failure_stage,
+        )
+        raise HTTPException(
+            status_code=409,
+            detail=f"session-container route custody failed closed: {resolution.failure_reason}",
+        )
+    return resolution.project
+
+
 def _project_id_for_run_or_404(run_id: str) -> str:
-    project = SESSION_CONTAINERS.project_for_run(run_id)
+    project = _resolve_authoritative_container_route(run_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Run not found in session container registry")
     return project.project_id
+
+
+def _committed_route_for_run(run_id: str) -> ExecutionRouteIdentity | None:
+    """Return Gate 5 route custody without consulting current routing config."""
+
+    state = RUNS.get(run_id)
+    if state is not None and state.get("resolution_source") == "gate5_admission_receipt":
+        custody_path = OUTPUTS_DIR / run_id / GATE5_CUSTODY_FILENAME
+        if not custody_path.is_file():
+            raise ArchitectureIntegrityError(
+                "admitted run is missing committed execution-route custody"
+            )
+        custody = load_gate5_custody(
+            OUTPUTS_DIR / run_id,
+            run_id=run_id,
+        )
+        committed_plan = custody.dispatch_plan
+        raw_route = state.get("execution_route")
+        projected_route = (
+            execution_route_from_dict(raw_route)
+            if isinstance(raw_route, dict)
+            else None
+        )
+        raw_plan = state.get("dispatch_plan")
+        if isinstance(raw_plan, dict):
+            projected_plan = dispatch_plan_from_dict(raw_plan)
+            if projected_plan.digest != committed_plan.digest:
+                raise ArchitectureIntegrityError(
+                    "projected dispatch plan differs from committed route custody"
+                )
+        committed_route = committed_plan.execution_route
+        if projected_route is not None and projected_route.digest != committed_route.digest:
+            raise ArchitectureIntegrityError(
+                "projected execution route differs from committed dispatch custody"
+            )
+        return committed_route
+    custody_path = OUTPUTS_DIR / run_id / GATE5_CUSTODY_FILENAME
+    if custody_path.is_file():
+        return load_gate5_custody(OUTPUTS_DIR / run_id, run_id=run_id).dispatch_plan.execution_route
+    return None
+
+
+def _proxy_project_for_run(
+    run_id: str,
+    *,
+    failure_stage: str = "ROUTE_CUSTODY_VERIFICATION",
+) -> str | None:
+    """Return an exact container owner, or None for a committed local run."""
+
+    try:
+        route = _committed_route_for_run(run_id)
+    except (ArchitectureIntegrityError, ValueError, KeyError) as exc:
+        _record_route_custody_failure(
+            run_id=run_id,
+            reason_code="LOCAL_ROUTE_CUSTODY_INVALID",
+            detail=str(exc),
+            terminal=True,
+            failure_stage=failure_stage,
+        )
+        raise HTTPException(
+            status_code=409,
+            detail=f"run execution-route custody is invalid: {exc}",
+        ) from exc
+    if route is not None:
+        if route.location is ExecutionLocation.LOCAL_BACKEND:
+            return None
+        if SESSION_CONTAINERS.role != "orchestrator":
+            return None
+        project = _resolve_authoritative_container_route(
+            run_id, failure_stage=failure_stage
+        )
+        if project is None or project.project_id != route.owner_identity:
+            _record_route_custody_failure(
+                run_id=run_id,
+                reason_code="COMMITTED_ROUTE_OWNER_MISMATCH",
+                detail="committed session-container owner cannot be proven",
+                terminal=True,
+                failure_stage=failure_stage,
+            )
+            raise HTTPException(
+                status_code=409,
+                detail="committed session-container owner cannot be proven",
+            )
+        return route.owner_identity
+    if SESSION_CONTAINERS.role == "orchestrator":
+        committed_project = _resolve_authoritative_container_route(
+            run_id, failure_stage=failure_stage
+        )
+        if committed_project is not None:
+            return committed_project.project_id
+    if session_containers_active():
+        return _project_id_for_run_or_404(run_id)
+    return None
 
 
 def _model_payload(value: BaseModel | None) -> dict[str, Any]:
@@ -295,11 +611,20 @@ def _architecture_response_fields(state: dict[str, Any]) -> dict[str, Any]:
     return {
         "architecture_mode": state.get("architecture_mode", "v4_pipeline"),
         "architecture_version": state.get("architecture_version", "v4_pipeline"),
+        "architecture_contract": state.get("architecture_contract"),
+        "migration_receipt": state.get("migration_receipt"),
+        "dispatch_plan": state.get("dispatch_plan"),
+        "execution_route": state.get("execution_route"),
+        "v6": state.get("v6"),
         "hybrid_v3_active": state.get("hybrid_v3_active", state.get("architecture_mode", "v4_pipeline") == "hybrid_v3"),
         "hybrid_v3_primary_trainer": state.get("hybrid_v3_primary_trainer", "legacy_linear_v1"),
         "legacy_linear_active": state.get("legacy_linear_active", state.get("architecture_mode") == "legacy_linear"),
         "brain_v2_executor_active": executor_active,
         "brain_v2_uses_legacy_pipeline": uses_legacy,
+        "v6_pipeline_active": state.get(
+            "v6_pipeline_active",
+            state.get("architecture_mode") == "v6_pipeline",
+        ),
         "hybrid_v3_status_path": state.get("hybrid_v3_status_path", artifacts.get("hybrid_v3_run_summary_path", "")),
         "architecture_benchmark_path": state.get("architecture_benchmark_path", artifacts.get("architecture_benchmark_path", "")),
         "capability_pass_artifact": state.get("capability_pass_artifact", artifacts.get("hybrid_v3_capability_pass_report_path", "")),
@@ -481,6 +806,9 @@ def init_run_state(run_id: str) -> dict[str, Any]:
         "hybrid_v3_primary_trainer": "legacy_linear_v1",
         "legacy_linear_active": False,
         "brain_v2_executor_active": False,
+        "v4_pipeline_active": True,
+        "v5_pipeline_active": False,
+        "v6_pipeline_active": False,
         "brain_v2_uses_legacy_pipeline": False,
         "hybrid_v3_status_path": "",
         "architecture_benchmark_path": "",
@@ -1818,7 +2146,65 @@ def run_pipeline(
     final_test_path: Path | None = None,
     task_type_override: str | None = None,
     architecture_mode: str | None = None,
+    dispatch_plan: ArchitectureDispatchPlan | None = None,
+    migration_receipt: MigrationReceipt | None = None,
+    requested_max_minutes: int | None = None,
+    context_input_paths: tuple[Path, ...] = (),
+    governance_enabled: bool | None = None,
 ) -> None:
+    if dispatch_plan is not None:
+        if migration_receipt is None:
+            raise RuntimeError("admitted dispatch plan is detached from its migration receipt")
+        dispatcher = _get_gate5_dispatch_authority()
+        result, status = dispatcher.execute(
+            ProductionExecutionRequest(
+                plan=dispatch_plan,
+                receipt=migration_receipt,
+                payload={
+                    "run_id": run_id,
+                    "csv_path": csv_path,
+                    "target_col": target_col,
+                    "goal_metric": goal_metric,
+                    "requested_max_minutes": (
+                        requested_max_minutes
+                        if requested_max_minutes is not None
+                        else max_minutes
+                    ),
+                    "max_minutes": max_minutes,
+                    "forced_hypotheses": forced_hypotheses,
+                    "improvement_note": improvement_note,
+                    "final_test_path": final_test_path,
+                    "task_type_override": task_type_override,
+                    "context_input_paths": context_input_paths,
+                    "resource_policy_identity": dispatch_plan.input_contract.resource_policy_identity,
+                    "split_input_policy_identity": dispatch_plan.input_contract.split_input_policy_identity,
+                    "governance_enabled": governance_enabled,
+                },
+            )
+        )
+        state = RUNS[run_id]
+        state["architecture_contract"] = status.to_dict()
+        state["architecture_mode"] = result.reported_architecture
+        if result.reported_architecture == "v6_pipeline":
+            state["v6"] = {
+                "schema_version": "vixana.v6.status/1.0",
+                "completion_state": result.completion_state,
+                "agent_status": "DISABLED",
+                "evaluation_scope": result.payload.get("evidence_scope", "SCRIPTED"),
+                "scientific_evidence": result.scientific_evidence,
+                "incumbent_ready": False,
+                "resource_usage": {},
+                "policy_identities": {},
+                "result_identity": result.result_identity,
+                "deployable": result.deployable,
+            }
+            _event_type, lifecycle = classify_production_completion_state(
+                result.completion_state
+            )
+            state["stage"] = lifecycle
+            state["status"] = lifecycle
+        return
+
     config = load_swarm_config()
     resolution = resolve_architecture_mode(explicit_mode=architecture_mode, config=config)
     state = RUNS.get(run_id)
@@ -1856,6 +2242,10 @@ def run_pipeline(
             target_col,
             goal_metric,
             task_type_override=task_type_override,
+        )
+    if is_v6_pipeline(resolution):
+        raise UnsupportedArchitectureModeRefused(
+            "v6_pipeline requires a committed Gate 5 dispatch plan"
         )
     if is_v4_pipeline(resolution):
         return _run_v4_pipeline(
@@ -4569,6 +4959,1156 @@ def run_legacy_linear_pipeline(
         push_message(run_id, "Vixana", "Run completed, but the export is still experimental because the target was not met safely.")
 
 
+class _MainPipelineAdapter:
+    """Observational wrapper around an existing production pipeline function."""
+
+    def __init__(
+        self,
+        architecture: str,
+        runner: Any,
+        *,
+        adapter_identity: str,
+        contract_version: str,
+    ) -> None:
+        self.architecture = architecture
+        self._runner = runner
+        self.adapter_identity = adapter_identity
+        self.contract_version = contract_version
+
+    def execute(self, request: ProductionExecutionRequest) -> ProductionAdapterResult:
+        payload = request.payload
+        plan = request.plan
+        receipt = request.receipt
+        state = RUNS[plan.run_id]
+        state["architecture_contract"] = ArchitectureStatusEnvelope(
+            requested=receipt.requested_architecture,
+            admitted=receipt.admitted_architecture,
+            executed=plan.architecture,
+            reported=plan.architecture,
+            admission_decision=receipt.decision,
+            migration_policy_identity=receipt.migration_policy_identity,
+            admission_receipt_identity=receipt.receipt_id,
+            admission_receipt_digest=receipt.digest,
+            dispatch_plan_identity=plan.plan_id,
+            dispatch_plan_digest=plan.digest,
+            adapter_identity=plan.adapter_identity,
+            adapter_contract_version=plan.adapter_contract_version,
+        ).to_dict()
+        self._runner(
+            plan.run_id,
+            Path(payload["csv_path"]),
+            str(payload["target_col"]),
+            float(payload["goal_metric"]),
+            task_type_override=payload.get("task_type_override"),
+        )
+        completion = "COMPLETED" if state.get("stage") == "completed" else str(
+            state.get("status") or state.get("stage") or "COMPLETED"
+        ).upper()
+        body = {
+            "run_id": plan.run_id,
+            "architecture": plan.architecture,
+            "plan_digest": plan.digest,
+            "receipt_digest": receipt.digest,
+            "completion_state": completion,
+        }
+        return ProductionAdapterResult(
+            run_id=plan.run_id,
+            executed_architecture=plan.architecture,
+            reported_architecture=plan.architecture,
+            completion_state=completion,
+            deployable=bool(state.get("artifacts", {}).get("model_path")),
+            scientific_evidence=False,
+            result_identity=f"legacy_result_{canonical_digest(body)[:24]}",
+            payload=body,
+        )
+
+
+class _UnavailableV6ProductionAdapter:
+    adapter_identity = "vixana.v6.production-adapter"
+    contract_version = "1.0.0"
+
+    def execute(self, request: ProductionExecutionRequest) -> ProductionAdapterResult:
+        raise RuntimeError(
+            "V6 real fitting is unavailable without separately authorized capability"
+        )
+
+
+def _get_gate5_adapter_registry() -> ArchitectureAdapterRegistry:
+    global GATE5_ADAPTER_REGISTRY
+    if GATE5_ADAPTER_REGISTRY is None:
+        registry = ArchitectureAdapterRegistry()
+        registry.register(
+            AdapterRegistration(
+                architecture="v4_pipeline",
+                adapter_identity="backend.main._run_v4_pipeline",
+                contract_version="legacy-v4_pipeline/1.0",
+                factory=lambda: _MainPipelineAdapter(
+                    "v4_pipeline",
+                    _run_v4_pipeline,
+                    adapter_identity="backend.main._run_v4_pipeline",
+                    contract_version="legacy-v4_pipeline/1.0",
+                ),
+                authorized_workloads=(WorkloadKind.TRAINING_WORKER,),
+                runtime_capable=True,
+                supported_task_types=(),
+            )
+        )
+        registry.register(
+            AdapterRegistration(
+                architecture="v5_pipeline",
+                adapter_identity="backend.main._run_v5_pipeline",
+                contract_version="legacy-v5_pipeline/1.0",
+                factory=lambda: _MainPipelineAdapter(
+                    "v5_pipeline",
+                    _run_v5_pipeline,
+                    adapter_identity="backend.main._run_v5_pipeline",
+                    contract_version="legacy-v5_pipeline/1.0",
+                ),
+                authorized_workloads=(WorkloadKind.TRAINING_WORKER,),
+                runtime_capable=True,
+                supported_task_types=(),
+            )
+        )
+        registry.register(
+            AdapterRegistration(
+                architecture="v6_pipeline",
+                adapter_identity=_UnavailableV6ProductionAdapter.adapter_identity,
+                contract_version=_UnavailableV6ProductionAdapter.contract_version,
+                factory=_UnavailableV6ProductionAdapter,
+                authorized_workloads=(),
+                runtime_capable=False,
+                supported_task_types=("auto", "classification", "regression"),
+            )
+        )
+        GATE5_ADAPTER_REGISTRY = registry
+    return GATE5_ADAPTER_REGISTRY
+
+
+def _get_gate5_dispatch_authority() -> ProductionDispatchAuthority:
+    if GATE5_DISPATCH_AUTHORITY is not None:
+        return GATE5_DISPATCH_AUTHORITY
+    return ProductionDispatchAuthority(
+        _get_gate5_adapter_registry(),
+        ledger=GATE5_MIGRATION_AUTHORITY.ledger,
+    )
+
+
+def _gate5_execution_route(
+    *,
+    architecture_mode: str | None,
+    project_id: str | None,
+    forwarded_location: str | None = None,
+    forwarded_owner_identity: str | None = None,
+) -> ExecutionRouteIdentity:
+    """Resolve a request's execution owner before admission; never after it."""
+
+    if forwarded_location is not None or forwarded_owner_identity is not None:
+        if (
+            SESSION_CONTAINERS.role != "worker"
+            or forwarded_location != ExecutionLocation.SESSION_CONTAINER.value
+            or not forwarded_owner_identity
+            or forwarded_owner_identity != project_id
+        ):
+            raise ValueError("invalid session-container execution-route handoff")
+        return ExecutionRouteIdentity(
+            location=ExecutionLocation.SESSION_CONTAINER,
+            owner_identity=forwarded_owner_identity,
+        )
+    normalized = str(architecture_mode or "").strip().lower().replace("-", "_")
+    requested_v6 = normalized in {"v6", "v6_pipeline", "pipeline_v6"}
+    default_v6 = not normalized and (
+        GATE5_MIGRATION_AUTHORITY.policy.default_architecture == "v6_pipeline"
+    )
+    if session_containers_active() and not (requested_v6 or default_v6):
+        # This route is evaluated only at the orchestrator. The worker receives
+        # the exact project owner after stateful project setup and performs the
+        # sole commitment for preserved V4/V5 behavior.
+        return ExecutionRouteIdentity(
+            location=ExecutionLocation.LOCAL_BACKEND,
+            owner_identity="backend:pre-container-evaluation",
+        )
+    return ExecutionRouteIdentity(
+        location=ExecutionLocation.LOCAL_BACKEND,
+        owner_identity="backend:local",
+    )
+
+
+def _gate5_admission_request(
+    *,
+    architecture_mode: str | None,
+    filename: str,
+    target_col: str,
+    task_type: str | None,
+    goal_metric: float,
+    max_minutes: int,
+    execution_max_minutes: int,
+    dataset_digest: str,
+    final_test_digest: str | None,
+    context_inputs_digest: str,
+    forced_hypotheses: list[dict[str, Any]] | None,
+    improvement_note: str,
+    resource_policy_identity: str,
+    governance_enabled: bool,
+    execution_route: ExecutionRouteIdentity,
+    requested_policy_digest: str | None,
+) -> MigrationAdmissionRequest:
+    return MigrationAdmissionRequest(
+        request_id=f"request_{uuid.uuid4().hex[:16]}",
+        architecture_mode=architecture_mode,
+        target_column=target_col,
+        task_type=task_type,
+        filename=filename,
+        goal_metric=goal_metric,
+        max_minutes=max_minutes,
+        dataset_digest=dataset_digest,
+        execution_max_minutes=execution_max_minutes,
+        final_test_digest=final_test_digest,
+        context_inputs_digest=context_inputs_digest,
+        forced_hypotheses_digest=canonical_digest(forced_hypotheses),
+        improvement_note_digest=canonical_digest(improvement_note),
+        resource_policy_identity=resource_policy_identity,
+        split_input_policy_identity="gate5.split-input-policy/not-applicable",
+        governance_enabled=governance_enabled,
+        execution_route=execution_route,
+        requested_policy_digest=requested_policy_digest,
+        workload=GATE5_REQUEST_WORKLOAD,
+    )
+
+
+def _evaluate_gate5_admission(
+    request: MigrationAdmissionRequest,
+):
+    capabilities = _get_gate5_adapter_registry().capabilities(
+        policy=GATE5_MIGRATION_AUTHORITY.policy,
+        workload=request.workload,
+    )
+    return GATE5_MIGRATION_AUTHORITY.evaluate(request, capabilities=capabilities)
+
+
+def _commit_gate5_admission(
+    request: MigrationAdmissionRequest,
+) -> AdmissionCommitment:
+    registry = _get_gate5_adapter_registry()
+    return GATE5_MIGRATION_AUTHORITY.admit(
+        request,
+        capability_resolver=lambda policy: registry.capabilities(
+            policy=policy,
+            workload=request.workload,
+        ),
+    )
+
+
+def _admitted_architecture_contract(
+    commitment: AdmissionCommitment,
+) -> ArchitectureStatusEnvelope:
+    if not commitment.admitted or commitment.dispatch_plan is None:
+        raise ValueError("refused request cannot acquire admitted architecture status")
+    receipt = commitment.receipt
+    plan = commitment.dispatch_plan
+    return ArchitectureStatusEnvelope(
+        requested=receipt.requested_architecture,
+        admitted=receipt.admitted_architecture,
+        executed=None,
+        reported=None,
+        admission_decision=receipt.decision,
+        migration_policy_identity=receipt.migration_policy_identity,
+        admission_receipt_identity=receipt.receipt_id,
+        admission_receipt_digest=receipt.digest,
+        dispatch_plan_identity=plan.plan_id,
+        dispatch_plan_digest=plan.digest,
+        adapter_identity=plan.adapter_identity,
+        adapter_contract_version=plan.adapter_contract_version,
+    )
+
+
+def _record_gate5_integrity_failure(
+    *,
+    run_id: str,
+    state: dict[str, Any],
+    detail: str,
+) -> None:
+    receipt_payload = state.get("migration_receipt") or {}
+    plan_payload = state.get("dispatch_plan") or {}
+    policy_identity = str(
+        receipt_payload.get("migration_policy_identity")
+        or GATE5_MIGRATION_AUTHORITY.policy.identity.value
+    )
+    if not policy_identity.startswith("migration:"):
+        policy_identity = GATE5_MIGRATION_AUTHORITY.policy.identity.value
+    refs = tuple(
+        value
+        for value in (
+            receipt_payload.get("receipt_id"),
+            plan_payload.get("plan_id"),
+        )
+        if isinstance(value, str) and value
+    )
+    recent = tuple(
+        event
+        for event in GATE5_MIGRATION_AUTHORITY.ledger.events[-2:]
+        if event.run_id == run_id
+    )
+    if not any(
+        event.event_type is MigrationEventType.ARCHITECTURE_INTEGRITY_FAILURE
+        for event in recent
+    ):
+        GATE5_MIGRATION_AUTHORITY.ledger.append(
+            MigrationEventType.ARCHITECTURE_INTEGRITY_FAILURE,
+            request_id=None,
+            run_id=run_id,
+            migration_policy_identity=policy_identity,
+            evidence_refs=refs,
+            payload={"reason_code": "RESTART_CUSTODY_INVALID", "detail": detail},
+        )
+    if not any(
+        event.event_type is MigrationEventType.RUN_FAILED for event in recent
+    ):
+        GATE5_MIGRATION_AUTHORITY.ledger.append(
+            MigrationEventType.RUN_FAILED,
+            request_id=None,
+            run_id=run_id,
+            migration_policy_identity=policy_identity,
+            evidence_refs=refs,
+            payload={
+                "reason_code": "RESTART_CUSTODY_INVALID",
+                "failure_stage": "RESTART_CUSTODY_VERIFICATION",
+                "error_type": "ArchitectureIntegrityError",
+            },
+        )
+    state["status"] = "failed"
+    state["stage"] = "failed"
+    state["error"] = detail
+
+
+def _record_gate5_admitted_failure(
+    commitment: AdmissionCommitment,
+    *,
+    stage: str,
+    exc: Exception,
+) -> None:
+    if commitment.receipt.run_id is None or commitment.dispatch_plan is None:
+        raise ValueError("refused request cannot record an admitted-run failure")
+    run_id = commitment.receipt.run_id
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.RUN_FAILED,
+        request_id=None,
+        run_id=run_id,
+        migration_policy_identity=commitment.receipt.migration_policy_identity,
+        evidence_refs=(
+            commitment.receipt.receipt_id,
+            commitment.dispatch_plan.plan_id,
+        ),
+        payload={
+            "reason_code": "POST_ADMISSION_SETUP_FAILED",
+            "failure_stage": stage,
+            "error_type": type(exc).__name__,
+            "diagnostic": str(exc)[:500],
+        },
+    )
+    state = RUNS.get(run_id)
+    if state is not None:
+        state["status"] = "failed"
+        state["stage"] = "failed"
+        state["error"] = str(exc)[:500]
+        state["gate5_failure_stage"] = stage
+
+
+def _record_gate5_runtime_failure(
+    *,
+    plan: ArchitectureDispatchPlan | None,
+    receipt: MigrationReceipt | None,
+    stage: str,
+    exc: Exception,
+) -> None:
+    """Ensure an admitted asynchronous failure has one terminal ledger event."""
+
+    if plan is None or receipt is None or receipt.run_id != plan.run_id:
+        return
+    events = GATE5_MIGRATION_AUTHORITY.ledger.events
+    if events:
+        latest = events[-1]
+        if (
+            latest.run_id == plan.run_id
+            and latest.event_type is MigrationEventType.RUN_FAILED
+        ):
+            return
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.RUN_FAILED,
+        request_id=None,
+        run_id=plan.run_id,
+        migration_policy_identity=plan.migration_policy_identity,
+        evidence_refs=(receipt.receipt_id, plan.plan_id),
+        payload={
+            "reason_code": "ASYNC_PRODUCTION_EXECUTION_FAILED",
+            "failure_stage": stage,
+            "error_type": type(exc).__name__,
+            "diagnostic": str(exc)[:500],
+        },
+    )
+
+
+def _record_gate5_lifecycle_failure(
+    *,
+    plan: ArchitectureDispatchPlan,
+    receipt: MigrationReceipt,
+    stage: str,
+    reason_code: str,
+    exc: Exception,
+) -> None:
+    """Record one contained failure for work performed after admission."""
+
+    if receipt.run_id != plan.run_id:
+        raise ArchitectureIntegrityError(
+            "lifecycle failure evidence is detached from admission custody"
+        )
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.RUN_FAILED,
+        request_id=None,
+        run_id=plan.run_id,
+        migration_policy_identity=plan.migration_policy_identity,
+        evidence_refs=(receipt.receipt_id, plan.plan_id),
+        payload={
+            "reason_code": reason_code,
+            "failure_stage": stage,
+            "error_type": type(exc).__name__,
+            "diagnostic": str(exc)[:500],
+        },
+    )
+    state = RUNS.get(plan.run_id)
+    if state is not None:
+        state["status"] = "failed"
+        state["stage"] = "failed"
+        state["error"] = str(exc)[:500]
+        state["gate5_failure_stage"] = stage
+
+
+def _admitted_custody_from_state(
+    state: dict[str, Any],
+) -> tuple[ArchitectureDispatchPlan, MigrationReceipt] | None:
+    if state.get("resolution_source") != "gate5_admission_receipt":
+        return None
+    raw_plan = state.get("dispatch_plan")
+    raw_receipt = state.get("migration_receipt")
+    if not isinstance(raw_plan, dict) or not isinstance(raw_receipt, dict):
+        raise ArchitectureIntegrityError(
+            "admitted run state lacks dispatch or receipt custody"
+        )
+    plan = dispatch_plan_from_dict(raw_plan)
+    receipt = migration_receipt_from_dict(raw_receipt)
+    if plan.admission_receipt_digest != receipt.digest:
+        raise ArchitectureIntegrityError(
+            "admitted run state contains detached dispatch custody"
+        )
+    return plan, receipt
+
+
+def _verified_local_admitted_custody(
+    run_id: str,
+    state: dict[str, Any],
+) -> tuple[ArchitectureDispatchPlan, MigrationReceipt] | None:
+    """Prove local lifecycle custody against the immutable persisted record."""
+
+    projected = _admitted_custody_from_state(state)
+    if projected is None:
+        return None
+    projected_plan, projected_receipt = projected
+    custody = load_gate5_custody(OUTPUTS_DIR / run_id, run_id=run_id)
+    if (
+        custody.dispatch_plan.digest != projected_plan.digest
+        or custody.receipt.digest != projected_receipt.digest
+    ):
+        raise ArchitectureIntegrityError(
+            "admitted run state differs from persisted lifecycle custody"
+        )
+    if custody.dispatch_plan.execution_route.location is not ExecutionLocation.LOCAL_BACKEND:
+        raise ArchitectureIntegrityError(
+            "local cancellation cannot consume non-local dispatch custody"
+        )
+    return custody.dispatch_plan, custody.receipt
+
+
+def _trusted_local_custody_for_run(
+    run_id: str,
+) -> tuple[ArchitectureDispatchPlan, MigrationReceipt] | None:
+    try:
+        custody = load_gate5_custody(OUTPUTS_DIR / run_id, run_id=run_id)
+    except Exception:
+        return None
+    return custody.dispatch_plan, custody.receipt
+
+
+def _record_remote_lifecycle_failure(
+    *,
+    custody: SessionRunHandoff,
+    stage: str,
+    reason_code: str,
+    exc: Exception,
+) -> None:
+    duplicate = any(
+        event.run_id == custody.remote_run_id
+        and event.event_type is MigrationEventType.RUN_FAILED
+        and event.payload.get("reason_code") == reason_code
+        for event in GATE5_MIGRATION_AUTHORITY.ledger.events[-4:]
+    )
+    if duplicate:
+        return
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.RUN_FAILED,
+        request_id=custody.orchestrator_request_id,
+        run_id=custody.remote_run_id,
+        migration_policy_identity=str(custody.remote_migration_policy_identity),
+        evidence_refs=tuple(
+            value
+            for value in (
+                custody.handoff_id,
+                custody.remote_admission_receipt_identity,
+                custody.remote_dispatch_plan_identity,
+            )
+            if value is not None
+        ),
+        payload={
+            "reason_code": reason_code,
+            "failure_stage": stage,
+            "error_type": type(exc).__name__,
+            "diagnostic": str(exc)[:500],
+            "route_owner_identity": custody.route_owner_identity,
+            "remote_architecture": custody.remote_architecture,
+        },
+    )
+
+
+def _validate_remote_container_admission(
+    *,
+    payload: dict[str, Any],
+    project: SessionProject,
+) -> tuple[str, MigrationReceipt, ArchitectureDispatchPlan]:
+    """Validate exact remote admission custody before route registration."""
+
+    run_id = payload.get("run_id")
+    receipt_raw = payload.get("migration_receipt")
+    plan_raw = payload.get("dispatch_plan")
+    contract = payload.get("architecture_contract")
+    if (
+        not isinstance(run_id, str)
+        or not run_id.startswith("run_")
+        or not isinstance(receipt_raw, dict)
+        or not isinstance(plan_raw, dict)
+        or not isinstance(contract, dict)
+    ):
+        raise ArchitectureIntegrityError(
+            "container worker response lacks exact admitted-run custody"
+        )
+    receipt = migration_receipt_from_dict(receipt_raw)
+    plan = dispatch_plan_from_dict(plan_raw)
+    route = plan.execution_route
+    if (
+        receipt.run_id != run_id
+        or plan.run_id != run_id
+        or plan.admission_receipt_digest != receipt.digest
+        or plan.architecture != receipt.admitted_architecture
+        or plan.adapter_identity != receipt.adapter_identity
+        or plan.adapter_contract_version != receipt.adapter_contract_version
+        or route.location is not ExecutionLocation.SESSION_CONTAINER
+        or route.owner_identity != project.project_id
+        or contract.get("admission_receipt_identity") != receipt.receipt_id
+        or contract.get("admission_receipt_digest") != receipt.digest
+        or contract.get("dispatch_plan_identity") != plan.plan_id
+        or contract.get("dispatch_plan_digest") != plan.digest
+        or payload.get("architecture_mode") != plan.architecture
+    ):
+        raise ArchitectureIntegrityError(
+            "container worker response differs from committed remote custody"
+        )
+    return run_id, receipt, plan
+
+
+def _record_route_registration_failure(
+    *,
+    handoff: SessionRunHandoff,
+    receipt: MigrationReceipt,
+    plan: ArchitectureDispatchPlan,
+    exc: Exception,
+    failure_stage: str,
+    orphan_persisted: bool,
+) -> None:
+    refs = (handoff.handoff_id, receipt.receipt_id, plan.plan_id)
+    payload = {
+        "reason_code": "ROUTE_REGISTRATION_FAILED",
+        "failure_stage": failure_stage,
+        "error_type": type(exc).__name__,
+        "diagnostic": str(exc)[:500],
+        "handoff_id": handoff.handoff_id,
+        "orchestrator_request_id": handoff.orchestrator_request_id,
+        "container_identity": handoff.container_identity,
+        "route_owner_identity": handoff.route_owner_identity,
+        "remote_run_id": plan.run_id,
+        "remote_admission_receipt_identity": receipt.receipt_id,
+        "remote_admission_receipt_digest": receipt.digest,
+        "remote_dispatch_plan_identity": plan.plan_id,
+        "remote_dispatch_plan_digest": plan.digest,
+        "handoff_status": "ROUTE_REGISTRATION_FAILED",
+        "orphan_recovery_persisted": orphan_persisted,
+    }
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.ROUTE_REGISTRATION_FAILED,
+        request_id=handoff.orchestrator_request_id,
+        run_id=plan.run_id,
+        migration_policy_identity=receipt.migration_policy_identity,
+        evidence_refs=refs,
+        payload=payload,
+    )
+    GATE5_MIGRATION_AUTHORITY.ledger.append(
+        MigrationEventType.RUN_FAILED,
+        request_id=handoff.orchestrator_request_id,
+        run_id=plan.run_id,
+        migration_policy_identity=receipt.migration_policy_identity,
+        evidence_refs=refs,
+        payload=payload,
+    )
+
+
+def _commit_remote_container_route(
+    *,
+    prepared_handoff: SessionRunHandoff,
+    project: SessionProject,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Make a remote admission durably identifiable before registering it."""
+
+    run_id, receipt, plan = _validate_remote_container_admission(
+        payload=payload,
+        project=project,
+    )
+    remote_handoff = None
+    stage = "REMOTE_ADMISSION_HANDOFF_PERSISTENCE"
+    try:
+        remote_handoff = SESSION_CONTAINERS.record_remote_admission(
+            prepared_handoff,
+            run_id=run_id,
+            admission_receipt_identity=receipt.receipt_id,
+            admission_receipt_digest=receipt.digest,
+            dispatch_plan_identity=plan.plan_id,
+            dispatch_plan_digest=plan.digest,
+            architecture=plan.architecture,
+            migration_policy_identity=receipt.migration_policy_identity,
+            admission_sequence=receipt.sequence,
+            commitment_event_identity=receipt.commitment_event_id,
+        )
+        stage = "ORCHESTRATOR_ROUTE_REGISTRATION"
+        SESSION_CONTAINERS.record_run(
+            run_id,
+            project.project_id,
+            custody=remote_handoff,
+        )
+        stage = "ROUTE_HANDOFF_COMPLETION"
+        SESSION_CONTAINERS.mark_handoff_committed(remote_handoff)
+    except Exception as exc:
+        orphan_persisted = False
+        if remote_handoff is None:
+            try:
+                SESSION_CONTAINERS.record_orphaned_remote_admission(
+                    prepared_handoff,
+                    run_id=run_id,
+                    admission_receipt_identity=receipt.receipt_id,
+                    admission_receipt_digest=receipt.digest,
+                    dispatch_plan_identity=plan.plan_id,
+                    dispatch_plan_digest=plan.digest,
+                    architecture=plan.architecture,
+                    migration_policy_identity=receipt.migration_policy_identity,
+                    admission_sequence=receipt.sequence,
+                    commitment_event_identity=receipt.commitment_event_id,
+                    failure_stage=stage,
+                )
+                orphan_persisted = True
+            except Exception:
+                pass
+        if remote_handoff is not None:
+            try:
+                SESSION_CONTAINERS.mark_handoff_registration_failed(
+                    remote_handoff, failure=exc
+                )
+            except Exception:
+                # REMOTE_ADMITTED evidence was already durably committed and
+                # remains sufficient for deterministic reconciliation.
+                pass
+        _record_route_registration_failure(
+            handoff=remote_handoff or prepared_handoff,
+            receipt=receipt,
+            plan=plan,
+            exc=exc,
+            failure_stage=stage,
+            orphan_persisted=orphan_persisted,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "reason_code": "ROUTE_REGISTRATION_FAILED",
+                "handoff_status": "ROUTE_REGISTRATION_FAILED",
+                "handoff_id": (remote_handoff or prepared_handoff).handoff_id,
+                "run_id": run_id,
+                "project_id": project.project_id,
+                "remote_admission_preserved": (
+                    remote_handoff is not None or orphan_persisted
+                ),
+                "failure_stage": stage,
+            },
+        ) from exc
+    return payload
+
+
+def _custody_material_path(run_dir: Path, path: Path | None) -> str | None:
+    if path is None:
+        return None
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(run_dir.resolve()).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
+def _persist_gate5_run_custody(
+    *,
+    run_dir: Path,
+    commitment: AdmissionCommitment,
+    csv_path: Path,
+    final_test_path: Path | None,
+    context_paths: tuple[Path, ...],
+    forced_hypotheses: list[dict[str, Any]] | None,
+    improvement_note: str,
+    governance_enabled: bool,
+) -> PersistedGate5Custody:
+    if commitment.dispatch_plan is None or commitment.receipt.run_id is None:
+        raise ValueError("refused request cannot persist run custody")
+    custody = PersistedGate5Custody(
+        run_id=commitment.receipt.run_id,
+        receipt=commitment.receipt,
+        dispatch_plan=commitment.dispatch_plan,
+        dataset_relative_path=str(_custody_material_path(run_dir, csv_path)),
+        final_test_relative_path=_custody_material_path(run_dir, final_test_path),
+        context_relative_paths=tuple(
+            str(_custody_material_path(run_dir, path)) for path in context_paths
+        ),
+        forced_hypotheses=(
+            None
+            if forced_hypotheses is None
+            else tuple(dict(item) for item in forced_hypotheses)
+        ),
+        improvement_note=improvement_note,
+        governance_enabled=governance_enabled,
+    )
+    write_gate5_custody(run_dir, custody)
+    return custody
+
+
+def _restore_gate5_execution_request(
+    *,
+    run_id: str,
+    state: dict[str, Any],
+) -> ProductionExecutionRequest | None:
+    run_dir = OUTPUTS_DIR / run_id
+    custody_path = run_dir / GATE5_CUSTODY_FILENAME
+    if state.get("resolution_source") != "gate5_admission_receipt":
+        if not custody_path.is_file():
+            return None
+        state["resolution_source"] = "gate5_admission_receipt"
+    custody = load_gate5_custody(run_dir, run_id=run_id)
+    receipt = custody.receipt
+    plan = custody.dispatch_plan
+    receipt_raw = state.get("migration_receipt")
+    if isinstance(receipt_raw, dict) and migration_receipt_from_dict(receipt_raw).digest != receipt.digest:
+        raise ValueError("restored run receipt differs from persisted Gate 5 custody")
+    plan_raw = state.get("dispatch_plan")
+    if isinstance(plan_raw, dict) and dispatch_plan_from_dict(plan_raw).digest != plan.digest:
+        raise ValueError("restored run dispatch plan differs from persisted Gate 5 custody")
+    request = ProductionExecutionRequest(
+        plan=plan,
+        receipt=receipt,
+        payload=custody.execution_payload(run_dir),
+    )
+    _get_gate5_dispatch_authority().verify(request)
+    state["migration_receipt"] = to_primitive(receipt)
+    state["dispatch_plan"] = to_primitive(plan)
+    state["execution_route"] = to_primitive(plan.execution_route)
+    state["source_csv_path"] = str(request.payload["csv_path"])
+    state["target_col"] = plan.input_contract.target_column
+    state["task_type_override"] = (
+        "" if plan.input_contract.task_type == "auto" else plan.input_contract.task_type
+    )
+    state["goal_metric"] = plan.input_contract.goal_metric
+    state["requested_max_minutes"] = plan.input_contract.requested_max_minutes
+    state["max_minutes"] = plan.input_contract.execution_max_minutes
+    state["gate5_forced_hypotheses"] = request.payload["forced_hypotheses"]
+    state["gate5_improvement_note"] = custody.improvement_note
+    state["final_test_csv_path"] = (
+        "" if request.payload["final_test_path"] is None else str(request.payload["final_test_path"])
+    )
+    state["context_input_paths"] = [str(path) for path in request.payload["context_input_paths"]]
+    state["gate5_resource_policy_identity"] = plan.input_contract.resource_policy_identity
+    state["governance_mode"] = custody.governance_enabled
+    state["_migration_receipt"] = receipt
+    state["_dispatch_plan"] = plan
+    return request
+
+
+def _append_resumed_hypothesis(
+    *,
+    run_dir: Path,
+    validated_plan: Any,
+    paused_iteration: int,
+) -> None:
+    from .hypothesis.hypothesis import DataHypothesis
+    from .hypothesis.hypothesis_ledger import HypothesisLedger
+
+    ledger = HypothesisLedger(str(run_dir))
+    latest = ledger.latest()
+    plan_payload = validated_plan.model_dump()
+    ledger.add(
+        DataHypothesis(
+            created_by=f"human_resume_iter{paused_iteration + 1}",
+            target_for="stage1",
+            iteration=paused_iteration + 1,
+            data_instructions=plan_payload,
+            model_instructions=plan_payload.get("model_instructions", {}),
+            data_summary=latest.data_summary if latest else {},
+            previous_attempts=ledger.all_failures(),
+        )
+    )
+
+
+async def _resume_admitted_gate5_run(
+    *,
+    run_id: str,
+    state: dict[str, Any],
+    run_dir: Path,
+    paused_file: Path,
+    validated_plan: Any,
+    paused_iteration: int,
+    execution: ProductionExecutionRequest,
+) -> dict[str, str]:
+    """Contain every resume side effect after exact custody verification."""
+
+    plan = execution.plan
+    receipt = execution.receipt
+    if plan.run_id != run_id or receipt.run_id != run_id:
+        raise ArchitectureIntegrityError("resume execution custody has the wrong run")
+    stage = "RESUME_HYPOTHESIS_UPDATE"
+    scheduled_coroutine = None
+    try:
+        _gate5_resume_checkpoint(stage)
+        _append_resumed_hypothesis(
+            run_dir=run_dir,
+            validated_plan=validated_plan,
+            paused_iteration=paused_iteration,
+        )
+
+        stage = "RESUME_STATE_MUTATION"
+        _gate5_resume_checkpoint(stage)
+        state["status"] = "running"
+        state["stage"] = "stage_1_data_reasoning"
+        state["active_agent_count"] = 7
+        sync_run_fields(
+            run_id,
+            **{"stage": "stage_1_data_reasoning"},
+            active_agent_count=7,
+        )
+        push_message(
+            run_id,
+            "Vixana",
+            f"Pipeline resumed successfully by user at iteration {paused_iteration + 1}.",
+        )
+
+        stage = "RESUME_PAUSED_MARKER_REMOVAL"
+        _gate5_resume_checkpoint(stage)
+        paused_file.unlink(missing_ok=True)
+
+        stage = "RESUME_TASK_SCHEDULING"
+        _gate5_resume_checkpoint(stage)
+        payload = execution.payload
+        scheduled_coroutine = pipeline_wrapper(
+            run_id,
+            Path(payload["csv_path"]),
+            str(payload["target_col"]),
+            float(payload["goal_metric"]),
+            int(payload["max_minutes"]),
+            forced_hypotheses=payload["forced_hypotheses"],
+            improvement_note=str(payload["improvement_note"]),
+            final_test_path=payload["final_test_path"],
+            task_type_override=payload["task_type_override"],
+            architecture_mode=plan.architecture,
+            dispatch_plan=plan,
+            migration_receipt=receipt,
+            requested_max_minutes=int(payload["requested_max_minutes"]),
+            context_input_paths=tuple(payload["context_input_paths"]),
+            governance_enabled=bool(payload["governance_enabled"]),
+        )
+        asyncio.create_task(scheduled_coroutine)
+        scheduled_coroutine = None
+        return {"status": "resumed", "run_id": run_id}
+    except Exception as exc:
+        if scheduled_coroutine is not None:
+            scheduled_coroutine.close()
+        _record_gate5_lifecycle_failure(
+            plan=plan,
+            receipt=receipt,
+            stage=stage,
+            reason_code="RESUME_SETUP_FAILED",
+            exc=exc,
+        )
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "run_id": run_id,
+                "reason_code": "RESUME_SETUP_FAILED",
+                "failure_stage": stage,
+            },
+        ) from exc
+
+
+def _refusal_http_status(code: AdmissionDecisionCode) -> int:
+    if code is AdmissionDecisionCode.REFUSED_AUTHORIZATION:
+        return 403
+    if code is AdmissionDecisionCode.REFUSED_CAPABILITY_UNAVAILABLE:
+        return 503
+    if code in {
+        AdmissionDecisionCode.REFUSED_DISABLED,
+        AdmissionDecisionCode.REFUSED_NOT_OPTED_IN,
+        AdmissionDecisionCode.REFUSED_POLICY_MISMATCH,
+    }:
+        return 409
+    return 422
+
+
+async def _setup_admitted_gate5_run(
+    *,
+    commitment: AdmissionCommitment,
+    file: UploadFile,
+    target_col: str,
+    goal_metric: float,
+    max_minutes: int,
+    effective_run_minutes: int,
+    task_type: str | None,
+    project_id: str | None,
+    governance_enabled: bool,
+    final_test_file: UploadFile | None,
+    metadata_file: UploadFile | None,
+    notebook_file: UploadFile | None,
+    supplementary_files: list[UploadFile] | None,
+    resource_policy_identity: str,
+) -> dict[str, Any]:
+    """Contain every side effect after an immutable Gate 5 admission."""
+
+    assert commitment.receipt.run_id is not None
+    assert commitment.dispatch_plan is not None
+    run_id = commitment.receipt.run_id
+    stage = "RUN_STATE_CREATION"
+    scheduled_coroutine = None
+    try:
+        _gate5_setup_checkpoint(stage)
+        RUNS[run_id] = init_run_state(run_id)
+        stage = "RUNTIME_ALLOCATION"
+        _gate5_setup_checkpoint(stage)
+        ensure_run_runtime(run_id)
+        stage = "DIRECTORY_SETUP"
+        _gate5_setup_checkpoint(stage)
+        run_dir = OUTPUTS_DIR / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        stage = "UPLOAD_INPUT_PREPARATION"
+        _gate5_setup_checkpoint(stage)
+        csv_path = run_dir / (file.filename or "dataset.csv")
+        with csv_path.open("wb") as handle:
+            shutil.copyfileobj(file.file, handle)
+        final_test_path = None
+        if final_test_file is not None and final_test_file.filename:
+            final_test_path = run_dir / f"locked_final_test_{final_test_file.filename}"
+            with final_test_path.open("wb") as handle:
+                shutil.copyfileobj(final_test_file.file, handle)
+
+        all_supp_uploads: list[UploadFile] = []
+        if supplementary_files:
+            all_supp_uploads.extend(
+                upload for upload in supplementary_files if upload and upload.filename
+            )
+        if metadata_file is not None and metadata_file.filename:
+            all_supp_uploads.append(metadata_file)
+        if notebook_file is not None and notebook_file.filename:
+            all_supp_uploads.append(notebook_file)
+
+        saved_supp_paths: list[Path] = []
+        for upload in all_supp_uploads:
+            path = run_dir / upload.filename
+            with path.open("wb") as handle:
+                shutil.copyfileobj(upload.file, handle)
+            saved_supp_paths.append(path)
+
+        stage = "CUSTODY_PERSISTENCE"
+        _gate5_setup_checkpoint(stage)
+        _persist_gate5_run_custody(
+            run_dir=run_dir,
+            commitment=commitment,
+            csv_path=csv_path,
+            final_test_path=final_test_path,
+            context_paths=tuple(saved_supp_paths),
+            forced_hypotheses=None,
+            improvement_note="",
+            governance_enabled=governance_enabled,
+        )
+
+        stage = "INPUT_PARSING"
+        _gate5_setup_checkpoint(stage)
+        try:
+            import pandas as pd
+
+            dataset_cols = pd.read_csv(csv_path, nrows=2).columns.tolist()
+        except Exception:
+            dataset_cols = [target_col]
+
+        from backend.ingestion.metadata_notebook_parser import (
+            audit_context_files_relevance,
+            parse_metadata_doc,
+            parse_notebook_static,
+        )
+
+        audit_res = audit_context_files_relevance(saved_supp_paths, dataset_cols)
+        for audit_msg in audit_res.get("audit_messages", []):
+            push_message(run_id, "ContextAuditor", audit_msg)
+
+        related_paths = audit_res.get("related_files", [])
+        metadata_text_parts: list[str] = []
+        user_notebook_attempts: list[dict[str, Any]] = []
+        user_notebook_summaries: list[str] = []
+        for rel_path in related_paths:
+            if rel_path.suffix.lower() == ".ipynb":
+                nb_res = parse_notebook_static(rel_path)
+                user_notebook_attempts.extend(nb_res.get("user_reported_attempts", []))
+                if nb_res.get("extracted_text_summary"):
+                    user_notebook_summaries.append(nb_res["extracted_text_summary"])
+            else:
+                text = parse_metadata_doc(rel_path)
+                if text:
+                    metadata_text_parts.append(text)
+
+        stage = "RUN_METADATA_CREATION"
+        _gate5_setup_checkpoint(stage)
+        state = RUNS[run_id]
+        state["source_csv_path"] = str(csv_path)
+        state["final_test_csv_path"] = str(final_test_path) if final_test_path else ""
+        state["user_metadata_text"] = "\n\n".join(metadata_text_parts)
+        state["user_notebook_attempts"] = user_notebook_attempts
+        state["user_notebook_summary"] = "\n\n".join(user_notebook_summaries)
+        state["context_input_paths"] = [str(path) for path in saved_supp_paths]
+        state["cloud_research"] = {
+            "status": "skipped",
+            "reason": "no_agent_research_request",
+        }
+        state["target_col"] = target_col
+        state["goal_metric"] = goal_metric
+        state["max_minutes"] = effective_run_minutes
+        state["requested_max_minutes"] = max_minutes
+        state["gate5_resource_policy_identity"] = resource_policy_identity
+        state["gate5_forced_hypotheses"] = None
+        state["gate5_improvement_note"] = ""
+        task_type_override = normalize_user_task_type(task_type)
+        state["task_type_override"] = task_type_override or ""
+        admitted_mode = commitment.dispatch_plan.architecture
+        state.update(
+            {
+                "architecture_mode": admitted_mode,
+                "architecture_version": (
+                    "v6.0.0" if admitted_mode == "v6_pipeline" else admitted_mode
+                ),
+                "hybrid_v3_active": False,
+                "legacy_linear_active": False,
+                "brain_v2_executor_active": False,
+                "v4_pipeline_active": admitted_mode == "v4_pipeline",
+                "v5_pipeline_active": admitted_mode == "v5_pipeline",
+                "v6_pipeline_active": admitted_mode == "v6_pipeline",
+                "resolution_source": "gate5_admission_receipt",
+                "execution_route": to_primitive(
+                    commitment.dispatch_plan.execution_route
+                ),
+                "warnings": [],
+            }
+        )
+        state["architecture_contract"] = _admitted_architecture_contract(
+            commitment
+        ).to_dict()
+        state["migration_receipt"] = to_primitive(commitment.receipt)
+        state["dispatch_plan"] = to_primitive(commitment.dispatch_plan)
+        state["_migration_receipt"] = commitment.receipt
+        state["_dispatch_plan"] = commitment.dispatch_plan
+        if admitted_mode == "v6_pipeline":
+            state["v6"] = {
+                "schema_version": "vixana.v6.status/1.0",
+                "completion_state": "INCOMPLETE_FINALIZATION",
+                "agent_status": "DISABLED",
+                "evaluation_scope": (
+                    "SCRIPTED"
+                    if GATE5_REQUEST_WORKLOAD is WorkloadKind.SCRIPTED_TEST
+                    else "UNVERIFIED"
+                ),
+                "scientific_evidence": False,
+                "incumbent_ready": False,
+                "resource_usage": {},
+                "policy_identities": {
+                    "migration": commitment.receipt.migration_policy_identity,
+                },
+            }
+        state["hybrid_v3_primary_trainer"] = "legacy_linear_v1"
+        state["brain_v2_uses_legacy_pipeline"] = False
+        state["project_id"] = project_id or ""
+        state["governance_mode"] = governance_enabled
+        state["governance_mode_label"] = governance_mode_label(governance_enabled)
+        state.update(session_container_meta(project_id=project_id, run_id=run_id))
+
+        stage = "BACKGROUND_TASK_SCHEDULING"
+        _gate5_setup_checkpoint(stage)
+        scheduled_coroutine = pipeline_wrapper(
+            run_id,
+            csv_path,
+            target_col,
+            goal_metric,
+            effective_run_minutes,
+            final_test_path=final_test_path,
+            task_type_override=task_type_override,
+            architecture_mode=admitted_mode,
+            dispatch_plan=commitment.dispatch_plan,
+            migration_receipt=commitment.receipt,
+            requested_max_minutes=max_minutes,
+            context_input_paths=tuple(saved_supp_paths),
+            governance_enabled=governance_enabled,
+        )
+        asyncio.create_task(scheduled_coroutine)
+        scheduled_coroutine = None
+        return {
+            "run_id": run_id,
+            "project_id": project_id or "",
+            "final_test_locked": final_test_path is not None,
+            "task_type_override": task_type_override,
+            "governance_mode": governance_enabled,
+            "governance_mode_label": governance_mode_label(governance_enabled),
+            "architecture_mode": admitted_mode,
+            "architecture_version": state["architecture_version"],
+            "architecture_contract": state["architecture_contract"],
+            "migration_receipt": state["migration_receipt"],
+            "dispatch_plan": state["dispatch_plan"],
+            "v6": state.get("v6"),
+            "hybrid_v3_active": False,
+            **session_container_meta(project_id=project_id, run_id=run_id),
+        }
+    except Exception as exc:
+        if scheduled_coroutine is not None:
+            scheduled_coroutine.close()
+        _record_gate5_admitted_failure(commitment, stage=stage, exc=exc)
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "run_id": run_id,
+                "failure_stage": stage,
+                "reason_code": "POST_ADMISSION_SETUP_FAILED",
+            },
+        ) from exc
+
+
 async def pipeline_wrapper(
     run_id: str,
     csv_path: Path,
@@ -4580,6 +6120,11 @@ async def pipeline_wrapper(
     final_test_path: Path | None = None,
     task_type_override: str | None = None,
     architecture_mode: str | None = None,
+    dispatch_plan: ArchitectureDispatchPlan | None = None,
+    migration_receipt: MigrationReceipt | None = None,
+    requested_max_minutes: int | None = None,
+    context_input_paths: tuple[Path, ...] = (),
+    governance_enabled: bool | None = None,
 ) -> None:
     try:
         await asyncio.to_thread(
@@ -4594,8 +6139,19 @@ async def pipeline_wrapper(
             final_test_path,
             task_type_override,
             architecture_mode,
+            dispatch_plan,
+            migration_receipt,
+            requested_max_minutes,
+            context_input_paths,
+            governance_enabled,
         )
     except SuspiciousTargetError as exc:
+        _record_gate5_runtime_failure(
+            plan=dispatch_plan,
+            receipt=migration_receipt,
+            stage="ASYNC_PIPELINE_EXECUTION",
+            exc=exc,
+        )
         RUNS[run_id]["active_agent_count"] = 0
         RUNS[run_id]["error"] = str(exc)
         transition_run_state(
@@ -4611,6 +6167,12 @@ async def pipeline_wrapper(
         RUNS[run_id]["artifacts"]["markdown_path"] = markdown_path
         RUNS[run_id]["markdown_path"] = markdown_path
     except Exception as exc:
+        _record_gate5_runtime_failure(
+            plan=dispatch_plan,
+            receipt=migration_receipt,
+            stage="ASYNC_PIPELINE_EXECUTION",
+            exc=exc,
+        )
         RUNS[run_id]["active_agent_count"] = 0
         RUNS[run_id]["error"] = str(exc)
         transition_run_state(
@@ -4628,13 +6190,49 @@ async def pipeline_wrapper(
         RUNS[run_id]["markdown_path"] = markdown_path
 
 
+@app.get("/architecture/capabilities")
+async def get_architecture_capabilities():
+    """Describe current routing capability; this endpoint never grants admission."""
+
+    policy = GATE5_MIGRATION_AUTHORITY.policy
+    capabilities = _get_gate5_adapter_registry().capabilities(
+        policy=policy,
+        workload=WorkloadKind.TRAINING_WORKER,
+    )
+    entries = [to_primitive(capabilities[name]) for name in sorted(capabilities)]
+    selectable = [
+        capability.architecture
+        for capability in capabilities.values()
+        if capability.selectable
+    ]
+    v6 = capabilities.get("v6_pipeline")
+    return {
+        "schema_version": "vixana.architecture-capabilities/1.0",
+        "descriptive_only": True,
+        "default_architecture": policy.default_architecture,
+        "known_architectures": list(policy.known_architectures),
+        "selectable_architectures": sorted(selectable),
+        "rollout_state": policy.rollout_state.value,
+        "migration_policy_identity": policy.identity.value,
+        "migration_policy_version": policy.policy_version,
+        "v6_real_execution_authorized": bool(v6 and v6.authorized),
+        "v6_runtime_capable": bool(v6 and v6.runtime_capable),
+        "supported_status_schema_versions": [
+            "vixana.architecture-status/1.0",
+            "vixana.v6.status/1.0",
+        ],
+        "architectures": entries,
+    }
+
+
 @app.post("/run")
 async def start_run(
     file: UploadFile = File(...),
     target_col: str = Form(...),
     goal_metric: float = Form(...),
     max_minutes: int = Form(...),
-    architecture_mode: str = Form("v5_pipeline"),
+    architecture_mode: str | None = Form(None),
+    migration_policy_digest: str | None = Form(None),
     task_type: str | None = Form(None),
     project_id: str | None = Form(None),
     governance_mode: str | None = Form(None),
@@ -4645,7 +6243,11 @@ async def start_run(
     metadata_file: UploadFile | None = File(None),
     notebook_file: UploadFile | None = File(None),
     supplementary_files: list[UploadFile] = File(None),
+    gate5_execution_location: str | None = Form(None),
+    gate5_route_owner_identity: str | None = Form(None),
 ):
+    scientific_config = load_swarm_config().get("scientific_loop", {})
+    effective_run_minutes = resolve_run_minutes(max_minutes, scientific_config)
     governance_source = {
         "governance_mode": governance_mode,
         "governanceMode": governanceMode,
@@ -4653,9 +6255,98 @@ async def start_run(
         "enable_governance": enable_governance,
     }
     governance_enabled = resolve_governance_mode(governance_source, default=True)
-    if session_containers_active():
+    try:
+        execution_route = _gate5_execution_route(
+            architecture_mode=architecture_mode,
+            project_id=project_id,
+            forwarded_location=(
+                gate5_execution_location
+                if isinstance(gate5_execution_location, str)
+                else None
+            ),
+            forwarded_owner_identity=(
+                gate5_route_owner_identity
+                if isinstance(gate5_route_owner_identity, str)
+                else None
+            ),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    dataset_digest = digest_stream_preserving_position(file.file)
+    final_test_digest = (
+        digest_stream_preserving_position(final_test_file.file)
+        if final_test_file is not None and final_test_file.filename
+        else None
+    )
+    context_uploads = [
+        upload
+        for upload in [metadata_file, notebook_file, *(supplementary_files or [])]
+        if upload is not None and upload.filename
+    ]
+    context_digest = context_identities_digest(
+        (upload.filename or "unnamed", digest_stream_preserving_position(upload.file))
+        for upload in context_uploads
+    )
+    resource_policy_identity = (
+        f"gate5.resource-policy/1.0:{canonical_digest(scientific_config)}"
+    )
+    admission_request = _gate5_admission_request(
+        architecture_mode=architecture_mode,
+        filename=file.filename or "dataset.csv",
+        target_col=target_col,
+        task_type=task_type,
+        goal_metric=goal_metric,
+        max_minutes=max_minutes,
+        execution_max_minutes=effective_run_minutes,
+        dataset_digest=dataset_digest,
+        final_test_digest=final_test_digest,
+        context_inputs_digest=context_digest,
+        forced_hypotheses=None,
+        improvement_note="",
+        resource_policy_identity=resource_policy_identity,
+        governance_enabled=governance_enabled,
+        execution_route=execution_route,
+        requested_policy_digest=migration_policy_digest,
+    )
+    commitment: AdmissionCommitment | None = None
+    pre_admission = _evaluate_gate5_admission(admission_request)
+    if pre_admission.decision is not AdmissionDecisionCode.ADMITTED:
+        commitment = _commit_gate5_admission(admission_request)
+        if not commitment.admitted:
+            return JSONResponse(
+                status_code=_refusal_http_status(commitment.evaluation.decision),
+                content=refusal_envelope(commitment),
+            )
+        assert commitment.dispatch_plan is not None
+        resolved_architecture = commitment.dispatch_plan.architecture
+    else:
+        resolved_architecture = pre_admission.admitted_architecture
+    if commitment is None:
+        if session_containers_active() and resolved_architecture != "v6_pipeline":
+            # V4/V5 retain their existing container boundary. The worker performs
+            # the sole commitment; this outer evaluation is side-effect-free.
+            pass
+        else:
+            commitment = _commit_gate5_admission(admission_request)
+            if not commitment.admitted:
+                return JSONResponse(
+                    status_code=_refusal_http_status(commitment.evaluation.decision),
+                    content=refusal_envelope(commitment),
+                )
+            assert commitment.dispatch_plan is not None
+            resolved_architecture = commitment.dispatch_plan.architecture
+
+    if (
+        session_containers_active()
+        and resolved_architecture != "v6_pipeline"
+        and commitment is None
+    ):
         try:
             project = SESSION_CONTAINERS.create_or_get_project(project_id)
+            prepared_handoff = SESSION_CONTAINERS.prepare_run_handoff(
+                orchestrator_request_id=admission_request.request_id,
+                project=project,
+            )
             file_bytes = await file.read()
             file_parts: list[tuple[str, tuple[str, bytes, str]]] = [
                 ("file", (file.filename or "dataset.csv", file_bytes, file.content_type or "text/csv"))
@@ -4681,133 +6372,52 @@ async def start_run(
                 "goal_metric": str(goal_metric),
                 "max_minutes": str(max_minutes),
                 "task_type": task_type or "",
-                "architecture_mode": architecture_mode or "",
                 "project_id": project.project_id,
                 "governance_mode": "true" if governance_enabled else "false",
+                "gate5_execution_location": ExecutionLocation.SESSION_CONTAINER.value,
+                "gate5_route_owner_identity": project.project_id,
             }
+            if architecture_mode is not None:
+                data["architecture_mode"] = architecture_mode
+            if migration_policy_digest is not None:
+                data["migration_policy_digest"] = migration_policy_digest
             payload = _proxy_json_to_worker("POST", project.project_id, "/run", data=data, files=files, timeout=60)
-            if payload.get("run_id"):
-                SESSION_CONTAINERS.record_run(str(payload["run_id"]), project.project_id)
-            return payload
+            return _commit_remote_container_route(
+                prepared_handoff=prepared_handoff,
+                project=project,
+                payload=payload,
+            )
         except SessionContainerError as exc:
             if not SESSION_CONTAINERS.fallback_local:
                 raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    run_id = f"run_{uuid.uuid4().hex[:12]}"
-    scientific_config = load_swarm_config().get("scientific_loop", {})
-    effective_run_minutes = resolve_run_minutes(max_minutes, scientific_config)
-    RUNS[run_id] = init_run_state(run_id)
-    ensure_run_runtime(run_id)
-    run_dir = OUTPUTS_DIR / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = run_dir / (file.filename or "dataset.csv")
-    with csv_path.open("wb") as handle:
-        shutil.copyfileobj(file.file, handle)
-    final_test_path = None
-    if final_test_file is not None and final_test_file.filename:
-        final_test_path = run_dir / f"locked_final_test_{final_test_file.filename}"
-        with final_test_path.open("wb") as handle:
-            shutil.copyfileobj(final_test_file.file, handle)
-
-    # Gather all supplementary files (single unified upload or legacy fields)
-    all_supp_uploads: list[UploadFile] = []
-    if supplementary_files:
-        all_supp_uploads.extend([f for f in supplementary_files if f and f.filename])
-    if metadata_file is not None and metadata_file.filename:
-        all_supp_uploads.append(metadata_file)
-    if notebook_file is not None and notebook_file.filename:
-        all_supp_uploads.append(notebook_file)
-
-    saved_supp_paths: list[Path] = []
-    for s_file in all_supp_uploads:
-        s_path = run_dir / s_file.filename
-        with s_path.open("wb") as handle:
-            shutil.copyfileobj(s_file.file, handle)
-        saved_supp_paths.append(s_path)
-
-    # Extract dataset columns for relevance audit
-    try:
-        import pandas as pd
-        dataset_cols = pd.read_csv(csv_path, nrows=2).columns.tolist()
-    except Exception:
-        dataset_cols = [target_col]
-
-    from backend.ingestion.metadata_notebook_parser import parse_metadata_doc, parse_notebook_static, audit_context_files_relevance
-
-    # Perform Context Relevance Audit
-    audit_res = audit_context_files_relevance(saved_supp_paths, dataset_cols)
-    for audit_msg in audit_res.get("audit_messages", []):
-        push_message(run_id, "ContextAuditor", audit_msg)
-
-    # Ingest context ONLY from related files
-    related_paths = audit_res.get("related_files", [])
-    metadata_text_parts: list[str] = []
-    user_notebook_attempts: list[dict[str, Any]] = []
-    user_notebook_summaries: list[str] = []
-
-    for rel_path in related_paths:
-        suffix = rel_path.suffix.lower()
-        if suffix == ".ipynb":
-            nb_res = parse_notebook_static(rel_path)
-            user_notebook_attempts.extend(nb_res.get("user_reported_attempts", []))
-            if nb_res.get("extracted_text_summary"):
-                user_notebook_summaries.append(nb_res["extracted_text_summary"])
-        else:
-            text = parse_metadata_doc(rel_path)
-            if text:
-                metadata_text_parts.append(text)
-
-    metadata_text = "\n\n".join(metadata_text_parts)
-    notebook_summary = "\n\n".join(user_notebook_summaries)
-
-    # Browser research is intentionally not an upload-time fallback.  A V5
-    # stage or supervisor must create a bounded ResearchRequest for a concrete
-    # decision before the isolated browser can start.
-    web_res: dict[str, Any] = {"status": "skipped", "reason": "no_agent_research_request"}
-
-    RUNS[run_id]["source_csv_path"] = str(csv_path)
-    RUNS[run_id]["final_test_csv_path"] = str(final_test_path) if final_test_path else ""
-    RUNS[run_id]["user_metadata_text"] = metadata_text
-    RUNS[run_id]["user_notebook_attempts"] = user_notebook_attempts
-    RUNS[run_id]["user_notebook_summary"] = notebook_summary
-    RUNS[run_id]["cloud_research"] = web_res
-    RUNS[run_id]["target_col"] = target_col
-    RUNS[run_id]["goal_metric"] = goal_metric
-    RUNS[run_id]["max_minutes"] = effective_run_minutes
-    task_type_override = normalize_user_task_type(task_type)
-    RUNS[run_id]["task_type_override"] = task_type_override or ""
-    architecture_resolution = resolve_architecture_mode(explicit_mode=architecture_mode, config=load_swarm_config())
-    RUNS[run_id].update(architecture_resolution.to_dict())
-    RUNS[run_id]["hybrid_v3_primary_trainer"] = "legacy_linear_v1"
-    RUNS[run_id]["brain_v2_uses_legacy_pipeline"] = architecture_resolution.hybrid_v3_active
-    RUNS[run_id]["project_id"] = project_id or ""
-    RUNS[run_id]["governance_mode"] = governance_enabled
-    RUNS[run_id]["governance_mode_label"] = governance_mode_label(governance_enabled)
-    RUNS[run_id].update(session_container_meta(project_id=project_id, run_id=run_id))
-    asyncio.create_task(
-        pipeline_wrapper(
-            run_id,
-            csv_path,
-            target_col,
-            goal_metric,
-            effective_run_minutes,
-            final_test_path=final_test_path,
-            task_type_override=task_type_override,
-            architecture_mode=architecture_resolution.architecture_mode,
-        )
+    if session_containers_active() and resolved_architecture == "v6_pipeline":
+        # V6 owns its exact adapter boundary in this process. It never enters
+        # the legacy container route and therefore cannot be admitted twice.
+        pass
+    elif commitment is None:
+        commitment = _commit_gate5_admission(admission_request)
+    assert commitment is not None
+    if not commitment.admitted:
+        return JSONResponse(status_code=_refusal_http_status(commitment.evaluation.decision), content=refusal_envelope(commitment))
+    assert commitment.receipt.run_id is not None
+    assert commitment.dispatch_plan is not None
+    return await _setup_admitted_gate5_run(
+        commitment=commitment,
+        file=file,
+        target_col=target_col,
+        goal_metric=goal_metric,
+        max_minutes=max_minutes,
+        effective_run_minutes=effective_run_minutes,
+        task_type=task_type,
+        project_id=project_id,
+        governance_enabled=governance_enabled,
+        final_test_file=final_test_file,
+        metadata_file=metadata_file,
+        notebook_file=notebook_file,
+        supplementary_files=supplementary_files,
+        resource_policy_identity=resource_policy_identity,
     )
-    return {
-        "run_id": run_id,
-        "project_id": project_id or "",
-        "final_test_locked": final_test_path is not None,
-        "task_type_override": task_type_override,
-        "governance_mode": governance_enabled,
-        "governance_mode_label": governance_mode_label(governance_enabled),
-        "architecture_mode": architecture_resolution.architecture_mode,
-        "architecture_version": architecture_resolution.architecture_version,
-        "hybrid_v3_active": architecture_resolution.hybrid_v3_active,
-        **session_container_meta(project_id=project_id, run_id=run_id),
-    }
 
 
 @app.post("/projects")
@@ -4856,10 +6466,164 @@ async def delete_project(project_id: str, delete_workspace: bool = False):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+async def _setup_admitted_gate5_improvement_run(
+    *,
+    parent_run_id: str,
+    parent_state: dict[str, Any],
+    commitment: AdmissionCommitment,
+    source_csv_path: Path,
+    target_col: str,
+    goal_metric: float,
+    child_run_minutes: int,
+    forced_hypotheses: list[dict[str, Any]],
+    improvement_note: str,
+    final_test_path: Path | None,
+    context_paths: tuple[Path, ...],
+    resource_policy_identity: str,
+    governance_enabled: bool,
+) -> dict[str, str]:
+    """Contain improvement-run setup after its fresh admission commitment."""
+
+    assert commitment.receipt.run_id is not None
+    assert commitment.dispatch_plan is not None
+    child_run_id = commitment.receipt.run_id
+    stage = "RUN_STATE_CREATION"
+    scheduled_coroutine = None
+    try:
+        _gate5_setup_checkpoint(stage)
+        RUNS[child_run_id] = init_run_state(child_run_id)
+        stage = "RUNTIME_ALLOCATION"
+        _gate5_setup_checkpoint(stage)
+        ensure_run_runtime(child_run_id)
+        stage = "DIRECTORY_SETUP"
+        _gate5_setup_checkpoint(stage)
+        child_run_dir = OUTPUTS_DIR / child_run_id
+        child_run_dir.mkdir(parents=True, exist_ok=True)
+        stage = "UPLOAD_INPUT_PREPARATION"
+        _gate5_setup_checkpoint(stage)
+        if not source_csv_path.is_file():
+            raise FileNotFoundError("improvement source dataset is unavailable")
+        if final_test_path is not None and not final_test_path.is_file():
+            raise FileNotFoundError("improvement final-test dataset is unavailable")
+        if any(not path.is_file() for path in context_paths):
+            raise FileNotFoundError("improvement context input is unavailable")
+        stage = "CUSTODY_PERSISTENCE"
+        _gate5_setup_checkpoint(stage)
+        _persist_gate5_run_custody(
+            run_dir=child_run_dir,
+            commitment=commitment,
+            csv_path=source_csv_path,
+            final_test_path=final_test_path,
+            context_paths=context_paths,
+            forced_hypotheses=forced_hypotheses,
+            improvement_note=improvement_note,
+            governance_enabled=governance_enabled,
+        )
+        stage = "RUN_METADATA_CREATION"
+        _gate5_setup_checkpoint(stage)
+        child_state = RUNS[child_run_id]
+        child_state["parent_run_id"] = parent_run_id
+        child_state["improvement_depth"] = int(
+            parent_state.get("improvement_depth", 0)
+        ) + 1
+        child_state["source_csv_path"] = str(source_csv_path)
+        child_state["target_col"] = target_col
+        child_state["goal_metric"] = goal_metric
+        child_state["max_minutes"] = child_run_minutes
+        child_state["requested_max_minutes"] = child_run_minutes
+        child_state["gate5_resource_policy_identity"] = resource_policy_identity
+        child_state["gate5_forced_hypotheses"] = forced_hypotheses
+        child_state["gate5_improvement_note"] = improvement_note
+        child_state["task_type_override"] = parent_state.get(
+            "task_type_override", ""
+        )
+        child_state["context_input_paths"] = [str(path) for path in context_paths]
+        child_architecture = commitment.dispatch_plan.architecture
+        child_state.update(
+            {
+                "architecture_mode": child_architecture,
+                "architecture_version": (
+                    "v6.0.0"
+                    if child_architecture == "v6_pipeline"
+                    else child_architecture
+                ),
+                "hybrid_v3_active": False,
+                "legacy_linear_active": False,
+                "brain_v2_executor_active": False,
+                "v4_pipeline_active": child_architecture == "v4_pipeline",
+                "v5_pipeline_active": child_architecture == "v5_pipeline",
+                "v6_pipeline_active": child_architecture == "v6_pipeline",
+                "resolution_source": "gate5_admission_receipt",
+                "execution_route": to_primitive(
+                    commitment.dispatch_plan.execution_route
+                ),
+                "warnings": [],
+                "architecture_contract": _admitted_architecture_contract(
+                    commitment
+                ).to_dict(),
+                "migration_receipt": to_primitive(commitment.receipt),
+                "dispatch_plan": to_primitive(commitment.dispatch_plan),
+                "_migration_receipt": commitment.receipt,
+                "_dispatch_plan": commitment.dispatch_plan,
+                "hybrid_v3_primary_trainer": "legacy_linear_v1",
+                "brain_v2_uses_legacy_pipeline": False,
+                "governance_mode": governance_enabled,
+                "governance_mode_label": governance_mode_label(
+                    governance_enabled
+                ),
+            }
+        )
+        push_message(
+            child_run_id,
+            "Vixana",
+            f"Improvement run created from {parent_run_id}.",
+        )
+
+        stage = "BACKGROUND_TASK_SCHEDULING"
+        _gate5_setup_checkpoint(stage)
+        scheduled_coroutine = pipeline_wrapper(
+            child_run_id,
+            source_csv_path,
+            target_col,
+            goal_metric,
+            child_run_minutes,
+            forced_hypotheses=forced_hypotheses,
+            improvement_note=improvement_note,
+            final_test_path=final_test_path,
+            task_type_override=parent_state.get("task_type_override") or None,
+            architecture_mode=child_architecture,
+            dispatch_plan=commitment.dispatch_plan,
+            migration_receipt=commitment.receipt,
+            requested_max_minutes=child_run_minutes,
+            context_input_paths=context_paths,
+            governance_enabled=governance_enabled,
+        )
+        asyncio.create_task(scheduled_coroutine)
+        scheduled_coroutine = None
+        return {"run_id": child_run_id, "parent_run_id": parent_run_id}
+    except Exception as exc:
+        if scheduled_coroutine is not None:
+            scheduled_coroutine.close()
+        _record_gate5_admitted_failure(commitment, stage=stage, exc=exc)
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "run_id": child_run_id,
+                "failure_stage": stage,
+                "reason_code": "POST_ADMISSION_SETUP_FAILED",
+            },
+        ) from exc
+
+
 @app.post("/improve/{run_id}")
 async def improve_run(run_id: str, payload: ImprovePayload | None = None):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
+        project = SESSION_CONTAINERS.require_project(project_id)
+        prepared_handoff = SESSION_CONTAINERS.prepare_run_handoff(
+            orchestrator_request_id=f"request_improve_{uuid.uuid4().hex[:16]}",
+            project=project,
+        )
         proxied = _proxy_json_to_worker(
             "POST",
             project_id,
@@ -4867,9 +6631,11 @@ async def improve_run(run_id: str, payload: ImprovePayload | None = None):
             json=_model_payload(payload),
             timeout=60,
         )
-        if proxied.get("run_id"):
-            SESSION_CONTAINERS.record_run(str(proxied["run_id"]), project_id)
-        return proxied
+        return _commit_remote_container_route(
+            prepared_handoff=prepared_handoff,
+            project=project,
+            payload=proxied,
+        )
 
     state = RUNS.get(run_id)
     if state is None:
@@ -4893,45 +6659,70 @@ async def improve_run(run_id: str, payload: ImprovePayload | None = None):
     metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.exists() else {}
 
     improved_hypotheses = build_improvement_hypotheses(profile, prior_hypotheses, pipeline_config, metrics)
-    child_run_id = f"run_{uuid.uuid4().hex[:12]}"
     scientific_config = load_swarm_config().get("scientific_loop", {})
     increment_minutes = max(1, int(scientific_config.get("improvement_run_increment_minutes", 5)))
     improvement_min_run_minutes = max(1, int(scientific_config.get("improvement_min_run_minutes", 15)))
     parent_minutes = resolve_run_minutes(state.get("max_minutes", 15), scientific_config)
     child_run_minutes = max(parent_minutes + increment_minutes, improvement_min_run_minutes)
-    RUNS[child_run_id] = init_run_state(child_run_id)
-    ensure_run_runtime(child_run_id)
-    RUNS[child_run_id]["parent_run_id"] = run_id
-    RUNS[child_run_id]["improvement_depth"] = int(state.get("improvement_depth", 0)) + 1
-    RUNS[child_run_id]["source_csv_path"] = source_csv_path
-    RUNS[child_run_id]["target_col"] = target_col
-    RUNS[child_run_id]["goal_metric"] = state.get("goal_metric", 0.9)
-    RUNS[child_run_id]["max_minutes"] = child_run_minutes
-    RUNS[child_run_id]["task_type_override"] = state.get("task_type_override", "")
-    child_architecture = resolve_architecture_mode(explicit_mode=state.get("architecture_mode"), config=load_swarm_config())
-    RUNS[child_run_id].update(child_architecture.to_dict())
-    RUNS[child_run_id]["hybrid_v3_primary_trainer"] = "legacy_linear_v1"
-    RUNS[child_run_id]["brain_v2_uses_legacy_pipeline"] = child_architecture.hybrid_v3_active
-    child_governance_enabled = resolve_governance_mode(state, default=True)
-    RUNS[child_run_id]["governance_mode"] = child_governance_enabled
-    RUNS[child_run_id]["governance_mode_label"] = governance_mode_label(child_governance_enabled)
-    push_message(child_run_id, "Vixana", f"Improvement run created from {run_id}.")
-
-    asyncio.create_task(
-        pipeline_wrapper(
-            child_run_id,
-            Path(source_csv_path),
-            target_col,
-            float(state.get("goal_metric", 0.9)),
-            child_run_minutes,
-            forced_hypotheses=improved_hypotheses,
-            improvement_note=(payload.note if payload else "") or "User requested a higher-accuracy pass.",
-            final_test_path=Path(state["final_test_csv_path"]) if state.get("final_test_csv_path") else None,
-            task_type_override=state.get("task_type_override") or None,
-            architecture_mode=child_architecture.architecture_mode,
-        )
+    improvement_note = (payload.note if payload else "") or "User requested a higher-accuracy pass."
+    child_context_paths = tuple(
+        Path(path) for path in state.get("context_input_paths", [])
     )
-    return {"run_id": child_run_id, "parent_run_id": run_id}
+    child_final_test_path = (
+        Path(state["final_test_csv_path"])
+        if state.get("final_test_csv_path")
+        else None
+    )
+    child_resource_policy_identity = (
+        f"gate5.resource-policy/1.0:{canonical_digest(scientific_config)}"
+    )
+    parent_route = _committed_route_for_run(run_id)
+    child_route = parent_route or ExecutionRouteIdentity(
+        location=ExecutionLocation.LOCAL_BACKEND,
+        owner_identity="backend:local",
+    )
+    child_request = _gate5_admission_request(
+        architecture_mode=state.get("architecture_mode"),
+        filename=Path(source_csv_path).name,
+        target_col=str(target_col),
+        task_type=state.get("task_type_override") or None,
+        goal_metric=float(state.get("goal_metric", 0.9)),
+        max_minutes=child_run_minutes,
+        execution_max_minutes=child_run_minutes,
+        dataset_digest=digest_path(Path(source_csv_path)),
+        final_test_digest=(
+            digest_path(child_final_test_path) if child_final_test_path else None
+        ),
+        context_inputs_digest=context_paths_digest(child_context_paths),
+        forced_hypotheses=improved_hypotheses,
+        improvement_note=improvement_note,
+        resource_policy_identity=child_resource_policy_identity,
+        governance_enabled=resolve_governance_mode(state, default=True),
+        execution_route=child_route,
+        requested_policy_digest=None,
+    )
+    child_commitment = _commit_gate5_admission(child_request)
+    if not child_commitment.admitted:
+        return JSONResponse(
+            status_code=_refusal_http_status(child_commitment.evaluation.decision),
+            content=refusal_envelope(child_commitment),
+        )
+    child_governance_enabled = resolve_governance_mode(state, default=True)
+    return await _setup_admitted_gate5_improvement_run(
+        parent_run_id=run_id,
+        parent_state=state,
+        commitment=child_commitment,
+        source_csv_path=Path(source_csv_path),
+        target_col=str(target_col),
+        goal_metric=float(state.get("goal_metric", 0.9)),
+        child_run_minutes=child_run_minutes,
+        forced_hypotheses=improved_hypotheses,
+        improvement_note=improvement_note,
+        final_test_path=child_final_test_path,
+        context_paths=child_context_paths,
+        resource_policy_identity=child_resource_policy_identity,
+        governance_enabled=child_governance_enabled,
+    )
 
 
 @app.post("/resume/{run_id}")
@@ -4939,8 +6730,8 @@ async def resume_run(run_id: str, payload: dict = Body(...)):
     """Resume a paused pipeline run using a validated plan."""
     from fastapi import Body
     import json
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker(
             "POST",
             project_id,
@@ -5016,24 +6807,34 @@ async def resume_run(run_id: str, payload: dict = Body(...)):
 
     paused_iteration = paused_state.get("iteration", 1)
 
-    # 1. Create a new DataHypothesis with the user's validated plan
-    from .hypothesis.hypothesis import DataHypothesis
-    from .hypothesis.hypothesis_ledger import HypothesisLedger
-    
-    ledger = HypothesisLedger(str(run_dir))
-    
-    # We want to append a new hypothesis to the ledger
-    # marked as created by "human_resume_iter{paused_iteration + 1}"
-    resumed_hypo = DataHypothesis(
-        created_by=f"human_resume_iter{paused_iteration + 1}",
-        target_for="stage1",
-        iteration=paused_iteration + 1,
-        data_instructions=validated_plan.model_dump(),
-        model_instructions=validated_plan.model_dump().get("model_instructions", {}),
-        data_summary=ledger.latest().data_summary if ledger.latest() else {},
-        previous_attempts=ledger.all_failures()
+    try:
+        restored_execution = _restore_gate5_execution_request(
+            run_id=run_id,
+            state=state,
+        )
+    except Exception as exc:
+        detail = f"admitted architecture custody could not be restored: {exc}"
+        _record_gate5_integrity_failure(run_id=run_id, state=state, detail=detail)
+        raise HTTPException(status_code=409, detail=detail) from exc
+
+    if restored_execution is not None:
+        return await _resume_admitted_gate5_run(
+            run_id=run_id,
+            state=state,
+            run_dir=run_dir,
+            paused_file=paused_file,
+            validated_plan=validated_plan,
+            paused_iteration=paused_iteration,
+            execution=restored_execution,
+        )
+
+    # Historical runs without Gate 5 admission custody retain their legacy
+    # resume path. They cannot be reinterpreted as admitted Gate 5 runs.
+    _append_resumed_hypothesis(
+        run_dir=run_dir,
+        validated_plan=validated_plan,
+        paused_iteration=paused_iteration,
     )
-    ledger.add(resumed_hypo)
 
     # 2. Reset status/state to running
     state["status"] = "running"
@@ -5055,6 +6856,13 @@ async def resume_run(run_id: str, payload: dict = Body(...)):
     final_test_path = Path(state["final_test_csv_path"]) if state.get("final_test_csv_path") else None
     task_type_override = state.get("task_type_override") or None
     architecture_mode = state.get("architecture_mode")
+    dispatch_plan = state.get("_dispatch_plan")
+    migration_receipt = state.get("_migration_receipt")
+    if state.get("resolution_source") == "gate5_admission_receipt":
+        raise HTTPException(
+            status_code=409,
+            detail="admitted architecture custody is unavailable; resume refused",
+        )
 
     asyncio.create_task(
         pipeline_wrapper(
@@ -5063,9 +6871,20 @@ async def resume_run(run_id: str, payload: dict = Body(...)):
             target_col,
             goal_metric,
             max_minutes,
+            forced_hypotheses=state.get("gate5_forced_hypotheses"),
+            improvement_note=state.get("gate5_improvement_note", ""),
             final_test_path=final_test_path,
             task_type_override=task_type_override,
             architecture_mode=architecture_mode,
+            dispatch_plan=dispatch_plan,
+            migration_receipt=migration_receipt,
+            requested_max_minutes=int(
+                state.get("requested_max_minutes", max_minutes)
+            ),
+            context_input_paths=tuple(
+                Path(path) for path in state.get("context_input_paths", [])
+            ),
+            governance_enabled=resolve_governance_mode(state, default=True),
         )
     )
 
@@ -5075,19 +6894,195 @@ async def resume_run(run_id: str, payload: dict = Body(...)):
 
 
 async def _request_stop(run_id: str):
+    stage = "CANCELLATION_ROUTE_RESOLUTION"
+    project_id: str | None = None
     state = RUNS.get(run_id)
-    if state is None:
-        raise HTTPException(status_code=404, detail="Run not found")
-    if state.get("stage") in {"completed", "failed"}:
-        return {"run_id": run_id, "status": state["stage"]}
-    state["stop_requested"] = True
-    state["confirmation_requested"] = True
-    state["stop_reason"] = "user_requested"
-    _, stop_event = ensure_run_runtime(run_id)
-    stop_event.set()
-    sync_run_fields(run_id, **{"stage": "finalizing"}, stop_reason="user_requested")
-    push_message(run_id, "Vixana", "Confirmation received. Vixana will stop after the current candidate and finalize files.")
-    return {"run_id": run_id, "status": "finalizing"}
+    admitted_custody: tuple[ArchitectureDispatchPlan, MigrationReceipt] | None = None
+    remote_custody: SessionRunHandoff | None = None
+    try:
+        project_id = _proxy_project_for_run(run_id, failure_stage=stage)
+        if project_id is not None:
+            stage = "CANCELLATION_REMOTE_CUSTODY_VERIFICATION"
+            remote_custody = SESSION_CONTAINERS.authoritative_handoff_for_run(run_id)
+            if (
+                remote_custody is None
+                or remote_custody.project_id != project_id
+                or remote_custody.route_owner_identity != project_id
+                or remote_custody.remote_run_id != run_id
+            ):
+                raise ArchitectureIntegrityError(
+                    "remote cancellation target differs from durable route custody"
+                )
+            stage = "CANCELLATION_REMOTE_REQUEST"
+            response = _proxy_json_to_worker(
+                "POST",
+                project_id,
+                f"/run/{run_id}/stop",
+                timeout=10,
+            )
+            if response.get("run_id") != run_id:
+                stage = "CANCELLATION_TARGET_IDENTITY_VERIFICATION"
+                raise ArchitectureIntegrityError(
+                    "remote cancellation response identifies a different run"
+                )
+            return response
+
+        state = RUNS.get(run_id)
+        if state is None:
+            if _trusted_local_custody_for_run(run_id) is not None:
+                raise ArchitectureIntegrityError(
+                    "admitted local run is missing lifecycle state"
+                )
+            raise HTTPException(status_code=404, detail="Run not found")
+        stage = "CANCELLATION_CUSTODY_VERIFICATION"
+        admitted_custody = _verified_local_admitted_custody(run_id, state)
+        if state.get("stage") in {"completed", "failed"}:
+            return {"run_id": run_id, "status": state["stage"]}
+        stage = "CANCELLATION_LOCAL_MUTATION"
+        state["stop_requested"] = True
+        state["confirmation_requested"] = True
+        state["stop_reason"] = "user_requested"
+        _, stop_event = ensure_run_runtime(run_id)
+        stop_event.set()
+        sync_run_fields(
+            run_id, **{"stage": "finalizing"}, stop_reason="user_requested"
+        )
+        push_message(
+            run_id,
+            "Vixana",
+            "Confirmation received. Vixana will stop after the current candidate and finalize files.",
+        )
+        return {"run_id": run_id, "status": "finalizing"}
+    except HTTPException as exc:
+        if stage == "CANCELLATION_ROUTE_RESOLUTION":
+            # Route authority already emitted typed custody evidence when the
+            # request belongs to an admitted Gate 5 run.
+            raise
+        if project_id is not None:
+            if remote_custody is not None:
+                _record_remote_lifecycle_failure(
+                    custody=remote_custody,
+                    stage=stage,
+                    reason_code="CANCELLATION_REMOTE_REQUEST_FAILED",
+                    exc=exc,
+                )
+            else:
+                _record_route_custody_failure(
+                    run_id=run_id,
+                    reason_code="CANCELLATION_REMOTE_CUSTODY_INVALID",
+                    detail=str(exc),
+                    terminal=True,
+                    failure_stage=stage,
+                )
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "run_id": run_id,
+                    "reason_code": "CANCELLATION_REMOTE_REQUEST_FAILED",
+                    "failure_stage": stage,
+                },
+            ) from exc
+        raise
+    except Exception as exc:
+        integrity_failure = (
+            isinstance(exc, ArchitectureIntegrityError)
+            or "CUSTODY" in stage
+            or "IDENTITY" in stage
+            or (
+                stage == "CANCELLATION_ROUTE_RESOLUTION"
+                and isinstance(exc, (ValueError, KeyError))
+            )
+        )
+        if project_id is not None:
+            if remote_custody is None:
+                try:
+                    remote_custody = (
+                        SESSION_CONTAINERS.authoritative_handoff_for_run(run_id)
+                    )
+                except Exception:
+                    remote_custody = None
+            if integrity_failure:
+                _record_route_custody_failure(
+                    run_id=run_id,
+                    reason_code="CANCELLATION_CUSTODY_INVALID",
+                    detail=str(exc),
+                    custody=remote_custody,
+                    terminal=True,
+                    failure_stage=stage,
+                )
+            elif remote_custody is not None:
+                _record_remote_lifecycle_failure(
+                    custody=remote_custody,
+                    stage=stage,
+                    reason_code="CANCELLATION_REMOTE_REQUEST_FAILED",
+                    exc=exc,
+                )
+            else:
+                _record_route_custody_failure(
+                    run_id=run_id,
+                    reason_code="CANCELLATION_REMOTE_FAILURE_UNATTRIBUTABLE",
+                    detail=str(exc),
+                    terminal=True,
+                    failure_stage=stage,
+                )
+            raise HTTPException(
+                status_code=409 if integrity_failure else 502,
+                detail={
+                    "run_id": run_id,
+                    "reason_code": (
+                        "CANCELLATION_CUSTODY_INVALID"
+                        if integrity_failure
+                        else "CANCELLATION_REMOTE_REQUEST_FAILED"
+                    ),
+                    "failure_stage": stage,
+                },
+            ) from exc
+
+        trusted_custody = admitted_custody or _trusted_local_custody_for_run(run_id)
+        if integrity_failure and trusted_custody is not None:
+            plan, receipt = trusted_custody
+            _record_route_custody_failure(
+                run_id=run_id,
+                reason_code="CANCELLATION_CUSTODY_INVALID",
+                detail=str(exc),
+                receipt=receipt,
+                plan=plan,
+                terminal=True,
+                failure_stage=stage,
+            )
+        elif integrity_failure and state is not None and state.get(
+            "resolution_source"
+        ) == "gate5_admission_receipt":
+            _record_route_custody_failure(
+                run_id=run_id,
+                reason_code="CANCELLATION_CUSTODY_INVALID",
+                detail=str(exc),
+                terminal=True,
+                failure_stage=stage,
+            )
+        elif trusted_custody is not None:
+            plan, receipt = trusted_custody
+            _record_gate5_lifecycle_failure(
+                plan=plan,
+                receipt=receipt,
+                stage=stage,
+                reason_code="CANCELLATION_REQUEST_FAILED",
+                exc=exc,
+            )
+        else:
+            raise
+        raise HTTPException(
+            status_code=409 if integrity_failure else 500,
+            detail={
+                "run_id": run_id,
+                "reason_code": (
+                    "CANCELLATION_CUSTODY_INVALID"
+                    if integrity_failure
+                    else "CANCELLATION_REQUEST_FAILED"
+                ),
+                "failure_stage": stage,
+            },
+        ) from exc
 
 
 @app.post("/confirm/{run_id}")
@@ -5105,28 +7100,78 @@ async def stop_run(run_id: str):
 @app.post("/api/runs/stop-all")
 async def stop_all_runs():
     stopped = []
+    failed = []
     for run_id, state in list(RUNS.items()):
         if state.get("stage") not in {"completed", "failed", "cancelled"}:
-            state["stop_requested"] = True
-            state["stop_reason"] = "stop_all_requested"
-            state["status"] = "cancelled"
-            transition_run_state(
-                run_id,
-                RunState.S_CANCELLED,
-                reason="Stop all requested",
-                reason_code="RUN_CANCELLED",
-            )
-            _, stop_event = ensure_run_runtime(run_id)
-            stop_event.set()
-            sync_run_fields(run_id, stop_reason="stop_all_requested")
-            push_message(run_id, "Vixana", "User requested global cancellation of all active runs.")
-            stopped.append(run_id)
-    return {"status": "ok", "stopped_count": len(stopped), "stopped_run_ids": stopped}
+            admitted_custody = None
+            try:
+                admitted_custody = _admitted_custody_from_state(state)
+                state["stop_requested"] = True
+                state["stop_reason"] = "stop_all_requested"
+                state["status"] = "cancelled"
+                transition_run_state(
+                    run_id,
+                    RunState.S_CANCELLED,
+                    reason="Stop all requested",
+                    reason_code="RUN_CANCELLED",
+                )
+                _, stop_event = ensure_run_runtime(run_id)
+                stop_event.set()
+                sync_run_fields(run_id, stop_reason="stop_all_requested")
+                push_message(
+                    run_id,
+                    "Vixana",
+                    "User requested global cancellation of all active runs.",
+                )
+                stopped.append(run_id)
+            except Exception as exc:
+                if admitted_custody is not None:
+                    plan, receipt = admitted_custody
+                    _record_gate5_lifecycle_failure(
+                        plan=plan,
+                        receipt=receipt,
+                        stage="GLOBAL_CANCELLATION_REQUEST",
+                        reason_code="CANCELLATION_REQUEST_FAILED",
+                        exc=exc,
+                    )
+                    failed.append(run_id)
+                    continue
+                if state.get("resolution_source") == "gate5_admission_receipt":
+                    _record_gate5_integrity_failure(
+                        run_id=run_id,
+                        state=state,
+                        detail=f"global cancellation custody invalid: {exc}",
+                    )
+                    failed.append(run_id)
+                    continue
+                raise
+    response = {
+        "status": "ok",
+        "stopped_count": len(stopped),
+        "stopped_run_ids": stopped,
+    }
+    if failed:
+        response.update(
+            {
+                "status": "partial_failure",
+                "failed_count": len(failed),
+                "failed_run_ids": failed,
+            }
+        )
+    return response
 
 
 @app.get("/status/{run_id}/logs")
 @app.get("/runs/{run_id}/logs")
 async def get_run_logs(run_id: str):
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
+        return _proxy_json_to_worker(
+            "GET",
+            project_id,
+            f"/runs/{run_id}/logs",
+            timeout=10,
+        )
     if run_id in RUNS:
         save_run_logs_json(run_id)
     logs_file = OUTPUTS_DIR / run_id / "run_logs.json"
@@ -5137,8 +7182,8 @@ async def get_run_logs(run_id: str):
 
 @app.get("/status/{run_id}")
 async def get_status(run_id: str):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker("GET", project_id, f"/status/{run_id}", timeout=10)
 
     state = RUNS.get(run_id)
@@ -5434,8 +7479,8 @@ async def get_status(run_id: str):
 
 @app.get("/results/{run_id}")
 async def get_results(run_id: str):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker("GET", project_id, f"/results/{run_id}", timeout=10)
 
     state = RUNS.get(run_id)
@@ -5694,8 +7739,8 @@ async def get_results(run_id: str):
 
 @app.get("/runs/{run_id}/files")
 async def list_run_artifacts(run_id: str):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker("GET", project_id, f"/runs/{run_id}/files", timeout=10)
 
     run_dir = OUTPUTS_DIR / run_id
@@ -5711,8 +7756,8 @@ async def list_run_artifacts(run_id: str):
 @app.get("/runs/{run_id}/feature_proposals")
 async def list_feature_proposals(run_id: str):
     """Return all feature proposals for a run, including their status."""
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker("GET", project_id, f"/runs/{run_id}/feature_proposals", timeout=10)
 
     run_dir = OUTPUTS_DIR / run_id
@@ -5734,8 +7779,8 @@ async def list_feature_proposals(run_id: str):
 @app.post("/runs/{run_id}/feature_proposals/{proposal_id}/approve")
 async def approve_feature_proposal(run_id: str, proposal_id: str):
     """Approve a pending feature proposal and record it."""
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker(
             "POST", project_id,
             f"/runs/{run_id}/feature_proposals/{proposal_id}/approve",
@@ -5766,8 +7811,8 @@ async def approve_feature_proposal(run_id: str, proposal_id: str):
 @app.post("/runs/{run_id}/feature_proposals/{proposal_id}/reject")
 async def reject_feature_proposal(run_id: str, proposal_id: str):
     """Reject a pending feature proposal and record the fallback."""
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker(
             "POST", project_id,
             f"/runs/{run_id}/feature_proposals/{proposal_id}/reject",
@@ -5820,8 +7865,8 @@ def _update_proposal_status(run_dir: Path, proposal_id: str, new_status: str) ->
 
 @app.post("/runs/{run_id}/export-to-path")
 async def export_run_to_path(run_id: str, payload: ExportToPathPayload):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         return _proxy_json_to_worker("POST", project_id, f"/runs/{run_id}/export-to-path", json=_model_payload(payload), timeout=60)
 
     run_dir = OUTPUTS_DIR / run_id
@@ -5838,8 +7883,8 @@ async def export_run_to_path(run_id: str, payload: ExportToPathPayload):
 
 @app.get("/download/{run_id}/{filename:path}")
 async def download_artifact(run_id: str, filename: str):
-    if session_containers_active():
-        project_id = _project_id_for_run_or_404(run_id)
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
         try:
             response = requests.get(_worker_url(project_id, f"/download/{run_id}/{filename}"), timeout=30)
         except Exception as exc:
@@ -6219,6 +8264,15 @@ async def signin(payload: SigninPayload):
 
 @app.post("/ask/{run_id}")
 async def ask_run_question(run_id: str, payload: AskPayload):
+    project_id = _proxy_project_for_run(run_id)
+    if project_id is not None:
+        return _proxy_json_to_worker(
+            "POST",
+            project_id,
+            f"/ask/{run_id}",
+            json=_model_payload(payload),
+            timeout=60,
+        )
     state = RUNS.get(run_id)
     if state is None:
         raise HTTPException(status_code=404, detail="Run not found")

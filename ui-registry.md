@@ -39,7 +39,7 @@ File: `vixana/src/app/components/workspace/ReasoningTimeline.tsx`
 **Pattern notes:**
 - Dark modes use high-opacity/blur backing transparent fills (e.g. `bg-black/28`) with soft border accents (`border-white/10`).
 - Interactive elements default to micro-transitions with hover states (`transition-all`, `hover:bg-white/5`).
-- Historical note: this switcher belonged to the older mixed V3/V4 workspace. The current cockpit is V4-only and should not reintroduce a selectable legacy architecture toggle.
+- Historical note: this segmented switcher belonged to the older mixed V3/V4 workspace. Gate 5 uses a server-described native select instead; the UI may display capability state but never decides admission.
 
 ## Workspace Rebuild — 2026-07-05
 
@@ -69,7 +69,7 @@ Last updated: 2026-07-30
 ### Workspace Cockpit
 
 File: `vixana/src/app/pages/WorkspacePage.tsx`
-Last updated: 2026-08-01
+Last updated: 2026-09-17
 
 | Property         | Class |
 | ---------------- | ----- |
@@ -87,7 +87,9 @@ Last updated: 2026-08-01
 - Primary workflow cards should feel editorial and deliberate: big heading, short guidance copy, then one decisive action.
 - Warm amber plus cool cyan is now the main accent language for Vixana’s command surfaces.
 - Advanced evidence belongs in secondary cards, not in the primary launch path.
-- Runtime mode is now a static V4 identity card, not a segmented control. Future workspace updates should preserve that single-path presentation unless backend architecture policy changes intentionally.
+- Runtime mode uses the existing compact card and native dark select. Options come from the descriptive capabilities endpoint, unavailable modes remain visible but disabled, and server admission remains authoritative.
+- Architecture identity is preserved literally in stored sessions. Unknown future identities may be displayed but must not be coerced to V4/V5 for visual compatibility.
+- V6 refusal copy explicitly promises no fallback. A refusal returns the workspace to idle and must not be rendered as a failed admitted run.
 - Run Pulse score cards name metric identity and provenance explicitly: `Development winner accuracy` is the selected primary winner's secondary raw accuracy, while the supporting line names the manifest-locked primary OOF metric (for example, `balanced accuracy`). Never present an unlabeled percentage or alias the primary score to accuracy.
 
 ### V4 Summary Panel
@@ -113,6 +115,26 @@ Last updated: 2026-07-09
 - Recovery evidence should use compact bordered trays (`rounded-[1.2rem] border border-white/10 bg-black/22`) with status chips for promising vs weak branches instead of raw JSON walls.
 - Positive branch signals use emerald pills, weak branch signals use amber pills, and per-branch proof stays in low-contrast nested cards (`bg-white/[0.03]`).
 - V4 score evidence uses two labels: `Trusted Keeper` for the promoted conservative model and `Best Seen` for the highest validation score observed.
+
+### V6 Migration Evidence Panel
+
+File: `vixana/src/app/components/workspace/RunSummaryPanel.tsx`
+Last updated: 2026-09-17
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-black/28`, `bg-white/[0.04]`, `bg-black/22` |
+| Border           | `border-white/10`, contextual tone borders from `toneClasses(...)` |
+| Border radius    | `rounded-[1.35rem]`, `rounded-[1.6rem]`, `rounded-[1.2rem]` |
+| Text — primary   | `text-white`, `text-2xl font-semibold`, `text-lg font-semibold` |
+| Text — secondary | `text-white/56`, `text-white/45`, `text-white/35` |
+| Spacing          | `p-4`, `p-5`, `gap-3`, `space-y-4` |
+| Accent usage     | state-tone card only; migration evidence stays monochrome |
+
+**Pattern notes:**
+- V6 production-route evidence is a separate view, never a reskinned V5 model summary.
+- The top row exposes architecture agreement, evidence scope, and lifecycle state. The second card identifies admission, adapter, evaluation scope, and agent path.
+- Scripted V6 results must visibly say that they are engineering evidence only and not deployable. Do not add model scores or quality claims until real fitting and scientific evaluation are separately authorized.
 
 ### DataDrop Intake Panel
 

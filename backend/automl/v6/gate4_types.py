@@ -1,0 +1,71 @@
+"""Closed Gate 4 provenance, lifecycle, and completion vocabularies."""
+
+from __future__ import annotations
+
+from enum import Enum
+
+
+class Origin(str, Enum):
+    DETERMINISTIC = "DETERMINISTIC"
+    MODEL_AUTHORED = "MODEL_AUTHORED"
+
+
+class ExecutionMode(str, Enum):
+    LIVE = "LIVE"
+    CACHE = "CACHE"
+    REPLAY = "REPLAY"
+    SCRIPTED = "SCRIPTED"
+
+
+class AttemptOutcome(str, Enum):
+    SUCCEEDED = "SUCCEEDED"
+    REJECTED = "REJECTED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+    BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
+
+
+class AdmissionStatus(str, Enum):
+    ADMITTED = "ADMITTED"
+    REJECTED = "REJECTED"
+
+
+class ExecutionOutcome(str, Enum):
+    EXECUTED = "EXECUTED"
+    STATE_UNAVAILABLE = "STATE_UNAVAILABLE"
+    REJECTED = "REJECTED"
+    FAILED = "FAILED"
+    TIMED_OUT = "TIMED_OUT"
+
+
+class EvaluationOutcome(str, Enum):
+    SCORED = "SCORED"
+    REJECTED = "REJECTED"
+    FAILED = "FAILED"
+    TIMED_OUT = "TIMED_OUT"
+
+
+class AgentCompletionReason(str, Enum):
+    NOT_REQUESTED = "NOT_REQUESTED"
+    DISABLED = "DISABLED"
+    BOUNDED_WORK_COMPLETE = "BOUNDED_WORK_COMPLETE"
+    NO_PARSED_PROPOSALS = "NO_PARSED_PROPOSALS"
+    NO_ADMITTED_FEATURES = "NO_ADMITTED_FEATURES"
+    NO_EXECUTED_FEATURES = "NO_EXECUTED_FEATURES"
+    NO_SCORED_FEATURES = "NO_SCORED_FEATURES"
+    NO_RETAINED_FEATURES = "NO_RETAINED_FEATURES"
+    BREAKER_OPEN = "BREAKER_OPEN"
+    MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE"
+    REFUSED = "REFUSED"
+    BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
+    CANCELLED = "CANCELLED"
+    INTERNAL_FAILURE = "INTERNAL_FAILURE"
+
+
+class ProposalLifecycleState(str, Enum):
+    PROPOSED = "PROPOSED"
+    ADMITTED = "ADMITTED"
+    EXECUTED = "EXECUTED"
+    SCORED = "SCORED"
+    BEAM_RETAINED = "BEAM_RETAINED"
+    PIPELINE_SELECTED = "PIPELINE_SELECTED"

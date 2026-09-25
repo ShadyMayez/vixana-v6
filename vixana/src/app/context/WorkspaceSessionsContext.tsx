@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { WorkspaceSession } from "../types/workspace";
+import { ArchitectureMode, WorkspaceSession } from "../types/workspace";
 
 type WorkspaceSessionsContextValue = {
   sessions: WorkspaceSession[];
@@ -11,8 +11,11 @@ type WorkspaceSessionsContextValue = {
 
 const WorkspaceSessionsContext = createContext<WorkspaceSessionsContextValue | null>(null);
 
-function normalizeArchitectureMode(value: unknown): "v4_pipeline" | "v5_pipeline" {
+export function normalizeArchitectureMode(value: unknown): ArchitectureMode {
   if (value === "v4_pipeline" || value === "v4") return "v4_pipeline";
+  if (value === "v5_pipeline" || value === "v5") return "v5_pipeline";
+  if (value === "v6_pipeline" || value === "v6") return "v6_pipeline";
+  if (typeof value === "string" && value.trim()) return value;
   return "v5_pipeline";
 }
 

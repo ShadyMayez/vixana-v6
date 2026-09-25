@@ -2,6 +2,64 @@ export type AuthMode = "signin" | "signup";
 export type Screen = "auth" | "workspace";
 export type WorkspaceStatus = "idle" | "running" | "completed" | "failed" | "blocked";
 export type TaskIntent = "classification" | "regression" | "timeseries";
+export type KnownArchitectureMode = "v4_pipeline" | "v5_pipeline" | "v6_pipeline";
+export type ArchitectureMode = KnownArchitectureMode | (string & {});
+
+export type ArchitectureStatusContract = {
+  schema_version: string;
+  requested: ArchitectureMode | null;
+  admitted: ArchitectureMode | null;
+  executed: ArchitectureMode | null;
+  reported: ArchitectureMode | null;
+  admission_decision: string;
+  migration_policy_identity: string;
+  admission_receipt_identity: string;
+  admission_receipt_digest: string;
+  dispatch_plan_identity: string | null;
+  dispatch_plan_digest: string | null;
+  adapter_identity: string | null;
+  adapter_contract_version: string | null;
+};
+
+export type V6Status = {
+  schema_version: string;
+  completion_state: string;
+  agent_status: string;
+  evaluation_scope: string;
+  scientific_evidence: boolean;
+  incumbent_ready: boolean;
+  resource_usage: Record<string, unknown>;
+  policy_identities: Record<string, string>;
+  result_identity?: string;
+  deployable?: boolean;
+};
+
+export type ArchitectureCapability = {
+  architecture: ArchitectureMode;
+  known: boolean;
+  rollout_eligible: boolean;
+  authorized: boolean;
+  runtime_capable: boolean;
+  selectable: boolean;
+  adapter_identity: string | null;
+  adapter_contract_version: string | null;
+  supported_task_types: string[];
+};
+
+export type ArchitectureCapabilities = {
+  schema_version: string;
+  descriptive_only: boolean;
+  default_architecture: ArchitectureMode;
+  known_architectures: ArchitectureMode[];
+  selectable_architectures: ArchitectureMode[];
+  rollout_state: string;
+  migration_policy_identity: string;
+  migration_policy_version: string;
+  v6_real_execution_authorized: boolean;
+  v6_runtime_capable: boolean;
+  supported_status_schema_versions: string[];
+  architectures: ArchitectureCapability[];
+};
 
 export type AuthSession = {
   id: string;
@@ -34,7 +92,7 @@ export type WorkspaceSession = {
   id: string;
   label: string;
   status: WorkspaceStatus;
-  architectureMode?: "v4_pipeline" | "v5_pipeline";
+  architectureMode?: ArchitectureMode;
   projectId?: string;
   dataset?: DatasetPreview;
   targetColumn?: string;
@@ -195,6 +253,11 @@ export type RunStatus = {
   governance_summary?: Record<string, unknown>;
   architecture_mode?: string;
   architecture_version?: string;
+  architecture_contract?: ArchitectureStatusContract | null;
+  migration_receipt?: Record<string, unknown> | null;
+  dispatch_plan?: Record<string, unknown> | null;
+  v6?: V6Status | null;
+  v6_pipeline_active?: boolean;
   v4_round?: number;
   v4_queue?: {
     total: number;

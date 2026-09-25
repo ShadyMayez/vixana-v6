@@ -7,6 +7,7 @@ Vixana is a local-first AutoML desktop application. This file is a catalog, not 
 | Task | Open first |
 |---|---|
 | Understand the system or change impact | `map/CLAUDE.md` |
+| V6.0 architecture or implementation planning | `docs/architecture/VIXANA_V6_IMPLEMENTATION_BRIEF.md` — approved brief; execution needs explicit authorization |
 | Backend/API work | `backend/main.py`, then the relevant `backend/` package |
 | V5 AutoML pipeline work | `backend/brain/v5/v5_pipeline.py` |
 | Main React UI work | `vixana/README.md`, then `vixana/src/` |

@@ -15,6 +15,7 @@ class ArchitectureMode(str, Enum):
     BRAIN_V2_EXECUTOR = "brain_v2_executor"
     V4_PIPELINE = "v4_pipeline"
     V5_PIPELINE = "v5_pipeline"
+    V6_PIPELINE = "v6_pipeline"
 
 
 class UngovernedModeRefused(Exception):
@@ -50,6 +51,7 @@ class ArchitectureModeResolution:
     brain_v2_executor_active: bool = False
     v4_pipeline_active: bool = False
     v5_pipeline_active: bool = True
+    v6_pipeline_active: bool = False
     resolution_source: str = "fallback"
     warnings: list[str] = field(default_factory=list)
 
@@ -83,6 +85,8 @@ def resolve_architecture_mode(
         normalized = _normalize_mode(raw_mode)
         if normalized is not None:
             return _build_resolution(normalized, source, warnings)
+        if source in {"explicit_request", "request"}:
+            raise UnsupportedArchitectureModeRefused(str(raw_mode))
         warnings.append(f"Ignored invalid architecture mode from {source}: {raw_mode!r}")
     return _build_resolution(ArchitectureMode.V5_PIPELINE, "fallback", warnings)
 
@@ -107,13 +111,18 @@ def is_v5_pipeline(value: ArchitectureModeResolution | ArchitectureMode | str | 
     return _mode_value(value) == ArchitectureMode.V5_PIPELINE.value
 
 
+def is_v6_pipeline(value: ArchitectureModeResolution | ArchitectureMode | str | None) -> bool:
+    return _mode_value(value) == ArchitectureMode.V6_PIPELINE.value
+
+
 def _build_resolution(mode: ArchitectureMode, source: str, warnings: list[str]) -> ArchitectureModeResolution:
     if mode is ArchitectureMode.V4_PIPELINE:
         logger.warning("[ArchitectureMode] Executing run with legacy V4 Classical Pipeline (resolution source: %s).", source)
     return ArchitectureModeResolution(
         architecture_mode=mode.value,
         architecture_version=(
-            "v5_pipeline" if mode is ArchitectureMode.V5_PIPELINE
+            "v6.0.0" if mode is ArchitectureMode.V6_PIPELINE
+            else "v5_pipeline" if mode is ArchitectureMode.V5_PIPELINE
             else "v4_pipeline" if mode is ArchitectureMode.V4_PIPELINE
             else "hybrid_v3"
         ),
@@ -122,6 +131,7 @@ def _build_resolution(mode: ArchitectureMode, source: str, warnings: list[str]) 
         brain_v2_executor_active=mode is ArchitectureMode.BRAIN_V2_EXECUTOR,
         v4_pipeline_active=mode is ArchitectureMode.V4_PIPELINE,
         v5_pipeline_active=mode is ArchitectureMode.V5_PIPELINE,
+        v6_pipeline_active=mode is ArchitectureMode.V6_PIPELINE,
         resolution_source=source,
         warnings=list(warnings),
     )
@@ -167,6 +177,9 @@ def _normalize_mode(value: Any) -> ArchitectureMode | None:
         "v5": ArchitectureMode.V5_PIPELINE,
         "v5_pipeline": ArchitectureMode.V5_PIPELINE,
         "pipeline_v5": ArchitectureMode.V5_PIPELINE,
+        "v6": ArchitectureMode.V6_PIPELINE,
+        "v6_pipeline": ArchitectureMode.V6_PIPELINE,
+        "pipeline_v6": ArchitectureMode.V6_PIPELINE,
     }
     return aliases.get(raw)
 

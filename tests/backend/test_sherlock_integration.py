@@ -3867,6 +3867,13 @@ def test_orchestrator_run_proxies_to_project_worker(monkeypatch) -> None:
             assert project_id in {None, "project_proxy"}
             return project
 
+        def prepare_run_handoff(self, *, orchestrator_request_id, project):
+            return SimpleNamespace(
+                handoff_id="route_handoff_proxy",
+                orchestrator_request_id=orchestrator_request_id,
+                project_id=project.project_id,
+            )
+
         def record_run(self, run_id, project_id):
             recorded["run_id"] = run_id
             recorded["project_id"] = project_id
@@ -3895,6 +3902,16 @@ def test_orchestrator_run_proxies_to_project_worker(monkeypatch) -> None:
 
     monkeypatch.setattr(main_module, "SESSION_CONTAINERS", FakeManager())
     monkeypatch.setattr(main_module, "_proxy_json_to_worker", fake_proxy)
+    monkeypatch.setattr(
+        main_module,
+        "_commit_remote_container_route",
+        lambda *, prepared_handoff, project, payload: (
+            main_module.SESSION_CONTAINERS.record_run(
+                str(payload["run_id"]), project.project_id
+            )
+            or payload
+        ),
+    )
 
     response = client.post(
         "/run",
@@ -3922,6 +3939,13 @@ def test_orchestrator_status_proxies_by_run_mapping(monkeypatch) -> None:
 
         def project_for_run(self, run_id):
             return project if run_id == "run_status_proxy" else None
+
+        def resolve_run_route(self, run_id):
+            return main_module.SessionRouteResolution(
+                run_id=run_id,
+                project=project if run_id == "run_status_proxy" else None,
+                custody=None,
+            )
 
         def ensure_running(self, project_id):
             return project

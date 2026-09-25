@@ -21,13 +21,20 @@ import { useHealth } from "../hooks/useHealth";
 import { useRunPolling } from "../hooks/useRunPolling";
 import { useDatasetInspector } from "../hooks/useDatasetInspector";
 import { useReasoningTimeline } from "../hooks/useReasoningTimeline";
+import { useArchitectureCapabilities } from "../hooks/useArchitectureCapabilities";
+import {
+  architectureCapability,
+  architectureSupportsTask,
+  isArchitectureSelectable,
+  isStoredArchitectureDisplayable,
+} from "../lib/architecture-capabilities";
 import { TargetColumnPicker } from "../components/workspace/TargetColumnPicker";
 import { ReasoningTimeline } from "../components/workspace/ReasoningTimeline";
 import { RunSummaryPanel } from "../components/workspace/RunSummaryPanel";
 import { ScientificLoopTelemetry } from "../components/workspace/ScientificLoopTelemetry";
 import { API_BASE } from "../lib/utils";
 import { pickDefaultTargetColumn } from "../lib/column-heuristics";
-import { ColumnPreview, RunResults, RunStatus, TaskIntent, WorkspaceStatus } from "../types/workspace";
+import { ArchitectureMode, ColumnPreview, RunResults, RunStatus, TaskIntent, WorkspaceStatus } from "../types/workspace";
 
 function suggestTaskIntent(target: string, previews: ColumnPreview[], columns: string[]): TaskIntent {
   const preview = previews.find((item) => item.name === target);
@@ -70,9 +77,30 @@ function coerceBoolean(value: unknown, fallback: boolean) {
   return fallback;
 }
 
-function coerceArchitectureMode(value: unknown): "v4_pipeline" | "v5_pipeline" {
+function coerceArchitectureMode(value: unknown): ArchitectureMode {
   if (value === "v4_pipeline" || value === "v4") return "v4_pipeline";
+  if (value === "v5_pipeline" || value === "v5") return "v5_pipeline";
+  if (value === "v6_pipeline" || value === "v6") return "v6_pipeline";
+  if (typeof value === "string" && value.trim()) return value;
   return "v5_pipeline";
+}
+
+function architectureLabel(value: ArchitectureMode) {
+  if (value === "v4_pipeline") return "V4 Experiment Loop";
+  if (value === "v5_pipeline") return "V5 Persistent Loop";
+  if (value === "v6_pipeline") return "V6 Guarded Pipeline";
+  return `Unknown architecture: ${value}`;
+}
+
+function architectureShortLabel(value: ArchitectureMode) {
+  if (value === "v4_pipeline") return "V4";
+  if (value === "v5_pipeline") return "V5";
+  if (value === "v6_pipeline") return "V6";
+  return value;
+}
+
+class RunAdmissionRefused extends Error {
+  readonly refused = true;
 }
 
 function formatPercent(value: number | null | undefined) {
@@ -120,6 +148,7 @@ export function WorkspacePage() {
   const [searchParams] = useSearchParams();
   const { sessions, createDraftSession, addSession, updateSession } = useWorkspaceSessions();
   const { health } = useHealth();
+  const { capabilities: architectureCapabilities } = useArchitectureCapabilities();
 
   const sessionId = searchParams.get("session") || sessions[0]?.id;
   const activeSession = sessions.find((s) => s.id === sessionId);
@@ -133,7 +162,7 @@ export function WorkspacePage() {
   const [timeColumn, setTimeColumn] = useState("");
   const [groupColumn, setGroupColumn] = useState("");
   const [governanceMode, setGovernanceMode] = useState(true);
-  const [architectureMode, setArchitectureMode] = useState<"v4_pipeline" | "v5_pipeline">("v5_pipeline");
+  const [architectureMode, setArchitectureMode] = useState<ArchitectureMode>("v5_pipeline");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -298,6 +327,7 @@ export function WorkspacePage() {
       formData.append("goal_metric", String(goalAccuracy));
       formData.append("max_minutes", "5");
       formData.append("task_type", taskIntent === "timeseries" ? "time_series" : taskIntent);
+      formData.append("architecture_mode", architectureMode);
       formData.append("cost_ratio", String(costRatio));
       formData.append("encoding", encodingChoice);
       if (namedInteractions.length > 0) {
@@ -316,8 +346,17 @@ export function WorkspacePage() {
         body: formData,
       });
       if (!response.ok) {
-        const detail = await response.text();
-        throw new Error(detail || `Run request failed: ${response.status}`);
+        const errorPayload = await response.json().catch(() => null) as {
+          request_status?: string;
+          refusal_code?: string;
+          diagnostic?: string;
+        } | null;
+        if (errorPayload?.request_status === "REQUEST_REFUSED") {
+          throw new RunAdmissionRefused(
+            `${errorPayload.refusal_code || "REQUEST_REFUSED"}: ${errorPayload.diagnostic || "The selected architecture is not currently admissible."}`
+          );
+        }
+        throw new Error(`Run request failed: ${response.status}`);
       }
 
       const payload = await response.json();
@@ -341,10 +380,15 @@ export function WorkspacePage() {
           stage: "queued",
           accuracy_so_far: 0,
           elapsed_seconds: 0,
-          agent_messages: [`Vixana: Brain ${architectureMode === "v5_pipeline" ? "V5" : "V4"} queued and preparing the first experiment loop.`],
+          agent_messages: [`Vixana: ${architectureShortLabel(architectureMode)} queued under its admitted architecture contract.`],
           best_model_name: null,
           active_agent_count: 0,
           architecture_mode: architectureMode,
+          architecture_version: payload.architecture_version,
+          architecture_contract: payload.architecture_contract || null,
+          migration_receipt: payload.migration_receipt || null,
+          dispatch_plan: payload.dispatch_plan || null,
+          v6: payload.v6 || null,
           project_id: payload.project_id || existingProjectId || activeSession?.projectId,
           session_container_enabled: Boolean(payload.session_container_enabled),
           session_container_name: payload.session_container_name || "",
@@ -361,7 +405,7 @@ export function WorkspacePage() {
         summaryMarkdown: "",
       });
     } catch (err) {
-      updateSession(sessionId, { status: "failed" });
+      updateSession(sessionId, { status: err instanceof RunAdmissionRefused ? "idle" : "failed" });
       alert(err instanceof Error ? err.message : "Run failed to start");
     } finally {
       setIsSubmitting(false);
@@ -485,10 +529,24 @@ export function WorkspacePage() {
     updateSession(sessionId, { targetColumn: nextTargetColumn });
   };
 
+  const advertisedArchitectures = architectureCapabilities?.known_architectures || ["v4_pipeline", "v5_pipeline"];
+  const selectedArchitectureCapability = architectureCapability(
+    architectureCapabilities,
+    architectureMode,
+  );
+  const architectureSelectable = isArchitectureSelectable(
+    architectureCapabilities,
+    architectureMode,
+  );
+  const selectedArchitectureSupportsTask = architectureCapabilities
+    ? architectureSupportsTask(selectedArchitectureCapability, taskIntent)
+    : architectureMode === "v4_pipeline" || architectureMode === "v5_pipeline";
   const canLaunch =
     !isPipelineLocked &&
     Boolean(dataset?.file) &&
     Boolean(targetColumn) &&
+    architectureSelectable &&
+    selectedArchitectureSupportsTask &&
     (taskIntent !== "timeseries" || Boolean(timeColumn));
 
   const previewList = useMemo(() => Object.values(columnPreviews), [columnPreviews]);
@@ -517,7 +575,7 @@ export function WorkspacePage() {
           <div className="grid gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:px-8 lg:py-8">
             <div>
               <p className="text-[11px] uppercase tracking-[0.34em] text-white/40">
-                {architectureMode === "v5_pipeline" ? "V5-first" : "V4-first"} command deck
+                {architectureShortLabel(architectureMode)} command deck
               </p>
               <h1 className="mt-4 max-w-[14ch] text-[2.6rem] font-semibold leading-none tracking-[-0.05em] text-white sm:text-[3.2rem]">
                 Train with less noise and more signal.
@@ -546,7 +604,7 @@ export function WorkspacePage() {
                   <h2 className="mt-2 text-xl font-semibold text-white">{activeSession.status === "idle" ? "Ready to launch" : activeSession.status}</h2>
                 </div>
                 <span className="rounded-full border border-white/12 bg-black/20 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-white/74">
-                  {architectureMode === "v5_pipeline" ? "V5 primary" : "V4 primary"}
+                  {architectureShortLabel(architectureMode)} primary
                 </span>
               </div>
 
@@ -955,7 +1013,7 @@ export function WorkspacePage() {
                     disabled={isPipelineLocked}
                     value={architectureMode}
                     onChange={(event) => {
-                      const val = event.target.value as "v4_pipeline" | "v5_pipeline";
+                      const val = event.target.value as ArchitectureMode;
                       setArchitectureMode(val);
                       if (sessionId) {
                         updateSession(sessionId, { architectureMode: val });
@@ -963,14 +1021,36 @@ export function WorkspacePage() {
                     }}
                     className="mt-3 w-full rounded-[1rem] border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium text-white outline-none"
                   >
-                    <option value="v5_pipeline" className="bg-[#121214] text-white">V5 Persistent Loop</option>
-                    <option value="v4_pipeline" className="bg-[#121214] text-white">V4 Experiment Loop</option>
+                    {!advertisedArchitectures.includes(architectureMode) &&
+                      isStoredArchitectureDisplayable(architectureMode) && (
+                      <option value={architectureMode} className="bg-[#121214] text-white">
+                        {architectureLabel(architectureMode)}
+                      </option>
+                    )}
+                    {advertisedArchitectures.map((mode) => {
+                      const capability = architectureCapability(architectureCapabilities, mode);
+                      return (
+                        <option
+                          key={mode}
+                          value={mode}
+                          disabled={!isArchitectureSelectable(architectureCapabilities, mode)}
+                          className="bg-[#121214] text-white"
+                        >
+                          {architectureLabel(mode)}{capability && !capability.selectable ? " — unavailable" : ""}
+                        </option>
+                      );
+                    })}
                   </select>
                   <p className="mt-3 text-xs leading-6 text-white/44">
-                    {architectureMode === "v5_pipeline"
-                      ? "Persistent loop. Solves data council hypotheses sequentially before entering stage 2/3 model council."
-                      : "Default path. The workspace now launches the V4 intake, template selection, and judge flow only."
-                    }
+                    {architectureMode === "v6_pipeline"
+                      ? architectureSelectable
+                        ? "V6 is explicitly available under the current rollout and capability policy. Server admission still decides each request."
+                        : "V6 is known but real execution is not currently authorized and capable. No fallback to V5 will occur."
+                      : architectureMode === "v5_pipeline"
+                        ? "Persistent loop. V5 remains the default and preserved production control."
+                        : architectureMode === "v4_pipeline"
+                          ? "V4 intake, template selection, and judge flow."
+                          : "This stored architecture identity is preserved but is not selectable for a new run."}
                   </p>
                 </div>
 
@@ -1009,7 +1089,7 @@ export function WorkspacePage() {
                   ) : (
                     <Play className="h-4 w-4" />
                   )}
-                  {architectureMode === "v5_pipeline" ? "Launch Brain V5" : "Launch Brain V4"}
+                  Launch {architectureShortLabel(architectureMode)}
                 </button>
 
                 {!dataset?.file && (
@@ -1017,6 +1097,15 @@ export function WorkspacePage() {
                 )}
                 {taskIntent === "timeseries" && !timeColumn && (
                   <p className="text-xs text-white/38">Choose the time column before launching a time-series run.</p>
+                )}
+                {!architectureSelectable && (
+                  <p className="text-xs text-white/38">The selected architecture is not currently selectable under server policy.</p>
+                )}
+                {!architectureCapabilities && (
+                  <p className="text-xs text-white/38">Architecture capabilities are loading or unavailable. New-run architecture choices remain disabled until the server provides explicit capability evidence.</p>
+                )}
+                {!selectedArchitectureSupportsTask && (
+                  <p className="text-xs text-white/38">The selected architecture does not support this task contract.</p>
                 )}
                 {activeSession.status === "running" && goalProgressMetric > 0 && (
                   <p className="rounded-[1.2rem] border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-xs leading-5 text-amber-100/78">

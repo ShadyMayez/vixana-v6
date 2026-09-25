@@ -1,0 +1,313 @@
+{
+  "schema_version": "vixana.v6.gate0.current-state/1.0",
+  "gate": 0,
+  "gate_status": "VERIFIED",
+  "as_of": "2026-09-17",
+  "repository_commit": "bad6037afa9bbc2a3a859e3c3e169b45b30c9e0e",
+  "evidence_scope": "static source and existing-test inspection only",
+  "scientific_evidence": false,
+  "execution": {
+    "learner_fitting": "NOT_RUN_NOT_AUTHORIZED",
+    "benchmarking": "NOT_RUN_NOT_AUTHORIZED",
+    "comparative_experiments": "NOT_RUN_NOT_AUTHORIZED",
+    "live_ollama": "NOT_RUN_NOT_AUTHORIZED"
+  },
+  "production_entry_path": [
+    {
+      "order": 1,
+      "component": "HTTP run endpoint",
+      "source": "backend/main.py",
+      "symbol": "start_run",
+      "fact": "The request default is architecture_mode=v5_pipeline."
+    },
+    {
+      "order": 2,
+      "component": "architecture resolver",
+      "source": "backend/runtime/architecture_mode.py",
+      "symbol": "resolve_architecture_mode",
+      "fact": "The fallback mode is V5_PIPELINE and no V6 mode exists."
+    },
+    {
+      "order": 3,
+      "component": "pipeline dispatcher",
+      "source": "backend/main.py",
+      "symbol": "run_pipeline",
+      "fact": "Resolved v5_pipeline dispatches to _run_v5_pipeline."
+    },
+    {
+      "order": 4,
+      "component": "V5 application adapter",
+      "source": "backend/main.py",
+      "symbol": "_run_v5_pipeline",
+      "fact": "Constructs the V4 OllamaBrain and V5Pipeline with seven displayed active agents."
+    },
+    {
+      "order": 5,
+      "component": "legacy V5 orchestration",
+      "source": "backend/brain/v5/v5_pipeline.py",
+      "symbol": "V5Pipeline.run",
+      "fact": "Runs agent-led data/model stages, optional advanced/code stages, confirmation, and terminal audit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "G0-F001",
+      "capability": "V6 production dispatch",
+      "implementation": "ABSENT",
+      "production_reachable": false,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/runtime/architecture_mode.py:ArchitectureMode",
+        "backend/main.py:run_pipeline"
+      ],
+      "conclusion": "V6 must be added explicitly; the existing V5 route must not be silently redirected."
+    },
+    {
+      "id": "G0-F002",
+      "capability": "legacy split and task policy",
+      "implementation": "PRESENT",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/split_policy.py:SplitPolicyEngine",
+        "backend/brain/v5/v5_pipeline.py:V5Pipeline.run"
+      ],
+      "conclusion": "Useful fail-closed task and split concepts exist, but V6 needs immutable policy identities and the frozen Search/Promotion/Terminal semantics."
+    },
+    {
+      "id": "G0-F003",
+      "capability": "three-way protected evaluation",
+      "implementation": "PRESENT_WITH_LEGACY_SEMANTICS",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/v5_pipeline.py:V5Pipeline.run",
+        "backend/brain/v5/benchmark_manifest.py:BenchmarkManifest",
+        "tests/backend/test_v5_pipeline.py:test_confirmation_pass_runs_once_and_permits_terminal_audit"
+      ],
+      "conclusion": "V5 has confirmation and terminal controls, but they are not the approved V6 Search-to-Promotion-to-Terminal contract and cannot be relabelled as such."
+    },
+    {
+      "id": "G0-F004",
+      "capability": "one-standard-error selection",
+      "implementation": "PRESENT",
+      "production_reachable": false,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/one_se_selection.py:select_one_se",
+        "tests/backend/test_one_se_selection.py"
+      ],
+      "conclusion": "The helper has unit tests but no production caller; existence is not integration evidence."
+    },
+    {
+      "id": "G0-F005",
+      "capability": "feature proposal selection policy",
+      "implementation": "PRESENT",
+      "production_reachable": false,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/selection_policy.py",
+        "backend/accuracy/p6_operator_selection_harness.py",
+        "tests/backend/test_selection_policy.py"
+      ],
+      "conclusion": "It is used by an accuracy harness, not the production V5 dispatch, and is not the V6 model-shortlist policy."
+    },
+    {
+      "id": "G0-F006",
+      "capability": "typed feature operator vocabulary",
+      "implementation": "PRESENT",
+      "production_reachable": false,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/feature_operator_vocabulary.py",
+        "tests/backend/test_feature_operator_vocabulary.py"
+      ],
+      "conclusion": "The vocabulary and fitted-state idea are reusable inputs, but the production pipeline does not consume this grammar."
+    },
+    {
+      "id": "G0-F007",
+      "capability": "raw generated Python feature path",
+      "implementation": "PRESENT_OPT_IN",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/stage4_code_lab.py:Stage4CodeLab",
+        "backend/brain/v5/v5_pipeline.py:V5Pipeline.run",
+        "backend/brain/v5/ast_validator.py"
+      ],
+      "conclusion": "The V5 path is config-gated and has validation, but raw generated Python is prohibited in V6.0."
+    },
+    {
+      "id": "G0-F008",
+      "capability": "OOF bagging",
+      "implementation": "PRESENT_OPTIONAL",
+      "production_reachable": true,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/bagged_oof.py:run_bagged_oof",
+        "backend/brain/v5/stage2_hpo.py",
+        "tests/backend/test_cap_a_bagged_oof.py"
+      ],
+      "conclusion": "The optional executor records averaged OOF predictions, but no later production consumer uses those predictions for selection or final prediction."
+    },
+    {
+      "id": "G0-F009",
+      "capability": "probability calibration",
+      "implementation": "PRESENT_INVALID_FOR_V6",
+      "production_reachable": true,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/ensemble_selector.py:calibrate_probabilities_oof",
+        "backend/brain/v5/v5_pipeline.py:V5Pipeline.run"
+      ],
+      "conclusion": "Calibration is fitted and applied to the same OOF rows, then stored without a downstream consumer; this is not genuine cross-fitted calibration."
+    },
+    {
+      "id": "G0-F010",
+      "capability": "weighted ensemble selection with replacement",
+      "implementation": "PRESENT",
+      "production_reachable": false,
+      "downstream_consumed": false,
+      "evidence": [
+        "backend/brain/v5/ensemble_selector.py:select_weighted_ensemble",
+        "tests/backend/test_universal_generalization_plan_b.py"
+      ],
+      "conclusion": "The method is tested but has no production caller; V5 stacking uses a different path."
+    },
+    {
+      "id": "G0-F011",
+      "capability": "stacking",
+      "implementation": "PRESENT_WITH_RUNTIME_PATCHING",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/v5_pipeline.py:_attempt_stacking",
+        "backend/brain/v5/ensemble_selector.py:select_ensemble"
+      ],
+      "conclusion": "V5 attempts stacking and injects detect_overfitting at runtime. V6.0 explicitly defers multilayer stacking."
+    },
+    {
+      "id": "G0-F012",
+      "capability": "transform replay",
+      "implementation": "PRESENT_WITH_GAPS",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/data_transforms.py:DataTransformExecutor.transform",
+        "tests/backend/test_unary_transform_replay.py",
+        "tests/backend/test_pass_ab_alignment.py"
+      ],
+      "conclusion": "Missing fitted transform state now fails closed and discriminating replay tests exist, but the monolithic executor still pads some missing fitted columns and is not a suitable V6 boundary."
+    },
+    {
+      "id": "G0-F013",
+      "capability": "prediction evidence store",
+      "implementation": "PRESENT",
+      "production_reachable": "PARTIAL",
+      "downstream_consumed": "PARTIAL",
+      "evidence": [
+        "backend/brain/v5/oof_store.py:OOFStore"
+      ],
+      "conclusion": "Append-only, coverage, checksum, persistence, and freeze concepts are useful, but records lack V6 class-order, completeness-mask, scope, and fit-lineage contracts."
+    },
+    {
+      "id": "G0-F014",
+      "capability": "Ollama structured reasoning",
+      "implementation": "PRESENT_WITH_PROVENANCE_DEFECT",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v4/ollama_brain.py:OllamaBrain.reason",
+        "backend/brain/v4/ollama_brain.py:OllamaBrain._deterministic_fallback",
+        "tests/backend/test_structured_failure_reporting.py"
+      ],
+      "conclusion": "Structured failures can open a shared breaker and return a schema-shaped deterministic fallback. V6 requires typed attempt outcomes and must never treat failure as a successful proposal."
+    },
+    {
+      "id": "G0-F015",
+      "capability": "TabPFN identity",
+      "implementation": "PRESENT_WITH_LEARNER_SUBSTITUTION",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/brain/v5/adapters/tabpfn_adapter.py:TabPFNAdapter",
+        "backend/agents/custom_tabular_nn.py:VixanaTabPFNClassifier",
+        "backend/agents/custom_tabular_nn.py:VixanaTabPFNRegressor"
+      ],
+      "conclusion": "The wrapper can fit a Vixana neural fallback while retaining a TabPFN-facing type. Historical labels require fit_backend provenance; the adapter cannot be ported."
+    },
+    {
+      "id": "G0-F016",
+      "capability": "custody and signing",
+      "implementation": "PRESENT",
+      "production_reachable": true,
+      "downstream_consumed": true,
+      "evidence": [
+        "backend/governance/canonical.py",
+        "backend/governance/signer.py",
+        "backend/governance/custody.py",
+        "backend/governance/custody_daemon.py",
+        "tests/backend/test_custody_protocol.py"
+      ],
+      "conclusion": "Canonicalization and protocol primitives are candidates for reuse, while V6 needs new authority identities and explicit out-of-process integration. Same-user signing is not adversarial isolation."
+    },
+    {
+      "id": "G0-F017",
+      "capability": "AutoGluon integration",
+      "implementation": "LEGACY_REFERENCES_PRESENT",
+      "production_reachable": "NOT_ESTABLISHED",
+      "downstream_consumed": "NOT_ESTABLISHED",
+      "evidence": [
+        "backend/brain/v5/feature_flags.py:V5FeatureFlags.autogluon_extract_enabled"
+      ],
+      "conclusion": "V6 must have no AutoGluon dependency, import, wrapper, invocation, or benchmark path. Legacy references are not reusable."
+    }
+  ],
+  "gate_conclusion": {
+    "gate_0_complete": true,
+    "gate_0_verified": true,
+    "tracked_audit_path": "docs/architecture/v6/audits/gate0_current_state_audit.md",
+    "gate_1_may_start": true,
+    "scientific_claims_permitted": false,
+    "runtime_verification_pending": true,
+    "reason": "The production path, consumer gaps, defect trace, and explicit component reuse decisions are recorded without executing an experiment."
+  },
+  "verification": {
+    "verified_at": "2026-09-17",
+    "canonical_tracked_audit": "docs/architecture/v6/audits/gate0_current_state_audit.md",
+    "counts": {
+      "legacy_reuse_decisions": 24,
+      "s1_s2_defects": 26,
+      "production_path_steps": 5,
+      "explicit_fallback_findings": 2,
+      "missing_evidence_paths": 0
+    },
+    "command_results": [
+      {
+        "command": "git check-ignore -v docs/architecture/v6/audits/gate0_current_state_audit.md",
+        "exit_code": 1,
+        "result": "no output; path is not ignored"
+      },
+      {
+        "command": "git status --short",
+        "exit_code": 0,
+        "result": "Gate 0 documentation and tests are visible as trackable; no unexpected paths"
+      },
+      {
+        "command": "python -m pytest tests/v6/test_gate0_truth_audit.py -q",
+        "exit_code": 0,
+        "result": "7 passed in 0.06s"
+      },
+      {
+        "command": "git status --short -- backend config frontend",
+        "exit_code": 0,
+        "result": "no output; no production code changes"
+      },
+      {
+        "command": "git diff --check",
+        "exit_code": 0,
+        "result": "no output"
+      }
+    ]
+  }
+}

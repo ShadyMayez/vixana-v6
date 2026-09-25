@@ -1,0 +1,297 @@
+{
+  "schema_version": "vixana.v6.gates/1.0",
+  "architecture_brief_version": "1.0.0",
+  "updated_at": "2026-09-17",
+  "implementation_authorized": true,
+  "training_authorized": false,
+  "benchmarks_authorized": false,
+  "comparative_experiments_authorized": false,
+  "live_ollama_authorized": false,
+  "gates": {
+    "0": {
+      "name": "truth_audit",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "tracked_audit_path": "docs/architecture/v6/audits/gate0_current_state_audit.md",
+      "validation": {
+        "command": "python -m pytest tests/v6/test_gate0_truth_audit.py -q",
+        "result": "7 passed in 0.06s",
+        "production_code_changed": false,
+        "learner_fitting_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run": false
+      },
+      "evidence": [
+        "docs/architecture/v6/audits/gate0_current_state_audit.md",
+        "docs/architecture/v6/audits/gate0_current_state_audit.json",
+        "docs/architecture/v6/audits/gate0_legacy_reuse_decisions.json",
+        "docs/architecture/v6/audits/gate0_defect_traceability.json",
+        "tests/v6/test_gate0_truth_audit.py"
+      ]
+    },
+    "1": {
+      "name": "contracts_and_isolated_vertical_slice",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "evidence": [
+        "docs/architecture/v6/gates/gate1_contracts_vertical_slice.md",
+        "backend/automl/v6/contracts.py",
+        "backend/automl/v6/policies.py",
+        "backend/automl/v6/authorization.py",
+        "backend/automl/v6/coordinator.py",
+        "tests/v6/test_gate1_contracts.py",
+        "tests/v6/test_gate1_policies.py",
+        "tests/v6/test_gate1_authorization.py",
+        "tests/v6/test_gate1_vertical_slice.py",
+        "tests/v6/test_gate1_import_boundaries.py"
+      ],
+      "validation": {
+        "command": "python -m pytest tests/v6/test_gate1_contracts.py tests/v6/test_gate1_policies.py tests/v6/test_gate1_authorization.py tests/v6/test_gate1_vertical_slice.py tests/v6/test_gate1_import_boundaries.py -q",
+        "result": "27 passed in 0.16s",
+        "real_fit_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run": false
+      }
+    },
+    "2": {
+      "name": "competitive_cpu_engine",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "review_history": [
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "reason": "Cross-fit exclusion evidence was not mechanically inherited through target encoding, ensemble parents, and calibration parents."
+        },
+        {
+          "status": "VERIFIED",
+          "reason": "Central canonical exclusion-lineage authority and positive/negative closure tests prove the shared invariant."
+        }
+      ],
+      "evidence": [
+        "docs/architecture/v6/gates/gate2_competitive_cpu_engine.md",
+        "backend/automl/v6/lineage.py",
+        "backend/automl/v6/feature_views.py",
+        "backend/automl/v6/learner_adapters.py",
+        "backend/automl/v6/scheduler.py",
+        "backend/automl/v6/predictions.py",
+        "backend/automl/v6/probability.py",
+        "backend/automl/v6/selection.py",
+        "backend/automl/v6/ensemble.py",
+        "backend/automl/v6/calibration.py",
+        "backend/automl/v6/engine.py",
+        "tests/v6/test_gate2_exclusion_lineage.py"
+      ],
+      "validation": {
+        "command": "python -m pytest tests/v6 -q",
+        "result": "80 passed in 0.33s",
+        "real_fit_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run": false,
+        "production_dispatch_changed": false,
+        "v5_behavior_changed": false,
+        "commit_or_push_performed": false
+      }
+    },
+    "3": {
+      "name": "protected_evaluation",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "review_history": [
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "suite_result": "116 passed",
+          "reason": "Promotion evidence was not mechanically bound to exact protected rows and exact frozen candidate artifacts."
+        },
+        {
+          "status": "VERIFIED",
+          "suite_result": "143 passed",
+          "reason": "Exact partition, membership, order, candidate-artifact, sample-design, receipt, replay, and Terminal custody checks are covered by positive and negative tests."
+        }
+      ],
+      "evidence": [
+        "docs/architecture/v6/gates/gate3_protected_evaluation.md",
+        "backend/automl/v6/preregistration.py",
+        "backend/automl/v6/receipts.py",
+        "backend/automl/v6/protected_evaluation.py",
+        "backend/automl/v6/gate3_engine.py",
+        "tests/v6/test_gate3_preregistration.py",
+        "tests/v6/test_gate3_promotion.py",
+        "tests/v6/test_gate3_promotion_custody.py",
+        "tests/v6/test_gate3_refit_terminal.py",
+        "tests/v6/test_gate3_receipts.py",
+        "tests/v6/test_gate3_scripted_engine.py"
+      ],
+      "validation": {
+        "focused_command": "python -m pytest tests/v6/test_gate3_preregistration.py tests/v6/test_gate3_promotion.py tests/v6/test_gate3_promotion_custody.py tests/v6/test_gate3_refit_terminal.py tests/v6/test_gate3_receipts.py tests/v6/test_gate3_scripted_engine.py -q",
+        "focused_result": "63 passed",
+        "full_command": "python -m pytest tests/v6 -q",
+        "full_result": "143 passed",
+        "real_fit_run": false,
+        "protected_scientific_evaluation_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run": false,
+        "autogluon_used": false,
+        "production_dispatch_changed": false,
+        "v5_behavior_changed": false,
+        "commit_or_push_performed": false
+      }
+    },
+    "4": {
+      "name": "bounded_agents",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "review_history": [
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "46 passed",
+          "full_suite_result": "189 passed",
+          "reason": "Review found fitted-state semantic compatibility gaps, optional-path exception leakage, replay provenance trust, incomplete repair ancestry, duplicate percentile-rank failure, and incomplete acceptance coverage."
+        },
+        {
+          "status": "VERIFIED",
+          "focused_suite_result": "84 passed",
+          "full_suite_result": "227 passed",
+          "reason": "Central semantic-custody, optional-containment, stored-provenance, repair-lineage, duplicate-rank, completion, breaker, and budget invariants are covered by positive and negative tests."
+        }
+      ],
+      "evidence": [
+        "docs/architecture/v6/gates/gate4_bounded_agents.md",
+        "backend/automl/v6/gate4_types.py",
+        "backend/automl/v6/gate4_policies.py",
+        "backend/automl/v6/gate4_manifest.py",
+        "backend/automl/v6/agent_context.py",
+        "backend/automl/v6/agent_transport.py",
+        "backend/automl/v6/feature_programs.py",
+        "backend/automl/v6/feature_proposals.py",
+        "backend/automl/v6/feature_search.py",
+        "backend/automl/v6/gate4_receipts.py",
+        "backend/automl/v6/gate4_engine.py",
+        "tests/v6/test_gate4_policies_manifest.py",
+        "tests/v6/test_gate4_feature_programs.py",
+        "tests/v6/test_gate4_agent_context.py",
+        "tests/v6/test_gate4_transport.py",
+        "tests/v6/test_gate4_proposals_receipts.py",
+        "tests/v6/test_gate4_feature_search.py",
+        "tests/v6/test_gate4_scripted_engine.py",
+        "tests/v6/test_gate4_authority_boundaries.py"
+      ],
+      "validation": {
+        "focused_command": "python -m pytest tests/v6/test_gate4_policies_manifest.py tests/v6/test_gate4_feature_programs.py tests/v6/test_gate4_agent_context.py tests/v6/test_gate4_transport.py tests/v6/test_gate4_proposals_receipts.py tests/v6/test_gate4_feature_search.py tests/v6/test_gate4_scripted_engine.py tests/v6/test_gate4_authority_boundaries.py -q",
+        "focused_result": "84 passed",
+        "full_command": "python -m pytest tests/v6 -q",
+        "full_result": "227 passed",
+        "real_fit_run": false,
+        "training_run": false,
+        "protected_scientific_evaluation_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run_or_probe": false,
+        "autogluon_used": false,
+        "production_dispatch_changed": false,
+        "v5_behavior_changed": false,
+        "commit_or_push_performed": false
+      }
+    },
+    "5": {
+      "name": "migration",
+      "status": "VERIFIED",
+      "verified_at": "2026-09-17",
+      "implementation_path": "docs/architecture/v6/gates/gate5_migration_production_dispatch.md",
+      "review_status": "PASS",
+      "review_history": [
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "24 passed",
+          "full_suite_result": "251 passed",
+          "reason": "Initial review found admission-ledger membership, complete input-custody, policy-activation authority, and stale-evaluation gaps."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "49 passed",
+          "gate5_v5_regression_result": "60 passed",
+          "full_suite_result": "276 passed",
+          "reason": "First closure fixed the initial authority gaps, but the second review found seven lifecycle-edge defects in route ownership, restart custody, setup containment, governance input identity, dispatch containment, result classification, and UI selectability."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "80 passed",
+          "gate5_v5_regression_result": "91 passed",
+          "full_suite_result": "307 passed",
+          "frontend_helper_result": "3 passed",
+          "reason": "Closure candidate fixes all seven second-review defects and awaits the final review pass."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "80 passed",
+          "gate5_v5_regression_result": "91 passed",
+          "full_suite_result": "307 passed",
+          "frontend_helper_result": "3 passed",
+          "reason": "The next review found three remaining authority/lifecycle defects: post-custody resume work escaped its admitted-run failure boundary, remote container admission preceded an unrecoverable best-effort route mapping, and the UI inferred legacy selectability without server capability evidence."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "88 passed",
+          "gate5_v5_regression_result": "99 passed",
+          "full_suite_result": "315 passed",
+          "frontend_helper_result": "6 passed",
+          "reason": "Closure candidate contained post-custody resume and cancellation mutation failures, persisted restart-recoverable route handoffs, and made UI selectability fail closed. The next review found that container mappings lacked exact durable-custody validation, primary remote-handoff persistence failure lacked independent orphan evidence, and cancellation route/custody reconstruction remained outside its containment boundary."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "99 passed",
+          "gate5_v5_regression_result": "110 passed",
+          "full_suite_result": "326 passed",
+          "frontend_helper_result": "6 passed",
+          "reason": "Closure candidate bound mappings to durable custody, added orphan recovery, and contained cancellation. The next review found one remaining ambiguity: durable handoff comparison omitted handoff_id and orchestrator_request_id, allowing distinct handoffs with the same remote admission evidence to collapse into one authority."
+        },
+        {
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "focused_suite_result": "107 passed",
+          "gate5_v5_regression_result": "118 passed",
+          "full_suite_result": "334 passed",
+          "frontend_helper_result": "6 passed",
+          "session_container_integration_result": "3 passed, 138 deselected",
+          "reason": "Narrow closure compares the complete durable custody identity, accepts only exact duplicates, rejects differing handoff/request/container/status/policy/sequence identities as AMBIGUOUS_DURABLE_HANDOFF, quarantines cached mappings, and preserves ambiguity across restart without proxy, fallback, or duplicate admission. Final review is pending."
+        },
+        {
+          "status": "VERIFIED",
+          "focused_suite_result": "107 passed",
+          "gate5_v5_regression_result": "118 passed",
+          "full_suite_result": "334 passed",
+          "frontend_helper_result": "6 passed",
+          "session_container_integration_result": "3 passed, 138 deselected",
+          "reason": "Final review passed plan alignment, system integrity, and scripted production readiness. Complete durable handoff identity is unique, exact duplicates alone coalesce, and ambiguous custody fails closed without proxy, fallback, or duplicate admission."
+        }
+      ],
+      "validation": {
+        "focused_command": "python -m pytest tests/v6/test_gate5_*.py -q",
+        "focused_result": "107 passed",
+        "gate5_v5_regression_command": "python -m pytest tests/v6/test_gate5_*.py tests/backend/test_architecture_mode.py tests/backend/test_hybrid_v3_dispatcher.py tests/backend/test_gate_resident_controls.py -q",
+        "gate5_v5_regression_result": "118 passed",
+        "full_command": "python -m pytest tests/v6 -q",
+        "full_result": "334 passed",
+        "frontend_helper_command": "node --experimental-strip-types --test vixana/src/app/lib/architecture-capabilities.test.mts",
+        "frontend_helper_result": "6 passed",
+        "selected_session_container_result": "3 passed, 138 deselected",
+        "python_compilation": "passed",
+        "architecture_json_validation": "passed",
+        "git_diff_check": "passed",
+        "ruff": "not run: Ruff is not installed",
+        "frontend_vitest_build": "not run: frontend dependencies are not installed",
+        "real_fit_run": false,
+        "training_run": false,
+        "protected_scientific_evaluation_run": false,
+        "benchmark_run": false,
+        "comparative_experiment_run": false,
+        "live_ollama_run_or_probe": false,
+        "autogluon_used": false,
+        "commit_or_push_performed": false
+      }
+    },
+    "6": {"name": "authorized_experiments", "status": "BLOCKED_PENDING_EXPLICIT_AUTHORIZATION"}
+  }
+}

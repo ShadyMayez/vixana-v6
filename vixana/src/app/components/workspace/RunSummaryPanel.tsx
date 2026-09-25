@@ -216,7 +216,10 @@ export function RunSummaryPanel({
     }
   };
 
+  const isV6 = runStatus?.architecture_mode === "v6_pipeline" || Boolean(runStatus?.v6);
   const isV4 = runStatus?.architecture_mode === "v4_pipeline" || Boolean(runStatus?.v4_result);
+  const v6Status = runStatus?.v6;
+  const architectureContract = runStatus?.architecture_contract;
   const v4Result = (runStatus?.v4_result || {}) as Record<string, any>;
   const judgeVerdict = (v4Result.judge_verdict || {}) as Record<string, any>;
   const weakBranches = ((v4Result.weak_preprocessing_branches || []) as string[]).slice(0, 4);
@@ -260,6 +263,81 @@ export function RunSummaryPanel({
   const awarenessProposalCount = Number(awarenessStatus.proposal_count ?? (runStatus?.agent_proposals?.length || v4Result.agent_proposals?.length || 0));
   const codingStatusLabel = String(codingAgentStatus.status || "not_requested");
   const stage3PlanPreview = stage3ActionPlan.filter((item) => item.selected).slice(0, 3);
+
+  if (isV6) {
+    const identityAgreement =
+      architectureContract?.requested === "v6_pipeline" &&
+      architectureContract.admitted === "v6_pipeline" &&
+      architectureContract.executed === "v6_pipeline" &&
+      architectureContract.reported === "v6_pipeline";
+    const evidenceLabel = v6Status?.scientific_evidence ? "Scientific evidence" : "Engineering evidence only";
+
+    return (
+      <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-[1.35rem] border border-white/10 bg-black/28 p-4">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-white/35">
+              <Route className="h-3.5 w-3.5" />
+              Architecture
+            </div>
+            <div className="mt-3 text-lg font-semibold text-white">V6 pipeline</div>
+            <p className="mt-1 text-xs text-white/45">
+              {identityAgreement ? "Requested, admitted, executed, and reported identities agree" : "Architecture identity proof pending"}
+            </p>
+          </div>
+
+          <div className="rounded-[1.35rem] border border-white/10 bg-black/28 p-4">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-white/35">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Evidence scope
+            </div>
+            <div className="mt-3 text-lg font-semibold text-white">{evidenceLabel}</div>
+            <p className="mt-1 text-xs text-white/45">
+              {v6Status?.deployable ? "Deployable artifact reported" : "Scripted result · not deployable"}
+            </p>
+          </div>
+
+          <div className={`rounded-[1.35rem] border p-4 ${toneClasses(state.tone)}`}>
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] opacity-80">
+              <CircleDot className="h-3.5 w-3.5" />
+              State
+            </div>
+            <div className="mt-3 text-2xl font-semibold">{state.label}</div>
+            <p className="mt-1 text-xs opacity-70">{v6Status?.completion_state || runStatus?.stage || "Awaiting V6 status"}</p>
+          </div>
+        </div>
+
+        <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.04] p-5">
+          <p className="text-[11px] uppercase tracking-[0.32em] text-white/35">V6 production route</p>
+          <h3 className="mt-1 text-lg font-semibold text-white">Migration and dispatch evidence</h3>
+          <p className="mt-2 max-w-[44rem] text-sm leading-6 text-white/56">
+            This surface proves the versioned admission and exact adapter route. It does not claim real learner fitting,
+            deployment readiness, feature value, or model quality.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-[1.2rem] border border-white/10 bg-black/22 p-4">
+              <div className="text-[10px] uppercase tracking-[0.24em] text-white/34">Admission</div>
+              <div className="mt-2 text-sm font-semibold text-white">{architectureContract?.admission_decision || "not reported"}</div>
+            </div>
+            <div className="rounded-[1.2rem] border border-white/10 bg-black/22 p-4">
+              <div className="text-[10px] uppercase tracking-[0.24em] text-white/34">Adapter</div>
+              <div className="mt-2 truncate text-sm font-semibold text-white" title={architectureContract?.adapter_identity || ""}>
+                {architectureContract?.adapter_identity || "not reported"}
+              </div>
+            </div>
+            <div className="rounded-[1.2rem] border border-white/10 bg-black/22 p-4">
+              <div className="text-[10px] uppercase tracking-[0.24em] text-white/34">Evaluation</div>
+              <div className="mt-2 text-sm font-semibold text-white">{v6Status?.evaluation_scope || "not reported"}</div>
+            </div>
+            <div className="rounded-[1.2rem] border border-white/10 bg-black/22 p-4">
+              <div className="text-[10px] uppercase tracking-[0.24em] text-white/34">Agent path</div>
+              <div className="mt-2 text-sm font-semibold text-white">{v6Status?.agent_status || "not reported"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isV4) {
     return (

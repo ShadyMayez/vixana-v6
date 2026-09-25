@@ -31,14 +31,16 @@ export function linesForTimelineStage(stageId: StageId, runStatus: RunStatus): s
   const fromNodes = STAGE_NODE_KEYS[stageId].flatMap((key) => nodeOutput[key] || []);
   
   const isV4 = runStatus.architecture_mode === "v4_pipeline";
-  const hints = isV4 ? V4_STAGE_AGENT_HINTS[stageId] : STAGE_AGENT_HINTS[stageId];
+  const isV6 = runStatus.architecture_mode === "v6_pipeline";
+  const hints = isV4 ? V4_STAGE_AGENT_HINTS[stageId] : isV6 ? [] : STAGE_AGENT_HINTS[stageId];
   
   const fromMessages = runStatus.agent_messages.filter((line) => {
     if (isV4) {
       return hints.some((hint) => line.startsWith(`[${hint}]`));
-    } else {
+    } else if (!isV6) {
       return hints.some((hint) => line.startsWith(`${hint}:`));
     }
+    return false;
   });
   
   const merged = [...fromNodes, ...fromMessages];

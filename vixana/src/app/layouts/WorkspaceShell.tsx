@@ -41,6 +41,13 @@ function statusLabel(status?: string) {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
+function architectureLabel(mode?: string) {
+  if (mode === "v4_pipeline") return "V4 pipeline";
+  if (mode === "v5_pipeline") return "V5 pipeline";
+  if (mode === "v6_pipeline") return "V6 pipeline";
+  return mode ? mode.replace(/_/g, " ") : "Architecture pending";
+}
+
 function WorkspaceShellInner() {
   const { session } = useAuthSession();
   const { health } = useHealth();
@@ -216,7 +223,7 @@ function WorkspaceShellInner() {
             <div className="min-w-0"><p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/38">{activeView === "workspace" ? "Workspace Cockpit" : activeView}</p><p className="truncate text-xs text-white/68">{activeSession?.dataset?.name || "No dataset attached"}</p></div>
             <div className="flex items-center gap-3 text-[11px]">
               <span className="rounded-md border border-white/[0.13] bg-white/[0.04] px-2 py-1 text-white/65">{statusLabel(activeSession?.status)}</span>
-              <span className="hidden rounded-md border border-white/[0.1] px-2 py-1 text-white/48 sm:inline">{activeSession?.architectureMode === "v4_pipeline" ? "V4 pipeline" : "V5 pipeline"}</span>
+              <span className="hidden rounded-md border border-white/[0.1] px-2 py-1 text-white/48 sm:inline">{architectureLabel(activeSession?.architectureMode)}</span>
               
               {/* Right Side Browser Panel Fold/Unfold Toggle Button */}
               <button
