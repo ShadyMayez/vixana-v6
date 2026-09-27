@@ -41,6 +41,13 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_v4_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.contracts import EvaluationScope, PredictionKind, TaskType

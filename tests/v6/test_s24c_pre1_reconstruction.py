@@ -10,11 +10,19 @@ import sys
 from pathlib import Path
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_reconstruction_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.contracts import EvaluationScope
 from backend.automl.v6.contracts import PredictionKind
 from backend.automl.v6.gate6_worker import RealWorkerFitRequest, WorkerPredictionPayload
+from backend.automl.v6.physical_fit_provenance import create_test_only_intent
 from backend.automl.v6.feature_identity import build_feature_identity_map
 from backend.automl.v6.feature_programs import parse_feature_program
 from backend.automl.v6.gate4_types import Origin
@@ -228,8 +236,13 @@ def test_real_child_accepts_successor_reference_without_matrix_ipc(
         launch_nonce="synthetic_nonce",
         work_dir=str(work),
     )
+    create_test_only_intent(
+        work_dir=work, request=request, test_run_id=tmp_path.name,
+        test_identity="tests/v6/test_s24c_pre1_reconstruction.py::test_real_child_accepts_successor_reference_without_matrix_ipc",
+        purpose="DIRECT_CHILD_REFERENCE_WORKER_TEST",
+    )
     proc = subprocess.run(
-        [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child"],
+        [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child", "--test-only-direct"],
         input=json.dumps(request.to_dict()),
         text=True,
         capture_output=True,

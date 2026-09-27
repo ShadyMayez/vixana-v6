@@ -564,7 +564,7 @@ def test_s20c_r_execution_boundary_real_worker_path_verified() -> None:
     assert len(missing_events) == 0, f"Missing required lifecycle events: {missing_events}"
 
 
-def test_s20c_r_regression_real_worker_boundary_verified() -> None:
+def test_s20c_r_regression_real_worker_boundary_verified(tmp_path: Path) -> None:
     """Verifies RealWorkerFitRequest and child worker compatibility with regression.
 
     Verifications:
@@ -604,7 +604,18 @@ def test_s20c_r_regression_real_worker_boundary_verified() -> None:
     # 2. Regression adapter returns empty class_order
     adapter_cls = resolve_learner_adapter("catboost")
     adapter = adapter_cls(seed=20260922, thread_limit=4, task_type=TaskType.REGRESSION)
-    fitted = adapter.fit(X=[[1.0, 2.0], [3.0, 4.0]], y=[1.5, 2.5])
+    from backend.automl.v6.physical_fit_provenance import test_only_adapter_fit
+    fit_work = tmp_path / "direct_catboost"
+    fit_work.mkdir()
+    with test_only_adapter_fit(
+        work_dir=fit_work, test_run_id=tmp_path.name,
+        test_identity="tests/v6/test_gate6_s20c_operational.py::test_s20c_r_regression_real_worker_boundary_verified",
+        purpose="DIRECT_ADAPTER_REGRESSION_TEST", learner_identity=adapter.learner_id,
+        model_configuration_identity=adapter.configuration_digest,
+        input_identity=canonical_digest({"X": [[1.0, 2.0], [3.0, 4.0]], "y": [1.5, 2.5]}),
+        nonce="s20c_regression_direct", dataset_role="DEVELOPMENT_TEST",
+    ):
+        fitted = adapter.fit(X=[[1.0, 2.0], [3.0, 4.0]], y=[1.5, 2.5])
     preds, class_order = adapter.predict(fitted, [[1.5, 2.5]])
     assert class_order == (), "Regression adapter predict must return empty tuple for class_order"
     assert len(preds) == 1
@@ -1340,47 +1351,51 @@ def test_s20c_r2_negative_restart_recovery_quarantine_verified(tmp_path: Path) -
     """PART G: Negative recovery test: missing or corrupted artifact causes fail-closed quarantine."""
     import subprocess
     import os
+    import shutil
 
-    env = os.environ.copy()
-    env["PYTHONPATH"] = "."
+    try:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = "."
 
-    for mode in ("missing", "digest_mismatch"):
-        sub_dir = tmp_path / f"test_{mode}"
-        ledger_dir = sub_dir / "ledger"
-        work_dir = sub_dir / "work"
-        p1_script = sub_dir / "p1.py"
-        p2_neg_script = sub_dir / "p2_neg.py"
-        sub_dir.mkdir(parents=True, exist_ok=True)
+        for mode in ("missing", "digest_mismatch"):
+            sub_dir = tmp_path / f"test_{mode}"
+            ledger_dir = sub_dir / "ledger"
+            work_dir = sub_dir / "work"
+            p1_script = sub_dir / "p1.py"
+            p2_neg_script = sub_dir / "p2_neg.py"
+            sub_dir.mkdir(parents=True, exist_ok=True)
 
-        _write_process1_driver(p1_script)
-        _write_process2_negative_driver(p2_neg_script)
+            _write_process1_driver(p1_script)
+            _write_process2_negative_driver(p2_neg_script)
 
-        # Run Process 1
-        p1_proc = subprocess.run(
-            [sys.executable, str(p1_script), str(ledger_dir), str(work_dir), "raw_catboost_eval"],
-            cwd=str(Path.cwd()),
-            env=env,
-            capture_output=True,
-            text=True,
-        )
-        assert p1_proc.returncode == 0
+            # Run Process 1
+            p1_proc = subprocess.run(
+                [sys.executable, str(p1_script), str(ledger_dir), str(work_dir), "raw_catboost_eval"],
+                cwd=str(Path.cwd()),
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            assert p1_proc.returncode == 0
 
-        art_path = work_dir / "art.joblib"
-        assert art_path.is_file()
+            art_path = work_dir / "art.joblib"
+            assert art_path.is_file()
 
-        # Inject corruption
-        if mode == "missing":
-            art_path.unlink()
-        elif mode == "digest_mismatch":
-            art_path.write_bytes(b"CORRUPTED_ARTIFACT_BYTES")
+            # Inject corruption
+            if mode == "missing":
+                art_path.unlink()
+            elif mode == "digest_mismatch":
+                art_path.write_bytes(b"CORRUPTED_ARTIFACT_BYTES")
 
-        # Run Process 2
-        p2_proc = subprocess.run(
-            [sys.executable, str(p2_neg_script), str(ledger_dir), str(work_dir), "raw_catboost_eval", mode],
-            cwd=str(Path.cwd()),
-            env=env,
-            capture_output=True,
-            text=True,
-        )
-        assert p2_proc.returncode == 0, f"Process 2 failed for {mode}:\n{p2_proc.stderr}\nStdout:\n{p2_proc.stdout}"
-        assert f"NEGATIVE_RECOVERY_FAIL_CLOSED_VERIFIED: {mode}" in p2_proc.stdout
+            # Run Process 2
+            p2_proc = subprocess.run(
+                [sys.executable, str(p2_neg_script), str(ledger_dir), str(work_dir), "raw_catboost_eval", mode],
+                cwd=str(Path.cwd()),
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            assert p2_proc.returncode == 0, f"Process 2 failed for {mode}:\n{p2_proc.stderr}\nStdout:\n{p2_proc.stdout}"
+            assert f"NEGATIVE_RECOVERY_FAIL_CLOSED_VERIFIED: {mode}" in p2_proc.stdout
+    finally:
+        shutil.rmtree(tmp_path, ignore_errors=True)

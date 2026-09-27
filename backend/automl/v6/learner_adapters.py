@@ -11,6 +11,7 @@ from typing import Any, Callable, Mapping
 from .canonical import canonical_digest
 from .contracts import LearnerAvailability, TaskType
 from .feature_views import FeatureViewKind
+from .physical_fit_provenance import guarded_backend_fit
 
 
 ADAPTER_SCHEMA_VERSION = "vixana.v6.learner-adapter/1.0"
@@ -393,7 +394,7 @@ class LogisticRegressionLearnerAdapter:
             alpha = float(self._configuration.get("alpha", 1.0))
             solver = str(self._configuration.get("solver", "auto"))
             estimator = Ridge(alpha=alpha, solver=solver, random_state=self._seed)
-            estimator.fit(X, y)
+            guarded_backend_fit(estimator, X, y)
             return estimator
 
         from sklearn.linear_model import LogisticRegression  # deferred
@@ -409,7 +410,7 @@ class LogisticRegressionLearnerAdapter:
             random_state=self._seed,
             n_jobs=self._thread_limit,
         )
-        estimator.fit(X, y)
+        guarded_backend_fit(estimator, X, y)
         return estimator
 
     def predict(
@@ -595,7 +596,7 @@ class HistGradientBoostingLearnerAdapter:
                 verbose=verbose,
                 random_state=self._seed,
             )
-        estimator.fit(X, y)
+        guarded_backend_fit(estimator, X, y)
         return estimator
 
     def predict(
@@ -791,7 +792,7 @@ class ExtraTreesLearnerAdapter:
                 random_state=self._seed,
                 n_jobs=self._thread_limit,
             )
-        estimator.fit(X, y)
+        guarded_backend_fit(estimator, X, y)
         return estimator
 
     def predict(
@@ -1099,7 +1100,7 @@ class CatBoostLearnerAdapter:
             cb_kwargs["loss_function"] = loss_function
             estimator = CatBoostClassifier(**cb_kwargs)
 
-        estimator.fit(X_arr, y_arr)
+        guarded_backend_fit(estimator, X_arr, y_arr)
         return estimator
 
     def predict(
@@ -1154,4 +1155,3 @@ class LearnerAdapterRegistry:
     @staticmethod
     def resolve(learner_id: str) -> type[Any]:
         return resolve_learner_adapter(learner_id)
-

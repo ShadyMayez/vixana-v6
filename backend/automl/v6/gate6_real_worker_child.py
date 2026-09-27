@@ -13,6 +13,7 @@ import os
 import resource
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 from typing import Any, Callable
@@ -50,8 +51,21 @@ def _peak_rss_bytes() -> int:
 def execute_real_worker(
     *,
     adapter_resolver: Callable[[str], type[Any]] | None = None,
+    direct_test_mode: bool = False,
 ) -> int:
     child_start_monotonic = time.monotonic()
+    provenance_state: dict[str, Any] | None = None
+    def emit(resp: RealWorkerFitResponse) -> None:
+        if provenance_state is not None and provenance_state["started"] and not provenance_state["finished"]:
+            from .physical_fit_provenance import finish_physical_fit
+            outcome = "COMPLETED" if resp.status == "COMPLETED" else "FAILED"
+            finish_physical_fit(
+                provenance_state, outcome,
+                None if outcome == "COMPLETED" else (resp.reason_code or resp.status),
+                Path(resp.artifact_path) if resp.artifact_path else None,
+                Path(request.prediction_output_path) if resp.status == "COMPLETED" else None,
+            )
+        sys.stdout.write(json.dumps(resp.to_dict()))
 
     # Reject unauthorized test hook in child environment immediately
     if "_VIXANA_PRIVATE_RESOLVER_HOOK" in os.environ:
@@ -63,7 +77,7 @@ def execute_real_worker(
             milestones=ChildMilestoneTelemetry(child_start_monotonic=child_start_monotonic),
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     request_validated_monotonic: float | None = None
@@ -116,7 +130,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     request_validated_monotonic = time.monotonic()
@@ -155,7 +169,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # Input bundle digest verification before backend import
@@ -179,7 +193,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     ref_bundle: Any = None
@@ -212,7 +226,7 @@ def execute_real_worker(
                     milestones=telemetry,
                     peak_rss_bytes=_peak_rss_bytes(),
                 )
-                sys.stdout.write(json.dumps(resp.to_dict()))
+                emit(resp)
                 return 0
             eval_rids = bundle.eval_row_ids
         else:
@@ -230,7 +244,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     eval_row_digest = (
@@ -253,7 +267,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # Path confinement checks (must happen before backend import and fit boundary)
@@ -280,7 +294,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     pred_path = Path(request.prediction_output_path)
@@ -306,7 +320,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # DEFERRED BACKEND IMPORT: only after request & input bundle validation
@@ -325,7 +339,7 @@ def execute_real_worker(
                 milestones=telemetry,
                 peak_rss_bytes=_peak_rss_bytes(),
             )
-            sys.stdout.write(json.dumps(resp.to_dict()))
+            emit(resp)
             return 0
         ds_digest = _sha256_file(ds_p)
         if ds_digest != ref_bundle.dataset_artifact_digest:
@@ -343,7 +357,7 @@ def execute_real_worker(
                 milestones=telemetry,
                 peak_rss_bytes=_peak_rss_bytes(),
             )
-            sys.stdout.write(json.dumps(resp.to_dict()))
+            emit(resp)
             return 0
     if ref_bundle is not None:
         try:
@@ -368,7 +382,7 @@ def execute_real_worker(
                 milestones=telemetry,
                 peak_rss_bytes=_peak_rss_bytes(),
             )
-            sys.stdout.write(json.dumps(resp.to_dict()))
+            emit(resp)
             return 0
     try:
         if adapter_resolver is not None:
@@ -402,10 +416,27 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     backend_import_complete_monotonic = time.monotonic()
+
+    try:
+        from .physical_fit_provenance import worker_fit_base, physical_fit_context
+        fit_base = worker_fit_base(
+            work_dir=work_dir, request=request, raw_bundle=raw_bundle,
+            direct_test_mode=direct_test_mode,
+        )
+    except Exception as exc:
+        sys.stderr.write(f"Physical fit provenance validation failed: {exc}\n")
+        resp = RealWorkerFitResponse(
+            status="INTEGRITY_FAILED", reason_code=f"FIT_PROVENANCE_FAILED:{type(exc).__name__}",
+            fit_called=False,
+            milestones=ChildMilestoneTelemetry(child_start_monotonic=child_start_monotonic),
+            peak_rss_bytes=_peak_rss_bytes(),
+        )
+        emit(resp)
+        return 0
 
     # FIT BOUNDARY: crossing here sets fit_called = True
     try:
@@ -421,7 +452,8 @@ def execute_real_worker(
             })
         fit_called = True
         fit_start_monotonic = time.monotonic()
-        fitted = adapter.fit(bundle=bundle)
+        with (physical_fit_context(fit_base, work_dir) if fit_base is not None else nullcontext()) as provenance_state:
+            fitted = adapter.fit(bundle=bundle)
         fit_end_monotonic = time.monotonic()
         if ref_bundle is not None and ref_bundle.search_scope_proof_path is not None:
             write_sealed_artifact(work_dir / "fit_completed.json", {
@@ -448,7 +480,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # PREDICTION BOUNDARY
@@ -472,7 +504,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     if tuple(class_order) != tuple(request.expected_class_order):
@@ -495,7 +527,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # ARTIFACT SERIALIZATION
@@ -526,7 +558,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     try:
@@ -553,7 +585,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # CHILD-OWNED RELOAD VERIFICATION PROBE
@@ -593,7 +625,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     try:
@@ -635,7 +667,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     telemetry = ChildMilestoneTelemetry(
@@ -673,7 +705,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # Bitwise exact prediction equality check
@@ -707,7 +739,7 @@ def execute_real_worker(
             milestones=telemetry,
             peak_rss_bytes=_peak_rss_bytes(),
         )
-        sys.stdout.write(json.dumps(resp.to_dict()))
+        emit(resp)
         return 0
 
     # Write prediction payload to destination file beneath attempt root
@@ -747,13 +779,15 @@ def execute_real_worker(
         milestones=telemetry,
         peak_rss_bytes=_peak_rss_bytes(),
     )
-    sys.stdout.write(json.dumps(resp.to_dict()))
+    emit(resp)
     return 0
 
 
 def main() -> int:
     """Production real worker child entrypoint using fixed production registry."""
-    return execute_real_worker(adapter_resolver=None)
+    if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1] != "--test-only-direct"):
+        raise ValueError("unknown worker execution mode")
+    return execute_real_worker(adapter_resolver=None, direct_test_mode=len(sys.argv) == 2)
 
 
 if __name__ == "__main__":

@@ -253,8 +253,14 @@ def run_large_data_qualification(output_log_path: Path) -> dict[str, Any]:
 
             print(f"  Running child worker for {path_name} (IPC payload: {ipc_payload_bytes:,} bytes)...")
             t0 = time.monotonic()
+            from backend.automl.v6.physical_fit_provenance import create_test_only_intent
+            create_test_only_intent(
+                work_dir=attempt_work_dir, request=req, test_run_id=work_dir_root.name,
+                test_identity="tests/v6/qualify_large_data.py",
+                purpose="DIRECT_CHILD_LARGE_DATA_TEST",
+            )
             proc = subprocess.Popen(
-                [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child"],
+                [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child", "--test-only-direct"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,

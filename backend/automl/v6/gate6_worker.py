@@ -152,6 +152,34 @@ def _capture_linux_physical_identity(pid: int, launch_nonce: str) -> LinuxPhysic
     )
 
 
+def _isolated_namespace_worker_pid(launcher_pid: int) -> int:
+    """Identify bubblewrap's namespace PID 2, not its transient host wrapper."""
+    pgid = os.getpgid(launcher_pid)
+    deadline = time.monotonic() + 2.0
+    while time.monotonic() < deadline:
+        matches: list[int] = []
+        for name in os.listdir("/proc"):
+            if not name.isdigit():
+                continue
+            candidate = int(name)
+            try:
+                if os.getpgid(candidate) != pgid:
+                    continue
+                status = Path(f"/proc/{candidate}/status").read_text(encoding="utf-8")
+                namespace_line = next((line for line in status.splitlines() if line.startswith("NSpid:")), "")
+                namespace_ids = namespace_line.split()[1:]
+                if len(namespace_ids) >= 2 and namespace_ids[-1] == "2":
+                    matches.append(candidate)
+            except (OSError, ProcessLookupError):
+                continue
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise RuntimeError("multiple namespace PID 2 workers in one process group")
+        time.sleep(0.01)
+    raise RuntimeError("isolated namespace PID 2 worker unavailable")
+
+
 def _probe_linux_process_identity(
     recorded: LinuxPhysicalWorkerIdentity,
     current_boot_id: str | None = None,
@@ -1627,11 +1655,31 @@ class ScriptedSubprocessCoordinator:
 
         environment["VIXANA_GATE6_LAUNCH_NONCE"] = intent.launch_nonce
         request_payload["launch_nonce"] = intent.launch_nonce
+        if resolved_mode is WorkerExecutionMode.REAL_FIT:
+            # The ledger allocates the authoritative attempt ID at launch intent.
+            # Send that same ID to the child so its request digest, physical
+            # proof, and started/terminal receipts describe one attempt.
+            request_payload["attempt_id"] = intent.attempt_id
         if isolated_search_workspace is not None:
-            option_end = launch_argv.index("--")
-            launch_argv[option_end:option_end] = [
+            extra_bwrap_args: list[str] = [
                 "--setenv", "VIXANA_GATE6_LAUNCH_NONCE", intent.launch_nonce,
             ]
+            from .physical_fit_execution_root_registry import (
+                ENV_EXECUTION_ROOT_REGISTRY,
+                active_registry_ledger_path,
+            )
+            ledger_path = active_registry_ledger_path()
+            if ledger_path is not None and ledger_path.is_file():
+                ledger_resolved = ledger_path.resolve(strict=False)
+                for parent in reversed(ledger_resolved.parents):
+                    if parent != Path("/") and str(parent) not in {"/home", str(Path.home())}:
+                        extra_bwrap_args.extend(("--dir", str(parent)))
+                extra_bwrap_args.extend((
+                    "--ro-bind", str(ledger_resolved), str(ledger_resolved),
+                    "--setenv", ENV_EXECUTION_ROOT_REGISTRY, str(ledger_resolved),
+                ))
+            option_end = launch_argv.index("--")
+            launch_argv[option_end:option_end] = extra_bwrap_args
 
         process: subprocess.Popen[str] | None = None
         handle: _ActiveWorkerHandle | None = None
@@ -1671,8 +1719,10 @@ class ScriptedSubprocessCoordinator:
         physical_identity: LinuxPhysicalWorkerIdentity | None = None
         if has_procfs and has_boot_id:
             try:
+                identity_pid = (_isolated_namespace_worker_pid(process.pid)
+                                if isolated_search_workspace is not None else process.pid)
                 physical_identity = _capture_linux_physical_identity(
-                    process.pid, intent.launch_nonce
+                    identity_pid, intent.launch_nonce
                 )
             except Exception as ident_exc:
                 if self._authority.ledger.directory is not None:
@@ -1710,6 +1760,50 @@ class ScriptedSubprocessCoordinator:
             except Exception:
                 pass
             raise started_exc
+
+        if resolved_mode is WorkerExecutionMode.REAL_FIT:
+            from .physical_fit_provenance import PROOF_SCHEMA, gate6_proof_path
+            from .manifest import write_json_exclusive
+            import uuid
+            try:
+                effective_request = RealWorkerFitRequest.from_dict(request_payload)
+                registered_authorization = self._authority.get_authorization(commitment.authorization_digest)
+                if registered_authorization is None:
+                    raise Gate6AuthorizationError("registered Gate6 authorization required for physical fit proof")
+                proof = {
+                    "schema_version": PROOF_SCHEMA,
+                    "provenance_class": "GATE6_AUTHORIZED_FIT",
+                    "fit_identity": uuid.uuid4().hex,
+                    "nonce": effective_request.launch_nonce,
+                    "request_identity": effective_request.digest,
+                    "input_identity": effective_request.input_bundle_digest,
+                    "learner_identity": effective_request.learner_id,
+                    "model_configuration_identity": effective_request.estimator_configuration_digest,
+                    "work_dir_identity": str(designated_work_dir),
+                    "gate6_started_receipt_digest": started.digest,
+                    "planned_fit_id": effective_request.planned_fit_id,
+                    "attempt_id": started.attempt_id,
+                    "commitment_digest": effective_request.execution_commitment_digest,
+                    "purpose": registered_authorization.purpose,
+                }
+                write_json_exclusive(gate6_proof_path(designated_work_dir, effective_request.launch_nonce), proof)
+            except Exception as provenance_exc:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except Exception:
+                    process.kill()
+                try:
+                    process.communicate(timeout=2.0)
+                except Exception:
+                    pass
+                evidence = self._finish_failure(
+                    started=started, outcome=AttemptOutcome.INTEGRITY_FAILED,
+                    reason_code=f"FIT_PROVENANCE_WRITE_FAILED:{type(provenance_exc).__name__}",
+                    started_at=launch_boundary_monotonic, exit_code=process.returncode,
+                    work_dir=str(designated_work_dir), fit_called=False,
+                )
+                self._record_terminal(None, evidence)
+                return evidence
 
         timing = self._authority.get_batch_timing(commitment)
         per_attempt_timeout = self._policy.per_attempt_wall_seconds

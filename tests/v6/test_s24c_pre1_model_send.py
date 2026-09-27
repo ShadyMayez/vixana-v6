@@ -10,6 +10,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_model_send_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.model_send_ledger import (
     AmbiguousModelSendError,

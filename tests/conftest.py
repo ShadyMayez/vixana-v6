@@ -52,3 +52,36 @@ def reset_openrouter_circuit():
     yield
     OpenRouterClient.reset_circuit()
 
+
+@pytest.fixture(scope="session", autouse=True)
+def execution_root_test_session_registry(tmp_path_factory: pytest.TempPathFactory):
+    """Ensure pytest basetemp is registered in an active execution root registry if none configured."""
+    from backend.automl.v6.physical_fit_execution_root_registry import (
+        ENV_EXECUTION_ROOT_REGISTRY,
+        register_execution_root,
+        mark_root_active,
+        mark_root_execution_finished,
+    )
+
+    existing = os.environ.get(ENV_EXECUTION_ROOT_REGISTRY)
+    if existing:
+        yield
+        return
+
+    basetemp = tmp_path_factory.getbasetemp()
+    ledger_path = basetemp / "pytest_session_root_registry.jsonl"
+    os.environ[ENV_EXECUTION_ROOT_REGISTRY] = str(ledger_path)
+    rid = register_execution_root(
+        ledger_path,
+        basetemp,
+        root_kind="PYTEST_BASETEMP",
+        purpose="PYTEST_UNIT_TEST_SESSION",
+        step_id="pytest_session",
+    )
+    mark_root_active(ledger_path, rid)
+    try:
+        yield
+    finally:
+        os.environ.pop(ENV_EXECUTION_ROOT_REGISTRY, None)
+        mark_root_execution_finished(ledger_path, rid)
+

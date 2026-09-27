@@ -9,6 +9,12 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def cleanup_pre7_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
+
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.successor_runner import FROZEN_SPLIT_MANIFEST_LIMIT_BYTES, SuccessorRunner
 

@@ -13,6 +13,13 @@ from pathlib import Path
 
 import pytest
 import pyarrow.feather as feather
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_outer_isolation_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6 import successor_isolation as isolation
 from backend.automl.v6.successor_isolation import (
@@ -394,8 +401,14 @@ def test_real_successor_child_fits_inside_inner_only_mount(
         evaluation_row_ids_digest=outer_bundle.evaluation_row_ids_digest,
         launch_nonce="outer_nonce", work_dir=str(outer),
     )
+    from backend.automl.v6.physical_fit_provenance import create_test_only_intent
+    create_test_only_intent(
+        work_dir=outer, request=outer_req, test_run_id=tmp_path.name,
+        test_identity="tests/v6/test_s24c_pre1_outer_isolation.py::test_real_successor_child_fits_inside_inner_only_mount",
+        purpose="DIRECT_CHILD_SYNTHETIC_OUTER_TEST",
+    )
     outer_proc = subprocess.run(
-        [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child"],
+        [sys.executable, "-m", "backend.automl.v6.gate6_real_worker_child", "--test-only-direct"],
         input=json.dumps(outer_req.to_dict()), text=True, capture_output=True,
         timeout=30, env={**os.environ, "VIXANA_GATE6_LAUNCH_NONCE": "outer_nonce"},
     )

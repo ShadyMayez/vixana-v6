@@ -21,16 +21,25 @@ from .runtime_source_identity import build_runtime_source_manifest
 from .successor_context_projection import PROMPT_BUILDER_SCHEMA, PROJECTION_SCHEMA
 from .successor_execution_contract import (
     DEVELOPMENT_FIXTURE, FINAL_INVENTORY, FINAL_PROJECTION, ROSTER_DIGEST, ROSTER_ID,
-    SUCCESSOR_INVENTORY_SCHEMA, QUALIFICATION_TEST_FIXTURE, artifact_reference, choice, digest, exact,
+    SUCCESSOR_INVENTORY_SCHEMA, SUCCESSOR_SPEC_SCHEMA_V3, SUCCESSOR_AUTHORITY_SCHEMA_V2,
+    QUALIFICATION_TEST_FIXTURE, artifact_reference, choice, digest, exact,
     identity, integer, ordered_tasks,
 )
 from .successor_isolation import SEARCH_ISOLATION_POLICY_SCHEMA
+from .successor_qualification_v2 import (
+    STABLE_MODEL_SOURCE_SCHEMA, final_successor_resource_binding,
+    model_readiness_policy_binding, verify_stable_model_source,
+    verify_structural_successor_capability,
+)
 from .successor_runner import SuccessorRunner
 from .tier_c_campaign import get_qwen_tokenizer_identity
 
 
 QUALIFICATION_REQUEST_SCHEMA = "vixana.v6.pre-registration-qualification-request/1.0"
 QUALIFICATION_RESULT_SCHEMA = "vixana.v6.pre-registration-qualification-result/1.0"
+QUALIFICATION_REQUEST_SCHEMA_V2 = "vixana.v6.pre-registration-qualification-request/2.0"
+QUALIFICATION_RESULT_SCHEMA_V2 = "vixana.v6.pre-registration-qualification-result/2.0"
+HISTORICAL_V1_RUNTIME_SOURCE_IDENTITY = "9bc367cbeeeb1779f3fb256571b08428f8ca270a6094cef71ea1509c505e6da4"
 REAL_FINAL_PREPARATION = "REAL_FINAL_PREPARATION"
 QUALIFICATION_POLICY_IDENTITY = canonical_digest({
     "schema_version": "vixana.v6.pre-registration-qualification-policy/1.0",
@@ -69,8 +78,23 @@ class PreRegistrationQualificationResult:
     result: str
 
 
+@dataclass(frozen=True, slots=True)
+class PreRegistrationQualificationResultV2(PreRegistrationQualificationResult):
+    runtime_source_file_count: int
+    successor_execution_spec_schema: str
+    workload_authorization_schema: str
+    ollama_runtime_bundle_identity: str
+    model_metadata_identity: str
+    model_generation_semantics_identity: str
+    external_attestor_identity: str
+    model_runtime_readiness_policy_identity: str
+    resource_policy_identity: str
+    stable_model_identity_source_digest: str
+    structural_contract_verification_digest: str
+
+
 def parse_pre_registration_request(value: object) -> dict[str, Any]:
-    request = exact(value, {
+    legacy_fields = {
         "schema_version", "qualification_id", "provenance", "purpose",
         "roster_id", "roster_digest", "roster_count", "roster_order",
         "runtime_source_identity", "runtime_identity_manifest_digest",
@@ -78,8 +102,33 @@ def parse_pre_registration_request(value: object) -> dict[str, Any]:
         "tokenizer_identity", "prompt_builder", "feature_program_grammar_identity",
         "materializer", "parity_attestation_inventory_digest", "isolation_policy",
         "qualification_policy_identity",
-    }, "pre-registration qualification request")
-    choice(request["schema_version"], {QUALIFICATION_REQUEST_SCHEMA}, "qualification schema")
+    }
+    if type(value) is not dict:
+        raise ValueError("pre-registration qualification request must be an object")
+    schema = choice(value.get("schema_version"), {
+        QUALIFICATION_REQUEST_SCHEMA, QUALIFICATION_REQUEST_SCHEMA_V2,
+    }, "qualification schema")
+    if schema == QUALIFICATION_REQUEST_SCHEMA_V2:
+        legacy_fields |= {
+            "runtime_source_file_count", "successor_execution_spec_schema",
+            "workload_authorization_schema", "ollama_runtime_bundle_identity",
+            "model_metadata_identity", "model_generation_semantics_identity",
+            "external_attestor_identity", "model_runtime_readiness_policy_identity",
+            "resource_policy_identity", "stable_model_identity_source",
+        }
+    request = exact(value, legacy_fields, "pre-registration qualification request")
+    if schema == QUALIFICATION_REQUEST_SCHEMA_V2:
+        integer(request["runtime_source_file_count"], "runtime source file count")
+        choice(request["successor_execution_spec_schema"], {SUCCESSOR_SPEC_SCHEMA_V3}, "successor specification schema")
+        choice(request["workload_authorization_schema"], {SUCCESSOR_AUTHORITY_SCHEMA_V2}, "successor authority schema")
+        for name in (
+            "ollama_runtime_bundle_identity", "model_metadata_identity",
+            "model_generation_semantics_identity", "external_attestor_identity",
+            "model_runtime_readiness_policy_identity", "resource_policy_identity",
+        ):
+            digest(request[name], name)
+        artifact_reference(request["stable_model_identity_source"],
+                           "stable_model_identity_source", STABLE_MODEL_SOURCE_SCHEMA)
     identity(request["qualification_id"], "qualification_id")
     choice(request["provenance"], {QUALIFICATION_TEST_FIXTURE, REAL_FINAL_PREPARATION}, "provenance")
     choice(request["purpose"], {"READ_ONLY_VALIDATION"}, "purpose")
@@ -142,7 +191,7 @@ def qualify_final_preparation_artifacts(
     expected_request_digest: str,
     *,
     qualification_test_mode: bool = False,
-) -> PreRegistrationQualificationResult:
+) -> PreRegistrationQualificationResult | PreRegistrationQualificationResultV2:
     """Validate a complete final preparation graph without allocating state.
 
     Test mode is confined to a temporary root and returns test-provenance evidence.
@@ -166,6 +215,30 @@ def qualify_final_preparation_artifacts(
     runtime = build_runtime_source_manifest(root)
     if runtime["canonical_digest"] != request["runtime_source_identity"]:
         raise ValueError("qualification runtime source identity mismatch")
+    v2_source: dict[str, Any] | None = None
+    if request["schema_version"] == QUALIFICATION_REQUEST_SCHEMA_V2:
+        if len(runtime["files"]) != request["runtime_source_file_count"]:
+            raise ValueError("qualification runtime source file count mismatch")
+        stable_raw = verifier._read_reference(
+            request["stable_model_identity_source"], root=verifier.preparation_root,
+            limit=1024 * 1024,
+        )
+        v2_source = verify_stable_model_source(
+            stable_raw, qualification_test_mode=qualification_test_mode,
+        )
+        for name in (
+            "ollama_runtime_bundle_identity", "model_metadata_identity",
+            "model_generation_semantics_identity", "external_attestor_identity",
+        ):
+            if request[name] != v2_source[name]:
+                raise ValueError(f"qualification {name} differs from stable model source")
+        if v2_source["tokenizer_identity"] != request["tokenizer_identity"]:
+            raise ValueError("stable model tokenizer identity mismatch")
+        if (request["model_runtime_readiness_policy_identity"] !=
+                model_readiness_policy_binding(request["external_attestor_identity"])["canonical_digest"]):
+            raise ValueError("qualification model readiness policy identity mismatch")
+        if request["resource_policy_identity"] != final_successor_resource_binding()["canonical_digest"]:
+            raise ValueError("qualification resource policy identity mismatch")
     source_hashes = {entry["path"]: entry["raw_sha256"] for entry in runtime["files"]}
     required_sources = {
         **request["prompt_builder"]["source_sha256s"],
@@ -201,6 +274,10 @@ def qualify_final_preparation_artifacts(
     projection_tasks = verifier._verify_projection(validation_fields, projection, order)
     roster_entries = _fixture_roster_entries(inventory) if qualification_test_mode else frozen_entries
     verifier._verify_inventory(validation_fields, inventory, projection_tasks, order, roster_entries)
+    if (request["schema_version"] == QUALIFICATION_REQUEST_SCHEMA
+            and not qualification_test_mode
+            and request["runtime_source_identity"] != HISTORICAL_V1_RUNTIME_SOURCE_IDENTITY):
+        raise ValueError("pre-registration V1 is confined to its historical runtime domain")
     parity_inventory = [
         {"task_id": task["task_id"], "digest": task["parity_attestation_digest"]}
         for task in inventory["tasks"]
@@ -226,8 +303,12 @@ def qualify_final_preparation_artifacts(
             raise ValueError("test fixture cannot become final preparation")
         else:
             require_materialization_parity(manifest, parity, task["split_manifest_digest"])
-    return PreRegistrationQualificationResult(
-        schema_version=QUALIFICATION_RESULT_SCHEMA,
+    capability = (
+        verify_structural_successor_capability(request, v2_source, inventory, projection)
+        if v2_source is not None else None
+    )
+    result_fields = dict(
+        schema_version=(QUALIFICATION_RESULT_SCHEMA_V2 if v2_source is not None else QUALIFICATION_RESULT_SCHEMA),
         qualification_request_digest=expected_request_digest,
         qualification_id=request["qualification_id"],
         provenance=request["provenance"],
@@ -244,4 +325,20 @@ def qualify_final_preparation_artifacts(
         parity_attested_tasks=58,
         validated_at_utc=datetime.now(timezone.utc).isoformat(),
         result="READ_ONLY_VALIDATION_PASS",
+    )
+    if v2_source is None:
+        return PreRegistrationQualificationResult(**result_fields)
+    return PreRegistrationQualificationResultV2(
+        **result_fields,
+        runtime_source_file_count=request["runtime_source_file_count"],
+        successor_execution_spec_schema=request["successor_execution_spec_schema"],
+        workload_authorization_schema=request["workload_authorization_schema"],
+        ollama_runtime_bundle_identity=request["ollama_runtime_bundle_identity"],
+        model_metadata_identity=request["model_metadata_identity"],
+        model_generation_semantics_identity=request["model_generation_semantics_identity"],
+        external_attestor_identity=request["external_attestor_identity"],
+        model_runtime_readiness_policy_identity=request["model_runtime_readiness_policy_identity"],
+        resource_policy_identity=request["resource_policy_identity"],
+        stable_model_identity_source_digest=canonical_digest(v2_source),
+        structural_contract_verification_digest=capability["canonical_digest"],
     )

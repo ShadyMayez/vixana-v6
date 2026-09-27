@@ -8,6 +8,13 @@ import time
 from pathlib import Path
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_pre8_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.successor_model_identity import (

@@ -10,6 +10,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_authority_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 
 from backend.automl.v6.authorization import (

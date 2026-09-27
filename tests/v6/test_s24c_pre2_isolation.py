@@ -11,6 +11,12 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def cleanup_isolation_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
+
 from backend.automl.v6 import successor_isolation as isolation
 from backend.automl.v6.successor_isolation import isolated_search_argv
 

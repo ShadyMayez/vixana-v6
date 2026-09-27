@@ -23,6 +23,12 @@ from pathlib import Path
 import pytest
 import numpy as np
 
+
+@pytest.fixture(autouse=True)
+def cleanup_worker_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
+
 from backend.automl.v6.authorization import ExecutionAuthorization, ExecutionGuard, WorkloadKind
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.contracts import (
@@ -6176,6 +6182,40 @@ def test_backend_estimator_construction_and_fit_counters_are_strictly_zero() -> 
     assert REAL_BACKEND_ESTIMATOR_CONSTRUCTIONS == 0, f"REAL_BACKEND_ESTIMATOR_CONSTRUCTIONS: {REAL_BACKEND_ESTIMATOR_CONSTRUCTIONS}"
 
 
+def test_pre11_proof_write_failure_terminalizes_gate6_attempt(tmp_path: Path) -> None:
+    coordinator, commitment, authority, _ = _setup_real_coordinator(
+        planned_actions=("act_real_01",)
+    )
+    bundle = _make_fake_bundle(tmp_path)
+    request = _make_fake_real_request(tmp_path, bundle)
+    with (
+        unittest.mock.patch(
+            "backend.automl.v6.gate6_worker._capture_linux_physical_identity",
+            side_effect=_fake_physical_identity,
+        ),
+        unittest.mock.patch("backend.automl.v6.gate6_worker.subprocess.Popen") as popen,
+        unittest.mock.patch(
+            "backend.automl.v6.manifest.write_json_exclusive",
+            side_effect=OSError("synthetic proof persistence failure"),
+        ),
+    ):
+        process = unittest.mock.MagicMock()
+        process.pid = 12345
+        process.returncode = -9
+        process.communicate.return_value = ("", "")
+        popen.return_value = process
+        evidence = coordinator.execute(
+            commitment=commitment,
+            planned_action_id="act_real_01",
+            artifact_path=Path(request.output_artifact_path),
+            work_dir=tmp_path,
+            mode=WorkerExecutionMode.REAL_FIT,
+            real_request=request,
+        )
+    assert evidence.outcome is AttemptOutcome.INTEGRITY_FAILED
+    assert evidence.reason_code == "FIT_PROVENANCE_WRITE_FAILED:OSError"
+    assert evidence.finished_receipt is not None
+    assert authority.get_attempt_replay_state("act_real_01") is FitReplayState.FINISHED
 
 
 

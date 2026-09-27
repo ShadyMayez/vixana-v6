@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -441,8 +442,17 @@ class V6MainlineOrchestrator:
 
         if work_dir is not None:
             run_work_dir = Path(work_dir).resolve()
+        elif os.environ.get("VIXANA_GATE_WORK_DIR"):
+            run_work_dir = Path(os.environ["VIXANA_GATE_WORK_DIR"]).resolve() / f"v6_run_{run_id}"
+        elif os.environ.get("TMPDIR"):
+            run_work_dir = Path(os.environ["TMPDIR"]).resolve() / f"v6_run_{run_id}"
         else:
-            run_work_dir = Path("backend/runs").resolve() / f"v6_run_{run_id}"
+            from .physical_fit_execution_root_registry import active_registry_ledger_path
+            reg_ledger = active_registry_ledger_path()
+            if reg_ledger is not None:
+                run_work_dir = reg_ledger.parent / f"v6_run_{run_id}"
+            else:
+                run_work_dir = Path("backend/runs").resolve() / f"v6_run_{run_id}"
         run_work_dir.mkdir(parents=True, exist_ok=True)
 
         ledger_dir = run_work_dir / "authority_receipts"

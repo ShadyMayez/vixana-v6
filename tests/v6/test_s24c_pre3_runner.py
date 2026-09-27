@@ -944,6 +944,162 @@ def test_pre_registration_accepts_complete_final_like_fixture_without_scientific
         qualification_prepared["runner"].require_fresh_approval(result, **qualification_prepared["kwargs"])
 
 
+def _upgrade_qualification_to_v2(prepared: dict) -> dict:
+    from backend.automl.v6.successor_qualification import QUALIFICATION_REQUEST_SCHEMA_V2
+    from backend.automl.v6.successor_qualification_v2 import (
+        STABLE_MODEL_SOURCE_SCHEMA, final_successor_resource_binding,
+        model_readiness_policy_binding,
+    )
+    from backend.automl.v6.successor_model_identity import build_generation_semantics_identity
+
+    request = copy.deepcopy(prepared["request"])
+    attestor = "4" * 64
+    options = {"seed": 7, "num_ctx": 8192, "temperature": 0.0,
+               "top_p": 1.0, "top_k": 1, "num_predict": 2048}
+    source = {
+        "schema_version": STABLE_MODEL_SOURCE_SCHEMA,
+        "model_name": "synthetic_model", "model_digest": "d" * 64,
+        "server_version": "0.24.0", "ollama_runtime_bundle_identity": "2" * 64,
+        "model_metadata_identity": "3" * 64,
+        "tokenizer_identity": request["tokenizer_identity"],
+        "format_schema_digest": "f" * 64,
+        "explicit_options": options,
+        "expected_environment": {"OLLAMA_*": {}},
+        "external_attestor_identity": attestor,
+    }
+    source["model_generation_semantics_identity"] = build_generation_semantics_identity(
+        model_name=source["model_name"], model_digest=source["model_digest"],
+        model_metadata_digest=source["model_metadata_identity"],
+        runtime_bundle_digest=source["ollama_runtime_bundle_identity"],
+        server_version=source["server_version"], tokenizer_identity=source["tokenizer_identity"],
+        format_schema_digest=source["format_schema_digest"], options=options,
+        expected_environment=source["expected_environment"],
+    )["canonical_digest"]
+    source_path = prepared["root"] / PREPARATION / "synthetic_stable_model_identity.json"
+    source_ref = _reference(source_path, prepared["root"], source, STABLE_MODEL_SOURCE_SCHEMA)
+    request.update({
+        "schema_version": QUALIFICATION_REQUEST_SCHEMA_V2,
+        "runtime_source_file_count": 6,
+        "successor_execution_spec_schema": SUCCESSOR_SPEC_SCHEMA_V3,
+        "workload_authorization_schema": SUCCESSOR_AUTHORITY_SCHEMA_V2,
+        "ollama_runtime_bundle_identity": source["ollama_runtime_bundle_identity"],
+        "model_metadata_identity": source["model_metadata_identity"],
+        "model_generation_semantics_identity": source["model_generation_semantics_identity"],
+        "external_attestor_identity": attestor,
+        "model_runtime_readiness_policy_identity": model_readiness_policy_binding(attestor)["canonical_digest"],
+        "resource_policy_identity": final_successor_resource_binding()["canonical_digest"],
+        "stable_model_identity_source": source_ref,
+    })
+    request_digest, _ = _write(prepared["request_path"], request)
+    return {**prepared, "request": request, "request_digest": request_digest,
+            "stable_source": source, "stable_source_path": source_path}
+
+
+def test_pre_registration_v2_verifies_stable_bindings_and_returns_v2_result(qualification_prepared: dict) -> None:
+    from backend.automl.v6.successor_qualification import PreRegistrationQualificationResultV2
+
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    result = _qualify(prepared)
+    assert isinstance(result, PreRegistrationQualificationResultV2)
+    assert result.schema_version == "vixana.v6.pre-registration-qualification-result/2.0"
+    assert result.ollama_runtime_bundle_identity == prepared["request"]["ollama_runtime_bundle_identity"]
+    assert result.model_generation_semantics_identity == prepared["request"]["model_generation_semantics_identity"]
+    assert result.parity_attested_tasks == 58
+    assert not prepared["runner"].output_root.exists()
+
+
+@pytest.mark.parametrize("field", [
+    "runtime_source_file_count", "ollama_runtime_bundle_identity", "model_metadata_identity",
+    "model_generation_semantics_identity", "external_attestor_identity",
+    "model_runtime_readiness_policy_identity", "resource_policy_identity",
+])
+def test_pre_registration_v2_rejects_changed_identity(qualification_prepared: dict, field: str) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    request = copy.deepcopy(prepared["request"])
+    request[field] = 7 if field == "runtime_source_file_count" else "0" * 64
+    prepared["request_digest"], _ = _write(prepared["request_path"], request)
+    with pytest.raises(ValueError):
+        _qualify(prepared)
+
+
+@pytest.mark.parametrize("field", [
+    "successor_execution_spec_schema", "workload_authorization_schema",
+    "runtime_source_identity", "roster_digest", "parity_attestation_inventory_digest",
+])
+def test_pre_registration_v2_rejects_changed_graph_or_contract(
+    qualification_prepared: dict, field: str,
+) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    request = copy.deepcopy(prepared["request"])
+    request[field] = "0" * 64
+    prepared["request_digest"], _ = _write(prepared["request_path"], request)
+    with pytest.raises(ValueError):
+        _qualify(prepared)
+
+
+def test_pre_registration_v2_rejects_changed_stable_source(qualification_prepared: dict) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    source = copy.deepcopy(prepared["stable_source"])
+    source["model_metadata_identity"] = "0" * 64
+    _write(prepared["stable_source_path"], source)
+    with pytest.raises(ValueError):
+        _qualify(prepared)
+
+
+@pytest.mark.parametrize("reference,member", [
+    ("stable_model_identity_source", "canonical_digest"),
+    ("materialization_inventory", "canonical_digest"),
+    ("context_projection", "raw_sha256"),
+])
+def test_pre_registration_v2_rejects_changed_reference(
+    qualification_prepared: dict, reference: str, member: str,
+) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    request = copy.deepcopy(prepared["request"])
+    request[reference][member] = "0" * 64
+    prepared["request_digest"], _ = _write(prepared["request_path"], request)
+    with pytest.raises(ValueError):
+        _qualify(prepared)
+
+
+def test_pre_registration_v2_rejects_changed_split_binding(qualification_prepared: dict) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    inventory = copy.deepcopy(prepared["inventory"])
+    inventory["tasks"][0]["split_manifest_digest"] = "0" * 64
+    request = copy.deepcopy(prepared["request"])
+    request["materialization_inventory"] = _reference(
+        prepared["inventory_path"], prepared["root"], inventory, SUCCESSOR_INVENTORY_SCHEMA,
+    )
+    prepared["request_digest"], _ = _write(prepared["request_path"], request)
+    with pytest.raises(ValueError):
+        _qualify(prepared)
+
+
+def test_pre_registration_v2_rejects_duplicate_json_key_and_nonfinite(
+    qualification_prepared: dict,
+) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    raw = json.dumps(prepared["request"])
+    prepared["request_path"].write_text(raw[:-1] + ',"qualification_id":"again"}')
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        _qualify(prepared)
+    prepared["request_path"].write_text(raw[:-1] + ',"nonfinite":NaN}')
+    with pytest.raises(ValueError, match="non-finite|nonfinite|JSON"):
+        _qualify(prepared)
+
+
+def test_pre_registration_v2_checks_production_parser_capability(
+    qualification_prepared: dict, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    prepared = _upgrade_qualification_to_v2(qualification_prepared)
+    monkeypatch.setattr(
+        "backend.automl.v6.successor_qualification_v2.parse_successor_spec",
+        lambda value: value,
+    )
+    with pytest.raises(ValueError, match="does not require"):
+        _qualify(prepared)
+
+
 @pytest.mark.parametrize("mutation", [
     "development_projection", "development_inventory", "wrong_inventory_digest",
     "wrong_context_digest", "wrong_runtime", "wrong_roster", "missing_parity",

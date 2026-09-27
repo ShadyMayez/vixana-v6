@@ -3,6 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_durability_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.manifest import write_json_exclusive
 from backend.automl.v6.sealed_artifact import write_sealed_artifact

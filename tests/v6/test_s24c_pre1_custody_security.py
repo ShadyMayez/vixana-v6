@@ -7,6 +7,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import shutil
+
+
+@pytest.fixture(autouse=True)
+def cleanup_custody_security_scratch(tmp_path: Path):
+    yield
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 from backend.automl.v6.gate6_custody import (
     OpenMLDevelopmentCustodyMaterializer,
