@@ -1,0 +1,24 @@
+{
+  "schema_version": "vixana.v6.remaining-v5-reference-audit/1.0",
+  "step_id": "V6-REPO-V5-REMOVAL",
+  "timestamp_utc": "2026-09-27T21:28:54.293216+00:00",
+  "categories": {
+    "HISTORICAL_EVIDENCE": [
+      "docs/architecture/v6/audits/* (historical references to V5 pipeline, Gate 5, and comparison baselines)",
+      "backend/outputs/successor_preparation/* (sealed audit JSONs and transition lineage)",
+      "tests/v6/test_gate5_*.py (verifies clean isolation and transition from Gate 5 to Gate 6)"
+    ],
+    "MIGRATION_COMPATIBILITY": [
+      "backend/automl/v6/migration.py (V5 to V6 data and state migration contracts)",
+      "backend/automl/v6/migration_ledger.py (immutable ledger of migration events)"
+    ],
+    "COMMENT_WITH_VALID_REASON": [
+      "Comments in backend/automl/v6/ explaining superseding of V5 patterns"
+    ],
+    "TEST_WITH_VALID_REASON": [
+      "tests/v6/ testing backward compatibility and refusal of ungoverned modes"
+    ],
+    "UNEXPECTED_ACTIVE_REFERENCE": []
+  },
+  "unexpected_active_references_count": 0
+}

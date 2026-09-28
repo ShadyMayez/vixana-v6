@@ -1,0 +1,41 @@
+{
+  "schema_version": "vixana.v6.v5-removal-plan/1.0",
+  "step_id": "V6-REPO-V5-REMOVAL",
+  "timestamp_utc": "2026-09-27T21:28:54.293214+00:00",
+  "current_v6_qualified_identity": "89ecc1b1cd5fdd05c96e375c9694c7daf600286faee1891cb5af5b383c5743ae",
+  "scientific_boundary_respected": true,
+  "safe_to_delete_now": [
+    "backend/run_live_v5_run1.py",
+    "backend/run_live_v5_run2.py",
+    "backend/run_live_v5_run3.py",
+    "backend/run_v5_production.py",
+    "backend/replay_v5_baseline.py",
+    "backend/scratch_run_v5.py"
+  ],
+  "safe_to_delete_after_v6_scientific_completion": [
+    "backend/brain/v5/ (entire package)",
+    "backend/brain/v4/ (entire package)",
+    "backend/agents/ (entire package)",
+    "backend/runtime/hybrid_v3*.py",
+    "Removal of _run_v5_pipeline from backend/main.py",
+    "Removal of NODE_KEY_BY_AGENT from backend/main.py",
+    "Removal of v5_pipeline fallback from backend/runtime/architecture_mode.py",
+    "Legacy test suites in tests/ (excluding tests/v6/)",
+    "Legacy UI V5 selectors in vixana/src/app/pages/WorkspacePage.tsx"
+  ],
+  "must_preserve": [
+    "backend/automl/v6/ (all 88 modules)",
+    "backend/main.py (until post-S24C/PER3 qualification authorization)",
+    "backend/runtime/architecture_mode.py (until post-S24C/PER3 qualification authorization)",
+    "tests/v6/ (all 302+ tests)",
+    "docs/architecture/v6/ (all audit reports and evidence)",
+    "backend/outputs/successor_preparation/ (all sealed qualification evidence)",
+    "memory.md",
+    "AGENTS.md",
+    "map/CLAUDE.md"
+  ],
+  "requires_human_review": [
+    "Scheduling of production source modification for backend/main.py and backend/runtime/architecture_mode.py",
+    "Selection of exact moment to switch default runtime architecture from v5_pipeline to v6_pipeline"
+  ]
+}

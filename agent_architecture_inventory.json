@@ -1,0 +1,1789 @@
+{
+  "schema_version": "vixana.v6.agent-architecture-inventory/1.0",
+  "step_id": "V6-REPO-V5-REMOVAL",
+  "timestamp_utc": "2026-09-27T21:28:54.290543+00:00",
+  "v6_authoritative_agent_roles": [
+    {
+      "role": "Workspace Agent",
+      "v6_role": "Interactive user intake, experiment framing, dataset inspection, exploratory proposal",
+      "authority": "PROPOSE_ONLY",
+      "scientific_mutation": false,
+      "status": "V6_ACTIVE_ROLE"
+    },
+    {
+      "role": "Arm 3 Local Qwen Feature Proposer",
+      "v6_role": "Bounded model-authored feature proposals inside V6 Arm 3 feature search",
+      "authority": "PROPOSE_ONLY",
+      "scientific_mutation": false,
+      "status": "V6_ACTIVE_ROLE",
+      "implementation": "backend/automl/v6/feature_proposals.py"
+    },
+    {
+      "role": "Result Agent",
+      "v6_role": "Terminal evaluation explanation, artifact summary, report generation",
+      "authority": "REPORT_ONLY",
+      "scientific_mutation": false,
+      "status": "V6_ACTIVE_ROLE"
+    }
+  ],
+  "legacy_v5_agent_classes": [
+    {
+      "class_name": "AIDE",
+      "defining_file": null,
+      "instantiators": [
+        "backend/agents/aide_agent.py",
+        "backend/brain/v5/code_candidate_schema.py",
+        "backend/brain/v5/stage4_code_lab.py",
+        "backend/brain/v5/v5_pipeline.py",
+        "scripts/experiments/test_aide_standalone.py",
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AIDEAgent",
+      "defining_file": "backend/agents/aide_agent.py",
+      "instantiators": [
+        "backend/agents/aide_agent.py",
+        "scripts/experiments/test_aide_standalone.py",
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AdaptAgent",
+      "defining_file": "backend/brain/v4/adapt_agent.py",
+      "instantiators": [
+        "backend/brain/v4/adapt_agent.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "tests/backend/test_v4_template_selector.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_v4_template_selector.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AdversarialSelfChatSkill",
+      "defining_file": "backend/agents/adversarial_self_chat_skill.py",
+      "instantiators": [
+        "backend/agents/adversarial_self_chat_skill.py",
+        "backend/main.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "AgentCapabilityBrief",
+      "defining_file": "backend/brain/v4/capability_brief.py",
+      "instantiators": [
+        "backend/brain/v4/capability_brief.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentCapabilityPolicy",
+      "defining_file": "backend/brain/v5/run_sandbox.py",
+      "instantiators": [
+        "backend/brain/v5/run_sandbox.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentClaim",
+      "defining_file": "backend/brain/v5/agent_kernel.py",
+      "instantiators": [
+        "backend/brain/v5/agent_kernel.py",
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentDecision",
+      "defining_file": "backend/brain/v5/agent_kernel.py",
+      "instantiators": [
+        "backend/brain/v5/agent_kernel.py",
+        "backend/brain/v5/agent_loop.py",
+        "backend/brain/v5/base_agent.py",
+        "backend/brain/v5/context_packet.py",
+        "backend/brain/v5/hardcore_controller.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "docs/agent_contract_conformance_attack.py",
+        "docs/c0_zero_gap_conformance_guard.py",
+        "docs/kernel_package_attack.py",
+        "docs/spec_amendment_agent_contracts_attack.py",
+        "docs/t034_normalise_into_enum_detector.py",
+        "docs/v1_agent_contracts_attack.py",
+        "docs/v1_constructor_integrity_coverage.py",
+        "docs/v1_contract_caller_enumeration.py",
+        "docs/v2_evidence_bundle_attack.py",
+        "docs/v3_declaredness_coverage.py",
+        "docs/v3_deterministic_loop_attack.py",
+        "tests/backend/test_agent_decision_contract.py",
+        "tests/backend/test_agent_decision_tree_edge.py",
+        "tests/backend/test_agent_kernel.py",
+        "tests/backend/test_agent_kernel_package.py",
+        "tests/backend/test_context_packet.py",
+        "tests/backend/test_multi_agent_search_allowlist.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_decision_contract.py",
+        "tests/backend/test_agent_decision_tree_edge.py",
+        "tests/backend/test_agent_kernel.py",
+        "tests/backend/test_agent_kernel_package.py",
+        "tests/backend/test_context_packet.py",
+        "tests/backend/test_multi_agent_search_allowlist.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentGateway",
+      "defining_file": "backend/brain/v5/agent_gateway.py",
+      "instantiators": [
+        "backend/brain/v5/agent_gateway.py",
+        "backend/brain/v5/real_workflow_supervisor.py",
+        "backend/brain/v5/v5_pipeline.py",
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentGuidedHPOExecutor",
+      "defining_file": "backend/brain/v5/stage2_hpo.py",
+      "instantiators": [
+        "backend/brain/v5/stage2_hpo.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_cap_a_bagged_oof.py",
+        "tests/backend/test_cap_b_diverse_defaults.py",
+        "tests/backend/test_config_ledger_wiring.py",
+        "tests/backend/test_stage2_agentic_hpo.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_cap_a_bagged_oof.py",
+        "tests/backend/test_cap_b_diverse_defaults.py",
+        "tests/backend/test_config_ledger_wiring.py",
+        "tests/backend/test_stage2_agentic_hpo.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentLoopStateMachineConfig",
+      "defining_file": "backend/brain/tools/agent_loop_state_machine_tool.py",
+      "instantiators": [
+        "backend/brain/tools/agent_loop_state_machine_tool.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentLoopStateMachineTool",
+      "defining_file": "backend/brain/tools/agent_loop_state_machine_tool.py",
+      "instantiators": [
+        "backend/brain/tools/agent_loop_state_machine_tool.py",
+        "backend/brain/tools/context_loop_capability_catalog.py",
+        "backend/brain/tools/context_manifest_builder_tool.py",
+        "backend/brain/tools/registry.py",
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentMessage",
+      "defining_file": "backend/brain/messages.py",
+      "instantiators": [
+        "backend/brain/messages.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentObservation",
+      "defining_file": "backend/brain/v5/supervisor_contracts.py",
+      "instantiators": [
+        "backend/brain/v5/agent_gateway.py",
+        "backend/brain/v5/real_workflow_supervisor.py",
+        "backend/brain/v5/supervisor_contracts.py",
+        "backend/brain/v5/supervisor_working_memory.py",
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentProfile",
+      "defining_file": "backend/brain/v5/agent_kernel.py",
+      "instantiators": [
+        "backend/brain/v5/agent_kernel.py",
+        "backend/brain/v5/context_packet.py",
+        "backend/brain/v5/v4_gateway.py",
+        "docs/agent_contract_conformance_attack.py",
+        "docs/c0_zero_gap_conformance_guard.py",
+        "docs/spec_amendment_agent_contracts_attack.py",
+        "docs/v1_agent_contracts_attack.py",
+        "docs/v1_constructor_integrity_coverage.py",
+        "docs/v1_contract_caller_enumeration.py",
+        "docs/v4/v4_class1_deterministic_attack.py",
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AgentRole",
+      "defining_file": "backend/brain/messages.py",
+      "instantiators": [
+        "backend/automl/v6/agent_transport.py",
+        "backend/automl/v6/feature_proposals.py",
+        "backend/automl/v6/gate4_engine.py",
+        "backend/brain/messages.py",
+        "tests/v6/gate4_fixtures.py",
+        "tests/v6/test_gate4_proposals_receipts.py",
+        "tests/v6/test_gate4_scripted_engine.py",
+        "tests/v6/test_gate4_transport.py",
+        "tests/v6/test_gate6_s14a_contracts.py",
+        "tests/v6/test_s24c_pre3_runner.py"
+      ],
+      "instantiated_by_v6_automl": true,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/v6/gate4_fixtures.py",
+        "tests/v6/test_gate4_proposals_receipts.py",
+        "tests/v6/test_gate4_scripted_engine.py",
+        "tests/v6/test_gate4_transport.py",
+        "tests/v6/test_gate6_s14a_contracts.py",
+        "tests/v6/test_s24c_pre3_runner.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AideAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "AnalystAgent",
+      "defining_file": "backend/brain/v4/analyst_agent.py",
+      "instantiators": [
+        "backend/brain/v4/adapt_agent.py",
+        "backend/brain/v4/analyst_agent.py",
+        "backend/brain/v4/experiment.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_target_metric_normalization.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_target_metric_normalization.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ArchitectAgent",
+      "defining_file": "backend/brain/v5/stage3_advanced_lab.py",
+      "instantiators": [
+        "backend/agents/custom_model_architect_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/brain/v5/stage3_advanced_lab.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/knowledge_base/neural_network_kb.py",
+        "backend/main.py",
+        "tests/backend/test_cap_c_tabpfn.py",
+        "tests/backend/test_v5_pipeline.py",
+        "vixana_skills/legacy/vixana-neural-skill/knowledge_base/neural_network_kb.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_cap_c_tabpfn.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "AugmentationAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "BalanceAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_augmentation.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_augmentation.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "BaseStageAgent",
+      "defining_file": "backend/brain/v5/base_agent.py",
+      "instantiators": [
+        "backend/agents/aide_agent.py",
+        "backend/brain/v5/base_agent.py",
+        "backend/brain/v5/cloud_research_agent.py",
+        "backend/brain/v5/data_enrichment_agent.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "backend/brain/v5/stage3_advanced_lab.py",
+        "backend/brain/v5/stage4_code_lab.py",
+        "docs/kernel_package_attack.py",
+        "docs/v2_evidence_bundle_attack.py",
+        "tests/backend/test_agent_decision_contract.py",
+        "tests/backend/test_agent_decision_tree_edge.py",
+        "tests/backend/test_agent_model_routing.py",
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_decision_contract.py",
+        "tests/backend/test_agent_decision_tree_edge.py",
+        "tests/backend/test_agent_model_routing.py",
+        "tests/backend/test_cap_f_aide_agent.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CloudResearchAgent",
+      "defining_file": "backend/brain/v5/cloud_research_agent.py",
+      "instantiators": [
+        "backend/brain/v5/browser_use_research_provider.py",
+        "backend/brain/v5/cloud_research_agent.py",
+        "backend/brain/v5/iterative_feature_research.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "backend/brain/v5/v5_pipeline.py",
+        "tests/backend/test_browser_research_repair.py",
+        "tests/backend/test_cloud_research_hitl.py",
+        "tests/backend/test_iterative_feature_research.py",
+        "tests/backend/test_web_research_fallback.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_browser_research_repair.py",
+        "tests/backend/test_cloud_research_hitl.py",
+        "tests/backend/test_iterative_feature_research.py",
+        "tests/backend/test_web_research_fallback.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ClueHunterAgent",
+      "defining_file": "backend/agents/clue_hunter_agent.py",
+      "instantiators": [
+        "backend/agents/clue_hunter_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CodeFeatureGenerator",
+      "defining_file": null,
+      "instantiators": [
+        "backend/brain/v5/stage3b_code_lab.py",
+        "backend/brain/v5/stage4_code_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CodeFeatureGeneratorAgent",
+      "defining_file": "backend/brain/v5/stage4_code_lab.py",
+      "instantiators": [
+        "backend/brain/v5/stage3b_code_lab.py",
+        "backend/brain/v5/stage4_code_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CodeValidator",
+      "defining_file": null,
+      "instantiators": [
+        "backend/brain/v5/stage3b_code_lab.py",
+        "backend/brain/v5/stage4_code_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CodeValidatorAgent",
+      "defining_file": "backend/brain/v5/stage4_code_lab.py",
+      "instantiators": [
+        "backend/brain/v5/stage3b_code_lab.py",
+        "backend/brain/v5/stage4_code_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ContextIsolationGuardConfig",
+      "defining_file": "backend/brain/tools/context_isolation_guard_tool.py",
+      "instantiators": [
+        "backend/brain/tools/context_isolation_guard_tool.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ContextIsolationGuardTool",
+      "defining_file": "backend/brain/tools/context_isolation_guard_tool.py",
+      "instantiators": [
+        "backend/brain/tools/context_isolation_guard_tool.py",
+        "backend/brain/tools/context_loop_capability_catalog.py",
+        "backend/brain/tools/registry.py",
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ContextManifestBuilderConfig",
+      "defining_file": "backend/brain/tools/context_manifest_builder_tool.py",
+      "instantiators": [
+        "backend/brain/tools/context_manifest_builder_tool.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ContextManifestBuilderTool",
+      "defining_file": "backend/brain/tools/context_manifest_builder_tool.py",
+      "instantiators": [
+        "backend/brain/tools/context_loop_capability_catalog.py",
+        "backend/brain/tools/context_manifest_builder_tool.py",
+        "backend/brain/tools/registry.py",
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "CustomModelArchitectAgent",
+      "defining_file": "backend/agents/custom_model_architect_agent.py",
+      "instantiators": [
+        "backend/agents/custom_model_architect_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "DataEnrichmentAgent",
+      "defining_file": "backend/brain/v5/data_enrichment_agent.py",
+      "instantiators": [
+        "backend/brain/v5/context_packet.py",
+        "backend/brain/v5/data_enrichment_agent.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_data_enrichment_agent.py",
+        "tests/backend/test_multi_agent_search_allowlist.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_data_enrichment_agent.py",
+        "tests/backend/test_multi_agent_search_allowlist.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "DataProfiler",
+      "defining_file": "backend/agents/data_profiler.py",
+      "instantiators": [
+        "backend/agents/data_profiler.py",
+        "backend/agents/physics_math_agent.py",
+        "backend/brain/controller.py",
+        "backend/main.py",
+        "tests/backend/test_vixana_logging.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_vixana_logging.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "DataQualityGuard",
+      "defining_file": "backend/agents/data_quality_guard.py",
+      "instantiators": [
+        "backend/agents/data_quality_guard.py",
+        "backend/agents/sherlock_agent.py",
+        "backend/brain/controller.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "DebateAgent",
+      "defining_file": "backend/brain/v4/debate_agent.py",
+      "instantiators": [
+        "backend/brain/hpo_ledger.py",
+        "backend/brain/v4/debate_agent.py",
+        "backend/brain/v4/experiment.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "DomainPhysicsAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_schema_drift_guard.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_schema_drift_guard.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "EncoderDecoderAgent",
+      "defining_file": "backend/brain/v5/stage3_advanced_lab.py",
+      "instantiators": [
+        "backend/brain/v5/stage3_advanced_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "EncodingStrategistAgent",
+      "defining_file": "backend/agents/encoding_strategist_agent.py",
+      "instantiators": [
+        "backend/agents/encoding_strategist_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "EnsembleBuilder",
+      "defining_file": "backend/agents/ensemble_builder.py",
+      "instantiators": [
+        "backend/agents/ensemble_builder.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "ErrorForensicsAgent",
+      "defining_file": "backend/agents/error_forensics_agent.py",
+      "instantiators": [
+        "backend/agents/error_forensics_agent.py",
+        "backend/agents/swarm_escalation_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "EscalationAgent",
+      "defining_file": "backend/brain/v4/escalation_agent.py",
+      "instantiators": [
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/brain/v4/escalation_agent.py",
+        "backend/brain/v4/search_agent.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_local_agent_awareness.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_skill_hypothesis_registry.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_local_agent_awareness.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_skill_hypothesis_registry.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ExperienceAgent",
+      "defining_file": "backend/brain/v4/experience_agent.py",
+      "instantiators": [
+        "backend/brain/hpo_ledger.py",
+        "backend/brain/v4/balancing_layer.py",
+        "backend/brain/v4/experience_agent.py",
+        "backend/brain/v4/v4_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "FeatureEngineer",
+      "defining_file": "backend/agents/feature_engineer.py",
+      "instantiators": [
+        "backend/agents/feature_engineer.py",
+        "backend/agents/report_writer.py",
+        "backend/brain/branch_executor.py",
+        "backend/brain/stage1_preparation.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "backend/evaluation/baseline_suite.py",
+        "backend/feature_engineering/domain_feature_engineer.py",
+        "backend/feature_engineering/encoding_experiments.py",
+        "backend/feature_engineering/feature_ablation.py",
+        "backend/hypotheses/__init__.py",
+        "backend/hypotheses/catalog_seed_preprocessing.py",
+        "backend/hypotheses/schemas.py",
+        "backend/main.py",
+        "tests/backend/test_local_agent_awareness.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_v5_pipeline.py",
+        "tests/backend/test_workflow_supervisor_and_broker.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_local_agent_awareness.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_v5_pipeline.py",
+        "tests/backend/test_workflow_supervisor_and_broker.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "FeatureEngineerAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "FeatureHypothesisEngine",
+      "defining_file": "backend/agents/feature_hypothesis_engine.py",
+      "instantiators": [
+        "backend/agents/feature_hypothesis_engine.py",
+        "backend/brain/stage1_preparation.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "GodSupervisor",
+      "defining_file": "backend/brain/v5/god_supervisor.py",
+      "instantiators": [
+        "backend/awareness/__init__.py",
+        "backend/awareness/god_supervisor_awareness_bridge.py",
+        "backend/awareness/schemas.py",
+        "backend/awareness/task_awareness_governor.py",
+        "backend/brain/controller.py",
+        "backend/brain/kb_registry.py",
+        "backend/brain/messages.py",
+        "backend/brain/skill_registry.py",
+        "backend/brain/tool_registry.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/god_supervisor.py",
+        "backend/brain/v5/iterative_feature_research.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "backend/brain/v5/stage3_advanced_lab.py",
+        "backend/brain/v5/v5_pipeline.py",
+        "backend/main.py",
+        "docs/v6_governance_wp0/validate_wp0_pack.py",
+        "tests/backend/evidence_package_generator.py",
+        "tests/backend/test_iterative_feature_research.py",
+        "tests/backend/test_search_status_logging.py",
+        "tests/backend/test_stage_combination_framework.py",
+        "tests/backend/test_v5_browser_activation.py",
+        "tests/backend/test_v5_pipeline.py",
+        "tests/backend/test_v5_stages_modular.py",
+        "tests/fixtures/generate_fixtures.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/evidence_package_generator.py",
+        "tests/backend/test_iterative_feature_research.py",
+        "tests/backend/test_search_status_logging.py",
+        "tests/backend/test_stage_combination_framework.py",
+        "tests/backend/test_v5_browser_activation.py",
+        "tests/backend/test_v5_pipeline.py",
+        "tests/backend/test_v5_stages_modular.py",
+        "tests/fixtures/generate_fixtures.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "HPOSearcher",
+      "defining_file": "backend/agents/hpo_searcher.py",
+      "instantiators": [
+        "backend/agents/hpo_searcher.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/brain/branch_executor.py",
+        "backend/brain/controller.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "HypothesisOrchestrator",
+      "defining_file": "backend/agents/hypothesis_orchestrator.py",
+      "instantiators": [
+        "backend/agents/hypothesis_orchestrator.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/main.py",
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "JudgeAgent",
+      "defining_file": "backend/brain/v4/judge_agent.py",
+      "instantiators": [
+        "backend/brain/hpo_ledger.py",
+        "backend/brain/v4/best_model_keeper.py",
+        "backend/brain/v4/judge_agent.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage3_advanced_lab.py",
+        "tests/backend/test_multi_agent_search_allowlist.py",
+        "tests/backend/test_v4_judge_agent.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_multi_agent_search_allowlist.py",
+        "tests/backend/test_v4_judge_agent.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "LeakageGuard",
+      "defining_file": "backend/agents/leakage_guard.py",
+      "instantiators": [
+        "backend/agents/leakage_guard.py",
+        "backend/agents/sherlock_agent.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "LoopTerminationGuardConfig",
+      "defining_file": "backend/brain/tools/loop_termination_guard_tool.py",
+      "instantiators": [
+        "backend/brain/tools/loop_termination_guard_tool.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "LoopTerminationGuardTool",
+      "defining_file": "backend/brain/tools/loop_termination_guard_tool.py",
+      "instantiators": [
+        "backend/brain/tools/context_loop_capability_catalog.py",
+        "backend/brain/tools/loop_termination_guard_tool.py",
+        "backend/brain/tools/registry.py",
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_context_loop_governance_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MLEvolutionAgent",
+      "defining_file": "backend/agents/ml_evolution_agent.py",
+      "instantiators": [
+        "backend/agents/ml_evolution_agent.py",
+        "backend/main.py",
+        "backend/orchestration/vixana_supervisor.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MLMetaReviewAgent",
+      "defining_file": "backend/agents/ml_meta_review_agent.py",
+      "instantiators": [
+        "backend/agents/ml_meta_review_agent.py",
+        "backend/main.py",
+        "backend/orchestration/vixana_supervisor.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MLProximityAgent",
+      "defining_file": "backend/agents/ml_proximity_agent.py",
+      "instantiators": [
+        "backend/agents/ml_proximity_agent.py",
+        "backend/main.py",
+        "backend/orchestration/vixana_supervisor.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MLRankingTournamentAgent",
+      "defining_file": "backend/agents/ml_ranking_tournament_agent.py",
+      "instantiators": [
+        "backend/agents/ml_ranking_tournament_agent.py",
+        "backend/main.py",
+        "backend/orchestration/vixana_supervisor.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MLReflectionAgent",
+      "defining_file": "backend/agents/ml_reflection_agent.py",
+      "instantiators": [
+        "backend/agents/ml_reflection_agent.py",
+        "backend/main.py",
+        "backend/orchestration/vixana_supervisor.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MemoryAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_s2_memory.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_s2_memory.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MemoryRecorder",
+      "defining_file": "backend/agents/memory_recorder.py",
+      "instantiators": [
+        "backend/agents/memory_recorder.py",
+        "backend/brain/controller.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "MetricStrategistAgent",
+      "defining_file": "backend/agents/metric_strategist_agent.py",
+      "instantiators": [
+        "backend/agents/metric_strategist_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MlEvolutionAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MlMetaReviewAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MlProximityAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MlRankingTournamentAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "MlReflectionAgent",
+      "defining_file": null,
+      "instantiators": [],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ModelAvailabilityGuard",
+      "defining_file": "backend/agents/model_availability_guard.py",
+      "instantiators": [
+        "backend/agents/model_availability_guard.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "NeuralTrainerAgent",
+      "defining_file": "backend/brain/v5/stage3_advanced_lab.py",
+      "instantiators": [
+        "backend/brain/v5/stage3_advanced_lab.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "PhysicsMathAgent",
+      "defining_file": "backend/agents/physics_math_agent.py",
+      "instantiators": [
+        "backend/agents/physics_math_agent.py",
+        "backend/brain/branch_executor.py",
+        "backend/brain/stage1_preparation.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/knowledge_base/physics_math_kb.py",
+        "backend/main.py",
+        "docs/legacy/root-material/physics_math_kb.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "PlateauAwareness",
+      "defining_file": "backend/agents/plateau_awareness.py",
+      "instantiators": [
+        "backend/agents/plateau_awareness.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "ProposerAgent",
+      "defining_file": "backend/agents/adversarial_self_chat_skill.py",
+      "instantiators": [
+        "backend/agents/adversarial_self_chat_skill.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "QualityAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_agent_model_routing.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_model_routing.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "QualityEvaluator",
+      "defining_file": "backend/agents/quality_evaluator.py",
+      "instantiators": [
+        "backend/agents/quality_evaluator.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "RealWorkflowSupervisor",
+      "defining_file": "backend/brain/v5/real_workflow_supervisor.py",
+      "instantiators": [
+        "backend/brain/v5/real_workflow_supervisor.py",
+        "backend/brain/v5/v5_pipeline.py",
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_real_workflow_supervisor.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ReportWriter",
+      "defining_file": "backend/agents/report_writer.py",
+      "instantiators": [
+        "backend/agents/report_writer.py",
+        "backend/brain/controller.py",
+        "backend/main.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "RepresentationEngineerAgent",
+      "defining_file": "backend/agents/representation_engineer_agent.py",
+      "instantiators": [
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/representation_engineer_agent.py",
+        "backend/agents/swarm_escalation_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "S2MemoryAgent",
+      "defining_file": "backend/brain/v5/stage2_model_council.py",
+      "instantiators": [
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_s2_memory.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_s2_memory.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "SearchAgent",
+      "defining_file": "backend/brain/v4/search_agent.py",
+      "instantiators": [
+        "backend/brain/kb_registry.py",
+        "backend/brain/tool_registry.py",
+        "backend/brain/tools/tool_decision_reporter_tool.py",
+        "backend/brain/v4/search_agent.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/context_packet.py",
+        "backend/brain/v5/stage3_advanced_lab.py",
+        "tests/backend/test_v5_browser_activation.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_v5_browser_activation.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "SearchEngine",
+      "defining_file": "backend/agents/search_engine.py",
+      "instantiators": [
+        "backend/agents/search_engine.py",
+        "backend/brain/controller.py",
+        "backend/brain/v5/god_supervisor.py",
+        "backend/main.py",
+        "backend/search/search_engine.py",
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_search_status_logging.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_search_status_logging.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "SherlockAgent",
+      "defining_file": "backend/agents/sherlock_agent.py",
+      "instantiators": [
+        "backend/agents/physics_math_agent.py",
+        "backend/agents/sherlock_agent.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/brain/controller.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/hermes_integration/agent_sidecar.py",
+        "backend/knowledge_base/neural_network_kb.py",
+        "backend/knowledge_base/physics_math_kb.py",
+        "backend/main.py",
+        "docs/legacy/root-material/physics_math_kb.py",
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_prompt_templates.py",
+        "tests/backend/test_sherlock_fast_fallback.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_timeout_vram_policy.py",
+        "vixana_skills/legacy/vixana-neural-skill/knowledge_base/neural_network_kb.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_hybrid_v3_agent_connectivity.py",
+        "tests/backend/test_hybrid_v3_dispatcher.py",
+        "tests/backend/test_prompt_templates.py",
+        "tests/backend/test_sherlock_fast_fallback.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_timeout_vram_policy.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "SherlockLeadAgent",
+      "defining_file": "backend/brain/v5/stage1_data_council.py",
+      "instantiators": [
+        "backend/brain/v5/context_packet.py",
+        "backend/brain/v5/stage1_data_council.py",
+        "tests/backend/test_h2_escalation_handoff.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_h2_escalation_handoff.py",
+        "tests/backend/test_schema_drift_guard.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "SkepticAgent",
+      "defining_file": "backend/agents/adversarial_self_chat_skill.py",
+      "instantiators": [
+        "backend/agents/adversarial_self_chat_skill.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/agents/validation_skeptic_agent.py",
+        "backend/main.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "SkillInjector",
+      "defining_file": "backend/agents/skill_injector.py",
+      "instantiators": [
+        "backend/agents/skill_injector.py",
+        "backend/brain/controller.py",
+        "backend/brain/hypotheses/factory.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_skill_injector.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py",
+        "tests/backend/test_skill_injector.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "SplitPolicyEngine",
+      "defining_file": "backend/brain/v5/split_policy.py",
+      "instantiators": [
+        "backend/brain/v5/split_policy.py",
+        "docs/wp2_independent_custody_attack.py",
+        "tests/backend/test_phase1_integrity.py",
+        "tests/backend/test_pipeline_audit_run_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_phase1_integrity.py",
+        "tests/backend/test_pipeline_audit_run_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "StrategistAgent",
+      "defining_file": "backend/brain/v4/strategist_agent.py",
+      "instantiators": [
+        "backend/agents/encoding_strategist_agent.py",
+        "backend/agents/metric_strategist_agent.py",
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/brain/v4/debate_agent.py",
+        "backend/brain/v4/run_memory.py",
+        "backend/brain/v4/strategist_agent.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/brain/v5/stage2_model_council.py",
+        "tests/backend/test_awareness_memory.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_awareness_memory.py",
+        "tests/backend/test_v4_template_selector.py",
+        "tests/backend/test_v5_pipeline.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "SwarmEscalationAgent",
+      "defining_file": "backend/agents/swarm_escalation_agent.py",
+      "instantiators": [
+        "backend/agents/plateau_awareness.py",
+        "backend/agents/swarm_escalation_agent.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "TargetGuard",
+      "defining_file": "backend/agents/target_guard.py",
+      "instantiators": [
+        "backend/agents/sherlock_agent.py",
+        "backend/agents/target_guard.py",
+        "backend/brain/controller.py",
+        "backend/brain/v4/data_intake.py",
+        "backend/brain/v4/v4_pipeline.py",
+        "backend/main.py",
+        "backend/replay_v5_baseline.py",
+        "backend/scratch_run_v5.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "TargetNotMetController",
+      "defining_file": "backend/agents/target_not_met_controller.py",
+      "instantiators": [
+        "backend/agents/target_not_met_controller.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "TechScoutingAgent",
+      "defining_file": "backend/brain/v5/tech_scouting_agent.py",
+      "instantiators": [
+        "backend/brain/v5/tech_scouting_agent.py",
+        "tests/backend/test_tech_scouting.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_tech_scouting.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "TimeSeriesEngine",
+      "defining_file": "backend/agents/timeseries_engine.py",
+      "instantiators": [
+        "backend/agents/timeseries_engine.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "TrainingEngine",
+      "defining_file": "backend/agents/training_engine.py",
+      "instantiators": [
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/agents/training_engine.py",
+        "backend/brain/branch_executor.py",
+        "backend/brain/controller.py",
+        "backend/main.py",
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": true,
+      "test_callers": [
+        "tests/backend/test_sherlock_integration.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "LEGACY_V5_TRANSITIVE_DEPENDENCY_OF_MAIN_PY"
+    },
+    {
+      "class_name": "UniversalAgentKernel",
+      "defining_file": "backend/brain/v5/agent_kernel.py",
+      "instantiators": [
+        "backend/brain/v5/agent_kernel.py",
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [
+        "tests/backend/test_agent_kernel.py"
+      ],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    },
+    {
+      "class_name": "ValidationSkepticAgent",
+      "defining_file": "backend/agents/validation_skeptic_agent.py",
+      "instantiators": [
+        "backend/agents/swarm_escalation_agent.py",
+        "backend/agents/validation_skeptic_agent.py"
+      ],
+      "instantiated_by_v6_automl": false,
+      "instantiated_by_main_py": false,
+      "test_callers": [],
+      "modifies_scientific_state": false,
+      "architectural_classification": "LEGACY_V5_SPECIALIST_AGENT",
+      "current_v6_disposition": "DEAD_LEGACY_V5_AGENT"
+    }
+  ]
+}

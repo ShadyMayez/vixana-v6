@@ -1,0 +1,43 @@
+{
+  "schema_version": "vixana.v6.v5-runtime-reachability/1.0",
+  "step_id": "V6-REPO-V5-REMOVAL",
+  "timestamp_utc": "2026-09-27T21:28:54.293146+00:00",
+  "runtime_source_identity_file": "backend/main.py",
+  "is_in_qualified_runtime": true,
+  "qualified_runtime_identity": "89ecc1b1cd5fdd05c96e375c9694c7daf600286faee1891cb5af5b383c5743ae",
+  "symbols_audited": {
+    "_run_v5_pipeline": {
+      "defined_at_line": 2309,
+      "called_by": [
+        "run_pipeline (line 2239)"
+      ],
+      "ui_dispatch_reachability": "REACHABLE_WHEN_NO_GATE5_DISPATCH_PLAN_PROVIDED",
+      "feature_flags": "Controlled by resolve_architecture_mode fallback",
+      "environment_activation": "VIXANA_ARCHITECTURE_MODE=v5_pipeline",
+      "default_startup": "YES, default fallback in architecture_mode.py is v5_pipeline",
+      "in_qualified_source": true,
+      "disposition": "CURRENT_V6_BOUNDARY_REACHED. Modification requires updating qualified runtime."
+    },
+    "NODE_KEY_BY_AGENT": {
+      "defined_at_line": 217,
+      "entries_count": 17,
+      "referenced_in": [
+        "backend/main.py event streaming and agent status reporting"
+      ],
+      "in_qualified_source": true,
+      "disposition": "CURRENT_V6_BOUNDARY_REACHED. Modification requires updating qualified runtime."
+    },
+    "architecture_mode.py:resolve_architecture_mode": {
+      "fallback_mode": "v5_pipeline",
+      "in_qualified_source": true,
+      "disposition": "CURRENT_V6_BOUNDARY_REACHED. Modification requires updating qualified runtime."
+    }
+  },
+  "ui_reachability": {
+    "workspace_page": "vixana/src/app/pages/WorkspacePage.tsx",
+    "default_mode_state": "v5_pipeline",
+    "selectability": "Selectable in architecture dropdown",
+    "in_qualified_source": false,
+    "disposition": "SAFE_TO_UPDATE_UI_INDEPENDENTLY_POST_PLANNING"
+  }
+}
