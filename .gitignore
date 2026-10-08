@@ -95,6 +95,7 @@ data/
 obsidian_vault/.obsidian/
 
 # Scratch runs and model outputs
+/scratch/
 /catboost_*/
 /runs/
 /test/
