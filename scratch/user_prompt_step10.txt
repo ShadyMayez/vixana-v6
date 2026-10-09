@@ -1,0 +1,1402 @@
+<USER_REQUEST>
+STEP_ID:
+VIXANA_V6_STAGE2_SELECTION_DATA_ACQUISITION_AND_CORPUS_BUILD
+
+CURRENT AUTHORITATIVE STATE:
+
+DATASET_ALIAS_COLLISION_AUDIT = PASS
+STAGE2_CONTAMINATION_REGISTRY = CORRECTED
+
+NEW_UNTOUCHED_CONFIRMATORY_BENCHMARK =
+RESERVED_AND_UNCONSUMED
+
+TRAINING_CORPUS_V2 =
+NOT_YET_BUILT
+
+MODEL_RETRAINING =
+NOT_STARTED
+
+CURRENT_ADAPTER =
+PRESERVED
+
+PURPOSE:
+
+Actually acquire, normalize, audit, and construct the complete Stage-2
+selection-specialization training corpus.
+
+The corpus must teach:
+
+DATASET PROFILE
++
+LEGAL MODELING CHOICES
+→
+EMPIRICALLY BETTER CHOICE
+
+while preserving the current adapter's Vixana proposal/schema competence.
+
+THIS STEP BUILDS DATA ONLY.
+
+DO NOT TRAIN ANY MODEL.
+
+============================================================
+0. ABSOLUTE HARD BOUNDARIES
+============================================================
+
+DO NOT:
+
+- run QLoRA training
+- modify final_adapter
+- create selection_adapter_v1 yet
+- evaluate the 20 reserved untouched families
+- inspect model-performance outcomes for the 20 reserved families
+- run Vixana candidates on the 20 reserved families
+- use reserved-family OpenML runs
+- alter the V2.1 archive
+- alter constrained-comparator evidence
+- overwrite the original 819-example corpus
+
+Required at end:
+
+TRAINING_STEPS_EXECUTED = 0
+MODEL_WEIGHTS_MODIFIED = 0
+
+============================================================
+1. AUTHORITATIVE CORRECTED CONTAMINATION REGISTRY
+============================================================
+
+Use ONLY the corrected registry:
+
+CORRECTED_DATASET_FAMILY_CONTAMINATION_REGISTRY.json
+
+and:
+
+RESERVED_UNTOUCHED_CONFIRMATION_MANIFEST.json
+
+The final reserved population contains 20 families.
+
+These are a HARD EXCLUSION SET.
+
+For every external source record:
+
+FIRST:
+resolve dataset identity / aliases
+
+THEN:
+check contamination status
+
+ONLY AFTER passing the exclusion firewall may performance data be parsed.
+
+If family is:
+
+RESERVED_UNTOUCHED_CONFIRMATION
+
+DROP THE RECORD.
+
+Do not inspect its:
+
+metric value
+algorithm ranking
+hyperparameters
+winner
+leaderboard
+
+============================================================
+2. SOURCE PRIORITY
+============================================================
+
+Acquire evidence from these tiers.
+
+------------------------------------------------------------
+TIER A — VIXANA INTERNAL
+------------------------------------------------------------
+
+Use existing:
+
+21,808 complete-OOF evaluations
+
+from the development/training evidence pool.
+
+Advantages:
+
+- exact candidate configuration
+- exact Vixana learner
+- exact preprocessing survivor
+- exact 3-fold OOF
+- exact metric
+- deterministic provenance
+
+This should be the highest-confidence evidence.
+
+Do not rerun these evaluations.
+
+------------------------------------------------------------
+TIER B1 — OPENML
+------------------------------------------------------------
+
+Acquire public run/evaluation evidence only when:
+
+- dataset identity resolves successfully
+- family is NOT reserved untouched
+- task type is known
+- evaluation measure is known
+- task/resampling protocol is known
+- learner family can be identified reliably
+- run has enough provenance to compare fairly
+
+Record:
+
+OpenML run ID
+flow ID
+task ID
+dataset ID
+dataset version
+estimation procedure
+metric
+parameter settings
+learner identity
+score
+source URL / API identity
+
+------------------------------------------------------------
+TIER B2 — TABULAR BENCHMARK
+------------------------------------------------------------
+
+Acquire the Grinsztajn-style tabular benchmark results where:
+
+- dataset identity is known
+- CV procedure is known
+- hyperparameters are explicit
+- learner identity is compatible
+- reserved families are filtered before result parsing
+
+------------------------------------------------------------
+TIER B3 — AMLB
+------------------------------------------------------------
+
+AMLB is ADMIT_WITH_LIMITATIONS.
+
+Do NOT assume every AMLB record is useful.
+
+Only admit a record if it represents a sufficiently isolated model /
+configuration that can be defensibly compared.
+
+Reject:
+
+AutoGluon ensembles
+Auto-sklearn ensembles
+stacking
+blending
+portfolio results
+framework-level results whose internal selected model is unknown
+
+If AMLB does not actually expose a standalone compatible learner with
+sufficient configuration provenance:
+
+REJECT THAT RECORD.
+
+Do not force AMLB evidence into the corpus just to satisfy a planned quota.
+
+============================================================
+3. EXACT LEARNER MAPPING
+============================================================
+
+Directly supported learner families:
+
+catboost
+
+extra_trees
+
+hist_gradient_boosting
+
+logistic_regression
+
+ridge_regression
+
+Allowed direct external mappings include only genuine algorithm identity.
+
+Examples:
+
+CatBoostClassifier
+→ catboost
+
+CatBoostRegressor
+→ catboost
+
+ExtraTreesClassifier
+→ extra_trees
+
+ExtraTreesRegressor
+→ extra_trees
+
+HistGradientBoostingClassifier
+→ hist_gradient_boosting
+
+HistGradientBoostingRegressor
+→ hist_gradient_boosting
+
+LogisticRegression
+→ logistic_regression
+
+Ridge / RidgeRegression where semantically equivalent to the Vixana
+regression learner
+→ ridge_regression
+
+DO NOT perform semantic substitutions such as:
+
+RandomForest → ExtraTrees
+XGBoost → CatBoost
+LightGBM → HistGradientBoosting
+GBM → HistGradientBoosting
+
+Those are different algorithms.
+
+Reject instead.
+
+============================================================
+4. EVIDENCE QUALITY LEVELS
+============================================================
+
+Assign every normalized empirical record:
+
+LEVEL_1
+
+Exact learner
++
+exact meaningful hyperparameters
++
+dataset
++
+metric
++
+evaluation protocol
++
+measured score
+
+LEVEL_2
+
+Exact learner family
++
+major hyperparameters
++
+dataset
++
+metric
++
+evaluation protocol
++
+measured score
+
+LEVEL_3
+
+Learner-family-level result only.
+
+Usage policy:
+
+Pairwise exact candidate training:
+prefer LEVEL_1.
+
+Listwise candidate training:
+LEVEL_1 required whenever candidate parameters are shown.
+
+Learner-family preference examples:
+LEVEL_2 may be used.
+
+LEVEL_3:
+analysis/support only unless corpus spec explicitly permits it.
+
+Do not silently turn family-level evidence into exact configuration evidence.
+
+============================================================
+5. COMPARABILITY CONTRACT
+============================================================
+
+Two candidates may be compared only if they share:
+
+same canonical dataset family
+same target
+same task type
+same metric definition
+same metric direction
+same dataset version or proven equivalent version
+same evaluation protocol
+same split/resampling scheme
+
+Where seed/repeat information exists:
+
+prefer comparisons with matching split/repeat identity.
+
+Do not compare:
+
+10-fold CV result
+vs
+single holdout
+
+or:
+
+ROC-AUC
+vs
+accuracy
+
+or:
+
+RMSE
+vs
+MAE
+
+or:
+
+different targets from same dataset
+
+or:
+
+materially different dataset versions
+
+Mark such pairs:
+
+NON_COMPARABLE
+
+and exclude them.
+
+============================================================
+6. INTERNAL EVIDENCE NORMALIZATION
+============================================================
+
+Process the 21,808 Vixana evaluations into:
+
+NORMALIZED_SELECTION_EVIDENCE.jsonl
+
+Each record must contain:
+
+evidence_id
+
+source = VIXANA_INTERNAL
+
+canonical_family_id
+dataset_identity
+
+task_type
+
+dataset profile:
+n_rows
+n_features
+numeric_count
+categorical_count
+missing_count
+class_count
+imbalance summary
+other available deterministic profile features
+
+learner_id
+preprocessing_program_id
+hyperparameters
+
+metric
+metric_direction
+score
+
+fold_manifest / receipt identity
+
+execution_status
+
+evidence_level = LEVEL_1
+
+source_artifact
+source_hash
+
+============================================================
+7. EXTERNAL EVIDENCE NORMALIZATION
+============================================================
+
+For every admitted external run produce the same conceptual schema.
+
+Include:
+
+source_system
+
+source_record_id
+
+canonical_family_id
+
+original_dataset_name
+
+dataset ID/version
+
+task ID if available
+
+task_type
+
+profile fields
+
+learner family
+
+raw external learner name
+
+normalized Vixana-compatible learner identity
+
+hyperparameters
+
+metric
+
+metric direction
+
+score
+
+CV/resampling protocol
+
+split provenance
+
+evidence level
+
+license
+
+retrieval timestamp
+
+source URL/repository identity
+
+Do not erase raw source fields.
+
+============================================================
+8. LICENSE / REDISTRIBUTION AUDIT
+============================================================
+
+Before using external records for training, record:
+
+source license
+dataset/result license
+redistribution status
+training-use status
+
+Classify:
+
+TRAINING_USE_APPROVED
+
+TRAINING_USE_APPROVED_WITH_ATTRIBUTION
+
+METADATA_ONLY
+
+REJECT_LICENSE_UNKNOWN
+
+If licensing cannot be established sufficiently:
+
+do not place the record in the training corpus.
+
+============================================================
+9. DO NOT PUT DATASET NAMES IN THE MODEL'S TRAINING PROMPT
+============================================================
+
+This is important.
+
+The training artifact may retain:
+
+canonical_family_id
+
+for provenance.
+
+But the actual pairwise/listwise MODEL INPUT should NOT expose the dataset
+family name when avoidable.
+
+Teach:
+
+profile → modeling decision
+
+not:
+
+memorized dataset name → known winner
+
+Use an opaque training example ID.
+
+The model input should contain deterministic characteristics such as:
+
+task type
+rows
+features
+numeric/categorical composition
+missingness
+class count
+imbalance
+feature cardinality
+sparsity
+resource constraints
+
+Do not include:
+
+OpenML dataset name
+family name
+winner identity
+historical score
+
+before the answer.
+
+============================================================
+10. PAIRWISE DELTA DEFINITION
+============================================================
+
+Use the frozen minimum practical difference:
+
+ABS_DIRECTION_NORMALIZED_DELTA >= 0.015
+
+for winner/loser preference examples.
+
+For higher-is-better metric:
+
+delta =
+(score_winner - score_loser)
+/
+max(abs(score_winner), abs(score_loser), 1e-12)
+
+For lower-is-better:
+
+delta =
+(score_loser - score_winner)
+/
+max(abs(score_winner), abs(score_loser), 1e-12)
+
+Only create a strict preference when:
+
+delta >= 0.015
+
+Otherwise classify:
+
+PRACTICAL_TIE
+
+Do not force a winner from numerical noise.
+
+============================================================
+11. PAIRWISE POSITION RANDOMIZATION
+============================================================
+
+Critical anti-bias requirement.
+
+For every pair:
+
+randomly but deterministically assign the empirical winner to:
+
+A
+or
+B
+
+using a fixed seed derived from the example identity.
+
+Corpus-wide target distribution should be approximately:
+
+50% A
+50% B
+
+Do not let:
+
+winner always be A
+
+or:
+
+stronger algorithm always occupy the same position.
+
+Record:
+
+option_order_seed
+winner_position
+
+============================================================
+12. SYMMETRY CHECK
+============================================================
+
+Do not automatically duplicate every example as:
+
+A vs B → A
+
+and:
+
+B vs A → B
+
+because that can create excessive near-duplicates.
+
+Instead use one deterministic ordering per core evidence pair.
+
+A small explicit symmetry-validation set may contain reversed pairs to verify
+position invariance.
+
+============================================================
+13. TARGET PAIRWISE CORPUS
+============================================================
+
+Frozen target:
+
+1,375 pairwise examples.
+
+Desired contrast coverage:
+
+Boosting > ExtraTrees
+~400
+
+ExtraTrees > Boosting
+~100
+
+CatBoost > HistGB
+~300
+
+HistGB > CatBoost
+~200
+
+Boosting > Linear
+~200
+
+Linear > Boosting
+~50
+
+Same learner:
+hyperparameter/preprocessing comparison
+~125
+
+IMPORTANT:
+
+These are coverage targets, NOT permission to falsify empirical evidence.
+
+If there are insufficient legitimate examples in a bucket:
+
+DO NOT fabricate examples.
+
+Report the shortfall.
+
+Never force learner frequency balance against evidence.
+
+============================================================
+14. DATASET FAMILY CAPS
+============================================================
+
+Prevent a handful of datasets from dominating Stage 2.
+
+Apply the frozen or planned family cap consistently.
+
+Internal source guidance:
+
+maximum approximately 80 candidate pairs per family before final sampling.
+
+For final 1,375-pair training corpus:
+
+use a substantially tighter family distribution if needed to obtain broad
+coverage.
+
+Report:
+
+maximum examples from one family
+median examples per family
+family contribution distribution
+
+No family should dominate merely because it has a huge hyperparameter grid.
+
+============================================================
+15. PAIRWISE EXAMPLE FORMAT
+============================================================
+
+Each example should conceptually contain:
+
+SYSTEM:
+You are the Vixana Modeling Selection Agent.
+Choose which legal candidate is more likely to achieve better validation
+performance for the supplied dataset profile.
+Return only A or B.
+
+USER:
+
+Task Type: ...
+Metric: ...
+Metric Direction: ...
+
+Dataset Profile:
+...
+
+Candidate A:
+learner
+preprocessing
+hyperparameters
+
+Candidate B:
+learner
+preprocessing
+hyperparameters
+
+ASSISTANT:
+A
+
+or:
+
+B
+
+TRAINING TARGET MUST NOT INCLUDE:
+
+OOF score
+delta
+winner explanation
+dataset identity
+future evaluation information
+
+Provenance stores these separately.
+
+============================================================
+16. LISTWISE CORPUS
+============================================================
+
+Build:
+
+375 listwise examples.
+
+Each should contain:
+
+dataset profile
+metric
+4–12 legal candidate choices
+
+Output:
+
+opaque candidate ID only.
+
+Use IDs such as:
+
+C00
+C01
+...
+
+not semantic labels.
+
+Candidate order must be deterministically shuffled.
+
+Winner position must not correlate systematically with:
+
+learner
+candidate ID
+menu position
+
+All displayed candidates must have comparable empirical evidence.
+
+The target must be the empirically strongest candidate among those shown.
+
+============================================================
+17. LISTWISE QUALITY REQUIREMENT
+============================================================
+
+Do not include listwise menus where:
+
+top two candidates are effectively tied below delta threshold
+
+unless explicitly labeled as a tie-capable training format.
+
+For standard single-winner examples:
+
+require the top candidate to have at least the frozen practical separation
+from the runner-up.
+
+============================================================
+18. STRICT-CHAMPION SFT REPLAY
+============================================================
+
+Target:
+
+450 examples.
+
+Use only empirical Tier-S:
+
+STRICT FAMILY CHAMPION
+
+not:
+
+5–10% near champion
+1–5% sub-champion
+
+Avoid recreating the exact failure of Stage 1.
+
+When multiple candidates are numerically indistinguishable within tolerance,
+do not arbitrarily call one a strict champion unless the existing empirical
+policy supports that distinction.
+
+============================================================
+19. VALIDATOR-CORRECTION REPLAY
+============================================================
+
+Target:
+
+300 Type-B examples.
+
+Preserve actual:
+
+invalid proposal
+validator feedback
+corrected proposal
+
+from existing evidence.
+
+Do not synthesize fake validator errors unless necessary.
+
+Maintain:
+
+rejected assistant output = masked
+validator feedback = context
+corrected valid assistant response = supervised
+
+consistent with the successful Stage-1 masking semantics.
+
+============================================================
+20. FINAL TARGET CORPUS
+============================================================
+
+Target:
+
+2,500 examples
+
+Composition:
+
+PAIRWISE:
+1,375
+55%
+
+LISTWISE:
+375
+15%
+
+STRICT-CHAMPION PROPOSAL REPLAY:
+450
+18%
+
+TYPE-B VALIDATOR REPLAY:
+300
+12%
+
+If any component cannot satisfy quality requirements:
+
+DO NOT fill the gap with lower-quality examples.
+
+Return:
+
+CORPUS_BUILD_BLOCKED_QUALITY_SHORTFALL
+
+with exact deficit.
+
+Quality > quota.
+
+============================================================
+21. DEVELOPMENT TRAIN / VALIDATION SPLIT
+============================================================
+
+Split Stage-2 selection evidence by:
+
+DATASET FAMILY
+
+NOT example row.
+
+Approximately:
+
+80% development training families
+20% development validation families
+
+Stratify where feasible by:
+
+BINARY
+MULTICLASS
+REGRESSION
+
+dataset size
+dimensionality
+class count
+
+No family may exist in both train and validation.
+
+Create:
+
+STAGE2_FAMILY_SPLIT_MANIFEST.json
+
+============================================================
+22. VERY IMPORTANT: REPLAY EXAMPLES
+============================================================
+
+Schema/validator replay examples may originate from already-known Stage-1
+families.
+
+But selection-validation families must not leak their pairwise/listwise
+empirical labels into training.
+
+Track separately:
+
+SELECTION_TRAIN_FAMILY
+SELECTION_VALIDATION_FAMILY
+SCHEMA_REPLAY_ONLY_FAMILY
+
+============================================================
+23. RESERVED UNTOUCHED FIREWALL TEST
+============================================================
+
+Before accepting the final corpus, search:
+
+every raw external evidence record
+every normalized evidence record
+every pairwise example provenance
+every listwise example provenance
+every family split
+
+for all aliases and identities of the 20 reserved families.
+
+Required:
+
+RESERVED_FAMILY_RECORDS_IN_RAW_OUTCOME_EVIDENCE = 0
+
+RESERVED_FAMILY_RECORDS_IN_NORMALIZED_EVIDENCE = 0
+
+RESERVED_FAMILY_RECORDS_IN_PAIRWISE = 0
+
+RESERVED_FAMILY_RECORDS_IN_LISTWISE = 0
+
+If > 0:
+
+FAIL.
+
+============================================================
+24. DUPLICATE DETECTION
+============================================================
+
+Detect duplicates using semantic identities including:
+
+dataset family
+task
+candidate A config
+candidate B config
+metric
+evaluation protocol
+
+Treat:
+
+A/B reversed duplicates
+
+as the same underlying comparison for deduplication.
+
+For listwise:
+
+canonicalize candidate set before duplicate checking.
+
+============================================================
+25. LABEL CONTRADICTION AUDIT
+============================================================
+
+Detect cases where equivalent candidate pairs have conflicting winners.
+
+Possible causes:
+
+different splits
+different seeds
+different dataset versions
+measurement noise
+data parsing error
+
+Do not silently keep contradictions.
+
+Classify:
+
+EXPLAINED_PROTOCOL_VARIANCE
+
+UNRESOLVED_CONTRADICTION
+
+Unresolved contradictions must be excluded from supervised labels.
+
+============================================================
+26. EMPIRICAL TRUTH DISTRIBUTION
+============================================================
+
+Report preferred learner distribution.
+
+Do NOT target an arbitrary percentage.
+
+Specifically report:
+
+how often CatBoost genuinely wins
+
+how often HistGB genuinely wins
+
+how often ExtraTrees genuinely wins
+
+how often Logistic genuinely wins
+
+how often Ridge genuinely wins
+
+Also report losing learner distributions.
+
+This tells us what Stage 2 will actually teach.
+
+============================================================
+27. TASK-TYPE COVERAGE
+============================================================
+
+Report corpus counts for:
+
+BINARY
+MULTICLASS
+REGRESSION
+
+Ensure meaningful Multiclass and Regression coverage because those were the
+weakest diagnostic areas.
+
+Do not distort empirical labels just to balance counts.
+
+If coverage is too weak:
+
+return a data-coverage warning before training.
+
+============================================================
+28. MULTICLASS HARD-NEGATIVE AUDIT
+============================================================
+
+Explicitly report numbers of examples covering:
+
+CatBoost vs ExtraTrees
+HistGB vs ExtraTrees
+CatBoost vs HistGB
+Boosting vs linear
+
+for:
+
+classes >= 5
+
+classes >= 10
+
+classes >= 20 where available
+
+because previous FT losses were concentrated in multiclass selection.
+
+============================================================
+29. REGRESSION HARD-NEGATIVE AUDIT
+============================================================
+
+Explicitly report:
+
+CatBoost vs Ridge
+HistGB vs Ridge
+ExtraTrees vs boosting
+CatBoost vs HistGB
+
+including both directions whenever empirically supported.
+
+============================================================
+30. PREPROCESSING COMPARISONS
+============================================================
+
+For internal Vixana evidence, preserve useful comparisons among:
+
+surv_standard_ordinal
+surv_robust_ordinal
+surv_native_categorical
+
+particularly with the learner held constant.
+
+Do not overcorrect preprocessing behavior.
+
+Previous evidence showed preprocessing selection was not the primary failure.
+
+============================================================
+31. NO SCORE LEAKAGE INTO TRAINING TEXT
+============================================================
+
+Before freezing examples scan every model-visible message.
+
+Reject any preference/listwise example containing:
+
+OOF score
+validation score
+winner score
+rank
+performance delta
+"best model is"
+benchmark result
+
+unless it appears only as the supervised answer token itself where intended.
+
+Training should infer preference from dataset/candidate properties.
+
+It must not read the answer from the prompt.
+
+============================================================
+32. TOKENIZATION AUDIT
+============================================================
+
+Tokenize every final training example using the exact Qwen tokenizer.
+
+Report:
+
+total tokens
+
+median sequence length
+
+p95 sequence length
+
+max sequence length
+
+examples > 1024
+
+The frozen training spec uses:
+
+max_seq_length = 1024
+
+No important candidate information may be silently truncated.
+
+If examples exceed 1024:
+
+shorten deterministic non-essential metadata
+
+rather than truncating candidate definitions.
+
+============================================================
+33. LOSS-MASKING AUDIT
+============================================================
+
+PAIRWISE:
+
+supervise only:
+A / B answer token + EOS
+
+LISTWISE:
+
+supervise only:
+candidate ID + EOS
+
+CHAMPION SFT:
+
+preserve successful Stage-1 assistant-target masking rules
+
+TYPE-B:
+
+supervise only corrected valid assistant response + EOS
+
+System/user input must remain masked.
+
+Rejected Type-B assistant output must remain masked.
+
+============================================================
+34. SOURCE CONTRIBUTION AUDIT
+============================================================
+
+Report final Stage-2 corpus contribution from:
+
+VIXANA_INTERNAL
+OPENML
+TABULAR_BENCHMARK
+AMLB
+
+including:
+
+examples
+unique families
+task types
+evidence levels
+
+No source should dominate simply because it offers more raw runs.
+
+But do not enforce artificial equal source balance.
+
+============================================================
+35. CORPUS QUALITY REPORT
+============================================================
+
+Create quantitative checks:
+
+TOTAL_EXAMPLES = 2500
+
+PAIRWISE = 1375
+LISTWISE = 375
+CHAMPION_REPLAY = 450
+TYPE_B_REPLAY = 300
+
+reserved contamination = 0
+
+family split overlap = 0
+
+duplicate semantic examples = 0
+
+unresolved contradictory labels = 0
+
+invalid learner IDs = 0
+
+invalid preprocessing IDs in Vixana proposal replay = 0
+
+examples with leaked performance targets in input = 0
+
+A/B winner position approximately balanced
+
+all listwise IDs legal
+
+all target outputs parse correctly
+
+============================================================
+36. DO NOT TRAIN
+============================================================
+
+Absolutely no:
+
+Trainer()
+training loop
+optimizer
+backward()
+adapter update
+checkpoint
+
+This step stops after data validation.
+
+============================================================
+37. REQUIRED OUTPUT ARTIFACTS
+============================================================
+
+Populate and freeze:
+
+RAW_EXTERNAL_EMPIRICAL_EVIDENCE.jsonl
+
+NORMALIZED_SELECTION_EVIDENCE.jsonl
+
+PAIRWISE_SELECTION_EXAMPLES.jsonl
+
+LISTWISE_SELECTION_EXAMPLES.jsonl
+
+STAGE2_SCHEMA_REPLAY_EXAMPLES.jsonl
+
+STAGE2_VALIDATOR_REPLAY_EXAMPLES.jsonl
+
+STAGE2_FAMILY_SPLIT_MANIFEST.json
+
+STAGE2_CORPUS_MANIFEST.json
+
+STAGE2_CORPUS_QUALITY_AUDIT.json
+
+STAGE2_EXTERNAL_SOURCE_PROVENANCE.json
+
+STAGE2_LICENSE_AUDIT.json
+
+STAGE2_RESERVED_FAMILY_FIREWALL_AUDIT.json
+
+Also create the actual combined training file:
+
+VIXANA_V6_SELECTION_PREFERENCE_CORPUS_V1.jsonl
+
+Hash every artifact.
+
+============================================================
+38. REQUIRED FINAL ANSWERS
+============================================================
+
+Answer explicitly:
+
+1. How many raw external records were inspected?
+
+2. How many external records were admitted?
+
+3. Counts from OpenML, Tabular Benchmark, and AMLB?
+
+4. How many were rejected and why?
+
+5. How many unique development dataset families are represented?
+
+6. Were any reserved untouched families encountered?
+
+7. If encountered, were they rejected BEFORE performance parsing?
+
+8. Are reserved-family outcome records in final evidence exactly zero?
+
+9. How many LEVEL_1, LEVEL_2, LEVEL_3 evidence records?
+
+10. How many valid empirical pair candidates were available before sampling?
+
+11. Were exactly 1,375 pairwise examples selected?
+
+12. What is the A/B winner-position distribution?
+
+13. Were exactly 375 listwise examples selected?
+
+14. What are the task-type distributions?
+
+15. What are the preferred learner distributions?
+
+16. How many Boosting > ExtraTrees examples?
+
+17. How many ExtraTrees > Boosting examples?
+
+18. How many Boosting > Linear examples?
+
+19. How many Linear > Boosting examples?
+
+20. What multiclass hard-negative coverage exists?
+
+21. What regression hard-negative coverage exists?
+
+22. Were only strict champions used for the 450 freeform positive replay
+    examples?
+
+23. Were 5–10% sub-champions excluded as positive labels?
+
+24. Were exactly 300 validator-repair examples preserved?
+
+25. Is train/validation split family-disjoint?
+
+26. Were any unresolved contradictory labels retained?
+
+27. Were any OOF/performance answers leaked into model-visible prompts?
+
+28. What are token counts and maximum sequence length?
+
+29. Does every example fit <= 1024 tokens?
+
+30. What is final corpus SHA256?
+
+31. Did any model training occur?
+
+32. Were any model weights modified?
+
+33. Is the corpus ready for Stage-2 QLoRA training?
+
+============================================================
+39. PASS CRITERIA
+============================================================
+
+PASS only if:
+
+- contamination firewall passes
+- reserved benchmark remains untouched
+- external evidence provenance is auditable
+- comparison protocols are compatible
+- licenses are acceptable
+- learner mappings are defensible
+- target labels come from empirical evidence
+- no artificial learner-frequency balancing
+- no sub-champion positive-label dilution
+- pairwise positional bias controlled
+- family-level split is clean
+- no unresolved contradictory labels
+- no outcome leakage in prompts
+- tokenization fits training limit
+- all 2,500 examples satisfy corpus spec
+- zero model training occurred
+
+If PASS:
+
+STAGE2_SELECTION_DATA_ACQUISITION = COMPLETE
+
+VIXANA_V6_SELECTION_PREFERENCE_CORPUS_V1 = FROZEN
+
+TRAINING_CORPUS_V2 = READY
+
+MODEL_RETRAINING = NOT_STARTED
+
+CURRENT_ADAPTER = PRESERVED
+
+NEW_UNTOUCHED_CONFIRMATORY_BENCHMARK =
+RESERVED_AND_UNCONSUMED
+
+NEXT_STEP =
+STAGE2_QLORA_TRAINING_SMOKE_AND_LAUNCH
+
+STOP_MARKER =
+READY_FOR_HUMAN_REVIEW
+
+If corpus quality cannot satisfy the frozen requirements:
+
+STAGE2_SELECTION_DATA_ACQUISITION = BLOCKED
+
+Explain exact shortfall.
+
+DO NOT lower standards automatically.
+
+STOP.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-03T18:30:53+03:00.
+</ADDITIONAL_METADATA>

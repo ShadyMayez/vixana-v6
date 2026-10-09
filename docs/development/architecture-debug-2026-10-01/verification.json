@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "local_log": "/tmp/vixana-architecture-debug-red.log",
+      "summary": "14 failed, 1 passed, 63 deselected in 5.53s",
+      "sha256": "a5428ad37650d5104cc07b1340c2f8f351f9f6be1b6f55da68a2846750db1ef4"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-debug-green.log",
+      "summary": "15 passed, 63 deselected in 4.87s",
+      "sha256": "ba55d4bb0a466cfcff64e071a838b4086845d070228eaaa4ca43dc600404fd7e"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-custody-red.log",
+      "summary": "2 failed, 80 deselected in 2.02s",
+      "sha256": "bc49df287fed626153787dbe6708dffd880adee9d7225fdea055198b780dac4e"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-custody-green.log",
+      "summary": "2 passed, 80 deselected in 1.94s",
+      "sha256": "13f98fa5cfeb3cc311f1143d6ca1be43dd12a1e875853c8bcf13a0deb9e70dbe"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-cache-green.log",
+      "summary": "2 passed, 34 deselected in 2.94s",
+      "sha256": "8ec0d6c4254a5f2f344be896c4db95f2f16900640e547826c21142ab7ded15e4"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-offline-gate.log",
+      "summary": "183 passed, 12 warnings in 63.68s (0:01:03)",
+      "sha256": "c8a4f62eda8f468056cc482185f7320e87a7a90737fe93715d23f652d0e903ff"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-shared-policy-gate.log",
+      "summary": "121 passed, 8 warnings in 76.63s (0:01:16)",
+      "sha256": "b270ad70702635ca39a31a91ad1ee8fd556948512d393776d1b5a74ab1445713"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-combined-final.log",
+      "summary": "557 passed, 12 warnings in 444.15s (0:07:24)",
+      "sha256": "59265e855dc34cc3f5298a3ff0ae1375f82dbe01dc227635279ff96b01c5ce0f"
+    },
+    {
+      "local_log": "/tmp/vixana-architecture-final-policy-consumers.log",
+      "summary": "300 passed, 8 warnings in 286.99s (0:04:46)",
+      "sha256": "d380a01a75cb56b4c71eed87f37597676ffcd43cbb349a679b2293267fdce59c"
+    }
+  ],
+  "static_syntax": "passed",
+  "tracked_diff_whitespace": "passed",
+  "python_lint_type_tools_available": false,
+  "trainer_source_unchanged": true,
+  "training_pid_at_last_check": 472354,
+  "source_snapshots": "source-snapshots.json",
+  "benchmark_before": "preprocessing-benchmark-before.json",
+  "benchmark_after": "preprocessing-benchmark-after.json",
+  "final_consumer_tests": 300,
+  "combined_integration_tests": 557,
+  "test_counts_overlap": true,
+  "added_regression_cases": 21
+}

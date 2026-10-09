@@ -1,0 +1,953 @@
+<USER_REQUEST>
+This is a strong pass, but I would fix **two contract details before wiring the LLM into production**:
+
+- `y` should only flatten `(N,1) → (N,)`; arbitrary multi-dimensional targets must be rejected, not flattened.
+- A task declared `BINARY` must have **exactly 2 classes**. If a loader gives 18 classes, Vixana should raise a data-contract error—not try to choose a “positive” probability column.
+
+That matters because the report exposed the real PMLB problem: the mock loader was generating 18-class labels for binary tasks. The shape crash is gone, but production must never silently tolerate that semantic mismatch.
+
+So the next step should harden that contract **and then integrate the Fine-Tuned Modeling LLM into Vixana**.
+
+Send Antigravity this:
+
+```text
+STEP_ID:
+VIXANA_V6_MODELING_LLM_RUNTIME_INTEGRATION
+
+CURRENT AUTHORITATIVE STATE:
+
+MODELING_LLM_SPECIALIZATION_V2_1 = VERIFIED
+
+CATEGORICAL_EXECUTION_BUG_FIX = PASS
+VIXANA_RUNTIME_CATEGORICAL_HANDLING = FIXED
+
+CANDIDATE_TIMEOUT_ENFORCEMENT_FIX = PASS
+VIXANA_HARD_CANDIDATE_TIMEOUT = FIXED
+
+PMLB_EXECUTOR_FAILURE_FIX = PASS
+VIXANA_MODELING_EXECUTOR_RUNTIME = HARDENED
+
+SEALED_V2_1_ARCHIVE = UNCHANGED
+
+MODEL_RETRAINING = NOT_REQUIRED
+
+PURPOSE:
+
+Integrate the validated Fine-Tuned Vixana Modeling LLM into the actual
+Vixana V6 runtime behind the deterministic governance boundary.
+
+Before integration, close the remaining target/task semantic contract
+holes identified during PMLB forensics.
+
+This step may modify production runtime code.
+
+It MUST NOT retrain the LLM or alter historical evaluation artifacts.
+
+============================================================
+0. CORE GOVERNANCE LAW
+============================================================
+
+The production architecture MUST obey:
+
+LLMs PROPOSE.
+
+DETERMINISTIC SYSTEMS:
+
+VALIDATE
+EXECUTE
+MEASURE
+COMPARE
+DECIDE
+
+The Modeling LLM must NEVER:
+
+- execute arbitrary Python/code;
+- directly fit models;
+- calculate authoritative OOF scores;
+- inspect protected final labels;
+- choose final winners;
+- approve its own proposal;
+- modify datasets;
+- modify folds;
+- bypass ProposalValidator;
+- modify learner registries;
+- modify preprocessing registries;
+- modify evaluation metrics.
+
+============================================================
+1. PROTECT FROZEN ARTIFACTS
+============================================================
+
+DO NOT MODIFY:
+
+artifacts/llm_finetune/sealed_v2_1_final/
+
+final training corpus
+
+final adapter
+
+sealed benchmark archive
+
+historical V2.1 reports
+
+Record before/after:
+
+SEALED_V2_1_IMMUTABLE_RESULT_MANIFEST SHA256
+
+Expected:
+
+4396340fea60c4eed8ae0666ac46b41e84abecad68b90d47cd51863b392d5722
+
+============================================================
+2. FINAL TARGET-CONTRACT HARDENING
+============================================================
+
+Before runtime integration, fix two unsafe semantics exposed during PMLB
+debugging.
+
+------------------------------------------------------------
+2.1 TARGET SHAPE CONTRACT
+------------------------------------------------------------
+
+Allowed supervised target shapes:
+
+(N,)
+
+or:
+
+(N, 1)
+
+For:
+
+(N, 1)
+
+normalize safely to:
+
+(N,)
+
+DO NOT blindly flatten arbitrary multi-dimensional targets.
+
+For:
+
+(N, C), C > 1
+
+raise deterministic:
+
+TARGET_SHAPE_CONTRACT_VIOLATION
+
+unless an explicitly supported future task type requires that representation.
+
+Never perform:
+
+np.asarray(y).ravel()
+
+on arbitrary multidimensional target matrices.
+
+Required invariant:
+
+len(y) == n_rows
+
+after valid normalization.
+
+------------------------------------------------------------
+2.2 TASK TYPE SEMANTIC CONTRACT
+------------------------------------------------------------
+
+For BINARY:
+
+exactly 2 canonical target classes are required.
+
+If:
+
+unique_target_classes != 2
+
+raise:
+
+BINARY_TARGET_CARDINALITY_MISMATCH
+
+Do NOT accept 3+ class targets for a task declared BINARY.
+
+Do NOT extract a “positive class” from an 18-column probability matrix.
+
+For MULTICLASS:
+
+number_of_classes >= 3
+
+For REGRESSION:
+
+target must satisfy the existing Vixana regression contract and must not be
+treated as a classification target merely because values repeat.
+
+Use existing benchmark/task metadata as authoritative where available.
+
+------------------------------------------------------------
+2.3 PREDICTION CONTRACT
+------------------------------------------------------------
+
+For BINARY:
+
+predict_proba output must semantically correspond to exactly the two canonical
+classes.
+
+Expected conventional shape:
+
+(N_val, 2)
+
+If estimator exposes one-column binary probability semantics, handle only if
+the learner contract explicitly permits it.
+
+Canonical output to ROC-AUC scorer:
+
+(N_val,)
+
+probability of the canonical positive class.
+
+If estimator.classes_ cannot be aligned exactly to the task's two canonical
+classes:
+
+raise:
+
+BINARY_CLASS_ALIGNMENT_FAILURE
+
+Do not guess.
+
+For MULTICLASS:
+
+align model.classes_ deterministically to the frozen/global task class order.
+
+For REGRESSION:
+
+prediction shape must be:
+
+(N_val,)
+
+============================================================
+3. ELIMINATE MOCK DATA FROM PRODUCTION
+============================================================
+
+The PMLB forensic report found a mock loader that created:
+
+y_raw = repeated range(18)
+
+for PMLB cases.
+
+Audit the entire production runtime.
+
+Any:
+
+mock
+synthetic
+fixture
+fake
+stub
+generated target
+
+dataset loader used for tests/evaluation scaffolding MUST NOT be reachable
+from production Vixana execution.
+
+Test fixtures may remain under tests/scratch only.
+
+Production PMLB/OpenML execution must use real authoritative source data.
+
+Create:
+
+PRODUCTION_DATA_SOURCE_AUDIT.json
+
+For every production dataset source record:
+
+source
+loader implementation
+real/mock status
+production reachable
+task metadata source
+
+PASS requires:
+
+PRODUCTION_REACHABLE_MOCK_LOADERS = 0
+
+============================================================
+4. TEST FINAL EXECUTOR CONTRACT HARDENING
+============================================================
+
+Add tests:
+
+A.
+y shape (N,) → accepted.
+
+B.
+y shape (N,1) → normalized to (N,).
+
+C.
+y shape (N,2) for binary → rejected as target-shape violation unless this is
+an explicitly recognized encoded representation handled before executor
+entry.
+
+D.
+declared BINARY + 18 unique classes → rejected.
+
+E.
+declared BINARY + exactly 2 classes → accepted.
+
+F.
+declared MULTICLASS + 2 classes → rejected.
+
+G.
+declared MULTICLASS + >=3 classes → accepted.
+
+H.
+binary estimator classes reversed order → correct positive-column alignment.
+
+I.
+binary estimator classes do not match canonical classes → explicit failure.
+
+J.
+multiclass class ordering correctly aligned.
+
+K.
+regression predictions `(N,1)` safely normalize if learner returns column
+vector.
+
+L.
+regression prediction `(N,C>1)` rejected.
+
+All previous:
+
+categorical
+timeout
+OOF
+PMLB
+modeling execution
+
+tests must remain passing.
+
+============================================================
+5. IDENTIFY REAL VIXANA RUNTIME INSERTION POINT
+============================================================
+
+Locate the production V6 modeling flow.
+
+Do NOT integrate into scratch evaluation scripts.
+
+Find the actual runtime path corresponding to:
+
+USER DATASET
+→ TASK SPEC
+→ deterministic dataset profiler
+→ leakage/data integrity audit
+→ split/fold custody
+→ deterministic preprocessing survivors
+→ Modeling LLM
+→ ProposalValidator
+→ deterministic candidate execution
+→ complete OOF
+→ empirical evidence ledger
+→ search/budget coordinator
+→ finalist selection
+→ ensemble evaluation
+→ pipeline freeze
+→ protected final evaluation
+
+Document:
+
+MODELING_AGENT_RUNTIME_INSERTION_AUDIT.json
+
+Include exact:
+
+file
+class
+function
+call graph
+inputs
+outputs
+
+============================================================
+6. FINE-TUNED MODEL IDENTITY
+============================================================
+
+Production Modeling Agent must load:
+
+BASE MODEL:
+
+Qwen/Qwen2.5-Coder-3B-Instruct
+
+REVISION:
+
+488639f1ff808d1d3d0ba301aef8c11461451ec5
+
+ADAPTER:
+
+artifacts/llm_finetune/final_adapter
+
+ADAPTER SAFETENSORS SHA256:
+
+85d8d322e1561fcae13d28ab0c6af9bc86e0883d371a427ef20e8fbc17a587d3
+
+ADAPTER CONFIG SHA256:
+
+86bb51f853a060a54b70873ddd01b7cd64c55ce473e1721d6fdf30c5e292bb8b
+
+Before every first production load:
+
+verify model revision
+verify adapter hash
+verify adapter config hash
+
+Fail closed on mismatch.
+
+============================================================
+7. PRODUCTION MODEL SERVICE
+============================================================
+
+Create or harden a dedicated runtime component such as:
+
+ModelingLLMService
+
+Responsibilities ONLY:
+
+- load the frozen base model;
+- attach the frozen LoRA adapter;
+- accept deterministic Modeling-Agent prompts;
+- run inference;
+- return raw text;
+- expose deterministic lifecycle/health information.
+
+It must NOT:
+
+- validate proposals;
+- execute learners;
+- calculate metrics;
+- choose winners.
+
+Those remain separate deterministic components.
+
+============================================================
+8. GPU / MODEL LIFECYCLE
+============================================================
+
+Use the already validated GTX 1650-compatible loading configuration:
+
+4-bit NF4
+double quantization
+FP16 compute
+
+Use the validated production inference environment:
+
+/home/shady/Vixana-V6-automl/.venv-finetune/bin/python
+
+Do not silently change quantization or precision.
+
+Implement deterministic:
+
+load
+health check
+generate
+unload
+
+behavior.
+
+Prevent multiple accidental copies of the 3B model from loading simultaneously.
+
+For a single-GPU local system:
+
+only one Modeling LLM inference worker may own the model at a time unless
+existing architecture explicitly supports otherwise.
+
+============================================================
+9. GENERATION CONFIG
+============================================================
+
+Production default must use frozen deterministic decoding:
+
+temperature = 0.0
+do_sample = false
+max_new_tokens = 512
+
+Use the exact frozen chat template / EOS / PAD semantics from the validated
+environment.
+
+Do not introduce sampling.
+
+============================================================
+10. MODELING AGENT PROMPT COMPILER
+============================================================
+
+Use the actual production:
+
+ModelingAgentPromptCompiler
+
+Do not duplicate the prompt manually inside the inference service.
+
+Input should contain only deterministic allowed context such as:
+
+task type
+dataset profile
+resource context
+validated preprocessing survivors
+allowed learners
+allowed parameter ranges
+proposal schema
+
+Do NOT expose:
+
+OOF scores of unexecuted proposals
+sealed benchmark results
+protected final metrics
+winner identities
+final evaluation labels
+
+============================================================
+11. PRODUCTION ALLOWLISTS
+============================================================
+
+Allowed learner IDs:
+
+catboost
+extra_trees
+hist_gradient_boosting
+logistic_regression
+ridge_regression
+
+Allowed preprocessing programs:
+
+surv_standard_ordinal
+surv_robust_ordinal
+surv_native_categorical
+
+The LLM must not be trusted to enforce these.
+
+ProposalValidator remains authoritative.
+
+============================================================
+12. PROPOSAL GENERATION CONTRACT
+============================================================
+
+Runtime flow:
+
+prompt
+↓
+ModelingLLMService.generate()
+↓
+raw assistant output
+↓
+strict JSON extraction/parsing
+↓
+ModelingProposal object
+↓
+ProposalValidator
+↓
+ACCEPT or structured deterministic rejection
+
+No model-generated code execution.
+
+No eval().
+
+No exec().
+
+No arbitrary imports.
+
+============================================================
+13. CORRECTION LOOP
+============================================================
+
+Use the validated bounded correction behavior.
+
+INITIAL ATTEMPT:
+1
+
+MAX CORRECTION TURNS:
+3
+
+MAX TOTAL GENERATIONS:
+4
+
+Validator feedback must be deterministic and structured.
+
+The LLM may receive:
+
+invalid field
+invalid learner
+parameter outside bounds
+unknown preprocessing ID
+schema violation
+
+The LLM may NOT receive:
+
+“your OOF score was bad”
+“model X beat you”
+“choose the winner”
+protected benchmark information
+
+============================================================
+14. TERMINAL FAILURE BEHAVIOR
+============================================================
+
+If all four attempts fail:
+
+return a typed runtime state such as:
+
+MODELING_AGENT_TERMINAL_INVALID
+
+Do not crash the whole AutoML run.
+
+Search for an existing deterministic production fallback.
+
+If one already exists, preserve it.
+
+If no deterministic fallback exists:
+
+fail closed and return the typed state to the search/budget coordinator.
+
+Do not invent a new learning-based fallback.
+
+============================================================
+15. DETERMINISTIC EXECUTION HANDOFF
+============================================================
+
+A terminal-valid proposal may proceed only through:
+
+ProposalValidator
+→ compatibility checks
+→ candidate executor
+
+Candidate executor now includes:
+
+- safe categorical sentinel handling;
+- hard 300-second candidate timeout;
+- strict target-shape contracts;
+- strict prediction-shape contracts;
+- class-order alignment;
+- complete 3-fold OOF.
+
+The LLM must never bypass this path.
+
+============================================================
+16. EVIDENCE LEDGER
+============================================================
+
+For every Modeling Agent attempt persist:
+
+request_id
+dataset/run ID
+prompt hash
+model identity
+adapter hash
+generation config hash
+raw generation
+parsed proposal
+validator result
+validator feedback
+attempt number
+terminal status
+
+After deterministic execution separately persist:
+
+candidate execution receipt
+fold receipts
+OOF metric
+runtime
+failure type
+
+Never let the LLM write authoritative metric fields.
+
+============================================================
+17. PROPOSAL / RESULT TYPE SEPARATION
+============================================================
+
+Maintain distinct types.
+
+Example conceptual separation:
+
+ModelingProposal
+≠
+CandidateExecutionResult
+≠
+EmpiricalEvidence
+≠
+WinnerDecision
+
+The LLM may create only:
+
+ModelingProposal
+
+Deterministic code creates everything afterward.
+
+============================================================
+18. FEATURE FLAG / SAFE ACTIVATION
+============================================================
+
+Integrate behind a production configuration flag, for example:
+
+MODELING_LLM_ENABLED
+
+Default activation policy should preserve the current stable runtime until
+integration tests complete.
+
+Do not remove deterministic non-LLM paths.
+
+Required behavior:
+
+OFF:
+existing deterministic system functions unchanged.
+
+ON:
+Fine-Tuned Modeling Agent is inserted only at the modeling proposal point.
+
+============================================================
+19. UNIT TESTS — MODEL SERVICE
+============================================================
+
+Add tests for:
+
+- correct model revision verification;
+- correct adapter hash verification;
+- hash mismatch fail-closed;
+- deterministic generation config;
+- model singleton/lifecycle;
+- invalid JSON handling;
+- schema parsing;
+- validator handoff;
+- correction loop;
+- terminal invalid state;
+- no arbitrary code execution;
+- evidence logging.
+
+Use mocked inference where appropriate.
+
+============================================================
+20. REAL ADAPTER INTEGRATION SMOKE TEST
+============================================================
+
+Run a small real local integration test using the actual adapter.
+
+Do NOT claim this as a new sealed benchmark.
+
+Use:
+
+synthetic tasks
+and/or already-consumed debugging datasets.
+
+Cover:
+
+BINARY
+MULTICLASS
+REGRESSION
+
+Required flow:
+
+dataset profile
+→ prompt
+→ actual Fine-Tuned model
+→ JSON
+→ validator
+→ physical candidate execution
+→ complete OOF
+→ evidence receipt
+
+At least one case per task type must complete end-to-end.
+
+============================================================
+21. CORRECTION LOOP REAL TEST
+============================================================
+
+Construct at least one deterministic synthetic context expected to trigger a
+validator correction.
+
+Verify:
+
+attempt 1 rejected
+structured validator feedback returned
+model generates correction
+corrected proposal accepted
+
+Do not manually edit the proposal.
+
+============================================================
+22. RESOURCE TEST
+============================================================
+
+On GTX 1650 4GB verify:
+
+- model loads successfully;
+- generation succeeds;
+- no CUDA OOM;
+- no second accidental model copy;
+- unload/reload succeeds;
+- deterministic candidate execution remains available after LLM GPU lifecycle.
+
+Record peak VRAM.
+
+============================================================
+23. FULL REGRESSION TEST SUITE
+============================================================
+
+Run all relevant V6 tests including:
+
+modeling agent boundary
+modeling registry
+prompt compiler
+model service
+modeling execution
+preprocessing
+categorical sentinel
+timeout executor
+PMLB/shape contracts
+OOF
+mainline integration
+
+Do NOT casually modify protected files:
+
+backend/automl/v6/v6_mainline.py
+backend/automl/v6/v6_mainline_contracts.py
+tests/v6/test_v6_mainline_core.py
+
+If integration genuinely requires touching them:
+
+first document why,
+make the smallest possible patch,
+record before/after SHA256,
+run full relevant regression suite.
+
+============================================================
+24. DATA PROCESSING LLM REMAINS FUTURE
+============================================================
+
+DO NOT implement the Data Processing / Preprocessing Selection LLM.
+
+The current production integration is ONLY:
+
+MODELING / MODEL SELECTION LLM
+
+Preprocessing survivors remain deterministic validated inputs.
+
+============================================================
+25. NO AUTOMATIC WINNER AUTHORITY
+============================================================
+
+After the Fine-Tuned model proposes a candidate:
+
+the deterministic system must still:
+
+fit
+score
+record evidence
+compare
+select finalists
+evaluate ensembles
+freeze pipeline
+run protected final evaluation
+
+The Fine-Tuned LLM must never produce:
+
+winner=true
+rank=1
+final_score
+accepted_as_best
+
+as authoritative server state.
+
+============================================================
+26. CREATE PRODUCTION ARTIFACTS
+============================================================
+
+Create:
+
+MODELING_LLM_RUNTIME_INTEGRATION_AUDIT.json
+
+MODELING_LLM_RUNTIME_INTEGRATION_TESTS.json
+
+MODELING_LLM_REAL_ADAPTER_SMOKE_RESULTS.jsonl
+
+PRODUCTION_DATA_SOURCE_AUDIT.json
+
+TARGET_TASK_CONTRACT_HARDENING_REPORT.json
+
+MODELING_LLM_RUNTIME_INTEGRATION_REPORT.json
+
+For every production code modification record:
+
+path
+before SHA256
+after SHA256
+purpose
+
+============================================================
+27. REQUIRED FINAL ANSWERS
+============================================================
+
+Answer explicitly:
+
+1. Is arbitrary multidimensional y flattening removed?
+2. Does BINARY now require exactly 2 canonical classes?
+3. Can a binary task ever accept an 18-column probability output?
+4. Are production-reachable mock PMLB loaders eliminated?
+5. What exact production function now calls the Modeling LLM?
+6. What exact component loads the adapter?
+7. Is the base revision verified at runtime?
+8. Is the adapter SHA256 verified at runtime?
+9. Is inference deterministic?
+10. Is ProposalValidator still mandatory?
+11. Is the correction loop bounded at 4 total attempts?
+12. Can the LLM execute code?
+13. Can the LLM read protected final evaluation labels?
+14. Can the LLM set winner/ranking/authoritative score fields?
+15. Does complete OOF remain deterministic?
+16. Do categorical handling, hard timeout, and shape contracts all remain passing?
+17. Does feature-flag OFF preserve existing runtime behavior?
+18. Did real adapter end-to-end smoke tests pass for binary, multiclass, regression?
+19. Did correction-loop testing pass?
+20. Did all relevant regression tests pass?
+21. What was peak GPU memory?
+22. Was the V2.1 archive unchanged?
+23. Is the Modeling LLM ready to be enabled in Vixana runtime?
+
+============================================================
+28. PASS CRITERIA
+============================================================
+
+PASS only if:
+
+- target/task contracts hardened;
+- no production mock loader remains;
+- exact base/adaptor identities verified;
+- Fine-Tuned model integrated at proposal boundary only;
+- ProposalValidator remains mandatory;
+- bounded correction loop implemented;
+- deterministic execution remains authoritative;
+- LLM has no winner/scoring authority;
+- all three runtime fixes remain passing;
+- real adapter end-to-end smoke tests pass;
+- regression suite passes;
+- V2.1 archive remains unchanged.
+
+If all pass:
+
+MODELING_LLM_RUNTIME_INTEGRATION = PASS
+
+MODELING_LLM_PRODUCTION_BOUNDARY = VERIFIED
+
+FINE_TUNED_ADAPTER_RUNTIME_STATUS = READY
+
+DATA_PROCESSING_LLM = NOT_STARTED
+
+SEALED_V2_1_ARCHIVE = UNCHANGED
+
+NEXT_STEP =
+CONSTRAINED_BASE_COMPARATOR_EXPERIMENT_DESIGN
+
+STOP_MARKER =
+READY_FOR_HUMAN_REVIEW
+
+If any fail:
+
+MODELING_LLM_RUNTIME_INTEGRATION = FAIL
+
+Explain exact blockers and stop.
+
+Do NOT start the constrained-base comparison automatically.
+```
+
+After this passes, the Fine-Tuned model will finally be **inside the real Vixana architecture**, not just validated in an experiment harness. Then we'll move to the constrained-Base comparison to separate “learned Vixana syntax” from actual **model-selection intelligence**.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-03T12:23:58+03:00.
+</ADDITIONAL_METADATA>

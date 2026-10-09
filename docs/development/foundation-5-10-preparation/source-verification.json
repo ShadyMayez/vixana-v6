@@ -1,0 +1,10 @@
+{
+  "backend/automl/v6/modeling_evaluation_evidence.py": "21209d53e4f5d54fdd2afe95f41069dfc91420971690de596e36cdaeb7c184c5",
+  "backend/automl/v6/modeling_corpus_preflight.py": "f8801159c7fb53948bb82910cfef5b83cd41a51ea0b727e8f68d76c0940b2fee",
+  "backend/automl/v6/evaluate_finetuned_adapter_5_9.py": "2d95e6aaef8c5290ebf7ec6e28d6b1e6fbf3cd97ff2f6ebecab8f507c3919b5c",
+  "tests/v6/test_v6_evaluation_evidence.py": "782bd20d4abe279180c37fe21b5d2a0e4bfdf7ff7b6d5c9d68a109917ee4c8c6",
+  "tests/v6/test_v6_modeling_corpus_preflight.py": "423f4b65bdc86f042b0c5202a3e8a496e17949ece7cbba47e6ddfaea18bc818d",
+  "docs/architecture/V6_MODELING_FOUNDATION_5_10_PREPARATION.md": "558773c84217f35f48bedf2b518b6f5705b0d74ffd1ce5cda6010c98f6f800ea",
+  "V6_MODELING_FOUNDATION_5_9_REPORT.md": "cb35f74e7ee6964e553cc84688333d9ce8c54497457695a340000b348333bb55",
+  "docs/architecture/V6_MODELING_FOUNDATION_5_9_REPORT.md": "cb35f74e7ee6964e553cc84688333d9ce8c54497457695a340000b348333bb55"
+}

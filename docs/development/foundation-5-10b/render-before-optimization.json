@@ -1,0 +1,6 @@
+{
+  "pid": 2808594,
+  "io": "rchar: 233421669889\nwchar: 32\nsyscr: 228440\nsyscw: 1\nread_bytes: 105967616\nwrite_bytes: 0\ncancelled_write_bytes: 0\n",
+  "scope": "Development renderer; no corpus files produced yet",
+  "reason": "Repeated full-receipt hashing per record"
+}

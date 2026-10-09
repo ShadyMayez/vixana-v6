@@ -1,0 +1,66 @@
+{
+  "total_test_examples": 16,
+  "json_valid_count": 16,
+  "json_valid_rate_pct": 100.0,
+  "schema_valid_count": 16,
+  "schema_valid_rate_pct": 100.0,
+  "first_round_accepted_count": 16,
+  "first_round_accepted_rate_pct": 100.0,
+  "final_accepted_count": null,
+  "final_accepted_rate_pct": null,
+  "correction_exhaustion_count": null,
+  "correction_exhaustion_rate_pct": null,
+  "learner_distribution": {
+    "logistic_regression": 12,
+    "catboost": 3,
+    "ridge_regression": 1
+  },
+  "survivor_distribution": {
+    "surv_target_encoder_minmax": 14,
+    "surv_std_scaler_imputer": 2
+  },
+  "hard_scientific_violations": null,
+  "outer_eval_leakage_count": null,
+  "content_leakage_count": 0,
+  "mode_collapse_detected": null,
+  "diversity_status": "DESCRIPTIVE_ONLY_NOT_A_GENERALIZATION_CERTIFICATE",
+  "dominant_learner_pct": 75.0,
+  "correction_evaluation": "NOT_RUN",
+  "scientific_certification": "NOT_MEASURED",
+  "predictive_utility": "NOT_MEASURED",
+  "verification_kind": "OFFLINE_REPLAY_OF_ARCHIVED_RESPONSES_NOT_NEW_MODEL_EVALUATION",
+  "archive_sha256": "82d5d39e7038b691f7800d7011921ab9d76a8a3fdbef536e1f65c53ad4d66810",
+  "test_sha256": "3e5e6876e44222ecb36aee4276108affbb8e7d36446dd9277b0330039e94c5c9",
+  "model_loaded": false,
+  "training_started": false,
+  "base_comparison": {
+    "status": "NOT_COMPARABLE",
+    "mismatched_fields": [
+      "test_sha256",
+      "case_context_sha256",
+      "tokenizer_sha256",
+      "prompt_template_sha256",
+      "validator_sha256",
+      "decoding",
+      "quantization",
+      "max_corrections"
+    ],
+    "source_sha256": "0366835ba87b4aa50073698bd6d6d336bb451aa7b308d4450e82904662b0b81c",
+    "metrics": null
+  },
+  "smoke_comparison": {
+    "status": "NOT_COMPARABLE",
+    "mismatched_fields": [
+      "test_sha256",
+      "case_context_sha256",
+      "tokenizer_sha256",
+      "prompt_template_sha256",
+      "validator_sha256",
+      "decoding",
+      "quantization",
+      "max_corrections"
+    ],
+    "source_sha256": "ee8a9ea5c2ab214400b510ac5356b725032da2c5abd7acc1704df404c6fa17ce",
+    "metrics": null
+  }
+}

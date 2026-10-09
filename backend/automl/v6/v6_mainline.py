@@ -22,8 +22,13 @@ import hashlib
 import json
 import math
 import os
+import tempfile
+import threading
 import time
+from collections import Counter
 from dataclasses import dataclass, field
+from functools import wraps
+from numbers import Real
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -182,8 +187,27 @@ def score_predictions_deterministic(
     """Computes primary metric score deterministically."""
     if len(y_true) != len(predictions):
         raise ValueError("y_true and predictions row count mismatch")
-    if not y_true:
+    if len(y_true) == 0:
         raise ValueError("cannot score empty predictions")
+
+    values = np.asarray(predictions, dtype=float)
+    expected_width = 1 if task_type is TaskType.REGRESSION else len(class_order)
+    if values.shape != (len(y_true), expected_width):
+        raise ValueError("prediction shape does not match task and class order")
+    if not np.isfinite(values).all():
+        raise ValueError("predictions must be finite")
+    encoded_targets = None
+    if task_type is not TaskType.REGRESSION:
+        labels = [str(label) for label in class_order]
+        if len(labels) < 2 or len(set(labels)) != len(labels):
+            raise ValueError("classification requires unique class labels")
+        label_indices = {label: i for i, label in enumerate(labels)}
+        try:
+            encoded_targets = [label_indices[str(y)] for y in y_true]
+        except KeyError as exc:
+            raise ValueError("target label absent from class order") from exc
+        if (values < 0).any() or (values > 1).any() or not np.allclose(values.sum(axis=1), 1.0):
+            raise ValueError("invalid probability predictions")
 
     if metric_spec.metric_id == "roc_auc":
         if task_type is not TaskType.BINARY:
@@ -203,7 +227,7 @@ def score_predictions_deterministic(
         y_prob = np.clip(y_prob, eps, 1.0 - eps)
         # Normalize rows
         y_prob = y_prob / y_prob.sum(axis=1, keepdims=True)
-        return float(log_loss(y_true, y_prob, labels=list(class_order)))
+        return float(log_loss(encoded_targets, y_prob, labels=list(range(len(class_order)))))
 
     if metric_spec.metric_id == "rmse":
         y_pred = [row[0] for row in predictions]
@@ -211,6 +235,23 @@ def score_predictions_deterministic(
         return float(root_mean_squared_error(y_actual, y_pred))
 
     raise UnsupportedMetricError(f"unsupported metric scoring kernel: {metric_spec.metric_id}")
+
+
+def _exclusive_mainline_run(method: Any) -> Any:
+    """Keep mutable coordinator state owned by one run at a time."""
+    @wraps(method)
+    def run(self: Any, *args: Any, **kwargs: Any) -> Any:
+        if not self._run_lock.acquire(blocking=False):
+            raise V6MainlineError("This mainline orchestrator is already running")
+        try:
+            return method(self, *args, **kwargs)
+        except Exception:
+            self._state = V6MainlineState.FAILED
+            self._record_event("RUN_FAILED", {"run_id": kwargs.get("run_id")})
+            raise
+        finally:
+            self._run_lock.release()
+    return run
 
 
 class V6MainlineOrchestrator:
@@ -227,12 +268,18 @@ class V6MainlineOrchestrator:
         feature_generator: DeterministicFeatureProgramGeneratorV1 | None = None,
     ) -> None:
         self._worker_pool = worker_pool
+        self._owns_worker_pool = worker_pool is None
+        self._run_lock = threading.Lock()
         self._feature_generator = feature_generator or DeterministicFeatureProgramGeneratorV1()
         self._state = V6MainlineState.INTAKE
         self._logical_fits = 0
         self._child_worker_fits = 0
         self._coordinator_fits = 0
         self._observed_events: list[dict[str, Any]] = []
+        self._search_preprocessing_pipeline: Any | None = None
+        self._locked_preprocessing_pipeline: Any | None = None
+        self._frozen_preprocessing_recipe: Any | None = None
+        self._preprocessing_search_result: Any | None = None
 
     @property
     def current_state(self) -> V6MainlineState:
@@ -263,6 +310,22 @@ class V6MainlineOrchestrator:
     def observed_events(self) -> tuple[dict[str, Any], ...]:
         return tuple(self._observed_events)
 
+    @property
+    def search_preprocessing_pipeline(self) -> Any:
+        return self._search_preprocessing_pipeline
+
+    @property
+    def locked_preprocessing_pipeline(self) -> Any:
+        return self._locked_preprocessing_pipeline
+
+    @property
+    def frozen_preprocessing_recipe(self) -> Any:
+        return self._frozen_preprocessing_recipe
+
+    @property
+    def preprocessing_search_result(self) -> Any:
+        return self._preprocessing_search_result
+
     def _record_event(self, event_name: str, payload: dict[str, Any]) -> None:
         self._observed_events.append({
             "event": event_name,
@@ -270,6 +333,7 @@ class V6MainlineOrchestrator:
             "payload": payload,
         })
 
+    @_exclusive_mainline_run
     def run_pipeline(
         self,
         *,
@@ -283,9 +347,22 @@ class V6MainlineOrchestrator:
         targets: Sequence[Any],
         row_ids: Sequence[str],
         work_dir: Path | None = None,
+        preprocessing_program: Any | None = None,
+        enable_deterministic_preprocessing_search: bool = False,
+        preprocessing_search_config: Any | None = None,
     ) -> V6MainlineRunResult:
         """Executes the full V6 Mainline Core V1 pipeline."""
         degraded_reasons: list[str] = []
+        self._logical_fits = 0
+        self._child_worker_fits = 0
+        self._coordinator_fits = 0
+        self._observed_events.clear()
+        self._search_preprocessing_pipeline = None
+        self._locked_preprocessing_pipeline = None
+        self._frozen_preprocessing_recipe = None
+        self._preprocessing_search_result = None
+        if self._owns_worker_pool:
+            self._worker_pool = None
 
         # ====================================================================
         # STAGE 1: INTAKE
@@ -303,6 +380,11 @@ class V6MainlineOrchestrator:
 
         # Split and row integrity
         all_row_ids = tuple(row_ids)
+        if not all_row_ids or not features or len(targets) != len(all_row_ids) or any(
+            len(values) != len(all_row_ids) for values in features.values()
+        ):
+            self._state = V6MainlineState.FAILED
+            raise V6MainlineError("Intake requires nonempty, row-aligned features and targets")
         if len(set(all_row_ids)) != len(all_row_ids):
             self._state = V6MainlineState.FAILED
             raise V6MainlineError("Duplicate row IDs detected in intake")
@@ -341,26 +423,30 @@ class V6MainlineOrchestrator:
 
         # Build Dataset Profile
         feature_names = tuple(sorted(features.keys()))
-        numeric_count = sum(1 for col in feature_names if isinstance(features[col][0], (int, float)) and not isinstance(features[col][0], bool))
+        def is_numeric_column(values: Sequence[Any]) -> bool:
+            return all(v is None or (isinstance(v, Real) and not isinstance(v, (bool, np.bool_))) for v in values)
+
+        numeric_columns = {col for col in feature_names if is_numeric_column(inner_fit_feat[col])}
+        numeric_count = len(numeric_columns)
         categorical_count = len(feature_names) - numeric_count
-        missingness = {col: sum(1 for v in features[col] if v is None or (isinstance(v, float) and not math.isfinite(v))) for col in feature_names}
-        constant_cols = tuple(col for col in feature_names if len(set(features[col])) <= 1)
+        missingness = {col: sum(1 for v in outer_train_feat[col] if v is None or (isinstance(v, Real) and not math.isfinite(v))) for col in feature_names}
+        constant_cols = tuple(col for col in feature_names if len(set(outer_train_feat[col])) <= 1)
 
         # Target distribution
-        uniques = sorted(set(targets))
-        target_dist: dict[str, int | float] = {str(u): targets.count(u) for u in uniques}
+        target_counts = Counter(str(y) for y in outer_train_y)
+        target_dist: dict[str, int | float] = dict(sorted(target_counts.items()))
 
         profile = V6DatasetProfile(
-            row_count=len(all_row_ids),
+            row_count=len(outer_train_ids),
             feature_count=len(feature_names),
             numeric_count=numeric_count,
             categorical_count=categorical_count,
             missingness_counts=missingness,
-            target_cardinality=len(uniques),
+            target_cardinality=len(target_dist),
             target_distribution=target_dist,
             constant_columns=constant_cols,
             duplicate_feature_names=(),
-            high_cardinality_columns=tuple(col for col in feature_names if len(set(features[col])) > 100),
+            high_cardinality_columns=tuple(col for col in feature_names if len(set(outer_train_feat[col])) > 100),
             dataset_digest=getattr(split_manifest, "snapshot_manifest_digest", getattr(split_manifest, "dataset_snapshot_digest", "0" * 64)),
             split_digest=split_manifest.digest,
         )
@@ -375,9 +461,9 @@ class V6MainlineOrchestrator:
         # Deterministic Leakage Checks
         target_in_predictors = task_spec.target_column in feature_names
         exact_copy = False
-        target_str = [str(t) for t in targets]
+        target_str = [str(t) for t in outer_train_y]
         for col in feature_names:
-            col_str = [str(v) for v in features[col]]
+            col_str = [str(v) for v in outer_train_feat[col]]
             if col_str == target_str:
                 exact_copy = True
                 break
@@ -415,8 +501,7 @@ class V6MainlineOrchestrator:
         # Build FeatureSchema
         schema_bindings = []
         for col in feature_names:
-            sample_val = features[col][0] if len(features[col]) > 0 else 0.0
-            v_type = FeatureValueType.NUMERIC if isinstance(sample_val, (int, float)) and not isinstance(sample_val, bool) else FeatureValueType.CATEGORICAL
+            v_type = FeatureValueType.NUMERIC if col in numeric_columns else FeatureValueType.CATEGORICAL
             schema_bindings.append(ColumnBinding(column_id=col, value_type=v_type))
         feature_schema = FeatureSchema(
             schema_id=f"schema_{task_spec.task_id}",
@@ -454,14 +539,11 @@ class V6MainlineOrchestrator:
             else:
                 run_work_dir = Path("backend/runs").resolve() / f"v6_run_{run_id}"
         run_work_dir.mkdir(parents=True, exist_ok=True)
+        # A caller may reuse its output root. Keep each run's receipts and
+        # worker artifacts separate instead of deleting prior evidence.
+        run_work_dir = Path(tempfile.mkdtemp(prefix="mainline_", dir=run_work_dir))
 
         ledger_dir = run_work_dir / "authority_receipts"
-        if ledger_dir.exists() and (self._worker_pool is None or self._worker_pool.authority.ledger.directory is None):
-            for p in ledger_dir.glob("*.json"):
-                try:
-                    p.unlink()
-                except OSError:
-                    pass
         ledger_dir.mkdir(parents=True, exist_ok=True)
 
         if self._worker_pool is None:
@@ -540,26 +622,97 @@ class V6MainlineOrchestrator:
         self._state = V6MainlineState.BASELINE_PORTFOLIO
         raw_candidates: list[V6MainlineCandidateEvidence] = []
 
-        # Convert features to 2D numpy arrays for model execution
-        def to_matrix(feat_dict: Mapping[str, Sequence[Any]]) -> np.ndarray:
+        # Fit categorical vocabularies on the training partition, then replay them.
+        def category_mappings(train_features: Mapping[str, Sequence[Any]]) -> dict[str, dict[str, float]]:
+            return {
+                col: {cat: float(i + 1) for i, cat in enumerate(sorted({str(v) for v in train_features[col] if v is not None}))}
+                for col in feature_names if col not in numeric_columns
+            }
+
+        search_categories = category_mappings(inner_fit_feat)
+
+        def to_matrix(feat_dict: Mapping[str, Sequence[Any]], mappings: dict[str, dict[str, float]]) -> np.ndarray:
             cols_data = []
             for col in feature_names:
                 raw_vals = feat_dict[col]
-                sample_val = raw_vals[0] if len(raw_vals) > 0 else 0.0
-                if isinstance(sample_val, (int, float)) and not isinstance(sample_val, bool):
+                if col in numeric_columns:
                     col_floats = [
-                        float(v) if v is not None and not (isinstance(v, float) and not math.isfinite(v)) else 0.0
+                        float(v) if v is not None and not (isinstance(v, Real) and not math.isfinite(v)) else 0.0
                         for v in raw_vals
                     ]
                 else:
-                    unique_cats = sorted({str(v) for v in raw_vals if v is not None})
-                    cat_to_id = {cat: float(idx + 1) for idx, cat in enumerate(unique_cats)}
+                    cat_to_id = mappings[col]
                     col_floats = [cat_to_id.get(str(v), 0.0) if v is not None else 0.0 for v in raw_vals]
                 cols_data.append(col_floats)
             return np.column_stack(cols_data) if cols_data else np.empty((len(next(iter(feat_dict.values()))), 0))
 
-        inner_fit_X_raw = to_matrix(inner_fit_feat)
-        inner_val_X_raw = to_matrix(inner_val_feat)
+        if preprocessing_program is not None:
+            from .preprocessing_executor import PreprocessingExecutor
+            search_pipeline = PreprocessingExecutor.fit(
+                preprocessing_program,
+                inner_fit_feat,
+                resource_policy=self._worker_pool.policy if self._worker_pool else None,
+                seed=getattr(commitment, "seed", 20260922),
+                training_partition_digest=split_manifest.digest,
+                split_identity=split_manifest.digest,
+                fold_identity="inner_fit",
+            )
+            inner_fit_view = search_pipeline.transform(inner_fit_feat, split_identity=split_manifest.digest, fold_identity="inner_fit")
+            inner_val_view = search_pipeline.transform(inner_val_feat, split_identity=split_manifest.digest, fold_identity="inner_val")
+            inner_fit_X_raw = inner_fit_view.to_dense_matrix()
+            inner_val_X_raw = inner_val_view.to_dense_matrix()
+            self._search_preprocessing_pipeline = search_pipeline
+        elif enable_deterministic_preprocessing_search:
+            from .dataset_processing_profile import build_dataset_processing_profile
+            from .preprocessing_executor import PreprocessingExecutor
+            from .preprocessing_search import PreprocessingSearchEngine
+
+            # Build development profile strictly on outer_train
+            dev_profile = build_dataset_processing_profile(outer_train_feat, target_column=None)
+            search_engine = PreprocessingSearchEngine()
+            search_res = search_engine.search(
+                dev_profile,
+                outer_train_feat,
+                outer_train_ids,
+                outer_train_y,
+                task_type=task_spec.task_type,
+                metric_name=task_spec.metric.metric_id,
+                metric_direction=task_spec.metric.direction,
+                class_order=task_spec.class_labels or None,
+                seed=getattr(commitment, "seed", 20260922),
+                resource_policy=self._worker_pool.policy if self._worker_pool else None,
+            )
+            self._preprocessing_search_result = search_res
+
+            # If survivors selected, select top survivor as active preprocessing program
+            if search_res.survivors:
+                active_program = search_res.survivors[0].program
+                preprocessing_program = active_program
+                search_pipeline = PreprocessingExecutor.fit(
+                    active_program,
+                    inner_fit_feat,
+                    resource_policy=self._worker_pool.policy if self._worker_pool else None,
+                    seed=getattr(commitment, "seed", 20260922),
+                    training_partition_digest=split_manifest.digest,
+                    split_identity=split_manifest.digest,
+                    fold_identity="inner_fit",
+                )
+                inner_fit_view = search_pipeline.transform(inner_fit_feat, split_identity=split_manifest.digest, fold_identity="inner_fit")
+                inner_val_view = search_pipeline.transform(inner_val_feat, split_identity=split_manifest.digest, fold_identity="inner_val")
+                inner_fit_X_raw = inner_fit_view.to_dense_matrix()
+                inner_val_X_raw = inner_val_view.to_dense_matrix()
+                self._search_preprocessing_pipeline = search_pipeline
+            else:
+                inner_fit_X_raw = to_matrix(inner_fit_feat, search_categories)
+                inner_val_X_raw = to_matrix(inner_val_feat, search_categories)
+        else:
+            inner_fit_X_raw = to_matrix(inner_fit_feat, search_categories)
+            inner_val_X_raw = to_matrix(inner_val_feat, search_categories)
+
+        search_feature_names = (
+            self._search_preprocessing_pipeline.output_feature_names
+            if self._search_preprocessing_pipeline is not None else feature_names
+        )
 
         # Coordinate mappings for raw portfolio
         raw_coords = {
@@ -586,7 +739,7 @@ class V6MainlineOrchestrator:
                 eval_X=inner_val_X_raw,
                 eval_y=inner_val_y,
                 eval_row_ids=inner_val_ids,
-                feature_names=feature_names,
+                feature_names=search_feature_names,
                 task_spec=task_spec,
                 split_manifest=split_manifest,
                 commitment=commitment,
@@ -642,7 +795,7 @@ class V6MainlineOrchestrator:
                     eval_X=trans_val_X,
                     eval_y=inner_val_y,
                     eval_row_ids=inner_val_ids,
-                    feature_names=list(feature_names) + [prog.program_id],
+                    feature_names=list(search_feature_names) + [prog.program_id],
                     task_spec=task_spec,
                     split_manifest=split_manifest,
                     commitment=commitment,
@@ -731,7 +884,7 @@ class V6MainlineOrchestrator:
                     eval_X=trans_val_X,
                     eval_y=inner_val_y,
                     eval_row_ids=inner_val_ids,
-                    feature_names=list(feature_names) + [best_program.program_id],
+                    feature_names=list(search_feature_names) + [best_program.program_id],
                     task_spec=task_spec,
                     split_manifest=split_manifest,
                     commitment=commitment,
@@ -768,8 +921,32 @@ class V6MainlineOrchestrator:
         self._record_event("REFIT_COMMITTED", {"finalist_id": finalist.finalist_id})
 
         self._state = V6MainlineState.LOCKED_REFIT
-        outer_train_X = to_matrix(outer_train_feat)
-        outer_eval_X = to_matrix(outer_eval_feat)
+        if preprocessing_program is not None:
+            from .preprocessing_executor import PreprocessingExecutor
+            # LOCKED REFIT: Refit selected recipe ONLY on full outer_train_feat!
+            # Under NO circumstances may outer_eval participate in fit!
+            locked_refit_pipeline = PreprocessingExecutor.fit(
+                preprocessing_program,
+                outer_train_feat,
+                resource_policy=self._worker_pool.policy if self._worker_pool else None,
+                seed=getattr(commitment, "seed", 20260922),
+                training_partition_digest=split_manifest.digest,
+                split_identity=split_manifest.digest,
+                fold_identity="outer_train",
+            )
+            outer_train_view = locked_refit_pipeline.transform(outer_train_feat, split_identity=split_manifest.digest, fold_identity="outer_train")
+            outer_eval_view = locked_refit_pipeline.transform(outer_eval_feat, split_identity=split_manifest.digest, fold_identity="outer_eval")
+            outer_train_X = outer_train_view.to_dense_matrix()
+            outer_eval_X = outer_eval_view.to_dense_matrix()
+            self._locked_preprocessing_pipeline = locked_refit_pipeline
+            self._frozen_preprocessing_recipe = locked_refit_pipeline.to_frozen_recipe(
+                source_profile_digest=profile.digest,
+                provenance={"run_id": run_id, "finalist_id": finalist.finalist_id},
+            )
+        else:
+            refit_categories = category_mappings(outer_train_feat)
+            outer_train_X = to_matrix(outer_train_feat, refit_categories)
+            outer_eval_X = to_matrix(outer_eval_feat, refit_categories)
 
         if winner.representation_kind is RepresentationKind.SELECTED_FEATURE_VIEW and best_program is not None:
             new_col_train = execute_feature_program(best_program, feature_schema, outer_train_ids, outer_train_feat, self._feature_generator.grammar_policy)
@@ -777,7 +954,10 @@ class V6MainlineOrchestrator:
             outer_train_X = np.column_stack([outer_train_X, new_col_train])
             outer_eval_X = np.column_stack([outer_eval_X, new_col_eval])
 
-        refit_feat_names = list(feature_names) + (
+        refit_feat_names = list(
+            self._locked_preprocessing_pipeline.output_feature_names
+            if self._locked_preprocessing_pipeline is not None else feature_names
+        ) + (
             [best_program.program_id]
             if winner.representation_kind is RepresentationKind.SELECTED_FEATURE_VIEW and best_program is not None
             else []
@@ -803,6 +983,8 @@ class V6MainlineOrchestrator:
             run_work_dir=run_work_dir,
         )
         self._logical_fits += 1
+        if not refit_candidate.is_valid:
+            degraded_reasons.append(f"LOCKED_REFIT_FAILED: {refit_candidate.failure_reason}")
 
         # ====================================================================
         # STAGE 10: EVALUATED (Touchless Outer Evaluation)
@@ -858,7 +1040,7 @@ class V6MainlineOrchestrator:
             outer_evaluation_evidence=outer_metric_evidence.to_primitive() if hasattr(outer_metric_evidence, "to_primitive") else to_primitive(outer_metric_evidence),
             diagnostics={
                 "target_distribution": target_dist,
-                "profile_row_count": len(all_row_ids),
+                "profile_row_count": len(outer_train_ids),
                 "receipt_directory": str(ledger_dir),
             },
         )
@@ -878,18 +1060,25 @@ class V6MainlineOrchestrator:
         # Close batch if ready in coordinator authority
         if self._worker_pool is not None:
             try:
-                self._worker_pool.close_batch_if_ready(commitment=commitment)
-            except Exception:
-                pass
+                batch_stop = self._worker_pool.close_batch_if_ready(commitment=commitment)
+                provenance.diagnostics["authority_batch_closed"] = batch_stop is not None
+                if batch_stop is None:
+                    self._record_event("BATCH_NOT_CLOSED", {"commitment_digest": commitment.digest})
+            except Exception as exc:
+                self._record_event("BATCH_FINALIZATION_FAILED", {"error_type": type(exc).__name__})
+                raise V6MainlineError("Authority batch finalization failed") from exc
 
         # ====================================================================
         # STAGE 12: COMPLETE
         # ====================================================================
-        final_state = V6MainlineState.DEGRADED if degraded_reasons else V6MainlineState.COMPLETE
+        final_state = (
+            V6MainlineState.FAILED if outer_metric_evidence is None
+            else V6MainlineState.DEGRADED if degraded_reasons else V6MainlineState.COMPLETE
+        )
         self._state = final_state
 
         return V6MainlineRunResult(
-            status="COMPLETE" if not degraded_reasons else "DEGRADED",
+            status=final_state.value,
             state=final_state,
             finalist=finalist,
             outer_metric_evidence=outer_metric_evidence,
@@ -900,6 +1089,7 @@ class V6MainlineOrchestrator:
             ensemble_fit_count=0,
             loop_round_count=0,
             degraded_reasons=tuple(degraded_reasons),
+            preprocessing_search_result=self._preprocessing_search_result,
         )
 
     def _execute_candidate_fit(

@@ -1,0 +1,34 @@
+{
+  "note": "Read-only source snapshot; worktree is dirty, file hashes are authoritative for this inspection. No runtime module imported.",
+  "git_head": "9977e1848273f2bbf3dc949b57845e4b9f647a97",
+  "files": [
+    {
+      "path": "backend/automl/v6/modeling_registry.py",
+      "sha256": "6a7f046475f263cb513d0fa5e8e6e6e6c089bc674ad00ebda2157b4057eb68aa"
+    },
+    {
+      "path": "backend/automl/v6/modeling_agent_boundary.py",
+      "sha256": "78f1530091efc8f1fe941327e6a18d5778c7c68add4cde1e09fc28048b1d03f9"
+    },
+    {
+      "path": "backend/automl/v6/modeling_agent_prompt.py",
+      "sha256": "d5c0536c6fb20b7c3ba08b554fc17d7dd98229ea51386f82c5aa02d01f56c2a1"
+    },
+    {
+      "path": "backend/automl/v6/modeling_compiler.py",
+      "sha256": "ef01005408066b3898e6059b7fe541b5023c61e882628e0351ef300543da1607"
+    },
+    {
+      "path": "backend/automl/v6/modeling_executor.py",
+      "sha256": "a3905817e6f3e8fc6f1d8313a8a87546e1f9d58c9fed0db14366de00bae4bbe8"
+    },
+    {
+      "path": "backend/automl/v6/modeling_agent_external_evidence.py",
+      "sha256": "71e45102d05cbe7641eb841c329c98f19a856071ad04f72fb597842921d7d2b5"
+    },
+    {
+      "path": "backend/automl/v6/qwen_modeling_proposal_provider.py",
+      "sha256": "c4702d39256c4164a70ca606dfe8923715e022acf45361e62c2ba5a9070b2a0b"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "step_id": "V6-MODELING-FOUNDATION-5.10",
+  "status": "PREPARATION_ONLY_NOT_RELEASED",
+  "training_record_target": 1000,
+  "validation_and_held_out_additional": true,
+  "proposal_target": 800,
+  "correction_target": 200,
+  "mixture_is_provisional": true,
+  "human_inspection_minimum": 500,
+  "human_inspection_split": "train",
+  "split_unit": "canonical_dataset_family_including_aliases_and_derivatives",
+  "exact_tokenizer": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "tokenizer_file_sha256": {
+    "tokenizer.json": "9e2b7649a086fbb9771cd78ec5b7ffa7069e16a82424a382950fedfa1e057861",
+    "tokenizer_config.json": "c320f9c9e7011f4255e9d2e2e02773b224e0bd52129ad647abe48e12424c0308",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  },
+  "missing_evidence_action": "QUARANTINE_NEVER_INVENT_OR_PAD",
+  "held_out_use": "FINAL_EVALUATION_ONLY_AFTER_PROTOCOL_FREEZE",
+  "required_certifications": [
+    "counts_and_diversity",
+    "source_provenance_and_rights",
+    "production_validator",
+    "execution_compatibility",
+    "complete_oof",
+    "semantic_deduplication",
+    "leakage_custody",
+    "exact_tokenizer",
+    "family_split_manifest",
+    "sha256_manifest",
+    "independent_verification",
+    "human_review"
+  ],
+  "READY_FOR_1K_CORPUS_HUMAN_REVIEW": "NO",
+  "MAIN_FINE_TUNING_STARTED": "NO",
+  "MODEL_MERGED": "NO",
+  "GGUF_CREATED": "NO",
+  "OLLAMA_MODEL_REPLACED": "NO",
+  "STOP_MARKER": "READY_FOR_HUMAN_REVIEW"
+}

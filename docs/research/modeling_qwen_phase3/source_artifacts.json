@@ -1,0 +1,760 @@
+{
+  "note": "Raw-download hashes for available audited artifacts. Other-source immutable Git paths and record/config hashes are in source_manifest.json. API URLs and hosted objects may be mutable; verify content hashes.",
+  "artifacts": [
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/AutoGluon_v130/metadata.yaml",
+      "bytes": 340,
+      "sha256": "0fd3d9ffc2309f28ca108aa6e0dee2f3d31537a429c2fbeaa86043ee0b27eab5"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/AutoGluon_v130/results/model_results.parquet",
+      "bytes": 19744,
+      "sha256": "d0be4cb809205df634f1f7cf186a52ccc6617db386d94d5cfd7d17541b287dbb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/data/configs/configs_lr.json",
+      "bytes": 16820,
+      "sha256": "445043637383f8305bb787fdc0b45b170a72de53ddccb25b2551fda436f0f78c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/data/configs/configs_xt.json",
+      "bytes": 58055,
+      "sha256": "478bd623319708e4d18b5e86f8ea7bd63a585b777bab69e4567d47dc2c4fd12c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/data/configs/configs_catboost.json",
+      "bytes": 79555,
+      "sha256": "48696148358437af9b023ecdfe49a17989f25318b576fb310929e2bf387dbe59"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/data/metadata/task_metadata_244.csv",
+      "bytes": 49634,
+      "sha256": "d4d822be62c9fefc63bbe8461132298d0be981cb64683d862f66ecc5542bd40c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/benchmark/task/metadata/fetch_metadata.py",
+      "bytes": 7425,
+      "sha256": "ebf8322d3a752f6314b6480a1e0d4d81d089dd58f98b095f92d0b7df3d0f1e96"
+    },
+    {
+      "url": "https://api.github.com/repos/autogluon/autogluon/commits/1.3.0",
+      "bytes": 4420,
+      "sha256": "56117cc6ff28efb638ed6ac1966faafeb16e4787b18441d3748c9e1d12102e2c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/__init__.py",
+      "bytes": 129,
+      "sha256": "8ba4e5e42fd6ed4483e38fb8fe130b63771d1b5a961a015aa431642ad9ae29df"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/_context_fetcher.py",
+      "bytes": 2307,
+      "sha256": "b4c5dc66fb07108790f546f637c9412b69d073bddb219455dcf2b602a0e0ea52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/_subcontext_utils.py",
+      "bytes": 2778,
+      "sha256": "cd39d0953fb8e68b649b4cdf5fec7cbc0595da064e479cfa6f32bbcafb996582"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/context.py",
+      "bytes": 21834,
+      "sha256": "15944c28499fcf35c78b95d07ff2dd473464384e0d279f2b2673cddd59aed03b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/context_2023_08_21.py",
+      "bytes": 8211,
+      "sha256": "f082cb785bf831ba3308e656b6d803ef56fc7b9dbb795fc6de6c36b4e68b6e77"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/context_2023_11_14.py",
+      "bytes": 2919,
+      "sha256": "1defbb3c90281b5fdbdd1f5d991cce075f762b106dd48f2f0236cfdd9c11708d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/context_artificial.py",
+      "bytes": 3685,
+      "sha256": "be4b5750652b459e1b0a4503cec2b9c90cf606213b3cb71f5a145b347a79fdaa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/subcontext.py",
+      "bytes": 5006,
+      "sha256": "b3bbda420b37b41ede8caf7b5d34777c1aaccde89aa7b5d3725fb1d74275de18"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/3785b6f7a7853d992627cf97908081d54d908bd3/tabrepo/contexts/utils.py",
+      "bytes": 3210,
+      "sha256": "bcbe46befc3a7789bdf657f4c4b5e79da6221709d229b0aacf976e43713aee1e"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/CatBoost/results/model_results.parquet",
+      "bytes": 3599077,
+      "sha256": "ddabfae1dec8b570e40561b6651aa0b95e0c57cc669f7c210909e1efdfd92d4d"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/CatBoost/processed/configs_hyperparameters.json",
+      "bytes": 149596,
+      "sha256": "98a992617efde29db7439e03d7baaa888f05a4a80d7e8d00e187618fee14c3bf"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/CatBoost/metadata.yaml",
+      "bytes": 343,
+      "sha256": "801a0aaa3e4961fc86b21976bdfd50acacb128b4fbf79f3291a141719b8881f9"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/ExtraTrees/results/model_results.parquet",
+      "bytes": 3030790,
+      "sha256": "febfdd9cbe1ce21c19bfe3ce7d9af2ab4b8f37a58e6ad4809259eb8f19bf47fb"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/ExtraTrees/processed/configs_hyperparameters.json",
+      "bytes": 96006,
+      "sha256": "9ee2bb6d37834b82fdbb7d582c06eef813384bad883ab3386cbb58cb1c4576e4"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/ExtraTrees/metadata.yaml",
+      "bytes": 346,
+      "sha256": "c13e6aff7128f6dc675f7049e723b9c5546efb31e01022cd33c8de87e5ebdfa7"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/LinearModel/results/model_results.parquet",
+      "bytes": 810905,
+      "sha256": "7e47c4916a0173427e0c8042ee33ab5792d7b8016a4460a5ac9a4613b791618f"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/LinearModel/processed/configs_hyperparameters.json",
+      "bytes": 21850,
+      "sha256": "2005b7c792671678a3e3da8744f8fc1df011de705ec655eefd2ce02ac6b8c382"
+    },
+    {
+      "url": "https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/LinearModel/metadata.yaml",
+      "bytes": 348,
+      "sha256": "c56886e164ca43b83b876269c8ccd3796c57d93f7f0e405178bb3693984dc412"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/_method_metadata.py",
+      "bytes": 70829,
+      "sha256": "6e9f8b8df554e00cce577f5e915fd27530c27ec338caa671824eab6a94ba22da"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/catboost/info.py",
+      "bytes": 1416,
+      "sha256": "e4b348e2eda9819967c526a737b4f1c2af74b5512d1cfd994ea04793b7429d22"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/extra_trees/info.py",
+      "bytes": 1470,
+      "sha256": "5d38d8c4a24b2eb916f041ddc8b9baf4122dbcebff0115f67dcb42e69ba8bd79"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/_artifacts/downloader_s3.py",
+      "bytes": 7364,
+      "sha256": "ff05a8d3b4ff59bcbd489b4eb67cb54a580372bcc8695ca0f60cb093ac807f9c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/_artifacts/downloader.py",
+      "bytes": 5788,
+      "sha256": "bec17c7e39c2bc9adcd1622f341fb03cbd6c114203bd21d8cc6781d07c0d3a35"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/benchmark/result/config_result.py",
+      "bytes": 23949,
+      "sha256": "edbfef0c643859cd0aa3a3ba40e79e985a72e3cb7ba84258108c5cca966ba040"
+    },
+    {
+      "url": "https://api.github.com/repos/autogluon/tabarena/git/trees/AutoML2024?recursive=1",
+      "bytes": 45344,
+      "sha256": "fac8a348f45610bf17bbcad281e37d0f7d0564b480758fe66ac5c3cb1d92c2ec"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/README.md",
+      "bytes": 19015,
+      "sha256": "1ad851a3657515fc97d8993a43d01c405043fd0ce104791ae4e56b7c4e642926"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/tabrepo.md",
+      "bytes": 9827,
+      "sha256": "08f6534c145bb47c2ffb56262222399c19ce31ac8938ef0af15d8493922d75b9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/contexts/tabarena/context.py",
+      "bytes": 13350,
+      "sha256": "c2b59b849cde5e2d144419c5d1bc2faf1657ef5f118d18fb3cabe91e77ebf40f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/contexts/tabarena/methods.py",
+      "bytes": 12344,
+      "sha256": "5ab363d87bd7c2fbc0ef64ed4c89447fc830a239c746f96181429087b1259954"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/contexts/tabarena/_tabarena_method_metadata_2025_06_12.py",
+      "bytes": 6232,
+      "sha256": "20204842b7c29e7d7638424aed5f115fbc3e843070f5f8fceabeabfc6df3a01a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/_artifacts/downloader_public_r2.py",
+      "bytes": 5345,
+      "sha256": "6e165fb990c72b09ee87caf5e93be8d6d337f023f0b3616745c94bd1431c970e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/models/_artifacts/results_checksums.json",
+      "bytes": 25879,
+      "sha256": "3215455f3506422c322f1e43b3afd59339ac7167d2fc2990f48c44c5e26c8920"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/loaders/_configs.py",
+      "bytes": 301,
+      "sha256": "b31fc0fcef630ae5b5a43af63d183808002c25f15698e5dafb2ff268bab3a25b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/loaders/_results.py",
+      "bytes": 6445,
+      "sha256": "f13c16891ae4b5f2f93da1a47231e8a80bff77b94c79cf94d4d88c6f6e5bf70e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/autogluon/tabarena/1c6027d512e7decf0b1f1489fee7c1f17d0e81c4/packages/tabarena/src/tabarena/benchmark/result/ag_bag_result.py",
+      "bytes": 13721,
+      "sha256": "9948176f392958c2bb032d9589c50682e7284a2cf66234b3fdd22002b3d85899"
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/537175",
+      "sha256": "ca100ef159b265e0101df35371e61c677cc6e71a7c940a32385bd4f2f7f05174",
+      "bytes": 15670
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/537355",
+      "sha256": "2fe6b6e8cccca30eb40010c49551a38ef7c4fc7d4d40050d72a89b51b44e1e4f",
+      "bytes": 15715
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/555164",
+      "sha256": "5fe5c045e03bebdf850a1d8c9133b2c86ff686a1c7c16b0b245ab835ab4d429a",
+      "bytes": 16473
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228505",
+      "sha256": "2a74952f1c193831bccb701a1ea80677e12d6107ec26142f0785b7f593c5134d",
+      "bytes": 22627
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228358",
+      "sha256": "9ad42685e3f268d00ca0505503d4aacaa5d05656e6c75bf5a840cd6ff4a8ab29",
+      "bytes": 20314
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228368",
+      "sha256": "75bb22687aacfc5041abeb762258ee119e1038c2ba022bdba4db41406e535c4e",
+      "bytes": 21009
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228506",
+      "sha256": "753097ad72ba8bbc1dae6572f55c4612fd11126e0b96aa122e10f983090efc57",
+      "bytes": 32316
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228519",
+      "sha256": "c01a7214a82624c66a07e02bdb07c835b6c078e6d93052697eae2714d5bb3e12",
+      "bytes": 24855
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228520",
+      "sha256": "ab8d0bc91dcb996479508896a3a2d6d3f070f9471ac607563a653e5d6755c21f",
+      "bytes": 25349
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228507",
+      "sha256": "858dcdbd801345b253bd0f97361b746e6a358e2204b78ecf9a4f5535a4dfb774",
+      "bytes": 23505
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228807",
+      "sha256": "b525491b85ba861e2a2acf799ec9ee5006265c3af8593d95b4a62b4e3f56d7c0",
+      "bytes": 25409
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228808",
+      "sha256": "7013f12085273f1df765ff8d9cde3fb9fa4819f87cfad5d9ec211f6d11572996",
+      "bytes": 25473
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228526",
+      "sha256": "cc212341eab83e5e6504c5c0027f9ced838c1178110faf87d9f9c0b57597bb5c",
+      "bytes": 24826
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228810",
+      "sha256": "06f249a58277661e985cfce70f3865acef970bc29a11dde7d81e7e7828a12798",
+      "bytes": 25761
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228809",
+      "sha256": "ee28a77a7ae05b2d972ae786bb7c0eba16d757e1dfc5d15bc84cafee1e3043a8",
+      "bytes": 23700
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228811",
+      "sha256": "33c1eb2d69e4b97954fee0c7f08474576e95f9ab3f70fb9b13f7d7480a6944d0",
+      "bytes": 22958
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228813",
+      "sha256": "1b41a31f8fd0754797cb81176aa8f8140b4b66c0c5240891fce4bc0f1fbfe4d1",
+      "bytes": 23246
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228812",
+      "sha256": "666e0dd1b549da6e97e4c285ecc70b5507e54d086ea7b76a85916021853ea1fe",
+      "bytes": 25830
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228816",
+      "sha256": "6887a29fd60895d7c83fa441ea8f4136f61cd5c021f9fc865c5ccd5ac536a211",
+      "bytes": 21738
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228817",
+      "sha256": "abcaa0d182d132194f7e8b38f36bba5a22d2497fe031139ed8f98ddcf605b4f2",
+      "bytes": 23941
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228818",
+      "sha256": "801b3da7b98623bb9e683ab36a4c4ffbddf34959832a9b6b3ddc5f965e5502ac",
+      "bytes": 23358
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228819",
+      "sha256": "729c8364fec09c686b35ede08afce012df820d2de8cb59e29fea0e19c7aa0afc",
+      "bytes": 25016
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228946",
+      "sha256": "8113d524ac6e3d8f967448a7e839585936acce96f8b4a594a3c834f5d34db4e5",
+      "bytes": 23328
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228820",
+      "sha256": "92fbaa54ed96c882e4dd05abbd588b4ce18a975c899a0bf3e44dda49e87e6b07",
+      "bytes": 24983
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228947",
+      "sha256": "653f0e5c7eec1389001f0372751c41f135dda95ee1f9eddc77c20eda6fab78f6",
+      "bytes": 23754
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228954",
+      "sha256": "0db232cae94bbe01d2e631e691f4b1d547396b793c58c1cae7030cc458651e97",
+      "bytes": 30936
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/10228955",
+      "sha256": "fb0d248ea28959fcb6d058432a06d874debdf2cddeb4462787f819d971aa3032",
+      "bytes": 22776
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/3",
+      "sha256": "966cac7bf1683bd37d531b125dc90beec5c591794b64cfe19e623f42c70cb3bd",
+      "bytes": 1200
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/14",
+      "sha256": "25bf022c653b2b034c72ee94b78639e9b7eb11e43187175378f3ea53d36d3f43",
+      "bytes": 1146
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/16",
+      "sha256": "55c70de25ca9813498fed26322880e62b5f801a8053783f7f03922db83561b81",
+      "bytes": 1125
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/22",
+      "sha256": "1a2d3695442d50717f277bcbcbf71e9614527f5b88b8dc9acac71e70c0965beb",
+      "bytes": 1124
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/23",
+      "sha256": "9b87ad05918698aca5c8478d8f1b6e4265091a5a0b21b2aab6dbb602f8b5fd5b",
+      "bytes": 1145
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/28",
+      "sha256": "1c42d26bb66c55bb54eb149f9c03a5b4410c6e9f3cf4795666cac581b75e7f05",
+      "bytes": 1131
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/31",
+      "sha256": "833ffd1e24c3d68617dec1377eb8049fa8e7aa195a83401195e1093c1d8a677d",
+      "bytes": 1215
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/32",
+      "sha256": "581105a8b3594807792290811dc50330dd146f965cfbe3391deab6d701389518",
+      "bytes": 1120
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/37",
+      "sha256": "7c758f0528c370d6cc44128dd25f8c01bbf47a0ace3f8d6023ec428c13af3815",
+      "bytes": 1204
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/49",
+      "sha256": "99b32041d21fa26db898c7125898c35eb4809dc24824046e2dc044c052eac9c8",
+      "bytes": 1207
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/43",
+      "sha256": "eb29ca42acabb51347282de8b0cd12a914e6c22f1f2d85454d1111cb0e8624ce",
+      "bytes": 1159
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/45",
+      "sha256": "a7d0b289852b5ac021b6c062d7f4d219ff31a0decd8c20e1c5adf43f33448266",
+      "bytes": 1117
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/59",
+      "sha256": "aef270eb7b713d7f729c5f756b43e0b947df1b0d0765aa9e38844bd2d3ce5cda",
+      "bytes": 1068
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/219",
+      "sha256": "ad0f788759c0a1171536dce8a9d4170c05529aea0eaf5ca90acce145c6bfb0eb",
+      "bytes": 1134
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/53",
+      "sha256": "06e2aa525fcae3dcdec977e054b898cf8d84b8a093f688b74982f965d2e8faff",
+      "bytes": 1141
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/2074",
+      "sha256": "b51774bffdcd9da47c286fc49a8bf2f535d5ba5b02001584af1b22f924457f11",
+      "bytes": 1120
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/3022",
+      "sha256": "c23c7b6b67464906cac113024cee59cb995d5879589069038b29fbd3fd39d230",
+      "bytes": 1100
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/3481",
+      "sha256": "5913afb9ae8c0df8cb814e1d274ad4b4f2c9b799986f92f73875609238dad2c1",
+      "bytes": 1070
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/3549",
+      "sha256": "08a895a833c5aa6ca31ca0bcf903f3dfbafdc9d817a428febf9ad212828c3152",
+      "bytes": 1129
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/10107",
+      "sha256": "73c4cc496144101e4d1608216e65d92b35260f4f345f46609519f8fb4d5ccf3d",
+      "bytes": 958
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/3560",
+      "sha256": "68e64acf02cb9df7417d90290eedc161877a069d4bc37666a7071ef9a05f4760",
+      "bytes": 1127
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/14951",
+      "sha256": "123d2d5942dd35b06524fd85dd8a32eee9d700359831ad91fc78dae7f7afb633",
+      "bytes": 1000
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/167140",
+      "sha256": "1b5cf5ab7f947be329adda5423c30c78967896714030baef4ea52cd8039ba24d",
+      "bytes": 1008
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/task/167141",
+      "sha256": "ef0046026f5b27090a492d19f8d99ca82fe9b329173af98ae46f91e0c7e63de3",
+      "bytes": 1010
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/flow/2856",
+      "sha256": "e37bdb8a15286a8e43cc10c64ade8732a591d5a6ffc4c26e8d2f651caacbcc72",
+      "bytes": 1289
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/flow/12677",
+      "sha256": "774ac84157c069ad037a810cbca3ad60261b11f7be94e297f6dd3d56643462d8",
+      "bytes": 1656
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/flow/3434",
+      "sha256": "d13ffde73e59b11210bdf429a17998cca0667254c3105ca29a85256e94ca6d66",
+      "bytes": 1407
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/flow/12127",
+      "sha256": "d499eb8e89ae055082d9794b0d8d60110dc65b824e77202e5e7134f14af50f0b",
+      "bytes": 1665
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/14",
+      "sha256": "50dfee3631d7585f03cc6a029320d7695a92889e94457072bf5026af7d780e7f",
+      "bytes": 6007
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/1471",
+      "sha256": "381cffaa9fcd88c6de2b06d3baf5b5757cef79c7090c61d56dc6ae823e5256c1",
+      "bytes": 1534
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/14",
+      "sha256": "79e0c7f479bdd39caefa50866bdc47f555b7dfa0854bd640aae778f1e3276946",
+      "bytes": 2239
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/151",
+      "sha256": "975c89b059347d9f35b5fdaf8f4355a88c1d2bab6be0b940c222b36c289a032a",
+      "bytes": 6515
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/151",
+      "sha256": "62d218174f597399a5a0a1538bc9cafb071b01cc8275935e80b5b6e32d838797",
+      "bytes": 3291
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/1471",
+      "sha256": "262642916f25010559849def0d11df902e824cbbb9b643585a19c1da9197d811",
+      "bytes": 6279
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/16",
+      "sha256": "b23b6988f7a71aa75797ca78c275bde5de928c527321d234d4a763b261a6141d",
+      "bytes": 2511
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/16",
+      "sha256": "ccfbc75ab32eaf84592b942442e7c66fcf7f336f111fc2587519f9045a2c9614",
+      "bytes": 6017
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/182",
+      "sha256": "aef8fbe86df6a9df93e6a754cbd5b8cfda467d13810df429b1eb30eea70a284b",
+      "bytes": 3566
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/22",
+      "sha256": "51a910cf139b32640627099fd7bc90243dc041665ce9caefd067a367e4f1d3a3",
+      "bytes": 5980
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/22",
+      "sha256": "f76e430c5200f3095c407084f97e9be27ac620a176f098d59860998fbc861c82",
+      "bytes": 2580
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/182",
+      "sha256": "00f14f167795214354ee84355a9a8a8e505e92fa1f353be0d05ad297b862f038",
+      "bytes": 6299
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/23",
+      "sha256": "d8377ce3974b86fc0008af865664b3dd43fb507f21d570741e8592157316b3d6",
+      "bytes": 6491
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/28",
+      "sha256": "b3935832737b033b5ff70c3d52455bcd0299101d93da8f8c421c680eac0150c1",
+      "bytes": 3966
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/3",
+      "sha256": "ee4941cc0831285f35e58dc0a94279c9d2a51a3fe0ca9f59ecd927b8d46dba66",
+      "bytes": 4397
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/23",
+      "sha256": "e05506bb4e476df1e56e2d0e3237790886da8aa2a5b749532cf40c90618eef13",
+      "bytes": 3560
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/28",
+      "sha256": "cae90d649ab94e2cea85232aba285e2d8078a106bfc87e47dda06db93f86dfd8",
+      "bytes": 6239
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/300",
+      "sha256": "1f1f422f5ee0eeaee0b68450eaeec456e6f36c8acd5faf85e96551300f0b328a",
+      "bytes": 3264
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/3",
+      "sha256": "87e8ede4cf5e75f4078180fde86d371cec5b7251d4e6a81400c31d3df9fb0605",
+      "bytes": 6104
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/300",
+      "sha256": "67b9dbf09f5201683db5fade226478fdc0ca9fd56c7f73347d5e024dfe246485",
+      "bytes": 6290
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/307",
+      "sha256": "94398e224feb53ac133d7e8d9bb7f66792934b8a642f8377a6225fcea8ab0a5c",
+      "bytes": 6402
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/307",
+      "sha256": "d9fecffa02c1c900a87e12172a7837fcc0c4b8ad925a92f6680f458c42299a07",
+      "bytes": 6719
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/31",
+      "sha256": "0a42592519aeb3f473eac041a5b65c9054d46cf94665c489386dbe3371348f6a",
+      "bytes": 2627
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/32",
+      "sha256": "28047f70a3f5fd79fc49724891cd677ff7a93865d3ba205f907f8bc02c69ab3d",
+      "bytes": 6290
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/32",
+      "sha256": "9bdc5eb37cb55ba831ee974e44820063986a54851087a1b93fb7c4c415714a16",
+      "bytes": 4697
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/31",
+      "sha256": "d181bc7ff8b028aabc931dea27f4d4ff05eceebb78df90aa0859ea9973f94d4b",
+      "bytes": 6274
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/37",
+      "sha256": "fae61d43e3b2281e376ddfc9831064432898526332b49ac01ef379d5ebfbd187",
+      "bytes": 6236
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/37",
+      "sha256": "9c5737c190ab2ed1cfcc84bf1c0a281ece11acd3dce065706217d1b0f5e3d2e7",
+      "bytes": 4761
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/40670",
+      "sha256": "9daea225726f3331ef7547df5a904d42659451cabc8e55b023549ee6358f8285",
+      "bytes": 2377
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/40670",
+      "sha256": "160974eab858c6978310f43dd0e295f9dd54d59c9a3d78c8ad5d6802ff5da94e",
+      "bytes": 3396
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/40701",
+      "sha256": "eb9695a56b65d2fe3896c29f1ffceb2fd80f264d137817865f5951dbd09dbeee",
+      "bytes": 3782
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/40701",
+      "sha256": "13da2d12f84c82d7f13ebbacf087b10fa7050637698c7fac34fea41e8236f223",
+      "bytes": 1190
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/44",
+      "sha256": "e89bd76cdfc2aa4a6b81e941bae76e8fa6b2da970e03bae5412c67504febe8b6",
+      "bytes": 3713
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/458",
+      "sha256": "23d21cc52cf6683f09d7a9add2c16014143d9266de8a89db63cd9e4a1d06310d",
+      "bytes": 1969
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/44",
+      "sha256": "101789d36b0729829bd010b8eb4986b49993f84eebdaefd2fbed47d7c446193e",
+      "bytes": 6283
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/458",
+      "sha256": "1fb211fbdfac77b9b474c8d75035f5a130f88eb10ab5c4c87cf2c240e001bb9d",
+      "bytes": 6266
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/46",
+      "sha256": "486765aa3698fd574de957b0f472d6070ff7868ee6bea9efbb6704ffab2a2e44",
+      "bytes": 2938
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/46",
+      "sha256": "604309410fd64252fa00da35a16ec0696c78c325ba8b9c36939f351e5237f2eb",
+      "bytes": 6095
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/469",
+      "sha256": "43795c1973ab270b0be48e44115a360dc99f7aa7efe8693cb5422c03bf3f43a8",
+      "bytes": 1636
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/50",
+      "sha256": "e33feb80589dfe136df4126d2cac0feff2de799f7fe5298f66c217088bf48806",
+      "bytes": 2122
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/469",
+      "sha256": "91a99249595257e9c1b73ee1e0174e6e3a6795f7c415af31bd927dcc680c7a7c",
+      "bytes": 6078
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/50",
+      "sha256": "578acaf8e02b83a7af9032c7836c495bf4cd23c4d5a9f77f2939b1308b7f5cfa",
+      "bytes": 6083
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/54",
+      "sha256": "d6dfdb00723c1ef07d5f01657e241d3c041a878e39413b0c447712ceb8f7696a",
+      "bytes": 6261
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/54",
+      "sha256": "a4d735ae7abb83c3124f5ccef86ebe6185955931442dcecb245672e8c6729e88",
+      "bytes": 8942
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/61",
+      "sha256": "7e408fec68984cfcf25f360ca267e706bc5ef27284a17351f78429660c14acd0",
+      "bytes": 1910
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/data/qualities/61",
+      "sha256": "ec28b127aa94e43df4f9bbe75c7b908df806a96288911c5615b528fdaaaad6de",
+      "bytes": 6009
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/flow/list/limit/10000",
+      "sha256": "574e966cb5fa1aab853d333f4cb046d71455a4e94e43748f8bf6477a9e2f587f",
+      "bytes": 3384819
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/list/flow/2856/limit/500",
+      "sha256": "097f5b59d08b02cf4fb4f51d07a678dcc769c8fa858694fbe3c7b0a73c4740af",
+      "bytes": 3424
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/list/flow/3434/limit/500",
+      "sha256": "0f7d9c4004d85f863bccd0407624837088136e259242a1dc6b254d8a0898df95",
+      "bytes": 8341
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/list/flow/12127/limit/500",
+      "sha256": "cd7d125fe946c1123c5361f230de13a7661f6070009b5b387dffbaaf9689a862",
+      "bytes": 1201
+    },
+    {
+      "url": "https://www.openml.org/api/v1/json/run/list/flow/12677/limit/500",
+      "sha256": "0ec0f728724e16999a17c1f1233f4f25c316a552697b96ea3b357e24b0ce2ba7",
+      "bytes": 14033
+    }
+  ]
+}

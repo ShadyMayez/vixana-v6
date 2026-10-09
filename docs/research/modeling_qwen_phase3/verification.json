@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-01",
+  "kind": "research_artifact_validation_not_runtime_test",
+  "result": "PASS",
+  "manifest_records": 278,
+  "unique_source_record_pairs": 278,
+  "training_ready_records": 0,
+  "required_manifest_keys_present": true,
+  "strict_json_no_nan_infinity": true,
+  "local_markdown_links_resolve": true,
+  "local_bindings_and_evaluations_all_null": true,
+  "review": "Independent read-only review completed; hard-stop semantics and step-metadata wording corrected.",
+  "source_manifest_sha256": "006c3a114774cef6270033734ab6ab9a72b6f242f74b9b0e6249425561a5e354",
+  "runtime_or_training_tests_executed": false,
+  "runtime_files_modified_by_research": false
+}

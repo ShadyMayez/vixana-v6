@@ -303,3 +303,4 @@ class V6MainlineRunResult:
     ensemble_fit_count: int = 0
     loop_round_count: int = 0
     degraded_reasons: tuple[str, ...] = ()
+    preprocessing_search_result: Any | None = None

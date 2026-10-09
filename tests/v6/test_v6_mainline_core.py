@@ -421,7 +421,8 @@ def test_v6_mainline_missing_values_and_mixed_features() -> None:
     assert res.status in ("COMPLETE", "DEGRADED")
     assert res.decision_provenance is not None
     # Profile accurately captured missingness
-    assert res.decision_provenance.diagnostics["profile_row_count"] == 40
+    # The profiling partition excludes the ten protected outer evaluation rows.
+    assert res.decision_provenance.diagnostics["profile_row_count"] == 30
 
 
 # ============================================================================

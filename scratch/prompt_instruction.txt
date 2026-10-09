@@ -1,0 +1,133 @@
+<USER_REQUEST>
+This is a strong pass, but I would fix **two contract details before wiring the LLM into production**:
+
+- `y` should only flatten `(N,1) → (N,)`; arbitrary multi-dimensional targets must be rejected, not flattened.
+- A task declared `BINARY` must have **exactly 2 classes**. If a loader gives 18 classes, Vixana should raise a data-contract error—not try to choose a “positive” probability column.
+
+That matters because the report exposed the real PMLB problem: the mock loader was generating 18-class labels for binary tasks. The shape crash is gone, but production must never silently tolerate that semantic mismatch.
+
+So the next step should harden that contract **and then integrate the Fine-Tuned Modeling LLM into Vixana**.
+
+Send Antigravity this:
+
+```text
+STEP_ID:
+VIXANA_V6_MODELING_LLM_RUNTIME_INTEGRATION
+
+CURRENT AUTHORITATIVE STATE:
+
+MODELING_LLM_SPECIALIZATION_V2_1 = VERIFIED
+
+CATEGORICAL_EXECUTION_BUG_FIX = PASS
+VIXANA_RUNTIME_CATEGORICAL_HANDLING = FIXED
+
+CANDIDATE_TIMEOUT_ENFORCEMENT_FIX = PASS
+VIXANA_HARD_CANDIDATE_TIMEOUT = FIXED
+
+PMLB_EXECUTOR_FAILURE_FIX = PASS
+VIXANA_MODELING_EXECUTOR_RUNTIME = HARDENED
+
+SEALED_V2_1_ARCHIVE = UNCHANGED
+
+MODEL_RETRAINING = NOT_REQUIRED
+
+PURPOSE:
+
+Integrate the validated Fine-Tuned Vixana Modeling LLM into the actual
+Vixana V6 runtime behind the deterministic governance boundary.
+
+Before integration, close the remaining target/task semantic contract
+holes identified during PMLB forensics.
+
+This step may modify production runtime code.
+
+It MUST NOT retrain the LLM or alter historical evaluation artifacts.
+
+============================================================
+0. CORE GOVERNANCE LAW
+============================================================
+
+The production architecture MUST obey:
+
+LLMs PROPOSE.
+
+DETERMINISTIC SYSTEMS:
+
+VALIDATE
+EXECUTE
+MEASURE
+COMPARE
+DECIDE
+
+The Modeling LLM must NEVER:
+
+- execute arbitrary Python/code;
+- directly fit models;
+- calculate authoritative OOF scores;
+- inspect protected final labels;
+- choose final winners;
+- app
+<truncated 17616 bytes>
+ls?
+14. Can the LLM set winner/ranking/authoritative score fields?
+15. Does complete OOF remain deterministic?
+16. Do categorical handling, hard timeout, and shape contracts all remain passing?
+17. Does feature-flag OFF preserve existing runtime behavior?
+18. Did real adapter end-to-end smoke tests pass for binary, multiclass, regression?
+19. Did correction-loop testing pass?
+20. Did all relevant regression tests pass?
+21. What was peak GPU memory?
+22. Was the V2.1 archive unchanged?
+23. Is the Modeling LLM ready to be enabled in Vixana runtime?
+
+============================================================
+28. PASS CRITERIA
+============================================================
+
+PASS only if:
+
+- target/task contracts hardened;
+- no production mock loader remains;
+- exact base/adaptor identities verified;
+- Fine-Tuned model integrated at proposal boundary only;
+- ProposalValidator remains mandatory;
+- bounded correction loop implemented;
+- deterministic execution remains authoritative;
+- LLM has no winner/scoring authority;
+- all three runtime fixes remain passing;
+- real adapter end-to-end smoke tests pass;
+- regression suite passes;
+- V2.1 archive remains unchanged.
+
+If all pass:
+
+MODELING_LLM_RUNTIME_INTEGRATION = PASS
+
+MODELING_LLM_PRODUCTION_BOUNDARY = VERIFIED
+
+FINE_TUNED_ADAPTER_RUNTIME_STATUS = READY
+
+DATA_PROCESSING_LLM = NOT_STARTED
+
+SEALED_V2_1_ARCHIVE = UNCHANGED
+
+NEXT_STEP =
+CONSTRAINED_BASE_COMPARATOR_EXPERIMENT_DESIGN
+
+STOP_MARKER =
+READY_FOR_HUMAN_REVIEW
+
+If any fail:
+
+MODELING_LLM_RUNTIME_INTEGRATION = FAIL
+
+Explain exact blockers and stop.
+
+Do NOT start the constrained-base comparison automatically.
+```
+
+After this passes, the Fine-Tuned model will finally be **inside the real Vixana architecture**, not just validated in an experiment harness. Then we'll move to the constrained-Base comparison to separate “learned Vixana syntax” from actual **model-selection intelligence**.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-03T12:23:58+03:00.
+</ADDITIONAL_METADATA>

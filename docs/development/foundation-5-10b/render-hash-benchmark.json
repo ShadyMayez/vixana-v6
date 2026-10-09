@@ -1,0 +1,9 @@
+{
+  "receipt_bytes": 202002533,
+  "records": 32,
+  "old_seconds": 4.649833239003783,
+  "new_seconds": 0.15659502500784583,
+  "old_bytes_hashed": 6464081056,
+  "new_bytes_hashed": 202002533,
+  "sha256_results_identical": true
+}
