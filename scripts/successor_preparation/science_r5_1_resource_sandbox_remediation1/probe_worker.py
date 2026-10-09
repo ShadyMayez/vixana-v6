@@ -216,6 +216,68 @@ def execute_probe(mode: str, params: Dict[str, Any]) -> Dict[str, Any]:
         child_proc.wait()
         result["child_status"] = "finished"
 
+    elif mode == "descendant_allocate_bytes":
+        # A fixed two-generation probe. Both descendants report membership
+        # before the selected process touches any of its bounded allocation.
+        target_bytes = min(int(params["bytes"]), 80 * 1024 * 1024)
+        generation = params["generation"]
+        if target_bytes <= 0 or generation not in ("child", "grandchild"):
+            raise ValueError("invalid fixed descendant allocation probe")
+        child_code = r'''
+import json, os, select, subprocess, sys
+from pathlib import Path
+size, generation = int(sys.argv[1]), sys.argv[2]
+grandchild_code = """import json, os, sys
+from pathlib import Path
+print(json.dumps({'pid': os.getpid(), 'cgroup': Path('/proc/self/cgroup').read_text().strip()}), flush=True)
+if sys.stdin.readline().strip() == 'GO':
+ size = int(sys.argv[1]); data = bytearray(size)
+ for offset in range(0, size, 4096): data[offset] = 1
+ print('ALLOCATED', flush=True)
+"""
+grandchild = subprocess.Popen([sys.executable, '-c', grandchild_code, str(size)],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+if not select.select([grandchild.stdout], [], [], 3.0)[0]:
+ raise RuntimeError('grandchild membership announcement timed out')
+record = json.loads(grandchild.stdout.readline())
+print(json.dumps({'pid': os.getpid(), 'cgroup': Path('/proc/self/cgroup').read_text().strip(),
+                  'grandchild_pid': record['pid'], 'grandchild_cgroup': record['cgroup']}), flush=True)
+if sys.stdin.readline().strip() == 'GO':
+ if generation == 'child':
+  data = bytearray(size)
+  for offset in range(0, size, 4096): data[offset] = 1
+  grandchild.stdin.write('STOP\n'); grandchild.stdin.flush()
+ else:
+  grandchild.stdin.write('GO\n'); grandchild.stdin.flush()
+ grandchild.wait(timeout=3)
+ sys.exit(0 if grandchild.returncode == 0 else 8)
+'''
+        child_proc = subprocess.Popen(
+            [sys.executable, "-c", child_code, str(target_bytes), generation],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True,
+        )
+        import select
+        if not select.select([child_proc.stdout], [], [], 3.0)[0]:
+            child_proc.kill()
+            child_proc.wait(timeout=2)
+            raise RuntimeError("child membership announcement timed out")
+        membership = json.loads(child_proc.stdout.readline())
+        result["worker_cgroup"] = Path("/proc/self/cgroup").read_text().strip()
+        result["child_cgroup"] = membership["cgroup"]
+        result["grandchild_cgroup"] = membership["grandchild_cgroup"]
+        result["child_pid"] = membership["pid"]
+        result["grandchild_pid"] = membership["grandchild_pid"]
+        sys.stdout.write(json.dumps({"event": "DESCENDANTS_SPAWNED",
+                                     "child_pid": membership["pid"],
+                                     "grandchild_pid": membership["grandchild_pid"]}) + "\n")
+        sys.stdout.flush()
+        _, child_stderr = child_proc.communicate("GO\n", timeout=5)
+        result["child_exit_code"] = child_proc.returncode
+        result["child_stderr"] = child_stderr[:200]
+        result["allocated_generation"] = generation
+        result["requested_bytes"] = target_bytes
+
     else:
         result["status"] = "UNKNOWN_MODE"
 

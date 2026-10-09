@@ -154,6 +154,23 @@ class ResourceSandboxSupervisor:
             return {}
 
     @staticmethod
+    def _read_memory_events_fd(fd: int | None) -> dict[str, int]:
+        """Read kernel counters while the keeper holds the scope alive."""
+        if fd is None:
+            return {}
+        try:
+            raw = os.pread(fd, 4096, 0).decode("ascii")
+            result = {}
+            for line in raw.splitlines():
+                parts = line.split()
+                if len(parts) != 2 or not parts[1].isdigit():
+                    return {}
+                result[parts[0]] = int(parts[1])
+            return result if "oom_kill" in result else {}
+        except (OSError, UnicodeError):
+            return {}
+
+    @staticmethod
     def _host_pids(path: Path | None) -> set[int]:
         if path is None:
             return set()
@@ -176,7 +193,8 @@ class ResourceSandboxSupervisor:
             if not 32 * 1024 * 1024 <= initial_cap_override <= self.policy.initial_conservative_cap_bytes:
                 raise ValueError("initial_cap_override exceeds the bounded probe range")
         if not enforce_delta and not (
-            initial_cap_override is not None and probe_req.mode is ProbeMode.ALLOCATE_BYTES
+            initial_cap_override is not None and probe_req.mode in (
+                ProbeMode.ALLOCATE_BYTES, ProbeMode.DESCENDANT_ALLOCATE_BYTES)
         ):
             raise ValueError("fixed-cap mode is reserved for a bounded allocation probe")
 
@@ -185,12 +203,14 @@ class ResourceSandboxSupervisor:
         unit_name = f"{unit_id}.scope"
         initial_cap = initial_cap_override if initial_cap_override is not None else self.policy.initial_conservative_cap_bytes
         worker_script = self.policy.science_path / "scripts/successor_preparation/science_r5_1_resource_sandbox_remediation1/probe_worker.py"
+        keeper_script = self.policy.science_path / "scripts/successor_preparation/science_r5_1_resource_sandbox_remediation1/scope_keeper.sh"
         command = [
             "systemd-run", "--user", "--scope", f"--unit={unit_id}",
             "-p", "MemoryAccounting=yes", "-p", f"MemoryMax={initial_cap}",
             "-p", "MemorySwapMax=0", "-p", f"TasksMax={self.policy.tasks_max}",
             "-p", "OOMPolicy=continue",
-        ] + self._build_bwrap_command([str(self.policy.python_bin), str(worker_script)])
+        ] + self._build_bwrap_command(["/usr/bin/sh", str(keeper_script),
+                                      str(self.policy.python_bin), str(worker_script)])
 
         # Reserve time inside the 300-second envelope for property readback and
         # scope/tree cleanup, rather than allowing a full 300-second worker run.
@@ -198,6 +218,9 @@ class ResourceSandboxSupervisor:
         bootstrap_deadline = min(deadline, time.monotonic() + self.policy.bootstrap_timeout_seconds)
         proc: Optional[subprocess.Popen] = None
         cgroup_path: Optional[Path] = None
+        cgroup_inode: Optional[int] = None
+        events_fd: Optional[int] = None
+        kernel_events_initial: dict[str, int] = {}
         baseline: Optional[int] = None
         enforced_max: Optional[int] = None
         enforced_swap: Optional[int] = None
@@ -208,6 +231,8 @@ class ResourceSandboxSupervisor:
         kernel_events: dict[str, int] = {}
         systemd_result: Optional[str] = None
         systemd_oom_kills: Optional[int] = None
+        worker_exit_code: Optional[int] = None
+        scope_alive_at_worker_exit: Optional[bool] = None
         outcome = RemediationOutcome.FAILED
         error: Optional[str] = None
         cleaned_up = False
@@ -217,7 +242,7 @@ class ResourceSandboxSupervisor:
         aggregate_guard = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 
         def pump(timeout: float) -> None:
-            nonlocal handshake, probe_output, descendants_announced
+            nonlocal handshake, probe_output, descendants_announced, worker_exit_code
             for key, _ in selector.select(max(0.0, timeout)):
                 name = key.data
                 chunk = os.read(key.fileobj.fileno(), 4096)
@@ -246,6 +271,8 @@ class ResourceSandboxSupervisor:
                     elif item.get("event") == "DESCENDANTS_SPAWNED":
                         descendants_announced = True
                         tracked_host_pids.update(self._host_pids(cgroup_path))
+                    elif item.get("event") == "WORKER_EXIT" and type(item.get("code")) is int:
+                        worker_exit_code = item["code"]
                     elif "mode" in item:
                         probe_output = item
 
@@ -278,6 +305,11 @@ class ResourceSandboxSupervisor:
                 raise RuntimeError("pinned Modeling runtime import was not attested")
 
             cgroup_path = self._scope_cgroup_path(unit_name)
+            cgroup_inode = cgroup_path.stat().st_ino
+            events_fd = os.open(cgroup_path / "memory.events", os.O_RDONLY | os.O_CLOEXEC)
+            kernel_events_initial = self._read_memory_events_fd(events_fd)
+            if not kernel_events_initial:
+                raise RuntimeError("initial scope memory.events counters unavailable")
             baseline = self._read_cgroup_integer(cgroup_path, "memory.current")
             if baseline <= 0:
                 raise RuntimeError("cgroup baseline memory is unavailable")
@@ -303,32 +335,41 @@ class ResourceSandboxSupervisor:
 
             while time.monotonic() < deadline:
                 pump(min(0.05, deadline - time.monotonic()))
+                latest_events = self._read_memory_events_fd(events_fd)
+                if latest_events:
+                    kernel_events = latest_events
+                if worker_exit_code is not None:
+                    break
                 if proc.poll() is not None:
-                    # Scope teardown can remove memory.events quickly after OOM.
-                    # Sample it before spending time draining the pipe.
-                    kernel_events = self._memory_events(cgroup_path)
                     for _ in range(10):
                         if not selector.get_map():
                             break
                         pump(0.01)
                     break
-            if proc.poll() is None:
+            if worker_exit_code is None and proc.poll() is None:
                 outcome = RemediationOutcome.TIMEOUT_KILLED
                 error = "overall supervisor deadline reached"
             else:
-                kernel_events = self._memory_events(cgroup_path) or kernel_events
+                if worker_exit_code is not None:
+                    try:
+                        scope_alive_at_worker_exit = (
+                            cgroup_path is not None and cgroup_path.stat().st_ino == cgroup_inode)
+                    except OSError:
+                        scope_alive_at_worker_exit = False
+                kernel_events = self._read_memory_events_fd(events_fd) or kernel_events
                 props = self._query_scope_cgroup_props(unit_name)
                 systemd_result = props.get("Result")
                 raw_kills = props.get("OOMKills")
                 if raw_kills and str(raw_kills).isdigit() and int(raw_kills) < (1 << 32):
                     systemd_oom_kills = int(raw_kills)
-                oom_proven = (kernel_events.get("oom_kill", 0) > 0 or
-                              systemd_result == "oom-kill" or (systemd_oom_kills or 0) > 0)
+                oom_proven = kernel_events.get("oom_kill", 0) > kernel_events_initial.get("oom_kill", 0)
                 if oom_proven:
                     outcome = RemediationOutcome.OOM_KILLED
-                elif proc.returncode == 0 and probe_output.get("mode") == probe_req.mode.value:
+                elif (worker_exit_code == 0 and probe_output.get("mode") == probe_req.mode.value
+                      and (probe_req.mode is not ProbeMode.DESCENDANT_ALLOCATE_BYTES
+                           or probe_output.get("child_exit_code") == 0)):
                     outcome = RemediationOutcome.SUCCESS
-                elif proc.returncode in (-9, 137):
+                elif worker_exit_code in (-9, 137) or proc.returncode in (-9, 137):
                     outcome = RemediationOutcome.UNVERIFIED
                 else:
                     outcome = RemediationOutcome.FAILED
@@ -340,8 +381,15 @@ class ResourceSandboxSupervisor:
             error = str(exc)
         finally:
             if cgroup_path is not None:
-                kernel_events = self._memory_events(cgroup_path) or kernel_events
+                kernel_events = self._read_memory_events_fd(events_fd) or kernel_events
                 tracked_host_pids.update(self._host_pids(cgroup_path))
+            if worker_exit_code is not None and proc and proc.poll() is None and proc.stdin:
+                try:
+                    proc.stdin.write(b"RELEASE\n")
+                    proc.stdin.flush()
+                    proc.wait(timeout=0.5)
+                except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+                    pass
             self._kill_scope(unit_name)
             if proc and proc.poll() is None:
                 proc.kill()
@@ -357,14 +405,15 @@ class ResourceSandboxSupervisor:
             selector.close()
             cleaned_up = (True if proc is None else self._verify_scope_dead(
                 unit_name, cgroup_path, tracked_host_pids,
-                require_pids=probe_req.mode is ProbeMode.DESCENDANT_SPAWN))
-            if proc is not None and probe_req.mode is ProbeMode.DESCENDANT_SPAWN and not descendants_announced:
+                require_pids=probe_req.mode in (ProbeMode.DESCENDANT_SPAWN, ProbeMode.DESCENDANT_ALLOCATE_BYTES)))
+            if proc is not None and probe_req.mode in (ProbeMode.DESCENDANT_SPAWN, ProbeMode.DESCENDANT_ALLOCATE_BYTES) and not descendants_announced:
                 cleaned_up = False
+            if events_fd is not None:
+                os.close(events_fd)
             aggregate_guard.close()
 
         if outcome is RemediationOutcome.OOM_KILLED and not (
-            kernel_events.get("oom_kill", 0) > 0 or systemd_result == "oom-kill" or
-            (systemd_oom_kills or 0) > 0
+            kernel_events.get("oom_kill", 0) > kernel_events_initial.get("oom_kill", 0)
         ):
             outcome = RemediationOutcome.UNVERIFIED
         sandbox_evidence = self._extract_sandbox_evidence(probe_output, handshake, host_ns,
@@ -376,12 +425,15 @@ class ResourceSandboxSupervisor:
             memory_events_oom=kernel_events.get("oom"),
             memory_events_oom_kill=kernel_events.get("oom_kill"),
             cgroup_result=systemd_result,
-            oom_evidence_proven=(kernel_events.get("oom_kill", 0) > 0 or
-                                 systemd_result == "oom-kill" or (systemd_oom_kills or 0) > 0),
+            oom_evidence_proven=kernel_events.get("oom_kill", 0) > kernel_events_initial.get("oom_kill", 0),
             tasks_max=self.policy.tasks_max, descendant_pids_absent=cleaned_up,
+            cgroup_inode=cgroup_inode,
+            memory_events_initial=kernel_events_initial or None,
+            memory_events_final=kernel_events or None,
+            scope_alive_at_worker_exit=scope_alive_at_worker_exit,
         )
         return ExecutionResult(
-            outcome=outcome, exit_code=proc.returncode if proc else None,
+            outcome=outcome, exit_code=worker_exit_code if worker_exit_code is not None else (proc.returncode if proc else None),
             scope_evidence=scope_evidence, sandbox_evidence=sandbox_evidence,
             probe_output=probe_output,
             stdout_captured=captured["stdout"].decode("utf-8", errors="replace"),

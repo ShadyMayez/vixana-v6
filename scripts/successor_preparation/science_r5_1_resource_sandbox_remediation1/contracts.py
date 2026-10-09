@@ -24,6 +24,7 @@ class ProbeMode(str, Enum):
     NETWORK_CONNECT = "network_connect"
     INSPECT_DEVICES = "inspect_devices"
     DESCENDANT_SPAWN = "descendant_spawn"
+    DESCENDANT_ALLOCATE_BYTES = "descendant_allocate_bytes"
 
 
 class RemediationOutcome(str, Enum):
@@ -154,6 +155,7 @@ class ProbeRequest:
             ProbeMode.WRITE_TMP_BYTES: {"target_path", "bytes"},
             ProbeMode.NETWORK_CONNECT: {"host", "port"},
             ProbeMode.DESCENDANT_SPAWN: {"sleep_seconds"},
+            ProbeMode.DESCENDANT_ALLOCATE_BYTES: {"bytes", "generation"},
         }.get(self.mode, set())
         if set(self.params) - allowed:
             raise ValueError("unexpected parameters for fixed probe mode")
@@ -193,6 +195,12 @@ class ProbeRequest:
             sleep_sec = self.params.get("sleep_seconds", 5.0)
             if isinstance(sleep_sec, bool) or not isinstance(sleep_sec, (int, float)) or sleep_sec <= 0 or sleep_sec > 5.0:
                 raise ValueError("DESCENDANT_SPAWN sleep_seconds must be in (0, 5]")
+        elif self.mode == ProbeMode.DESCENDANT_ALLOCATE_BYTES:
+            n_bytes = self.params.get("bytes", 0)
+            if type(n_bytes) is not int or not 0 < n_bytes <= 80 * 1024 * 1024:
+                raise ValueError("DESCENDANT_ALLOCATE_BYTES requires bytes in (0, 80MiB]")
+            if self.params.get("generation") not in ("child", "grandchild"):
+                raise ValueError("DESCENDANT_ALLOCATE_BYTES requires child or grandchild generation")
 
 
 @dataclass(frozen=True)
@@ -210,6 +218,10 @@ class ScopeEvidence:
     oom_evidence_proven: bool
     tasks_max: Optional[int]
     descendant_pids_absent: Optional[bool]
+    cgroup_inode: Optional[int] = None
+    memory_events_initial: Optional[Dict[str, int]] = None
+    memory_events_final: Optional[Dict[str, int]] = None
+    scope_alive_at_worker_exit: Optional[bool] = None
 
 
 @dataclass(frozen=True)

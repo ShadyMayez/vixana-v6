@@ -197,6 +197,98 @@ def test_bounded_finite_memory_allocation_and_oom_kill(supervisor: ResourceSandb
     assert res.scope_evidence.oom_evidence_proven is True
     assert res.scope_evidence.cgroup_result == "oom-kill" or (res.scope_evidence.memory_events_oom_kill or 0) > 0
     assert res.cleaned_up_cleanly is True
+    assert res.scope_evidence.cgroup_inode is not None
+    assert res.scope_evidence.memory_events_initial is not None
+    assert res.scope_evidence.memory_events_final is not None
+    assert res.scope_evidence.memory_events_final["oom_kill"] > res.scope_evidence.memory_events_initial["oom_kill"]
+    assert res.scope_evidence.scope_alive_at_worker_exit is True
+
+
+def test_missing_initial_kernel_events_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ResourceSandboxSupervisor, "_read_memory_events_fd", staticmethod(lambda fd: {}))
+    res = ResourceSandboxSupervisor().run_probe(ProbeRequest(ProbeMode.NOOP), do_runtime_import=False)
+    assert res.outcome == RemediationOutcome.SECURITY_REJECTED
+    assert res.cleaned_up_cleanly is True
+    assert res.scope_evidence is not None
+    assert res.scope_evidence.memory_events_initial is None
+
+
+@pytest.mark.parametrize("systemd_result", ["success", "oom-kill"])
+def test_missing_final_oom_evidence_stays_unverified(
+    monkeypatch: pytest.MonkeyPatch, systemd_result: str,
+) -> None:
+    real_reader = ResourceSandboxSupervisor._read_memory_events_fd
+    reads = 0
+
+    def lose_final_counters(fd: int | None) -> dict[str, int]:
+        nonlocal reads
+        reads += 1
+        return real_reader(fd) if reads == 1 else {}
+
+    monkeypatch.setattr(ResourceSandboxSupervisor, "_read_memory_events_fd", staticmethod(lose_final_counters))
+    monkeypatch.setattr(ResourceSandboxSupervisor, "_query_scope_cgroup_props",
+                        lambda self, unit_name: {"Result": systemd_result, "OOMKills": "1"})
+    res = ResourceSandboxSupervisor().run_probe(
+        ProbeRequest(ProbeMode.ALLOCATE_BYTES, {"bytes": 80 * 1024 * 1024}),
+        do_runtime_import=False, initial_cap_override=64 * 1024 * 1024, enforce_delta=False,
+    )
+    assert res.outcome == RemediationOutcome.UNVERIFIED
+    assert res.scope_evidence is not None
+    assert res.scope_evidence.oom_evidence_proven is False
+    assert res.cleaned_up_cleanly is True
+
+
+def test_keeper_holds_scope_through_delayed_systemd_readback(monkeypatch: pytest.MonkeyPatch) -> None:
+    def delayed_success(self: ResourceSandboxSupervisor, unit_name: str) -> dict[str, str]:
+        time.sleep(0.2)
+        return {"Result": "success"}
+
+    monkeypatch.setattr(ResourceSandboxSupervisor, "_query_scope_cgroup_props", delayed_success)
+    res = ResourceSandboxSupervisor().run_probe(
+        ProbeRequest(ProbeMode.ALLOCATE_BYTES, {"bytes": 80 * 1024 * 1024}),
+        do_runtime_import=False, initial_cap_override=64 * 1024 * 1024, enforce_delta=False,
+    )
+    assert res.outcome == RemediationOutcome.OOM_KILLED
+    assert res.scope_evidence is not None
+    assert res.scope_evidence.memory_events_final is not None
+    assert res.scope_evidence.memory_events_final["oom_kill"] > 0
+    assert res.scope_evidence.scope_alive_at_worker_exit is True
+
+
+@pytest.mark.parametrize("generation", ["child", "grandchild"])
+def test_descendant_memory_in_same_cgroup_and_bounded_oom(generation: str) -> None:
+    sup = ResourceSandboxSupervisor()
+    request = ProbeRequest(ProbeMode.DESCENDANT_ALLOCATE_BYTES,
+                           {"bytes": 80 * 1024 * 1024, "generation": generation})
+    res = sup.run_probe(request, do_runtime_import=False,
+                        initial_cap_override=64 * 1024 * 1024, enforce_delta=False)
+    assert res.outcome == RemediationOutcome.OOM_KILLED
+    assert res.cleaned_up_cleanly is True
+    assert res.scope_evidence is not None
+    assert res.scope_evidence.oom_evidence_proven is True
+    assert res.scope_evidence.memory_events_initial is not None
+    assert res.scope_evidence.memory_events_final is not None
+    assert res.scope_evidence.memory_events_final["oom_kill"] > res.scope_evidence.memory_events_initial["oom_kill"]
+    scope_name = res.scope_evidence.unit_name
+    for role in ("worker", "child", "grandchild"):
+        assert res.probe_output[f"{role}_cgroup"].endswith(scope_name)
+
+
+@pytest.mark.parametrize("generation", ["child", "grandchild"])
+def test_descendant_small_allocation_is_counted_without_oom(generation: str) -> None:
+    res = ResourceSandboxSupervisor().run_probe(
+        ProbeRequest(ProbeMode.DESCENDANT_ALLOCATE_BYTES,
+                     {"bytes": 1024 * 1024, "generation": generation}),
+        do_runtime_import=False,
+    )
+    assert res.outcome == RemediationOutcome.SUCCESS
+    assert res.cleaned_up_cleanly is True
+    assert res.probe_output["child_exit_code"] == 0
+    assert res.scope_evidence is not None
+    assert res.scope_evidence.memory_events_final is not None
+    assert res.scope_evidence.memory_events_final["oom_kill"] == 0
+    for role in ("worker", "child", "grandchild"):
+        assert res.probe_output[f"{role}_cgroup"].endswith(res.scope_evidence.unit_name)
 
 
 def test_tmpfs_aggregate_disk_capacity_and_write_containment(supervisor: ResourceSandboxSupervisor) -> None:
