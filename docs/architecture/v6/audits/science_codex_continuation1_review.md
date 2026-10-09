@@ -33,6 +33,10 @@ The companion [merge acceptance checklist](science_codex_continuation1_merge_acc
 
 Propose a separately authorized **sandbox OOM evidence-retention fix**: hold an opened cgroup `memory.events` descriptor before releasing the worker, record initial/final kernel counters across scope teardown, add a bounded child/grandchild allocation challenge, and test repeated OOM classification under scheduler load. Fail closed when counters remain unavailable. This directly addresses the reproduced `UNVERIFIED` race without changing Modeling, fitting a learner, or acquiring data. Do not begin it under this review authorization.
 
-`SCIENCE_CODEX_CONTINUATION = PARTIAL_UNVERIFIED_EVIDENCE`
+## Final readback after the Science review commit
+
+The separate AutoML workflow advanced Modeling HEAD to `0548b6c05ed7624205c170946d30dfc50270ab85` while this review was finishing. The pinned Modeling executor, child worker, preprocessing executor, candidate manifest and recipe registry byte hashes still match the preflight values. However, the Science bridge's actual `verify_modeling_runtime_source_identity()` now returns `False`: `Modeling git HEAD 0548b6c... != expected 9977e184...`. The expanded tests above ran before this concurrent commit and do **not** certify the final cross-repository state. No Science code or Modeling state was changed to accommodate it. Rebinding the frozen HEAD needs its own source review and authorization; do not update the constant just to regain a passing test.
+
+`SCIENCE_CODEX_CONTINUATION = STOPPED_CONCURRENCY_OR_SOURCE_CONFLICT`
 
 Preserved: `MODELING_R5_1 = FROZEN`; `SCIENCE_CONSUMER_QUALIFICATION = PARTIAL`; `NATIVE_PREPROCESSING_EXECUTOR_FULL_FIDELITY = BLOCKED`; `AUTHENTIC_LEARNER_WORKER_INTERFACE = BLOCKED`; `LEARNER_FITS = 0`; `OOF_SCORES = 0`; `SCIENTIFIC_PHYSICAL_ROW_HR1 = NOT_ACCEPTED`; `AUTHORITATIVE_PHYSICAL_GRAPH_UPDATED = NO`; `PRODUCTION_INTEGRATION = NOT_AUTHORIZED`.
