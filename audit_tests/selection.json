@@ -1,0 +1,23 @@
+[
+  "audit_tests/test_codex_regressions.py",
+  "tests/v6/test_empirical_evidence.py",
+  "tests/v6/test_bounded_improvement_controller.py::test_controller_invalid_state_transitions",
+  "tests/v6/test_bounded_improvement_controller.py::test_candidate_vs_fit_budget_accounting_and_truncation",
+  "tests/v6/test_bounded_improvement_controller.py::test_controller_scientific_stop_on_patience_exhaustion",
+  "tests/v6/test_bounded_improvement_controller.py::test_controller_improvement_and_incumbent_transition",
+  "tests/v6/test_bounded_improvement_controller.py::test_simulated_trial_authority_adapter_token_replay_and_forgery",
+  "tests/v6/test_bounded_improvement_controller.py::test_cache_identity_tamper_and_stale_lookup_rejection",
+  "tests/v6/test_bounded_improvement_controller.py::test_search_budget_exact_nine_dimension_accounting_and_reservation",
+  "tests/v6/test_bounded_improvement_controller.py::test_search_budget_cancellation_and_failure_accounting",
+  "tests/v6/test_bounded_improvement_controller.py::test_search_budget_strict_conservation_and_mutators",
+  "tests/v6/test_d3_schema_expansion.py::TestD3DatasetAwareSplitPolicies",
+  "tests/v6/test_d3_schema_expansion.py::TestD3ComplexitySemantics",
+  "tests/v6/test_d3_schema_expansion.py::TestD3FeatureDiscoveryExpansion",
+  "tests/v6/test_d3_schema_expansion.py::TestD3PreprocessingCorrections::test_target_encoding_explicitly_rejected",
+  "audit_tests/test_addendum_lifecycle.py",
+  "audit_tests/test_addendum_features.py",
+  "audit_tests/test_addendum_predictions.py",
+  "audit_tests/test_addendum_entrypoints.py",
+  "tests/v6/test_gate4_feature_programs.py",
+  "audit_tests/test_addendum_final_contracts.py"
+]

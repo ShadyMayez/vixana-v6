@@ -25,6 +25,10 @@ from typing import Any, Mapping
 import pyarrow as pa
 
 from scripts.successor_preparation.merged_import_boundary import require_merged_v6_imports
+from scripts.successor_preparation.unified_repo_binding_v1 import (
+    UNIFIED_REPO_ROOT,
+    verify_science_source_files,
+)
 
 require_merged_v6_imports(__file__)
 
@@ -86,6 +90,8 @@ class ScienceR5_1GuardedExecutionBridge:
             return False, f"Modeling repository not found at {repo_path}", {}
 
         repo_resolved = repo_path.resolve()
+        if repo_resolved != UNIFIED_REPO_ROOT:
+            return False, "Modeling source path is not the reviewed unified repository", {}
 
         # 1. Check Git HEAD commit
         try:
@@ -101,6 +107,10 @@ class ScienceR5_1GuardedExecutionBridge:
                 return False, f"Modeling git HEAD {head_commit} != expected {EXPECTED_MODELING_GIT_HEAD}", {}
         except Exception as exc:
             return False, f"Failed to inspect git HEAD of Modeling repo: {exc}", {}
+
+        science_ok, science_reason = verify_science_source_files()
+        if not science_ok:
+            return False, science_reason, {}
 
         # 2. Check Candidate Manifest File SHA256 and Field Values
         manifest_path = repo_path / "artifacts/data_llm/modeling_r5_1_targeted_contract_correction/R5_1_CANDIDATE_PORTFOLIO_BINDING.json"
@@ -124,6 +134,16 @@ class ScienceR5_1GuardedExecutionBridge:
             return False, f"Candidate supported_tasks {cand_rec.get('supported_tasks')} != ['REGRESSION']", {}
         if cand_rec.get("portfolio_contract_sha256") != EXPECTED_PORTFOLIO_CONTRACT_SHA256:
             return False, "Candidate record internal portfolio contract sha256 mismatch", {}
+
+        portfolio_path = repo_path / (
+            "artifacts/modeling_dataset_v2/phase3/phase3c/closeout_r4/"
+            "DETERMINISTIC_MODELING_PORTFOLIO_CONTRACT.json"
+        )
+        if not portfolio_path.is_file():
+            return False, f"Missing frozen portfolio contract: {portfolio_path}", {}
+        portfolio_sha = hashlib.sha256(portfolio_path.read_bytes()).hexdigest()
+        if portfolio_sha != EXPECTED_PORTFOLIO_CONTRACT_SHA256:
+            return False, "Frozen portfolio contract file hash mismatch", {}
 
         # 3. Check Recipe Registry File SHA256 and Field Values
         recipe_path = repo_path / "artifacts/data_llm/modeling_r5_1_targeted_contract_correction/R5_1_RECIPE_REGISTRY.json"
@@ -480,5 +500,5 @@ class ScienceR5_1GuardedExecutionBridge:
             val_feature_view=val_feature_view,
             boundary_record=record,
             sandbox_preflight=preflight_report,
-            details={"table_digests": table_digests},
+            details={"table_digests": table_digests, "profile_digest": profile.digest},
         )

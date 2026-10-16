@@ -4,7 +4,7 @@ STEP_ID: VIXANA_V6_CODEX_RESOURCE_SANDBOX_REMEDIATION1
 
 Protocol:
 1. Receives handshake request on stdin.
-2. Performs bootstrap: requires pinned Modeling checkout and imports runtime source identity
+2. Performs bootstrap: requires the pinned unified checkout and imports runtime source identity
    (backend.automl.v6.modeling_executor, backend.automl.v6.contracts, and Science bridge),
    computes their exact module file paths and SHA-256 hashes, with NO learner fit.
 3. Notifies supervisor: {"status": "BOOTSTRAP_DONE", "module_records": ...} on stdout.
@@ -18,12 +18,65 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import shutil
+import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict
+
+
+@contextmanager
+def _fixed_ridge_private_dir():
+    """Fixed path in a fresh private /tmp, required for advance byte approval."""
+    from scripts.successor_preparation.science_r5_1_resource_sandbox_remediation1.ridge_authorization import WORKER_PRIVATE_DIR
+    WORKER_PRIVATE_DIR.mkdir(mode=0o700, exist_ok=False)
+    try:
+        yield str(WORKER_PRIVATE_DIR)
+    finally:
+        shutil.rmtree(WORKER_PRIVATE_DIR)
+
+
+def _run_paused_authentic_worker(args: list[str], payload: str | None, timeout: float) -> tuple[int, str, str, str]:
+    """Prove child scope membership before execing the fixed authentic worker argv."""
+    fixed_prefix = [sys.executable, "-m", "backend.automl.v6.modeling_worker_child"]
+    if args != ["--no-fit-attestation"] and not (
+        len(args) == 4 and args[0] == "--request-path" and args[2] == "--response-path"
+        and args[1].startswith("/tmp/vixana_ridge_") and args[3].startswith("/tmp/vixana_ridge_")
+    ):
+        raise ValueError("authentic worker argv is not allowlisted")
+    proc = subprocess.Popen(
+        ["/usr/bin/sh", "-c", 'kill -STOP $$; exec "$@"', "vixana-fixed-worker", *fixed_prefix, *args],
+        stdin=subprocess.PIPE if payload is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    try:
+        stopped_pid, status = os.waitpid(proc.pid, os.WUNTRACED)
+        if stopped_pid != proc.pid or not os.WIFSTOPPED(status):
+            raise RuntimeError("authentic worker did not pause before execution")
+        child_cgroup = Path(f"/proc/{proc.pid}/cgroup").read_text(encoding="ascii").strip()
+        own_cgroup = Path("/proc/self/cgroup").read_text(encoding="ascii").strip()
+        if (child_cgroup != own_cgroup
+                or not any(re.fullmatch(r"0::.*vixana-probe-[0-9a-f]{12}\.scope", line)
+                           for line in child_cgroup.splitlines())):
+            raise RuntimeError("authentic worker is not inside the verified transient scope")
+        from scripts.successor_preparation.unified_repo_binding_v1 import UNIFIED_REPO_ROOT
+        from scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.contracts import EXPECTED_MODULE_SHA256
+        worker_path = UNIFIED_REPO_ROOT / "backend/automl/v6/modeling_worker_child.py"
+        if sha256_file(str(worker_path)) != EXPECTED_MODULE_SHA256["backend.automl.v6.modeling_worker_child"]:
+            raise RuntimeError("authentic worker source changed before execution")
+        os.kill(proc.pid, signal.SIGCONT)
+        stdout, stderr = proc.communicate(input=payload, timeout=timeout)
+        return proc.returncode, stdout, stderr, child_cgroup
+    except BaseException:
+        proc.kill()
+        proc.communicate()
+        raise
 
 
 def sha256_file(path: str) -> str:
@@ -278,6 +331,131 @@ if sys.stdin.readline().strip() == 'GO':
         result["allocated_generation"] = generation
         result["requested_bytes"] = target_bytes
 
+    elif mode == "no_fit_attestation":
+        # This process is only a fixed launcher. The authentic Modeling worker
+        # performs validation through its own CLI entry point inside this scope.
+        from scripts.successor_preparation.science_r5_1_worker_attestation1 import validate_attestation_envelope
+        envelope = params["attestation"]
+        validate_attestation_envelope(envelope)
+        storage = execute_probe("tmpfs_inspect", {})
+        result["tmpfs_stats"] = storage["tmpfs_stats"]
+        result["device_inspection"] = storage["mount_details"]
+        child = subprocess.run(
+            [sys.executable, "-m", "backend.automl.v6.modeling_worker_child", "--no-fit-attestation"],
+            input=json.dumps(envelope, sort_keys=True, separators=(",", ":")),
+            text=True, capture_output=True, timeout=20, check=False,
+        )
+        result["authentic_worker_exit_code"] = child.returncode
+        if child.returncode != 0:
+            result["status"] = "WORKER_REJECTED"
+            result["worker_error"] = child.stderr[:500]
+        else:
+            try:
+                report = json.loads(child.stdout)
+            except (ValueError, UnicodeError) as exc:
+                raise RuntimeError("authentic worker returned invalid JSON") from exc
+            result["authentic_worker_report"] = report
+            result["worker_cgroup"] = Path("/proc/self/cgroup").read_text().strip()
+            if (report.get("status") != "NO_FIT_OBSERVED_TEST_ONLY"
+                    or report.get("cgroup") != result["worker_cgroup"]
+                    or report.get("production_receipt") is not False
+                    or report.get("fit_invoked") is not False):
+                result["status"] = "WORKER_REJECTED"
+
+    elif mode in ("guarded_ridge_dry_run", "guarded_ridge_fit"):
+        from scripts.successor_preparation.science_r5_1_guarded_ridge_smoke_handoff1 import (
+            serialize_authentic_worker_request, validate_guarded_ridge_request,
+        )
+        request = params["request"]
+        validate_guarded_ridge_request(request)
+        own_cgroup = Path("/proc/self/cgroup").read_text(encoding="ascii").strip()
+        if not any(re.fullmatch(r"0::.*vixana-probe-[0-9a-f]{12}\.scope", line)
+                   for line in own_cgroup.splitlines()):
+            raise RuntimeError("guarded Ridge mode requires the supervisor's transient scope")
+        storage = execute_probe("tmpfs_inspect", {})
+        result["tmpfs_stats"] = storage["tmpfs_stats"]
+        result["device_inspection"] = storage["mount_details"]
+        if (storage["mount_details"].get("gpu_present") is not False
+                or storage["mount_details"].get("dbus_present") is not False):
+            raise RuntimeError("CPU-only device and private bus restrictions are unverified")
+        from scripts.successor_preparation.science_r5_1_resource_sandbox_remediation1.contracts import SandboxPolicy
+        from scripts.successor_preparation.unified_repo_binding_v1 import UNIFIED_REPO_ROOT
+        policy = SandboxPolicy()
+        expected_mounts = {
+            "/": policy.root_tmpfs_bytes, "/tmp": policy.tmp_tmpfs_bytes,
+            "/dev": policy.dev_tmpfs_bytes, "/run": policy.run_tmpfs_bytes,
+        }
+        if any(not 0 < storage["tmpfs_stats"].get(path, {}).get("total_bytes", 0) <= cap + 4096
+               for path, cap in expected_mounts.items()):
+            raise RuntimeError("private writable storage limits are unverified")
+        mount_lines = Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines()
+        source_mounts = [line.split() for line in mount_lines
+                         if len(line.split()) > 5 and line.split()[4] == str(UNIFIED_REPO_ROOT)]
+        if len(source_mounts) != 1 or "ro" not in source_mounts[0][5].split(","):
+            raise RuntimeError("unified source mount is not read-only")
+        private_context = (_fixed_ridge_private_dir() if mode == "guarded_ridge_fit" else
+                           tempfile.TemporaryDirectory(prefix="vixana_ridge_", dir="/tmp"))
+        with private_context as scratch:
+            private = Path(scratch)
+            worker_request = serialize_authentic_worker_request(request, private)
+            result["worker_request_sha256"] = sha256_file(str(private / "worker_request.json"))
+            if mode == "guarded_ridge_fit":
+                approved_sha = params.get("_expected_worker_request_sha256")
+                if (type(approved_sha) is not str or not re.fullmatch(r"[0-9a-f]{64}", approved_sha)
+                        or result["worker_request_sha256"] != approved_sha):
+                    raise PermissionError("serialized worker request differs from owner-approved bytes")
+            result["train_features_sha256"] = sha256_file(worker_request["train_features_path"])
+            result["validation_features_sha256"] = sha256_file(worker_request["eval_features_path"])
+            result["worker_request_contract_validated"] = True
+            if mode == "guarded_ridge_dry_run":
+                code, stdout, stderr, child_cgroup = _run_paused_authentic_worker(
+                    ["--no-fit-attestation"], json.dumps(request["attestation"], separators=(",", ":")), 20,
+                )
+                result["authentic_worker_exit_code"] = code
+                result["worker_cgroup"] = child_cgroup
+                if code != 0:
+                    result["status"] = "WORKER_REJECTED"
+                    result["worker_error"] = stderr[:500]
+                else:
+                    result["authentic_worker_report"] = json.loads(stdout)
+                    if (result["authentic_worker_report"].get("status") != "NO_FIT_OBSERVED_TEST_ONLY"
+                            or result["authentic_worker_report"].get("cgroup") != child_cgroup
+                            or (private / "estimator.joblib").exists()
+                            or (private / "worker_response.json").exists()):
+                        result["status"] = "WORKER_REJECTED"
+            else:
+                # This branch is never used in handoff qualification. A future
+                # supervisor permit must be consumed before it can be reached.
+                code, stdout, stderr, child_cgroup = _run_paused_authentic_worker(
+                    ["--request-path", str(private / "worker_request.json"),
+                     "--response-path", str(private / "worker_response.json")], None, 180,
+                )
+                result["authentic_worker_exit_code"] = code
+                result["worker_cgroup"] = child_cgroup
+                if code != 0 or not (private / "worker_response.json").is_file():
+                    result["status"] = "WORKER_REJECTED"
+                    result["worker_error"] = stderr[:500]
+                else:
+                    response = json.loads((private / "worker_response.json").read_text(encoding="utf-8"))
+                    if response.get("status") != "SUCCESS" or response.get("learner_id") != "ridge_regression":
+                        result["status"] = "WORKER_REJECTED"
+                    else:
+                        import joblib
+                        import numpy as np
+                        estimator = joblib.load(private / "estimator.joblib")
+                        validation = np.load(private / "validation_features.npy", allow_pickle=False)
+                        predictions = np.asarray(estimator.predict(validation), dtype=np.float64)
+                        if predictions.shape != (len(request["val_targets"]),) or not np.all(np.isfinite(predictions)):
+                            raise RuntimeError("held-out Ridge prediction contract failed")
+                        result["validation_predictions"] = predictions.tolist()
+                        result["fit_count"] = 1
+                        result["worker_response"] = {
+                            "schema_version": response.get("schema_version"),
+                            "artifact_sha256": response.get("artifact_sha256"),
+                            "peak_rss_bytes": response.get("peak_rss_bytes"),
+                            "fit_duration_seconds": response.get("fit_duration_seconds"),
+                        }
+
     else:
         result["status"] = "UNKNOWN_MODE"
 
@@ -299,6 +477,9 @@ def main() -> None:
     mode = req.get("mode", "noop")
     params = req.get("params", {})
     do_runtime_import = req.get("do_runtime_import", True)
+    if mode in ("no_fit_attestation", "guarded_ridge_dry_run", "guarded_ridge_fit") and do_runtime_import is not True:
+        sys.stderr.write("authentic worker attestation requires pinned runtime verification\n")
+        sys.exit(3)
 
     module_records: Dict[str, Dict[str, str]] = {}
 
@@ -317,12 +498,19 @@ def main() -> None:
             import backend.automl.v6.contracts as modeling_contracts
             import scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge as science_bridge
             from scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.contracts import EXPECTED_MODULE_SHA256
+            from scripts.successor_preparation.unified_repo_binding_v1 import (
+                EXPECTED_SCIENCE_SOURCE_SHA256,
+                UNIFIED_REPO_ROOT,
+                verify_science_source_files,
+            )
 
-            modeling_root = Path("/home/shady/Vixana-V6-automl").resolve()
-            science_root = Path("/home/shady/Vixana-V6-science").resolve()
+            modeling_root = UNIFIED_REPO_ROOT
             expected = dict(EXPECTED_MODULE_SHA256)
-            expected["backend.automl.v6.modeling_executor"] = "bd89058a42b7f1957fa89e374a260de84dd5118ba10603950c882ed2b26a2770"
-            expected_science_bridge = "f10d3a2a2d0222904837f5151d5db7eaff59950c432430be76621ad74707f987"
+            science_ok, science_reason = verify_science_source_files()
+            if not science_ok:
+                raise RuntimeError(science_reason)
+            bridge_key = "scripts/successor_preparation/science_r5_1_execution_bridge_remediation1/bridge.py"
+            expected_science_bridge = EXPECTED_SCIENCE_SOURCE_SHA256[bridge_key]
 
             for name, digest in expected.items():
                 mod = importlib.import_module(name)
@@ -335,7 +523,7 @@ def main() -> None:
                 module_records[name] = {"path": str(path), "sha256": actual}
 
             bridge_path = Path(science_bridge.__file__).resolve()
-            if not bridge_path.is_relative_to(science_root) or sha256_file(str(bridge_path)) != expected_science_bridge:
+            if not bridge_path.is_relative_to(modeling_root) or sha256_file(str(bridge_path)) != expected_science_bridge:
                 raise RuntimeError("Science bridge source identity mismatch")
             module_records["scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge"] = {
                 "path": str(bridge_path), "sha256": expected_science_bridge,
@@ -369,7 +557,8 @@ def main() -> None:
     out["module_records"] = module_records
     sys.stdout.write(json.dumps(out) + "\n")
     sys.stdout.flush()
-    sys.exit(0)
+    sys.exit(0 if mode not in ("no_fit_attestation", "guarded_ridge_dry_run", "guarded_ridge_fit")
+             or out["status"] == "OK" else 6)
 
 
 if __name__ == "__main__":

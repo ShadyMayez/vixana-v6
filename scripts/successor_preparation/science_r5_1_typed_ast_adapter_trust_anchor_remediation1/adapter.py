@@ -14,8 +14,10 @@ import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-AUTOM_PATH = Path("/home/shady/Vixana-V6-automl")
 from scripts.successor_preparation.merged_import_boundary import require_merged_v6_imports
+from scripts.successor_preparation.unified_repo_binding_v1 import UNIFIED_REPO_ROOT
+
+AUTOM_PATH = UNIFIED_REPO_ROOT
 
 require_merged_v6_imports(__file__)
 

@@ -1,0 +1,8 @@
+# Pinned runtime and verification dependencies for VIXANA V6 D3 Closure
+rfc8785==0.1.4
+pyarrow==23.0.1
+pytest==9.1.1
+numpy>=2.0.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+pydantic>=2.10.0

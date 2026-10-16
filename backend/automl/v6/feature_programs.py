@@ -580,9 +580,12 @@ class FeatureExecutionRequest:
     execution_row_ids: tuple[str, ...]
     fitted_state_digests: tuple[str, ...]
     execution_policy_digest: str
-    schema_version: str = FEATURE_EXECUTION_SCHEMA_VERSION
+    execution_role: str = "EVALUATION"
+    schema_version: str = "vixana.v6.feature-execution-request/1.1"
 
     def __post_init__(self) -> None:
+        if self.execution_role not in {"TRAINING_TRANSFORM", "EVALUATION"}:
+            raise ValueError("Unknown feature execution role")
         if not self.request_id.strip():
             raise ValueError("execution request identity is required")
         digests = (
@@ -644,6 +647,8 @@ class DeterministicFeatureExecutor:
         training_membership: RowSetIdentity,
         excluded_rows: RowSetIdentity,
     ) -> tuple[FittedOperatorState, ...]:
+        from .stage2_fit_accounting import require_active_fit_authority
+        require_active_fit_authority()
         if artifact.schema_digest != dataset.schema_digest:
             raise ValueError("fitted-state dataset uses another schema")
         if RowSetIdentity.from_rows(dataset.row_ids) != training_membership:
@@ -652,9 +657,14 @@ class DeterministicFeatureExecutor:
             set(search_membership.row_ids)
         ) or not set(excluded_rows.row_ids).issubset(set(search_membership.row_ids)):
             raise ValueError("fitted training and excluded rows must belong to Search")
+        if (set(training_membership.row_ids) & set(excluded_rows.row_ids)
+                or set(training_membership.row_ids) | set(excluded_rows.row_ids) != set(search_membership.row_ids)):
+            raise ValueError("Training and excluded rows must partition fold Search membership")
         rows = dataset.mappings()
         states: list[FittedOperatorState] = []
         for requirement in artifact.fitted_state_requirements:
+            from .stage2_fit_accounting import before_fit_operation
+            before_fit_operation("feature_state_stage", requirement.node_id)
             node = next(node for node in artifact.program.nodes if node.node_id == requirement.node_id)
             inputs = self._prefix_inputs(artifact.program, rows, node.node_id, {})
             entries = self._fit_entries(node.operator_id, inputs)
@@ -724,13 +734,13 @@ class DeterministicFeatureExecutor:
             requirement.digest for requirement in artifact.fitted_state_requirements
         }:
             return self._failure(artifact, request, ExecutionOutcome.STATE_UNAVAILABLE, "FITTED_STATE_UNAVAILABLE")
-        evaluation_rows = RowSetIdentity.from_rows(request.execution_row_ids)
-        expected_training_rows = tuple(
-            sorted(
-                set(request.search_membership.row_ids)
-                - set(request.execution_row_ids)
-            )
-        )
+        execution_rows = RowSetIdentity.from_rows(request.execution_row_ids)
+        complement_rows = RowSetIdentity.from_rows(tuple(sorted(
+            set(request.search_membership.row_ids) - set(request.execution_row_ids)
+        ))) if artifact.fitted_state_requirements else execution_rows
+        training_transform = request.execution_role == "TRAINING_TRANSFORM"
+        expected_training = execution_rows if training_transform else complement_rows
+        expected_excluded = complement_rows if training_transform else execution_rows
         for requirement in artifact.fitted_state_requirements:
             state = supplied[requirement.digest]
             if (
@@ -742,8 +752,8 @@ class DeterministicFeatureExecutor:
                 or state.dataset_digest != requirement.dataset_digest
                 or state.schema_digest != requirement.schema_digest
                 or state.search_membership_digest != request.search_membership.digest
-                or state.training_membership.row_ids != expected_training_rows
-                or state.excluded_rows != evaluation_rows
+                or state.training_membership != expected_training
+                or state.excluded_rows != expected_excluded
                 or state.grouping_key_semantics
                 != requirement.grouping_key_semantics
                 or state.unseen_value_rule != requirement.unseen_value_rule
@@ -753,7 +763,7 @@ class DeterministicFeatureExecutor:
                 != requirement.operator_config_digest
             ):
                 return self._failure(artifact, request, ExecutionOutcome.REJECTED, "FITTED_STATE_CUSTODY_MISMATCH")
-            proof = ExclusionLineageAuthority().evaluate(state.exclusion_evidence, request.execution_row_ids)
+            proof = ExclusionLineageAuthority().evaluate(state.exclusion_evidence, expected_excluded.row_ids)
             if proof.status is not ExclusionProofStatus.PROVEN_CROSS_FITTED:
                 return self._failure(artifact, request, ExecutionOutcome.REJECTED, "FITTED_STATE_EXCLUSION_UNPROVEN")
 

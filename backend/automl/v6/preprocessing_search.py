@@ -32,9 +32,6 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 import scipy.sparse as sp
-from sklearn.metrics import log_loss, roc_auc_score, root_mean_squared_error
-from sklearn.model_selection import KFold, StratifiedKFold
-
 from .canonical import canonical_digest, to_primitive
 from .scientific_integrity import ScientificIntegrityError, is_scientific_integrity_failure
 from .contracts import MetricDirection, TaskType
@@ -82,6 +79,7 @@ class DevelopmentOOFFold:
     fold_train_row_ids: tuple[str, ...]
     fold_val_row_ids: tuple[str, ...]
     fold_digest: str
+    is_partial_temporal_coverage: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -90,12 +88,15 @@ class DevelopmentOOFFold:
             "fold_train_row_ids": list(self.fold_train_row_ids),
             "fold_val_row_ids": list(self.fold_val_row_ids),
             "fold_digest": self.fold_digest,
+            "is_partial_temporal_coverage": self.is_partial_temporal_coverage,
         }
 
 
 def validate_development_folds(
     folds: Sequence[DevelopmentOOFFold],
     outer_train_row_ids: Sequence[str],
+    *,
+    allow_partial_validation_coverage: bool = False,
 ) -> None:
     """Validate custody before fitting, including caller-supplied fold manifests."""
     row_ids = tuple(outer_train_row_ids)
@@ -123,8 +124,12 @@ def validate_development_folds(
         if train_ids & val_ids:
             raise SplitCustodyViolationError("Fold train and validation partitions overlap")
         validation_counts.update(fold.fold_val_row_ids)
-    if set(validation_counts) != allowed or any(count != 1 for count in validation_counts.values()):
-        raise SplitCustodyViolationError("Development validation folds must cover each row exactly once")
+    if not allow_partial_validation_coverage:
+        if set(validation_counts) != allowed or any(count != 1 for count in validation_counts.values()):
+            raise SplitCustodyViolationError("Development validation folds must cover each row exactly once")
+    else:
+        if not set(validation_counts).issubset(allowed) or any(count != 1 for count in validation_counts.values()):
+            raise SplitCustodyViolationError("Development validation folds must not contain duplicates and must be within development partition")
 
 
 def generate_development_folds(
@@ -134,8 +139,16 @@ def generate_development_folds(
     seed: int = 42,
     task_type: TaskType = TaskType.BINARY,
     targets: Sequence[Any] | None = None,
+    groups: Sequence[Any] | None = None,
+    split_policy: str = "IID",
+    temporal_order: Sequence[Any] | None = None,
+    temporal_embargo: float | int | None = None,
 ) -> tuple[DevelopmentOOFFold, ...]:
-    """Deterministically partitions outer_train row IDs into K disjoint development folds."""
+    """Deterministically partitions outer_train row IDs into K disjoint development folds.
+
+    Supports IID (Stratified/Standard KFold), GROUPED (GroupKFold), and TEMPORAL (TimeSeriesSplit).
+    Fails closed on combined metadata, missing class coverage, temporal boundary ties, or silent IID fallbacks.
+    """
     row_ids = tuple(str(r) for r in outer_train_row_ids)
     n_rows = len(row_ids)
     if len(set(row_ids)) != n_rows:
@@ -145,37 +158,131 @@ def generate_development_folds(
     if n_rows < 2:
         raise ValueError(f"At least 2 rows required for development folds, got {n_rows}")
 
+    # 1. Reject combined ambiguous metadata
+    if groups is not None and temporal_order is not None:
+        raise SplitCustodyViolationError(
+            "Ambiguous combined metadata: both groups and temporal_order are present. "
+            "Combined grouped and temporal splitting is rejected because no qualified joint split policy exists."
+        )
+
+    # 2. Reject silent fallback to IID if metadata indicates group or temporal structure
+    if split_policy in ("IID", "AUTO"):
+        if groups is not None or temporal_order is not None:
+            raise SplitCustodyViolationError(
+                f"Dataset specifies grouping or temporal metadata, but split policy is {split_policy!r}. "
+                "Silent fallback to IID is strictly forbidden; isolation cannot be guaranteed without explicit split policy ('GROUPED' or 'TEMPORAL')."
+            )
+
     k = max(2, min(num_folds, n_rows))
     indices = np.arange(n_rows)
+    order_indices = indices
 
-    # Use stratified split for classification when possible
-    splitter: Any
-    if task_type in {TaskType.BINARY, TaskType.MULTICLASS} and targets is not None:
-        # Check target class counts
-        unique_targets, counts = np.unique(targets, return_counts=True)
-        if len(unique_targets) >= 2 and min(counts) >= k:
-            splitter = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
+    if split_policy in ("GROUPED", "GroupKFold"):
+        if groups is None:
+            raise SplitCustodyViolationError("Grouped split policy requested but no groups provided")
+        if len(groups) != n_rows:
+            raise SplitCustodyViolationError(f"Groups length ({len(groups)}) must match row count ({n_rows})")
+        if any(g is None for g in groups):
+            raise SplitCustodyViolationError("Group metadata contains null/None entries; all rows must belong to a defined group")
+        unique_groups = sorted(set(groups))
+        if len(unique_groups) < k:
+            raise SplitCustodyViolationError(
+                f"Cannot form {k} grouped folds: only {len(unique_groups)} unique groups available (minimum {k} required)"
+            )
+        from sklearn.model_selection import GroupKFold
+        splitter = GroupKFold(n_splits=k)
+        splits = list(splitter.split(indices, targets, groups=groups))
+
+        # Check grouped custody and representative class coverage
+        all_targets = set(targets) if targets is not None else set()
+        for fold_idx, (train_idx, val_idx) in enumerate(splits):
+            train_g = {groups[i] for i in train_idx}
+            val_g = {groups[i] for i in val_idx}
+            if not train_g.isdisjoint(val_g):
+                raise SplitCustodyViolationError(
+                    f"Fold {fold_idx} grouped custody violated: train and validation share groups {train_g.intersection(val_g)}"
+                )
+            if targets is not None and task_type in (TaskType.BINARY, TaskType.MULTICLASS):
+                train_classes = {targets[i] for i in train_idx}
+                if train_classes != all_targets:
+                    missing_cls = all_targets - train_classes
+                    raise SplitCustodyViolationError(
+                        f"Fold {fold_idx} grouped partition lacks representative class coverage: "
+                        f"missing class(es) {missing_cls} in training fold."
+                    )
+                val_classes = {targets[i] for i in val_idx}
+                if not val_classes:
+                    raise SplitCustodyViolationError(
+                        f"Fold {fold_idx} validation partition has no targets."
+                    )
+
+    elif split_policy in ("TEMPORAL", "TimeSeriesSplit"):
+        if temporal_order is None:
+            raise SplitCustodyViolationError("Temporal split policy requested but no temporal_order provided")
+        if len(temporal_order) != n_rows:
+            raise SplitCustodyViolationError(f"Temporal order length ({len(temporal_order)}) must match row count ({n_rows})")
+        if any(t is None for t in temporal_order):
+            raise SplitCustodyViolationError("Temporal order metadata contains null/None timestamps")
+        order_indices = np.argsort(temporal_order)
+        from sklearn.model_selection import TimeSeriesSplit
+        splitter = TimeSeriesSplit(n_splits=k)
+        splits = list(splitter.split(order_indices))
+
+        # Check temporal custody: validation timestamps must strictly follow train timestamps
+        for fold_idx, (train_idx, val_idx) in enumerate(splits):
+            train_times = [temporal_order[order_indices[i]] for i in train_idx]
+            val_times = [temporal_order[order_indices[i]] for i in val_idx]
+            max_train = max(train_times)
+            min_val = min(val_times)
+            if max_train >= min_val:
+                if max_train == min_val:
+                    raise SplitCustodyViolationError(
+                        f"Fold {fold_idx} temporal tie violation: identical timestamp ({max_train}) "
+                        "spans both training and validation partitions without an embargo."
+                    )
+                else:
+                    raise SplitCustodyViolationError(
+                        f"Fold {fold_idx} temporal custody violated: train timestamp {max_train} exceeds validation timestamp {min_val}"
+                    )
+            if temporal_embargo is not None and temporal_embargo > 0:
+                gap = min_val - max_train
+                if gap < temporal_embargo:
+                    raise SplitCustodyViolationError(
+                        f"Fold {fold_idx} temporal embargo violated: gap ({gap}) is less than required embargo ({temporal_embargo})"
+                    )
+    elif split_policy == "IID":
+        from sklearn.model_selection import KFold, StratifiedKFold
+        if task_type in {TaskType.BINARY, TaskType.MULTICLASS} and targets is not None:
+            unique_targets, counts = np.unique(targets, return_counts=True)
+            if len(unique_targets) >= 2 and min(counts) >= k:
+                splitter = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
+            else:
+                splitter = KFold(n_splits=k, shuffle=True, random_state=seed)
         else:
             splitter = KFold(n_splits=k, shuffle=True, random_state=seed)
+        splits = list(splitter.split(indices, targets if isinstance(splitter, StratifiedKFold) else None))
     else:
-        splitter = KFold(n_splits=k, shuffle=True, random_state=seed)
-
-    splits = list(splitter.split(indices, targets if isinstance(splitter, StratifiedKFold) else None))
+        raise ValueError(f"Unsupported split policy: {split_policy}")
 
     folds: list[DevelopmentOOFFold] = []
     seen_val_ids: set[str] = set()
+    is_temporal = (split_policy in ("TEMPORAL", "TimeSeriesSplit"))
 
     for fold_idx, (train_idx, val_idx) in enumerate(splits):
-        fold_train_ids = tuple(row_ids[i] for i in train_idx)
-        fold_val_ids = tuple(row_ids[i] for i in val_idx)
+        if is_temporal:
+            fold_train_ids = tuple(row_ids[order_indices[i]] for i in train_idx)
+            fold_val_ids = tuple(row_ids[order_indices[i]] for i in val_idx)
+        else:
+            fold_train_ids = tuple(row_ids[i] for i in train_idx)
+            fold_val_ids = tuple(row_ids[i] for i in val_idx)
 
         # Invariant: fold train and fold val are disjoint
         s_train = set(fold_train_ids)
         s_val = set(fold_val_ids)
         if not s_train.isdisjoint(s_val):
-            raise ValueError(f"Fold {fold_idx} train and validation partitions overlap")
+            raise SplitCustodyViolationError(f"Fold {fold_idx} train and validation partitions overlap")
         if not seen_val_ids.isdisjoint(s_val):
-            raise ValueError(f"Fold {fold_idx} validation rows overlap with previous folds")
+            raise SplitCustodyViolationError(f"Fold {fold_idx} validation rows overlap with previous folds")
 
         seen_val_ids.update(s_val)
 
@@ -186,6 +293,7 @@ def generate_development_folds(
             "train_row_ids": list(fold_train_ids),
             "val_row_ids": list(fold_val_ids),
             "seed": seed,
+            "split_policy": split_policy,
         }
         f_digest = canonical_digest(digest_input)
 
@@ -196,12 +304,16 @@ def generate_development_folds(
                 fold_train_row_ids=fold_train_ids,
                 fold_val_row_ids=fold_val_ids,
                 fold_digest=f_digest,
+                is_partial_temporal_coverage=is_temporal,
             )
         )
 
-    # Invariant: all rows are covered exactly once across validation folds
-    if seen_val_ids != set(row_ids):
-        raise ValueError("Union of fold validation partitions does not equal outer_train rows")
+    # Invariant: all rows are covered exactly once across validation folds for non-temporal splits
+    if not is_temporal:
+        if seen_val_ids != set(row_ids):
+            raise SplitCustodyViolationError("Union of fold validation partitions does not equal outer_train rows")
+
+    return tuple(folds)
 
     return tuple(folds)
 
@@ -239,6 +351,35 @@ def compute_metric_score(
         if preds_arr.ndim not in (1, 2):
             raise ValueError("Classification predictions must be a vector or matrix")
 
+    if task_type in (TaskType.BINARY, TaskType.MULTICLASS):
+        if len(labels) < 2 or (task_type is TaskType.BINARY and len(labels) != 2):
+            raise ValueError("Classification metric requires a complete class order")
+        if preds_arr.ndim not in (1, 2):
+            raise ValueError("Classification predictions must be a vector or matrix")
+        if preds_arr.ndim == 2 or metric_name in ("log_loss", "roc_auc"):
+            if not np.all(np.isfinite(preds_arr)) or np.any(preds_arr < 0) or np.any(preds_arr > 1):
+                raise ValueError("Probability predictions must be finite and within [0, 1]")
+            if preds_arr.ndim == 2:
+                if preds_arr.shape[1] != len(labels) or not np.allclose(preds_arr.sum(axis=1), 1.0, rtol=0.0, atol=1e-8):
+                    raise ValueError("Probability columns must match class order and rows must sum to one")
+            elif task_type is TaskType.MULTICLASS:
+                raise ValueError("Multiclass probabilities must be a matrix")
+
+    if task_type is TaskType.REGRESSION:
+        if preds_arr.ndim not in (1, 2) or (preds_arr.ndim == 2 and preds_arr.shape[1] != 1):
+            raise ValueError("Regression predictions must contain exactly one scalar per row")
+        if not np.all(np.isfinite(preds_arr)):
+            raise ValueError("Regression predictions must be finite")
+
+    from sklearn.metrics import (
+        accuracy_score,
+        balanced_accuracy_score,
+        log_loss,
+        mean_absolute_error,
+        roc_auc_score,
+        root_mean_squared_error,
+    )
+
     if metric_name == "roc_auc":
         if task_type is not TaskType.BINARY:
             raise ValueError("roc_auc is only supported for binary classification")
@@ -261,9 +402,33 @@ def compute_metric_score(
         # declared order, including reversed binary and nonzero numeric labels.
         score = float(log_loss(encoded_targets, probs, labels=list(range(len(labels)))))
 
+    elif metric_name == "balanced_accuracy":
+        if task_type not in (TaskType.BINARY, TaskType.MULTICLASS):
+            raise ValueError(f"balanced_accuracy unsupported for {task_type}")
+        if preds_arr.ndim == 2:
+            pred_classes = np.argmax(preds_arr, axis=1)
+        else:
+            pred_classes = np.array([1 if p >= 0.5 else 0 for p in preds_arr])
+        score = float(balanced_accuracy_score(encoded_targets, pred_classes))
+
+    elif metric_name == "accuracy":
+        if task_type not in (TaskType.BINARY, TaskType.MULTICLASS):
+            raise ValueError(f"accuracy unsupported for {task_type}")
+        if preds_arr.ndim == 2:
+            pred_classes = np.argmax(preds_arr, axis=1)
+        else:
+            pred_classes = np.array([1 if p >= 0.5 else 0 for p in preds_arr])
+        score = float(accuracy_score(encoded_targets, pred_classes))
+
     elif metric_name == "rmse":
         preds_1d = preds_arr[:, 0] if preds_arr.ndim == 2 else preds_arr
         score = float(root_mean_squared_error([float(v) for v in y_true], preds_1d))
+
+    elif metric_name == "mae":
+        if task_type is not TaskType.REGRESSION:
+            raise ValueError(f"mae unsupported for {task_type}")
+        preds_1d = preds_arr[:, 0] if preds_arr.ndim == 2 else preds_arr
+        score = float(mean_absolute_error([float(v) for v in y_true], preds_1d))
     else:
         raise ValueError(f"Unsupported metric: {metric_name} for task {task_type}")
 
@@ -417,8 +582,9 @@ class SurvivorRecipeDescriptor:
     program: PreprocessingProgram
     champion_for_probe_families: tuple[str, ...]
     best_probe_id: str
-    best_metric_value: float
+    best_metric_value: float | None
     selection_reason: str
+    empirical_evaluation_status: str = "PLANNED_STRUCTURAL_ONLY"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -429,6 +595,7 @@ class SurvivorRecipeDescriptor:
             "best_probe_id": self.best_probe_id,
             "best_metric_value": self.best_metric_value,
             "selection_reason": self.selection_reason,
+            "empirical_evaluation_status": self.empirical_evaluation_status,
         }
 
 

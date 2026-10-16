@@ -109,15 +109,20 @@ class LearnerCapabilityDescriptor:
 
 
 def _safe_pkg_version(module_name: str) -> str:
-    """Safely extracts package version if available without throwing."""
+    """Safely extracts package version if available without loading heavy C shared libraries."""
+    dist_name = "scikit-learn" if module_name == "sklearn" else module_name
+    try:
+        import importlib.metadata
+        return str(importlib.metadata.version(dist_name))
+    except Exception:
+        pass
     try:
         mod = sys.modules.get(module_name)
-        if mod is None:
-            import importlib
-            mod = importlib.import_module(module_name)
-        return str(getattr(mod, "__version__", "unknown"))
+        if mod is not None:
+            return str(getattr(mod, "__version__", "unknown"))
     except Exception:
-        return "unavailable"
+        pass
+    return "unavailable"
 
 
 # ============================================================================
@@ -180,6 +185,18 @@ def build_catboost_space() -> HyperparameterSpace:
             IntegerParameter(name="depth", min_val=3, max_val=8, default=6, description="Oblivious tree depth"),
             FloatParameter(name="learning_rate", min_val=0.01, max_val=0.3, default=0.08, log_scale=True, description="Learning rate"),
             FloatParameter(name="l2_leaf_reg", min_val=1.0, max_val=10.0, default=3.0, description="L2 regularization on leaf values"),
+        ),
+    )
+
+
+def build_decision_tree_space() -> HyperparameterSpace:
+    return HyperparameterSpace(
+        learner_id="decision_tree",
+        parameters=(
+            IntegerParameter(name="max_depth", min_val=1, max_val=20, default=5, description="Maximum tree depth"),
+            IntegerParameter(name="min_samples_split", min_val=2, max_val=20, default=2, description="Min samples to split an internal node"),
+            IntegerParameter(name="min_samples_leaf", min_val=1, max_val=10, default=1, description="Min samples per leaf"),
+            CategoricalParameter(name="criterion", allowed_values=("gini", "entropy", "log_loss"), default="gini", description="Split quality criterion"),
         ),
     )
 
@@ -433,6 +450,28 @@ def build_default_learner_registry() -> LearnerCapabilityRegistry:
             hyperparameter_schema_version="vixana.v6.hp.random-forest/1.0",
             adapter_identity="STUB_NO_ADAPTER",
         ),
+        # 9. Decision Tree (Admitted Empirical Tree Baseline)
+        LearnerCapabilityDescriptor(
+            learner_id="decision_tree",
+            display_name="Decision Tree",
+            implementation_id="sklearn.tree.DecisionTreeClassifier",
+            implementation_version=sklearn_version,
+            supported_task_types=(TaskType.BINARY, TaskType.MULTICLASS, TaskType.REGRESSION),
+            supports_dense=True,
+            supports_sparse=True,
+            supports_native_categorical=False,
+            supports_missing_values=False,
+            requires_finite_values=True,
+            probability_support=True,
+            multiclass_support=True,
+            regression_support=True,
+            deterministic_seed_support=True,
+            thread_control_support=False,
+            resource_profile=LearnerResourceProfile(memory_multiplier=2.0, expected_threads=1),
+            availability_status=LearnerAvailabilityStatus.AVAILABLE,
+            hyperparameter_schema_version="vixana.v6.hp.decision-tree/1.0",
+            adapter_identity="backend.automl.v6.learner_adapters.DecisionTreeLearnerAdapter",
+        ),
     )
 
     spaces = (
@@ -441,6 +480,7 @@ def build_default_learner_registry() -> LearnerCapabilityRegistry:
         build_hist_gbdt_space(),
         build_extra_trees_space(),
         build_catboost_space(),
+        build_decision_tree_space(),
         build_stub_space("lightgbm"),
         build_stub_space("xgboost"),
         build_stub_space("random_forest"),

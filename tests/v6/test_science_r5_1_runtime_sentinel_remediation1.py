@@ -15,8 +15,8 @@ import json
 import sys
 from pathlib import Path
 
-SCIENCE_PATH = Path("/home/shady/Vixana-V6-science")
-AUTOM_PATH = Path("/home/shady/Vixana-V6-automl")
+SCIENCE_PATH = Path(__file__).resolve().parents[2]
+AUTOM_PATH = SCIENCE_PATH
 
 if str(SCIENCE_PATH) not in sys.path:
     sys.path.insert(0, str(SCIENCE_PATH))

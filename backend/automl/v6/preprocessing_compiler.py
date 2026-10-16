@@ -202,8 +202,6 @@ class PreprocessingCompiler:
                     # settings. Accepting another value would produce evidence
                     # for a different pipeline than the declared program.
                     fixed_settings = {
-                        "NUMERIC_IMPUTE_MEDIAN": {"add_indicator": False},
-                        "NUMERIC_IMPUTE_MEAN": {"add_indicator": False},
                         "NUMERIC_ROBUST_SCALE": {"quantile_range": (25.0, 75.0)},
                         "CATEGORICAL_ONE_HOT": {"handle_unknown": "ignore"},
                         "PCA_VAR_95": {"n_components": 0.95, "svd_solver": "full"},

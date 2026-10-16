@@ -41,7 +41,6 @@ from .gate4_policies import (
 )
 from .gate4_types import AdmissionStatus, ExecutionOutcome, Origin
 from .lineage import RowSetIdentity
-from .v6_mainline_contracts import SelectedFeatureRepresentation
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,11 +62,17 @@ class DeterministicFeatureProgramGeneratorV1:
         grammar_policy: FeatureGrammarPolicy | None = None,
         cost_policy: StaticFeatureCostPolicy | None = None,
         max_cost_ceiling: int = 100,
+        enable_arithmetic: bool = False,
     ) -> None:
         self._grammar_policy = grammar_policy or FeatureGrammarPolicy()
         self._cost_policy = cost_policy or StaticFeatureCostPolicy()
         self._max_cost_ceiling = max_cost_ceiling
+        self._enable_arithmetic = enable_arithmetic
         self._admission = FeatureAdmissionAuthority(self._grammar_policy)
+
+    @property
+    def enable_arithmetic(self) -> bool:
+        return self._enable_arithmetic
 
     @property
     def grammar_policy(self) -> FeatureGrammarPolicy:
@@ -130,11 +135,16 @@ class DeterministicFeatureProgramGeneratorV1:
         inner_fit_targets: Sequence[Any],
         task_type: TaskType,
         target_k: int = 8,
+        include_arithmetic: bool | None = None,
     ) -> GeneratorYieldResult:
         """Generates up to target_k unique, valid, cost-admitted FeaturePrograms."""
+        use_arithmetic = self._enable_arithmetic if include_arithmetic is None else include_arithmetic
         ranked_cols = self.rank_source_columns(schema, inner_fit_features, inner_fit_targets, task_type)
         numeric_cols = [
             c for c in ranked_cols if schema.binding(c).value_type is FeatureValueType.NUMERIC
+        ]
+        categorical_cols = [
+            c for c in ranked_cols if schema.binding(c).value_type is FeatureValueType.CATEGORICAL
         ]
 
         proposals: list[FeatureProgram] = []
@@ -163,6 +173,67 @@ class DeterministicFeatureProgramGeneratorV1:
             seen_digests.add(prog.digest)
             proposals.append(prog)
             return True
+
+        # Candidate Family 0: IS_MISSING on columns with observed missingness
+        cols_with_missing = []
+        for col in schema.columns:
+            if col.column_id in schema.protected_columns:
+                continue
+            vals = inner_fit_features.get(col.column_id, ())
+            if any(v is None or (isinstance(v, float) and math.isnan(v)) for v in vals):
+                cols_with_missing.append(col.column_id)
+
+        for idx, col in enumerate(cols_with_missing):
+            if len(proposals) >= target_k:
+                break
+            node_id = f"missing_{col}"
+            prog = FeatureProgram(
+                program_id=f"det_missing_{idx}_{col}",
+                grammar_version=self._grammar_policy.grammar_version,
+                input_columns=(col,),
+                nodes=(
+                    ProgramNode(
+                        node_id=node_id,
+                        operator_id="IS_MISSING",
+                        input_refs=(f"column:{col}",),
+                        output_type=FeatureValueType.BOOLEAN,
+                    ),
+                ),
+                output_node_id=node_id,
+                origin=Origin.DETERMINISTIC,
+            )
+            try_add(prog)
+
+        # Candidate Family 0b: CATEGORICAL_CROSS for bounded cardinality pairs (|V1| * |V2| <= 50)
+        for i in range(len(categorical_cols)):
+            if len(proposals) >= target_k:
+                break
+            for j in range(i + 1, len(categorical_cols)):
+                if len(proposals) >= target_k:
+                    break
+                col_a, col_b = categorical_cols[i], categorical_cols[j]
+                vals_a = inner_fit_features.get(col_a, ())
+                vals_b = inner_fit_features.get(col_b, ())
+                card_a = len({v for v in vals_a if v is not None})
+                card_b = len({v for v in vals_b if v is not None})
+                if card_a * card_b <= 50:
+                    node_id = f"cross_{col_a}_{col_b}"
+                    prog = FeatureProgram(
+                        program_id=f"det_cross_{i}_{j}",
+                        grammar_version=self._grammar_policy.grammar_version,
+                        input_columns=(col_a, col_b),
+                        nodes=(
+                            ProgramNode(
+                                node_id=node_id,
+                                operator_id="CATEGORICAL_CROSS",
+                                input_refs=(f"column:{col_a}", f"column:{col_b}"),
+                                output_type=FeatureValueType.CATEGORICAL,
+                            ),
+                        ),
+                        output_node_id=node_id,
+                        origin=Origin.DETERMINISTIC,
+                    )
+                    try_add(prog)
 
         # Candidate Family 1: SAFE_DIVIDE ratios on top numeric pairs
         for i in range(len(numeric_cols)):
@@ -263,6 +334,58 @@ class DeterministicFeatureProgramGeneratorV1:
                 origin=Origin.DETERMINISTIC,
             )
             try_add(prog)
+
+        # Candidate Family 5 & 6: Nonredundant ADD and SUBTRACT arithmetic (when enabled)
+        if use_arithmetic:
+            for i in range(len(numeric_cols)):
+                if len(proposals) >= target_k:
+                    break
+                for j in range(i + 1, len(numeric_cols)):
+                    if len(proposals) >= target_k:
+                        break
+                    col_a, col_b = numeric_cols[i], numeric_cols[j]
+                    node_id = f"add_{col_a}_{col_b}"
+                    prog = FeatureProgram(
+                        program_id=f"det_add_{i}_{j}",
+                        grammar_version=self._grammar_policy.grammar_version,
+                        input_columns=(col_a, col_b),
+                        nodes=(
+                            ProgramNode(
+                                node_id=node_id,
+                                operator_id="ADD",
+                                input_refs=(f"column:{col_a}", f"column:{col_b}"),
+                                output_type=FeatureValueType.NUMERIC,
+                            ),
+                        ),
+                        output_node_id=node_id,
+                        origin=Origin.DETERMINISTIC,
+                    )
+                    try_add(prog)
+
+            for i in range(len(numeric_cols)):
+                if len(proposals) >= target_k:
+                    break
+                for j in range(i + 1, len(numeric_cols)):
+                    if len(proposals) >= target_k:
+                        break
+                    col_a, col_b = numeric_cols[i], numeric_cols[j]
+                    node_id = f"sub_{col_a}_{col_b}"
+                    prog = FeatureProgram(
+                        program_id=f"det_sub_{i}_{j}",
+                        grammar_version=self._grammar_policy.grammar_version,
+                        input_columns=(col_a, col_b),
+                        nodes=(
+                            ProgramNode(
+                                node_id=node_id,
+                                operator_id="SUBTRACT",
+                                input_refs=(f"column:{col_a}", f"column:{col_b}"),
+                                output_type=FeatureValueType.NUMERIC,
+                            ),
+                        ),
+                        output_node_id=node_id,
+                        origin=Origin.DETERMINISTIC,
+                    )
+                    try_add(prog)
 
         status = (
             "COMPLETE_K8"

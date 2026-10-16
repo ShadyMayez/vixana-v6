@@ -1133,6 +1133,151 @@ class CatBoostLearnerAdapter:
         return joblib.load(source)
 
 
+DEFAULT_DECISION_TREE_CONFIG: dict[str, object] = {
+    "max_depth": 5,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "criterion": "gini",
+}
+
+
+class DecisionTreeLearnerAdapter:
+    """Concrete adapter for sklearn DecisionTreeClassifier and DecisionTreeRegressor.
+
+    Estimator import and construction are strictly deferred to fit boundary.
+    """
+
+    def __init__(
+        self,
+        *,
+        learner_id: str = "decision_tree",
+        configuration: Mapping[str, object] | None = None,
+        seed: int = 20260917,
+        thread_limit: int = 1,
+        task_type: TaskType = TaskType.BINARY,
+    ) -> None:
+        if learner_id != "decision_tree":
+            raise ValueError(f"DecisionTreeLearnerAdapter only supports learner_id 'decision_tree', got {learner_id!r}")
+        if seed < 0:
+            raise ValueError("seed must be non-negative")
+        self._learner_id = learner_id
+        self._task_type = task_type
+        merged_config = dict(DEFAULT_DECISION_TREE_CONFIG)
+        if configuration is not None:
+            merged_config.update(dict(configuration))
+        self._configuration = merged_config
+        self._seed = seed
+        self._thread_limit = thread_limit
+        self._fit_called = False
+
+    @property
+    def learner_id(self) -> str:
+        return self._learner_id
+
+    @property
+    def configuration(self) -> dict[str, object]:
+        return dict(self._configuration)
+
+    @property
+    def seed(self) -> int:
+        return self._seed
+
+    @property
+    def thread_limit(self) -> int:
+        return self._thread_limit
+
+    @property
+    def fit_called(self) -> bool:
+        return self._fit_called
+
+    @property
+    def concrete_estimator_class(self) -> str:
+        if self._task_type is TaskType.REGRESSION:
+            return "sklearn.tree.DecisionTreeRegressor"
+        return "sklearn.tree.DecisionTreeClassifier"
+
+    @property
+    def configuration_digest(self) -> str:
+        return canonical_digest(
+            {
+                "learner_id": self._learner_id,
+                "configuration": self._configuration,
+                "seed": self._seed,
+                "thread_limit": self._thread_limit,
+            }
+        )
+
+    def availability(self) -> LearnerAvailability:
+        available = importlib.util.find_spec("sklearn") is not None
+        return LearnerAvailability.AVAILABLE if available else LearnerAvailability.UNAVAILABLE
+
+    def fit(
+        self,
+        *,
+        X: Any = None,
+        y: Any = None,
+        bundle: Any = None,
+    ) -> Any:
+        if bundle is not None:
+            X = bundle.train_features
+            y = bundle.train_targets
+        if X is None or y is None:
+            raise ValueError("fit requires training features X and targets y (or bundle)")
+
+        self._fit_called = True
+        max_depth = self._configuration.get("max_depth")
+        if max_depth is not None:
+            max_depth = int(max_depth)
+        min_samples_split = int(self._configuration.get("min_samples_split", 2))
+        min_samples_leaf = int(self._configuration.get("min_samples_leaf", 1))
+
+        if self._task_type is TaskType.REGRESSION:
+            from sklearn.tree import DecisionTreeRegressor
+            estimator = DecisionTreeRegressor(
+                max_depth=max_depth,
+                min_samples_split=min_samples_split,
+                min_samples_leaf=min_samples_leaf,
+                random_state=self._seed,
+            )
+            guarded_backend_fit(estimator, X, y)
+            return estimator
+
+        from sklearn.tree import DecisionTreeClassifier
+        criterion = str(self._configuration.get("criterion", "gini"))
+        estimator = DecisionTreeClassifier(
+            max_depth=max_depth,
+            min_samples_split=min_samples_split,
+            min_samples_leaf=min_samples_leaf,
+            criterion=criterion,
+            random_state=self._seed,
+        )
+        guarded_backend_fit(estimator, X, y)
+        return estimator
+
+    def predict(
+        self,
+        fitted: Any,
+        X: Any,
+    ) -> tuple[tuple[tuple[float, ...], ...], tuple[str, ...]]:
+        if self._task_type is TaskType.REGRESSION:
+            preds = fitted.predict(X)
+            values = tuple((float(p),) for p in preds)
+            return values, ()
+        probs = fitted.predict_proba(X)
+        classes = tuple(str(c) for c in fitted.classes_)
+        values = tuple(tuple(float(p) for p in row) for row in probs)
+        return values, classes
+
+    def save(self, fitted: Any, destination: str) -> str:
+        import joblib
+        joblib.dump(fitted, destination)
+        return destination
+
+    def load(self, source: str) -> Any:
+        import joblib
+        return joblib.load(source)
+
+
 LinearBaselineLearnerAdapter = LogisticRegressionLearnerAdapter
 
 
@@ -1140,6 +1285,8 @@ def resolve_learner_adapter(learner_id: str) -> type[Any]:
     """Resolve concrete LearnerAdapter class for learner_id from fixed production registry."""
     if learner_id in ("logistic_regression", "ridge_regression", "linear_baseline"):
         return LogisticRegressionLearnerAdapter
+    if learner_id == "decision_tree":
+        return DecisionTreeLearnerAdapter
     if learner_id == "hist_gradient_boosting":
         return HistGradientBoostingLearnerAdapter
     if learner_id == "extra_trees":

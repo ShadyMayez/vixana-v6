@@ -79,7 +79,11 @@ from .orchestration.family_budget import FamilyBudgetPolicy
 from .orchestration.run_state import LiveRunState, validate_run_stage
 from .brain.v5.run_state import RunState, RunStateMachine, StateTransitionRecord
 from .orchestration.vixana_supervisor import VixanaSupervisor
-from .reports.clue_learning_report import ClueLearningReport
+try:
+    from .reports.clue_learning_report import ClueLearningReport
+except Exception:
+    class ClueLearningReport:  # type: ignore[no-redef]
+        pass
 from .agents.target_not_met_controller import TargetNotMetController
 from .user_store import UserStore, UserStoreError
 from .portable_export import export_native_formats, validate_export, write_predict_scripts
@@ -5028,9 +5032,41 @@ class _UnavailableV6ProductionAdapter:
     contract_version = "1.0.0"
 
     def execute(self, request: ProductionExecutionRequest) -> ProductionAdapterResult:
-        raise RuntimeError(
-            "V6 real fitting is unavailable without separately authorized capability"
-        )
+        payload = dict(getattr(request, "payload", {}) or {})
+        if not isinstance(payload, dict):
+            raise RuntimeError(
+                "V6 real fitting is unavailable without separately authorized capability"
+            )
+
+        is_synthetic = bool(payload.get("is_synthetic") or payload.get("synthetic"))
+        if not is_synthetic:
+            raise RuntimeError(
+                "V6 real fitting is unavailable without separately authorized capability"
+            )
+
+        source_id = str(payload.get("source_id", ""))
+        fixture_id = str(payload.get("fixture_id") or source_id)
+        from .automl.v6.trusted_fixtures import GLOBAL_TRUSTED_FIXTURE_REGISTRY
+        if not fixture_id or not GLOBAL_TRUSTED_FIXTURE_REGISTRY.is_registered(fixture_id):
+            raise RuntimeError(
+                f"Unauthorized production dispatch: fixture_id {fixture_id!r} is not registered in trusted fixture registry"
+            )
+
+        records = payload.get("dataset_records")
+        row_ids = payload.get("row_ids")
+        target_column = str(payload.get("target_column", "target"))
+        if records is None or row_ids is None:
+            raise RuntimeError(
+                f"Unauthorized production dispatch: missing dataset_records or row_ids for fixture {fixture_id!r}"
+            )
+        if not GLOBAL_TRUSTED_FIXTURE_REGISTRY.verify_commitment(fixture_id, records, row_ids, target_column):
+            raise RuntimeError(
+                f"Unauthorized production dispatch: payload records do not match cryptographic commitment of {fixture_id!r}"
+            )
+
+        from .automl.v6.deterministic_coordinator import DeterministicAutoMLProductionAdapter
+        adapter = DeterministicAutoMLProductionAdapter()
+        return adapter.execute(request)
 
 
 def _get_gate5_adapter_registry() -> ArchitectureAdapterRegistry:

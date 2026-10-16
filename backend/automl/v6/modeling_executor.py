@@ -624,6 +624,8 @@ class ModelingExecutor:
         thread_limit: int | None = None,
     ) -> FittedModel:
         """Executes model fitting with mandatory static compiler verification and runtime isolation."""
+        raise PermissionError("DIRECT_MODEL_FIT_DISABLED: use an authorized coordinator/supervisor route")
+
         registry = capability_registry or DEFAULT_LEARNER_CAPABILITY_REGISTRY
 
         # 1. Mandatory Static Compatibility Compilation Gate (Fail-Closed)
@@ -666,11 +668,8 @@ class ModelingExecutor:
                 uniques = sorted({str(y) for y in train_y_list})
                 class_labels = tuple(uniques)
 
-            label_to_idx = {lbl: i for i, lbl in enumerate(class_labels)}
-            try:
-                train_targets_arr = np.array([label_to_idx[str(y)] for y in train_y_list], dtype=np.int64)
-            except KeyError as exc:
-                raise ValueError(f"Target value {exc} not in class_labels {class_labels}") from exc
+            from .prediction_contracts import encode_targets
+            train_targets_arr = encode_targets(train_y_list, class_labels)
 
         # Both the caller's search budget and the resource policy are ceilings.
         # A policy cannot silently widen a tighter per-search budget.
@@ -727,6 +726,9 @@ class ModelingExecutor:
                 "memory_limit_bytes": compilation.estimated_peak_memory_bytes,
             }
 
+            from .canonical import canonical_digest
+            req_payload["worker_request_digest"] = canonical_digest(req_payload)
+
             with open(request_path, "w", encoding="utf-8") as f:
                 json.dump(req_payload, f, indent=2)
 
@@ -751,6 +753,9 @@ class ModelingExecutor:
                 env["MKL_NUM_THREADS"] = str(thread_limit)
                 env["OPENBLAS_NUM_THREADS"] = str(thread_limit)
                 env["NUMEXPR_NUM_THREADS"] = str(thread_limit)
+                env["VECLIB_MAXIMUM_THREADS"] = str(thread_limit)
+                env["BLIS_NUM_THREADS"] = str(thread_limit)
+                env["JOBLIB_NUM_THREADS"] = str(thread_limit)
 
                 try:
                     proc = subprocess.run(

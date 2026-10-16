@@ -8,13 +8,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from scripts.successor_preparation.unified_repo_binding_v1 import UNIFIED_REPO_ROOT
 from typing import Any, Dict, List, Optional
 
 
 class ProbeMode(str, Enum):
-    """Exclusively fixed, harmless worker probe modes.
-    No arbitrary learner execution, user command strings, or unbounded loops are accepted.
-    """
+    """Fixed sandbox modes; Ridge fitting additionally requires a single-use permit."""
     NOOP = "noop"
     RUNTIME_IMPORT = "runtime_import"
     CGROUP_READ = "cgroup_read"
@@ -25,6 +24,9 @@ class ProbeMode(str, Enum):
     INSPECT_DEVICES = "inspect_devices"
     DESCENDANT_SPAWN = "descendant_spawn"
     DESCENDANT_ALLOCATE_BYTES = "descendant_allocate_bytes"
+    NO_FIT_ATTESTATION = "no_fit_attestation"
+    GUARDED_RIDGE_DRY_RUN = "guarded_ridge_dry_run"
+    GUARDED_RIDGE_FIT = "guarded_ridge_fit"
 
 
 class RemediationOutcome(str, Enum):
@@ -67,8 +69,8 @@ class SandboxPolicy:
 
     # Paths (canonical, pinned checkouts)
     python_bin: Path = Path("/srv/vixana/backend/.venv312/bin/python3")
-    science_path: Path = Path("/home/shady/Vixana-V6-science")
-    modeling_path: Path = Path("/home/shady/Vixana-V6-automl")
+    science_path: Path = UNIFIED_REPO_ROOT
+    modeling_path: Path = UNIFIED_REPO_ROOT
 
     # Output capture bounds (must be positive)
     max_output_capture_bytes: int = 100 * 1024                # 100 KiB max capture
@@ -126,10 +128,10 @@ class SandboxPolicy:
             raise FileNotFoundError(f"Modeling path not found at {self.modeling_path}")
         if self.python_bin != Path("/srv/vixana/backend/.venv312/bin/python3"):
             raise ValueError("python_bin must be the pinned probe interpreter")
-        if self.science_path.resolve() != Path("/home/shady/Vixana-V6-science"):
-            raise ValueError("science_path must be the pinned Science checkout")
-        if self.modeling_path.resolve() != Path("/home/shady/Vixana-V6-automl"):
-            raise ValueError("modeling_path must be the pinned Modeling checkout")
+        if self.science_path.resolve() != UNIFIED_REPO_ROOT:
+            raise ValueError("science_path must be the reviewed unified checkout")
+        if self.modeling_path.resolve() != UNIFIED_REPO_ROOT:
+            raise ValueError("modeling_path must be the reviewed unified checkout")
 
 
 @dataclass(frozen=True)
@@ -148,7 +150,10 @@ class ProbeRequest:
             encoded = json.dumps(self.params, allow_nan=False)
         except (TypeError, ValueError) as exc:
             raise ValueError("probe params must be finite JSON primitives") from exc
-        if len(encoded.encode("utf-8")) > 4096:
+        request_ceiling = 65536 if self.mode in (
+            ProbeMode.GUARDED_RIDGE_DRY_RUN, ProbeMode.GUARDED_RIDGE_FIT,
+        ) else 4096
+        if len(encoded.encode("utf-8")) > request_ceiling:
             raise ValueError("probe params exceed the bounded request size")
         allowed = {
             ProbeMode.ALLOCATE_BYTES: {"bytes"},
@@ -156,6 +161,9 @@ class ProbeRequest:
             ProbeMode.NETWORK_CONNECT: {"host", "port"},
             ProbeMode.DESCENDANT_SPAWN: {"sleep_seconds"},
             ProbeMode.DESCENDANT_ALLOCATE_BYTES: {"bytes", "generation"},
+            ProbeMode.NO_FIT_ATTESTATION: {"attestation"},
+            ProbeMode.GUARDED_RIDGE_DRY_RUN: {"request"},
+            ProbeMode.GUARDED_RIDGE_FIT: {"request"},
         }.get(self.mode, set())
         if set(self.params) - allowed:
             raise ValueError("unexpected parameters for fixed probe mode")
@@ -201,6 +209,16 @@ class ProbeRequest:
                 raise ValueError("DESCENDANT_ALLOCATE_BYTES requires bytes in (0, 80MiB]")
             if self.params.get("generation") not in ("child", "grandchild"):
                 raise ValueError("DESCENDANT_ALLOCATE_BYTES requires child or grandchild generation")
+        elif self.mode == ProbeMode.NO_FIT_ATTESTATION:
+            from scripts.successor_preparation.science_r5_1_worker_attestation1 import validate_attestation_envelope
+            if set(self.params) != {"attestation"}:
+                raise ValueError("NO_FIT_ATTESTATION requires one closed attestation envelope")
+            validate_attestation_envelope(self.params["attestation"])
+        elif self.mode in (ProbeMode.GUARDED_RIDGE_DRY_RUN, ProbeMode.GUARDED_RIDGE_FIT):
+            from scripts.successor_preparation.science_r5_1_guarded_ridge_smoke_handoff1 import validate_guarded_ridge_request
+            if set(self.params) != {"request"}:
+                raise ValueError("guarded Ridge mode requires one closed request")
+            validate_guarded_ridge_request(self.params["request"])
 
 
 @dataclass(frozen=True)

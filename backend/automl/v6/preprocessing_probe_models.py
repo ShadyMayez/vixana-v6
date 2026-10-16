@@ -17,14 +17,6 @@ from typing import Any, Sequence
 
 import numpy as np
 import scipy.sparse as sp
-from sklearn.ensemble import (
-    ExtraTreesClassifier,
-    ExtraTreesRegressor,
-    HistGradientBoostingClassifier,
-    HistGradientBoostingRegressor,
-)
-from sklearn.linear_model import LogisticRegression, Ridge
-
 from .canonical import canonical_digest, to_primitive
 from .contracts import TaskType
 from .preprocessing_executor import MaterializedFeatureView
@@ -129,6 +121,8 @@ def fit_probe_model(
     max_allowed_bytes: int | None = None,
 ) -> Any:
     """Fits a deterministic probe estimator on a materialized feature view."""
+    raise PermissionError("DIRECT_PROBE_FIT_DISABLED: no supervisor-bound execution authority contract")
+
     # Obtain dense or sparse matrix
     if train_view.is_sparse and probe.supports_sparse:
         train_X = train_view.sparse_matrix
@@ -145,6 +139,7 @@ def fit_probe_model(
     params = probe.default_parameters
 
     if probe.family is ProbeFamily.LINEAR:
+        from sklearn.linear_model import LogisticRegression, Ridge
         if task_type is TaskType.REGRESSION:
             model = Ridge(alpha=float(params.get("alpha", 1.0)), random_state=seed)
         else:
@@ -157,6 +152,7 @@ def fit_probe_model(
         return model
 
     if probe.family is ProbeFamily.TREE_GBDT:
+        from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
         cat_indices = list(train_view.native_categorical_indices) if train_view.has_native_categoricals else None
         if task_type is TaskType.REGRESSION:
             model = HistGradientBoostingRegressor(
@@ -178,6 +174,7 @@ def fit_probe_model(
         return model
 
     if probe.family is ProbeFamily.TREE_FOREST:
+        from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor
         if task_type is TaskType.REGRESSION:
             model = ExtraTreesRegressor(
                 n_estimators=int(params.get("n_estimators", 25)),

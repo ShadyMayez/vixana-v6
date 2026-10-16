@@ -25,8 +25,8 @@ import sys
 import time
 from pathlib import Path
 
-SCIENCE_PATH = Path("/home/shady/Vixana-V6-science")
-AUTOM_PATH = Path("/home/shady/Vixana-V6-automl")
+SCIENCE_PATH = Path(__file__).resolve().parents[2]
+AUTOM_PATH = SCIENCE_PATH
 
 if str(SCIENCE_PATH) not in sys.path:
     sys.path.insert(0, str(SCIENCE_PATH))
@@ -34,6 +34,7 @@ if str(AUTOM_PATH) not in sys.path:
     sys.path.insert(0, str(AUTOM_PATH))
 
 import pytest
+from scripts.successor_preparation.unified_repo_binding_v1 import EXPECTED_SCIENCE_SOURCE_SHA256
 
 from scripts.successor_preparation.science_r5_1_resource_sandbox_remediation1 import (
     ExecutionResult,
@@ -120,6 +121,18 @@ def test_request_validation_and_clamping() -> None:
     with pytest.raises(ValueError, match="clamped to max"):
         ProbeRequest(mode=ProbeMode.ALLOCATE_BYTES, params={"bytes": 500 * 1024 * 1024}).validate()
 
+    # No caller can select an unreviewed learner worker through the fixed probe API.
+    with pytest.raises(TypeError, match="Invalid probe mode type"):
+        ProbeRequest(mode="learner_fit").validate()
+
+
+def test_unreviewed_head_blocks_probe_before_launch(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ResourceSandboxSupervisor, "_current_repo_head", lambda self: "0" * 40)
+    res = ResourceSandboxSupervisor().run_probe(ProbeRequest(ProbeMode.NOOP), do_runtime_import=False)
+    assert res.outcome == RemediationOutcome.SECURITY_REJECTED
+    assert res.cleaned_up_cleanly is True
+    assert "reviewed source identity" in (res.error_message or "")
+
 
 def test_normal_exit_and_probe_lifecycle(supervisor: ResourceSandboxSupervisor) -> None:
     """Worker runs harmless NOOP probe, reads cgroup and exits 0 cleanly."""
@@ -160,7 +173,9 @@ def test_runtime_import_in_closed_root_with_exact_provenance(supervisor: Resourc
     assert "scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge" in records
     br_rec = records["scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge"]
     assert str(SCIENCE_PATH) in br_rec["path"]
-    assert br_rec["sha256"] == "f10d3a2a2d0222904837f5151d5db7eaff59950c432430be76621ad74707f987"
+    assert br_rec["sha256"] == EXPECTED_SCIENCE_SOURCE_SHA256[
+        "scripts/successor_preparation/science_r5_1_execution_bridge_remediation1/bridge.py"
+    ]
 
 
 def test_cgroup_dynamic_baseline_plus_512m_cap(supervisor: ResourceSandboxSupervisor) -> None:
@@ -396,13 +411,13 @@ def test_concurrent_scopes_isolation(supervisor: ResourceSandboxSupervisor) -> N
 def test_reviewer_root_and_repo_write_challenge(supervisor: ResourceSandboxSupervisor) -> None:
     """The root itself is capped and read-only repo mounts reject writes."""
     code = """import os
-for path in ('/vixana_review_probe', '/home/shady/Vixana-V6-science/vixana_review_probe'):
+for path in ('/vixana_review_probe', __REPO_PROBE__):
  try:
   with open(path, 'wb') as stream: stream.write(b'x' * 2097152)
   print(path, 'WRITE_OK')
  except OSError as exc: print(path, 'ERRNO', exc.errno)
 print('ROOT_CAP', os.statvfs('/').f_blocks * os.statvfs('/').f_frsize)
-"""
+""".replace("__REPO_PROBE__", repr(str(SCIENCE_PATH / "vixana_review_probe")))
     proc = subprocess.run(
         supervisor._build_bwrap_command(["/usr/bin/python3", "-c", code]),
         cwd=supervisor.policy.modeling_path, capture_output=True, text=True,
@@ -410,5 +425,5 @@ print('ROOT_CAP', os.statvfs('/').f_blocks * os.statvfs('/').f_frsize)
     )
     assert proc.returncode == 0, proc.stderr
     assert "/vixana_review_probe ERRNO 28" in proc.stdout
-    assert "/home/shady/Vixana-V6-science/vixana_review_probe ERRNO 30" in proc.stdout
+    assert f"{SCIENCE_PATH}/vixana_review_probe ERRNO 30" in proc.stdout
     assert f"ROOT_CAP {supervisor.policy.root_tmpfs_bytes}" in proc.stdout

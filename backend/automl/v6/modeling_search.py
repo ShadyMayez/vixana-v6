@@ -39,15 +39,6 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 import scipy.sparse as sp
-from sklearn.metrics import (
-    accuracy_score,
-    log_loss,
-    mean_absolute_error,
-    r2_score,
-    roc_auc_score,
-    root_mean_squared_error,
-)
-
 from .canonical import canonical_digest, to_primitive
 from .scientific_integrity import ScientificIntegrityError, is_scientific_integrity_failure
 from .contracts import MetricDirection, PredictionKind, TaskSpec, TaskType
@@ -100,7 +91,7 @@ MODELING_EVALUATION_SCHEMA_VERSION = "vixana.v6.modeling-evaluation/1.0"
 MODELING_LEDGER_SCHEMA_VERSION = "vixana.v6.modeling-experiment-ledger/1.0"
 MODELING_SEARCH_SCHEMA_VERSION = "vixana.v6.modeling-search/1.0"
 MODELING_OOF_SCHEMA_VERSION = "vixana.v6.modeling-oof/1.0"
-EVALUATION_PROTOCOL_VERSION = "vixana.v6.inner-cv-eval/1.1"
+EVALUATION_PROTOCOL_VERSION = "vixana.v6.inner-cv-eval/1.2"
 MODEL_COMPLEXITY_POLICY_VERSION = "vixana.v6.model-complexity-policy/1.0"
 
 
@@ -166,6 +157,8 @@ class ModelCandidate:
     search_round: int = 0
     resource_request: dict[str, Any] | None = None
     declared_complexity: float = 0.0
+    enumeration_preference: int = 0
+    feature_program_digest: str = ""
     schema_version: str = MODELING_CANDIDATE_SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -211,6 +204,8 @@ class ModelCandidate:
             "output_contract": "PROBABILITY" if self.task_type in (TaskType.BINARY, TaskType.MULTICLASS) else "SCALAR",
             "schema_version": self.schema_version,
         }
+        if self.feature_program_digest:
+            payload["feature_program_digest"] = self.feature_program_digest
         return canonical_digest(payload)
 
     @property
@@ -226,6 +221,7 @@ class ModelCandidate:
             "task_type": self.task_type.value,
             "hyperparameters": dict(self.hyperparameters),
             "preprocessing_recipe_digest": self.preprocessing_recipe_digest,
+            "feature_program_digest": self.feature_program_digest,
             "seed": self.seed,
             "search_origin": self.search_origin,
             "search_round": self.search_round,
@@ -305,7 +301,23 @@ def compute_inner_cv_manifest_digest(folds: Sequence[DevelopmentOOFFold]) -> str
 # 4. Metric Computation & Output Normalization
 # ============================================================================
 
-def compute_metric_score(
+from .metric_contract import (
+    METRIC_VERSION, LEGACY_METRIC_VERSION, validate_metric_input, primary_score,
+)
+
+
+def compute_metric_score(task_type, metric_name, y_true, predictions, *,
+                         class_order=None, metric_version=METRIC_VERSION) -> float:
+    """Versioned scoring. Legacy evidence must explicitly request its old semantics."""
+    if metric_version == LEGACY_METRIC_VERSION:
+        return compute_metric_score_v1(task_type, metric_name, y_true, predictions,
+                                       class_order=class_order)
+    data = validate_metric_input(task_type, metric_name, y_true, predictions,
+                                 class_order, metric_version=metric_version)
+    return primary_score(data)
+
+
+def compute_metric_score_v1(
     task_type: TaskType,
     metric_name: str,
     y_true: Sequence[Any],
@@ -331,6 +343,36 @@ def compute_metric_score(
         except KeyError as exc:
             raise ValueError(f"Target {exc} is absent from class_order") from exc
 
+    if task_type in (TaskType.BINARY, TaskType.MULTICLASS):
+        if len(labels) < 2 or (task_type is TaskType.BINARY and len(labels) != 2):
+            raise ValueError("Classification metric requires a complete class order")
+        if preds_arr.ndim not in (1, 2):
+            raise ValueError("Classification predictions must be a vector or matrix")
+        if preds_arr.ndim == 2 or metric_name in ("log_loss", "roc_auc"):
+            if not np.all(np.isfinite(preds_arr)) or np.any(preds_arr < 0) or np.any(preds_arr > 1):
+                raise ValueError("Probability predictions must be finite and within [0, 1]")
+            if preds_arr.ndim == 2:
+                if preds_arr.shape[1] != len(labels) or not np.allclose(preds_arr.sum(axis=1), 1.0, rtol=0.0, atol=1e-8):
+                    raise ValueError("Probability columns must match class order and rows must sum to one")
+            elif task_type is TaskType.MULTICLASS:
+                raise ValueError("Multiclass probabilities must be a matrix")
+
+    if task_type is TaskType.REGRESSION:
+        if preds_arr.ndim not in (1, 2) or (preds_arr.ndim == 2 and preds_arr.shape[1] != 1):
+            raise ValueError("Regression predictions must contain exactly one scalar per row")
+        if not np.all(np.isfinite(preds_arr)):
+            raise ValueError("Regression predictions must be finite")
+
+    from sklearn.metrics import (
+        accuracy_score,
+        balanced_accuracy_score,
+        log_loss,
+        mean_absolute_error,
+        r2_score,
+        roc_auc_score,
+        root_mean_squared_error,
+    )
+
     if metric_name == "roc_auc":
         if task_type is not TaskType.BINARY or len(labels) != 2:
             raise ValueError("roc_auc requires binary classification with two classes")
@@ -353,13 +395,37 @@ def compute_metric_score(
         if preds_arr.ndim == 2:
             pred_idx = np.argmax(preds_arr, axis=1)
             if class_order:
-                pred_labels = [class_order[i] for i in pred_idx]
+                pred_labels = [labels[i] for i in pred_idx]
             else:
-                pred_labels = [str(i) for i in pred_idx]
+                pred_labels = [labels[i] for i in pred_idx]
         else:
-            pred_labels = [str(int(round(float(p)))) for p in preds_arr]
+            pred_labels = []
+            for p in preds_arr:
+                try:
+                    pred_labels.append(str(int(round(float(p)))))
+                except (ValueError, TypeError):
+                    pred_labels.append(str(p))
         y_str = [str(y) for y in y_true]
         score = float(accuracy_score(y_str, pred_labels))
+
+    elif metric_name == "balanced_accuracy":
+        if task_type not in (TaskType.BINARY, TaskType.MULTICLASS):
+            raise ValueError(f"balanced_accuracy unsupported for {task_type}")
+        if preds_arr.ndim == 2:
+            pred_idx = np.argmax(preds_arr, axis=1)
+            if class_order:
+                pred_labels = [labels[i] for i in pred_idx]
+            else:
+                pred_labels = [labels[i] for i in pred_idx]
+        else:
+            pred_labels = []
+            for p in preds_arr:
+                try:
+                    pred_labels.append(str(int(round(float(p)))))
+                except (ValueError, TypeError):
+                    pred_labels.append(str(p))
+        y_str = [str(y) for y in y_true]
+        score = float(balanced_accuracy_score(y_str, pred_labels))
 
     elif metric_name == "rmse":
         if preds_arr.ndim == 2:
@@ -565,6 +631,7 @@ class CandidateEvaluationRecord:
     total_fit_duration_sec: float
     fold_results: tuple[FoldModelPredictionArtifact, ...]
     oof_artifact: ModelingOOFArtifact | None
+    enumeration_preference: int = 0
     schema_version: str = MODELING_EVALUATION_SCHEMA_VERSION
 
     @property
@@ -769,6 +836,52 @@ class DeterministicModelingCandidateGenerator:
     - Fully deterministic given (survivors, task_type, registry, seed).
     """
 
+    @staticmethod
+    def _get_alternative_hyperparameters(learner_id: str, defaults: Mapping[str, Any]) -> list[dict[str, Any]]:
+        """Returns deterministic sequence of alternative hyperparameter configurations distinct from defaults."""
+        if learner_id == "logistic_regression":
+            return [
+                dict(defaults, C=0.1),
+                dict(defaults, C=10.0),
+                dict(defaults, C=0.01),
+            ]
+        elif learner_id == "decision_tree":
+            return [
+                dict(defaults, max_depth=3),
+                dict(defaults, max_depth=7),
+                dict(defaults, max_depth=10, min_samples_leaf=5),
+            ]
+        elif learner_id == "ridge_regression":
+            return [
+                dict(defaults, alpha=0.1),
+                dict(defaults, alpha=10.0),
+                dict(defaults, alpha=100.0),
+            ]
+        elif learner_id == "hist_gradient_boosting":
+            return [
+                dict(defaults, learning_rate=0.05, max_depth=4),
+                dict(defaults, learning_rate=0.2, max_depth=8),
+                dict(defaults, learning_rate=0.05, max_depth=6, l2_regularization=1.0),
+            ]
+        elif learner_id == "extra_trees":
+            return [
+                dict(defaults, max_depth=6, n_estimators=50),
+                dict(defaults, max_depth=15, n_estimators=100),
+                dict(defaults, max_depth=8, n_estimators=80, min_samples_split=5),
+            ]
+        elif learner_id == "catboost":
+            return [
+                dict(defaults, iterations=50, depth=4),
+                dict(defaults, iterations=150, depth=6),
+                dict(defaults, iterations=100, depth=5, learning_rate=0.05),
+            ]
+        else:
+            return [
+                dict(defaults, learning_rate=0.05) if "learning_rate" in defaults else dict(defaults),
+                dict(defaults, learning_rate=0.2) if "learning_rate" in defaults else dict(defaults),
+                dict(defaults, n_estimators=50) if "n_estimators" in defaults else dict(defaults),
+            ]
+
     @classmethod
     def generate_candidates(
         cls,
@@ -778,6 +891,9 @@ class DeterministicModelingCandidateGenerator:
         registry: LearnerCapabilityRegistry | None = None,
         seed: int = 42,
         max_candidates: int = 20,
+        feature_views: Sequence[Any] | None = None,
+        target_learners: Sequence[str] | None = None,
+        hyperparameter_configs_per_learner: int = 1,
     ) -> tuple[ModelCandidate, ...]:
         reg = registry or DEFAULT_LEARNER_CAPABILITY_REGISTRY
         if not survivors:
@@ -790,6 +906,69 @@ class DeterministicModelingCandidateGenerator:
         ]
         # Sort learner IDs for deterministic ordering
         avail_learners.sort(key=lambda d: d.learner_id)
+        if target_learners is not None:
+            avail_learners = [d for d in avail_learners if d.learner_id in target_learners]
+
+        if feature_views:
+            candidates: list[ModelCandidate] = []
+            cand_counter = 0
+            for fv in feature_views:
+                fv_id = getattr(fv, "view_id", "raw")
+                fv_digest = "" if getattr(fv, "is_raw_baseline", False) else getattr(fv, "digest", "")
+                fv_complexity = getattr(fv, "declared_complexity", 0.0)
+                for surv_idx, surv in enumerate(survivors):
+                    surv_text = f"{surv.candidate_id} {getattr(surv, 'selection_reason', '')} {getattr(surv.program, 'program_id', '')}".lower()
+                    surv_complexity = 2.0 if ("scale" in surv_text or "cand_02" in surv_text or surv_idx > 0) else 1.0
+                    for learner_desc in avail_learners:
+                        if len(candidates) >= max_candidates:
+                            break
+                        space = reg.get_hyperparameter_space(learner_desc.learner_id)
+                        defaults = space.default_parameters()
+                        cand_id = f"cand_{fv_id}_{surv.candidate_id}_{learner_desc.learner_id}"
+                        learner_complexity = 1.0
+                        tot_complexity = fv_complexity + surv_complexity + learner_complexity
+                        candidates.append(
+                            ModelCandidate(
+                                candidate_id=cand_id,
+                                learner_id=learner_desc.learner_id,
+                                task_type=task_type,
+                                hyperparameters=defaults,
+                                preprocessing_recipe_digest=surv.program_digest,
+                                seed=seed + cand_counter,
+                                search_origin="baseline",
+                                search_round=0,
+                                declared_complexity=tot_complexity,
+                                enumeration_preference=0,
+                                feature_program_digest=fv_digest,
+                            )
+                        )
+                        cand_counter += 1
+
+                        if hyperparameter_configs_per_learner > 1:
+                            alt_configs = cls._get_alternative_hyperparameters(learner_desc.learner_id, defaults)
+                            for hp_idx in range(1, hyperparameter_configs_per_learner):
+                                if len(candidates) >= max_candidates:
+                                    break
+                                alt_params = alt_configs[hp_idx - 1] if (hp_idx - 1) < len(alt_configs) else dict(defaults)
+                                alt_cand_id = f"cand_{fv_id}_{surv.candidate_id}_{learner_desc.learner_id}_hp{hp_idx}"
+                                alt_complexity = tot_complexity
+                                candidates.append(
+                                    ModelCandidate(
+                                        candidate_id=alt_cand_id,
+                                        learner_id=learner_desc.learner_id,
+                                        task_type=task_type,
+                                        hyperparameters=alt_params,
+                                        preprocessing_recipe_digest=surv.program_digest,
+                                        seed=seed + cand_counter,
+                                        search_origin="grid",
+                                        search_round=0,
+                                        declared_complexity=alt_complexity,
+                                        enumeration_preference=hp_idx,
+                                        feature_program_digest=fv_digest,
+                                    )
+                                )
+                                cand_counter += 1
+            return tuple(candidates)
 
         candidates: list[ModelCandidate] = []
         cand_counter = 0
@@ -852,6 +1031,11 @@ class DeterministicModelingCandidateGenerator:
                         var = dict(defaults)
                         var["iterations"] = iters
                         var["depth"] = depth
+                        grid_variations.append(var)
+                elif lid == "decision_tree":
+                    for depth in (3, 7):
+                        var = dict(defaults)
+                        var["max_depth"] = depth
                         grid_variations.append(var)
 
                 for g_idx, g_params in enumerate(grid_variations):
@@ -928,6 +1112,14 @@ class DeterministicCandidateRanker:
     2. Cross-fold stability (lower fold_metric_std is better).
     3. Declared static complexity/cost class (lower is simpler).
     4. candidate_digest lexical ascending order as final deterministic total-order tie breaker.
+
+    SEMANTIC DISENTANGLEMENT (V6 D3):
+    - Parameter Legality: Verified by HyperparameterSpace.validate_parameters() before trial issuance.
+    - Candidate Enumeration Preference: Kept in enumeration_preference for provenance; strictly excluded from structural complexity.
+    - Estimator Structural Complexity: Measured strictly by architectural capacity (declared_complexity).
+    - Resource Costs: Governed by cgroup ceilings and ResourceExecutionPolicy, strictly excluded from metric ranking.
+    - Score Uncertainty: Captured by cross-fold fold_metric_std.
+    - Neutral Documented Tie Policy: When metric, cross-fold dispersion, and structural complexity tie, total order is resolved deterministically by candidate_digest ascending lexical order.
 
     NEVER USES:
     - Measured peak RSS

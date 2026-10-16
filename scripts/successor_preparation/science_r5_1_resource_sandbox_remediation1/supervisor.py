@@ -17,7 +17,9 @@ Corrective Fixes:
 from __future__ import annotations
 
 import json
+import hashlib
 import os
+import re
 import selectors
 import socket
 import subprocess
@@ -25,6 +27,11 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+from scripts.successor_preparation.unified_repo_binding_v1 import (
+    EXPECTED_UNIFIED_GIT_HEAD, UNIFIED_REPO_ROOT, verify_science_source_files,
+)
+from scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.contracts import EXPECTED_MODULE_SHA256
 
 from .contracts import (
     ExecutionResult,
@@ -35,6 +42,9 @@ from .contracts import (
     SandboxPolicy,
     ScopeEvidence,
 )
+
+
+FIT_PERMIT_DIR = UNIFIED_REPO_ROOT / "artifacts/runtime/guarded_ridge_fit_permits"
 
 
 def get_host_namespace_inodes() -> Dict[str, str]:
@@ -55,6 +65,20 @@ class ResourceSandboxSupervisor:
         self.policy = policy or SandboxPolicy()
         self.policy.validate()
 
+    def _current_repo_head(self) -> str:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.policy.modeling_path,
+            capture_output=True, text=True, timeout=5,
+        )
+        return result.stdout.strip() if result.returncode == 0 else ""
+
+    def _claim_single_fit(self, request: dict[str, Any], authorization_id: str) -> dict[str, Any]:
+        """Verify owner approval and consume the exact subject before child launch."""
+        from .ridge_authorization import build_subject, claim_once
+        subject = build_subject(request, authorization_id, self.policy)
+        claim_once(subject, FIT_PERMIT_DIR, UNIFIED_REPO_ROOT / "artifacts")
+        return subject
+
     def _build_bwrap_command(self, worker_args: list[str]) -> list[str]:
         """Constructs closed-root bwrap argument list with pinned cwd."""
         cmd = [
@@ -68,7 +92,6 @@ class ResourceSandboxSupervisor:
             "--ro-bind", "/usr", "/usr",
             "--ro-bind", "/etc", "/etc",
             "--ro-bind", str(self.policy.python_bin.parent.parent), str(self.policy.python_bin.parent.parent),
-            "--ro-bind", str(self.policy.science_path), str(self.policy.science_path),
             "--ro-bind", str(self.policy.modeling_path), str(self.policy.modeling_path),
             # Isolated proc, net, pid
             "--proc", "/proc",
@@ -88,7 +111,7 @@ class ResourceSandboxSupervisor:
             "--setenv", "HOME", "/tmp",
             "--setenv", "TMPDIR", "/tmp",
             "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
-            "--setenv", "PYTHONPATH", f"{self.policy.modeling_path}:{self.policy.science_path}",
+            "--setenv", "PYTHONPATH", str(self.policy.modeling_path),
             "--chdir", str(self.policy.modeling_path),
         ]
         cmd.extend(worker_args)
@@ -185,10 +208,20 @@ class ResourceSandboxSupervisor:
         do_runtime_import: bool = True,
         initial_cap_override: Optional[int] = None,
         enforce_delta: bool = True,
+        fit_authorization_id: Optional[str] = None,
     ) -> ExecutionResult:
         """Run one fixed harmless probe under a measured, kernel-enforced scope."""
         self.policy.validate()
         probe_req.validate()
+        if probe_req.mode in (ProbeMode.NO_FIT_ATTESTATION, ProbeMode.GUARDED_RIDGE_DRY_RUN,
+                              ProbeMode.GUARDED_RIDGE_FIT):
+            if not do_runtime_import or initial_cap_override is not None or not enforce_delta:
+                raise ValueError("authentic worker attestation requires the full verified sandbox policy")
+        if probe_req.mode is ProbeMode.GUARDED_RIDGE_FIT:
+            if fit_authorization_id is None:
+                raise PermissionError("guarded Ridge fit requires fresh single-use authorization")
+        elif fit_authorization_id is not None:
+            raise ValueError("fit authorization cannot be attached to a no-fit probe")
         if initial_cap_override is not None:
             if not 32 * 1024 * 1024 <= initial_cap_override <= self.policy.initial_conservative_cap_bytes:
                 raise ValueError("initial_cap_override exceeds the bounded probe range")
@@ -234,6 +267,7 @@ class ResourceSandboxSupervisor:
         worker_exit_code: Optional[int] = None
         scope_alive_at_worker_exit: Optional[bool] = None
         outcome = RemediationOutcome.FAILED
+        authorized_subject: Optional[dict[str, Any]] = None
         error: Optional[str] = None
         cleaned_up = False
         captured = {"stdout": bytearray(), "stderr": bytearray()}
@@ -280,6 +314,23 @@ class ResourceSandboxSupervisor:
             # An abstract Unix socket reserves one machine-wide experiment slot
             # without creating a writable host file or persistent service.
             aggregate_guard.bind("\0vixana-v6-resource-sandbox-remediation1")
+            if self._current_repo_head() != EXPECTED_UNIFIED_GIT_HEAD:
+                raise RuntimeError("Unified repository HEAD is not the reviewed source identity")
+            source_ok, source_reason = verify_science_source_files()
+            if not source_ok:
+                raise RuntimeError(source_reason)
+            if probe_req.mode in (ProbeMode.GUARDED_RIDGE_DRY_RUN, ProbeMode.GUARDED_RIDGE_FIT):
+                from scripts.successor_preparation.science_r5_1_guarded_ridge_smoke_handoff1.handoff import claim_prepared_request
+                claim_prepared_request(probe_req.params["request"])
+            if probe_req.mode is ProbeMode.GUARDED_RIDGE_FIT:
+                worker_path = self.policy.modeling_path / "backend/automl/v6/modeling_worker_child.py"
+                if hashlib.sha256(worker_path.read_bytes()).hexdigest() != EXPECTED_MODULE_SHA256[
+                    "backend.automl.v6.modeling_worker_child"
+                ]:
+                    raise RuntimeError("authentic worker hash changed before fit authorization")
+                authorized_subject = self._claim_single_fit(
+                    probe_req.params["request"], fit_authorization_id,
+                )
             proc = subprocess.Popen(
                 command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, close_fds=True,
@@ -288,7 +339,10 @@ class ResourceSandboxSupervisor:
             for name, stream in (("stdout", proc.stdout), ("stderr", proc.stderr)):
                 os.set_blocking(stream.fileno(), False)
                 selector.register(stream, selectors.EVENT_READ, name)
-            request = {"mode": probe_req.mode.value, "params": probe_req.params,
+            wire_params = dict(probe_req.params)
+            if authorized_subject is not None:
+                wire_params["_expected_worker_request_sha256"] = authorized_subject["worker_request_sha256"]
+            request = {"mode": probe_req.mode.value, "params": wire_params,
                        "do_runtime_import": do_runtime_import}
             proc.stdin.write((json.dumps(request, allow_nan=False) + "\n").encode())
             proc.stdin.flush()
@@ -330,6 +384,21 @@ class ResourceSandboxSupervisor:
             enforced_swap = self._read_cgroup_integer(cgroup_path, "memory.swap.max")
             if enforced_max != target or enforced_swap != 0:
                 raise RuntimeError("dynamic kernel memory or swap cap readback mismatch")
+            if probe_req.mode in (ProbeMode.GUARDED_RIDGE_DRY_RUN, ProbeMode.GUARDED_RIDGE_FIT):
+                worker_ns = handshake.get("ns_inodes", {})
+                if (not host_ns.get("net") or not host_ns.get("pid")
+                        or not str(worker_ns.get("net", "")).startswith("net:[")
+                        or not str(worker_ns.get("pid", "")).startswith("pid:[")
+                        or worker_ns.get("net") in (None, host_ns["net"])
+                        or worker_ns.get("pid") in (None, host_ns["pid"])):
+                    raise RuntimeError("network or PID isolation is unverified before worker launch")
+            if authorized_subject is not None:
+                from .ridge_authorization import build_subject, subject_digest
+                current_subject = build_subject(
+                    probe_req.params["request"], fit_authorization_id, self.policy,
+                )
+                if subject_digest(current_subject) != subject_digest(authorized_subject):
+                    raise RuntimeError("approved Ridge subject changed before worker release")
             proc.stdin.write(b"PROCEED\n")
             proc.stdin.flush()
 
@@ -366,6 +435,18 @@ class ResourceSandboxSupervisor:
                 if oom_proven:
                     outcome = RemediationOutcome.OOM_KILLED
                 elif (worker_exit_code == 0 and probe_output.get("mode") == probe_req.mode.value
+                      and (probe_req.mode not in (ProbeMode.NO_FIT_ATTESTATION, ProbeMode.GUARDED_RIDGE_DRY_RUN) or (
+                          probe_output.get("status") == "OK"
+                          and probe_output.get("authentic_worker_exit_code") == 0
+                          and probe_output.get("authentic_worker_report", {}).get("status") == "NO_FIT_OBSERVED_TEST_ONLY"
+                          and probe_output.get("authentic_worker_report", {}).get("cgroup") == probe_output.get("worker_cgroup")
+                          and probe_output.get("authentic_worker_report", {}).get("namespaces", {}).get("net")
+                              == (handshake or {}).get("ns_inodes", {}).get("net")
+                          and probe_output.get("authentic_worker_report", {}).get("namespaces", {}).get("pid")
+                              == (handshake or {}).get("ns_inodes", {}).get("pid")
+                          and probe_output.get("authentic_worker_report", {}).get("namespaces", {}).get("mnt")
+                              == (handshake or {}).get("ns_inodes", {}).get("mnt")
+                      ))
                       and (probe_req.mode is not ProbeMode.DESCENDANT_ALLOCATE_BYTES
                            or probe_output.get("child_exit_code") == 0)):
                     outcome = RemediationOutcome.SUCCESS
@@ -418,6 +499,52 @@ class ResourceSandboxSupervisor:
             outcome = RemediationOutcome.UNVERIFIED
         sandbox_evidence = self._extract_sandbox_evidence(probe_output, handshake, host_ns,
                                                            (handshake or {}).get("ns_inodes", {}))
+        if probe_req.mode in (ProbeMode.NO_FIT_ATTESTATION, ProbeMode.GUARDED_RIDGE_DRY_RUN) and outcome is RemediationOutcome.SUCCESS:
+            report = probe_output["authentic_worker_report"]
+            expected = (probe_req.params["attestation"] if probe_req.mode is ProbeMode.NO_FIT_ATTESTATION
+                        else probe_req.params["request"]["attestation"])
+            mount_caps = {
+                "/": self.policy.root_tmpfs_bytes,
+                "/tmp": self.policy.tmp_tmpfs_bytes,
+                "/dev": self.policy.dev_tmpfs_bytes,
+                "/run": self.policy.run_tmpfs_bytes,
+            }
+            if (not cleaned_up or not sandbox_evidence.unshare_net_proven
+                    or not sandbox_evidence.unshare_pid_proven
+                    or not sandbox_evidence.gpu_devices_absent or not sandbox_evidence.dbus_absent
+                    or any(not 0 < sandbox_evidence.tmpfs_mount_sizes.get(path, 0) <= cap + 4096
+                           for path, cap in mount_caps.items())
+                    or not sandbox_evidence.modeling_backend_imported
+                    or not report.get("cgroup", "").endswith("/" + unit_name)
+                    or cgroup_path is None or cgroup_path.name != unit_name
+                    or report.get("candidate_id") != expected["candidate_id"]
+                    or report.get("profile_digest") != expected["profile_digest"]
+                    or report.get("program_digest") != expected["program"]["canonical_digest"]
+                    or report.get("train_view_digest") != expected["train_view"]["digest"]
+                    or report.get("val_view_digest") != expected["val_view"]["digest"]
+                    or report.get("estimator_constructed") is not False
+                    or report.get("fit_invoked") is not False
+                    or report.get("predictions_generated") is not False
+                    or report.get("gpu_devices_absent") is not True):
+                outcome = RemediationOutcome.UNVERIFIED
+            if (probe_req.mode is ProbeMode.GUARDED_RIDGE_DRY_RUN
+                    and (probe_output.get("worker_request_contract_validated") is not True
+                         or probe_output.get("worker_cgroup") != report.get("cgroup"))):
+                outcome = RemediationOutcome.UNVERIFIED
+            if (report.get("worker_source_sha256") != EXPECTED_MODULE_SHA256["backend.automl.v6.modeling_worker_child"]
+                    or report.get("worker_source_path") != str(self.policy.modeling_path / "backend/automl/v6/modeling_worker_child.py")):
+                outcome = RemediationOutcome.UNVERIFIED
+        if probe_req.mode is ProbeMode.GUARDED_RIDGE_FIT and outcome is RemediationOutcome.SUCCESS:
+            if (not cleaned_up or probe_output.get("status") != "OK"
+                    or authorized_subject is None
+                    or probe_output.get("worker_request_sha256") != authorized_subject["worker_request_sha256"]
+                    or probe_output.get("authentic_worker_exit_code") != 0
+                    or probe_output.get("fit_count") != 1
+                    or probe_output.get("worker_request_contract_validated") is not True
+                    or not probe_output.get("worker_cgroup", "").endswith("/" + unit_name)
+                    or not sandbox_evidence.unshare_net_proven or not sandbox_evidence.unshare_pid_proven
+                    or not sandbox_evidence.gpu_devices_absent or not sandbox_evidence.dbus_absent):
+                outcome = RemediationOutcome.UNVERIFIED
         scope_evidence = ScopeEvidence(
             unit_name=unit_name, scope_path=str(cgroup_path) if cgroup_path else None,
             initial_memory_max=initial_cap, baseline_memory_current=baseline,

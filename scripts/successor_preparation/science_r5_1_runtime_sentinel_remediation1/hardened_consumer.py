@@ -15,6 +15,7 @@ from typing import Any, Mapping
 
 import jsonschema
 import pyarrow as pa
+from scripts.successor_preparation.unified_repo_binding_v1 import FROZEN_CONTRACT_DIR
 from backend.automl.v6.dataset_processing_profile import DatasetProcessingProfile
 from backend.automl.v6.preprocessing_compiler import PreprocessingValidationResult
 from backend.automl.v6.preprocessing_programs import PreprocessingProgram
@@ -40,9 +41,7 @@ from .contracts import (
 )
 from .sentinel_guard import RuntimeSentinelGuard
 
-PLAN_SCHEMA_PATH = Path(
-    "/home/shady/Vixana-V6-automl/artifacts/data_llm/modeling_r5_1_targeted_contract_correction/JOINT_PREPROCESSING_MODEL_PLAN_R5_1.schema.json"
-)
+PLAN_SCHEMA_PATH = FROZEN_CONTRACT_DIR / "JOINT_PREPROCESSING_MODEL_PLAN_R5_1.schema.json"
 
 
 class HardenedScienceConsumerHarness:

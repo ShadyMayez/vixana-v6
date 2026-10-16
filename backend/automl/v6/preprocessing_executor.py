@@ -22,6 +22,7 @@ Guarantees:
 
 from __future__ import annotations
 
+import collections
 import copy
 import hashlib
 import json
@@ -33,7 +34,6 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import pyarrow as pa
 import scipy.sparse as sp
-from sklearn.decomposition import PCA, TruncatedSVD
 
 from .canonical import canonical_digest, to_primitive
 from .dataset_processing_profile import (
@@ -314,6 +314,31 @@ def safe_fill_categorical_dataframe(
 # 5. Fitted Pipeline (Transform-Only, Refit-Impossible)
 # ============================================================================
 
+def _learned_state_identity(value: Any) -> Any:
+    """Closed deterministic identity for learned transformer state, never repr/pickle."""
+    if isinstance(value, np.ndarray):
+        if value.dtype.kind not in "biuf" or not np.isfinite(value).all():
+            raise ValueError("Unsupported or nonfinite learned-state array")
+        return {"dtype": value.dtype.str, "shape": list(value.shape),
+                "sha256": hashlib.sha256(value.tobytes(order="C")).hexdigest()}
+    if isinstance(value, np.generic):
+        return _learned_state_identity(value.item())
+    if isinstance(value, Mapping):
+        if not all(isinstance(k, str) for k in value):
+            raise ValueError("Learned-state keys must be strings")
+        return {k: _learned_state_identity(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_learned_state_identity(v) for v in value]
+    if value is None or isinstance(value, (str, bool, int, float)):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("Nonfinite learned state")
+        return value
+    from sklearn.decomposition import PCA, TruncatedSVD
+    if type(value) in (PCA, TruncatedSVD):
+        return {"type": type(value).__name__, "state": _learned_state_identity(vars(value))}
+    raise ValueError("Unsupported learned-state object")
+
+
 class FittedPreprocessingPipeline:
     """Immutable, fitted preprocessing pipeline for a specific fold or refit context.
     
@@ -384,6 +409,19 @@ class FittedPreprocessingPipeline:
     def digest(self) -> str:
         return self._digest
 
+    @property
+    def state_digest(self) -> str:
+        return canonical_digest({
+            "schema": "vixana.v6.learned-preprocessing-state/1.0",
+            "pipeline_digest": self.digest,
+            "numeric": _learned_state_identity(self.fitted_numeric_transformers),
+            "categorical": _learned_state_identity(self.fitted_categorical_transformers),
+            "global": _learned_state_identity(self.fitted_global_transformers),
+            "vocabularies": _learned_state_identity(self.categorical_vocabularies),
+            "native_indices": list(self.native_categorical_indices),
+            "sparse": self.is_sparse_output,
+        })
+
     def transform(
         self,
         data: pa.Table | Any,
@@ -435,15 +473,23 @@ class FittedPreprocessingPipeline:
         for transformer in self.fitted_numeric_transformers:
             op_id = transformer["op_id"]
             if op_id == "NUMERIC_IMPUTE_MEDIAN":
+                indicator_cols = transformer.get("indicator_cols", ())
+                for c in indicator_cols:
+                    if c in numeric_arrays:
+                        numeric_arrays[f"{c}_is_missing"] = np.isnan(numeric_arrays[c]).astype(np.float64)
                 medians = transformer["medians"]
-                for col, arr in numeric_arrays.items():
+                for col, arr in list(numeric_arrays.items()):
                     if col in medians:
                         med = medians[col]
                         mask = np.isnan(arr)
                         arr[mask] = med
             elif op_id == "NUMERIC_IMPUTE_MEAN":
+                indicator_cols = transformer.get("indicator_cols", ())
+                for c in indicator_cols:
+                    if c in numeric_arrays:
+                        numeric_arrays[f"{c}_is_missing"] = np.isnan(numeric_arrays[c]).astype(np.float64)
                 means = transformer["means"]
-                for col, arr in numeric_arrays.items():
+                for col, arr in list(numeric_arrays.items()):
                     if col in means:
                         mean_val = means[col]
                         mask = np.isnan(arr)
@@ -479,18 +525,34 @@ class FittedPreprocessingPipeline:
         for transformer in self.fitted_categorical_transformers:
             op_id = transformer["op_id"]
             if op_id == "CATEGORICAL_IMPUTE_MISSING_TOKEN":
-                token = transformer["token"]
+                effective_tokens = transformer.get("effective_tokens", {})
                 for col in transformer["columns"]:
+                    token = effective_tokens.get(col, transformer["token"])
                     vals = cat_lists[col]
                     cat_lists[col] = [v if v is not None and v != "nan" and v != "" else token for v in vals]
             elif op_id == "CATEGORICAL_ORDINAL":
                 mappings = transformer["mappings"]
                 unknown_val = transformer["unknown_value"]
+                min_freqs = transformer.get("min_frequencies", {})
+                reserved_rare_tokens = transformer.get("reserved_rare_tokens", {})
                 for col in sorted(mappings):
                     mapping = mappings[col]
                     vals = cat_lists[col]
-                    col_encoded = np.array([mapping.get(str(v), unknown_val) if v is not None else unknown_val for v in vals], dtype=np.float64)
-                    cat_dense_parts.append(col_encoded[:, np.newaxis])
+                    col_min_freq = min_freqs.get(col, 1)
+                    rare_token = reserved_rare_tokens.get(col, transformer.get("rare_token", "__RARE__"))
+                    col_encoded = []
+                    for v in vals:
+                        if v is None:
+                            col_encoded.append(unknown_val)
+                        else:
+                            sv = str(v)
+                            if sv in mapping:
+                                col_encoded.append(mapping[sv])
+                            elif col_min_freq > 1 and rare_token in mapping:
+                                col_encoded.append(mapping[rare_token])
+                            else:
+                                col_encoded.append(unknown_val)
+                    cat_dense_parts.append(np.array(col_encoded, dtype=np.float64)[:, np.newaxis])
             elif op_id == "NATIVE_CATEGORICAL_PASSTHROUGH":
                 mappings = transformer["mappings"]
                 for col in sorted(mappings):
@@ -501,6 +563,8 @@ class FittedPreprocessingPipeline:
             elif op_id == "CATEGORICAL_ONE_HOT":
                 vocabularies = transformer["vocabularies"]
                 is_sparse = transformer["is_sparse"]
+                min_freq = transformer.get("min_frequency", 1)
+                reserved_rare_tokens = transformer.get("reserved_rare_tokens", {})
                 for col in sorted(vocabularies):
                     vocab = vocabularies[col]
                     vals = cat_lists[col]
@@ -508,14 +572,20 @@ class FittedPreprocessingPipeline:
                     if v_len == 0:
                         continue
                     cat_to_col_idx = {cat: i for i, cat in enumerate(vocab)}
+                    rare_token = reserved_rare_tokens.get(col, transformer.get("rare_token", "__RARE__"))
 
                     if is_sparse:
                         row_indices = []
                         col_indices = []
                         for r_idx, v in enumerate(vals):
-                            if v is not None and str(v) in cat_to_col_idx:
-                                row_indices.append(r_idx)
-                                col_indices.append(cat_to_col_idx[str(v)])
+                            if v is not None:
+                                sv = str(v)
+                                if sv in cat_to_col_idx:
+                                    row_indices.append(r_idx)
+                                    col_indices.append(cat_to_col_idx[sv])
+                                elif min_freq > 1 and rare_token in cat_to_col_idx:
+                                    row_indices.append(r_idx)
+                                    col_indices.append(cat_to_col_idx[rare_token])
                         col_mat = sp.csr_matrix(
                             (np.ones(len(row_indices), dtype=np.float64), (row_indices, col_indices)),
                             shape=(n_rows, v_len),
@@ -524,8 +594,12 @@ class FittedPreprocessingPipeline:
                     else:
                         col_mat = np.zeros((n_rows, v_len), dtype=np.float64)
                         for r_idx, v in enumerate(vals):
-                            if v is not None and str(v) in cat_to_col_idx:
-                                col_mat[r_idx, cat_to_col_idx[str(v)]] = 1.0
+                            if v is not None:
+                                sv = str(v)
+                                if sv in cat_to_col_idx:
+                                    col_mat[r_idx, cat_to_col_idx[sv]] = 1.0
+                                elif min_freq > 1 and rare_token in cat_to_col_idx:
+                                    col_mat[r_idx, cat_to_col_idx[rare_token]] = 1.0
                         cat_dense_parts.append(col_mat)
 
         # 4. Combine Numeric and Categorical Blocks
@@ -569,6 +643,8 @@ class FittedPreprocessingPipeline:
             is_sparse_res = False
 
         # 5. Global Transforms (PCA / SVD)
+        if self.fitted_global_transformers:
+            from sklearn.decomposition import PCA, TruncatedSVD
         for transformer in self.fitted_global_transformers:
             op_id = transformer["op_id"]
             if op_id == "PCA_VAR_95":
@@ -706,6 +782,8 @@ class PreprocessingExecutor:
         imputation statistics, scaling parameters, vocabulary creation,
         structural drop decisions, or PCA/SVD component learning.
         """
+        from .stage2_fit_accounting import require_active_fit_authority
+        require_active_fit_authority()
         train_table = normalize_to_arrow_table(train_data)
         profile = build_dataset_processing_profile(train_table)
 
@@ -767,6 +845,9 @@ class PreprocessingExecutor:
 
         # 3. Structural Operators (Derived from train_table ONLY)
         for inv in program.invocations:
+            from .stage2_fit_accounting import before_fit_operation
+            if inv.operator_id in {"STRUCTURAL_DROP_ALL_MISSING", "STRUCTURAL_DROP_CONSTANT"}:
+                before_fit_operation("preprocessing_state_stage", inv.operator_id)
             columns = inv.input_columns or raw_columns
             if inv.operator_id == "STRUCTURAL_DROP_ALL_MISSING":
                 for col in columns:
@@ -780,6 +861,13 @@ class PreprocessingExecutor:
                         if len(non_nulls) <= 1:
                             dropped_cols.add(col)
 
+        # Check for degenerate dataset where 100% of features were dropped
+        remaining_raw = [c for c in raw_columns if c not in dropped_cols]
+        if not remaining_raw:
+            raise RuntimeRepresentationIncompatibilityError(
+                "All dataset columns were dropped by structural operators (zero features remaining)."
+            )
+
         # 4. Fit Numeric Branch
         # Extract train numeric arrays
         active_numeric_cols = [c for c in numeric_cols if c not in dropped_cols]
@@ -789,13 +877,40 @@ class PreprocessingExecutor:
 
         for inv in program.numeric_branch:
             op_id = inv.operator_id
+            from .stage2_fit_accounting import before_fit_operation
+            if op_id not in {"STRUCTURAL_DROP_ALL_MISSING", "STRUCTURAL_DROP_CONSTANT"}:
+                before_fit_operation("preprocessing_state_stage", op_id)
             bound_arrays = {
                 c: arr for c, arr in num_train_arrays.items()
                 if not inv.input_columns or c in inv.input_columns
             }
             if op_id == "NUMERIC_IMPUTE_MEDIAN":
+                add_indicator = inv.parameters.get("add_indicator", inv.parameter_profile_id == "with_indicator")
+                indicator_cols = []
+                if add_indicator:
+                    for c, arr in bound_arrays.items():
+                        if np.isnan(arr).any():
+                            indicator_cols.append(c)
+
                 medians = {}
                 for c, arr in bound_arrays.items():
+                    # Generate indicator feature if requested
+                    if c in indicator_cols:
+                        ind_name = f"{c}_is_missing"
+                        ind_arr = np.isnan(arr).astype(np.float64)
+                        num_train_arrays[ind_name] = ind_arr
+                        if ind_name not in active_numeric_cols:
+                            active_numeric_cols.append(ind_name)
+                        curr_col = lineage_map[c]
+                        lineage_map[ind_name] = FeatureLineageEntry(
+                            output_feature_name=ind_name,
+                            source_column=c,
+                            operator_chain=curr_col.operator_chain + ("NUMERIC_IMPUTE_MEDIAN_INDICATOR",),
+                            branch="numeric",
+                            output_dtype="float64",
+                            is_sparse=False,
+                        )
+
                     finite_vals = arr[np.isfinite(arr)]
                     med = float(np.median(finite_vals)) if len(finite_vals) > 0 else 0.0
                     medians[c] = med
@@ -812,10 +927,35 @@ class PreprocessingExecutor:
                 fitted_numeric_transformers.append({
                     "op_id": op_id,
                     "medians": medians,
+                    "indicator_cols": tuple(indicator_cols),
                 })
             elif op_id == "NUMERIC_IMPUTE_MEAN":
+                add_indicator = inv.parameters.get("add_indicator", inv.parameter_profile_id == "with_indicator")
+                indicator_cols = []
+                if add_indicator:
+                    for c, arr in bound_arrays.items():
+                        if np.isnan(arr).any():
+                            indicator_cols.append(c)
+
                 means = {}
                 for c, arr in bound_arrays.items():
+                    # Generate indicator feature if requested
+                    if c in indicator_cols:
+                        ind_name = f"{c}_is_missing"
+                        ind_arr = np.isnan(arr).astype(np.float64)
+                        num_train_arrays[ind_name] = ind_arr
+                        if ind_name not in active_numeric_cols:
+                            active_numeric_cols.append(ind_name)
+                        curr_col = lineage_map[c]
+                        lineage_map[ind_name] = FeatureLineageEntry(
+                            output_feature_name=ind_name,
+                            source_column=c,
+                            operator_chain=curr_col.operator_chain + ("NUMERIC_IMPUTE_MEAN_INDICATOR",),
+                            branch="numeric",
+                            output_dtype="float64",
+                            is_sparse=False,
+                        )
+
                     finite_vals = arr[np.isfinite(arr)]
                     m = float(np.mean(finite_vals)) if len(finite_vals) > 0 else 0.0
                     means[c] = m
@@ -832,6 +972,7 @@ class PreprocessingExecutor:
                 fitted_numeric_transformers.append({
                     "op_id": op_id,
                     "means": means,
+                    "indicator_cols": tuple(indicator_cols),
                 })
             elif op_id == "NUMERIC_STANDARD_SCALE":
                 with_mean = inv.parameters.get("with_mean", inv.parameter_profile_id != "no_mean")
@@ -916,11 +1057,22 @@ class PreprocessingExecutor:
 
         for inv in program.categorical_branch:
             op_id = inv.operator_id
+            from .stage2_fit_accounting import before_fit_operation
+            if op_id not in {"STRUCTURAL_DROP_ALL_MISSING", "STRUCTURAL_DROP_CONSTANT"}:
+                before_fit_operation("preprocessing_state_stage", op_id)
             bound_cat_cols = [c for c in active_cat_cols if not inv.input_columns or c in inv.input_columns]
             if op_id == "CATEGORICAL_IMPUTE_MISSING_TOKEN":
                 token = str(inv.parameters.get("token", "__MISSING__"))
+                effective_tokens = {}
                 for c in bound_cat_cols:
-                    cat_train_lists[c] = [v if v is not None and v != "nan" and v != "" else token for v in cat_train_lists[c]]
+                    non_nulls = {str(v) for v in cat_train_lists[c] if v is not None and str(v) not in ("nan", "")}
+                    eff_token = token
+                    col_idx = 0
+                    while eff_token in non_nulls:
+                        col_idx += 1
+                        eff_token = f"__MISSING_RESERVED_{col_idx}__"
+                    effective_tokens[c] = eff_token
+                    cat_train_lists[c] = [v if v is not None and v != "nan" and v != "" else eff_token for v in cat_train_lists[c]]
                     curr = lineage_map[c]
                     lineage_map[c] = FeatureLineageEntry(
                         output_feature_name=c,
@@ -933,15 +1085,32 @@ class PreprocessingExecutor:
                 fitted_cat_transformers.append({
                     "op_id": op_id,
                     "token": token,
+                    "effective_tokens": effective_tokens,
                     "columns": tuple(bound_cat_cols),
                 })
             elif op_id == "CATEGORICAL_ORDINAL":
                 unknown_val = float(inv.parameters.get("unknown_value", -1.0))
+                min_freq = int(inv.parameters.get("min_frequency", 1))
+                rare_token = str(inv.parameters.get("rare_token", "__RARE__"))
                 mappings = {}
+                min_frequencies = {}
+                reserved_rare_tokens = {}
                 for c in sorted(bound_cat_cols):
-                    unique_cats = sorted({str(v) for v in cat_train_lists[c] if v is not None})
-                    mapping = {cat: float(idx) for idx, cat in enumerate(unique_cats)}
+                    pylist = cat_train_lists[c]
+                    counts = collections.Counter(str(v) for v in pylist if v is not None)
+                    eff_rare_token = rare_token
+                    col_idx = 0
+                    while eff_rare_token in counts:
+                        col_idx += 1
+                        eff_rare_token = f"__RARE_RESERVED_{col_idx}__"
+                    reserved_rare_tokens[c] = eff_rare_token
+
+                    frequent_cats = sorted([cat for cat, cnt in counts.items() if cnt >= min_freq and cat != eff_rare_token])
+                    mapping = {cat: float(idx) for idx, cat in enumerate(frequent_cats)}
+                    if min_freq > 1:
+                        mapping[eff_rare_token] = float(len(frequent_cats))
                     mappings[c] = mapping
+                    min_frequencies[c] = min_freq
                     curr = lineage_map[c]
                     output_feature_lineage_list.append(FeatureLineageEntry(
                         output_feature_name=c,
@@ -955,6 +1124,9 @@ class PreprocessingExecutor:
                     "op_id": op_id,
                     "mappings": mappings,
                     "unknown_value": unknown_val,
+                    "min_frequencies": min_frequencies,
+                    "rare_token": rare_token,
+                    "reserved_rare_tokens": reserved_rare_tokens,
                 })
             elif op_id == "NATIVE_CATEGORICAL_PASSTHROUGH":
                 mappings = {}
@@ -982,16 +1154,32 @@ class PreprocessingExecutor:
             elif op_id == "CATEGORICAL_ONE_HOT":
                 is_sparse = (inv.parameter_profile_id != "dense_all")
                 drop_mode = inv.parameters.get("drop", "first" if inv.parameter_profile_id != "dense_all" else None)
+                min_freq = int(inv.parameters.get("min_frequency", 1))
+                rare_token = str(inv.parameters.get("rare_token", "__RARE__"))
                 if is_sparse:
                     is_sparse_pipeline = True
                 vocabularies = {}
+                frequent_cat_sets = {}
+                reserved_rare_tokens = {}
                 for c in sorted(bound_cat_cols):
-                    unique_cats = sorted({str(v) for v in cat_train_lists[c] if v is not None})
-                    if drop_mode == "first" and len(unique_cats) > 1:
-                        vocab = tuple(unique_cats[1:])
-                    else:
-                        vocab = tuple(unique_cats)
-                    vocabularies[c] = vocab
+                    pylist = cat_train_lists[c]
+                    counts = collections.Counter(str(v) for v in pylist if v is not None)
+                    eff_rare_token = rare_token
+                    col_idx = 0
+                    while eff_rare_token in counts:
+                        col_idx += 1
+                        eff_rare_token = f"__RARE_RESERVED_{col_idx}__"
+                    reserved_rare_tokens[c] = eff_rare_token
+
+                    frequent_cats = sorted([cat for cat, cnt in counts.items() if cnt >= min_freq and cat != eff_rare_token])
+                    vocab = list(frequent_cats)
+                    if min_freq > 1:
+                        vocab.append(eff_rare_token)
+                    frequent_cat_sets[c] = set(frequent_cats)
+
+                    if drop_mode == "first" and len(vocab) > 1:
+                        vocab = vocab[1:]
+                    vocabularies[c] = tuple(vocab)
                     curr = lineage_map[c]
                     for cat_level in vocab:
                         out_name = f"{c}_{cat_level}"
@@ -1006,7 +1194,11 @@ class PreprocessingExecutor:
                 fitted_cat_transformers.append({
                     "op_id": op_id,
                     "vocabularies": vocabularies,
+                    "frequent_cat_sets": {k: tuple(v) for k, v in frequent_cat_sets.items()},
                     "is_sparse": is_sparse,
+                    "min_frequency": min_freq,
+                    "rare_token": rare_token,
+                    "reserved_rare_tokens": reserved_rare_tokens,
                 })
 
         # 6. Fit Global Transforms (PCA / SVD)
@@ -1034,6 +1226,8 @@ class PreprocessingExecutor:
             # Check if any global operator is SVD on raw text
             for inv in program.global_transforms:
                 op_id = inv.operator_id
+                from .stage2_fit_accounting import before_fit_operation
+                before_fit_operation("preprocessing_state_stage", op_id)
                 if op_id == "TRUNCATED_SVD_128":
                     # Check if input was text
                     if text_cols:
@@ -1048,8 +1242,10 @@ class PreprocessingExecutor:
                     n_comps = min(128, max(1, train_matrix.shape[1] - 1))
                     svd_seed = seed if seed is not None else inv.parameters.get("seed", program.metadata.seed)
                     seed = svd_seed
+                    from sklearn.decomposition import TruncatedSVD
                     svd = TruncatedSVD(n_components=n_comps, random_state=svd_seed)
                     try:
+                        before_fit_operation("sklearn_preprocessor_fit", op_id)
                         svd.fit(train_matrix)
                         n_comps = svd.components_.shape[0]
                     except Exception as e:
@@ -1077,8 +1273,10 @@ class PreprocessingExecutor:
                         )
                     pca_seed = seed if seed is not None else inv.parameters.get("seed", program.metadata.seed)
                     seed = pca_seed
+                    from sklearn.decomposition import PCA
                     pca = PCA(n_components=0.95, svd_solver="full", random_state=pca_seed)
                     try:
+                        before_fit_operation("sklearn_preprocessor_fit", op_id)
                         pca.fit(branch_view.to_dense_matrix(max_allowed_bytes=max_allowed_bytes))
                     except Exception as e:
                         raise TransformerFitError(f"PCA fit failed: {e}") from e

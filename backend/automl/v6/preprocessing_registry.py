@@ -308,8 +308,9 @@ BUILTIN_PREPROCESSING_OPERATORS: tuple[PreprocessingOperatorDescriptor, ...] = (
         input_types=_CATEGORICAL_TYPES,
         output_type=InferredType.NUMERIC_FLOAT,
         allowed_parameter_profiles=(
-            ParameterProfileDescriptor("sparse_default", "Sparse one-hot encoding with unknown handling", {"handle_unknown": "ignore", "drop": "first"}),
-            ParameterProfileDescriptor("dense_all", "Dense one-hot encoding preserving all levels", {"handle_unknown": "ignore", "drop": None}),
+            ParameterProfileDescriptor("sparse_default", "Sparse one-hot encoding with unknown handling", {"handle_unknown": "ignore", "drop": "first", "min_frequency": 1, "rare_token": "__RARE__"}, ("handle_unknown", "drop", "min_frequency", "rare_token")),
+            ParameterProfileDescriptor("dense_all", "Dense one-hot encoding preserving all levels", {"handle_unknown": "ignore", "drop": None, "min_frequency": 1, "rare_token": "__RARE__"}, ("handle_unknown", "drop", "min_frequency", "rare_token")),
+            ParameterProfileDescriptor("rare_pooled", "One-hot encoding with rare category pooling", {"handle_unknown": "ignore", "drop": "first", "min_frequency": 5, "rare_token": "__RARE__"}, ("handle_unknown", "drop", "min_frequency", "rare_token")),
         ),
         sparse_behavior=SparseBehavior.PRODUCES_SPARSE,
         dense_behavior=DenseBehavior.PRODUCES_DENSE,
@@ -332,7 +333,8 @@ BUILTIN_PREPROCESSING_OPERATORS: tuple[PreprocessingOperatorDescriptor, ...] = (
         input_types=_CATEGORICAL_TYPES,
         output_type=InferredType.NUMERIC_FLOAT,
         allowed_parameter_profiles=(
-            ParameterProfileDescriptor("default", "Deterministic ordinal encoding mapping unseen to -1", {"unknown_value": -1}),
+            ParameterProfileDescriptor("default", "Deterministic ordinal encoding mapping unseen to -1", {"unknown_value": -1, "min_frequency": 1, "rare_token": "__RARE__"}, ("unknown_value", "min_frequency", "rare_token")),
+            ParameterProfileDescriptor("rare_pooled", "Deterministic ordinal encoding with rare category pooling", {"unknown_value": -1, "min_frequency": 5, "rare_token": "__RARE__"}, ("unknown_value", "min_frequency", "rare_token")),
         ),
         sparse_behavior=SparseBehavior.PRESERVES_SPARSE,
         dense_behavior=DenseBehavior.PRESERVES_DENSE,

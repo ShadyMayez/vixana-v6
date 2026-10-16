@@ -17,6 +17,11 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Mapping
 
+from scripts.successor_preparation.unified_repo_binding_v1 import (
+    EXPECTED_UNIFIED_GIT_HEAD,
+    UNIFIED_REPO_ROOT,
+)
+
 # Authoritative Pinned Checksums and Identities
 FROZEN_CANDIDATE_ID = "p1_f1ec28120beea78d68"
 FROZEN_RECIPE_ID = "DEFAULT_SIMPLE_COMPAT_R5_1"
@@ -25,7 +30,7 @@ EXPECTED_CANDIDATE_MANIFEST_SHA256 = "c4a014e57591f08e1b11b0ff33bc971bb2b7057b73
 EXPECTED_RECIPE_REGISTRY_SHA256 = "c72de4ae833b7433630e413e2ba0485065b77102028dc30c4510a798978e7a0f"
 
 # Pinned Modeling Runtime Checkout Integrity
-EXPECTED_MODELING_GIT_HEAD = "9977e1848273f2bbf3dc949b57845e4b9f647a97"
+EXPECTED_MODELING_GIT_HEAD = EXPECTED_UNIFIED_GIT_HEAD
 
 # Expected on-disk and loaded-module SHA256 hashes
 EXPECTED_MODULE_SHA256 = {
@@ -37,6 +42,8 @@ EXPECTED_MODULE_SHA256 = {
     "backend.automl.v6.modeling_programs": "cff57506ad55052ffeb7d01fbeac6f819a33f32d81487fba8c13293e848b566b",
     "backend.automl.v6.modeling_compiler": "ef01005408066b3898e6059b7fe541b5023c61e882628e0351ef300543da1607",
     "backend.automl.v6.modeling_registry": "6a7f046475f263cb513d0fa5e8e6e6e6c089bc674ad00ebda2157b4057eb68aa",
+    "backend.automl.v6.modeling_executor": "bd89058a42b7f1957fa89e374a260de84dd5118ba10603950c882ed2b26a2770",
+    "backend.automl.v6.modeling_worker_child": "c273ad5feb87ad6301e092df68f45543b704e7b4d0eecb663a025d3146017ff6",
 }
 
 
@@ -91,7 +98,7 @@ class ExecutionBridgeConfig:
     max_elapsed_seconds: float = 300.0
     max_additional_memory_bytes: int = 512 * 1024 * 1024  # 512 MiB
     max_disk_bytes: int = 250 * 1024 * 1024               # 250 MB
-    modeling_repo_path: Path = Path("/home/shady/Vixana-V6-automl")
+    modeling_repo_path: Path = UNIFIED_REPO_ROOT
     allow_genuine_fit: bool = False                       # Strictly False; genuine fit forbidden
 
 

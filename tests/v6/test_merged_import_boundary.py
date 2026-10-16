@@ -22,7 +22,7 @@ def _probe(code: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_merged_bridge_imports_local_backend_and_keeps_old_head_rejection():
+def test_merged_bridge_imports_local_backend_and_accepts_reviewed_binding():
     probe = _probe(
         "import sys\n"
         "from pathlib import Path\n"
@@ -36,11 +36,11 @@ def test_merged_bridge_imports_local_backend_and_keeps_old_head_rejection():
         "        source = getattr(module, '__file__', None)\n"
         "        assert source is None or Path(source).resolve().is_relative_to(root), name\n"
         "ok, reason, _ = ScienceR5_1GuardedExecutionBridge().verify_modeling_runtime_source_identity()\n"
-        "assert not ok and 'Modeling git HEAD' in reason\n"
-        "print('LOCAL_IMPORT_OK; OLD_PIN_REJECTED')\n"
+        "assert ok, reason\n"
+        "print('LOCAL_IMPORT_OK; REVIEWED_BINDING_ACCEPTED')\n"
     )
     assert probe.returncode == 0, probe.stderr
-    assert "LOCAL_IMPORT_OK; OLD_PIN_REJECTED" in probe.stdout
+    assert "LOCAL_IMPORT_OK; REVIEWED_BINDING_ACCEPTED" in probe.stdout
 
 
 def test_competing_science_checkout_is_rejected_before_modeling_import():
@@ -118,3 +118,55 @@ def test_selected_modeling_mainline_imports_without_fitting():
     )
     assert probe.returncode == 0, probe.stderr
     assert "MODELING_MAINLINE_IMPORT_OK" in probe.stdout
+
+
+def test_unreviewed_unified_head_fails_closed(monkeypatch):
+    import scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge as bridge_module
+
+    monkeypatch.setattr(bridge_module, "EXPECTED_MODELING_GIT_HEAD", "0" * 40)
+    ok, reason, _ = bridge_module.ScienceR5_1GuardedExecutionBridge().verify_modeling_runtime_source_identity()
+    assert ok is False
+    assert "Modeling git HEAD" in reason
+
+
+def test_changed_science_source_hash_fails_closed(monkeypatch):
+    from scripts.successor_preparation.unified_repo_binding_v1 import (
+        EXPECTED_SCIENCE_SOURCE_SHA256,
+        verify_science_source_files,
+    )
+
+    key = "scripts/successor_preparation/science_r5_1_execution_bridge_remediation1/bridge.py"
+    monkeypatch.setitem(EXPECTED_SCIENCE_SOURCE_SHA256, key, "0" * 64)
+    ok, reason = verify_science_source_files()
+    assert ok is False
+    assert "Science source hash mismatch" in reason
+
+
+def test_recovery_copy_module_swap_fails_source_binding(monkeypatch):
+    import sys
+    import types
+    from scripts.successor_preparation.unified_repo_binding_v1 import verify_science_source_files
+
+    name = "scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge"
+    fake = types.ModuleType(name)
+    fake.__file__ = str(ORIGINAL_SCIENCE / "scripts/successor_preparation/science_r5_1_execution_bridge_remediation1/bridge.py")
+    monkeypatch.setitem(sys.modules, name, fake)
+    ok, reason = verify_science_source_files()
+    assert ok is False
+    assert "Loaded Science module outside reviewed source" in reason
+
+
+def test_modified_frozen_portfolio_bytes_fail_closed(monkeypatch):
+    from scripts.successor_preparation.science_r5_1_execution_bridge_remediation1.bridge import (
+        ScienceR5_1GuardedExecutionBridge,
+    )
+
+    portfolio = ROOT / (
+        "artifacts/modeling_dataset_v2/phase3/phase3c/closeout_r4/"
+        "DETERMINISTIC_MODELING_PORTFOLIO_CONTRACT.json"
+    )
+    original = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda path: b"modified" if path == portfolio else original(path))
+    ok, reason, _ = ScienceR5_1GuardedExecutionBridge().verify_modeling_runtime_source_identity()
+    assert ok is False
+    assert "Frozen portfolio contract file hash mismatch" in reason

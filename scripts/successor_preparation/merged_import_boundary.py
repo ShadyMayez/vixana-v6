@@ -37,7 +37,10 @@ def require_merged_v6_imports(caller_file: str) -> None:
             (
                 path.resolve()
                 for entry in sys.path
-                if (path := Path(entry or ".")).resolve().joinpath(source_dir).exists()
+                if (
+                    (path := Path(entry or ".")).resolve().joinpath(source_dir).exists()
+                    and (source_dir != "backend" or path.resolve().joinpath("backend/__init__.py").is_file())
+                )
             ),
             None,
         )

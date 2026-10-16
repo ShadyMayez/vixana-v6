@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import jsonschema
+from scripts.successor_preparation.unified_repo_binding_v1 import FROZEN_CONTRACT_DIR
 from backend.automl.v6.dataset_processing_profile import DatasetProcessingProfile
 from backend.automl.v6.preprocessing_compiler import PreprocessingCompiler, PreprocessingValidationResult
 from backend.automl.v6.preprocessing_programs import PreprocessingProgram
@@ -27,7 +28,7 @@ from scripts.successor_preparation.science_r5_1_typed_ast_adapter_trust_anchor_r
     AdapterTranslationResult,
 )
 
-PLAN_SCHEMA_PATH = Path("/home/shady/Vixana-V6-automl/artifacts/data_llm/modeling_r5_1_targeted_contract_correction/JOINT_PREPROCESSING_MODEL_PLAN_R5_1.schema.json")
+PLAN_SCHEMA_PATH = FROZEN_CONTRACT_DIR / "JOINT_PREPROCESSING_MODEL_PLAN_R5_1.schema.json"
 
 
 class ConsumerRejectionCode(str):
