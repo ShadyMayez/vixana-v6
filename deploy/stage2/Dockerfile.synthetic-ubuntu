@@ -1,0 +1,20 @@
+# Synthetic Ubuntu qualification only. No VIXANA module is imported or executed.
+ARG UBUNTU_BASE_IMAGE
+FROM ${UBUNTU_BASE_IMAGE}
+ARG PYTHON_PACKAGE_VERSION
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+RUN test -n "${PYTHON_PACKAGE_VERSION}" \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends "python3.12=${PYTHON_PACKAGE_VERSION}" \
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/bin/python3.12 -c 'import sys; assert sys.version_info[:2] == (3, 12)'
+RUN groupadd --gid 2102 vixana-runtime \
+    && useradd --uid 2102 --gid 2102 --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin vixana-runtime
+WORKDIR /opt/vixana
+COPY --chown=0:0 accepted-source/backend/automl/v6/ /opt/vixana/backend/automl/v6/
+COPY --chown=0:0 requirements-science-core-candidate.txt /opt/vixana/requirements-science-core-candidate.txt
+COPY --chown=0:0 synthetic_health.py /opt/vixana/synthetic_health.py
+COPY --chown=0:0 synthetic_policy_probe.py /opt/vixana/synthetic_policy_probe.py
+RUN chmod -R a-w /opt/vixana
+USER 2102:2102
+ENTRYPOINT ["/usr/bin/python3.12", "/opt/vixana/synthetic_health.py"]

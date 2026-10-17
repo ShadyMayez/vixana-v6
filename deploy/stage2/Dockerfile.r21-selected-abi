@@ -1,0 +1,16 @@
+# Selected dependency ABI image; deliberately no VIXANA source or module import.
+ARG R21_OS_IMAGE
+FROM ${R21_OS_IMAGE}
+USER 0:0
+COPY wheelhouse/ /opt/vixana/wheelhouse/
+COPY accepted-source/backend/automl/v6/ /opt/vixana/backend/automl/v6/
+COPY requirements-r21-selected-lock.txt /opt/vixana/requirements-r21-selected-lock.txt
+COPY synthetic_selected_abi_probe.py /opt/vixana/synthetic_selected_abi_probe.py
+COPY seccomp_exec_guard.py /opt/vixana/seccomp_exec_guard.py
+RUN /usr/bin/python3.12 -m venv /opt/vixana/venv \
+    && /opt/vixana/venv/bin/pip install --no-compile --no-index --find-links=/opt/vixana/wheelhouse --require-hashes -r /opt/vixana/requirements-r21-selected-lock.txt \
+    && /opt/vixana/venv/bin/pip check \
+    && find /opt/vixana/venv -type f -name '*.pyc' -delete \
+    && chmod -R a-w /opt/vixana
+USER 2102:2102
+ENTRYPOINT ["/opt/vixana/venv/bin/python", "/opt/vixana/synthetic_selected_abi_probe.py"]

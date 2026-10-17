@@ -1,0 +1,12 @@
+# Disposable R22 launcher layer. Default mode performs no VIXANA import.
+ARG R21_SELECTED_IMAGE
+FROM ${R21_SELECTED_IMAGE}
+USER 0:0
+COPY r22_first_import_launcher.py /opt/vixana/r22_first_import_launcher.py
+COPY r22-source-manifest.json /opt/vixana/r22-source-manifest.json
+RUN chmod 0444 /opt/vixana/r22_first_import_launcher.py /opt/vixana/r22-source-manifest.json \
+    && chmod 0555 /opt/vixana/backend /opt/vixana/backend/automl \
+    && find /opt/vixana/backend/automl/v6 -type d -exec chmod 0555 {} +
+USER 2102:2102
+ENTRYPOINT ["/opt/vixana/venv/bin/python", "/opt/vixana/r22_first_import_launcher.py"]
+CMD ["--self-test"]

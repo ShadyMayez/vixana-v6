@@ -1,0 +1,25 @@
+# R21 OS closure candidate only: no VIXANA source, import, fit, or token.
+FROM docker.io/library/ubuntu@sha256:a2d43bffc46670d7108bb3c0468c67c5557c4c92e83e1e34cbff1322ad1b94dc
+ARG SNAPSHOT=20261016T000000Z
+ARG CA_DEB_SHA256=641de77d8f142cfd62a1a6f964ba67b20754d3337c480efb529d086075a06c9a
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+COPY ca-certificates_20240203_all.deb /tmp/ca-bootstrap.deb
+RUN set -eu; \
+    test "$SNAPSHOT" = '20261016T000000Z'; \
+    test "$CA_DEB_SHA256" = '641de77d8f142cfd62a1a6f964ba67b20754d3337c480efb529d086075a06c9a'; \
+    test "$(sha256sum /tmp/ca-bootstrap.deb | cut -d' ' -f1)" = "$CA_DEB_SHA256"; \
+    dpkg-deb -x /tmp/ca-bootstrap.deb /tmp/ca-bootstrap; \
+    mkdir -p /etc/ssl/certs; \
+    cat /tmp/ca-bootstrap/usr/share/ca-certificates/mozilla/*.crt > /etc/ssl/certs/ca-certificates.crt; \
+    test -s /etc/ssl/certs/ca-certificates.crt; \
+    printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s\nSuites: noble noble-updates noble-security\nComponents: main universe\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' "$SNAPSHOT" > /etc/apt/sources.list.d/ubuntu.sources; \
+    apt-get update -o APT::Update::Error-Mode=any; \
+    apt-get install -y --no-install-recommends ca-certificates python3.12=3.12.3-1ubuntu0.17 python3.12-venv=3.12.3-1ubuntu0.17; \
+    python3.12 -c 'import platform,sys; assert sys.version_info[:2] == (3,12) and platform.machine() == "x86_64"'; \
+    dpkg-query -W > /opt/r21-os-packages.tsv; \
+    sha256sum /etc/apt/sources.list.d/ubuntu.sources /opt/r21-os-packages.tsv > /opt/r21-os-identity.sha256; \
+    rm -rf /tmp/ca-bootstrap /tmp/ca-bootstrap.deb; \
+    rm -f /var/cache/ldconfig/aux-cache /var/log/apt/history.log /var/log/apt/term.log /var/log/dpkg.log
+RUN groupadd --gid 2102 vixana-runtime && useradd --uid 2102 --gid 2102 --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin vixana-runtime
+USER 2102:2102
+ENTRYPOINT ["/usr/bin/python3.12", "-c", "import platform,sys;print('R21_OS_SNAPSHOT',sys.version.split()[0],platform.machine())"]

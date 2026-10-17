@@ -1,0 +1,20 @@
+# Disposable six-package ABI qualification; still no VIXANA application import.
+ARG SYNTHETIC_BASE_IMAGE
+FROM ${SYNTHETIC_BASE_IMAGE}
+ARG PYTHON_VENV_PACKAGE_VERSION
+USER 0:0
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+RUN test -n "${PYTHON_VENV_PACKAGE_VERSION}" \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends "python3.12-venv=${PYTHON_VENV_PACKAGE_VERSION}" \
+    && rm -rf /var/lib/apt/lists/*
+COPY --chown=0:0 wheelhouse/ /opt/vixana/wheelhouse/
+COPY --chown=0:0 requirements-science-core-lock.txt /opt/vixana/requirements-science-core-lock.txt
+COPY --chown=0:0 synthetic_core_abi_probe.py /opt/vixana/synthetic_core_abi_probe.py
+RUN chmod -R u+w /opt/vixana \
+    && /usr/bin/python3.12 -m venv /opt/vixana/venv \
+    && /opt/vixana/venv/bin/pip install --no-index --find-links=/opt/vixana/wheelhouse --require-hashes -r /opt/vixana/requirements-science-core-lock.txt \
+    && /opt/vixana/venv/bin/pip check \
+    && chmod -R a-w /opt/vixana
+USER 2102:2102
+ENTRYPOINT ["/opt/vixana/venv/bin/python", "/opt/vixana/synthetic_health.py"]
