@@ -53,9 +53,14 @@ The complete R22 disposition, private-baseline receipt and external artifact has
 
 `verify_wheelhouse_archive.py` adapts the R23 wheelhouse readback into a reusable repository tool. It checks a complete tar archive against `r21-wheel-manifest.json` without extracting or importing wheels. It rejects extra, missing, duplicate, nonregular, changed-size and changed-hash entries; a caller may also supply the expected whole-archive SHA-256. The retained R21 15-wheel archive passed with SHA-256 `4a105fad656e7d6f6688cfa5687653dc656a674ad92c9a6227ff7614f8ad9065`. Synthetic tamper tests live in `tests/v6/test_r30_wheelhouse_archive.py`. This check does not establish package compatibility or authorize any VIXANA import.
 
+The same tool adapts R26's hardcoded selected-wheel directory recheck via `--wheelhouse PATH`. It requires the exact 15-file manifest inventory, regular non-symlink files, sizes and hashes. The retained R21 selected source directory passed; this is a source-byte check only.
+
 ```sh
 python deploy/stage2/verify_wheelhouse_archive.py \
   --archive PATH_TO_WHEELHOUSE_TAR \
   --manifest deploy/stage2/r21-wheel-manifest.json \
   --archive-sha256 EXPECTED_ARCHIVE_SHA256
+python deploy/stage2/verify_wheelhouse_archive.py \
+  --wheelhouse PATH_TO_WHEELHOUSE_DIR \
+  --manifest deploy/stage2/r21-wheel-manifest.json
 ```

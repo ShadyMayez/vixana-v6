@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "deploy/stage2"))
-from verify_wheelhouse_archive import verify
+from verify_wheelhouse_archive import verify, verify_directory
 
 
 class WheelArchiveTests(unittest.TestCase):
@@ -76,6 +76,25 @@ class WheelArchiveTests(unittest.TestCase):
         self.write_archive([])
         with self.assertRaisesRegex(ValueError, "incomplete"):
             verify(self.archive, self.manifest)
+
+    def test_directory_inventory_and_tampering(self):
+        wheelhouse = self.root / "wheelhouse"
+        wheelhouse.mkdir()
+        wheel = wheelhouse / self.name
+        wheel.write_bytes(self.payload)
+        self.assertEqual(verify_directory(wheelhouse, self.manifest)["wheel_count"], 1)
+        extra = wheelhouse / "extra.whl"
+        extra.write_bytes(b"x")
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            verify_directory(wheelhouse, self.manifest)
+        extra.unlink()
+        wheel.write_bytes(b"synthetic wheel bytez")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            verify_directory(wheelhouse, self.manifest)
+        wheel.unlink()
+        wheel.symlink_to(self.manifest)
+        with self.assertRaisesRegex(ValueError, "type or size"):
+            verify_directory(wheelhouse, self.manifest)
 
 
 if __name__ == "__main__":
