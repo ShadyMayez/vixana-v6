@@ -1,7 +1,15 @@
 {
-  "REC-0045": {
+  "REC-0042": {
+    "commit": "6a2b9a32ce63169b08f9967c412b81bbd29778de",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Full D3/R29 empirical-evidence diff reviewed: old 1.0 lacks class-order binding and current finite/unique-row/fold/identity/leakage/target/discrepancy checks. Existing runtime import reaches modeling_search/scientific_integrity and is not authorized here. Static provenance regression added; old schema replay compatibility remains unresolved. See R30_CONTROLLER_READINESS.md."
+    "reason": "Companion D3 coordinator row_hash implementation rehashed/read to qualify exact json.dumps(list, sort_keys=True) historical row identity in offline diagnostic. Coordinator construction, ordering, adapters and execution remain unresolved; no protected imports.",
+    "result_path": "tools/recovery/historical_replay.py"
+  },
+  "REC-0045": {
+    "commit": "6a2b9a32ce63169b08f9967c412b81bbd29778de",
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Historical 1.0/1.1 identity projection and current-metric diagnostic integrated separately from protected empirical source. Known unbound fields exposed, entire payload separately hashed; exact historical row hashes checked with external targets/rows and explicit legacy classes. No schema upgrade/admission, authentic replay/ledger or full OOF proof. See R30_REPLAY_CONTROLLER_CONTINUATION.md.",
+    "result_path": "tools/recovery/historical_replay.py"
   },
   "REC-0149": {
     "commit": "fbfe8de47bb143d29503b591e2b3c5055c7ce0b1",
@@ -32,9 +40,9 @@
     "reason": "Dependency/source review: local-product durable job storage. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
   },
   "REC-0488": {
-    "commit": "a520b6cf696c5de29b56667532ed746a13fde647",
+    "commit": "5d7e3519d18ced5a4be9665f6de0bb2ec8ccc5c8",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Complete pure entitlement wire model and negative confusion guards extracted without crypto. Feature lists frozen without changing unsigned JSON; invalid tier types refused. Verifier, active/grace trust decisions and operational licensing remain unqualified; partial artifact, not full integration.",
+    "reason": "Pure entitlement model now has bounded strict UTF-8 canonical wire codec, immutable feature order and negative plan/grant/proof/hybrid guards. Historical unsigned identity retained. Cryptographic validity, active/grace trust decisions and operational licensing still unqualified.",
     "result_path": "vixana_commercial/entitlement_contracts.py"
   },
   "REC-0850": {
@@ -52,14 +60,14 @@
     "reason": "Dependency/source review: CLI tests instantiate historical authority infrastructure. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
   },
   "REC-1007": {
-    "commit": "a520b6cf696c5de29b56667532ed746a13fde647",
+    "commit": "5d7e3519d18ced5a4be9665f6de0bb2ec8ccc5c8",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Structure/type-confusion regressions recovered with opaque placeholders only; historical signing keys and authority fixture not instantiated. Signature and time-based verification cases remain unqualified.",
+    "reason": "Pure wire/shape/serialization/type-confusion assertions expanded without historical crypto/authority fixture; malformed and substituted grant/proof records refuse. Full licensing authenticity/time-state and genuine token tests remain unresolved.",
     "result_path": "tests/v6/test_r30_entitlement_contracts.py"
   },
   "REC-1091": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Budget/ranking tests require protected controller execution; AST extraction is not used as a bypass. Current source inventory records constructor SearchBudget/DecisionLedger/SimulatedTrialAuthorityAdapter dependencies and exact 11-module potential-eager closure including trial_authority. Separate import, construction and method-call Science gates detailed in R30_CONTROLLER_READINESS.md."
+    "reason": "Budget/ranking tests require protected controller execution; AST extraction is not used as a bypass. Current source inventory records constructor SearchBudget/DecisionLedger/SimulatedTrialAuthorityAdapter dependencies and exact 11-module potential-eager closure including trial_authority. Separate import, construction and method-call Science gates detailed in R30_CONTROLLER_READINESS.md. Continuation: real constructor/initialize, zero-fit/protected-row/empty-token refusal and halt scope precisely proposed with pinned 11-module closure; not executed. Historical numeric diagnostics do not complete controller/coordinator behavioral cases. See R30_REPLAY_CONTROLLER_CONTINUATION.md."
   },
   "REC-1297": {
     "commit": "ac39fc9",
@@ -443,21 +451,27 @@
   },
   "REC-2238": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Compared broker policy/command lineage with REC-2241: earlier command lacks ProtectControlGroups=yes. Whole broker artifacts also contain signature/protocol behavior not covered by recovered inert planning; no wholesale supersession claim. See R30_STAGE2_CAPABILITY_RECOVERY.md."
+    "reason": "Broker wire lineage compared with later REC-2241; strict offline framing/shape/TTL/policy and launch run binding recovered from latest variant. Earlier signature/protocol variants remain individually unresolved; no whole-file supersession. See R30_BROKER_SUBSYSTEM_CONTINUATION.md."
   },
   "REC-2239": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Compared broker policy/command lineage with REC-2241: earlier command lacks ProtectControlGroups=yes. Whole broker artifacts also contain signature/protocol behavior not covered by recovered inert planning; no wholesale supersession claim. See R30_STAGE2_CAPABILITY_RECOVERY.md."
+    "reason": "Broker wire lineage compared with later REC-2241; strict offline framing/shape/TTL/policy and launch run binding recovered from latest variant. Earlier signature/protocol variants remain individually unresolved; no whole-file supersession. See R30_BROKER_SUBSYSTEM_CONTINUATION.md."
   },
   "REC-2240": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Compared broker policy/command lineage with REC-2241: earlier command lacks ProtectControlGroups=yes. Whole broker artifacts also contain signature/protocol behavior not covered by recovered inert planning; no wholesale supersession claim. See R30_STAGE2_CAPABILITY_RECOVERY.md."
+    "reason": "Broker wire lineage compared with later REC-2241; strict offline framing/shape/TTL/policy and launch run binding recovered from latest variant. Earlier signature/protocol variants remain individually unresolved; no whole-file supersession. See R30_BROKER_SUBSYSTEM_CONTINUATION.md."
   },
   "REC-2241": {
-    "commit": "d667e9fbfcb76594a578addf01676bbcad85d66e",
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Complete declarative policy and deterministic command/unit/gate subset recovered without signing/verifying/submitting. Three-fold tuple and typed run IDs enforced. Signed park/control/recovery/launch verification remains unqualified; whole artifact remains partial.",
-    "result_path": "tools/release_engineering/stage2_broker_plan.py"
+    "reason": "Structural park/control/recovery/launch contracts now owned in stage2_protocol, connected to offline reservation and evidence validation. Existing fixed planning preserved. Opaque signatures are not verified; live admission, peer authentication and protected authority remain unresolved.",
+    "result_path": "tools/release_engineering/stage2_protocol.py"
+  },
+  "REC-2269": {
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Unsigned park payload construction and worker byte digest adapted without key lookup, signature or launch. Full signing/supervisor behavior remains unqualified. See R30_BROKER_SUBSYSTEM_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/stage2_protocol.py"
   },
   "REC-2271": {
     "commit": "d667e9fbfcb76594a578addf01676bbcad85d66e",
@@ -471,9 +485,23 @@
     "reason": "Earlier profile preserved as exact prefix of REC-2271, whose unique prospective first-fold thresholds are also retained. Inert historical configuration only; no activation or scientific budget acceptance.",
     "result_path": "tools/release_engineering/stage2_resource_profile.py"
   },
-  "REC-2293": {
+  "REC-2276": {
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Root terminal collector source read and rehashed: host cgroup reads, service calls and root custody remain unqualified. Offline status classifier requires separate schema/completeness and attribution review; not ported as an admission authority."
+    "reason": "Reviewed reservation/readback/framing lineage. Offline byte transcript recovers reserve-arm-observe-control ordering, spent slots, nonce/token refusal, anchored integrity and no-retry recovery; adds strict run/process/time constraints. New offline format has no real disk/locks/fsync/service/crypto and is not full broker recovery. Host functions remain unqualified.",
+    "result_path": "tools/release_engineering/stage2_journal.py"
+  },
+  "REC-2282": {
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Reviewed reservation/readback/framing lineage. Offline byte transcript recovers reserve-arm-observe-control ordering, spent slots, nonce/token refusal, anchored integrity and no-retry recovery; adds strict run/process/time constraints. New offline format has no real disk/locks/fsync/service/crypto and is not full broker recovery. Host functions remain unqualified.",
+    "result_path": "tools/release_engineering/stage2_journal.py"
+  },
+  "REC-2293": {
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Partial adapted offline collector completeness/attribution interface binds independent run/candidate/fold/task/request/source/dependency/authorization/launch/boot and prediction pins, receipts and R29 vector semantics. Original privileged collector, kernel observations and durable capture remain unqualified. See R30_COLLECTOR_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/stage2_evidence.py"
   },
   "REC-2303": {
     "disposition": "BLOCKED_SECURITY",
@@ -487,37 +515,37 @@
   },
   "REC-2346": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Budget/ranking tests require protected controller execution; AST extraction is not used as a bypass. Current source inventory records constructor SearchBudget/DecisionLedger/SimulatedTrialAuthorityAdapter dependencies and exact 11-module potential-eager closure including trial_authority. Separate import, construction and method-call Science gates detailed in R30_CONTROLLER_READINESS.md."
+    "reason": "Budget/ranking tests require protected controller execution; AST extraction is not used as a bypass. Current source inventory records constructor SearchBudget/DecisionLedger/SimulatedTrialAuthorityAdapter dependencies and exact 11-module potential-eager closure including trial_authority. Separate import, construction and method-call Science gates detailed in R30_CONTROLLER_READINESS.md. Continuation: real constructor/initialize, zero-fit/protected-row/empty-token refusal and halt scope precisely proposed with pinned 11-module closure; not executed. Historical numeric diagnostics do not complete controller/coordinator behavioral cases. See R30_REPLAY_CONTROLLER_CONTINUATION.md."
   },
   "REC-2347": {
     "commit": "5fd151619177b60f473443acf9f60ea57522a559",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Seventeen numerical assertions already recovered against R29. Remaining legacy replay and coordinator exception translation need a separate 32-module coordinator import boundary reaching modeling_search/modeling_executor; no extracted-source workaround. See R30_CONTROLLER_READINESS.md.",
+    "reason": "Seventeen numerical assertions already recovered against R29. Remaining legacy replay and coordinator exception translation need a separate 32-module coordinator import boundary reaching modeling_search/modeling_executor; no extracted-source workaround. See R30_CONTROLLER_READINESS.md. Continuation: real constructor/initialize, zero-fit/protected-row/empty-token refusal and halt scope precisely proposed with pinned 11-module closure; not executed. Historical numeric diagnostics do not complete controller/coordinator behavioral cases. See R30_REPLAY_CONTROLLER_CONTINUATION.md.",
     "result_path": "tests/v6/test_r30_metric_regressions.py"
   },
   "REC-2349": {
     "commit": "3d839fd0e9b90f39e78b3500c3494108d263d7cf",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Recovered current-source assertions for mixed-version refusal and legacy defaults where applicable; AST evidence never substitutes for runtime construction/replay/cache/ranking. Explicit controller 11-module versus coordinator 32-module import and Science gates recorded in R30_CONTROLLER_READINESS.md.",
+    "reason": "Recovered current-source assertions for mixed-version refusal and legacy defaults where applicable; AST evidence never substitutes for runtime construction/replay/cache/ranking. Explicit controller 11-module versus coordinator 32-module import and Science gates recorded in R30_CONTROLLER_READINESS.md. Continuation: real constructor/initialize, zero-fit/protected-row/empty-token refusal and halt scope precisely proposed with pinned 11-module closure; not executed. Historical numeric diagnostics do not complete controller/coordinator behavioral cases. See R30_REPLAY_CONTROLLER_CONTINUATION.md.",
     "result_path": "tests/v6/test_r30_controller_source_contracts.py"
   },
   "REC-2350": {
     "commit": "3d839fd0e9b90f39e78b3500c3494108d263d7cf",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Recovered current-source assertions for mixed-version refusal and legacy defaults where applicable; AST evidence never substitutes for runtime construction/replay/cache/ranking. Explicit controller 11-module versus coordinator 32-module import and Science gates recorded in R30_CONTROLLER_READINESS.md.",
+    "reason": "Recovered current-source assertions for mixed-version refusal and legacy defaults where applicable; AST evidence never substitutes for runtime construction/replay/cache/ranking. Explicit controller 11-module versus coordinator 32-module import and Science gates recorded in R30_CONTROLLER_READINESS.md. Continuation: real constructor/initialize, zero-fit/protected-row/empty-token refusal and halt scope precisely proposed with pinned 11-module closure; not executed. Historical numeric diagnostics do not complete controller/coordinator behavioral cases. See R30_REPLAY_CONTROLLER_CONTINUATION.md.",
     "result_path": "tests/v6/test_r30_controller_source_contracts.py"
   },
   "REC-2493": {
-    "commit": "d667e9fbfcb76594a578addf01676bbcad85d66e",
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Pure fixed-command assertions recovered without signing fixture, including resource bytes, fixed worker bootstrap, no shell and path-injection refusal. Signature, journal, service and IPC cases remain separate qualification.",
-    "result_path": "tests/v6/test_r30_broker_plan.py"
+    "reason": "Recovered framing, duplicate-key/torn-journal/replay/attempt-limit assertions into actual owned offline session tests, plus prior fixed-command tests. Complete three-fold and disposable custody-to-vector path exercised. Historical signature, service and OS custody tests remain unqualified.",
+    "result_path": "tests/v6/test_r30_stage2_protocol.py"
   },
   "REC-2494": {
-    "commit": "d667e9fbfcb76594a578addf01676bbcad85d66e",
+    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Pure fixed-command assertions recovered without signing fixture, including resource bytes, fixed worker bootstrap, no shell and path-injection refusal. Signature, journal, service and IPC cases remain separate qualification.",
-    "result_path": "tests/v6/test_r30_broker_plan.py"
+    "reason": "Recovered framing, duplicate-key/torn-journal/replay/attempt-limit assertions into actual owned offline session tests, plus prior fixed-command tests. Complete three-fold and disposable custody-to-vector path exercised. Historical signature, service and OS custody tests remain unqualified.",
+    "result_path": "tests/v6/test_r30_stage2_protocol.py"
   },
   "REC-2587": {
     "commit": "40184dd",

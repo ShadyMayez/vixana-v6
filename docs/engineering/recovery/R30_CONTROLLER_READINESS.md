@@ -1,5 +1,11 @@
 # Stage 2 capability readiness and minimal controller gate
 
+Latest continuation: `R30_SUBSYSTEM_CONTINUATION_HANDOFF.md` records the connected
+offline broker/collector and actual archival numerical diagnostics. The exact
+three proposed controller gates, arguments, call sequence and source hashes are
+in `R30_REPLAY_CONTROLLER_CONTINUATION.md`; none has been executed. The earlier
+static findings below remain historical observations, not import authority.
+
 `tools/recovery/controller_qualification.py` extends the existing committed-Git
 AST inventory with shortest dependency paths, exact source/method hashes,
 constructor default/call inventories, record defaults and literal dictionary

@@ -142,3 +142,6 @@ source comparisons, qualification inventory, provenance/register, Git receipts,
 preservation summary and SHA-256 manifest. Original archives, raw private path
 inventories, keys, tokens, datasets and protected ledgers are excluded. Verify
 with `python scripts/recovery/package_r30_consolidated.py --verify PATH_TO_ZIP`.
+
+Latest continuation: see `R30_SUBSYSTEM_CONTINUATION_HANDOFF.md` for connected
+offline lifecycle, collector, replay and entitlement integration.
