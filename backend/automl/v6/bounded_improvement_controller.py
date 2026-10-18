@@ -43,15 +43,13 @@ from .decision_trace import (
     EvidenceStatus,
     GovernanceMode,
 )
-from .modeling_search import ModelCandidate, ModelingExperimentStatus, compute_metric_score
-from .metric_contract import (
+from .metric_registry import (
     METRIC_VERSION,
     LEGACY_METRIC_VERSION,
     TIE_POLICY_HISTORICAL_DESCENDING,
     TIE_POLICY_LEXICAL_ASCENDING,
     expected_tie_policy_for_metric_version,
 )
-
 from .scientific_integrity import ScientificIntegrityError
 from .trial_authority import (
     AUTHORIZED_FIXTURE_ID,
@@ -69,6 +67,14 @@ from .trial_authority import (
     TrialAuthorityError,
     TrialExecutionToken,
 )
+
+
+def compute_metric_score(task_type, metric_name, y_true, predictions, *,
+                         class_order=None, metric_version=METRIC_VERSION) -> float:
+    """Load the numerical scoring stack only for an explicit evidence check."""
+    from .modeling_search import compute_metric_score as score
+    return score(task_type, metric_name, y_true, predictions,
+                 class_order=class_order, metric_version=metric_version)
 
 CONTROLLER_SCHEMA_VERSION = "vixana.v6.bounded-controller/1.0"
 ROUND_DESCRIPTOR_SCHEMA_VERSION = "vixana.v6.search-round-descriptor/1.0"
@@ -1651,6 +1657,7 @@ class BoundedCandidateProposal:
         return canonical_digest(payload)
 
     def to_model_candidate(self) -> ModelCandidate:
+        from .modeling_search import ModelCandidate
         return ModelCandidate(
             candidate_id=self.candidate_id,
             learner_id=self.learner_id,

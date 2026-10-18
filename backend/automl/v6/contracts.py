@@ -10,6 +10,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from .canonical import canonical_digest
 from .lineage import ExclusionEvidence
+from .metric_registry import DIRECTIONS, validate_task_metric
 
 
 CONTRACT_SCHEMA_VERSION = "vixana.v6.contract/1.0"
@@ -156,6 +157,15 @@ class MetricSpec:
     schema_version: str = CONTRACT_SCHEMA_VERSION
 
     def __post_init__(self) -> None:
+        if not isinstance(self.direction, MetricDirection):
+            raise ValueError("metric direction must be MetricDirection")
+        if not isinstance(self.metric_id, str):
+            raise ValueError("metric identifier must be a string")
+        # A standalone MetricSpec is also used by generic selection tests
+        # with declared custom metrics. The closed scientific registry is
+        # enforced when a TaskSpec binds the metric to an executable task.
+        if self.metric_id in DIRECTIONS and self.direction.value != DIRECTIONS[self.metric_id]:
+            raise ValueError("metric direction mismatch")
         for name, value in (
             ("metric_id", self.metric_id),
             ("objective_id", self.objective_id),
@@ -180,6 +190,11 @@ class TaskSpec:
     schema_version: str = CONTRACT_SCHEMA_VERSION
 
     def __post_init__(self) -> None:
+        if not isinstance(self.task_type, TaskType):
+            raise ValueError("task_type must be TaskType")
+        if not isinstance(self.metric, MetricSpec):
+            raise ValueError("task metric must be MetricSpec")
+        validate_task_metric(self.task_type.value, self.metric.metric_id, self.metric.direction.value)
         if not self.task_id.strip() or not self.target_column.strip():
             raise ValueError("task_id and target_column must be non-empty")
         if not self.split_semantics.strip():

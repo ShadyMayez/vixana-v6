@@ -778,9 +778,32 @@ class SyntheticTrialAuthority:
                 # NOTE: NEVER unlink self._lock_path to avoid races with concurrent processes!
 
 
-# Default persistent supervisor authority instance with durable ledger
+# A durable authority must be constructed explicitly by an authorized supervisor.
+# Importing this module must never read/create a key or ledger.
 DEFAULT_DURABLE_LEDGER_PATH = Path("artifacts/durable_trial_ledger.json")
-GLOBAL_TRIAL_AUTHORITY = SyntheticTrialAuthority(
-    ledger_path=DEFAULT_DURABLE_LEDGER_PATH,
-    is_test_instance=False,
-)
+
+
+class _LazyLegacyTrialAuthority:
+    """Preserve historical explicit callers without creating authority on import.
+
+    This compatibility object is not accepted by coordinator admission as a
+    grant. Its first actual use retains the historical persistent authority
+    behavior, so legacy scripts still require their existing execution gates.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._instance: SyntheticTrialAuthority | None = None
+
+    def __getattr__(self, name: str) -> Any:
+        with self._lock:
+            if self._instance is None:
+                self._instance = SyntheticTrialAuthority(
+                    ledger_path=DEFAULT_DURABLE_LEDGER_PATH,
+                    is_test_instance=False,
+                )
+            instance = self._instance
+        return getattr(instance, name)
+
+
+GLOBAL_TRIAL_AUTHORITY = _LazyLegacyTrialAuthority()

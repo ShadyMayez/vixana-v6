@@ -8,22 +8,14 @@ import math
 from dataclasses import dataclass
 from typing import Any, Sequence
 import numpy as np
+from .metric_registry import (
+    DIRECTIONS, LEGACY_METRIC_VERSION, METRIC_VERSION,
+    TIE_POLICY_HISTORICAL_DESCENDING, TIE_POLICY_LEXICAL_ASCENDING,
+    expected_tie_policy_for_metric_version, validate_task_metric,
+)
 
-METRIC_VERSION = 'vixana.v6.metric/2.0'
-LEGACY_METRIC_VERSION = 'vixana.v6.metric/1.0'
-TIE_POLICY_HISTORICAL_DESCENDING = 'vixana.v6.tie-policy/historical-controller-descending'
-TIE_POLICY_LEXICAL_ASCENDING = 'vixana.v6.tie-policy/lexical-digest-ascending'
 PROBABILITY_ATOL = 1e-8
 LOG_LOSS_FLOOR = 1e-15
-DIRECTIONS = {'accuracy':'MAXIMIZE','balanced_accuracy':'MAXIMIZE','roc_auc':'MAXIMIZE',
-              'log_loss':'MINIMIZE','mae':'MINIMIZE','rmse':'MINIMIZE','r2':'MAXIMIZE'}
-
-def expected_tie_policy_for_metric_version(version: str) -> str:
-    if version == LEGACY_METRIC_VERSION:
-        return TIE_POLICY_HISTORICAL_DESCENDING
-    if version == METRIC_VERSION:
-        return TIE_POLICY_LEXICAL_ASCENDING
-    raise ValueError('Unknown metric contract version: ' + str(version))
 
 @dataclass(frozen=True)
 class MetricInput:
@@ -53,11 +45,7 @@ def validate_metric_input(task_type, metric_name: str, y_true: Sequence,
                           *, metric_version=METRIC_VERSION) -> MetricInput:
     require_version(metric_version)
     task=getattr(task_type,'value',task_type)
-    if metric_name not in DIRECTIONS:raise ValueError('Unsupported metric')
-    allowed={'BINARY':{'accuracy','balanced_accuracy','roc_auc','log_loss'},
-             'MULTICLASS':{'accuracy','balanced_accuracy','log_loss'},
-             'REGRESSION':{'mae','rmse','r2'}}
-    if task not in allowed or metric_name not in allowed[task]:raise ValueError('Metric/task mismatch')
+    validate_task_metric(task, metric_name)
     y=np.asarray(y_true)
     p=np.asarray(predictions)
     if y.ndim!=1 or not len(y) or p.ndim not in (1,2) or len(p)!=len(y):

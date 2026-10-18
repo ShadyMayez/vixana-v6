@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 from enum import Enum
+import math
 from typing import Any, ClassVar
 
 from .canonical import canonical_bytes, canonical_digest, to_primitive
@@ -17,6 +18,19 @@ class SplitStrategy(str, Enum):
     GROUP = "GROUP"
     TEMPORAL = "TEMPORAL"
     GROUPED_TEMPORAL = "GROUPED_TEMPORAL"
+
+
+def coordinator_split_strategy(strategy: SplitStrategy) -> str:
+    """Explicit supported policy-to-fold vocabulary; no implicit IID fallback."""
+    if not isinstance(strategy, SplitStrategy):
+        raise ValueError("split strategy must be SplitStrategy")
+    if strategy is SplitStrategy.IID:
+        return "IID"
+    if strategy is SplitStrategy.GROUP:
+        return "GROUPED"
+    if strategy is SplitStrategy.TEMPORAL:
+        return "TEMPORAL"
+    raise ValueError("grouped-temporal splitting is not qualified")
 
 
 class MultiplicityMethod(str, Enum):
@@ -85,23 +99,34 @@ class SplitPolicy(VersionedPolicy):
     policy_version: str = "1.0.0"
 
     def __post_init__(self) -> None:
+        coordinator_split_strategy(self.strategy)
         fractions = (
             self.search_fraction,
             self.promotion_fraction,
             self.terminal_fraction,
         )
+        if any(isinstance(value, bool) or not isinstance(value, (int, float))
+               or not math.isfinite(value) for value in fractions):
+            raise ValueError("split fractions must be finite numbers")
         if any(value <= 0.0 or value >= 1.0 for value in fractions):
             raise ValueError("split fractions must each be in (0, 1)")
         if abs(sum(fractions) - 1.0) > 1e-12:
             raise ValueError("split fractions must sum to 1.0")
-        if self.seed < 0 or self.embargo_rows < 0:
+        if (isinstance(self.seed, bool) or not isinstance(self.seed, int)
+                or isinstance(self.embargo_rows, bool) or not isinstance(self.embargo_rows, int)
+                or self.seed < 0 or self.embargo_rows < 0):
             raise ValueError("split seed and embargo_rows must be non-negative")
-        if self.strategy in {SplitStrategy.GROUP, SplitStrategy.GROUPED_TEMPORAL}:
-            if not self.group_column:
+        for name, value in (("group_column", self.group_column), ("time_column", self.time_column)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be a non-empty string when supplied")
+        if self.strategy is SplitStrategy.GROUP:
+            if not self.group_column or self.time_column is not None:
                 raise ValueError("group split strategies require group_column")
-        if self.strategy in {SplitStrategy.TEMPORAL, SplitStrategy.GROUPED_TEMPORAL}:
-            if not self.time_column:
+        elif self.strategy is SplitStrategy.TEMPORAL:
+            if not self.time_column or self.group_column is not None:
                 raise ValueError("temporal split strategies require time_column")
+        elif self.group_column is not None or self.time_column is not None:
+            raise ValueError("IID split cannot silently ignore group or time metadata")
 
 
 @dataclass(frozen=True, slots=True)

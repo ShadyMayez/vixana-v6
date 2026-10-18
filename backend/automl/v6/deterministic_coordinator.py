@@ -99,6 +99,8 @@ from .preprocessing_search import (
     validate_development_folds,
 )
 from .scientific_integrity import ScientificIntegrityError
+from .scientific_admission import validate_coordinator_admission
+from .metric_registry import validate_task_metric
 from .v6_deterministic_feature_search import (
     DeterministicFeatureProgramGeneratorV1,
 )
@@ -284,16 +286,13 @@ class LegacyIndependentSyntheticMetricVerifier:
                 f"Sample count mismatch or empty in verifier: len(y_true)={n}, len(preds)={len(predictions)}"
             )
 
-        # 1. Metric direction consistency check
-        expected_direction = (
-            MetricDirection.MAXIMIZE
-            if metric_name in ("balanced_accuracy", "accuracy", "roc_auc", "r2")
-            else MetricDirection.MINIMIZE
-        )
-        if metric_direction != expected_direction:
-            raise ScientificIntegrityError(
-                f"Metric direction mismatch for {metric_name}: expected {expected_direction.value}, got {metric_direction.value}"
-            )
+        # 1. Use the same import-safe task/metric/direction registry as admission.
+        try:
+            if not isinstance(task_type, TaskType) or not isinstance(metric_direction, MetricDirection):
+                raise ValueError("Untyped task or metric direction")
+            validate_task_metric(task_type.value, metric_name, metric_direction.value)
+        except ValueError as exc:
+            raise ScientificIntegrityError(str(exc)) from exc
 
         # 2. Non-degeneracy verification
         unique_targets = set(str(y) for y in y_true)
@@ -636,6 +635,7 @@ class DeterministicAutoMLCoordinator:
 
     def run(self, request: DeterministicExecutionRequest) -> DeterministicRunReport:
         """Executes the complete deterministic pipeline end-to-end."""
+        normalized_split_policy = validate_coordinator_admission(request, self.config)
         t_start = time.perf_counter()
 
         # Step 1: Authorization Gate
@@ -759,13 +759,13 @@ class DeterministicAutoMLCoordinator:
             task_type=request.task_type,
             targets=dev_targets,
             groups=request.groups,
-            split_policy=request.split_policy,
+            split_policy=normalized_split_policy,
             temporal_order=request.temporal_order,
         )
         validate_development_folds(
             inner_folds,
             dev_row_ids,
-            allow_partial_validation_coverage=(request.split_policy in ("TEMPORAL", "TimeSeriesSplit")),
+            allow_partial_validation_coverage=(normalized_split_policy == "TEMPORAL"),
         )
         fold_manifest_digest = canonical_digest([f.to_dict() for f in inner_folds])
 
@@ -1981,7 +1981,6 @@ class DeterministicAutoMLCoordinator:
         import shutil
         import tempfile
         import uuid
-        from .trial_authority import GLOBAL_TRIAL_AUTHORITY
         from .preprocessing_executor import PreprocessingExecutor
 
         if self.config.trial_execution_tokens is None and self.config.trial_execution_token is not None:
@@ -2275,7 +2274,9 @@ class DeterministicAutoMLCoordinator:
                     with open(req_path, "w", encoding="utf-8") as f:
                         json.dump(req_payload, f, indent=2)
 
-                    auth_to_consume = eff_adapter if eff_adapter is not None else GLOBAL_TRIAL_AUTHORITY
+                    if eff_adapter is None:
+                        raise UnauthorizedExecutionError("Explicit trial authority adapter required")
+                    auth_to_consume = eff_adapter
                     auth_to_consume.validate_and_consume(
                         fold_tok,
                         trial_id=fold_tok.trial_id,
