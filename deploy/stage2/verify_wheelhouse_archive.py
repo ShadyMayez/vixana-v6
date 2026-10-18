@@ -20,7 +20,7 @@ def file_sha256(path: Path) -> str:
 def verify(archive_path: Path, manifest_path: Path, expected_archive_sha256: str | None = None) -> dict[str, object]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     wheels = manifest["wheels"]
-    if not manifest.get("complete_inventory") or manifest["wheel_count"] != len(wheels):
+    if not manifest.get("complete_inventory") or not wheels or manifest["wheel_count"] != len(wheels):
         raise ValueError("manifest inventory is incomplete")
     expected: dict[str, dict[str, object]] = {}
     for row in wheels.values():
