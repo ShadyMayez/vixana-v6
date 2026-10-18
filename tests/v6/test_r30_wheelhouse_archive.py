@@ -70,6 +70,13 @@ class WheelArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing wheels"):
             verify(self.archive, self.manifest)
 
+    def test_empty_manifest_rejected(self):
+        self.manifest.write_text(json.dumps({"complete_inventory": True, "wheel_count": 0,
+                                             "wheels": {}}))
+        self.write_archive([])
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            verify(self.archive, self.manifest)
+
 
 if __name__ == "__main__":
     unittest.main()
