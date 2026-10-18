@@ -51,7 +51,8 @@ def verify_origins(rows, evidence_root):
     evidence_root = evidence_root.resolve()
     results, archives = {}, defaultdict(list)
     for row in rows:
-        if row['Integrated Status'] not in ('NOT_INTEGRATED', 'UNTRACKED_IN_REPO'):
+        if row['Integrated Status'] not in ('NOT_INTEGRATED', 'UNTRACKED_IN_REPO',
+                                            'SUPERSEDED_BY_TRACKED'):
             continue
         source = row['Original Path']
         if source.startswith('archive:') and '::' in source:
@@ -131,7 +132,7 @@ def build(catalog, evidence_root, repo, baseline_commit, decisions):
     current = tree_blobs(repo, 'HEAD')
     prior = tree_blobs(repo, baseline_commit)
     origins = verify_origins(rows, evidence_root)
-    if len(origins) != 852 or not all(origins.values()):
+    if len(origins) != 1191 or not all(origins.values()):
         raise ValueError('an external or untracked origin failed SHA-256 verification')
     output = []
     committed_results = {}
@@ -147,7 +148,7 @@ def build(catalog, evidence_root, repo, baseline_commit, decisions):
             else:
                 state, reason = 'UNRESOLVED_WITH_EVIDENCE', 'Reported tracked identity does not match current Git path/blob.'
         elif audit == 'SUPERSEDED_BY_TRACKED':
-            state, reason = 'UNRESOLVED_WITH_EVIDENCE', 'Same-filename heuristic does not prove functional supersession.'
+            state, reason = 'UNRESOLVED_WITH_EVIDENCE', 'Origin rehashed; same-filename heuristic and historical Git-object presence do not prove functional supersession.'
         elif audit == 'UNTRACKED_IN_REPO':
             state, reason = 'UNRESOLVED_WITH_EVIDENCE', 'Historical untracked byte variant; approval and current semantics need review.'
         else:
