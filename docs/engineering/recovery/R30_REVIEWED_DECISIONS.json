@@ -1,14 +1,14 @@
 {
   "REC-0042": {
-    "commit": "6a2b9a32ce63169b08f9967c412b81bbd29778de",
+    "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Companion D3 coordinator row_hash implementation rehashed/read to qualify exact json.dumps(list, sort_keys=True) historical row identity in offline diagnostic. Coordinator construction, ordering, adapters and execution remain unresolved; no protected imports.",
+    "reason": "Historical coordinator row-list hash semantics are used by the offline fold and OOF recheck. OOF reconstruction now enforces caller-supplied development row order, coverage, duplicate/missing folds and distinct run/candidate/task/source/dependency identity. Original coordinator construction, ranking, adapters and execution remain unqualified; no protected import. See R31_OOF_RECOVERY.md.",
     "result_path": "tools/recovery/historical_replay.py"
   },
   "REC-0045": {
-    "commit": "6a2b9a32ce63169b08f9967c412b81bbd29778de",
+    "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Historical 1.0/1.1 identity projection and current-metric diagnostic integrated separately from protected empirical source. Known unbound fields exposed, entire payload separately hashed; exact historical row hashes checked with external targets/rows and explicit legacy classes. No schema upgrade/admission, authentic replay/ledger or full OOF proof. See R30_REPLAY_CONTROLLER_CONTINUATION.md.",
+    "reason": "Historical 1.0/1.1 digest identity and current numerical fold/OOF diagnostics are repository-owned and tested without empirical-evidence imports. Complete-payload pins and external split/target/class declarations are diagnostic only. Authentic worker origin, receipt authority, ledger replay and scientific admission remain unresolved. See R31_OOF_RECOVERY.md.",
     "result_path": "tools/recovery/historical_replay.py"
   },
   "REC-0149": {
@@ -498,10 +498,10 @@
     "result_path": "tools/release_engineering/stage2_journal.py"
   },
   "REC-2293": {
-    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Partial adapted offline collector completeness/attribution interface binds independent run/candidate/fold/task/request/source/dependency/authorization/launch/boot and prediction pins, receipts and R29 vector semantics. Original privileged collector, kernel observations and durable capture remain unqualified. See R30_COLLECTOR_CONTINUATION.md.",
-    "result_path": "tools/release_engineering/stage2_evidence.py"
+    "reason": "Offline terminal classification and shortened deadline connected to evidence/session/journal. Independently supplied identities, outcome precedence and cancellation are checked, including incomplete and conflicting telemetry. Original privileged collector, kernel/boot/PID observations, publisher, resource envelope and host custody remain unresolved. See R31_COLLECTOR_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/stage2_terminal.py"
   },
   "REC-2303": {
     "disposition": "BLOCKED_SECURITY",
@@ -536,16 +536,16 @@
     "result_path": "tests/v6/test_r30_controller_source_contracts.py"
   },
   "REC-2493": {
-    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Recovered framing, duplicate-key/torn-journal/replay/attempt-limit assertions into actual owned offline session tests, plus prior fixed-command tests. Complete three-fold and disposable custody-to-vector path exercised. Historical signature, service and OS custody tests remain unqualified.",
-    "result_path": "tests/v6/test_r30_stage2_protocol.py"
+    "reason": "Historical protected broker test reviewed with new inert terminal consistency tests and connected offline session deadline. Signature, peer, authority, service and OS protected-custody cases remain unqualified; whole test artifact remains partial. See R31_COLLECTOR_CONTINUATION.md.",
+    "result_path": "tests/v6/test_r31_stage2_terminal.py"
   },
   "REC-2494": {
-    "commit": "fa8852d4318f9f09e72094b6a1b85353726d9a58",
+    "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Recovered framing, duplicate-key/torn-journal/replay/attempt-limit assertions into actual owned offline session tests, plus prior fixed-command tests. Complete three-fold and disposable custody-to-vector path exercised. Historical signature, service and OS custody tests remain unqualified.",
-    "result_path": "tests/v6/test_r30_stage2_protocol.py"
+    "reason": "Historical broker/journal variant reviewed; new terminal and shortened-deadline tests cover only inert consistency. Token authority, signed reservation, host journal and protected worker cases remain unqualified. See R31_COLLECTOR_CONTINUATION.md.",
+    "result_path": "tests/v6/test_r31_stage2_terminal.py"
   },
   "REC-2587": {
     "commit": "40184dd",
