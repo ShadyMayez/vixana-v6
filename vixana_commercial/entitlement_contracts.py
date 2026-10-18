@@ -9,6 +9,7 @@ from .contracts import Refused, canonical, exact, identifier, integer, sha, stri
 
 SUBSCRIPTION_TIERS = frozenset({'community', 'pro', 'enterprise'})
 MAX_GRACE_PERIOD_SECONDS = 14 * 86400
+ENTITLEMENT_WIRE_LIMIT = 65536
 
 @dataclass(frozen=True)
 class SubscriptionEntitlementV1:
@@ -23,15 +24,15 @@ class SubscriptionEntitlementV1:
     schema: str = 'vixana.commercial.entitlement/1'
 
     def __post_init__(self):
-        if self.schema != 'vixana.commercial.entitlement/1':
+        if type(self.schema) is not str or self.schema != 'vixana.commercial.entitlement/1':
             raise Refused('unsupported entitlement schema')
         identifier(self.customer_id)
         if type(self.subscription_tier) is not str or self.subscription_tier not in SUBSCRIPTION_TIERS:
             raise Refused(f'unknown subscription tier: {self.subscription_tier}')
-        if not isinstance(self.features, (tuple, list)):
+        if type(self.features) not in (tuple, list):
             raise Refused('features must be a list/tuple of strings')
         for f in self.features:
-            if not isinstance(f, str) or not f:
+            if type(f) is not str or not f:
                 raise Refused('invalid feature item')
         # Freeze caller-owned lists without changing the historical JSON payload.
         object.__setattr__(self, 'features', tuple(self.features))
@@ -39,7 +40,7 @@ class SubscriptionEntitlementV1:
         integer(self.expires_at, self.issued_at + 1, self.issued_at + 365 * 86400)
         integer(self.grace_until, self.expires_at, self.expires_at + MAX_GRACE_PERIOD_SECONDS)
         sha(self.device_hash)
-        if not isinstance(self.signature, str) or len(self.signature) not in (88, 128):
+        if type(self.signature) is not str or len(self.signature) not in (88, 128):
             raise Refused('invalid entitlement signature format')
 
     def unsigned(self) -> dict[str, Any]:
@@ -51,19 +52,39 @@ class SubscriptionEntitlementV1:
     @classmethod
     def parse(cls, value: dict[str, Any]) -> SubscriptionEntitlementV1:
         data = dict(exact(value, (f.name for f in fields(cls))))
-        if isinstance(data.get('features'), list):
-            data['features'] = tuple(data['features'])
         return cls(**data)
 
+    @classmethod
+    def parse_bytes(cls, raw: bytes) -> SubscriptionEntitlementV1:
+        """Decode bounded UTF-8 JSON structure only; no authenticity decision."""
+        if type(raw) is not bytes:
+            raise Refused('entitlement wire input must be bytes')
+        if len(raw) > ENTITLEMENT_WIRE_LIMIT:
+            raise Refused('entitlement wire input too large')
+        try:
+            text = raw.decode('utf-8')
+        except UnicodeError as exc:
+            raise Refused('entitlement wire input must be UTF-8') from exc
+        return cls.parse(strict_json(text, limit=ENTITLEMENT_WIRE_LIMIT))
+
+    def to_bytes(self) -> bytes:
+        """Preserve historical canonical JSON; signature remains opaque."""
+        raw = canonical(self)
+        if len(raw) > ENTITLEMENT_WIRE_LIMIT:
+            raise Refused('entitlement wire output too large')
+        return raw
+
 def assert_not_scientific_grant(val: Any) -> None:
-    """Ensure commercial entitlement is never confused with scientific grant."""
+    """Reject known execution records; passing is not entitlement validation."""
+    execution_schemas = (
+        'vixana.commercial.grant/1', 'vixana.commercial.plan/1',
+        'vixana.commercial.authority_proof/1',
+    )
     if hasattr(val, 'schema'):
-        if getattr(val, 'schema') == 'vixana.commercial.grant/1':
+        if getattr(val, 'schema') in execution_schemas:
             raise Refused('scientific grant cannot be used as commercial entitlement')
-        if getattr(val, 'schema') == 'vixana.commercial.entitlement/1':
-            return
     if isinstance(val, dict):
-        if val.get('schema') == 'vixana.commercial.grant/1' or 'plan_digest' in val:
+        if val.get('schema') in execution_schemas or 'plan_digest' in val:
             raise Refused('scientific grant cannot be used as commercial entitlement')
 
 def assert_not_commercial_entitlement(val: Any) -> None:
