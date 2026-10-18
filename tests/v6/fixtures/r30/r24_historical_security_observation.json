@@ -1,0 +1,1 @@
+{"fork_errno": 11, "gid": 2102, "network_errno": 101, "output_create_errno": 0, "root_create_errno": 30, "source_create_errno": 30, "status": {"CapEff": "0000000000000000", "NoNewPrivs": "1", "Seccomp": "2"}, "uid": 2102, "vixana_imports": 0}
