@@ -1,7 +1,9 @@
 # R31 Gate 3 evidence correction and Stage 2 critical path
 
-Date: 2026-10-18  
-Status: `CORRECTED_CURRENT-STATE_RECORD`  
+Date: 2026-10-18
+
+Status: `CORRECTED_CURRENT-STATE_RECORD`
+
 Scope: documentary reconciliation and preauthorization test boundary only
 
 This record supersedes the safety and Stage 2 conclusions in
