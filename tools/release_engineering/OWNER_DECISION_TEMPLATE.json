@@ -1,0 +1,34 @@
+{
+  "schema_version": "r14-workflow-2",
+  "accepted_source": {
+    "commit": "185f2add38055e91b4c76854456d249ce28a5e58",
+    "merged_tree": "7fc4cc3461e41761e0b9ed0e7762d7d58ac155ab",
+    "candidate_tree": "92664184076415a88a7ad2185a49dd10e5b03560",
+    "source_file_count": 2292,
+    "candidate_file_count": 586
+  },
+  "paths": {
+    "staging_root": "/var/lib/vixana/staging",
+    "release_root": "/var/lib/vixana/releases",
+    "attestation_root": "/var/lib/vixana/attestations",
+    "selection_path": "/var/lib/vixana/active",
+    "runtime_output_root": null
+  },
+  "identities": {
+    "builder": {"name": null, "uid": null, "primary_group": null, "primary_gid": null},
+    "runtime": {"name": null, "uid": null, "primary_group": null, "primary_gid": null},
+    "runtime_read_group": {"name": null, "gid": null},
+    "repository_admin": {"name": "shady", "uid": 1000},
+    "artifact_owner": {"name": "root", "uid": 0}
+  },
+  "scope": {
+    "allowed_host_paths": null,
+    "excluded_preservation_scope": null,
+    "installation_experiment_window": {"start": null, "end": null},
+    "authorized_administrator": null,
+    "independent_reviewer": null,
+    "owner_decision_record": null,
+    "administrator_decision_record": null,
+    "reviewer_acceptance_record": null
+  }
+}
