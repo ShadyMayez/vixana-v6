@@ -2,14 +2,62 @@
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 
 from tools.recovery.controller_sandbox import (
-    MODES, sha, validate_approval, verify_qualification, verify_committed_launcher,
+    MODES, OWNER_DECISION_PATH, OWNER_INSTRUCTION_SHA256, OWNER_RISKS,
+    PREVIOUS_PROPOSAL_SHA256, OWNER_SCOPE, load_approval, sha,
+    validate_approval, verify_qualification, verify_committed_launcher,
 )
 
 
 class ControllerSandboxContractTests(unittest.TestCase):
+    def owner_decision(self):
+        return dict(schema='vixana.r31.owner-scientific-decision/1',
+            gate='GATE_1_IMPORT_ONLY', proposal_sha256='a'*64,
+            previous_proposal_sha256=PREVIOUS_PROPOSAL_SHA256,
+            source_instruction_sha256=OWNER_INSTRUCTION_SHA256,
+            decision_id='R31-GATE1-OWNER-SCIENCE-20261018-1',
+            owner='Shady Mayez',scientific_reviewer='Shady Mayez',
+            review_type='OWNER_SCIENTIFIC_SELF_REVIEW',
+            independence_status='NOT_INDEPENDENT',
+            decision='CONDITIONAL_AUTHORIZE_ONE_ATTEMPT',scope=OWNER_SCOPE,
+            accepted_residual_risks=list(OWNER_RISKS),
+            gate2_authorized=False,gate3_authorized=False)
+
+    def test_owner_scientific_decision_exact_gate_and_risks(self):
+        value=self.owner_decision()
+        validate_approval(value,'a'*64)
+        for change in ({'proposal_sha256':'b'*64}, {'previous_proposal_sha256':'b'*64},
+                       {'source_instruction_sha256':'b'*64}, {'decision_id':'pending'},
+                       {'owner':'other'}, {'scientific_reviewer':'other'},
+                       {'review_type':'INDEPENDENT'}, {'independence_status':'INDEPENDENT'},
+                       {'gate':'GATE_2_CONSTRUCTION'}, {'scope':'import and construction'},
+                       {'accepted_residual_risks':[]}, {'gate2_authorized':True},
+                       {'gate3_authorized':True}, {'extra':'yes'}):
+            with self.subTest(change=change), self.assertRaises(PermissionError):
+                validate_approval({**value,**change},'a'*64)
+        for key in value:
+            with self.subTest(missing=key), self.assertRaises(PermissionError):
+                validate_approval({k:v for k,v in value.items() if k!=key},'a'*64)
+
+    def test_owner_record_must_match_committed_markdown(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo=Path(temp)
+            subprocess.run(['git','-C',str(repo),'init','-q'],check=True)
+            subprocess.run(['git','-C',str(repo),'config','user.name','Synthetic'],check=True)
+            subprocess.run(['git','-C',str(repo),'config','user.email','synthetic@example.invalid'],check=True)
+            path=repo/OWNER_DECISION_PATH;path.parent.mkdir(parents=True)
+            value=self.owner_decision()
+            path.write_text('# Owner record\n\n```json\n'+json.dumps(value)+'\n```\n')
+            subprocess.run(['git','-C',str(repo),'add',OWNER_DECISION_PATH],check=True)
+            subprocess.run(['git','-C',str(repo),'commit','-qm','record'],check=True)
+            self.assertEqual(load_approval(repo,path),value)
+            path.write_text(path.read_text()+'\nchanged\n')
+            with self.assertRaises(PermissionError):load_approval(repo,path)
+            with self.assertRaises(PermissionError):load_approval(repo,repo/'decision.json')
+
     def test_live_decision_requires_independent_exact_scope(self):
         value=dict(schema='vixana.r31.live-decision/1', gate='GATE_1_IMPORT_ONLY',
             proposal_sha256='a'*64, science_reviewer='science-person',
