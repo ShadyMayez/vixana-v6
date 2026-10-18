@@ -14,9 +14,9 @@ from tools.recovery.controller_sandbox import verify_package, verify_qualificati
 START='b9b30c7f1c370cca7c872be265614dcb8ff1e145'
 PACKAGE='artifacts/r31/controller-qualification/final-52da078'
 EVIDENCE='artifacts/r31/controller-qualification'
-LOGS=('full-normal.log','full-optimized.log','ubuntu-components-normal.log',
+LOGS=('continuation-normal.log','continuation-optimized.log','ubuntu-components-normal.log',
       'ubuntu-components-optimized.log','ubuntu-source-probe.log',
-      'register-rebuild.log','final-52da078-qualification.log')
+      'continuation-register-rebuild.log','final-52da078-qualification.log')
 MANIFEST='SHA256SUMS.json'
 
 
@@ -74,7 +74,7 @@ def write(repo,output):
     data['EXECUTION_REGISTER.json']=(json.dumps({
         'real_controller_import':False,'synthetic_launcher_attempts':len(qualification['attempts']),
         'ubuntu_component_tests_per_mode':107,'ubuntu_component_skips_per_mode':1,
-        'host_safe_gate_passed_per_mode':414,'host_safe_gate_skipped_per_mode':1,
+        'host_safe_gate_passed_per_mode':417,'host_safe_gate_skipped_per_mode':1,
         'gate2_executed':False,'gate3_executed':False,'stage2_exit':False},sort_keys=True,indent=2)+'\n').encode()
     receipt={'schema':'vixana.r31.partial-evidence/1','starting_commit':START,
              'ending_head':git(repo,'rev-parse','HEAD').decode().strip(),

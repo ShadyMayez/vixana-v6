@@ -1,5 +1,9 @@
 # R31 controller import boundary and continued recovery — partial
 
+Latest reviewer packet and safe continuation:
+`R31_GATE1_PACKET_HANDOFF.md`. Its corrected proposal digest supersedes the
+earlier development packet; no Gate 1 import has occurred.
+
 Starting standalone `main` commit `b9b30c7f1c370cca7c872be265614dcb8ff1e145`
 (tree `833709270089603b768b6b018b0d2066c925179c`). Source integration
 commit `e2ead50e91d15d3ef4a93138e52299dfdf10b58e`, tree

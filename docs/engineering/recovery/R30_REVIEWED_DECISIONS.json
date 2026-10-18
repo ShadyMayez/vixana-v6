@@ -1,4 +1,8 @@
 {
+  "REC-0006": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Accepted-labeled historical CXR020 checker rehashed/read. It reads a live durable trial ledger and private worktree state and writes results to its historical archive workspace; not an inert read-only repository checker or current operational permit. Requires separate custody interface design. See R31_R18_STATIC_ROOTS.md."
+  },
   "REC-0042": {
     "commit": "e2ead50e91d15d3ef4a93138e52299dfdf10b58e",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
@@ -342,8 +346,10 @@
     "result_path": "tools/release_engineering/dependency_closure.py"
   },
   "REC-1620": {
+    "commit": "a7a0855ab572d3a2c28402b4bd92ce5b9b474dc2",
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "R18 static import review source compared with current AST tool: old fixed six find_spec/bridge/37-module expectations require current-source reconciliation; function-definition expression scope differs. No engine import or duplicate analyzer created."
+    "reason": "Original R18 AST reviewer rehashed and adapted into current committed-source two-root analyzer. Six deferred find_spec calls and three bridge class-scope constructions are observed against unchanged R29 module hashes. Historical fixed R17 37-module matrix, complete import behavior, dependencies and custody remain unqualified; no runtime import permit. See R31_R18_STATIC_ROOTS.md.",
+    "result_path": "tools/recovery/r18_static_roots.py"
   },
   "REC-1621": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
