@@ -339,6 +339,11 @@
     "reason": "R17 attested declaration inventory merged into existing audit with explicit accepted-source inputs and injected metadata version lookup; retains hash/pin/missing metadata/ABI observations without imports or installs. Option-line parsing corrected.",
     "result_path": "tools/release_engineering/dependency_audit.py"
   },
+  "REC-1616": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Original R17 source rehashed and read. A current, read-only Git-only observer adapts its HEAD/ref/status/index digest behavior with synthetic tests. The historical fixed branch pins, FETCH_HEAD and protected ledger/signing-key metadata probes are deliberately omitted; full artifact reuse and host-custody acceptance remain unresolved. See R30_REC1616_GIT_PRESERVATION_PARTIAL.md.",
+    "result_path": "tools/recovery/r30_git_preservation.py"
+  },
   "REC-1619": {
     "commit": "77197f50ef4e2ae3e07c934ecd1e211d6a71c9f0",
     "disposition": "INTEGRATED_ADAPTED",
