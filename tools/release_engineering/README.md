@@ -9,6 +9,7 @@ Provenance in the R30 recovery catalog:
 - REC-1611: corrected R16 `test_release_engine.py`; its 37 synthetic `PipelineTests` were adapted into `tests/v6/test_r30_release_engineering.py`. The separate OS-boundary test class was not imported or executed in this batch.
 - REC-1573: earlier R15 release engine. Direct diff against R16 found only a transfer-chunk hook and safer file-descriptor closure around create-only adoption; the R16 version supersedes it for this package.
 - REC-1552 and REC-1565: corrected R14 proposal/post-creation document validator and its 31 synthetic tests. The validator is copied byte-identically; the test uses a package import. `OWNER_DECISION_TEMPLATE.json` is copied from that same accepted archive because the validator loads it at import. The earlier R14 validator is not used.
+- REC-1569, REC-1570 and REC-1581: R15 Bubblewrap runner, Linux seccomp child and synthetic side-effect sentinel module, copied byte-identically. The two R16-carried OS fixture assertions are adapted to `tests/v6/test_r30_release_os_boundary.py`.
 
 All originals are SHA-256-bound in the recovery catalog and independently rehashed by the register builder. The code does not import VIXANA modules. Tests create temporary Git repositories and synthetic files, then exercise exact source identity, path/mode restrictions, interruption handling, copy-time mutation detection, receipt tampering and policy observation. `pinned=False` in tests applies only to generated fixtures. Passing them is not proof of root-owned custody or runtime readiness.
 
@@ -19,6 +20,10 @@ python -m unittest tests.v6.test_r30_release_engineering -v
 python -O -m unittest tests.v6.test_r30_release_engineering -v
 python -m unittest tests.v6.test_r30_decision_validator -v
 python -O -m unittest tests.v6.test_r30_decision_validator -v
+python -m unittest tests.v6.test_r30_release_os_boundary -v
+python -O -m unittest tests.v6.test_r30_release_os_boundary -v
 ```
 
 The R14 validator uses a fake authenticated verifier and NSS in its tests. Its successful result is explicitly review-only and never `host_installation_authorized`. No real approvals, account creation or host installation are performed by these tests.
+
+The OS fixture creates only synthetic temporary paths. On Linux x86_64 with Bubblewrap, the child installs a seccomp filter and observes kernel denials for writes, process creation and networking. Its “fit” and “token” outputs are plain sentinel text, not model execution or genuine token activity. These observations do not establish Fedora service-identity custody or production container policy.
