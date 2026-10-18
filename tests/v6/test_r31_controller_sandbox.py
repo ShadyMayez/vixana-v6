@@ -323,19 +323,44 @@ class ControllerSandboxContractTests(unittest.TestCase):
             self.assertTrue(res_file.exists())
 
     def test_preauthorization_no_unisolated_controller_execution(self):
-        """Verify that generic test discovery does not import or execute protected controller methods."""
+        """Keep Gate 3 behavior out of this ordinary-discovery contract suite."""
         test_file = Path(__file__).resolve()
         tree = ast.parse(test_file.read_text())
+        protected_module = 'backend.automl.v6.bounded_improvement_controller'
+        protected_calls = {
+            'VixanaBudgetedImprovementController',
+            'initialize',
+            'query_row_for_evaluation',
+            'transition_to',
+            'verify_conservation',
+            'verify_integrity',
+        }
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    self.assertFalse(alias.name.startswith('backend.automl.v6.bounded_improvement_controller'),
+                    self.assertFalse(alias.name.startswith(protected_module),
                                      f"Direct import of controller forbidden in test: {alias.name}")
             elif isinstance(node, ast.ImportFrom):
                 if node.module:
-                    self.assertFalse(node.module.startswith('backend.automl.v6.bounded_improvement_controller'),
+                    self.assertFalse(node.module.startswith(protected_module),
                                      f"Direct import from controller forbidden in test: {node.module}")
+            elif isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name):
+                    self.assertNotIn(node.func.id, protected_calls,
+                                     f"Protected controller call forbidden in test: {node.func.id}")
+                    if node.func.id == '__import__' and node.args:
+                        value = node.args[0]
+                        self.assertFalse(isinstance(value, ast.Constant) and
+                                         str(value.value).startswith(protected_module),
+                                         "Dynamic controller import forbidden in test")
+                elif isinstance(node.func, ast.Attribute):
+                    self.assertNotIn(node.func.attr, protected_calls,
+                                     f"Protected controller method forbidden in test: {node.func.attr}")
+                    if node.func.attr == 'import_module' and node.args:
+                        value = node.args[0]
+                        self.assertFalse(isinstance(value, ast.Constant) and
+                                         str(value.value).startswith(protected_module),
+                                         "Dynamic controller import forbidden in test")
 
 
 if __name__=='__main__':unittest.main()
-
