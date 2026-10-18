@@ -40,3 +40,10 @@ NSS and external-proof adapters; only rejected host calls are exercised.
 Run the repository tests with `python -m pytest tests/v6/test_r30_r16_*.py` and
 `python -O -m pytest tests/v6/test_r30_r16_*.py`. Bubblewrap requires working
 unprivileged namespaces. A sandbox denial is a failed observation, not a pass.
+
+`source_channel.py` restores R18's create-only, object-only disposable Git
+channel, using this package's historical source pin and attestation contract.
+It requires a private invoking-user-owned temporary parent and never installs
+or selects a release. See `R30_SOURCE_CHANNEL_RECOVERY.md` for provenance,
+no-follow checks, failure retention and its 16 synthetic tests. Tests run with
+`python -m pytest tests/v6/test_r30_source_channel.py` (also with `python -O`).
