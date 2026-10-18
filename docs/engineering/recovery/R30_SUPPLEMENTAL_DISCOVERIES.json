@@ -1,0 +1,54 @@
+{
+  "schema": "vixana.r30.supplemental-discoveries/1",
+  "original_catalog_unchanged": true,
+  "discoveries": [
+    {
+      "id": "R30-SUP-0001",
+      "origin": "disk:vixana-r18-host-preparation-20261017/r18_source_channel.py",
+      "original_sha256": "722dc2f41697231b8c6c4e47e51ae8bfa2333f018da5cc1f5d464c3ddf213aba",
+      "result_path": "tools/release_engineering/source_channel.py",
+      "result_sha256": "4c184add0e91cc37e4436c245c3f6bf566af1382902a2f858cf0f86a02e9bfa2",
+      "git_commit": "17061f620955c46ce7883d66eabf93b5127c764a",
+      "git_blob": "d601ab2d214b1160a17448fd09ff37878d89ceab",
+      "related_original_ids": "REC-1622",
+      "qualification": "ADAPTED; create-only temporary channel, no host install",
+      "tests": "tests/v6/test_r30_source_channel.py"
+    },
+    {
+      "id": "R30-SUP-0002",
+      "origin": "disk:vixana-r18-host-preparation-20261017/R18_OWNER_DECISION_PROPOSAL.json",
+      "original_sha256": "bdaaa3abfe48d07099956c9c0411a69845abd8b51e87ce14390b456ec23aacf2",
+      "result_path": "tests/v6/fixtures/r30/r18_owner_proposal.json",
+      "result_sha256": "bdaaa3abfe48d07099956c9c0411a69845abd8b51e87ce14390b456ec23aacf2",
+      "git_commit": "17061f620955c46ce7883d66eabf93b5127c764a",
+      "git_blob": "67cdacfd0e9513a9cb5fa6d21467c7d05f632132",
+      "related_original_ids": "REC-1622",
+      "qualification": "EXACT public incomplete documentary support fixture",
+      "tests": "tests/v6/test_r30_source_channel.py"
+    },
+    {
+      "id": "R30-SUP-0003",
+      "origin": "archive:VIXANA_V6_R24_NON_FITTING_AND_CANONICAL_CLOSURE_EVIDENCE.zip::R24_FINAL_DECISIONS.json",
+      "original_sha256": "80a52559ae927f00be8481ab1810a8e97c9fa8f4477054c9fc68cc7cc3017239",
+      "result_path": "tests/v6/fixtures/r30/r24_final_decisions.json",
+      "result_sha256": "80a52559ae927f00be8481ab1810a8e97c9fa8f4477054c9fc68cc7cc3017239",
+      "git_commit": "7c90a9891b9e7f30a67c6139de01b82a47a874cb",
+      "git_blob": "88ccc3a8787851a724ec06212298960814f4b272",
+      "related_original_ids": "REC-1743;REC-1750",
+      "qualification": "EXACT historical incomplete documentary support fixture",
+      "tests": "tests/v6/test_r30_r24_documentary.py"
+    },
+    {
+      "id": "R30-SUP-0004",
+      "origin": "archive:VIXANA_V6_R24_NON_FITTING_AND_CANONICAL_CLOSURE_EVIDENCE.zip::CONTAINER_SECURITY_STDOUT.log",
+      "original_sha256": "29dc904558ead523e56d97e22299e52ce2e391ced95d03632e3bb0064d92175d",
+      "result_path": "tests/v6/fixtures/r30/r24_historical_security_observation.json",
+      "result_sha256": "29dc904558ead523e56d97e22299e52ce2e391ced95d03632e3bb0064d92175d",
+      "git_commit": "7c90a9891b9e7f30a67c6139de01b82a47a874cb",
+      "git_blob": "fcde0a65afed6cfff78946f06850c752acc4eb91",
+      "related_original_ids": "REC-1750",
+      "qualification": "EXACT historical observation; not a fresh runtime result",
+      "tests": "tests/v6/test_r30_r24_documentary.py"
+    }
+  ]
+}

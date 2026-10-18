@@ -136,3 +136,11 @@ identities, preservation scope, test observations and remaining counts. Its
 manifest hashes every payload; the existing `package_r30_consolidated.py --verify`
 command independently checks member inventory, types, hashes and ZIP integrity.
 R30 remains **partial**; substantial eligible engineering remains unreviewed.
+
+## Subsequent deep-recovery continuation
+
+The next pass is recorded in `R30_DEEP_RECOVERY_HANDOFF.md`: R18's missing
+source channel, G2 proof structure/diagnostics, current metric regressions and
+R24 documentary checks are integrated. The current register has 1,135 unresolved
+IDs, including 302 accepted-labeled rows. Counts and gates above remain the
+historical snapshot of this earlier continuation.

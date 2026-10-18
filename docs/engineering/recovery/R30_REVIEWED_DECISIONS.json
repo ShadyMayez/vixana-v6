@@ -5,6 +5,32 @@
     "reason": "R12 disposable detached materializer accepted with limitations; copied byte-identically into repository-owned Stage 2 engineering tooling. No live activation authority.",
     "result_path": "deploy/stage2/isolated_materializer.py"
   },
+  "REC-0175": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: local-product API service/runtime wiring. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-0184": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: local-product authority issuance/completion-proof behavior. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-0265": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Source review: local-product CLI is an authenticated API client, reads token/input files, performs intake and submits run or dry-run requests; --dry-run with --file still performs intake. Parser/doctor routing may be extracted independently, but current network/token/data operations remain outside inert testing. No CLI execution. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-0344": {
+    "commit": "3c2f7480781f9daf17541f4c87cb21270ceca9b0",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Read-only local-product diagnostics recovered with synthetic inputs. Corrected socket-liveness overclaim, missing-cgroup ambiguity, mount path component matching and project-quota option detection. Unknown facts remain explicit; no commands, socket connections, runtime admission or host qualification.",
+    "result_path": "vixana_commercial/doctor.py"
+  },
+  "REC-0473": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: local-product durable job storage. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-0488": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: licensing imports crypto and signing verification. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
   "REC-0850": {
     "disposition": "BLOCKED_SECURITY",
     "reason": "Historical in-place Step 2 transaction rehearsal predates the accepted isolated architecture; R7-R11 race and preservation findings prohibit reinstatement."
@@ -15,17 +41,63 @@
     "reason": "R12 disposable fixture suite adapted only for repository import and unittest discovery; all 49 synthetic cases pass in normal and optimized Python.",
     "result_path": "tests/v6/test_isolated_materializer.py"
   },
+  "REC-0933": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: CLI tests instantiate historical authority infrastructure. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1007": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: licensing tests use cryptographic fixture/signing. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1091": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Early V6 baseline tests directly compared with REC-2346: legacy A01-A03 defects, extracted controller ranking/SearchBudget and a unique coordinator source-string assertion. Current corrected numerical cases recovered separately; extracted protected runtime/budget execution remains outside authorization; not wholesale duplicate."
+  },
   "REC-1297": {
     "commit": "ac39fc9",
     "disposition": "INTEGRATED_EXACT",
     "reason": "G2 synthetic package initializer copied byte-identically as the inert commercial contract namespace; no operational modules are imported.",
     "result_path": "vixana_commercial/__init__.py"
   },
+  "REC-1314": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: authority grant issuance/verification and durable custody. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1320": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: broker submission, authority and runtime dispatch. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1340": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: collector runtime/artifact custody. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
   "REC-1349": {
-    "commit": "ac39fc9",
-    "disposition": "INTEGRATED_EXACT",
-    "reason": "G2 synthetic versioned wire contracts copied byte-identically; only synthetic data validation is demonstrated, not product runtime or scientific execution.",
+    "commit": "3c2f7480781f9daf17541f4c87cb21270ceca9b0",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Earlier G2 contracts preserved as an exact prefix; later REC-1350 adds only AuthorityCompletionProofV1. Earlier whole-file exact status updated. Inert structures only; no signature authentication or runtime authority.",
     "result_path": "vixana_commercial/contracts.py"
+  },
+  "REC-1350": {
+    "commit": "3c2f7480781f9daf17541f4c87cb21270ceca9b0",
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "Exact remediation contract extension qualified as pure wire structure. Strict proof parsing, namespaces, digests, timestamps and completion states tested synthetically; signature remains opaque text, not authentication. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md.",
+    "result_path": "vixana_commercial/contracts.py"
+  },
+  "REC-1351": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: key reading and real cryptographic signing/verification. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1362": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: authenticated service endpoints and remote clients. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1364": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: engine bridge submits through broker. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1387": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: durable SQLite jobs/state. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
   },
   "REC-1413": {
     "commit": "75a7b5b8ab99dfe780f9a93e4fb7d83ef55ea451",
@@ -33,15 +105,51 @@
     "reason": "G2 inert offline materials schema/source/wheel consistency validator recovered; no-follow bounded reads and exact wheel inventory replace silent source-symlink omission and extra-wheel acceptance. 17 normal/optimized synthetic tests; Python-only historical digest retained; no build, runtime or release approval.",
     "result_path": "tools/release_engineering/commercial_materials.py"
   },
+  "REC-1442": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: container transport, runtime observation and profile admission. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1446": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: service server wiring. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1448": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: token authentication and Unix service/client wiring. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1464": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: durable input storage. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1465": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: supervisor dispatch/finalization through authority and backend. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
+  },
+  "REC-1470": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Historical G2 test source reviewed: REC-1344 integration fixture imports authority/crypto/runtime/storage/jobs/brokers and issues grants. Not executed under inert authorization; remaining interface assertions need isolated fixture extraction."
+  },
   "REC-1475": {
     "commit": "ac39fc9",
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "Original G2 strict JSON, resource, inert-plan and unknown-field assertions adapted without the historical authority/broker fixture; normal and optimized synthetic tests pass.",
     "result_path": "tests/v6/test_r30_commercial_contracts.py"
   },
+  "REC-1482": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Historical G2 test source reviewed: REC-1344 integration fixture imports authority/crypto/runtime/storage/jobs/brokers and issues grants. Not executed under inert authorization; remaining interface assertions need isolated fixture extraction."
+  },
   "REC-1484": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Origin rehashed. Materials exact-match/source-drift/unpinned-base assertions ported into test_r30_commercial_materials.py (75a7b5b). Authority, broker, collector, service and CLI assertions remain unqualified; original fixture issues grants and uses durable ledgers. No whole-file closure claimed."
+    "reason": "Materials assertions already recovered in test_r30_commercial_materials.py; authority/broker/collector/CLI integrity cases still depend on REC-1344 grant-issuing fixture. Source dependency review completed; no fixture execution or whole-file completion claim."
+  },
+  "REC-1498": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Historical G2 test source reviewed: REC-1344 integration fixture imports authority/crypto/runtime/storage/jobs/brokers and issues grants. Not executed under inert authorization; remaining interface assertions need isolated fixture extraction."
+  },
+  "REC-1532": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Dependency/source review: worker dispatch and execution. Whole-module operation is outside inert recovery authorization; unique helpers still need independent extraction/interface review. No module executed. See R30_G2_INERT_DIAGNOSTICS_RECOVERY.md."
   },
   "REC-1551": {
     "disposition": "BLOCKED_SECURITY",
@@ -165,6 +273,10 @@
     "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
     "result_path": "tools/release_engineering/r16_policy.py"
   },
+  "REC-1595": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "R16 host preflight source reviewed: protected host/index/status metadata and fixed NSS identities are separate from the object channel. Current host custody schema and operational preflight qualification missing; no host snapshot executed."
+  },
   "REC-1596": {
     "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
     "disposition": "INTEGRATED_ADAPTED",
@@ -213,9 +325,19 @@
     "reason": "R18 extras/marker/transitive metadata graph recovered with explicit requirements/hash CLI, iterable-safe counting and consistent target environment. Cycle, conflict, missing, marker, hash and metadata tests pass in normal/optimized Python.",
     "result_path": "tools/release_engineering/dependency_closure.py"
   },
-  "REC-1622": {
+  "REC-1620": {
     "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Origin rehashed. Two dependency assertions integrated in test_r30_dependency_closure.py (77197f5); source-channel create-only and owner-proposal assertions remain unported. Source-channel implementation is absent from this catalog and needs origin/approval/dependency qualification. No whole-file closure claimed."
+    "reason": "R18 static import review source compared with current AST tool: old fixed six find_spec/bridge/37-module expectations require current-source reconciliation; function-definition expression scope differs. No engine import or duplicate analyzer created."
+  },
+  "REC-1621": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "R18 host preflight source reviewed: historical pins, NSS identities, systemctl/security/mount observations require current host-specific custody review; not the missing channel capability; no host survey executed."
+  },
+  "REC-1622": {
+    "commit": "17061f620955c46ce7883d66eabf93b5127c764a",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "All four historical R18 assertions recovered across source-channel and existing dependency-closure tests: Git object identity, create-only refusal, owner-proposal incompleteness and metadata graph behavior. Supplemental source R30-SUP-0001; disposable private temporary channel only, no host installation. See R30_SOURCE_CHANNEL_RECOVERY.md.",
+    "result_path": "tests/v6/test_r30_source_channel.py"
   },
   "REC-1742": {
     "commit": "f8242cc",
@@ -224,12 +346,22 @@
     "result_path": "deploy/stage2/verify_wheelhouse_archive.py"
   },
   "REC-1743": {
-    "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Reviewed document-only validator pins historical Git 6aa5827 and R22 image; it never authorizes execution. Current standalone Git migration is complete. Reconcile remaining useful document assertions with current custody interfaces before reuse."
+    "commit": "7c90a9891b9e7f30a67c6139de01b82a47a874cb",
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "Exact historical R24 document validator retained for its old Git/image/argv schema. Completed or forged records never authorize actual import or Git cutover. Historical scope only; current R29 identities are not substituted.",
+    "result_path": "tools/recovery/r24_document_validator.py"
   },
   "REC-1748": {
-    "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Reviewed static fixture oracle pins pre-R29 commit 185f2ad and four original module hashes; current R29 contracts/policies differ. It computes reference expectations, not actual engine behavior. Needs historical-identity versus current-contract test separation and source-read interface review; no oracle imported."
+    "commit": "7c90a9891b9e7f30a67c6139de01b82a47a874cb",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Historical reference fixture identities preserved; removed implicit hard-coded checkout/Git reads. Source verification requires explicit bytes; fixture labels source pins unverified. No V6 import, actual decision issuance or current runtime truth claim.",
+    "result_path": "tools/recovery/r24_reference.py"
+  },
+  "REC-1750": {
+    "commit": "7c90a9891b9e7f30a67c6139de01b82a47a874cb",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "All nine R24 assertions adapted to repository imports/support fixtures plus four boundary tests. Historical errno observations remain documentary, source import isolation checked in subprocess, fail-closed guard uses repository reference helper; temporary no-replace test reuses existing implementation.",
+    "result_path": "tests/v6/test_r30_r24_documentary.py"
   },
   "REC-1762": {
     "commit": "f8242cc",
@@ -283,6 +415,18 @@
     "reason": "Committed R29 regression suite retained all prior tests and added R28 invalid split-input cases; original R29 archive hash no longer equals the intentional test-only superset.",
     "result_path": "tests/v6/test_r29_scientific_admission.py"
   },
+  "REC-2100": {
+    "commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Full variant diff and six identical AST definitions establish preserved arithmetic, labels, version refusal and MetricInput. R29 centralizes identical metric/direction/tie policy constants and task/metric sets in metric_registry with stronger admission. Recovered numerical and existing R29 tests cover behavior; no protected source modification. See R30_METRIC_LINEAGE_COMPARISON.json and R30_SCIENTIFIC_REGRESSION_RECOVERY.md.",
+    "result_path": "backend/automl/v6/metric_contract.py"
+  },
+  "REC-2101": {
+    "commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Full variant diff and six identical AST definitions establish preserved arithmetic, labels, version refusal and MetricInput. R29 centralizes identical metric/direction/tie policy constants and task/metric sets in metric_registry with stronger admission. Recovered numerical and existing R29 tests cover behavior; no protected source modification. See R30_METRIC_LINEAGE_COMPARISON.json and R30_SCIENTIFIC_REGRESSION_RECOVERY.md.",
+    "result_path": "backend/automl/v6/metric_contract.py"
+  },
   "REC-2303": {
     "disposition": "BLOCKED_SECURITY",
     "reason": "Archived Step 2 in-place transaction engine is historical R11-era code with independently reproduced defects; superseded architecturally by detached materialization."
@@ -292,6 +436,24 @@
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "Accepted historical 19-case ZIP custody fixture adapted only to import the repo-owned verifier; normal and optimized runs pass.",
     "result_path": "tests/v6/test_r30_historical_stage2_bundle.py"
+  },
+  "REC-2346": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Pre-R12 baseline defect-reproduction suite compared with REC-1091 and corrected REC-2347. It deliberately preserves obsolete numerical defects and executes extracted controller/SearchBudget source; no runtime bypass used. Current corrected numerical assertions ported separately; legacy boundary remains unresolved."
+  },
+  "REC-2347": {
+    "commit": "5fd151619177b60f473443acf9f60ea57522a559",
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Seventeen numerical assertions ported against unchanged R29 pure metric API in test_r30_metric_regressions.py; fresh subprocess import allowlist added. Historical coordinator exception translation and legacy replay case not executed/recovered; artifact remains partial rather than falsely complete.",
+    "result_path": "tests/v6/test_r30_metric_regressions.py"
+  },
+  "REC-2349": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Source reviewed: search/tie/version and budget tests import controller/coordinator/trial authority; current accepted interface comparison and separate runtime boundary qualification remain. Not run under inert test authority."
+  },
+  "REC-2350": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Source reviewed: legacy provenance matrix includes controller initialization/evaluation and native adapter cache behavior. Historical identities cannot be substituted for R29 scientific truth; protected runtime import/execution remains unqualified."
   },
   "REC-2587": {
     "commit": "40184dd",

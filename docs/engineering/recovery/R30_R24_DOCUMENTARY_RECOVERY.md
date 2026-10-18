@@ -31,3 +31,7 @@ is asserted in a fresh subprocess rather than against global pytest state.
 All 13 tests run without archives, Git history or a container image. R24 history
 remains provenance; it does not satisfy R25's independent reviewer and fresh
 owner execution window, current scientific exit or runtime authorization.
+
+A separate recovery receipt verifies all four original source hashes by reading
+Git blobs at `185f2ad`. No old module is imported, and normal fixture tests do
+not depend on that Git history or equate those pins with current R29 source.

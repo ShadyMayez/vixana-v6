@@ -44,8 +44,9 @@ be reusable after interface extraction, but whole-module import is not covered.
 REC-1470/1482/1484/1498 rely on REC-1344's authority-bearing integration fixture,
 which was not run. REC-1484's earlier materials-only assertions remain recovered.
 
-Local-product REC-0175 API, REC-0184 authority, REC-0265 CLI and REC-0473 jobs
-add service/state/dispatch behavior; REC-0488 licensing imports crypto.
+Local-product REC-0175 API, REC-0184 authority and REC-0473 jobs add
+service/state/dispatch behavior. REC-0265 is an authenticated API client; even
+`fit --dry-run --file` performs input intake before the dry-run request; REC-0488 licensing imports crypto.
 REC-0933/1007 instantiate signing/authority-bearing test infrastructure. These
 remain independent source/approval reviews; doctor/proof structure recovery
 neither declares them obsolete nor enables their runtime.
