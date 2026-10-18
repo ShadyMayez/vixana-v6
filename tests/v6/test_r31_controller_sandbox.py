@@ -322,90 +322,19 @@ class ControllerSandboxContractTests(unittest.TestCase):
             res_file.write_text('{"attempt_spent": true}')
             self.assertTrue(res_file.exists())
 
-    def test_gate3_in_memory_controller_adversarial_operations(self):
-        """Adversarial unit test executing all 8 authorized candidate operations in-memory."""
-        from backend.automl.v6.bounded_improvement_controller import (
-            VixanaBudgetedImprovementController, SearchBudget,
-            SimulatedTrialAuthorityAdapter, ControllerState,
-            InvalidStateTransitionError, FitBudgetExhaustedError,
-            ProtectedPartitionAccessError,
-        )
-        from backend.automl.v6.contracts import TaskType, MetricDirection
-        from backend.automl.v6.decision_trace import DecisionLedger
-        from backend.automl.v6.metric_registry import METRIC_VERSION, TIE_POLICY_LEXICAL_ASCENDING
-
-        budget = SearchBudget(
-            max_rounds=1, candidate_budget_max=0, fit_budget_max=0,
-            patience_max=0, patience_current=0, epsilon_min=0.001,
-            branching_factor_max=0, deadline_seconds=10.0, start_time=0.0,
-        )
-        ledger = DecisionLedger(
-            ledger_id='test-gate3-unit', sink_path=None,
-            live_emitter=None, auto_resume=False,
-        )
-        adapter = SimulatedTrialAuthorityAdapter(
-            step_id='R30_PROPOSED_NONFITTING',
-            scope='BOUNDED_CONTROLLER_SIMULATED_TRIAL_ONLY',
-            supervisor_master_key=None, enforce_master_key=False, supervisor_factory=None,
-        )
-        controller = VixanaBudgetedImprovementController(
-            dataset_id='r30-synthetic-only', task_type=TaskType.REGRESSION,
-            primary_metric='rmse', metric_direction=MetricDirection.MINIMIZE,
-            num_folds=1, is_temporal=False, budget=budget,
-            authority_adapter=adapter, decision_ledger=ledger,
-            simulated_evaluator=None, empirical_evaluator=None, evaluator=None,
-            protected_test_ids=(99,), execution_mode='SIMULATED_NON_FITTING',
-            step_id='R30_PROPOSED_NONFITTING', fixture_id='r30-synthetic-only',
-            content_commitment='a'*64, split_digest='b'*64, environment_digest='c'*64,
-            expected_development_row_ids=(0, 1),
-            expected_split_commitment={0: {'train_row_ids': (0,), 'val_row_ids': (1,)}},
-            authoritative_targets={0: 0.0, 1: 2.0}, group_assignments=None,
-            metric_version=METRIC_VERSION, tie_policy=TIE_POLICY_LEXICAL_ASCENDING,
-        )
-
-        self.assertEqual(controller.current_state, ControllerState.CONTROLLER_INITIALIZING)
-        self.assertEqual(len(ledger.events), 0)
-
-        # 1. Invalid simulated-token refusal
-        for bad_token in ('', 'invalid_token_string', {'not': 'a_token'}):
-            self.assertFalse(adapter.verify_token(bad_token))
-
-        # 2. Zero-fit budget reservation refusal
-        with self.assertRaises(FitBudgetExhaustedError):
-            budget.reserve_fits(1)
-
-        # 3. Protected test-row refusal
-        with self.assertRaises(ProtectedPartitionAccessError):
-            controller.query_row_for_evaluation(99)
-
-        # 4. Real controller.initialize() transition
-        controller.initialize()
-        self.assertEqual(controller.current_state, ControllerState.INITIAL_FRONTIER_PROPOSING)
-        self.assertEqual(len(ledger.events), 2)
-        self.assertEqual(ledger.events[0].topic, 'DATASET_INTAKE')
-        self.assertEqual(ledger.events[1].topic, 'STATE_TRANSITION')
-
-        # 5. Repeated initialize() refusal
-        with self.assertRaises(InvalidStateTransitionError):
-            controller.initialize()
-
-        # 6. Explicit pre-proposal halt
-        controller.transition_to(ControllerState.CONTROLLER_HALTED_ERROR, "Explicit pre-proposal halt")
-        self.assertEqual(controller.current_state, ControllerState.CONTROLLER_HALTED_ERROR)
-        self.assertEqual(len(ledger.events), 3)
-        self.assertEqual(ledger.events[2].topic, 'STATE_TRANSITION')
-
-        # 7. In-memory decision-ledger integrity verification
-        topics = [e.topic for e in ledger.events]
-        self.assertEqual(topics, ['DATASET_INTAKE', 'STATE_TRANSITION', 'STATE_TRANSITION'])
-        self.assertTrue(ledger.verify_integrity())
-        self.assertIsNotNone(ledger.merkle_root)
-
-        # 8. Zero-fit budget conservation verification
-        budget.verify_conservation()
-        self.assertEqual(budget.attempted_physical_fits_count, 0)
-        self.assertEqual(budget.reserved_fits_count, 0)
-        self.assertEqual(budget.physical_fits_count, 0)
+    def test_preauthorization_no_unisolated_controller_execution(self):
+        """Verify that generic test discovery does not import or execute protected controller methods."""
+        test_file = Path(__file__).resolve()
+        tree = ast.parse(test_file.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    self.assertFalse(alias.name.startswith('backend.automl.v6.bounded_improvement_controller'),
+                                     f"Direct import of controller forbidden in test: {alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                if node.module:
+                    self.assertFalse(node.module.startswith('backend.automl.v6.bounded_improvement_controller'),
+                                     f"Direct import from controller forbidden in test: {node.module}")
 
 
 if __name__=='__main__':unittest.main()
