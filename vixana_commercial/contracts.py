@@ -186,3 +186,28 @@ class CommercialCompletionReceiptV1:
         for name in ('plan_digest','grant_digest','observation_digest','artifacts_digest'): sha(getattr(self,name))
         if self.completion_state not in ('COMPLETED','CANCELLED','FAILED','INCOMPLETE_FINALIZATION'): raise Refused('invalid completion')
         if self.scientific_evidence is not False or self.evidence_scope != 'inert-security-only': raise Refused('scientific execution unavailable')
+
+@dataclass(frozen=True)
+class AuthorityCompletionProofV1:
+    namespace: str
+    issuer: str
+    audience: str
+    plan_digest: str
+    attempt_id: str
+    grant_digest: str
+    receipt_digest: str
+    completion_state: str
+    committed_at: int
+    signature: str = ''
+    schema: str = 'vixana.commercial.authority_proof/1'
+    def __post_init__(self):
+        if self.namespace not in NAMESPACES or self.schema != 'vixana.commercial.authority_proof/1': raise Refused('invalid authority proof')
+        for name in ('issuer','audience','attempt_id'): identifier(getattr(self,name))
+        for name in ('plan_digest','grant_digest','receipt_digest'): sha(getattr(self,name))
+        integer(self.committed_at,0,2**63-1)
+        if self.completion_state not in ('COMPLETED','CANCELLED','FAILED','INCOMPLETE_FINALIZATION'): raise Refused('invalid completion state in proof')
+        if type(self.signature) is not str: raise Refused('invalid signature')
+    def unsigned(self):
+        v=asdict(self); v.pop('signature'); return v
+    @classmethod
+    def parse(cls,value): return cls(**exact(value,(f.name for f in fields(cls))))
