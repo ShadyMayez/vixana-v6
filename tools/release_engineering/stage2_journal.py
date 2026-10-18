@@ -10,17 +10,23 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import stat
+import threading
 from contextlib import contextmanager
-from .stage2_protocol import hex_value, encode_ipc_message, parse_one_ipc_message
-from .stage2_broker_plan import fixed_unit_name
+from .stage2_protocol import (
+    hex_value, encode_ipc_message, parse_canonical_ipc_message, parse_one_ipc_message,
+)
+from .stage2_broker_plan import FrozenBrokerPolicy, fixed_unit_name
 
 ZERO = '0'*64
 MAX_JOURNAL_BYTES = 4194304
 BASE = {'event','run_id','fold_idx','previous_sha256'}
 FIELDS = {
  'PARK_RESERVED': {'nonce','token_id','worker_request_sha256','park_envelope_sha256','ordinal'},
+ 'LAUNCH_OBSERVED': {'token_id','park_request_sha256','dispatch_sha256','dispatch_id','authenticated_peer_sha256'},
+ 'LAUNCH_FAILED': {'token_id','park_request_sha256','dispatch_sha256','dispatch_id','authenticated_peer_sha256','failure_code'},
  'COLLECTOR_ARMED': {'boot_id','source_sha256','armed_boottime_ns','fold_deadline_boottime_ns','run_deadline_boottime_ns'},
  'UNIT_OBSERVED': {'invocation_id','pid','pid_start_ticks','control_group'},
  'CANCEL_REQUESTED': {'nonce','token_id','park_request_sha256','invocation_id','control_group'},
@@ -36,7 +42,7 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
     if (type(raw) is not bytes or len(raw)>MAX_JOURNAL_BYTES or (raw and not raw.endswith(b'\n'))
             or not hex_value(expected_tail,64) or type(expected_count) is not int or expected_count<0):
         raise PermissionError('invalid journal or anchor')
-    events=[]; tail=ZERO; parks={}; arms={}; units={}; nonces=set(); tokens=set(); terminal=set(); first=None
+    events=[]; tail=ZERO; parks={}; launches=set(); arms={}; units={}; nonces=set(); tokens=set(); terminal=set(); first=None
     for line in raw.splitlines(keepends=True):
         event=parse_one_ipc_message(line)
         kind=event.get('event')
@@ -60,7 +66,24 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
         else:
             if key not in parks or key in terminal:
                 raise PermissionError('missing park or terminal slot')
-            if kind=='COLLECTOR_ARMED':
+            if kind in ('LAUNCH_OBSERVED','LAUNCH_FAILED'):
+                park=parks[key]
+                if (key in launches or event['token_id']!=park['token_id']
+                        or event['park_request_sha256']!=park['worker_request_sha256']
+                        or not all(hex_value(event[name],64) for name in
+                                   ('dispatch_sha256','authenticated_peer_sha256'))
+                        or not hex_value(event['dispatch_id'],32)):
+                    raise PermissionError('launch transition identity mismatch')
+                if kind=='LAUNCH_OBSERVED':
+                    if event['dispatch_id']=='0'*32:
+                        raise PermissionError('observed launch lacks dispatch identity')
+                else:
+                    if (event['dispatch_id']!='0'*32 or type(event['failure_code']) is not str
+                            or re.fullmatch('[A-Z][A-Z0-9_]{0,63}',event['failure_code']) is None):
+                        raise PermissionError('invalid launch failure terminal')
+                    terminal.add(key)
+                launches.add(key)
+            elif kind=='COLLECTOR_ARMED':
                 if (key in arms or not hex_value(event['boot_id'],32) or not hex_value(event['source_sha256'],64)
                         or not all(_positive(event[k]) for k in ('armed_boottime_ns','fold_deadline_boottime_ns','run_deadline_boottime_ns'))
                         or event['armed_boottime_ns']>=event['run_deadline_boottime_ns']
@@ -280,3 +303,351 @@ class DurableJournal:
             self._write_anchor(new_raw, new_tail, new_count)
             self._journal = candidate
             return recorded
+
+
+class ProtectedBrokerJournal:
+    """Inactive production-capable custody with disposable-test construction.
+
+    The production constructor accepts only the frozen policy journal path and
+    requires a root-owned 0700 parent. Tests must use ``for_disposable_test``;
+    that mode is explicitly recorded in every independent commit anchor.
+    """
+    JOURNAL = 'broker.jsonl'
+    ANCHOR = 'broker.commit.json'
+    PENDING = 'broker.commit.pending'
+    LOCK = '.broker.lock'
+    ANCHOR_SCHEMA = 'vixana.stage2.protected-broker-anchor/1'
+
+    def __init__(self, policy: FrozenBrokerPolicy, *, _disposable_root=None,
+                 _fault_injector=None):
+        if type(policy) is not FrozenBrokerPolicy:
+            raise TypeError('frozen broker policy required')
+        policy.validate()
+        self.policy = policy
+        self.production_path = _disposable_root is None
+        self.root = policy.broker_journal.parent if self.production_path else Path(_disposable_root)
+        self.journal_path = self.root / self.JOURNAL
+        self.anchor_path = self.root / self.ANCHOR
+        self.lock_path = self.root / self.LOCK
+        self._expected_uid = 0 if self.production_path else os.geteuid()
+        self._expected_gid = 0 if self.production_path else os.getegid()
+        self._fault_injector = _fault_injector
+        self._faults_enabled = False
+        self._thread_lock = threading.RLock()
+        if self.production_path:
+            if os.geteuid() != 0 or self.journal_path != policy.broker_journal:
+                raise PermissionError('protected broker journal requires fixed root service path')
+            self._dir_fd = self._open_production_root(self.root)
+        else:
+            self._dir_fd = self._open_disposable_root(self.root)
+        self._lock_fd = -1
+        try:
+            self._validate_directory()
+            self._lock_fd = self._open_or_create_lock()
+            try:
+                fcntl.flock(self._lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise PermissionError('protected broker journal already has a writer') from exc
+            journal_exists = self._exists(self.JOURNAL)
+            anchor_exists = self._exists(self.ANCHOR)
+            if journal_exists != anchor_exists:
+                raise PermissionError('partial protected journal initialization')
+            if not journal_exists:
+                if self._exists(self.PENDING):
+                    raise PermissionError('orphan protected journal commit')
+                self._create_regular(self.JOURNAL, b'')
+                self._write_anchor(b'', ZERO, 0)
+            self._journal = self._restore()
+            self._faults_enabled = True
+        except BaseException:
+            self.close()
+            raise
+
+    @classmethod
+    def for_disposable_test(cls, policy: FrozenBrokerPolicy, root: Path, *, fault_injector=None):
+        """Construct protected semantics under an explicit non-production root."""
+        return cls(policy, _disposable_root=Path(root), _fault_injector=fault_injector)
+
+    @staticmethod
+    def _open_production_root(path: Path) -> int:
+        if not path.is_absolute() or '..' in path.parts:
+            raise PermissionError('protected broker root must be absolute')
+        fd = os.open('/', os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        try:
+            for part in path.parts[1:]:
+                next_fd = os.open(part, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
+                                  getattr(os, 'O_NOFOLLOW', 0), dir_fd=fd)
+                info = os.fstat(next_fd)
+                if (not stat.S_ISDIR(info.st_mode) or info.st_uid != 0
+                        or stat.S_IMODE(info.st_mode) & 0o022):
+                    os.close(next_fd)
+                    raise PermissionError('unsafe protected broker directory component')
+                os.close(fd)
+                fd = next_fd
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
+
+    @staticmethod
+    def _open_disposable_root(path: Path) -> int:
+        if not path.is_absolute() or '..' in path.parts or path.is_symlink():
+            raise PermissionError('disposable broker root must be absolute and unsymlinked')
+        fd = os.open('/', os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        try:
+            for part in path.parts[1:]:
+                next_fd = os.open(part, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
+                                  getattr(os, 'O_NOFOLLOW', 0), dir_fd=fd)
+                if not stat.S_ISDIR(os.fstat(next_fd).st_mode):
+                    os.close(next_fd)
+                    raise PermissionError('disposable broker path component is not a directory')
+                os.close(fd)
+                fd = next_fd
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
+
+    def _validate_directory(self) -> None:
+        info = os.fstat(self._dir_fd)
+        if (not stat.S_ISDIR(info.st_mode) or info.st_uid != self._expected_uid
+                or info.st_gid != self._expected_gid or stat.S_IMODE(info.st_mode) != 0o700):
+            raise PermissionError('protected broker directory ownership or mode invalid')
+
+    def _fault(self, phase: str) -> None:
+        if self._faults_enabled and self._fault_injector is not None:
+            self._fault_injector(phase)
+
+    def _exists(self, name: str) -> bool:
+        try:
+            os.stat(name, dir_fd=self._dir_fd, follow_symlinks=False)
+            return True
+        except FileNotFoundError:
+            return False
+
+    def _validate_regular_fd(self, fd: int, *, label: str) -> None:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != self._expected_uid
+                or info.st_gid != self._expected_gid or stat.S_IMODE(info.st_mode) != 0o600
+                or info.st_nlink != 1):
+            raise PermissionError(label + ' ownership, mode, type or link count invalid')
+
+    def _open_or_create_lock(self) -> int:
+        fd = os.open(self.LOCK, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0),
+                     0o600, dir_fd=self._dir_fd)
+        try:
+            self._validate_regular_fd(fd, label='protected broker lock')
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
+
+    @staticmethod
+    def _write_all(fd: int, raw: bytes) -> None:
+        view = memoryview(raw)
+        while view:
+            written = os.write(fd, view)
+            if written <= 0:
+                raise OSError('zero-progress protected journal write')
+            view = view[written:]
+
+    def _create_regular(self, name: str, raw: bytes) -> None:
+        fd = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY |
+                     getattr(os, 'O_NOFOLLOW', 0), 0o600, dir_fd=self._dir_fd)
+        try:
+            self._validate_regular_fd(fd, label='new protected broker file')
+            self._write_all(fd, raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.fsync(self._dir_fd)
+
+    def _read_regular(self, name: str, *, limit: int = MAX_JOURNAL_BYTES) -> bytes:
+        fd = os.open(name, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0), dir_fd=self._dir_fd)
+        try:
+            self._validate_regular_fd(fd, label='protected broker file')
+            result = bytearray()
+            while True:
+                block = os.read(fd, 65536)
+                if not block:
+                    return bytes(result)
+                result.extend(block)
+                if len(result) > limit:
+                    raise PermissionError('protected broker file exceeds bound')
+        finally:
+            os.close(fd)
+
+    def _policy_sha256(self) -> str:
+        value = {
+            'supervisor_uid': self.policy.supervisor_uid,
+            'supervisor_gid': self.policy.supervisor_gid,
+            'worker_uid': self.policy.worker_uid,
+            'worker_gid': self.policy.worker_gid,
+            'owner_uid': self.policy.owner_uid,
+            'supervisor_public_key_hex': self.policy.supervisor_public_key_hex,
+            'source_manifest_sha256': self.policy.source_manifest_sha256,
+            'dependency_lock_sha256': self.policy.dependency_lock_sha256,
+            'deployed_python_sha256': self.policy.deployed_python_sha256,
+            'activation_digest': self.policy.activation_digest,
+            'fold_plan_digests': self.policy.fold_plan_digests,
+            'deployed_source_root': str(self.policy.deployed_source_root),
+            'deployed_python': str(self.policy.deployed_python),
+            'protected_run_parent': str(self.policy.protected_run_parent),
+            'supervisor_inbox': str(self.policy.supervisor_inbox),
+            'broker_journal': str(self.policy.broker_journal),
+            'enabled': self.policy.enabled,
+        }
+        return hashlib.sha256(encode_ipc_message(value)[:-1]).hexdigest()
+
+    def _anchor_bytes(self, raw: bytes, tail: str, count: int) -> bytes:
+        value = {
+            'schema': self.ANCHOR_SCHEMA,
+            'tail': tail,
+            'count': count,
+            'journal_sha256': hashlib.sha256(raw).hexdigest(),
+            'policy_sha256': self._policy_sha256(),
+            'protected_custody': True,
+            'production_path': self.production_path,
+        }
+        return json.dumps(value, sort_keys=True, separators=(',', ':')).encode() + b'\n'
+
+    def _parse_anchor_bytes(self, raw: bytes) -> dict:
+        try:
+            value = parse_canonical_ipc_message(raw)
+        except (PermissionError, ValueError, UnicodeError) as exc:
+            raise PermissionError('invalid protected broker anchor') from exc
+        fields = {'schema','tail','count','journal_sha256','policy_sha256',
+                  'protected_custody','production_path'}
+        if (type(value) is not dict or set(value) != fields
+                or value['schema'] != self.ANCHOR_SCHEMA
+                or value['protected_custody'] is not True
+                or value['production_path'] is not self.production_path
+                or not hex_value(value['tail'],64)
+                or not hex_value(value['journal_sha256'],64)
+                or value['policy_sha256'] != self._policy_sha256()
+                or type(value['count']) is not int or value['count'] < 0):
+            raise PermissionError('protected broker anchor identity mismatch')
+        return value
+
+    def _read_anchor(self, name: str = ANCHOR) -> dict:
+        return self._parse_anchor_bytes(self._read_regular(name, limit=8192))
+
+    def _write_anchor(self, raw: bytes, tail: str, count: int) -> None:
+        if self._exists(self.PENDING):
+            raise PermissionError('pending protected commit already exists')
+        payload = self._anchor_bytes(raw, tail, count)
+        self._fault('before_anchor_create')
+        fd = os.open(self.PENDING, os.O_CREAT | os.O_EXCL | os.O_WRONLY |
+                     getattr(os, 'O_NOFOLLOW', 0), 0o600, dir_fd=self._dir_fd)
+        try:
+            self._validate_regular_fd(fd, label='pending protected broker anchor')
+            self._write_all(fd, payload)
+            self._fault('after_anchor_write')
+            os.fsync(fd)
+            self._fault('after_anchor_fsync')
+        finally:
+            os.close(fd)
+        os.replace(self.PENDING, self.ANCHOR, src_dir_fd=self._dir_fd, dst_dir_fd=self._dir_fd)
+        self._fault('after_anchor_replace')
+        os.fsync(self._dir_fd)
+        self._fault('after_directory_fsync')
+
+    @staticmethod
+    def _derived_tail(raw: bytes) -> tuple[str, int]:
+        lines = raw.splitlines(keepends=True)
+        tail = ZERO if not lines else hashlib.sha256(lines[-1][:-1]).hexdigest()
+        validate_transcript(raw, expected_tail=tail, expected_count=len(lines))
+        return tail, len(lines)
+
+    def _anchor_matches(self, anchor: dict, raw: bytes, tail: str, count: int) -> bool:
+        return (anchor['tail'] == tail and anchor['count'] == count
+                and anchor['journal_sha256'] == hashlib.sha256(raw).hexdigest())
+
+    def _restore(self) -> OfflineJournal:
+        raw = self._read_regular(self.JOURNAL)
+        anchor = self._read_anchor()
+        tail, count = self._derived_tail(raw)
+        if self._exists(self.PENDING):
+            pending = self._read_anchor(self.PENDING)
+            if (not self._anchor_matches(pending, raw, tail, count)
+                    or pending['count'] != anchor['count'] + 1):
+                raise PermissionError('ambiguous pending protected broker commit')
+            prefix = b''.join(raw.splitlines(keepends=True)[:-1])
+            if not self._anchor_matches(anchor, prefix, anchor['tail'], anchor['count']):
+                raise PermissionError('pending commit has changed anchored prefix')
+            validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'])
+            os.replace(self.PENDING, self.ANCHOR, src_dir_fd=self._dir_fd,
+                       dst_dir_fd=self._dir_fd)
+            os.fsync(self._dir_fd)
+            anchor = pending
+        if self._anchor_matches(anchor, raw, tail, count):
+            return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+        if count != anchor['count'] + 1:
+            raise PermissionError('uncommitted protected journal divergence')
+        prefix = b''.join(raw.splitlines(keepends=True)[:-1])
+        if not self._anchor_matches(anchor, prefix, anchor['tail'], anchor['count']):
+            raise PermissionError('protected journal anchored prefix changed')
+        validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'])
+        self._write_anchor(raw, tail, count)
+        return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+
+    def append(self, event):
+        with self._thread_lock:
+            self._journal = self._restore()
+            raw, tail, count = self._journal.snapshot()
+            candidate = OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+            recorded = candidate.append(event)
+            new_raw, new_tail, new_count = candidate.snapshot()
+            delta = new_raw[len(raw):]
+            self._fault('before_journal_write')
+            fd = os.open(self.JOURNAL, os.O_APPEND | os.O_WRONLY |
+                         getattr(os, 'O_NOFOLLOW', 0), dir_fd=self._dir_fd)
+            try:
+                self._validate_regular_fd(fd, label='protected broker journal')
+                self._write_all(fd, delta)
+                self._fault('after_journal_write')
+                os.fsync(fd)
+                self._fault('after_journal_fsync')
+            finally:
+                os.close(fd)
+            self._write_anchor(new_raw, new_tail, new_count)
+            self._journal = candidate
+            return recorded
+
+    def recover(self):
+        with self._thread_lock:
+            self._journal = self._restore()
+            result = self._journal.recover()
+            raw, tail, count = self._journal.snapshot()
+            return {**result, 'committed': True, 'journal_sha256': hashlib.sha256(raw).hexdigest(),
+                    'policy_sha256': self._policy_sha256(), 'production_path': self.production_path,
+                    'tail': tail, 'count': count}
+
+    def verify_committed(self, *, expected_tail: str, expected_count: int):
+        state = self.recover()
+        if state['tail'] != expected_tail or state['count'] != expected_count:
+            raise PermissionError('protected journal commit verification mismatch')
+        return state
+
+    def snapshot(self):
+        with self._thread_lock:
+            return self._journal.snapshot()
+
+    def close(self):
+        lock_fd = getattr(self, '_lock_fd', -1)
+        if lock_fd >= 0:
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            finally:
+                os.close(lock_fd)
+                self._lock_fd = -1
+        dir_fd = getattr(self, '_dir_fd', -1)
+        if dir_fd >= 0:
+            os.close(dir_fd)
+            self._dir_fd = -1
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()

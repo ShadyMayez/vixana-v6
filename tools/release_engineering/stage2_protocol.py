@@ -11,6 +11,8 @@ import json
 import re
 from dataclasses import dataclass
 from typing import Any
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from backend.automl.v6.canonical import canonical_bytes
 from .stage2_broker_plan import FrozenBrokerPolicy, SCHEMA, fixed_unit_name, fixed_gate_socket, PROTECTED_LAUNCH_SCHEMA
 
@@ -57,6 +59,67 @@ class SyntheticPeerVerifier:
                 'verifier_id': self.verifier_id}
 
 
+@dataclass(frozen=True)
+class PeerCredentials:
+    """Kernel-observed Unix peer identity; never populated from request bytes."""
+    pid: int
+    uid: int
+    gid: int
+
+    def __post_init__(self):
+        if (type(self.pid) is not int or self.pid <= 0
+                or type(self.uid) is not int or self.uid < 0
+                or type(self.gid) is not int or self.gid < 0):
+            raise PermissionError('invalid kernel peer credentials')
+
+
+@dataclass(frozen=True)
+class Ed25519PeerVerifier:
+    """Pinned-public-key verifier; authenticates protocol bytes, not execution."""
+    public_key_hex: str
+    verifier_id: str = 'ED25519_PINNED_PUBLIC_KEY'
+
+    def __post_init__(self):
+        if (type(self.public_key_hex) is not str
+                or re.fullmatch('[0-9a-f]{64}', self.public_key_hex) is None
+                or self.verifier_id != 'ED25519_PINNED_PUBLIC_KEY'):
+            raise ValueError('invalid pinned Ed25519 public key')
+
+    def verify(self, envelope: dict[str, Any], *, peer_credentials: PeerCredentials,
+               policy: FrozenBrokerPolicy, now_ms: int) -> dict[str, Any]:
+        if type(peer_credentials) is not PeerCredentials:
+            raise PermissionError('kernel peer credentials required')
+        policy.validate()
+        if (peer_credentials.uid != policy.supervisor_uid
+                or peer_credentials.gid != policy.supervisor_gid):
+            raise PermissionError('authenticated supervisor peer mismatch')
+        if self.public_key_hex != policy.supervisor_public_key_hex:
+            raise PermissionError('pinned verifier differs from frozen policy')
+        payload = validate_request_structure(
+            envelope, policy, peer_uid=peer_credentials.uid, now_ms=now_ms)
+        signature_hex = envelope.get('signature') if type(envelope) is dict else None
+        if type(signature_hex) is not str or re.fullmatch('[0-9a-f]{128}', signature_hex) is None:
+            raise PermissionError('malformed Ed25519 signature')
+        unsigned = {key: value for key, value in envelope.items() if key != 'signature'}
+        try:
+            Ed25519PublicKey.from_public_bytes(bytes.fromhex(self.public_key_hex)).verify(
+                bytes.fromhex(signature_hex), canonical_bytes(unsigned))
+        except (InvalidSignature, ValueError, TypeError) as exc:
+            raise PermissionError('Ed25519 broker signature mismatch') from exc
+        return {
+            'authenticated': True,
+            'execution_authorized': False,
+            'worker_launch_authorized': False,
+            'verifier_id': self.verifier_id,
+            'peer_pid': peer_credentials.pid,
+            'peer_uid': peer_credentials.uid,
+            'peer_gid': peer_credentials.gid,
+            'unsigned_request_sha256': hashlib.sha256(canonical_bytes(unsigned)).hexdigest(),
+            'envelope_sha256': identity(envelope),
+            'payload': payload,
+        }
+
+
 def hex_value(value: Any, length: int) -> bool:
     return type(value) is str and re.fullmatch('[0-9a-f]{'+str(length)+'}', value) is not None
 
@@ -85,6 +148,14 @@ def parse_one_ipc_message(raw: bytes) -> dict[str, Any]:
         canonical_bytes(result)  # Also refuse nonfinite exponent overflow / surrogate text.
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise PermissionError('invalid IPC JSON') from exc
+    return result
+
+
+def parse_canonical_ipc_message(raw: bytes) -> dict[str, Any]:
+    """Parse one frame and reject semantically equivalent noncanonical bytes."""
+    result = parse_one_ipc_message(raw)
+    if encode_ipc_message(result) != raw:
+        raise PermissionError('noncanonical IPC frame')
     return result
 
 
