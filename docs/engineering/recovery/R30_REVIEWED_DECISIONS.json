@@ -27,11 +27,21 @@
     "reason": "G2 synthetic versioned wire contracts copied byte-identically; only synthetic data validation is demonstrated, not product runtime or scientific execution.",
     "result_path": "vixana_commercial/contracts.py"
   },
+  "REC-1413": {
+    "commit": "75a7b5b8ab99dfe780f9a93e4fb7d83ef55ea451",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "G2 inert offline materials schema/source/wheel consistency validator recovered; no-follow bounded reads and exact wheel inventory replace silent source-symlink omission and extra-wheel acceptance. 17 normal/optimized synthetic tests; Python-only historical digest retained; no build, runtime or release approval.",
+    "result_path": "tools/release_engineering/commercial_materials.py"
+  },
   "REC-1475": {
     "commit": "ac39fc9",
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "Original G2 strict JSON, resource, inert-plan and unknown-field assertions adapted without the historical authority/broker fixture; normal and optimized synthetic tests pass.",
     "result_path": "tests/v6/test_r30_commercial_contracts.py"
+  },
+  "REC-1484": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Origin rehashed. Materials exact-match/source-drift/unpinned-base assertions ported into test_r30_commercial_materials.py (75a7b5b). Authority, broker, collector, service and CLI assertions remain unqualified; original fixture issues grants and uses durable ledgers. No whole-file closure claimed."
   },
   "REC-1551": {
     "disposition": "BLOCKED_SECURITY",
@@ -60,9 +70,9 @@
     "result_path": "tools/release_engineering/custody_policy.py"
   },
   "REC-1567": {
-    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f",
+    "commit": "77197f50ef4e2ae3e07c934ecd1e211d6a71c9f0",
     "disposition": "INTEGRATED_ADAPTED",
-    "reason": "R15 offline dependency audit copied with only its release_engine import made package-relative; synthetic attested-source test passed.",
+    "reason": "R15 offline dependency audit copied with only its release_engine import made package-relative; synthetic attested-source test passed. R30 continuation retains this audit and adds R17 declaration inventory; option lines no longer parsed as package names. Existing regression retained.",
     "result_path": "tools/release_engineering/dependency_audit.py"
   },
   "REC-1569": {
@@ -95,11 +105,95 @@
     "reason": "Direct R15/R16 test diff found only the R16 ACL-availability skip correction; the corrected 37 pipeline and two OS fixture cases are now ported to repository tests.",
     "result_path": "tests/v6/test_r30_release_engineering.py"
   },
+  "REC-1585": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_account_gate.py"
+  },
+  "REC-1586": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct original/corrected source diff reviewed: corrected R16 chain preserves prior functionality and adds nonce, expiry, revocation and active-attempt revalidation. Tests preserve earlier synthetic assertions; archived fixed-count receipt replaced explicitly. See R30_RELEASE_CUSTODY_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/r16_authorization.py"
+  },
+  "REC-1587": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_authorization.py"
+  },
+  "REC-1588": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_denial_child.py"
+  },
+  "REC-1589": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct original/corrected source diff reviewed: corrected R16 chain preserves prior functionality and adds nonce, expiry, revocation and active-attempt revalidation. Tests preserve earlier synthetic assertions; archived fixed-count receipt replaced explicitly. See R30_RELEASE_CUSTODY_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/r16_install.py"
+  },
+  "REC-1590": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_install.py"
+  },
+  "REC-1591": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_offline_verify.py"
+  },
+  "REC-1592": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_os_denial.py"
+  },
+  "REC-1593": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct original/corrected source diff reviewed: corrected R16 chain preserves prior functionality and adds nonce, expiry, revocation and active-attempt revalidation. Tests preserve earlier synthetic assertions; archived fixed-count receipt replaced explicitly. See R30_RELEASE_CUSTODY_CONTINUATION.md.",
+    "result_path": "tools/release_engineering/r16_policy.py"
+  },
+  "REC-1594": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_policy.py"
+  },
+  "REC-1596": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation.",
+    "result_path": "tools/release_engineering/r16_readback.py"
+  },
   "REC-1597": {
     "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f",
     "disposition": "INTEGRATED_EXACT",
     "reason": "Corrected R16 disposable release engine copied byte-identically; 37 synthetic pipeline cases passed in normal and optimized Python. Historical source pin remains unchanged.",
     "result_path": "tools/release_engineering/release_engine.py"
+  },
+  "REC-1608": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Historical ACL portability tests retained with repository fixture import; absent/unexecutable/unsupported ACLs are explicit skips, not denial evidence.",
+    "result_path": "tests/v6/test_r30_r16_portability.py"
+  },
+  "REC-1609": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct original/corrected source diff reviewed: corrected R16 chain preserves prior functionality and adds nonce, expiry, revocation and active-attempt revalidation. Tests preserve earlier synthetic assertions; archived fixed-count receipt replaced explicitly. See R30_RELEASE_CUSTODY_CONTINUATION.md.",
+    "result_path": "tests/v6/test_r30_r16_custody.py"
+  },
+  "REC-1610": {
+    "commit": "ce9a2653aa076d2aaa2b7daf9755e7f12fea92b2",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R16 corrected disposable custody chain; verified historical origin and explicit non-operational acceptance scope. Repository package imports; synthetic normal/optimized custody, freshness and rejection regressions. No production adapter or host installation. Historical archived-count assertion replaced with generated attestation roundtrip/tamper coverage; private 2292-file receipt remains historical.",
+    "result_path": "tests/v6/test_r30_r16_custody.py"
   },
   "REC-1611": {
     "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f",
@@ -107,11 +201,35 @@
     "reason": "The corrected R16 test suite was split into 37 synthetic pipeline cases and two Bubblewrap OS fixture cases in repository-owned tests; package imports and test discovery were adapted.",
     "result_path": "tests/v6/test_r30_release_engineering.py"
   },
+  "REC-1615": {
+    "commit": "77197f50ef4e2ae3e07c934ecd1e211d6a71c9f0",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R17 attested declaration inventory merged into existing audit with explicit accepted-source inputs and injected metadata version lookup; retains hash/pin/missing metadata/ABI observations without imports or installs. Option-line parsing corrected.",
+    "result_path": "tools/release_engineering/dependency_audit.py"
+  },
+  "REC-1619": {
+    "commit": "77197f50ef4e2ae3e07c934ecd1e211d6a71c9f0",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R18 extras/marker/transitive metadata graph recovered with explicit requirements/hash CLI, iterable-safe counting and consistent target environment. Cycle, conflict, missing, marker, hash and metadata tests pass in normal/optimized Python.",
+    "result_path": "tools/release_engineering/dependency_closure.py"
+  },
+  "REC-1622": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Origin rehashed. Two dependency assertions integrated in test_r30_dependency_closure.py (77197f5); source-channel create-only and owner-proposal assertions remain unported. Source-channel implementation is absent from this catalog and needs origin/approval/dependency qualification. No whole-file closure claimed."
+  },
   "REC-1742": {
     "commit": "f8242cc",
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "R23 hardcoded tar readback adapted to explicit archive/manifest inputs, streaming SHA-256, fail-closed member validation and synthetic tamper tests; retained R21 15-wheel archive reverified without extraction or imports.",
     "result_path": "deploy/stage2/verify_wheelhouse_archive.py"
+  },
+  "REC-1743": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Reviewed document-only validator pins historical Git 6aa5827 and R22 image; it never authorizes execution. Current standalone Git migration is complete. Reconcile remaining useful document assertions with current custody interfaces before reuse."
+  },
+  "REC-1748": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Reviewed static fixture oracle pins pre-R29 commit 185f2ad and four original module hashes; current R29 contracts/policies differ. It computes reference expectations, not actual engine behavior. Needs historical-identity versus current-contract test separation and source-read interface review; no oracle imported."
   },
   "REC-1762": {
     "commit": "f8242cc",

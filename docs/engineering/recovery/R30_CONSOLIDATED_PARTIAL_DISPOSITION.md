@@ -1,5 +1,7 @@
 # R30 consolidated recovery — explicitly partial
 
+Current continuation: [R30_CONTINUATION_HANDOFF.md](R30_CONTINUATION_HANDOFF.md). The register now has 1,143 unresolved IDs (304 accepted-labeled). The text below preserves the earlier historical snapshot.
+
 This records the earlier `c4f25520a391ee6987005e9e739327f70a768dfb` snapshot. The newer subsystem recovery and register totals are in `R30_SUBSYSTEM_RECOVERY_PARTIAL.md`.
 
 The standalone authoritative repository contains the R29 accepted source, the prior R30 detached materializer, and additional R30 engineering committed in coherent batches. This report is a bounded handoff, **not R30 completion**. All 2,605 catalog IDs remain represented in `R30_RECOVERY_REGISTER.csv` with an exact origin path/hash and a current disposition. The register generator rehashed 1,191 external, audit-untracked, or alleged-superseded origins from their preserved disk/archive evidence. It did not execute those origins or read protected signing-key, dataset, ledger or genuine-token content.
