@@ -25,7 +25,18 @@ PATHS = [*TESTS, 'pytest.ini', 'tools/release_engineering',
             'metric_registry', 'policies', 'metric_contract')]]
 
 
-def verify(repo, output, dependencies):
+CAPABILITY_TESTS = ['tests/v6/test_r30_' + name + '.py' for name in
+                    ('broker_plan', 'entitlement_contracts', 'artifact_custody', 'controller_source_contracts')]
+CAPABILITY_PATHS = [*PATHS, *CAPABILITY_TESTS, 'tools/recovery/ast_import_boundary.py',
+                    'tools/recovery/controller_qualification.py',
+                    *['backend/automl/v6/' + name + '.py' for name in
+                      ('bounded_improvement_controller', 'deterministic_coordinator', 'empirical_evidence', 'trial_authority')]]
+
+
+def verify(repo, output, dependencies, *, suite='deep'):
+    if suite not in ('deep', 'capability'):
+        raise ValueError('unknown source-export suite')
+    tests, paths = (TESTS, PATHS) if suite == 'deep' else (CAPABILITY_TESTS, CAPABILITY_PATHS)
     repo, output, dependencies = repo.resolve(), output.absolute(), dependencies.resolve()
     if not output.resolve().is_relative_to(repo / 'artifacts/r30'):
         raise ValueError('output must be in repository-owned artifacts/r30')
@@ -33,7 +44,7 @@ def verify(repo, output, dependencies):
         raise FileExistsError(output)
     head = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
     tree = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD^{tree}'], text=True).strip()
-    archive = subprocess.check_output(['git', '-C', str(repo), 'archive', head, '--', *PATHS])
+    archive = subprocess.check_output(['git', '-C', str(repo), 'archive', head, '--', *paths])
     output.mkdir(parents=True)
     source = output / 'source'; source.mkdir()
     results = output / 'results'; results.mkdir()
@@ -45,7 +56,7 @@ def verify(repo, output, dependencies):
     files = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(source.rglob('*')) if p.is_file()}
     receipt = dict(schema='vixana.r30.deep-source-export/1', commit=head, tree=tree,
-                   files=files, dependencies_mount=str(dependencies), results={})
+                   suite=suite, files=files, dependencies_mount=str(dependencies), results={})
     base = ['bwrap', '--unshare-net', '--ro-bind', '/usr', '/usr',
             '--ro-bind', '/lib', '/lib', '--ro-bind', '/lib64', '/lib64',
             '--ro-bind', str(dependencies), '/deps', '--ro-bind', str(source), '/source',
@@ -68,7 +79,7 @@ print('source read-only; historical inputs and original checkout absent')
     subprocess.run(base + ['/usr/bin/python', '-c', probe], check=True)
     for mode, flags in [('normal', []), ('optimized', ['-O'])]:
         command = base + ['/usr/bin/python', *flags, '-m', 'pytest', '-q',
-                          '-p', 'no:cacheprovider', *TESTS, '--junitxml=/results/' + mode + '.xml']
+                          '-p', 'no:cacheprovider', *tests, '--junitxml=/results/' + mode + '.xml']
         with (results / (mode + '.log')).open('wb') as log:
             result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
         receipt['results'][mode] = {'returncode': result.returncode,
@@ -85,5 +96,6 @@ if __name__ == '__main__':
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--dependencies', type=Path, required=True)
+    parser.add_argument('--suite', choices=('deep','capability'), default='deep')
     args = parser.parse_args()
-    verify(args.repo, args.output, args.dependencies)
+    verify(args.repo, args.output, args.dependencies, suite=args.suite)
