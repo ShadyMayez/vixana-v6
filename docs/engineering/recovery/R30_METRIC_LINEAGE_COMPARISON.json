@@ -1,0 +1,33 @@
+{
+  "current_commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
+  "current_path": "backend/automl/v6/metric_contract.py",
+  "current_sha256": "03061fc497a22751ff4a43ac918c759e59574733e7c488b3fdbb14e1cfd0b494",
+  "variants": {
+    "REC-2100": {
+      "origin": "archive:VIXANA_V6_STAGE2_SCIENTIFIC_CLOSURE_SCIENCE_HANDOFF_20261016.zip::candidate/backend/automl/v6/metric_contract.py",
+      "sha256": "1ac385986b5c8e625a172d272c28c3261f7a235c9e8b493637e3b303bf440023",
+      "identical_ast_definitions": [
+        "MetricInput",
+        "_finite",
+        "_label",
+        "independent_score",
+        "primary_score",
+        "require_version"
+      ],
+      "reviewed_differences": "metric/version/direction/tie declarations centralized in metric_registry; validate_metric_input delegates the same allowed task/metric sets to stricter shared validation. Arithmetic, label conversion and input representation unchanged. Public imported names remain exported."
+    },
+    "REC-2101": {
+      "origin": "archive:VIXANA_V6_STAGE2_SCIENTIFIC_CLOSURE_FINAL_SANITY_SCIENCE_HANDOFF_20261016.zip::candidate/backend/automl/v6/metric_contract.py",
+      "sha256": "95b086df29b793ea98a5e8dc1b5b0c860757e1f3e90ca4daec6c297a2dbed7cf",
+      "identical_ast_definitions": [
+        "MetricInput",
+        "_finite",
+        "_label",
+        "independent_score",
+        "primary_score",
+        "require_version"
+      ],
+      "reviewed_differences": "metric/version/direction/tie declarations centralized in metric_registry; validate_metric_input delegates the same allowed task/metric sets to stricter shared validation. Arithmetic, label conversion and input representation unchanged. Public imported names remain exported."
+    }
+  }
+}
