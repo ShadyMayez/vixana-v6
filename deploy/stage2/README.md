@@ -48,3 +48,14 @@ The launcher has a separate `--execute-approved-gate` branch for `canonical_dige
 `rehearse_actual_history_clone.py` now compares all refs, including `refs/codex/*`, and reconciles supported local branch, remote and user configuration in a disposable standalone clone. `rehearse_complete_workspace_transition.py` reduces non-Git workspace material, including ignored subtrees and nested `.git` directories, to disjoint root transfer units; it rehearses no-overwrite moves with synthetic placeholders and recovers the clean target. It never reads private file bytes or moves live workspace paths. These are readiness checks only. The actual canonical Git cutover still needs a separately approved maintenance decision and a fresh preservation baseline.
 
 The complete R22 disposition, private-baseline receipt and external artifact hashes live in the R22 evidence directory under `/home/shady/.codex`. No deployment tooling is committed until canonical Git self-containment and an exact reviewed allowlist receive the required local commit authorization. Nothing is pushed.
+
+## R30 wheelhouse archive readback
+
+`verify_wheelhouse_archive.py` adapts the R23 wheelhouse readback into a reusable repository tool. It checks a complete tar archive against `r21-wheel-manifest.json` without extracting or importing wheels. It rejects extra, missing, duplicate, nonregular, changed-size and changed-hash entries; a caller may also supply the expected whole-archive SHA-256. The retained R21 15-wheel archive passed with SHA-256 `4a105fad656e7d6f6688cfa5687653dc656a674ad92c9a6227ff7614f8ad9065`. Synthetic tamper tests live in `tests/v6/test_r30_wheelhouse_archive.py`. This check does not establish package compatibility or authorize any VIXANA import.
+
+```sh
+python deploy/stage2/verify_wheelhouse_archive.py \
+  --archive PATH_TO_WHEELHOUSE_TAR \
+  --manifest deploy/stage2/r21-wheel-manifest.json \
+  --archive-sha256 EXPECTED_ARCHIVE_SHA256
+```
