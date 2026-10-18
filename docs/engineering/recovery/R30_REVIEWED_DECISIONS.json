@@ -1,0 +1,34 @@
+{
+  "REC-0149": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R12 disposable detached materializer accepted with limitations; copied byte-identically into repository-owned Stage 2 engineering tooling. No live activation authority.",
+    "result_path": "deploy/stage2/isolated_materializer.py",
+    "commit": "fbfe8de47bb143d29503b591e2b3c5055c7ce0b1"
+  },
+  "REC-0850": {
+    "disposition": "BLOCKED_SECURITY",
+    "reason": "Historical in-place Step 2 transaction rehearsal predates the accepted isolated architecture; R7-R11 race and preservation findings prohibit reinstatement."
+  },
+  "REC-0890": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R12 disposable fixture suite adapted only for repository import and unittest discovery; all 49 synthetic cases pass in normal and optimized Python.",
+    "result_path": "tests/v6/test_isolated_materializer.py",
+    "commit": "fbfe8de47bb143d29503b591e2b3c5055c7ce0b1"
+  },
+  "REC-1787": {
+    "disposition": "BLOCKED_SCIENCE_APPROVAL",
+    "reason": "Eight-module in-memory ledger launcher is explicitly proposed-only and imports modules outside the currently authorized execution scope."
+  },
+  "REC-1793": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "R28 candidate test expects AUTO and worker-enabled admission; committed R29 behavior rejects both. Requires source-contract reconciliation before adapting assertions."
+  },
+  "REC-1794": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Alternate R28 fresh-extraction test version; compare exact assertions with committed R29 test before reuse."
+  },
+  "REC-2303": {
+    "disposition": "BLOCKED_SECURITY",
+    "reason": "Archived Step 2 in-place transaction engine is historical R11-era code with independently reproduced defects; superseded architecturally by detached materialization."
+  }
+}
