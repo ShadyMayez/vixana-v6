@@ -15,17 +15,51 @@
     "result_path": "tests/v6/test_isolated_materializer.py",
     "commit": "fbfe8de47bb143d29503b591e2b3c5055c7ce0b1"
   },
+  "REC-1767": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R27 AST potential-eager graph logic adapted to read current committed V6 Git blobs; historical R17 matrix and absolute host path removed. Static analysis only.",
+    "result_path": "tools/recovery/ast_import_boundary.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
+  },
+  "REC-1772": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Reusable R27 class-body/function-local graph and in-memory ledger assertions adapted to current committed source; disposable fixture-specific assertions remain historical.",
+    "result_path": "tests/v6/test_r30_ast_import_boundary.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
+  },
+  "REC-1775": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R28 candidate AST import and import-time call analysis adapted to current committed V6 Git blobs, without importing source or treating static reachability as runtime approval.",
+    "result_path": "tools/recovery/ast_import_boundary.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
+  },
   "REC-1787": {
     "disposition": "BLOCKED_SCIENCE_APPROVAL",
     "reason": "Eight-module in-memory ledger launcher is explicitly proposed-only and imports modules outside the currently authorized execution scope."
   },
   "REC-1793": {
-    "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "R28 candidate test expects AUTO and worker-enabled admission; committed R29 behavior rejects both. Requires source-contract reconciliation before adapting assertions."
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Retained R28 valid contracts and extra invalid split cases in R29 tests; retired AUTO and self-digested worker-capability success expectations were excluded because R29 deliberately rejects them.",
+    "result_path": "tests/v6/test_r29_scientific_admission.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
   },
   "REC-1794": {
-    "disposition": "UNRESOLVED_WITH_EVIDENCE",
-    "reason": "Alternate R28 fresh-extraction test version; compare exact assertions with committed R29 test before reuse."
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Fresh-extraction R28 variant differs by omitting worker-capability tests but still accepts AUTO; its valid and fail-closed assertions were reconciled into R29 tests, with AUTO success retired.",
+    "result_path": "tests/v6/test_r29_scientific_admission.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
+  },
+  "REC-1795": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R28 static import, ledger, metric registry and controller cancellation assertions adapted to committed R29 source; candidate-fixture-specific expectations remain historical.",
+    "result_path": "tests/v6/test_r30_ast_import_boundary.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
+  },
+  "REC-1806": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Committed R29 regression suite retained all prior tests and added R28 invalid split-input cases; original R29 archive hash no longer equals the intentional test-only superset.",
+    "result_path": "tests/v6/test_r29_scientific_admission.py",
+    "commit": "d090c849eb67304fb5f6e60e66ef822c435a0523"
   },
   "REC-2303": {
     "disposition": "BLOCKED_SECURITY",
