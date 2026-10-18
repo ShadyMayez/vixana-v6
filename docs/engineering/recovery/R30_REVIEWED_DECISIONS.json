@@ -90,9 +90,15 @@
     "result_path": "tests/v6/test_r30_release_engineering.py"
   },
   "REC-1742": {
-    "commit": "c3b448f",
+    "commit": "d754dbe",
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "R23 hardcoded tar readback adapted to explicit archive/manifest inputs, streaming SHA-256, fail-closed member validation and synthetic tamper tests; retained R21 15-wheel archive reverified without extraction or imports.",
+    "result_path": "deploy/stage2/verify_wheelhouse_archive.py"
+  },
+  "REC-1762": {
+    "commit": "d754dbe",
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R26 hardcoded selected-wheel directory recheck adapted to explicit manifest/directory inputs with exact inventory, non-symlink regular-file, size and hash checks; retained R21 15-wheel source passed without install or import.",
     "result_path": "deploy/stage2/verify_wheelhouse_archive.py"
   },
   "REC-1767": {
