@@ -3,7 +3,10 @@
 Starting standalone `main` commit `b9b30c7f1c370cca7c872be265614dcb8ff1e145`
 (tree `833709270089603b768b6b018b0d2066c925179c`). Source integration
 commit `e2ead50e91d15d3ef4a93138e52299dfdf10b58e`, tree
-`a48cd34687c096db5613d9873943947972ea7b37`. The subsequent accounting
+`a48cd34687c096db5613d9873943947972ea7b37`. Review then found a Gate 1
+HEAD check that would reject the documentary descendant commit despite exact
+source bytes. Commit `52da078484c4ee8b865fb5b4ea71d201c5213c57` fixes
+this while preserving ancestry and byte checks. The subsequent accounting
 commit records this handoff, mapping and register. No remote push occurred.
 
 ## Actual outcome and execution boundary
@@ -14,9 +17,9 @@ third-party Python dependency. An independent fixed source export contains
 the accepted R29 controller's 11 potential-eager V6 modules and no earlier
 engine. The committed launcher, interpreter, Bubblewrap binary, runtime
 manifest, source bytes, limits and import allowlist are bound in the create-only
-proposal `artifacts/r31/controller-qualification/final-e2ead50/proposal.json`:
+proposal `artifacts/r31/controller-qualification/final-52da078/proposal.json`:
 
-`f724bb6428f0d5bce86444fa29b2778c89795a9748658618cab1d3e29908bcc2`
+`1812670127b8f4ca09cde74e54fa9694792f29f2549107394aebb95e9d6aca32`
 
 All **20 synthetic attempts passed** (10 fixed modes in normal and optimized
 Python). Direct kernel probes observed `EPERM` for network, process, namespace
@@ -67,7 +70,8 @@ leakage and class order while preserving historical 1.0/1.1 digest spelling.
 The result remains diagnostic and never sets current scientific admission.
 See `R31_OOF_RECOVERY.md`. No protected V6 semantic source was edited.
 
-`R31_SOURCE_GIT_MAPPING.csv` binds all 17 source-commit paths to their Git
+`R31_SOURCE_GIT_MAPPING.csv` binds all 17 initial source-commit paths and the
+two corrected result bytes to their Git
 blobs and SHA-256 values, identifying which are adapted from the original
 catalog. REC-0042/0045/2293/2493/2494 retain partial unresolved decisions;
 their original hashes were reverified. The generator rehashed all **1,191**
@@ -81,7 +85,7 @@ remain open. These are artifact dispositions, not runtime approval.
 
 The combined safe gate (`test_r30_*.py`, `test_r31_*.py`, R29 scientific
 admission and detached materializer) passed in normal and optimized host
-Python: **413 passed, 1 skipped, 769 subtests** in each mode. Existing fixture
+Python: **414 passed, 1 skipped, 769 subtests** in each mode. Existing fixture
 ZIP/fork warnings and optimized pytest's assertion warning remain. The
 intentional R29 import-allowlist skip delegates to its separate runner and
 was not silently counted as execution here.
@@ -99,7 +103,7 @@ which normal/optimized runs and the read-only probe passed. No package was
 installed on the host. These are scoped component tests, not full Ubuntu app
 build, complete dependency closure or authorized controller execution.
 
-The ZIP `artifacts/r31/VIXANA_R31_CONTROLLER_QUALIFICATION_PARTIAL_20261018.zip`
+The ZIP `artifacts/r31/VIXANA_R31_CONTROLLER_QUALIFICATION_PARTIAL_FINAL_20261018.zip`
 contains the committed changes, updated register, source/Git mapping, package
 proposal and 20 synthetic receipts/logs, Ubuntu and host test logs, source
 export/runtime manifests, execution classifications and SHA-256 manifest. It

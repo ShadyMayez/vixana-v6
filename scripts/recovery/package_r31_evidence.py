@@ -12,11 +12,11 @@ import zipfile
 from tools.recovery.controller_sandbox import verify_package, verify_qualification
 
 START='b9b30c7f1c370cca7c872be265614dcb8ff1e145'
-PACKAGE='artifacts/r31/controller-qualification/final-e2ead50'
+PACKAGE='artifacts/r31/controller-qualification/final-52da078'
 EVIDENCE='artifacts/r31/controller-qualification'
 LOGS=('full-normal.log','full-optimized.log','ubuntu-components-normal.log',
       'ubuntu-components-optimized.log','ubuntu-source-probe.log',
-      'register-rebuild.log','final-qualification.log')
+      'register-rebuild.log','final-52da078-qualification.log')
 MANIFEST='SHA256SUMS.json'
 
 
@@ -55,7 +55,7 @@ def write(repo,output):
     package=repo/PACKAGE
     proposal,digest=verify_package(package)
     qualification=verify_qualification(package,digest)
-    if proposal['source_commit']!='e2ead50e91d15d3ef4a93138e52299dfdf10b58e' or not proposal['launcher_committed']:
+    if proposal['source_commit']!='52da078484c4ee8b865fb5b4ea71d201c5213c57' or not proposal['launcher_committed']:
         raise ValueError('uncommitted or unexpected proposal')
     if (package/'attempts/gate1-normal').exists() or (repo/'artifacts/r31/gate1-reservations'/ (digest+'.json')).exists():
         raise ValueError('Gate 1 status changed; this partial receipt is stale')
@@ -70,11 +70,11 @@ def write(repo,output):
         data['logs/'+name]=safe_read(repo/EVIDENCE/name)
     data['runtime/controller-manifest.json']=safe_read(repo/'artifacts/r31/ubuntu-controller-runtime-final/R31_RUNTIME_MANIFEST.json')
     data['runtime/scientific-manifest.json']=safe_read(repo/'artifacts/r31/ubuntu-scientific-runtime/R31_RUNTIME_MANIFEST.json')
-    data['source-export/manifest.json']=safe_read(repo/'artifacts/r31/ubuntu-source-export/R31_EXPORT_MANIFEST.json')
+    data['source-export/manifest.json']=safe_read(repo/'artifacts/r31/ubuntu-source-export-52da078/R31_EXPORT_MANIFEST.json')
     data['EXECUTION_REGISTER.json']=(json.dumps({
         'real_controller_import':False,'synthetic_launcher_attempts':len(qualification['attempts']),
         'ubuntu_component_tests_per_mode':107,'ubuntu_component_skips_per_mode':1,
-        'host_safe_gate_passed_per_mode':413,'host_safe_gate_skipped_per_mode':1,
+        'host_safe_gate_passed_per_mode':414,'host_safe_gate_skipped_per_mode':1,
         'gate2_executed':False,'gate3_executed':False,'stage2_exit':False},sort_keys=True,indent=2)+'\n').encode()
     receipt={'schema':'vixana.r31.partial-evidence/1','starting_commit':START,
              'ending_head':git(repo,'rev-parse','HEAD').decode().strip(),
