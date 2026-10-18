@@ -12,7 +12,7 @@ Current register totals: 1,413 `ALREADY_IN_GIT`, 6 `INTEGRATED_EXACT`, 14 `INTEG
 - R23/R26 wheelhouse archive and directory readback adapted into `deploy/stage2/verify_wheelhouse_archive.py`. The retained R21 15-wheel archive and selected source directory passed exact SHA-256 inventory checks. No wheel was installed or imported.
 - Repository-owned physical and source-byte reconciliation for all 45 audit-untracked variants and all 339 allegedly superseded versions. The 45 files remain untracked and byte-matched to the catalog; none is identical to its tracked counterpart. All 339 original hashes matched; none is identical to a current tree blob. Sixty historical blob IDs exist locally, which does not prove reachability or semantic supersession. No historical variant was staged or discarded.
 
-Normal and optimized R30 targeted discovery each passed 89 tests, including actual Bubblewrap synthetic kernel-denial observations on this host. The R29 admission suite passed 11 tests with one intentional skip in each mode. The materializer fixture test ran its 49 internal cases in each mode. These tests do not establish live custody, production release readiness, full syscall observation, fitting safety, or controller runtime authorization.
+Normal and optimized R30 targeted discovery each passed 91 tests, including actual Bubblewrap synthetic kernel-denial observations on this host. The R29 admission suite passed 11 tests with one intentional skip in each mode. The materializer fixture test ran its 49 internal cases in each mode. These tests do not establish live custody, production release readiness, full syscall observation, fitting safety, or controller runtime authorization.
 
 ## Review and preservation
 
