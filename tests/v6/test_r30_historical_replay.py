@@ -214,3 +214,223 @@ if {n for n in sys.modules if n.startswith('backend.automl.v6')} != allowed:
         proc=subprocess.run([sys.executable]+(['-O'] if sys.flags.optimize else [])+['-c',code],
                             capture_output=True,text=True,timeout=30)
         self.assertEqual(proc.returncode,0,proc.stderr)
+
+
+from tools.recovery.historical_replay import recheck_archived_oof, OOF_IDENTITY_FIELDS
+
+
+def oof_fixture(schema=CURRENT_SCHEMA, classification=False):
+    records=[]
+    rows=['a','b','c','d']
+    targets=[0.0,2.0,4.0,6.0] if not classification else ['no','yes','no','yes']
+    for idx in range(2):
+        r=fixture(schema)
+        r.update(fold_idx=idx,request_id='req'+str(idx),worker_request_digest=str(idx+1)*64,
+                 token_id='opaque'+str(idx),train_row_ids=rows[2-2*idx:4-2*idx],
+                 val_row_ids=rows[2*idx:2*idx+2],held_out_targets=targets[2*idx:2*idx+2],
+                 worker_predictions=([1.0,1.0] if idx==0 else [6.0,8.0]),
+                 worker_fold_metric=float(idx+1),independent_recomputed_metric=float(idx+1))
+        if classification:
+            r.update(task_type='BINARY',metric_name='accuracy',
+                     worker_predictions=[[1.,0.],[0.,1.]],worker_fold_metric=1.,independent_recomputed_metric=1.)
+            if schema==CURRENT_SCHEMA:r['class_order']=['no','yes']
+        for name in ('train_row_ids','val_row_ids'):
+            r[name+'_hash']=hashlib.sha256(json.dumps(r[name],sort_keys=True).encode()).hexdigest()
+        records.append(seal(r))
+    identity={key:records[0].get(key,[]) for key in OOF_IDENTITY_FIELDS}
+    if classification:identity['class_order']=['no','yes']
+    options=dict(development_rows=rows,development_targets=targets,expected_identity=identity,
+                 expected_source_digest='5'*64,expected_dependency_digest='6'*64,
+                 expected_split_digest='7'*64,metric_direction='MAXIMIZE' if classification else 'MINIMIZE',
+                 claimed_oof_metric=1.0 if classification else (2.5**0.5),
+                 claimed_fold_std=0.0 if classification else (0.5**0.5),fold_manifest=[])
+    refresh_manifest(records,options)
+    return records,options
+
+
+def refresh_manifest(records,options):
+    options['fold_manifest']=[dict(
+        fold_idx=r['fold_idx'],complete_payload_digest=audit_historical_identity(r).complete_payload_digest,
+        source_digest=options['expected_source_digest'],dependency_digest=options['expected_dependency_digest'],
+        split_digest=options['expected_split_digest'],train_row_ids=list(r['train_row_ids']),
+        val_row_ids=list(r['val_row_ids'])) for r in records]
+
+
+class OutOfFoldReplayTests(unittest.TestCase):
+    def test_actual_oof_arrays_not_mean_of_fold_scores(self):
+        records,options=oof_fixture();before=copy.deepcopy((records,options))
+        result=recheck_archived_oof(records,**options)
+        self.assertAlmostEqual(result.recomputed_oof_metric,2.5**0.5)
+        self.assertNotEqual(result.recomputed_oof_metric,1.5)
+        self.assertEqual(result.folds_verified,2);self.assertEqual(result.rows_covered,4)
+        self.assertEqual(result.fold_std_convention,'sample')
+        self.assertTrue(result.within_tolerance)
+        self.assertFalse(result.authenticated);self.assertFalse(result.current_admission)
+        self.assertEqual(result.provenance_origin,'caller_supplied_unauthenticated_manifest')
+        self.assertEqual((records,options),before)
+
+    def test_delivery_order_does_not_change_diagnostic_receipt(self):
+        records,options=oof_fixture();a=recheck_archived_oof(records,**options)
+        options['fold_manifest'].reverse()
+        self.assertEqual(a,recheck_archived_oof(records[::-1],**options))
+
+    def test_population_dispersion_compatibility_is_explicit(self):
+        records,options=oof_fixture();options['claimed_fold_std']=0.5
+        result=recheck_archived_oof(records,**options)
+        self.assertTrue(result.within_tolerance)
+        self.assertEqual(result.fold_std_convention,'historical_population_compatibility')
+        self.assertEqual(result.recomputed_fold_std,0.5)
+
+    def test_legacy_replay_diagnostic_never_becomes_current_admission(self):
+        records,options=oof_fixture(LEGACY_SCHEMA)
+        result=recheck_archived_oof(records,**options)
+        self.assertTrue(result.within_tolerance)
+        self.assertFalse(result.current_admission)
+        self.assertEqual(result.schema_version,LEGACY_SCHEMA)
+
+    def test_missing_extra_duplicate_and_unexpected_fold_refused(self):
+        for variant in ('missing','extra','duplicate','unexpected'):
+            records,options=oof_fixture()
+            if variant=='missing':records.pop()
+            elif variant=='extra':records.append(copy.deepcopy(records[0]))
+            elif variant=='duplicate':records[1]=copy.deepcopy(records[0])
+            else:records[1]['fold_idx']=42;seal(records[1])
+            with self.subTest(variant=variant),self.assertRaises(HistoricalEvidenceError):
+                recheck_archived_oof(records,**options)
+
+    def test_manifest_duplicate_missing_and_wrong_fields_refused(self):
+        for variant in ('duplicate','missing','extra_field'):
+            records,options=oof_fixture()
+            if variant=='duplicate':options['fold_manifest'][1]=options['fold_manifest'][0]
+            elif variant=='missing':options['fold_manifest'].pop()
+            else:options['fold_manifest'][0]['extra']=True
+            with self.subTest(variant=variant),self.assertRaises(HistoricalEvidenceError):
+                recheck_archived_oof(records,**options)
+
+    def test_cross_candidate_run_task_learner_schema_and_metric_refused(self):
+        replacements={'candidate_id':'other','candidate_digest':'9'*64,'experiment_id':'other',
+                      'step_id':'other','fixture_id':'other','learner_id':'other',
+                      'task_type':'BINARY','metric_name':'mae'}
+        for field,value in replacements.items():
+            records,options=oof_fixture();records[1][field]=value;seal(records[1]);refresh_manifest(records,options)
+            with self.subTest(field=field),self.assertRaisesRegex(HistoricalEvidenceError,'identity mismatch'):
+                recheck_archived_oof(records,**options)
+        records,options=oof_fixture();records[1]['schema_version']=LEGACY_SCHEMA
+        records[1].pop('class_order');seal(records[1]);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'identity mismatch'):recheck_archived_oof(records,**options)
+
+    def test_source_dependency_and_split_manifest_substitution_refused(self):
+        for field in ('source_digest','dependency_digest','split_digest'):
+            records,options=oof_fixture();options['fold_manifest'][1][field]='9'*64
+            with self.subTest(field=field),self.assertRaisesRegex(HistoricalEvidenceError,'Cross-fold'):
+                recheck_archived_oof(records,**options)
+
+    def test_unbound_receipt_tampering_is_caught_by_complete_payload_pin(self):
+        records,options=oof_fixture();records[0]['worker_receipt']['arbitrary']='tampered'
+        audit_historical_identity(records[0])
+        with self.assertRaisesRegex(HistoricalEvidenceError,'Complete payload'):
+            recheck_archived_oof(records,**options)
+
+    def test_duplicate_cross_fold_validation_rows_refused(self):
+        records,options=oof_fixture();r=records[1]
+        r.update(val_row_ids=['a','b'],train_row_ids=['c','d'],held_out_targets=[0.,2.])
+        for name in ('train_row_ids','val_row_ids'):r[name+'_hash']=hashlib.sha256(json.dumps(r[name],sort_keys=True).encode()).hexdigest()
+        seal(r);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'Duplicate OOF'):recheck_archived_oof(records,**options)
+
+    def test_missing_development_coverage_refused(self):
+        records,options=oof_fixture();options['development_rows'].append('uncovered');options['development_targets'].append(8.)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'Incomplete OOF'):recheck_archived_oof(records,**options)
+
+    def test_external_training_or_validation_rows_refused(self):
+        for field in ('train_row_ids','val_row_ids'):
+            records,options=oof_fixture();r=records[0];r[field][0]='external'
+            r[field+'_hash']=hashlib.sha256(json.dumps(r[field],sort_keys=True).encode()).hexdigest()
+            seal(r);refresh_manifest(records,options)
+            with self.subTest(field=field),self.assertRaisesRegex(HistoricalEvidenceError,'outside development'):
+                recheck_archived_oof(records,**options)
+
+    def test_split_order_targets_and_leakage_refused(self):
+        records,options=oof_fixture();options['fold_manifest'][0]['val_row_ids'].reverse()
+        with self.assertRaisesRegex(HistoricalEvidenceError,'expected split'):recheck_archived_oof(records,**options)
+        records,options=oof_fixture();options['development_targets'][0]=False
+        with self.assertRaisesRegex(HistoricalEvidenceError,'target mismatch'):recheck_archived_oof(records,**options)
+        records,options=oof_fixture();r=records[0];r['train_row_ids']=['a']
+        r['train_row_ids_hash']=hashlib.sha256(json.dumps(['a'],sort_keys=True).encode()).hexdigest()
+        seal(r);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'leakage'):recheck_archived_oof(records,**options)
+
+    def test_reused_request_worker_request_and_token_refused(self):
+        for field in ('request_id','worker_request_digest','token_id'):
+            records,options=oof_fixture();records[1][field]=records[0][field]
+            seal(records[1]);refresh_manifest(records,options)
+            with self.subTest(field=field),self.assertRaisesRegex(HistoricalEvidenceError,'reused execution'):
+                recheck_archived_oof(records,**options)
+
+    def test_wrong_numerical_claims_remain_explicit_unsuccessful_diagnostics(self):
+        for field in ('claimed_oof_metric','claimed_fold_std'):
+            records,options=oof_fixture();options[field]=100.
+            with self.subTest(field=field):self.assertFalse(recheck_archived_oof(records,**options).within_tolerance)
+        records,options=oof_fixture();records[0]['independent_recomputed_metric']=0.
+        seal(records[0]);refresh_manifest(records,options)
+        self.assertFalse(recheck_archived_oof(records,**options).within_tolerance)
+
+    def test_classification_current_matrices_and_explicit_legacy_classes(self):
+        for schema in (CURRENT_SCHEMA,LEGACY_SCHEMA):
+            records,options=oof_fixture(schema,classification=True)
+            with self.subTest(schema=schema):
+                result=recheck_archived_oof(records,**options)
+                self.assertTrue(result.within_tolerance)
+                self.assertEqual(result.recomputed_oof_metric,1.)
+                self.assertFalse(result.current_admission)
+
+    def test_schema11_label_only_predictions_refused_even_for_accuracy(self):
+        records,options=oof_fixture(classification=True)
+        records[0]['worker_predictions']=[0,1];seal(records[0]);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'probability vectors'):
+            recheck_archived_oof(records,**options)
+
+    def test_class_order_substitution_and_hash_valid_invalid_probability_refused(self):
+        records,options=oof_fixture(classification=True)
+        records[1]['class_order'].reverse();seal(records[1]);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'identity mismatch'):recheck_archived_oof(records,**options)
+        records,options=oof_fixture(classification=True)
+        records[1]['worker_predictions']=[[1.2,-.2],[0.,1.]];seal(records[1]);refresh_manifest(records,options)
+        with self.assertRaisesRegex(HistoricalEvidenceError,'probability vectors'):recheck_archived_oof(records,**options)
+
+    def test_malformed_oof_contracts_and_scalar_claims_refused(self):
+        for field,value in [('records',[]),('development_rows',['a','a']),('development_targets',None),
+                            ('expected_identity',{}),('expected_source_digest',True),
+                            ('claimed_oof_metric',True),('claimed_fold_std',-1),('tolerance',float('nan'))]:
+            records,options=oof_fixture()
+            if field=='records':records=value
+            else:options[field]=value
+            with self.subTest(field=field),self.assertRaises(HistoricalEvidenceError):
+                recheck_archived_oof(records,**options)
+
+    def test_terminal_failure_or_truncated_prediction_refused(self):
+        for updates in ({'status':'FAILED','failure_reason':'terminal'}, {'worker_predictions':[1.]},
+                        {'held_out_targets':[0.]}, {'worker_predictions':[None,None]}):
+            records,options=oof_fixture();records[0].update(updates);seal(records[0]);refresh_manifest(records,options)
+            with self.subTest(updates=updates),self.assertRaises(HistoricalEvidenceError):
+                recheck_archived_oof(records,**options)
+
+    def test_actual_oof_in_fresh_process_with_inert_import_allowlist(self):
+        code='''
+import importlib.abc,sys
+allowed={'backend.automl.v6', *['backend.automl.v6.'+n for n in
+ ('authorization','canonical','contracts','lineage','metric_registry','policies','metric_contract','prediction_contracts')]}
+class Guard(importlib.abc.MetaPathFinder):
+ def find_spec(self,fullname,path=None,target=None):
+  if fullname.startswith('backend.automl.v6') and fullname not in allowed:
+   raise RuntimeError('Unqualified import: '+fullname)
+sys.meta_path.insert(0,Guard())
+sys.path.insert(0,'tests/v6')
+from test_r30_historical_replay import oof_fixture,recheck_archived_oof
+records,options=oof_fixture(classification=True)
+if not recheck_archived_oof(records,**options).within_tolerance:raise RuntimeError('OOF mismatch')
+if {n for n in sys.modules if n.startswith('backend.automl.v6')}!=allowed:raise RuntimeError('Unexpected imports')
+'''
+        result=subprocess.run([sys.executable]+(['-O'] if sys.flags.optimize else [])+['-c',code],
+                              capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)

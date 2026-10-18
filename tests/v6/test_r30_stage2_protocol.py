@@ -247,12 +247,13 @@ if {n for n in sys.modules if n.startswith('backend.automl.v6')}-allowed:raise R
         for fold,(pol,expected,bundle,request) in enumerate(cases):
             expected=replace(expected,launch_id=str(fold+4)*32);expectations.append(expected)
             for row in bundle['records']:row.update(expected.binding())
-            armed=10+fold*60000000000
-            bundle['records'][1].update(armed_ns=armed,observed_ns=armed+10,deadline_ns=armed+60000000000)
+            armed=(10,60000000010,200000000010)[fold]
+            bundle['records'][1].update(armed_ns=armed,observed_ns=armed+10,
+                deadline_ns=min(armed+60000000000,210000000010))
         session=OfflineBrokerSession(policy(),tuple(expectations))
         for fold,(_,_,bundle,request) in enumerate(cases):
             session.submit(p.encode_ipc_message(request),peer_uid=101,now_ms=1000)
-            session.record_collector_arm(fold_idx=fold,armed_ns=10+fold*60000000000,run_deadline_ns=210000000010)
+            session.record_collector_arm(fold_idx=fold,armed_ns=(10,60000000010,200000000010)[fold],run_deadline_ns=210000000010)
             ctrl={**control(request),'nonce':str(fold+4)*32,'invocation_id':expectations[fold].launch_id}
             session.record_unit_observation(fold_idx=fold,invocation_id=expectations[fold].launch_id,pid=100+fold,pid_start_ticks=200+fold,control_group=ctrl['control_group'])
             session.submit(p.encode_ipc_message(ctrl),peer_uid=101,now_ms=1000,evidence=bundle)

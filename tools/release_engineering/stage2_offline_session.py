@@ -8,6 +8,7 @@ from __future__ import annotations
 from .stage2_protocol import validate_request_structure, identity, parse_one_ipc_message
 from .stage2_journal import OfflineJournal
 from .stage2_evidence import FoldExpectation, verify_fold_evidence
+from .stage2_terminal import TerminalWindow
 
 
 class OfflineBrokerSession:
@@ -57,9 +58,15 @@ class OfflineBrokerSession:
             if operation=='INGEST_FROZEN_FOLD':
                 if type(evidence) is not dict or set(evidence)!={'records','artifacts','custody_receipts'}:
                     raise PermissionError('complete evidence inputs required')
-                verify_fold_evidence(expected=expected,**evidence)
-                terminal=next(row for row in evidence['records'] if row['kind']=='terminal')
                 arms=[r for r in rows if r['event']=='COLLECTOR_ARMED' and r['fold_idx']==expected.fold_idx]
+                first_arms=[r for r in rows if r['event']=='COLLECTOR_ARMED']
+                if len(arms)!=1 or not first_arms:
+                    raise PermissionError('collector arm missing')
+                arm=arms[0]
+                window=TerminalWindow(run_started_ns=first_arms[0]['armed_boottime_ns'],
+                    armed_ns=arm['armed_boottime_ns'],run_deadline_ns=arm['run_deadline_boottime_ns'])
+                verify_fold_evidence(expected=expected,deadline_window=window,**evidence)
+                terminal=next(row for row in evidence['records'] if row['kind']=='terminal')
                 if (len(arms)!=1 or terminal['armed_ns']!=arms[0]['armed_boottime_ns']
                         or terminal['deadline_ns']!=arms[0]['fold_deadline_boottime_ns']):
                     raise PermissionError('terminal observation differs from collector arm')
@@ -79,7 +86,7 @@ class OfflineBrokerSession:
             raise PermissionError('unknown fold')
         return self._journal.append(dict(event='COLLECTOR_ARMED',run_id=expected.run_id,fold_idx=fold_idx,
             boot_id=expected.boot_id,source_sha256=expected.source_sha256,armed_boottime_ns=armed_ns,
-            fold_deadline_boottime_ns=armed_ns+60000000000,run_deadline_boottime_ns=run_deadline_ns))
+            fold_deadline_boottime_ns=min(armed_ns+60000000000,run_deadline_ns),run_deadline_boottime_ns=run_deadline_ns))
 
     def record_unit_observation(self, *, fold_idx, invocation_id, pid, pid_start_ticks, control_group):
         if type(fold_idx) is not int:

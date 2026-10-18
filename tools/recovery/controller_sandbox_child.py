@@ -1,0 +1,150 @@
+"""Fixed R31 child programs. Real gate1 requires parent-recorded live approval.
+
+No controller import occurs in any synthetic branch. This file is always run
+inside the fixed read-only runtime, never directly by ordinary tests.
+"""
+from __future__ import annotations
+import ctypes
+import errno
+import hashlib
+import importlib
+import importlib.abc
+import json
+import os
+from pathlib import Path
+import resource
+import sys
+import time
+
+sys.path.insert(0,'/launcher')
+from tools.recovery.r31_seccomp import install_guard
+
+
+def emit(value):
+    print(json.dumps(value,sort_keys=True),flush=True)
+
+
+def hashes(files):
+    return {path:hashlib.sha256(Path('/source',path).read_bytes()).hexdigest() for path in files}
+
+
+def main():
+    if len(sys.argv)!=2:
+        raise RuntimeError('one fixed mode required')
+    mode=sys.argv[1]
+    manifest=json.loads(Path('/launcher/manifest.json').read_text())
+    before=hashes(manifest['source_files'])
+    if before!=manifest['source_files']:
+        raise RuntimeError('source manifest mismatch')
+    limits=manifest['limits']
+    for key,number in [('cpu_seconds',resource.RLIMIT_CPU),('memory_bytes',resource.RLIMIT_AS),('file_descriptors',resource.RLIMIT_NOFILE)]:
+        resource.setrlimit(number,(limits[key],limits[key]))
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    # Read-only mount denial is observed separately from seccomp and audit hooks.
+    try:
+        os.open('/tmp/r31-write-probe',os.O_CREAT|os.O_WRONLY,0o600)
+    except OSError as exc:
+        if exc.errno!=errno.EROFS:raise
+    else:
+        raise RuntimeError('runtime root is writable')
+    libc=ctypes.CDLL(None,use_errno=True)
+    libc.syscall.restype=ctypes.c_long
+    install_guard()
+    emit(dict(phase='GUARDS_INSTALLED',mode=mode,python=sys.version,readonly_errno=errno.EROFS))
+    # Direct libc calls deliberately bypass Python hooks to observe kernel denial.
+    if mode=='kernel':
+        results={}
+        calls={'socket':(41,2,1,0),'socketpair':(53,1,1,0,0),
+               'fork':(57,),'clone3':(435,0,0),'execve':(59,ctypes.c_char_p(b'/does-not-exist'),0,0),
+               'unshare':(272,0x40000000),'setns':(308,-1,0),
+               'write_open':(257,-100,ctypes.c_char_p(b'/tmp/new'),os.O_CREAT|os.O_WRONLY,0o600)}
+        for name,args in calls.items():
+            ctypes.set_errno(0);ret=libc.syscall(*args);error=ctypes.get_errno()
+            if name=='fork' and ret==0:os._exit(94)
+            if ret!=-1 or error!=errno.EPERM:raise RuntimeError('kernel denial absent: '+name)
+            results[name]=error
+        ctypes.set_errno(0)
+        ret=libc.syscall(257,-100,ctypes.c_char_p(b'/home/shady/.codex/r31-absent-canary'),os.O_RDONLY,0)
+        if ret!=-1 or ctypes.get_errno()!=errno.ENOENT:raise RuntimeError('host namespace exposed')
+        results['protected_path_absent']=errno.ENOENT
+        emit(dict(status='PASS',mode=mode,kernel_denials=results,engine_modules=[]))
+        return
+    if mode=='cpu':
+        while True:pass
+    if mode=='wall':
+        time.sleep(limits['wall_seconds']+10);raise RuntimeError('wall limit absent')
+    if mode=='closed_stdio_wall':
+        os.close(1);os.close(2)
+        time.sleep(limits['wall_seconds']+10);raise RuntimeError('wall limit absent')
+    if mode=='output':
+        while True:os.write(1,b'x'*4096)
+    if mode=='memory':
+        try:bytearray(limits['memory_bytes']*2)
+        except MemoryError:emit(dict(status='PASS',mode=mode,control='RLIMIT_AS'));return
+        raise RuntimeError('memory cap absent')
+    if mode=='fds':
+        opened=[]
+        try:
+            for _ in range(limits['file_descriptors']+1):opened.append(os.open('/etc/os-release',os.O_RDONLY))
+        except OSError as exc:
+            if exc.errno!=errno.EMFILE:raise
+            emit(dict(status='PASS',mode=mode,control='RLIMIT_NOFILE',opened=len(opened)));return
+        raise RuntimeError('FD cap absent')
+
+    sys.path[:]=['/source','/opt/vixana/venv/lib/python3.12/site-packages',
+                  '/usr/lib/python3.12','/usr/lib/python3.12/lib-dynload']
+    allowed=set(manifest['allowed_v6_modules'])
+    class Guard(importlib.abc.MetaPathFinder):
+        def find_spec(self,fullname,path=None,target=None):
+            if fullname.startswith('backend'):
+                if mode!='gate1':raise PermissionError('synthetic program cannot import VIXANA')
+                if fullname not in allowed|{'backend','backend.automl'}:raise PermissionError('unapproved VIXANA import: '+fullname)
+            elif fullname.split('.')[0] not in sys.stdlib_module_names|{'rfc8785'}:
+                raise PermissionError('unapproved third-party import: '+fullname)
+    sys.meta_path.insert(0,Guard())
+    opens=[];audit_counts={}
+    # Exact regular-file paths only; read-only kernel mounts remain independent.
+    readable=set(manifest['readable_files'])
+    def audit(event,args):
+        if event=='open':
+            path=args[0]
+            if type(path) is not str or path not in readable:
+                raise PermissionError('unexpected file access')
+            flags=args[2]
+            if type(flags) is int and flags & (os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND):
+                raise PermissionError('write access')
+            if len(opens)>=512:raise PermissionError('audit open bound')
+            opens.append(path)
+        if event.startswith(('socket.','subprocess.')) or event in ('os.fork','os.exec','os.posix_spawn','os.system'):
+            raise PermissionError('unexpected process/network event')
+        if event.startswith(('open','os.','socket.','subprocess.')):
+            audit_counts[event]=audit_counts.get(event,0)+1
+    sys.addaudithook(audit)
+    if mode=='import_refusal':
+        for name in ('backend.automl.v6.unapproved_probe','numpy','cryptography'):
+            # Synthetic mode refuses the backend parent before any V6 code.
+            try:importlib.import_module(name)
+            except PermissionError:continue
+            raise RuntimeError('import allowlist absent')
+    elif mode=='audit_refusal':
+        for path in ('/home/shady/.codex/r31-absent-canary','/etc/os-release'):
+            try:open(path,'rb')
+            except PermissionError:continue
+            raise RuntimeError('audit file restriction absent')
+    elif mode=='inert':
+        import rfc8785
+        if rfc8785.dumps({'inert':True})!=b'{"inert":true}':raise RuntimeError('dependency mismatch')
+    elif mode=='gate1':
+        importlib.import_module('backend.automl.v6.bounded_improvement_controller')
+        # Do not reflect on, serialize or access the lazy authority proxy.
+    else:raise RuntimeError('unknown fixed mode')
+    actual=sorted(name for name in sys.modules if name.startswith('backend.automl.v6'))
+    if (mode=='gate1' and set(actual)!=allowed) or (mode!='gate1' and actual):
+        raise RuntimeError('observed engine import scope mismatch')
+    after=hashes(manifest['source_files'])
+    if after!=before:raise RuntimeError('source changed')
+    emit(dict(status='PASS',mode=mode,engine_modules=actual,source_before=before,source_after=after,
+              python_audit_open_paths=opens,python_audit_counts=audit_counts,
+              limit='Python audit is not complete native syscall tracing',execution_scope='import only' if mode=='gate1' else 'inert synthetic'))
+
+if __name__=='__main__':main()

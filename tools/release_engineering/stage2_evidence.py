@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from backend.automl.v6.prediction_contracts import prediction_vectors, verify_prediction_payload
+from .stage2_terminal import TerminalWindow
 
 
 class EvidenceRefused(ValueError):
@@ -94,12 +95,15 @@ def _constant(value):
 
 
 def verify_fold_evidence(*, expected: FoldExpectation, records: list[dict[str, Any]],
-                         artifacts: dict[str, bytes], custody_receipts: list[dict[str, Any]]) -> dict[str, Any]:
+                         artifacts: dict[str, bytes], custody_receipts: list[dict[str, Any]],
+                         deadline_window: TerminalWindow | None = None) -> dict[str, Any]:
     """Compare a complete synthetic/offline fold to independently supplied pins.
 
     Exactly one request, terminal and response is necessary; digest equality is
     byte consistency only. No receipt, authorization digest or terminal claim is
     authenticated. A successful return cannot authorize retry, execution or fit.
+    The optional independent run window supports the historical minimum of
+    fold and run deadlines. Without it the existing exact 60-second rule holds.
     """
     if type(expected) is not FoldExpectation:
         raise EvidenceRefused('Explicit FoldExpectation required')
@@ -128,10 +132,16 @@ def verify_fold_evidence(*, expected: FoldExpectation, records: list[dict[str, A
     counters = ('exit_code', 'worker_oom', 'aggregate_oom', 'descendants', 'armed_ns', 'observed_ns', 'deadline_ns')
     if any(type(terminal[x]) is not int or terminal[x] < 0 for x in counters):
         raise EvidenceRefused('Malformed terminal counters')
+    if deadline_window is not None:
+        if (type(deadline_window) is not TerminalWindow
+                or terminal['armed_ns'] != deadline_window.armed_ns
+                or terminal['deadline_ns'] != deadline_window.effective_deadline_ns):
+            raise EvidenceRefused('Terminal differs from independent run/fold window')
     if (any(terminal[x] != 0 for x in ('exit_code', 'worker_oom', 'aggregate_oom', 'descendants'))
             or not terminal['armed_ns'] <= terminal['observed_ns'] <= terminal['deadline_ns']
             or terminal['armed_ns'] <= 0
-            or terminal['deadline_ns'] - terminal['armed_ns'] != 60_000_000_000):
+            or (deadline_window is None
+                and terminal['deadline_ns'] - terminal['armed_ns'] != 60_000_000_000)):
         raise EvidenceRefused('Contradictory terminal success or time bounds')
     name = f'fold_{expected.fold_idx}_predictions.json'
     response = by_kind['response']

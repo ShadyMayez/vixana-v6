@@ -56,8 +56,8 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
             if kind=='COLLECTOR_ARMED':
                 if (key in arms or not hex_value(event['boot_id'],32) or not hex_value(event['source_sha256'],64)
                         or not all(_positive(event[k]) for k in ('armed_boottime_ns','fold_deadline_boottime_ns','run_deadline_boottime_ns'))
-                        or event['fold_deadline_boottime_ns']!=event['armed_boottime_ns']+60000000000
-                        or event['run_deadline_boottime_ns']<event['fold_deadline_boottime_ns']):
+                        or event['armed_boottime_ns']>=event['run_deadline_boottime_ns']
+                        or event['fold_deadline_boottime_ns']!=min(event['armed_boottime_ns']+60000000000,event['run_deadline_boottime_ns'])):
                     raise PermissionError('invalid collector arm')
                 if first is None:
                     first=event
