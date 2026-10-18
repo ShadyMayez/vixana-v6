@@ -33,10 +33,16 @@ CAPABILITY_PATHS = [*PATHS, *CAPABILITY_TESTS, 'tools/recovery/ast_import_bounda
                       ('bounded_improvement_controller', 'deterministic_coordinator', 'empirical_evidence', 'trial_authority', 'prediction_contracts')]]
 
 
+SUBSYSTEM_TESTS = ['tests/v6/test_r30_' + name + '.py' for name in
+                   ('stage2_protocol', 'stage2_evidence', 'historical_replay', 'entitlement_contracts')]
+SUBSYSTEM_PATHS = [*CAPABILITY_PATHS, *SUBSYSTEM_TESTS, 'tools/recovery/historical_replay.py']
+
+
 def verify(repo, output, dependencies, *, suite='deep'):
-    if suite not in ('deep', 'capability'):
+    if suite not in ('deep', 'capability', 'subsystem'):
         raise ValueError('unknown source-export suite')
-    tests, paths = (TESTS, PATHS) if suite == 'deep' else (CAPABILITY_TESTS, CAPABILITY_PATHS)
+    tests, paths = {'deep': (TESTS, PATHS), 'capability': (CAPABILITY_TESTS, CAPABILITY_PATHS),
+                    'subsystem': (SUBSYSTEM_TESTS, SUBSYSTEM_PATHS)}[suite]
     repo, output, dependencies = repo.resolve(), output.absolute(), dependencies.resolve()
     if not output.resolve().is_relative_to(repo / 'artifacts/r30'):
         raise ValueError('output must be in repository-owned artifacts/r30')
@@ -96,6 +102,6 @@ if __name__ == '__main__':
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--dependencies', type=Path, required=True)
-    parser.add_argument('--suite', choices=('deep','capability'), default='deep')
+    parser.add_argument('--suite', choices=('deep','capability','subsystem'), default='deep')
     args = parser.parse_args()
     verify(args.repo, args.output, args.dependencies, suite=args.suite)
