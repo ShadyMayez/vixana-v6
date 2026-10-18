@@ -1,5 +1,22 @@
 # Stage 2 Ubuntu synthetic qualification
 
+## Recovered isolated source materializer
+
+`isolated_materializer.py` is the byte-identical R12 detached Git materializer
+(SHA-256 `00ad8f01be266041df1539d0ced15f2be88d7384e8702e5acf73ace63e18d160`).
+It accepts an explicit source repository, fresh destination parent/name, and
+accepted-source specification. Its result qualifies one observed disposable
+snapshot only; it does not install a root-owned release, move a selector, promote
+a branch, or authorize an application import. Do not use a live repository or
+protected destination for a rehearsal. The 49 synthetic adversarial fixtures
+are in `tests/v6/test_isolated_materializer.py` and require only Python's
+standard library, Linux, and `/usr/bin/git`.
+
+The historical R12 specification describes commit `185f2add...`, whereas the
+current R29 tree has additional accepted source changes. A future materialization
+requires a separately reviewed specification for the exact intended tree; this
+repository integration does not silently update or apply the old one.
+
 This directory contains a deliberately non-operational Ubuntu container experiment. It builds from an explicit Ubuntu image digest, installs Python 3.12 for a standard-library health marker, copies exactly 203 accepted `backend/automl/v6` Git blobs, and starts as UID/GID 2102. It never imports VIXANA or installs the six-package scientific dependency candidate.
 
 Generate a fresh build context outside the repository with `build_synthetic_context.py --repo /home/shady/Vixana-V6-automl --attestation PATH_TO_ACCEPTED_SOURCE_ATTESTATION --out NEW_EMPTY_DIRECTORY`. The script requires commit `185f2add38055e91b4c76854456d249ce28a5e58`, tree `7fc4cc3461e41761e0b9ed0e7762d7d58ac155ab`, exact Git path/blob/mode identity and SHA-256 for all 203 copied modules. It reads accepted Git blobs, not the dirty worktree, so private untracked files are outside the context.
