@@ -183,7 +183,7 @@ class AuthenticationAndAdapterTests(AdapterFixture):
         self.assertIsInstance(replay.get('error'), PermissionError)
         self.assertEqual(len(self.dispatcher.intents), 1)
 
-    def test_cancellation_after_inert_dispatch_spends_terminal_slot(self):
+    def test_cancellation_after_inert_dispatch_preserves_spent_reservation(self):
         request = signed_request(self.private_key, self.policy)
         result = self.exchange(protocol.encode_ipc_message(request))
         self.assertNotIn('error', result)

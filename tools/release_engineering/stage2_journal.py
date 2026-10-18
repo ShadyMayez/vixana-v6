@@ -31,6 +31,14 @@ FIELDS = {
  'UNIT_OBSERVED': {'invocation_id','pid','pid_start_ticks','control_group'},
  'CANCEL_REQUESTED': {'nonce','token_id','park_request_sha256','invocation_id','control_group'},
  'INGEST_RESERVED': {'nonce','token_id','park_request_sha256','invocation_id','control_group','terminal_evidence_sha256','collector_evidence_sha256'},
+ 'TERMINAL_RECORDED': {'token_id','park_request_sha256','invocation_id','control_group',
+                       'terminal_evidence_sha256','resource_evidence_sha256','outcome'},
+}
+
+TERMINAL_OUTCOMES = {
+ 'AGGREGATE_OOM_NO_RETRY', 'WORKER_OOM_NO_RETRY',
+ 'UNCERTAIN_INCOMPLETE_NO_RETRY', 'FAILED_OR_CONFLICTED_NO_RETRY',
+ 'CANCELLED_REPORTED_NO_RETRY', 'DEADLINE_EXCEEDED_NO_RETRY',
 }
 
 
@@ -38,11 +46,14 @@ def _positive(value):
     return type(value) is int and value > 0
 
 
-def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
+def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int,
+                        require_launch_observed: bool = False):
     if (type(raw) is not bytes or len(raw)>MAX_JOURNAL_BYTES or (raw and not raw.endswith(b'\n'))
             or not hex_value(expected_tail,64) or type(expected_count) is not int or expected_count<0):
         raise PermissionError('invalid journal or anchor')
-    events=[]; tail=ZERO; parks={}; launches=set(); arms={}; units={}; nonces=set(); tokens=set(); terminal=set(); first=None
+    if type(require_launch_observed) is not bool:
+        raise PermissionError('invalid lifecycle validation mode')
+    events=[]; tail=ZERO; parks={}; launches={}; arms={}; units={}; nonces=set(); tokens=set(); terminal=set(); cancellations=set(); first=None
     for line in raw.splitlines(keepends=True):
         event=parse_one_ipc_message(line)
         kind=event.get('event')
@@ -82,9 +93,11 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
                             or re.fullmatch('[A-Z][A-Z0-9_]{0,63}',event['failure_code']) is None):
                         raise PermissionError('invalid launch failure terminal')
                     terminal.add(key)
-                launches.add(key)
+                launches[key]=kind
             elif kind=='COLLECTOR_ARMED':
-                if (key in arms or not hex_value(event['boot_id'],32) or not hex_value(event['source_sha256'],64)
+                if (key in arms or key in cancellations
+                        or (require_launch_observed and launches.get(key) != 'LAUNCH_OBSERVED')
+                        or not hex_value(event['boot_id'],32) or not hex_value(event['source_sha256'],64)
                         or not all(_positive(event[k]) for k in ('armed_boottime_ns','fold_deadline_boottime_ns','run_deadline_boottime_ns'))
                         or event['armed_boottime_ns']>=event['run_deadline_boottime_ns']
                         or event['fold_deadline_boottime_ns']!=min(event['armed_boottime_ns']+60000000000,event['run_deadline_boottime_ns'])):
@@ -98,7 +111,8 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
                     raise PermissionError('whole-run collector identity changed')
                 arms[key]=event
             elif kind=='UNIT_OBSERVED':
-                if (key not in arms or key in units or not hex_value(event['invocation_id'],32)
+                if (key not in arms or key in units or key in cancellations
+                        or not hex_value(event['invocation_id'],32)
                         or event['invocation_id']=='0'*32 or not _positive(event['pid']) or not _positive(event['pid_start_ticks'])
                         or any(event['invocation_id']==u['invocation_id'] or (event['pid'],event['pid_start_ticks'])==(u['pid'],u['pid_start_ticks']) for u in units.values())
                         or event['control_group']!='/vixana-stage2.slice/'+fixed_unit_name(*key)):
@@ -115,9 +129,21 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
                         raise PermissionError('invocation substitution')
                 elif kind!='CANCEL_REQUESTED' or event['invocation_id']!='0'*32:
                     raise PermissionError('unobserved control identity')
-                if kind=='INGEST_RESERVED' and not all(hex_value(event[k],64) for k in ('terminal_evidence_sha256','collector_evidence_sha256')):
-                    raise PermissionError('missing terminal evidence identities')
-                terminal.add(key)
+                if kind=='CANCEL_REQUESTED':
+                    if key in cancellations:
+                        raise PermissionError('duplicate cancellation request')
+                    cancellations.add(key)
+                elif kind=='INGEST_RESERVED':
+                    if not all(hex_value(event[k],64) for k in ('terminal_evidence_sha256','collector_evidence_sha256')):
+                        raise PermissionError('missing terminal evidence identities')
+                    terminal.add(key)
+                else:
+                    if (event['outcome'] not in TERMINAL_OUTCOMES
+                            or not all(hex_value(event[k],64) for k in
+                                       ('terminal_evidence_sha256','resource_evidence_sha256'))
+                            or (event['outcome']=='CANCELLED_REPORTED_NO_RETRY') != (key in cancellations)):
+                        raise PermissionError('invalid terminal/resource custody record')
+                    terminal.add(key)
         encoded=encode_ipc_message(event)
         if encoded!=line:
             raise PermissionError('noncanonical journal record')
@@ -130,20 +156,27 @@ def validate_transcript(raw: bytes, *, expected_tail: str, expected_count: int):
 
 class OfflineJournal:
     """Immutable snapshots and atomic local updates; not a durable live journal."""
-    def __init__(self):
+    def __init__(self, *, require_launch_observed: bool = False):
+        if type(require_launch_observed) is not bool:
+            raise TypeError('lifecycle validation mode must be bool')
         self._raw=b'';self._tail=ZERO;self._count=0
+        self._require_launch_observed=require_launch_observed
 
     @classmethod
-    def restore(cls, raw: bytes, *, expected_tail: str, expected_count: int):
-        validate_transcript(raw,expected_tail=expected_tail,expected_count=expected_count)
-        result=cls();result._raw=raw;result._tail=expected_tail;result._count=expected_count
+    def restore(cls, raw: bytes, *, expected_tail: str, expected_count: int,
+                require_launch_observed: bool = False):
+        validate_transcript(raw,expected_tail=expected_tail,expected_count=expected_count,
+                            require_launch_observed=require_launch_observed)
+        result=cls(require_launch_observed=require_launch_observed)
+        result._raw=raw;result._tail=expected_tail;result._count=expected_count
         return result
 
     def snapshot(self):
         return self._raw,self._tail,self._count
 
     def recover(self):
-        return validate_transcript(self._raw,expected_tail=self._tail,expected_count=self._count)
+        return validate_transcript(self._raw,expected_tail=self._tail,expected_count=self._count,
+                                   require_launch_observed=self._require_launch_observed)
 
     def append(self, event):
         if type(event) is not dict or 'previous_sha256' in event:
@@ -152,7 +185,8 @@ class OfflineJournal:
         encoded=encode_ipc_message(value)
         tail=hashlib.sha256(encoded[:-1]).hexdigest()
         raw=self._raw+encoded
-        result=validate_transcript(raw,expected_tail=tail,expected_count=self._count+1)
+        result=validate_transcript(raw,expected_tail=tail,expected_count=self._count+1,
+                                   require_launch_observed=self._require_launch_observed)
         # Validate everything before publishing any state; refused updates leave
         # the previous immutable byte snapshot untouched.
         self._raw,self._tail,self._count=raw,tail,self._count+1
@@ -552,11 +586,11 @@ class ProtectedBrokerJournal:
         os.fsync(self._dir_fd)
         self._fault('after_directory_fsync')
 
-    @staticmethod
-    def _derived_tail(raw: bytes) -> tuple[str, int]:
+    def _derived_tail(self, raw: bytes) -> tuple[str, int]:
         lines = raw.splitlines(keepends=True)
         tail = ZERO if not lines else hashlib.sha256(lines[-1][:-1]).hexdigest()
-        validate_transcript(raw, expected_tail=tail, expected_count=len(lines))
+        validate_transcript(raw, expected_tail=tail, expected_count=len(lines),
+                            require_launch_observed=True)
         return tail, len(lines)
 
     def _anchor_matches(self, anchor: dict, raw: bytes, tail: str, count: int) -> bool:
@@ -575,27 +609,32 @@ class ProtectedBrokerJournal:
             prefix = b''.join(raw.splitlines(keepends=True)[:-1])
             if not self._anchor_matches(anchor, prefix, anchor['tail'], anchor['count']):
                 raise PermissionError('pending commit has changed anchored prefix')
-            validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'])
+            validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'],
+                                require_launch_observed=True)
             os.replace(self.PENDING, self.ANCHOR, src_dir_fd=self._dir_fd,
                        dst_dir_fd=self._dir_fd)
             os.fsync(self._dir_fd)
             anchor = pending
         if self._anchor_matches(anchor, raw, tail, count):
-            return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+            return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count,
+                                          require_launch_observed=True)
         if count != anchor['count'] + 1:
             raise PermissionError('uncommitted protected journal divergence')
         prefix = b''.join(raw.splitlines(keepends=True)[:-1])
         if not self._anchor_matches(anchor, prefix, anchor['tail'], anchor['count']):
             raise PermissionError('protected journal anchored prefix changed')
-        validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'])
+        validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'],
+                            require_launch_observed=True)
         self._write_anchor(raw, tail, count)
-        return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+        return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count,
+                                      require_launch_observed=True)
 
     def append(self, event):
         with self._thread_lock:
             self._journal = self._restore()
             raw, tail, count = self._journal.snapshot()
-            candidate = OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+            candidate = OfflineJournal.restore(raw, expected_tail=tail, expected_count=count,
+                                               require_launch_observed=True)
             recorded = candidate.append(event)
             new_raw, new_tail, new_count = candidate.snapshot()
             delta = new_raw[len(raw):]
