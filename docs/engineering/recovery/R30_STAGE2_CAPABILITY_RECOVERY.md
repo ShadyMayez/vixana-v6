@@ -49,3 +49,14 @@ requests, collector completeness and independent Science review remain separate.
 REC-2293's terminal collector was read but not ported: it includes host cgroup
 reads, service calls and root custody; its data classifier needs separate schema
 and attribution review before it can be treated as an admission boundary.
+
+Seven additional `test_r30_artifact_semantics.py` cases compose disposable intake
+with the unchanged accepted R29 prediction transport contract. They exercise
+real class-column alignment, encoded targets, prediction/label payload binding,
+invalid probability refusal and regression artifact semantics on synthetic
+arrays. A correctly copied/hash-bound file can still fail vector validation.
+A fresh-process guard permits exactly eight inert V6 modules; no controller,
+worker, trial authority or fit code loads. Successful vector validation still
+does not authenticate the supplied claims or promote COPIED_UNVERIFIED_SCIENCE
+to scientific acceptance. This is a bounded component integration test, not the
+missing end-to-end controller qualification.

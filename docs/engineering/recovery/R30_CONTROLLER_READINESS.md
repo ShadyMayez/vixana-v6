@@ -34,10 +34,10 @@ unresolved for legacy compatibility review, not automatically superseded.
 | Deterministic non-fitting workflow | Static budget, legacy default and mixed-version refusal assertions | Authorized real initialize/evaluate/cache/verify/rank tests; mocks and AST presence do not establish this |
 | Authority/token isolation | No authority module imported by new tools; negative wire guards tested | Reviewed treatment of lazy authority construction and all deferred access; no genuine key/ledger/token operations |
 | Executor/worker boundary | Fixed command bytes and disposable file intake tested | Real protected identities, syscall/resource/descendant evidence; no worker launch here |
-| Provenance/replay | D3/R29 source comparison; current pure numerical tests | Full evidence-replay adapter and legacy identity qualification without weakening 1.1 |
-| Dataset custody/leakage | R29 admission tests and static replay leakage guards | Approved data provenance, split custody and real pipeline leakage evidence |
+| Provenance/replay | D3/R29 source comparison; current pure numerical and vector validation tests | Full evidence-replay adapter and legacy identity qualification without weakening 1.1 |
+| Dataset custody/leakage | R29 admission, copied prediction payload/class-order tests and static replay leakage guards | Approved data provenance, split custody and real pipeline leakage evidence |
 | Ubuntu runtime | No new Ubuntu/container qualification | Reviewed image/dependency identities and separate runtime window |
-| End-to-end non-fitting tests | New owned components tested independently | Authorized controller-to-boundary integration with zero token/fit activity |
+| End-to-end non-fitting tests | Disposable intake-to-prediction-validation path and other owned components tested | Authorized controller-to-boundary integration with zero token/fit activity |
 | Independent Science exit | No new exit acceptance | Consolidated independent Science decision across preceding gates |
 
 The minimal future import proposal is **not** a whole application launch:

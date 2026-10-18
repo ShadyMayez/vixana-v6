@@ -26,11 +26,11 @@ PATHS = [*TESTS, 'pytest.ini', 'tools/release_engineering',
 
 
 CAPABILITY_TESTS = ['tests/v6/test_r30_' + name + '.py' for name in
-                    ('broker_plan', 'entitlement_contracts', 'artifact_custody', 'controller_source_contracts')]
+                    ('broker_plan', 'entitlement_contracts', 'artifact_custody', 'controller_source_contracts', 'artifact_semantics')]
 CAPABILITY_PATHS = [*PATHS, *CAPABILITY_TESTS, 'tools/recovery/ast_import_boundary.py',
                     'tools/recovery/controller_qualification.py',
                     *['backend/automl/v6/' + name + '.py' for name in
-                      ('bounded_improvement_controller', 'deterministic_coordinator', 'empirical_evidence', 'trial_authority')]]
+                      ('bounded_improvement_controller', 'deterministic_coordinator', 'empirical_evidence', 'trial_authority', 'prediction_contracts')]]
 
 
 def verify(repo, output, dependencies, *, suite='deep'):
