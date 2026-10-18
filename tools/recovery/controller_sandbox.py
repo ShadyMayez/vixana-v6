@@ -32,6 +32,14 @@ OWNER_SCOPE='single controller import; no construction or method calls'
 OWNER_RISKS=('unobserved successful real import', 'trusted quiescent host writers',
              'absolute sitecustomize symlink', 'limited native syscall observations')
 
+OWNER_INSTRUCTION_SHA256_GATE2='c03ba146774ae178d164addf0aa13797091efc9920e259618ba4aa9c36aba80c'
+GATE1_PROPOSAL_SHA256='c47eeb1a143d4c812becacff70a96a6f4f8e8ca43767d8aa4748b3df8bf77d69'
+OWNER_DECISION_PATH_GATE2='docs/engineering/recovery/R31_GATE2_OWNER_GOVERNANCE_DECISION.md'
+OWNER_SCOPE_GATE2='zero-fit controller construction; no method calls or fitting'
+OWNER_RISKS_GATE2=('unobserved successful real construction', 'trusted quiescent host writers',
+                   'absolute sitecustomize symlink', 'limited native syscall observations',
+                   'ephemeral in-memory simulation secrets')
+
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def encoded(value):return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
@@ -67,7 +75,7 @@ def verify_runtime(root):
     return manifest,sha(raw)
 
 
-def prepare(repo: Path, runtime: Path, output: Path):
+def prepare(repo: Path, runtime: Path, output: Path, *, gate='gate2'):
     repo=repo.resolve();runtime=runtime.resolve();output=output.absolute()
     if not output.resolve().is_relative_to(repo/'artifacts/r31') or output.exists():raise ValueError('new repository-owned output required')
     manifest,runtime_sha=verify_runtime(runtime)
@@ -94,33 +102,61 @@ def prepare(repo: Path, runtime: Path, output: Path):
     for path,item in manifest['files'].items():
         if item['type']=='file' and (path.startswith('usr/lib/python3.12/') or path.startswith('opt/vixana/venv/lib/python3.12/site-packages/rfc8785/')):
             readable.add('/'+path)
-    proposal=dict(schema='vixana.r31.controller-import-sandbox/1',gate='GATE_1_IMPORT_ONLY',source_commit=head,source_tree=tree,
+    if gate == 'gate1':
+        gate_schema = 'vixana.r31.controller-import-sandbox/1'
+        gate_id = 'GATE_1_IMPORT_ONLY'
+        gate2_auth = False
+        dec_path = OWNER_DECISION_PATH
+        instr_sha = OWNER_INSTRUCTION_SHA256
+        prev_prop = PREVIOUS_PROPOSAL_SHA256
+    elif gate == 'gate2':
+        gate_schema = 'vixana.r31.controller-constructor-sandbox/1'
+        gate_id = 'GATE_2_CONSTRUCTOR_ONLY'
+        gate2_auth = True
+        dec_path = OWNER_DECISION_PATH_GATE2
+        instr_sha = OWNER_INSTRUCTION_SHA256_GATE2
+        prev_prop = GATE1_PROPOSAL_SHA256
+    else:
+        raise ValueError(f'unknown gate: {gate}')
+    proposal=dict(schema=gate_schema,gate=gate_id,source_commit=head,source_tree=tree,
         source_files={path:sha(raw) for path,raw in source.items()},allowed_v6_modules=sorted(MODULES),
         launcher_files={path:sha(raw) for path,raw in launcher.items()},launcher_committed=committed,
         runtime_manifest_sha256=runtime_sha,runtime_oci_sha256=OCI_SHA256,
         interpreter='/usr/bin/python3.12',interpreter_sha256=manifest['files']['usr/bin/python3.12']['sha256'],
         bubblewrap_sha256=sha(Path('/usr/bin/bwrap').read_bytes()),limits=LIMITS,
-        readable_files=sorted(readable),synthetic_modes=list(MODES),gate2_authorized=False,gate3_authorized=False,
+        readable_files=sorted(readable),synthetic_modes=list(MODES),gate2_authorized=gate2_auth,gate3_authorized=False,
         restrictions=['read-only root/source','no host mounts','network/pid/ipc/uts/user namespaces',
                       'post-initialization seccomp','exact V6 and third-party import allowlist','bounded external output/wall clock'],
         runtime_location=str(runtime),approval_model='OWNER_SCIENTIFIC_SELF_REVIEW',
-        owner_decision_path=OWNER_DECISION_PATH,source_instruction_sha256=OWNER_INSTRUCTION_SHA256,
-        previous_proposal_sha256=PREVIOUS_PROPOSAL_SHA256)
+        owner_decision_path=dec_path,source_instruction_sha256=instr_sha,
+        previous_proposal_sha256=prev_prop)
     write_new(output/'launcher/manifest.json',encoded(proposal))
     write_new(output/'proposal.json',encoded(proposal))
-    return {'proposal_sha256':sha(encoded(proposal)),'output':str(output),'launcher_committed':committed}
+    return {'proposal_sha256':sha(encoded(proposal)),'output':str(output),'launcher_committed':committed,'gate':gate_id}
 
 
 def verify_package(package):
     raw=(package/'proposal.json').read_bytes();proposal=json.loads(raw)
     if (package/'launcher/manifest.json').read_bytes()!=raw:raise ValueError('child manifest drift')
-    if (proposal['gate']!='GATE_1_IMPORT_ONLY' or set(proposal['allowed_v6_modules'])!=MODULES or
-            proposal['limits']!=LIMITS or proposal.get('approval_model')!='OWNER_SCIENTIFIC_SELF_REVIEW' or
-            proposal.get('owner_decision_path')!=OWNER_DECISION_PATH or
-            proposal.get('source_instruction_sha256')!=OWNER_INSTRUCTION_SHA256 or
-            proposal.get('previous_proposal_sha256')!=PREVIOUS_PROPOSAL_SHA256 or
-            proposal.get('gate2_authorized') is not False or proposal.get('gate3_authorized') is not False):
-        raise ValueError('gate scope drift')
+    gate = proposal.get('gate')
+    if gate == 'GATE_1_IMPORT_ONLY':
+        if (set(proposal['allowed_v6_modules'])!=MODULES or
+                proposal['limits']!=LIMITS or proposal.get('approval_model')!='OWNER_SCIENTIFIC_SELF_REVIEW' or
+                proposal.get('owner_decision_path')!=OWNER_DECISION_PATH or
+                proposal.get('source_instruction_sha256')!=OWNER_INSTRUCTION_SHA256 or
+                proposal.get('previous_proposal_sha256')!=PREVIOUS_PROPOSAL_SHA256 or
+                proposal.get('gate2_authorized') is not False or proposal.get('gate3_authorized') is not False):
+            raise ValueError('gate scope drift')
+    elif gate == 'GATE_2_CONSTRUCTOR_ONLY':
+        if (set(proposal['allowed_v6_modules'])!=MODULES or
+                proposal['limits']!=LIMITS or proposal.get('approval_model')!='OWNER_SCIENTIFIC_SELF_REVIEW' or
+                proposal.get('owner_decision_path')!=OWNER_DECISION_PATH_GATE2 or
+                proposal.get('source_instruction_sha256')!=OWNER_INSTRUCTION_SHA256_GATE2 or
+                proposal.get('previous_proposal_sha256')!=GATE1_PROPOSAL_SHA256 or
+                proposal.get('gate2_authorized') is not True or proposal.get('gate3_authorized') is not False):
+            raise ValueError('gate scope drift')
+    else:
+        raise ValueError(f'unknown gate: {gate}')
     for subtree,key in [('source','source_files'),('launcher','launcher_files')]:
         expected=set(proposal[key])|({'manifest.json'} if subtree=='launcher' else set())
         observed={p.relative_to(package/subtree).as_posix() for p in (package/subtree).rglob('*') if p.is_file() or p.is_symlink()}
@@ -134,22 +170,38 @@ def verify_package(package):
     return proposal,sha(raw)
 
 
-def validate_approval(value,proposal_sha):
+def validate_approval(value,proposal_sha,gate=None):
     if type(value) is dict and value.get('schema')=='vixana.r31.owner-scientific-decision/1':
         fields={'schema','gate','proposal_sha256','previous_proposal_sha256',
                 'source_instruction_sha256','decision_id','owner','scientific_reviewer',
                 'review_type','independence_status','decision','scope','accepted_residual_risks',
                 'gate2_authorized','gate3_authorized'}
         if set(value)!=fields:raise PermissionError('exact owner scientific decision required')
-        fixed={'gate':'GATE_1_IMPORT_ONLY','proposal_sha256':proposal_sha,
-               'previous_proposal_sha256':PREVIOUS_PROPOSAL_SHA256,
-               'source_instruction_sha256':OWNER_INSTRUCTION_SHA256,
-               'owner':'Shady Mayez','scientific_reviewer':'Shady Mayez',
-               'review_type':'OWNER_SCIENTIFIC_SELF_REVIEW',
-               'independence_status':'NOT_INDEPENDENT',
-               'decision':'CONDITIONAL_AUTHORIZE_ONE_ATTEMPT','scope':OWNER_SCOPE,
-               'accepted_residual_risks':list(OWNER_RISKS),
-               'gate2_authorized':False,'gate3_authorized':False}
+        val_gate = value.get('gate')
+        if gate is not None and val_gate != ('GATE_1_IMPORT_ONLY' if gate == 'gate1' else 'GATE_2_CONSTRUCTOR_ONLY'):
+            raise PermissionError('decision gate does not match requested gate')
+        if val_gate == 'GATE_1_IMPORT_ONLY':
+            fixed={'gate':'GATE_1_IMPORT_ONLY','proposal_sha256':proposal_sha,
+                   'previous_proposal_sha256':PREVIOUS_PROPOSAL_SHA256,
+                   'source_instruction_sha256':OWNER_INSTRUCTION_SHA256,
+                   'owner':'Shady Mayez','scientific_reviewer':'Shady Mayez',
+                   'review_type':'OWNER_SCIENTIFIC_SELF_REVIEW',
+                   'independence_status':'NOT_INDEPENDENT',
+                   'decision':'CONDITIONAL_AUTHORIZE_ONE_ATTEMPT','scope':OWNER_SCOPE,
+                   'accepted_residual_risks':list(OWNER_RISKS),
+                   'gate2_authorized':False,'gate3_authorized':False}
+        elif val_gate == 'GATE_2_CONSTRUCTOR_ONLY':
+            fixed={'gate':'GATE_2_CONSTRUCTOR_ONLY','proposal_sha256':proposal_sha,
+                   'previous_proposal_sha256':GATE1_PROPOSAL_SHA256,
+                   'source_instruction_sha256':OWNER_INSTRUCTION_SHA256_GATE2,
+                   'owner':'Shady Mayez','scientific_reviewer':'Shady Mayez',
+                   'review_type':'OWNER_SCIENTIFIC_SELF_REVIEW',
+                   'independence_status':'NOT_INDEPENDENT',
+                   'decision':'CONDITIONAL_AUTHORIZE_ONE_ATTEMPT','scope':OWNER_SCOPE_GATE2,
+                   'accepted_residual_risks':list(OWNER_RISKS_GATE2),
+                   'gate2_authorized':True,'gate3_authorized':False}
+        else:
+            raise PermissionError(f'unsupported owner scientific decision gate: {val_gate}')
         if any(value[key]!=expected or type(value[key]) is not type(expected)
                for key,expected in fixed.items()):
             raise PermissionError('owner scientific decision scope mismatch')
@@ -167,7 +219,7 @@ def validate_approval(value,proposal_sha):
     if value['science_reviewer']==value['owner']:raise PermissionError('independent Science attribution required')
 
 
-def load_approval(repository: Path, approval: Path):
+def load_approval(repository: Path, approval: Path, gate='gate1'):
     """Read the committed owner scientific decision record.
 
     The committed-byte check detects repository drift; it does not authenticate
@@ -175,13 +227,14 @@ def load_approval(repository: Path, approval: Path):
     owner-led record and must be checked separately before invocation.
     """
     if approval.suffix!='.md':
-        raise PermissionError('Gate 1 requires the committed owner decision record')
-    target=repository/OWNER_DECISION_PATH
+        raise PermissionError('Gate decision requires the committed owner decision record')
+    expected_rel = OWNER_DECISION_PATH if gate == 'gate1' else OWNER_DECISION_PATH_GATE2
+    target=repository/expected_rel
     if approval.is_symlink() or approval.resolve()!=target.resolve() or target.is_symlink():
         raise PermissionError('owner decision must be the repository record')
     raw=target.read_bytes()
     head=git(repository,'rev-parse','HEAD').decode().strip()
-    if git(repository,'show',head+':'+OWNER_DECISION_PATH)!=raw:
+    if git(repository,'show',head+':'+expected_rel)!=raw:
         raise PermissionError('owner decision differs from committed record')
     blocks=re.findall(r'```json\n(.*?)\n```',raw.decode('utf-8'),re.DOTALL)
     if len(blocks)!=1:raise PermissionError('one machine-readable owner decision required')
@@ -237,15 +290,22 @@ def run_attempt(package: Path, mode: str, *, approval: Path|None=None, optimized
     if package.is_symlink() or not package.resolve().is_relative_to(repository/'artifacts/r31'):
         raise ValueError('package must be under repository-owned R31 evidence')
     proposal,digest=verify_package(package)
-    if mode not in MODES+('gate1',):raise ValueError('unknown mode')
-    if mode=='gate1':
+    if mode not in MODES+('gate1','gate2'):raise ValueError('unknown mode')
+    if mode in ('gate1','gate2'):
+        if mode == 'gate1' and proposal['gate'] != 'GATE_1_IMPORT_ONLY':
+            raise PermissionError('package gate scope is not GATE_1_IMPORT_ONLY')
+        if mode == 'gate2' and proposal['gate'] != 'GATE_2_CONSTRUCTOR_ONLY':
+            raise PermissionError('package gate scope is not GATE_2_CONSTRUCTOR_ONLY')
         if approval is None or not proposal['launcher_committed']:raise PermissionError('recorded live approval and committed launcher required')
         verify_committed_launcher(repository,proposal)
-        validate_approval(load_approval(repository,approval),digest)
+        validate_approval(load_approval(repository,approval,gate=mode),digest,gate=mode)
         verify_qualification(package,digest)
-        # One reservation for this proposal across all package directory names.
-        reservations=repository/'artifacts/r31/gate1-reservations';reservations.mkdir(exist_ok=True)
-        write_new(reservations/(digest+'.json'),encoded({'proposal_sha256':digest,'approval_sha256':sha(approval.read_bytes()),'attempt_spent':True}))
+        res_dir = repository/'artifacts/r31'/('gate1-reservations' if mode=='gate1' else 'gate2-reservations')
+        res_dir.mkdir(exist_ok=True)
+        res_file = res_dir/(digest+'.json')
+        if res_file.exists():
+            raise PermissionError(f'reservation already consumed for proposal {digest}')
+        write_new(res_file,encoded({'proposal_sha256':digest,'approval_sha256':sha(approval.read_bytes()),'attempt_spent':True}))
     name=mode+('-optimized' if optimized else '-normal')
     attempt=package/'attempts'/name;attempt.mkdir(parents=True,exist_ok=False)
     runtime=Path(proposal['runtime_location'])
@@ -301,12 +361,15 @@ def run_attempt(package: Path, mode: str, *, approval: Path|None=None, optimized
         except (ValueError,IndexError):last={}
         passed=returncode==0 and reason is None and last.get('status')=='PASS' and last.get('mode')==mode
     passed=passed and post_error is None
+    actual_controller_import = mode in ('gate1', 'gate2')
+    gate2_executed = (mode == 'gate2')
     receipt=dict(schema='vixana.r31.attempt/1',proposal_sha256=digest,mode=mode,optimized=optimized,
         returncode=returncode,termination=reason,passed=passed,elapsed_seconds=time.monotonic()-start,
         stdout_sha256=sha(outputs['stdout']),stderr_sha256=sha(outputs['stderr']),output_bytes=sum(map(len,outputs.values())),
         source_pre_post_match=after is not None and after['source_files']==proposal['source_files'],
         runtime_pre_post_match=post_error is None,post_error=post_error,
-        no_retry=True,actual_controller_import=mode=='gate1',gate2_executed=False,gate3_executed=False,
+        no_retry=True,actual_controller_import=actual_controller_import,
+        gate2_executed=gate2_executed,gate3_executed=False,
         audit_limit='No complete native syscall trace; explicit direct-syscall probes and Python audit observations are separate')
     write_new(attempt/'receipt.json',encoded(receipt))
     if not passed:raise RuntimeError('attempt failed; receipt retained at '+str(attempt))
@@ -325,11 +388,14 @@ def qualify(package: Path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='action',required=True)
     prep=sub.add_parser('prepare');prep.add_argument('--runtime',type=Path,required=True);prep.add_argument('--output',type=Path,required=True)
+    prep.add_argument('--gate',choices=['gate1','gate2'],default='gate2')
     run=sub.add_parser('qualify');run.add_argument('--package',type=Path,required=True)
-    gate=sub.add_parser('gate1');gate.add_argument('--package',type=Path,required=True);gate.add_argument('--approval',type=Path,required=True)
+    gate1=sub.add_parser('gate1');gate1.add_argument('--package',type=Path,required=True);gate1.add_argument('--approval',type=Path,required=True)
+    gate2=sub.add_parser('gate2');gate2.add_argument('--package',type=Path,required=True);gate2.add_argument('--approval',type=Path,required=True)
     args=parser.parse_args();repo=Path(__file__).resolve().parents[2]
-    if args.action=='prepare':result=prepare(repo,args.runtime,args.output)
+    if args.action=='prepare':result=prepare(repo,args.runtime,args.output,gate=args.gate)
     elif args.action=='qualify':result=qualify(args.package.resolve())
-    else:result=run_attempt(args.package.resolve(),'gate1',approval=args.approval)
+    elif args.action=='gate1':result=run_attempt(args.package.resolve(),'gate1',approval=args.approval)
+    else:result=run_attempt(args.package.resolve(),'gate2',approval=args.approval)
     print(json.dumps(result,sort_keys=True))
 if __name__=='__main__':main()

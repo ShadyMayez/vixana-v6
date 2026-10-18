@@ -97,7 +97,7 @@ def main():
     class Guard(importlib.abc.MetaPathFinder):
         def find_spec(self,fullname,path=None,target=None):
             if fullname.startswith('backend'):
-                if mode!='gate1':raise PermissionError('synthetic program cannot import VIXANA')
+                if mode not in ('gate1', 'gate2'):raise PermissionError('synthetic program cannot import VIXANA')
                 if fullname not in allowed|{'backend','backend.automl'}:raise PermissionError('unapproved VIXANA import: '+fullname)
             elif fullname.split('.')[0] not in sys.stdlib_module_names|{'rfc8785'}:
                 raise PermissionError('unapproved third-party import: '+fullname)
@@ -137,14 +137,77 @@ def main():
     elif mode=='gate1':
         importlib.import_module('backend.automl.v6.bounded_improvement_controller')
         # Do not reflect on, serialize or access the lazy authority proxy.
+    elif mode=='gate2':
+        from backend.automl.v6.bounded_improvement_controller import (
+            VixanaBudgetedImprovementController, SearchBudget,
+            SimulatedTrialAuthorityAdapter, ControllerState,
+        )
+        from backend.automl.v6.contracts import TaskType, MetricDirection
+        from backend.automl.v6.decision_trace import DecisionLedger
+        from backend.automl.v6.metric_registry import METRIC_VERSION, TIE_POLICY_LEXICAL_ASCENDING
+
+        budget = SearchBudget(
+            max_rounds=1, candidate_budget_max=0, fit_budget_max=0,
+            patience_max=0, patience_current=0, epsilon_min=0.001,
+            branching_factor_max=0, deadline_seconds=10.0, start_time=0.0,
+        )
+        ledger = DecisionLedger(
+            ledger_id='r30-proposed-constructor', sink_path=None,
+            live_emitter=None, auto_resume=False,
+        )
+        adapter = SimulatedTrialAuthorityAdapter(
+            step_id='R30_PROPOSED_NONFITTING',
+            scope='BOUNDED_CONTROLLER_SIMULATED_TRIAL_ONLY',
+            supervisor_master_key=None, enforce_master_key=False, supervisor_factory=None,
+        )
+        controller = VixanaBudgetedImprovementController(
+            dataset_id='r30-synthetic-only', task_type=TaskType.REGRESSION,
+            primary_metric='rmse', metric_direction=MetricDirection.MINIMIZE,
+            num_folds=1, is_temporal=False, budget=budget,
+            authority_adapter=adapter, decision_ledger=ledger,
+            simulated_evaluator=None, empirical_evaluator=None, evaluator=None,
+            protected_test_ids=(99,), execution_mode='SIMULATED_NON_FITTING',
+            step_id='R30_PROPOSED_NONFITTING', fixture_id='r30-synthetic-only',
+            content_commitment='a'*64, split_digest='b'*64, environment_digest='c'*64,
+            expected_development_row_ids=(0,1),
+            expected_split_commitment={0: {'train_row_ids': (0,), 'val_row_ids': (1,)}},
+            authoritative_targets={0: 0.0, 1: 2.0}, group_assignments=None,
+            metric_version=METRIC_VERSION, tie_policy=TIE_POLICY_LEXICAL_ASCENDING,
+        )
+
+        if controller.current_state != ControllerState.CONTROLLER_INITIALIZING:
+            raise RuntimeError(f'Unexpected controller state: {controller.current_state}')
+        if len(ledger.events) != 0:
+            raise RuntimeError(f'Unexpected ledger events: {len(ledger.events)}')
+        if len(controller.rounds) != 0:
+            raise RuntimeError(f'Unexpected rounds: {len(controller.rounds)}')
+        if len(controller.historical_evaluations) != 0:
+            raise RuntimeError(f'Unexpected historical evaluations: {len(controller.historical_evaluations)}')
+        if budget.remaining_fits != 0:
+            raise RuntimeError(f'Unexpected remaining fits: {budget.remaining_fits}')
+        if budget.remaining_candidates != 0:
+            raise RuntimeError(f'Unexpected remaining candidates: {budget.remaining_candidates}')
+        if budget.attempted_physical_fits_count != 0:
+            raise RuntimeError(f'Unexpected attempted fits: {budget.attempted_physical_fits_count}')
+        if budget.reserved_fits_count != 0:
+            raise RuntimeError(f'Unexpected reserved fits: {budget.reserved_fits_count}')
+        if getattr(controller, '_active_evaluator', None) is not None or getattr(controller, '_empirical_evaluator', None) is not None or getattr(controller, '_simulated_evaluator', None) is not None:
+            raise RuntimeError('Evaluator unexpectedly present')
+        if not getattr(adapter, 'is_test_authority', False):
+            raise RuntimeError('Adapter is not marked test authority')
+        if getattr(ledger, '_sink_path', None) is not None:
+            raise RuntimeError('Ledger sink path unexpectedly present')
+        # Do not reflect on, serialize or access the lazy authority proxy.
+        # Do not log ephemeral adapter secrets.
     else:raise RuntimeError('unknown fixed mode')
     actual=sorted(name for name in sys.modules if name.startswith('backend.automl.v6'))
-    if (mode=='gate1' and set(actual)!=allowed) or (mode!='gate1' and actual):
+    if (mode in ('gate1', 'gate2') and set(actual)!=allowed) or (mode not in ('gate1', 'gate2') and actual):
         raise RuntimeError('observed engine import scope mismatch')
     after=hashes(manifest['source_files'])
     if after!=before:raise RuntimeError('source changed')
+    scope='constructor only' if mode=='gate2' else ('import only' if mode=='gate1' else 'inert synthetic')
     emit(dict(status='PASS',mode=mode,engine_modules=actual,source_before=before,source_after=after,
               python_audit_open_paths=opens,python_audit_counts=audit_counts,
-              limit='Python audit is not complete native syscall tracing',execution_scope='import only' if mode=='gate1' else 'inert synthetic'))
+              limit='Python audit is not complete native syscall tracing',execution_scope=scope))
 
 if __name__=='__main__':main()
