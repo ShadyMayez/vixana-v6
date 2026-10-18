@@ -2,6 +2,9 @@
 
 The corrected frozen proposal is SHA-256
 `1812670127b8f4ca09cde74e54fa9694792f29f2549107394aebb95e9d6aca32`.
+The [residual risk assessment](/home/shady/Vixana-V6-automl/docs/engineering/recovery/R31_GATE1_RESIDUAL_RISK_ASSESSMENT.md)
+addresses the unobserved successful import path, concurrent-writer race,
+absolute `sitecustomize.py` link and safe-gate count reconciliation.
 The technical disposition is **EVIDENCE_CONSISTENT**: the 125-member evidence
 ZIP passed integrity verification, its 124 payload hashes matched, the proposal
 digest was recomputed, the submitted manifests are internally consistent, and
