@@ -27,3 +27,16 @@ python -O -m unittest tests.v6.test_r30_release_os_boundary -v
 The R14 validator uses a fake authenticated verifier and NSS in its tests. Its successful result is explicitly review-only and never `host_installation_authorized`. No real approvals, account creation or host installation are performed by these tests.
 
 The OS fixture creates only synthetic temporary paths. On Linux x86_64 with Bubblewrap, the child installs a seccomp filter and observes kernel denials for writes, process creation and networking. Its “fit” and “token” outputs are plain sentinel text, not model execution or genuine token activity. These observations do not establish Fedora service-identity custody or production container policy.
+
+R30 continuation also recovers the R16 corrected policy/readback chain, the
+external-verifier freshness interface, document-only account review, offline
+attestation reconciliation, and six-operation synthetic mount-denial probe.
+Their provenance and limitations are in
+`docs/engineering/recovery/R30_RELEASE_CUSTODY_CONTINUATION.md`.
+The host installation functions are retained source interfaces, with no CLI or
+production verifier. They are not authorized for host invocation. Tests use fake
+NSS and external-proof adapters; only rejected host calls are exercised.
+
+Run the repository tests with `python -m pytest tests/v6/test_r30_r16_*.py` and
+`python -O -m pytest tests/v6/test_r30_r16_*.py`. Bubblewrap requires working
+unprivileged namespaces. A sandbox denial is a failed observation, not a pass.
