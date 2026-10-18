@@ -152,3 +152,11 @@ manifest. It excludes raw private path inventories, original archives, keys,
 datasets, ledgers and OCI binaries. Verify with
 `python scripts/recovery/package_r30_consolidated.py --verify PATH_TO_ZIP`.
 R30 remains **partial**.
+
+## Subsequent capability continuation
+
+`R30_CAPABILITY_CONTINUATION_HANDOFF.md` records the next source integration:
+bounded artifact intake, fixed broker planning, entitlement contracts, controller
+qualification inventory and a synthetic intake-to-prediction-validation path.
+The current register has 1,132 unresolved IDs (302 accepted-labeled); figures
+above remain the prior historical snapshot.
