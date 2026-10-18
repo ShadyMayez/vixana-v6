@@ -344,6 +344,11 @@
     "reason": "Original R17 source rehashed and read. A current, read-only Git-only observer adapts its HEAD/ref/status/index digest behavior with synthetic tests. The historical fixed branch pins, FETCH_HEAD and protected ledger/signing-key metadata probes are deliberately omitted; full artifact reuse and host-custody acceptance remain unresolved. See R30_REC1616_GIT_PRESERVATION_PARTIAL.md.",
     "result_path": "tools/recovery/r30_git_preservation.py"
   },
+  "REC-1617": {
+    "disposition": "UNRESOLVED_WITH_EVIDENCE",
+    "reason": "Original R17 AST auditor rehashed and read. Current committed-source all-AST edges, dynamic import call sites and package-initializer observations are adapted with synthetic/current-source tests. The historical 203-module classification, fixed R17 identity, dependencies and custody assertions are not carried forward; whole-artifact approval remains unresolved. See R30_REC1617_IMPORT_SURFACE_PARTIAL.md.",
+    "result_path": "tools/recovery/r30_import_surface.py"
+  },
   "REC-1619": {
     "commit": "77197f50ef4e2ae3e07c934ecd1e211d6a71c9f0",
     "disposition": "INTEGRATED_ADAPTED",
