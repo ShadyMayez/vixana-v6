@@ -62,6 +62,20 @@ def config(**changes):
 
 
 class ScientificAdmissionTests(unittest.TestCase):
+    def test_r28_split_input_regressions_reconciled_with_r29(self):
+        """Keep R28's valid negative cases without its retired AUTO/worker grants."""
+        for kwargs in (
+            {"strategy": "NOT_A_STRATEGY"},
+            {"strategy": SplitStrategy.IID, "group_column": "g"},
+            {"strategy": SplitStrategy.GROUP, "group_column": "g", "time_column": "t"},
+            {"strategy": SplitStrategy.TEMPORAL, "time_column": "t", "group_column": "g"},
+            {"strategy": SplitStrategy.GROUP, "group_column": 4},
+            {"search_fraction": 0.5}, {"search_fraction": float("nan")},
+            {"search_fraction": True}, {"seed": "1"}, {"embargo_rows": True},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                SplitPolicy(**kwargs)
+
     def test_valid_contract_identities_preserved(self):
         cases = ((TaskType.BINARY, "accuracy", MetricDirection.MAXIMIZE, ("n", "p")),
                  (TaskType.MULTICLASS, "log_loss", MetricDirection.MINIMIZE, ("a", "b", "c")),
