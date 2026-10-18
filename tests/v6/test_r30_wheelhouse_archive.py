@@ -95,6 +95,10 @@ class WheelArchiveTests(unittest.TestCase):
         wheel.symlink_to(self.manifest)
         with self.assertRaisesRegex(ValueError, "type or size"):
             verify_directory(wheelhouse, self.manifest)
+        alias = self.root / "wheelhouse-alias"
+        alias.symlink_to(wheelhouse, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "non-symlink directory"):
+            verify_directory(alias, self.manifest)
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ The selected Python layer uses 15 exact CPython 3.12 Linux wheels, including R20
 
 The selected synthetic entrypoint installs a narrow x86_64 seccomp filter **after the initial Python process starts and before third-party imports**. It denied `execve` and `execveat` with `EPERM` in the observed rootless Podman run. `--network none`, `--read-only`, UID/GID 2102, dropped capabilities, no-new-privileges, resource budgets and one disposable output tmpfs were also exercised. This is a process-local guard, not proof that arbitrary alternate entrypoints in the image cannot execute child processes. The image still does not import VIXANA, fit a model or use tokens. The static import graph for `backend.automl.v6.stage2_execution_contract` reaches 29 eager modules; deferred and dynamic imports and import-time side effects remain a separate R22 gate. The full API and MLflow/Starlette subsystem are outside this selected scope.
 
-R21 source, OS, wheel and security receipts are in the separate evidence package under `/home/shady/.codex`. The live IDE repository still has a linked `.git` pointer into `/home/shady/Vixana V6/.git`; only disposable self-containment rehearsals were run. No live Git administrative relocation or actual VIXANA import occurred.
+R21 source, OS, wheel and security receipts are in the separate historical evidence package under `/home/shady/.codex`. At the time of R21, the IDE repository still had a linked `.git` pointer and only disposable self-containment rehearsals had run. The subsequent owner-operated migration made this repository standalone; see `docs/engineering/recovery/MIGRATION_COMPLETION_NOTICE.md` and `R30_POSTFLIGHT_AND_RECOVERY.md`. R21 itself performed no actual VIXANA import.
 
 ## R22 first-import preparation and repository cutover rehearsal
 
@@ -47,7 +47,7 @@ The launcher has a separate `--execute-approved-gate` branch for `canonical_dige
 
 `rehearse_actual_history_clone.py` now compares all refs, including `refs/codex/*`, and reconciles supported local branch, remote and user configuration in a disposable standalone clone. `rehearse_complete_workspace_transition.py` reduces non-Git workspace material, including ignored subtrees and nested `.git` directories, to disjoint root transfer units; it rehearses no-overwrite moves with synthetic placeholders and recovers the clean target. It never reads private file bytes or moves live workspace paths. These are readiness checks only. The actual canonical Git cutover still needs a separately approved maintenance decision and a fresh preservation baseline.
 
-The complete R22 disposition, private-baseline receipt and external artifact hashes live in the R22 evidence directory under `/home/shady/.codex`. No deployment tooling is committed until canonical Git self-containment and an exact reviewed allowlist receive the required local commit authorization. Nothing is pushed.
+The complete R22 disposition, private-baseline receipt and external artifact hashes live in the historical R22 evidence directory under `/home/shady/.codex`. Deployment tooling was later committed after the canonical Git migration and a reviewed allowlist; the R22 text remains a record of its earlier gate. Nothing in this section authorizes a push or application runtime execution.
 
 ## R30 wheelhouse archive readback
 

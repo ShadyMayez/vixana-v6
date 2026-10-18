@@ -34,6 +34,8 @@ def expected_wheels(manifest_path: Path) -> dict[str, dict[str, object]]:
 
 def verify_directory(wheelhouse: Path, manifest_path: Path) -> dict[str, object]:
     """R26-style source wheelhouse readback with a strict exact inventory."""
+    if wheelhouse.is_symlink() or not wheelhouse.is_dir():
+        raise ValueError("wheelhouse must be a non-symlink directory")
     expected = expected_wheels(manifest_path)
     actual = {path.name for path in wheelhouse.iterdir()}
     if actual != set(expected):
