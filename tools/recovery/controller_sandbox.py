@@ -160,6 +160,21 @@ def verify_qualification(package, digest):
     return value
 
 
+def verify_committed_launcher(repository, proposal):
+    head=git(repository,'rev-parse','HEAD').decode().strip()
+    ancestry=subprocess.run(['git','-C',str(repository),'merge-base','--is-ancestor',
+                             proposal['source_commit'],head],capture_output=True)
+    if ancestry.returncode!=0:
+        raise PermissionError('approved source commit is not in current history')
+    for path,digest_expected in proposal['launcher_files'].items():
+        raw=(repository/path).read_bytes()
+        if sha(raw)!=digest_expected or git(repository,'show',head+':'+path)!=raw:
+            raise PermissionError('executing launcher differs from approved commit')
+    for path,digest_expected in proposal['source_files'].items():
+        if sha((repository/path).read_bytes())!=digest_expected:
+            raise PermissionError('protected source differs from approved commit')
+
+
 def run_attempt(package: Path, mode: str, *, approval: Path|None=None, optimized=False):
     repository=Path(__file__).resolve().parents[2]
     if package.is_symlink() or not package.resolve().is_relative_to(repository/'artifacts/r31'):
@@ -168,16 +183,7 @@ def run_attempt(package: Path, mode: str, *, approval: Path|None=None, optimized
     if mode not in MODES+('gate1',):raise ValueError('unknown mode')
     if mode=='gate1':
         if approval is None or not proposal['launcher_committed']:raise PermissionError('recorded live approval and committed launcher required')
-        head=git(repository,'rev-parse','HEAD').decode().strip()
-        if head!=proposal['source_commit']:
-            raise PermissionError('approved source commit is no longer HEAD')
-        for path,digest_expected in proposal['launcher_files'].items():
-            raw=(repository/path).read_bytes()
-            if sha(raw)!=digest_expected or git(repository,'show',head+':'+path)!=raw:
-                raise PermissionError('executing launcher differs from approved commit')
-        for path,digest_expected in proposal['source_files'].items():
-            if sha((repository/path).read_bytes())!=digest_expected:
-                raise PermissionError('protected source differs from approved commit')
+        verify_committed_launcher(repository,proposal)
         validate_approval(json.loads(approval.read_text()),digest)
         verify_qualification(package,digest)
         # One reservation for this proposal across all package directory names.

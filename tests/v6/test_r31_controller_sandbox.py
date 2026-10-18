@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from tools.recovery.controller_sandbox import (
-    MODES, sha, validate_approval, verify_qualification,
+    MODES, sha, validate_approval, verify_qualification, verify_committed_launcher,
 )
 
 
@@ -51,6 +51,18 @@ class ControllerSandboxContractTests(unittest.TestCase):
     def test_synthetic_mode_set_excludes_real_import(self):
         self.assertNotIn('gate1',MODES)
         self.assertIn('closed_stdio_wall',MODES)
+
+    def test_documentary_descendant_keeps_exact_committed_file_boundary(self):
+        repo=Path(__file__).resolve().parents[2]
+        path='tools/recovery/r31_seccomp.py'
+        digest=sha((repo/path).read_bytes())
+        proposal=dict(source_commit='e2ead50e91d15d3ef4a93138e52299dfdf10b58e',
+            launcher_files={path:digest},source_files={path:digest})
+        verify_committed_launcher(repo,proposal)
+        with self.assertRaises(PermissionError):
+            verify_committed_launcher(repo,{**proposal,'launcher_files':{path:'0'*64}})
+        with self.assertRaises(PermissionError):
+            verify_committed_launcher(repo,{**proposal,'source_commit':'0'*40})
 
 
 if __name__=='__main__':unittest.main()
