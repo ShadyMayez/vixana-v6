@@ -11,6 +11,12 @@ protected journal. Current engineering status is
 custody remain unqualified. The non-executable readiness manifest is
 `STAGE2_PRIORITY_A_QUALIFICATION_READINESS.json`.
 
+Safe integration follow-up (2026-10-19): commit `cabe531` requires a committed
+launch observation before protected collector custody, preserves cancellation
+as a request rather than terminal proof, and durably binds inert terminal and
+resource identities. This does not collect host facts or reduce the deployed
+qualification requirements.
+
 This record is a non-executable engineering baseline. It is not a live
 qualification proposal, an activation decision, an attempt reservation or an
 authorization to access credentials, protected journals or workers.
@@ -209,7 +215,9 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-Implement `stage2_broker_adapter.py`, `Ed25519PeerVerifier` and
-`ProtectedBrokerJournal` behind non-launching injected interfaces, then run the
-safe acceptance set above. Do not create a live proposal or reservation until
-that implementation is committed, reviewed and re-frozen.
+The broker implementation step is complete. The owner must select the target
+Linux deployment and approve the concrete service identities, broker socket,
+pinned public-key identity and one-run private-key provisioning method. Engineering
+must then commit the service/socket entry point and deployed byte/mount manifest.
+Only after those prerequisites are hashed may one exact protected proposal be
+prepared. No attempt is reserved by this record.

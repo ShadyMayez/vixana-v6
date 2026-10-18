@@ -1,6 +1,6 @@
 # Vixana V6 Stage 2 integration evidence and acceptance matrix
 
-Date: 2026-10-18
+Date: 2026-10-19
 
 Disposition: `STAGE2_BLOCKED_BY_SPECIFIC_MISSING_INTEGRATION`
 
@@ -15,7 +15,7 @@ repeat R31. Accepted R29 scientific source was not modified.
 | Accepted scientific source | `backend/automl/v6` accepted R29 source | No accepted source byte changed in this pass. Existing numerical contracts remain the authority. | Existing accepted evidence | **PASS** for unchanged source; semantic changes would require fresh Science acceptance. |
 | Controller import, construction and selected non-fitting methods | R31 isolated launcher | Gates 1–3 are already authorized, executed and consumed. They were not repeated. | Actual isolated execution | **PASS** for their exact 11-module scopes only. |
 | Broker protocol, peer verification and durable write-before-transition custody | `stage2_protocol`, `stage2_journal`, `stage2_offline_session` | Existing structural checks now accept an injected inert HMAC verifier. Durable disposable storage uses canonical chained events, exclusive lock, fsync of file and directory, independently persisted count/tail/content anchor, replay refusal and one-record crash recovery. | Implemented and synthetically verified | **PARTIAL**: genuine deployed peer identity, production verifier/key custody and protected broker journal remain unqualified. |
-| Collector/executor lifecycle, cancellation and terminal evidence | `stage2_offline_session`, `stage2_terminal`, `stage2_evidence` | Reservation → collector arm → process observation → terminal/prediction custody → ingest is connected to durable state. Existing cancellation, timeout, OOM, incomplete telemetry and no-retry tests remain passing. No worker is launched. | Implemented and synthetically verified | **BLOCKED** on genuine process/kernel/resource/descendant observations and protected collector durability. |
+| Collector/executor lifecycle, cancellation and terminal evidence | `stage2_offline_session`, `stage2_terminal`, `stage2_evidence`, `stage2_collector_custody` | Protected-journal validation now requires committed `LAUNCH_OBSERVED` before collector arm. Inert process/resource identities and non-success terminal diagnostics are durably bound. A cancellation request preserves the spent reservation but is not treated as terminal proof; a later matching terminal observation closes the slot. No host collection or worker launch occurs. | Implemented and synthetically verified | **BLOCKED** on genuine process/kernel/resource/descendant observations and deployed protected collector operation. |
 | Dataset custody and leakage prevention | `DatasetCustodyExpectation`, `verify_dataset_custody` | Source/target bytes, content commitment, row identities, development/protected non-overlap, split digest and complete non-overlapping validation folds are bound and adversarially tested. | Implemented and synthetically verified | **BLOCKED** on approved authentic dataset provenance, intake/split custody and real pipeline leakage evidence. |
 | Controller-to-coordinator architecture | `controller_qualification.analyze` | Static committed-source analysis confirms the coordinator potential-eager boundary is 32 modules and reaches `modeling_search` and `modeling_executor`. The inert handoff binds run/candidate/source/content/split identities. | Static plus inert substitute | **BLOCKED** on separately authorized protected coordinator-to-boundary execution; no runtime claim. |
 | Evidence replay, legacy identity and full OOF | `historical_replay.recheck_archived_oof` | Schema 1.1 and explicit schema 1.0 diagnostics require pinned complete payloads, distinct execution identities, source/dependency/split manifests, non-overlapping folds, complete development-row coverage, target alignment, class order and current numerical semantics. | Implemented and synthetically verified | **PARTIAL**: authentic source/worker provenance and the explicit legacy admission decision remain missing. Legacy replay never becomes current admission automatically. |
@@ -44,8 +44,10 @@ preauthorization suite, passed 111 tests in each mode.
 Stage 2 cannot yet receive final owner acceptance. The shortest completion path
 is:
 
-1. Qualify the deployed peer verifier, protected credential custody and durable
-   broker journal against the exact implemented protocol.
+1. Select and commit the missing deployment identities, broker service/socket
+   configuration, external one-run signer interface and deployed byte/mount
+   manifest; then qualify the peer verifier and durable broker journal against
+   that exact implementation.
 2. Obtain genuine process/kernel/resource/descendant and collector recovery
    evidence without broadening the worker workload.
 3. Bind an approved dataset's authentic source/target/split custody and leakage
