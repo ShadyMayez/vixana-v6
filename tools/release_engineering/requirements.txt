@@ -1,0 +1,2 @@
+# Offline dependency metadata graph; no application runtime dependencies.
+packaging>=23.2

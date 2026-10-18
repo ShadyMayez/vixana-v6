@@ -5,6 +5,8 @@ import importlib.metadata as metadata
 import json
 from pathlib import Path
 import re
+import platform
+import sysconfig
 import sys
 from . import release_engine as r
 
@@ -39,7 +41,7 @@ def audit(source_root, spec, att, matrix, *, required_count=203, dependency_file
         r.need(r.digest(raw) == declared['sha256'] and len(lines) == declared['count'], 'R13 declared dependency inventory mismatch')
         observations = []
         for entry in lines:
-            match = re.match(r'^([A-Za-z0-9_.-]+)', entry)
+            match = re.match(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)', entry)
             if not match:
                 observations.append({'declaration': entry, 'status': 'UNPARSED_STATIC_ONLY'}); continue
             package = match.group(1)
@@ -59,6 +61,40 @@ def audit(source_root, spec, att, matrix, *, required_count=203, dependency_file
         'later_gate_prerequisites': ['approved Python ABI and Stage 2 lock with native wheels', 'manual review of package initializers and dynamic imports',
              'root-owned sealed release under distinct runtime UID', 'actual service SELinux/capability/mount controls and denial receipts',
              'no credentials, datasets, ledger or signing key in qualification environment', 'separate owner and Science authorization']}
+
+def declaration_inventory(source_root, spec, attestation, *,
+                          dependency_files=DEPENDENCY_FILES + ("backend/browser_worker/requirements.txt",),
+                          get_version=metadata.version, pinned=True):
+    root = Path(source_root)
+    att = r.contract(spec, attestation, pinned=pinned)
+    declarations = {}
+    for path in dependency_files:
+        r.safe_path(path)
+        r.need(path in att, "dependency declaration absent from attestation")
+        raw = (root/path).read_bytes()
+        if r.digest(raw) != att[path]['sha256']:
+            raise ValueError('dependency declaration hash mismatch: '+path)
+        lines = [x.strip() for x in raw.decode().splitlines() if x.strip() and not x.lstrip().startswith('#')]
+        items=[]
+        for line in lines:
+            m = re.match(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)',line)
+            if not m:
+                items.append({'declaration':line,'parse':'UNRESOLVED'});continue
+            name=m.group(1)
+            try: observed=get_version(name)
+            except metadata.PackageNotFoundError: observed=None
+            items.append({'declaration':line,'name':name,'host_metadata_version':observed,
+                          'exact_pin':bool(re.fullmatch(r'[A-Za-z0-9_.-]+==[^;\s]+',line))})
+        declarations[path]={'sha256':att[path]['sha256'],'count':len(items),'items':items}
+    return {'scope':'Offline declarations and host distribution metadata only; no package imports or installs',
+            'host_python':platform.python_version(), 'host_implementation':platform.python_implementation(),
+            'host_soabi':sysconfig.get_config_var('SOABI'), 'host_platform':sys.platform,
+            'declarations':declarations,
+            'stage2_environment_contract':{'python_abi':'UNAPPROVED', 'complete_transitive_lock':'ABSENT',
+                'native_wheel_hashes':'UNVERIFIED','offline_install':'NOT_PERFORMED',
+                'v8_403_entry_lock':'SEPARATE_SUBSYSTEM_NOT_ADOPTED_FOR_STAGE2'},
+            'runtime_disposition':'BLOCKED_BY_DEPENDENCY_AND_CUSTODY'}
+
 
 if __name__ == '__main__':
     home=Path(__file__).resolve().parent
