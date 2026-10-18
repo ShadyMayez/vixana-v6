@@ -1,0 +1,320 @@
+{
+  "allowed_v6_modules": [
+    "backend.automl.v6",
+    "backend.automl.v6.authorization",
+    "backend.automl.v6.bounded_improvement_controller",
+    "backend.automl.v6.canonical",
+    "backend.automl.v6.contracts",
+    "backend.automl.v6.decision_trace",
+    "backend.automl.v6.lineage",
+    "backend.automl.v6.metric_registry",
+    "backend.automl.v6.policies",
+    "backend.automl.v6.scientific_integrity",
+    "backend.automl.v6.trial_authority"
+  ],
+  "bubblewrap_sha256": "6da06f152b0865172d73348c34cb88487c326ce2f21cd980fc25ff10c4dbcdfb",
+  "current_proposal_sha256": "1812670127b8f4ca09cde74e54fa9694792f29f2549107394aebb95e9d6aca32",
+  "decision_state": "PENDING_INDEPENDENT_SCIENCE_AND_OWNER",
+  "evidence_zip": "artifacts/r31/VIXANA_R31_CONTROLLER_QUALIFICATION_PARTIAL_FINAL_20261018.zip",
+  "evidence_zip_sha256": "908f5e0e910c2bc3b3df03b836026847bddf208547ec378bef73c76d01fb6d50",
+  "execution_scope": "one fresh-process import of backend.automl.v6.bounded_improvement_controller only",
+  "gate1_executed": false,
+  "gate2_executed": false,
+  "gate3_executed": false,
+  "interpreter": "/usr/bin/python3.12",
+  "interpreter_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "isolation": {
+    "capabilities": "all dropped",
+    "limitations": "direct denial probes are not a complete native syscall trace; Python audit is supplemental",
+    "mounts": "read-only runtime root, exact read-only source and launcher; no host repository, historical archives, keys, data or ledger mounts",
+    "namespaces": [
+      "network",
+      "pid",
+      "ipc",
+      "uts",
+      "user"
+    ],
+    "python_guards": "exact V6 import allowlist, third-party allowlist, open/process/network audit hook",
+    "syscalls": "post-initialization x86_64 seccomp deny rules for network/process/namespace/writable opens"
+  },
+  "launcher_files": {
+    "deploy/stage2/seccomp_exec_guard.py": "2269421cba3671c0199cfd95f456ea3ce67c6d3c918155da043ddd13f4c8b35a",
+    "tools/recovery/controller_sandbox.py": "06c913517301acb897e8d3a2837982328074e6a9a1aa203008832a8b5ef0c376",
+    "tools/recovery/controller_sandbox_child.py": "9ef89fb18ed34613742eeb172da0d1b26b4975c74a3f36f6e93bd0cbfed902b1",
+    "tools/recovery/r31_runtime.py": "a85355ca08a8cdeb13b5cf30274aae1d1a88d84f423535d94a90ff2a93f3ac5a",
+    "tools/recovery/r31_seccomp.py": "53771d87a445a41f9c6c9daf93e23c477b42848de5b97a606f5b7caa68be2635"
+  },
+  "limits": {
+    "cpu_seconds": 2,
+    "file_descriptors": 32,
+    "memory_bytes": 268435456,
+    "output_bytes": 65536,
+    "wall_seconds": 6
+  },
+  "observed_kernel_denials": {
+    "clone3": 1,
+    "execve": 1,
+    "fork": 1,
+    "protected_path_absent": 2,
+    "setns": 1,
+    "socket": 1,
+    "socketpair": 1,
+    "unshare": 1,
+    "write_open": 1
+  },
+  "owner_decision": null,
+  "prohibited_operations": [
+    "controller construction",
+    "controller method calls",
+    "coordinator/modeling imports",
+    "authority proxy attribute access",
+    "token issue or verification",
+    "fit",
+    "worker/service/child launch",
+    "real dataset/key/ledger access",
+    "filesystem writes from child",
+    "network access",
+    "R25 canonical-container execution"
+  ],
+  "proposal_path": "artifacts/r31/controller-qualification/final-52da078/proposal.json",
+  "python_version": "3.12.3",
+  "runtime_manifest_sha256": "f050aeea01bbfcafbd928bb735b08c8ccad2a108c2a722a23502f053c2e2c68e",
+  "runtime_member_count": 2495,
+  "runtime_oci_sha256": "4a94dd4007932bf2d9fd11f0b4054756e2227f4d084c498799ce8e1275a875a6",
+  "runtime_wheelhouse_sha256": "4a105fad656e7d6f6688cfa5687653dc656a674ad92c9a6227ff7614f8ad9065",
+  "schema": "vixana.r31.gate1-science-review-packet/1",
+  "science_decision": null,
+  "source_commit": "52da078484c4ee8b865fb5b4ea71d201c5213c57",
+  "source_files": {
+    "backend/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/automl/__init__.py": "6e60b460e5b3ab0abb635186e0d580c96d87673d2e05e801a38725d645f2ae57",
+    "backend/automl/v6/__init__.py": "89af08fcb67454e1a1ccdbcc04b2324b962b1abde5316375a752867364c2c9f7",
+    "backend/automl/v6/authorization.py": "934e3d61fb1806fe1b343cacab23af10fbef4bda752957d73dae6a572fe3855d",
+    "backend/automl/v6/bounded_improvement_controller.py": "c328c69c7aea555e398adc74c3873eae33f8e8df24804e5d9e27c2e82715edf6",
+    "backend/automl/v6/canonical.py": "b6577800894e1188f888b2f4af2cfde8e0584ae55689f2df6b394a8703d72325",
+    "backend/automl/v6/contracts.py": "260397b35d9be7ff3347e3b3b5674feaa678122e538cdb941bd863e0606f9755",
+    "backend/automl/v6/decision_trace.py": "5f2988cd7c4249195324df9069eb0eabc7f92efc31d61802acf6bd1c371e0ca6",
+    "backend/automl/v6/lineage.py": "a70e6d9063653b355bd3b952049df821f7696ed418547793655aebcdfb109869",
+    "backend/automl/v6/metric_registry.py": "63e56880efe009514f07c9bc3c823ac0c5c082581b629504ee7de9c22e8702c5",
+    "backend/automl/v6/policies.py": "3f96793bfd20a0150dcd851458e486a54de4632b6aefc66d4d2b693021b1ed06",
+    "backend/automl/v6/scientific_integrity.py": "4588d192ddd03ef1a2a75965595c2be3393a4e41aeda4a39d5db4691e23d7234",
+    "backend/automl/v6/trial_authority.py": "be78d33581c9722bd1c7ef095621f787496a13365b25c1c894d300cf57ad5c29"
+  },
+  "source_tree": "fd05010649409e67df3a755d2e5930547d28ca41",
+  "superseded_proposal_sha256": "f724bb6428f0d5bce86444fa29b2778c89795a9748658618cab1d3e29908bcc2",
+  "synthetic_attempts": [
+    {
+      "actual_controller_import": false,
+      "name": "inert-normal",
+      "passed": true,
+      "receipt_sha256": "65bd95457d157200a8e6191430b8a26b6ebb2f2add7a3040e8dd0898f31bf6aa",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3a23b9462eedb885ad65efe579cb15b41ff501af200a122b44dedb28da9ad8f7",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "kernel-normal",
+      "passed": true,
+      "receipt_sha256": "9f743a3bb17756dfb5e46f24569a7547244b5ea0aa4b5b36d3542d0a4ff3e513",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c7e24e8e7307354b1665b501c67e4e8ba5e4efb5c59a759e0ba1334dc63524f7",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "import_refusal-normal",
+      "passed": true,
+      "receipt_sha256": "b42380c8a78747771143cd4d92a5bd8760dfd3269d0fbb0aea7fb21bd1a97014",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c8aab31eb89391a2ecb50fa73ea34bb50d4d096be59b167c5534703ab1886588",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "audit_refusal-normal",
+      "passed": true,
+      "receipt_sha256": "250dcad4460b8025acfd77d58a136c9b86d6fe6b7151013de063020867f9c9ef",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bb2c5e35a32ab2cb4a7749722cb46d74bdcc9a789390e5504b0a138ffa9ff3bb",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "memory-normal",
+      "passed": true,
+      "receipt_sha256": "4355d4023c86806452b88c56eb9a9be865dee4fe4bcaa22a7b43d4a6e4d63558",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fa998d8a1032638ad464dbf3aee553e9ba8062c03040997e60a40fa493a5316f",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "fds-normal",
+      "passed": true,
+      "receipt_sha256": "c76f79ae1eab6809a39c7f4be3af4272bc8d8539af1ace65efffbdb4a2cd568c",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f568e9a20615844d4a8731704bc38ed20a1c1d98acac94b11813565ea294b390",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "cpu-normal",
+      "passed": true,
+      "receipt_sha256": "50bff137ffcf4a62986d7321cf3140d18896aa623b92196a167cd91e2e72b6c3",
+      "returncode": 137,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ea9d043c37fae006366855e5eaa6a8121bd676e8ad4dfbbd59a85032fd597be0",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "wall-normal",
+      "passed": true,
+      "receipt_sha256": "7aef5e503f4ea66fcf48eadb083840028509aa03ebf78869aa77540e5748750e",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "92d387b604ec31a373330aaccb2b5c9a368fdd464b6f541fe4e6b4b3f28e9a53",
+      "termination": "WALL_LIMIT"
+    },
+    {
+      "actual_controller_import": false,
+      "name": "closed_stdio_wall-normal",
+      "passed": true,
+      "receipt_sha256": "346a204d850e53d435f44a206824a60fb793b813821d5f0d2200e2cdc85ee35b",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "970d656dfb0337800bbb792da4305926ccf9d4472e0f8d8101f4aa9848dc3c5b",
+      "termination": "WALL_LIMIT"
+    },
+    {
+      "actual_controller_import": false,
+      "name": "output-normal",
+      "passed": true,
+      "receipt_sha256": "fbf6ea50b2487bf4e6e8cc5940b52c79fd3d2e69d58bec225a39f5ea2d2771a2",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1fe4f45d3433aff07751638b90217e59d8f37bb5628cb1450393d9ec6961cc56",
+      "termination": "OUTPUT_LIMIT"
+    },
+    {
+      "actual_controller_import": false,
+      "name": "inert-optimized",
+      "passed": true,
+      "receipt_sha256": "303a912e6bf28e1522d69b3c02203ecc6dc6732e05073f674aa641f4736452de",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "69eb5d8d349ac7cacfe3f88b2886684ab965a142550aa0a31217b151ca613ab6",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "kernel-optimized",
+      "passed": true,
+      "receipt_sha256": "cf8c6b784c5cce1f830bb71a5e232bb0f43f11ea77a0352f25dfdc638a1899da",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c7e24e8e7307354b1665b501c67e4e8ba5e4efb5c59a759e0ba1334dc63524f7",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "import_refusal-optimized",
+      "passed": true,
+      "receipt_sha256": "ef1dc75b39fd552c81ec7746597bfa2e90b0f3aa00207ecae996c9cbec83f4a7",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c8aab31eb89391a2ecb50fa73ea34bb50d4d096be59b167c5534703ab1886588",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "audit_refusal-optimized",
+      "passed": true,
+      "receipt_sha256": "09dc562c80d158a91ba766e05568bdd53abf2e7a9c7ead5bbe4f5bf19bede978",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bb2c5e35a32ab2cb4a7749722cb46d74bdcc9a789390e5504b0a138ffa9ff3bb",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "memory-optimized",
+      "passed": true,
+      "receipt_sha256": "47c1cf5c84a9f47e28fcbcce3642c3c60a9cfd7ec25d15e0a7359607d3bdfcb4",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fa998d8a1032638ad464dbf3aee553e9ba8062c03040997e60a40fa493a5316f",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "fds-optimized",
+      "passed": true,
+      "receipt_sha256": "ce8cbd5289eed7611d8b61c720cde1180dbe4d6582bd0a24a003efb023c45a3c",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f568e9a20615844d4a8731704bc38ed20a1c1d98acac94b11813565ea294b390",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "cpu-optimized",
+      "passed": true,
+      "receipt_sha256": "cd2d430b0c3565523696bf0fbbeb966aa486f5a582d0a2db687456fc1e70b683",
+      "returncode": 137,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ea9d043c37fae006366855e5eaa6a8121bd676e8ad4dfbbd59a85032fd597be0",
+      "termination": null
+    },
+    {
+      "actual_controller_import": false,
+      "name": "wall-optimized",
+      "passed": true,
+      "receipt_sha256": "c882810cc40d784f2fac4cb03269d7b1b3189b49ee41df7b60ec1e4c7be000b7",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "92d387b604ec31a373330aaccb2b5c9a368fdd464b6f541fe4e6b4b3f28e9a53",
+      "termination": "WALL_LIMIT"
+    },
+    {
+      "actual_controller_import": false,
+      "name": "closed_stdio_wall-optimized",
+      "passed": true,
+      "receipt_sha256": "977e653c264cc6ecb3a587072cf1c919ec51337bdffdeca8f42d5e43ad168907",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "970d656dfb0337800bbb792da4305926ccf9d4472e0f8d8101f4aa9848dc3c5b",
+      "termination": "WALL_LIMIT"
+    },
+    {
+      "actual_controller_import": false,
+      "name": "output-optimized",
+      "passed": true,
+      "receipt_sha256": "f020cd2f786581b9f6a9894029ade5a9203346f11c651d1ad4f1c7b9ce97efb3",
+      "returncode": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1fe4f45d3433aff07751638b90217e59d8f37bb5628cb1450393d9ec6961cc56",
+      "termination": "OUTPUT_LIMIT"
+    }
+  ],
+  "synthetic_qualification_sha256": "f49f4116c7157b120e34a1a532c6450a0b224dadb2910cb6c5a78b0d7521b780",
+  "third_party_file_sha256": {
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/INSTALLER": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/METADATA": "9dfbf420c8c18077dd7697ec12fe2838b5901683573ae128df2d3403330f7aa9",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/RECORD": "1e58ef2af07da6de0d60f98fb09c1375f6af9b50f12adb4abedeb8f8b71bc294",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/REQUESTED": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785-0.1.4.dist-info/WHEEL": "1196c6921ec87b83e865f450f08d19b8ff5592537f4ef719e83484e546abe33e",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785/__init__.py": "fa44927afd547caf7547247078bcf28863d1e69caf116d258c532b3f20ffd154",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785/_impl.py": "c25bc3a046528482d53bee3487b837f31dd9c05f33e8f13288c7aab320932cec",
+    "opt/vixana/venv/lib/python3.12/site-packages/rfc8785/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "ubuntu_release": "24.04.5"
+}
