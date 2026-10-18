@@ -1,8 +1,8 @@
 """Connected offline request -> reservation -> evidence validation workflow.
 
 The name and responses deliberately distinguish this from a live broker. There
-is no authority verifier, worker, socket, clock, filesystem or service adapter.
-Inputs are independently supplied synthetic pins, never extracted trust claims.
+is no production authority verifier, worker, socket, clock or service adapter.
+Injected storage and peer fixtures remain synthetic, never extracted trust claims.
 """
 from __future__ import annotations
 from .stage2_protocol import validate_request_structure, identity, parse_one_ipc_message
@@ -12,7 +12,8 @@ from .stage2_terminal import TerminalWindow
 
 
 class OfflineBrokerSession:
-    def __init__(self, policy, expectations: tuple[FoldExpectation, ...]):
+    def __init__(self, policy, expectations: tuple[FoldExpectation, ...], *, journal=None,
+                 peer_verifier=None):
         policy.validate()
         if type(expectations) is not tuple or not 1<=len(expectations)<=3 or any(type(x) is not FoldExpectation for x in expectations):
             raise PermissionError('one to three explicit fold expectations required')
@@ -22,25 +23,38 @@ class OfflineBrokerSession:
             raise PermissionError('expected policy/run/fold mismatch')
         self.policy=policy
         self._expected={x.fold_idx:x for x in expectations}
-        self._journal=OfflineJournal()
+        self._journal=OfflineJournal() if journal is None else journal
+        if not all(hasattr(self._journal, name) for name in ('append', 'recover', 'snapshot')):
+            raise TypeError('journal must implement append, recover and snapshot')
+        self._peer_verifier=peer_verifier
 
     def snapshot(self):
         return self._journal.snapshot()
 
+    @property
+    def expectations(self):
+        return tuple(self._expected[index] for index in sorted(self._expected))
+
+    def recover(self):
+        return self._journal.recover()
+
     def _request(self, frame, peer_uid, now_ms):
         request=parse_one_ipc_message(frame)
+        peer = ({'synthetic_peer_authenticated': False, 'authenticated': False}
+                if self._peer_verifier is None else self._peer_verifier.verify(request, peer_uid=peer_uid))
         payload=validate_request_structure(request,self.policy,peer_uid=peer_uid,now_ms=now_ms)
         if payload['run_id']!=next(iter(self._expected.values())).run_id:
             raise PermissionError('unexpected run')
-        return request,payload
+        return request,payload,peer
 
     def submit(self, frame: bytes, *, peer_uid: int, now_ms: int, evidence=None):
-        request,payload=self._request(frame,peer_uid,now_ms)
+        request,payload,peer=self._request(frame,peer_uid,now_ms)
         operation=payload['operation']
         if operation=='RECOVER_FROZEN_RUN':
             if evidence is not None:
                 raise PermissionError('recovery cannot ingest evidence')
-            return {'status':'OFFLINE_RECOVERY',**self._journal.recover()}
+            return {'status':'OFFLINE_RECOVERY',**peer,**self._journal.recover(),
+                    'authenticated':False}
         expected=self._expected.get(payload['fold_idx'])
         if expected is None:
             raise PermissionError('unplanned fold')
@@ -75,8 +89,8 @@ class OfflineBrokerSession:
             elif evidence is not None:
                 raise PermissionError('cancellation cannot accept results')
         recorded=self._journal.append(event)
-        return dict(status='OFFLINE_RECORDED_UNAUTHENTICATED',event=recorded,
-                    authenticated=False,execution_authorized=False,science_accepted=False)
+        return {'status':'OFFLINE_RECORDED_UNAUTHENTICATED','event':recorded,**peer,
+                'authenticated':False,'execution_authorized':False,'science_accepted':False}
 
     def record_collector_arm(self, *, fold_idx, armed_ns, run_deadline_ns):
         if type(fold_idx) is not int or type(armed_ns) is not int or type(run_deadline_ns) is not int:

@@ -12,11 +12,82 @@ import re
 from typing import Any
 
 from backend.automl.v6.prediction_contracts import prediction_vectors, verify_prediction_payload
+from backend.automl.v6.canonical import canonical_digest
 from .stage2_terminal import TerminalWindow
 
 
 class EvidenceRefused(ValueError):
     """Incomplete or inconsistent offline evidence bundle."""
+
+
+@dataclass(frozen=True)
+class DatasetCustodyExpectation:
+    """Independent synthetic dataset and partition pins; never real admission."""
+    source_id: str
+    target_column: str
+    source_sha256: str
+    target_sha256: str
+    content_commitment: str
+    split_digest: str
+    row_ids: tuple[str, ...]
+    development_row_ids: tuple[str, ...]
+    protected_row_ids: tuple[str, ...]
+    folds: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]
+
+    def __post_init__(self):
+        if (type(self.source_id) is not str or not re.fullmatch('[A-Za-z0-9_.-]{1,128}', self.source_id)
+                or type(self.target_column) is not str or not re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,127}', self.target_column)):
+            raise EvidenceRefused('Malformed source or target identity')
+        for name in ('source_sha256', 'target_sha256', 'content_commitment', 'split_digest'):
+            if type(getattr(self, name)) is not str or not re.fullmatch('[0-9a-f]{64}', getattr(self, name)):
+                raise EvidenceRefused('Malformed dataset custody digest')
+        groups = (self.row_ids, self.development_row_ids, self.protected_row_ids)
+        if any(type(group) is not tuple or any(type(x) is not str or not x for x in group)
+               or len(set(group)) != len(group) for group in groups):
+            raise EvidenceRefused('Dataset row identities must be unique immutable strings')
+        if (not self.row_ids or not self.development_row_ids or not self.protected_row_ids
+                or set(self.development_row_ids) & set(self.protected_row_ids)
+                or set(self.development_row_ids) | set(self.protected_row_ids) != set(self.row_ids)):
+            raise EvidenceRefused('Development/protected partition coverage mismatch')
+        if type(self.folds) is not tuple or not self.folds:
+            raise EvidenceRefused('At least one explicit fold is required')
+        validation = []
+        for fold in self.folds:
+            if (type(fold) is not tuple or len(fold) != 2
+                    or any(type(rows) is not tuple or len(set(rows)) != len(rows) for rows in fold)):
+                raise EvidenceRefused('Malformed fold rows')
+            train, val = fold
+            if (not train or not val or set(train) & set(val)
+                    or not (set(train) | set(val)) <= set(self.development_row_ids)):
+                raise EvidenceRefused('Fold overlap or out-of-partition row')
+            validation.extend(val)
+        if len(validation) != len(set(validation)) or set(validation) != set(self.development_row_ids):
+            raise EvidenceRefused('Full OOF validation coverage required')
+
+
+def verify_dataset_custody(expected: DatasetCustodyExpectation, *, source_bytes: bytes,
+                           target_bytes: bytes) -> dict[str, Any]:
+    """Verify synthetic byte and split custody against independent expectations."""
+    if type(expected) is not DatasetCustodyExpectation:
+        raise EvidenceRefused('Explicit dataset custody expectation required')
+    if (type(source_bytes) is not bytes or not 0 < len(source_bytes) <= 64 * 1024 * 1024
+            or type(target_bytes) is not bytes or not 0 < len(target_bytes) <= 64 * 1024 * 1024):
+        raise EvidenceRefused('Bounded synthetic source and target bytes required')
+    source_sha = hashlib.sha256(source_bytes).hexdigest()
+    target_sha = hashlib.sha256(target_bytes).hexdigest()
+    content = canonical_digest({'source_id': expected.source_id, 'target_column': expected.target_column,
+                                'source_sha256': source_sha, 'target_sha256': target_sha,
+                                'row_ids': expected.row_ids})
+    split = canonical_digest({'development_row_ids': expected.development_row_ids,
+                              'protected_row_ids': expected.protected_row_ids,
+                              'folds': expected.folds})
+    if (source_sha != expected.source_sha256 or target_sha != expected.target_sha256
+            or content != expected.content_commitment or split != expected.split_digest):
+        raise EvidenceRefused('Dataset source, target, content or split custody mismatch')
+    return {'status': 'SYNTHETIC_DATASET_CUSTODY_VERIFIED', 'source_id': expected.source_id,
+            'target_column': expected.target_column, 'content_commitment': content,
+            'split_digest': split, 'rows': len(expected.row_ids),
+            'synthetic_only': True, 'authenticated': False, 'science_accepted': False}
 
 
 @dataclass(frozen=True)

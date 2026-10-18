@@ -1,13 +1,15 @@
-"""Offline Stage 2 wire validation, without signature verification or admission.
+"""Offline Stage 2 wire validation, without production verification or admission.
 
 REC-2241/2269/2282 structural contracts, separated from crypto, sockets and host
-operations. All signatures remain opaque. No function here grants execution.
+operations. The optional HMAC fixture is synthetic only. No function grants execution.
 """
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
+from dataclasses import dataclass
 from typing import Any
 from backend.automl.v6.canonical import canonical_bytes
 from .stage2_broker_plan import FrozenBrokerPolicy, SCHEMA, fixed_unit_name, fixed_gate_socket, PROTECTED_LAUNCH_SCHEMA
@@ -21,6 +23,38 @@ CONTROL_KEYS = frozenset(('schema_version operation run_id fold_idx token_id par
 RECOVERY_KEYS = frozenset('schema_version operation run_id nonce expires_at_ms activation_digest signature'.split())
 LAUNCH_KEYS = frozenset(('schema_version run_id fold_idx unit_name gate_socket token_id worker_request_digest '
     'plan_digest source_manifest_sha256 token_attestation_digest expires_at_ms signature').split())
+
+
+@dataclass(frozen=True)
+class SyntheticPeerVerifier:
+    """Inert HMAC peer fixture; never production identity or token authority."""
+    key: bytes
+    peer_uid: int
+    verifier_id: str = 'SYNTHETIC_HMAC_SHA512'
+
+    def __post_init__(self):
+        if (type(self.key) is not bytes or len(self.key) < 16
+                or type(self.peer_uid) is not int or self.peer_uid <= 0
+                or self.verifier_id != 'SYNTHETIC_HMAC_SHA512'):
+            raise ValueError('invalid synthetic peer verifier')
+
+    def sign(self, unsigned: dict[str, Any]) -> dict[str, Any]:
+        if type(unsigned) is not dict or 'signature' in unsigned:
+            raise PermissionError('unsigned synthetic envelope required')
+        signature = hmac.new(self.key, canonical_bytes(unsigned), hashlib.sha512).hexdigest()
+        return {**unsigned, 'signature': signature}
+
+    def verify(self, envelope: dict[str, Any], *, peer_uid: int) -> dict[str, Any]:
+        if type(envelope) is not dict or type(envelope.get('signature')) is not str:
+            raise PermissionError('synthetic signature missing')
+        if type(peer_uid) is not int or peer_uid != self.peer_uid:
+            raise PermissionError('synthetic peer UID mismatch')
+        unsigned = {key: value for key, value in envelope.items() if key != 'signature'}
+        expected = hmac.new(self.key, canonical_bytes(unsigned), hashlib.sha512).hexdigest()
+        if not hmac.compare_digest(envelope['signature'], expected):
+            raise PermissionError('synthetic signature mismatch')
+        return {'synthetic_peer_authenticated': True, 'authenticated': False,
+                'verifier_id': self.verifier_id}
 
 
 def hex_value(value: Any, length: int) -> bool:

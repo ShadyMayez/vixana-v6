@@ -1,11 +1,18 @@
 """Offline immutable-byte reservation transcript, adapted from REC-2282.
 
-No disk, locks, authority, IPC peer lookup, or launch. A caller-owned tail/count
-anchor detects truncation; a self-computed hash chain alone authenticates nothing.
-Ordering is reserve -> arm -> observe -> terminal control. Spent slots never reset.
+The in-memory form has no disk or locks; the disposable durable fixture adds both
+without authority, IPC peer lookup or launch. A hash chain alone authenticates
+nothing. Ordering is reserve -> arm -> observe -> terminal control.
 """
 from __future__ import annotations
 import hashlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import secrets
+import stat
+from contextlib import contextmanager
 from .stage2_protocol import hex_value, encode_ipc_message, parse_one_ipc_message
 from .stage2_broker_plan import fixed_unit_name
 
@@ -127,3 +134,149 @@ class OfflineJournal:
         # the previous immutable byte snapshot untouched.
         self._raw,self._tail,self._count=raw,tail,self._count+1
         return result['events'][-1]
+
+
+class DurableJournal:
+    """Disposable file-backed transcript with fsync and recoverable commit anchor.
+
+    This establishes storage ordering in synthetic tests. It is not a protected
+    broker journal and provides no peer, kernel or operator authenticity.
+    """
+    JOURNAL = 'journal.jsonl'
+    ANCHOR = 'anchor.json'
+
+    def __init__(self, root: Path):
+        self.root = Path(root)
+        if self.root.is_symlink():
+            raise PermissionError('durable journal root cannot be a symlink')
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not self.root.is_dir():
+            raise PermissionError('durable journal root must be a directory')
+        self.journal_path = self.root / self.JOURNAL
+        self.anchor_path = self.root / self.ANCHOR
+        self.lock_path = self.root / '.journal.lock'
+        lock_flags = os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+        lock_fd = os.open(self.lock_path, lock_flags, 0o600)
+        os.close(lock_fd)
+        if self.journal_path.exists() != self.anchor_path.exists():
+            raise PermissionError('partial durable journal initialization')
+        if not self.journal_path.exists():
+            self._atomic_replace(self.journal_path, b'')
+            self._write_anchor(b'', ZERO, 0)
+        self._journal = self._restore()
+
+    @contextmanager
+    def _locked(self):
+        fd = os.open(self.lock_path, os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0))
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise PermissionError('durable journal lock must be regular')
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
+
+    def _read_regular(self, path: Path) -> bytes:
+        if path.is_symlink():
+            raise PermissionError('durable journal file cannot be a symlink')
+        flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+        fd = os.open(path, flags)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise PermissionError('durable journal path must be regular')
+            data = bytearray()
+            while True:
+                block = os.read(fd, 65536)
+                if not block:
+                    return bytes(data)
+                data.extend(block)
+                if len(data) > MAX_JOURNAL_BYTES:
+                    raise PermissionError('durable journal exceeds bound')
+        finally:
+            os.close(fd)
+
+    def _atomic_replace(self, path: Path, raw: bytes) -> None:
+        temp = self.root / ('.' + path.name + '.' + secrets.token_hex(8))
+        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0)
+        fd = os.open(temp, flags, 0o600)
+        try:
+            view = memoryview(raw)
+            while view:
+                view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(temp, path)
+        directory = os.open(self.root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
+    def _anchor_bytes(self, raw: bytes, tail: str, count: int) -> bytes:
+        value = {'schema': 'vixana.stage2.synthetic-durable-anchor/1', 'tail': tail,
+                 'count': count, 'journal_sha256': hashlib.sha256(raw).hexdigest(),
+                 'synthetic_only': True}
+        return json.dumps(value, sort_keys=True, separators=(',', ':')).encode() + b'\n'
+
+    def _write_anchor(self, raw: bytes, tail: str, count: int) -> None:
+        self._atomic_replace(self.anchor_path, self._anchor_bytes(raw, tail, count))
+
+    def _parse_anchor(self) -> dict:
+        try:
+            value = json.loads(self._read_regular(self.anchor_path))
+        except (ValueError, UnicodeError) as exc:
+            raise PermissionError('invalid durable journal anchor') from exc
+        if (type(value) is not dict or set(value) != {'schema', 'tail', 'count', 'journal_sha256', 'synthetic_only'}
+                or value['schema'] != 'vixana.stage2.synthetic-durable-anchor/1'
+                or value['synthetic_only'] is not True or not hex_value(value['tail'], 64)
+                or not hex_value(value['journal_sha256'], 64)
+                or type(value['count']) is not int or value['count'] < 0):
+            raise PermissionError('invalid durable journal anchor')
+        return value
+
+    @staticmethod
+    def _derived_tail(raw: bytes) -> tuple[str, int]:
+        lines = raw.splitlines(keepends=True)
+        tail = ZERO if not lines else hashlib.sha256(lines[-1][:-1]).hexdigest()
+        validate_transcript(raw, expected_tail=tail, expected_count=len(lines))
+        return tail, len(lines)
+
+    def _restore(self) -> OfflineJournal:
+        raw = self._read_regular(self.journal_path)
+        anchor = self._parse_anchor()
+        if hashlib.sha256(raw).hexdigest() == anchor['journal_sha256']:
+            return OfflineJournal.restore(raw, expected_tail=anchor['tail'], expected_count=anchor['count'])
+        tail, count = self._derived_tail(raw)
+        if count != anchor['count'] + 1:
+            raise PermissionError('unanchored durable journal divergence')
+        prefix = b''.join(raw.splitlines(keepends=True)[:-1])
+        if hashlib.sha256(prefix).hexdigest() != anchor['journal_sha256']:
+            raise PermissionError('anchored durable journal prefix changed')
+        validate_transcript(prefix, expected_tail=anchor['tail'], expected_count=anchor['count'])
+        self._write_anchor(raw, tail, count)
+        return OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+
+    def snapshot(self):
+        return self._journal.snapshot()
+
+    def recover(self):
+        # Re-read disk so external truncation/tampering cannot hide behind memory.
+        with self._locked():
+            self._journal = self._restore()
+            return self._journal.recover()
+
+    def append(self, event, *, _fault_after_journal=False):
+        with self._locked():
+            self._journal = self._restore()
+            raw, tail, count = self._journal.snapshot()
+            candidate = OfflineJournal.restore(raw, expected_tail=tail, expected_count=count)
+            recorded = candidate.append(event)
+            new_raw, new_tail, new_count = candidate.snapshot()
+            self._atomic_replace(self.journal_path, new_raw)
+            if _fault_after_journal:
+                raise RuntimeError('synthetic injected crash after journal fsync')
+            self._write_anchor(new_raw, new_tail, new_count)
+            self._journal = candidate
+            return recorded

@@ -66,9 +66,18 @@ def analyze(repo, ref='HEAD'):
         result[name]={'path':path,'sha256':digest,'potential_eager_paths':dependency_paths(full,graph),
                       'import_time_calls':boundary.evaluated_calls(ast.parse(raw)),
                       'classes':{cls:described[cls] for cls in classes}}
+    coordinator=result['deterministic_coordinator']['potential_eager_paths']
     return {'schema':'vixana.r30.controller-qualification-inventory/1','commit':commit,
             'tree':boundary.git(repo,'rev-parse',commit+'^{tree}').decode().strip(),
             'actual_engine_import':False,'execution_authorized':False,'targets':result,
+            'coordinator_boundary':{
+                'root':'backend.automl.v6.deterministic_coordinator',
+                'potential_eager_module_count':len(coordinator),
+                'potential_eager_modules':sorted(coordinator),
+                'reaches_modeling_search':'backend.automl.v6.modeling_search' in coordinator,
+                'reaches_modeling_executor':'backend.automl.v6.modeling_executor' in coordinator,
+                'static_only':True,
+            },
             'limits':['Static imports exclude dynamic imports and deferred function-local imports.',
                       'Method call inventories include nested/deferred and unreachable expressions; not a runtime call graph.',
                       'Literal dictionary keys are syntactic evidence, not proof that every field is hashed.',
