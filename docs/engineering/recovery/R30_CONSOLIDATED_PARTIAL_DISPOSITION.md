@@ -1,5 +1,7 @@
 # R30 consolidated recovery — explicitly partial
 
+This records the earlier `c4f25520a391ee6987005e9e739327f70a768dfb` snapshot. The newer subsystem recovery and register totals are in `R30_SUBSYSTEM_RECOVERY_PARTIAL.md`.
+
 The standalone authoritative repository contains the R29 accepted source, the prior R30 detached materializer, and additional R30 engineering committed in coherent batches. This report is a bounded handoff, **not R30 completion**. All 2,605 catalog IDs remain represented in `R30_RECOVERY_REGISTER.csv` with an exact origin path/hash and a current disposition. The register generator rehashed 1,191 external, audit-untracked, or alleged-superseded origins from their preserved disk/archive evidence. It did not execute those origins or read protected signing-key, dataset, ledger or genuine-token content.
 
 Current register totals: 1,413 `ALREADY_IN_GIT`, 6 `INTEGRATED_EXACT`, 14 `INTEGRATED_ADAPTED`, 2 `SUPERSEDED_VERIFIED`, 1 `NONREUSABLE_EVIDENCE`, 3 `BLOCKED_SECURITY`, 1 `BLOCKED_SCIENCE_APPROVAL`, and **1,165 `UNRESOLVED_WITH_EVIDENCE`**. These total 2,605. One formerly exact R29 test is now counted as adapted because valid R28 split-negative assertions were added without changing the accepted source.

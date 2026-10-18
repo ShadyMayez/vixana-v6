@@ -14,7 +14,8 @@ import zipfile
 
 BASELINE = "f624a5a8d7247b741ed6757d573b2f00f6ff07a1"
 PREFIXES = ("deploy/stage2/", "docs/engineering/recovery/", "scripts/recovery/",
-            "tests/v6/", "tools/recovery/", "tools/release_engineering/")
+            "tests/v6/", "tools/recovery/", "tools/release_engineering/",
+            "vixana_commercial/")
 LOGS = ("r30-normal.log", "r30-optimized.log", "r29-normal.log",
         "r29-optimized.log", "materializer-normal.log", "materializer-optimized.log")
 MANIFEST = "SHA256SUMS.json"
