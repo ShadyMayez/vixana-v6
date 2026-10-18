@@ -2,7 +2,14 @@
 
 Date: 2026-10-18
 
-Disposition: `BLOCKED_MISSING_DEPLOYED_BROKER_ADAPTER`
+Original disposition: `BLOCKED_MISSING_DEPLOYED_BROKER_ADAPTER`
+
+Implementation outcome (2026-10-19): commit `1a55866` closes the source gap with
+an inactive, non-launching adapter, pinned-public-key verifier and distinct
+protected journal. Current engineering status is
+`IMPLEMENTED_SYNTHETICALLY_VERIFIED`; deployed authentication and protected
+custody remain unqualified. The non-executable readiness manifest is
+`STAGE2_PRIORITY_A_QUALIFICATION_READINESS.json`.
 
 This record is a non-executable engineering baseline. It is not a live
 qualification proposal, an activation decision, an attempt reservation or an

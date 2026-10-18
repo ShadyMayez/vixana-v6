@@ -1,0 +1,94 @@
+{
+  "schema": "vixana.stage2.priority-a-qualification-readiness/1",
+  "status": "IMPLEMENTED_SYNTHETICALLY_VERIFIED",
+  "authorization_status": "NOT_AUTHORIZED",
+  "executable_proposal": false,
+  "attempt_reserved": false,
+  "implementation": {
+    "commit": "1a55866d015e88489c7bb7a1890e1717071e1d68",
+    "tree": "281e97b6bea7355db1d9f46a125666299d509f42",
+    "accepted_r29_source_changed": false,
+    "files": [
+      {
+        "path": "tools/release_engineering/stage2_broker_adapter.py",
+        "git_blob": "e4c2959dcb9d2d5ec24d88085945fde9d4924a65",
+        "sha256": "25c0909a402bdeb3662fdfcf647e0ac8ee988c2a1afb045551cc8967779a9e6f"
+      },
+      {
+        "path": "tools/release_engineering/stage2_protocol.py",
+        "git_blob": "a3ef957147d8e676dc9f18d4a3f9c15bef98be04",
+        "sha256": "ae24d1caba927435c985f33595d33dced1c63309ee992e5ed7ba663494529583"
+      },
+      {
+        "path": "tools/release_engineering/stage2_journal.py",
+        "git_blob": "58282fc846a92039e3486f014912971a11e552ba",
+        "sha256": "f63644ad2505d961cf95e81095f5c61a98ed19e931c79821e9e2d2df2c1938dc"
+      },
+      {
+        "path": "tools/release_engineering/stage2_broker_plan.py",
+        "git_blob": "dd13dfc017b04ba4e081a63650ee5b3c4f293bdc",
+        "sha256": "edbe1d9f138ae439a4b663d58a7d9d812495d7ef7c0ad154ae5a1ae53e387aca"
+      },
+      {
+        "path": "tools/release_engineering/stage2_resource_profile.py",
+        "git_blob": "d01e9a87e33bea078f6308f7f6e48ef268d5e7ba",
+        "sha256": "80829bbb89215484398cf8cac480e1aa744a18463254772307854d25677ca859"
+      },
+      {
+        "path": "backend/automl/v6/canonical.py",
+        "git_blob": "bf64f5ca1b57f871129cf432170bb591d9d9f1d3",
+        "sha256": "b6577800894e1188f888b2f4af2cfde8e0584ae55689f2df6b394a8703d72325"
+      },
+      {
+        "path": "tests/v6/test_stage2_broker_adapter.py",
+        "git_blob": "a33d0e853cbec75baadfc954643a7911070143ac",
+        "sha256": "b977c1110f17f99096131bed10b4bf233dd5f1a4de0d50e94a72e232bf4ec66a"
+      }
+    ]
+  },
+  "verified_safe_behavior": {
+    "normal_tests_passed": 164,
+    "optimized_tests_passed": 164,
+    "kernel_peer_credentials": "DISPOSABLE_LOCAL_AF_UNIX",
+    "cryptography": "DISPOSABLE_ED25519_KEYPAIR",
+    "journal": "DISPOSABLE_ROOT_ONLY",
+    "dispatch": "INERT_RECORD_ONLY",
+    "worker_launched": false,
+    "protected_runtime_imported": false,
+    "physical_fit_performed": false
+  },
+  "future_runtime_requirements": {
+    "platform": "Linux",
+    "interfaces": ["AF_UNIX", "SO_PEERCRED", "fsync", "flock", "openat", "O_NOFOLLOW"],
+    "broker_journal": "/var/lib/vixana-stage2/runs/broker.jsonl",
+    "release_root": "/opt/vixana-stage2/release",
+    "python": "/opt/vixana-stage2/venv/bin/python",
+    "dispatch_kind": "INERT_RECORD_ONLY",
+    "worker_dispatch_permitted": false
+  },
+  "unresolved_protected_inputs": [
+    "deployed source manifest and byte identity",
+    "deployed interpreter and dependency identity",
+    "reviewed service configuration and service identity",
+    "owner-provisioned one-run signing seed custody",
+    "pinned public key and supervisor UID/GID",
+    "protected journal parent ownership, mode and mount evidence",
+    "exact owner-authorized qualification digest and window"
+  ],
+  "required_scenarios": [
+    "one authenticated PARK_FROZEN_FOLD request with inert dispatch",
+    "replay rejection without a second dispatch",
+    "service interruption after journal fsync and deterministic restart recovery",
+    "permanent reservation consumption with preserved failure evidence"
+  ],
+  "prohibited_operations": [
+    "production activation",
+    "systemd worker dispatch",
+    "controller or coordinator execution",
+    "real dataset access",
+    "genuine trial-token issuance",
+    "physical fitting",
+    "R31 gate repetition"
+  ],
+  "next_decision": "PREPARE_EXACT_PROTECTED_PROPOSAL_AFTER_DEPLOYMENT_IDENTITIES_ARE_SUPPLIED"
+}
