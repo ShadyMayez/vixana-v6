@@ -15,6 +15,80 @@
     "result_path": "tests/v6/test_isolated_materializer.py",
     "commit": "fbfe8de47bb143d29503b591e2b3c5055c7ce0b1"
   },
+  "REC-1551": {
+    "disposition": "BLOCKED_SECURITY",
+    "reason": "Earlier R14 document validator preceded the independently reviewed principal-independence and pre/post account-allocation correction; retaining it as an active approval gate would accept an incomplete workflow."
+  },
+  "REC-1552": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "Corrected R14 review-only proposal/post-creation validator copied byte-identically and exercised by 31 synthetic tests in normal and optimized Python.",
+    "result_path": "tools/release_engineering/decision_validator.py",
+    "commit": "180e365964308bb59d6d33969848c1b3a05dbd20"
+  },
+  "REC-1564": {
+    "disposition": "NONREUSABLE_EVIDENCE",
+    "reason": "Earlier R14 test suite targets the incomplete single-gate validator; corrected workflow tests are separately integrated and the original remains preserved as historical evidence."
+  },
+  "REC-1565": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "Corrected R14 synthetic approval/NSS tests copied with only the import changed to the repository-owned package; all 31 cases pass in normal and optimized Python.",
+    "result_path": "tests/v6/test_r30_decision_validator.py",
+    "commit": "180e365964308bb59d6d33969848c1b3a05dbd20"
+  },
+  "REC-1566": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R15 read-only custody inspector copied with only its release_engine import made package-relative; synthetic policy observation passed.",
+    "result_path": "tools/release_engineering/custody_policy.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
+  "REC-1567": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "R15 offline dependency audit copied with only its release_engine import made package-relative; synthetic attested-source test passed.",
+    "result_path": "tools/release_engineering/dependency_audit.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
+  "REC-1569": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R15 synthetic Bubblewrap runner copied byte-identically; six denial observations and fixture preservation exercised on this host in normal and optimized Python.",
+    "result_path": "tools/release_engineering/os_probe_runner.py",
+    "commit": "ff0d94953a044a363a22b4d282109a8395ece75b"
+  },
+  "REC-1570": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R15 synthetic Linux seccomp child copied byte-identically; no VIXANA module, actual model fit or genuine token is invoked.",
+    "result_path": "tools/release_engineering/os_runtime_probe.py",
+    "commit": "ff0d94953a044a363a22b4d282109a8395ece75b"
+  },
+  "REC-1573": {
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct R15/R16 source diff shows R16 preserved the release-engine algorithm and API while adding per-copy-chunk hook and safe destination-FD closure; the corrected R16 version is committed.",
+    "result_path": "tools/release_engineering/release_engine.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
+  "REC-1581": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "R15 import-side-effect detection sentinel copied byte-identically and exercised only in the disposable Bubblewrap fixture.",
+    "result_path": "tools/release_engineering/synthetic_side_effect_module.py",
+    "commit": "ff0d94953a044a363a22b4d282109a8395ece75b"
+  },
+  "REC-1582": {
+    "disposition": "SUPERSEDED_VERIFIED",
+    "reason": "Direct R15/R16 test diff found only the R16 ACL-availability skip correction; the corrected 37 pipeline and two OS fixture cases are now ported to repository tests.",
+    "result_path": "tests/v6/test_r30_release_engineering.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
+  "REC-1597": {
+    "disposition": "INTEGRATED_EXACT",
+    "reason": "Corrected R16 disposable release engine copied byte-identically; 37 synthetic pipeline cases passed in normal and optimized Python. Historical source pin remains unchanged.",
+    "result_path": "tools/release_engineering/release_engine.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
+  "REC-1611": {
+    "disposition": "INTEGRATED_ADAPTED",
+    "reason": "The corrected R16 test suite was split into 37 synthetic pipeline cases and two Bubblewrap OS fixture cases in repository-owned tests; package imports and test discovery were adapted.",
+    "result_path": "tests/v6/test_r30_release_engineering.py",
+    "commit": "d925100de1b6d0a76ead7a91b45ea485736dcd4f"
+  },
   "REC-1767": {
     "disposition": "INTEGRATED_ADAPTED",
     "reason": "R27 AST potential-eager graph logic adapted to read current committed V6 Git blobs; historical R17 matrix and absolute host path removed. Static analysis only.",

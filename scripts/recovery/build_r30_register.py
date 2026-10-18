@@ -158,7 +158,7 @@ def build(catalog, evidence_root, repo, baseline_commit, decisions):
             if state not in STATES or not reason:
                 raise ValueError('invalid decision: ' + identifier)
             result_path, commit = decision.get('result_path', ''), decision.get('commit', '')
-            if state.startswith('INTEGRATED_'):
+            if state.startswith('INTEGRATED_') or state == 'SUPERSEDED_VERIFIED':
                 if not result_path or not commit or result_path not in current:
                     raise ValueError('integrated result is not tracked: ' + identifier)
                 blob = current[result_path]
