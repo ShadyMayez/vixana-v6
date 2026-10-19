@@ -1,112 +1,140 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/3",
-  "status": "UBUNTU_24_04_TARGET_DEFINED_NOT_DEPLOYED",
-  "authorization_status": "NOT_AUTHORIZED",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/4",
+  "status": "OPTION_A_EXACT_POLICY_PROPOSED_OWNER_DECISION_REQUIRED",
+  "authorization_status": "PLANNING_ONLY_NOT_AUTHORIZED",
   "executable_proposal": false,
   "attempt_reserved": false,
-  "deployment_target": {
-    "owner_selected": true,
-    "os_id": "ubuntu",
-    "os_version_id": "24.04",
-    "kind": "dedicated-vm",
-    "vm_identifier": null,
-    "observed_on_target": false,
-    "prior_sandbox_equivalence_assumed": false
+  "approved_planning_values": {
+    "decision": "OPTION_A_PLANNING_APPROVED",
+    "target": "dedicated Ubuntu 24.04 LTS VM",
+    "broker_uid": 0,
+    "broker_gid": 0,
+    "broker_privilege_model": "ROOT_UID_WITH_EMPTY_CAPABILITY_BOUNDING_AND_AMBIENT_SETS",
+    "supervisor_identity": "SEPARATE_NON_ROOT_NUMERIC_ID_UNRESOLVED",
+    "worker_identity": "SEPARATE_INACTIVE_NON_ROOT_NUMERIC_ID_UNRESOLVED",
+    "journal": "root-owned mode-0700 parent and mode-0600 files",
+    "peer_authentication": ["SO_PEERCRED", "PINNED_ED25519_PUBLIC_KEY"],
+    "signer": "EXTERNAL_TO_BROKER",
+    "dispatch": "INERT_NON_LAUNCHING",
+    "units": "DISABLED_BY_DEFAULT"
+  },
+  "proposed_exact_values": {
+    "accounts": {
+      "broker": "root",
+      "supervisor": "vixana-stage2-runtime",
+      "worker": "vixana-stage2-worker",
+      "administrator": "shady",
+      "socket_group": "vixana-stage2-read"
+    },
+    "systemd": {
+      "service": "vixana-stage2-broker.service",
+      "socket": "vixana-stage2-broker.socket",
+      "tmpfiles": "vixana-stage2-broker.conf"
+    },
+    "paths": {
+      "configuration": "/etc/vixana-stage2/broker.json",
+      "public_key": "/etc/vixana-stage2/supervisor-ed25519.pub",
+      "socket": "/run/vixana-stage2/broker.sock",
+      "release": "/opt/vixana-stage2/release",
+      "python": "/opt/vixana-stage2/venv/bin/python",
+      "source_manifest": "/opt/vixana-stage2/release/manifests/source.json",
+      "dependency_manifest": "/opt/vixana-stage2/release/manifests/dependencies.json",
+      "journal_mount": "/var/lib/vixana-stage2",
+      "journal": "/var/lib/vixana-stage2/runs/broker.jsonl",
+      "anchor": "/var/lib/vixana-stage2/runs/broker.commit.json"
+    },
+    "public_key_policy": {
+      "encoding": "lowercase hexadecimal raw 32-byte Ed25519 public key plus newline",
+      "owner_group": "root:root",
+      "allowed_modes": ["0444", "0644"],
+      "single_link_regular_file": true,
+      "broker_private_key_access": false,
+      "private_key_provisioning": "OWNER_CONTROLLED_UNRESOLVED",
+      "key_change_requires_new_configuration_digest": true
+    },
+    "journal_mount_policy": {
+      "required_kind": "local persistent POSIX filesystem with atomic replace, flock, file fsync and directory fsync",
+      "required_options": ["nodev", "noexec", "nosuid"],
+      "disallowed_filesystems": ["9p", "cifs", "fuse", "fuse.*", "nfs", "nfs4", "overlay", "tmpfs"],
+      "mount_owner_group_mode": "root:root 0700",
+      "journal_owner_group_mode": "root:root 0600"
+    }
   },
   "implementation": {
-    "commit": "bd9eac9a6589a7ffcf980f700d71cd7222723b65",
-    "tree": "a191c9b95c6e667b50ce748d8bf9204ed7ba1f6a",
+    "commit": "6b4a6842b19482e06a7fbb932965b62792baa588",
+    "tree": "4f31038e21171097eb4a778943a22f245a208eb8",
+    "canonical_template": {
+      "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json",
+      "git_blob": "efd3e782fd22cbea9f56590153e0e5a64d00952e",
+      "sha256": "9c65588be94d6bbec34b456a2d6f75c8208d7be1dc9d4371432034f6d0e06572"
+    },
     "accepted_r29_source_changed": false,
-    "components": [
-      {
-        "path": "tools/release_engineering/stage2_broker_service.py",
-        "git_blob": "2b13c2e22cc41eb13e2ac6613a3318266851ab5d",
-        "sha256": "2775ded58777f765b513ed37bdc89695a8c76aab0c2ac9fb8e5cc37b2ff94c8b"
-      },
-      {
-        "path": "tools/release_engineering/stage2_deployment.py",
-        "git_blob": "a6011ab5f5bcd77f913e5110a417f0bfcc7c85f8",
-        "sha256": "6b54b97ed10a086d198664693760a8a43a5a22070a86085b9925d3ed4623afe9"
-      },
-      {
-        "path": "tools/release_engineering/stage2_deployment_manifest.py",
-        "git_blob": "6267e281bcf03b676d87704c5ae12ea01f67ea2e",
-        "sha256": "b9fb15f00b6df061b606095d05d00d92f4f27b7e2902c29f36a95f6a61153b73"
-      },
-      {
-        "path": "tests/v6/test_stage2_deployment_infrastructure.py",
-        "git_blob": "203c0108e7e1d33ab63afa165cb67e320f3fe972",
-        "sha256": "f811d837b309de241fff74fe12273879191eedc4a56c286ed85531e82873e9c4"
-      }
-    ]
+    "implementation_defects_remaining": []
   },
-  "implemented_and_synthetically_verified": [
-    "Ubuntu 24.04 dedicated-VM target is a fixed configuration invariant",
-    "canonical owner-input template contains no invented UID, GID, key, VM or measurement values",
-    "systemd service and socket units render deterministically and remain disabled by default",
-    "inactive socket unit refuses manual start and active rendering requires activation-enabled configuration",
-    "systemd listener adoption validates PID, descriptor count/name, AF_UNIX stream type, configured path and listening state",
-    "production socket adoption validates exact owner, group and mode",
-    "tmpfiles metadata renders the socket parent as root-owned with the approved supervisor access group",
-    "live preflight requires Ubuntu 24.04, VM virtualization, cgroup v2, systemd, SO_PEERCRED, exact unit bytes, protected path metadata and mount identity",
-    "source, interpreter, dependency, service, socket, tmpfiles, OS, VM and mount identities remain expected-versus-observed measurements",
-    "existing Ed25519, external signer, durable journal, replay and commit-before-dispatch contracts remain unchanged"
+  "root_service_confinement": [
+    "empty capability bounding and ambient sets",
+    "noroot-locked secure bits and no-new-privileges",
+    "AF_UNIX-only address family and all IP traffic denied",
+    "strict system, home, cgroup, kernel, clock, hostname, device, namespace and proc protections",
+    "native system-service syscall allowlist with module, mount, raw-I/O, reboot and swap groups denied",
+    "read-only release, configuration and public-key paths",
+    "write access limited to /var/lib/vixana-stage2/runs",
+    "systemd-owned mode-0660 socket for the approved access group"
   ],
-  "defined_but_not_deployed": [
-    "inactive service unit",
-    "inactive socket unit",
-    "tmpfiles runtime-directory metadata",
-    "canonical deployment configuration",
-    "Ubuntu and VM live-preflight observation contract",
-    "allowlisted deployment identity manifest"
-  ],
-  "safe_verification": {
-    "focused_normal": {"tests": 15, "status": "PASS"},
-    "focused_optimized": {"tests": 15, "status": "PASS"},
-    "bounded_normal": {"tests": 95, "status": "PASS"},
-    "bounded_optimized": {"tests": 95, "status": "PASS"},
-    "allowlisted_identity_files": 11,
-    "offline_configuration_status": "VALIDATED_INCOMPLETE",
-    "identity_manifest_status": "OFFLINE_IDENTITY_MANIFEST_NOT_EXECUTION_READY",
+  "offline_validation": {
+    "status": "VALIDATED_INCOMPLETE",
+    "normal_tests": {"passed": 95, "status": "PASS"},
+    "optimized_tests": {"passed": 95, "status": "PASS"},
+    "allowlisted_manifest_files": 12,
+    "local_static_unit_parser_unexpected_diagnostics": 0,
     "protected_paths_observed": false,
     "service_started": false,
-    "vm_provisioned": false,
     "worker_launched": false,
     "controller_or_coordinator_executed": false,
     "physical_fit_performed": false
   },
-  "implementation_defects_remaining": [],
-  "owner_decisions_required": [
-    "approve the explicit root-broker exception required by the accepted root-owned mode-0700 journal, or authorize a different reviewed journal-access contract",
-    "approve distinct supervisor, worker and owner UID/GID values; worker identity is required by the existing FrozenBrokerPolicy fixed-command contract",
-    "approve the service name, configuration path, broker socket path and supervisor socket-access group",
-    "approve the pinned Ed25519 public-key identity and separately controlled external signer provisioning policy",
-    "approve the journal mount point, filesystem type and exact mount-option identity expectations"
+  "provisioning_dependent_unverified": [
+    "VM identifier and dedicated-host evidence",
+    "supervisor UID and GID",
+    "worker UID and GID",
+    "administrator UID",
+    "socket-group GID and supervisor membership",
+    "production public-key bytes and SHA-256 identity",
+    "source-manifest SHA-256",
+    "dependency-lock SHA-256",
+    "deployed interpreter SHA-256",
+    "installed service, socket, tmpfiles and configuration hashes",
+    "filesystem type and canonical mount-options SHA-256",
+    "Ubuntu, kernel, systemd and cgroup-v2 observations",
+    "zero effective/bounding capabilities, no-new-privileges and seccomp readback",
+    "root-owned protected directory, journal and anchor metadata"
   ],
-  "future_deployment_authorization_required": [
-    "provision or select the dedicated Ubuntu 24.04 LTS VM and record its identifier",
-    "create approved identities and protected directories",
-    "install exact release, interpreter, dependency, configuration, service, socket and tmpfiles bytes without enabling them",
-    "collect live Ubuntu, VM, systemd, cgroup-v2, filesystem, mount and protected-path observations",
-    "authorize one exact qualification proposal digest and execution window"
+  "protected_qualification_requirements": [
+    "complete inactive deployment and pass separately authorized live preflight",
+    "freeze exact deployed source, runtime, dependency, unit, configuration, key and mount identities",
+    "obtain separate owner authorization for one exact proposal digest and execution window",
+    "use one signed PARK_FROZEN_FOLD request with inert dispatch only",
+    "prove commit-before-dispatch, restart recovery and permanent replay refusal",
+    "preserve all evidence and consume no automatic retry"
   ],
-  "first_genuine_proposal": {
-    "ready_to_freeze": false,
-    "reason": "The target architecture and implementation are complete, but concrete identities, access-policy approval and observed deployed bytes/mount evidence remain unresolved.",
-    "next_action": "Owner resolves the identity, journal-access, socket, key and mount inputs; a separately authorized deployment pass then installs inactive artifacts and collects live evidence before proposal freeze."
+  "next_owner_decision": {
+    "request": "APPROVE_OR_MODIFY_EXACT_OPTION_A_DEPLOYMENT_POLICY",
+    "scope": "proposed account names, unit/config/socket/key paths, public-key policy and journal mount policy",
+    "after_approval": "separately authorize VM provisioning and inactive installation",
+    "not_requested": ["service activation", "live preflight", "qualification execution"]
   },
   "prohibited_operations_preserved": [
     "VM provisioning",
-    "package installation",
-    "service activation",
+    "account creation",
+    "package or systemd installation",
+    "service enablement, start or reload",
+    "production credential creation or access",
     "protected journal access",
-    "production key access",
-    "worker dispatch",
-    "controller or coordinator execution",
-    "real dataset access",
-    "genuine token use",
+    "worker, controller or coordinator execution",
+    "real dataset or genuine token access",
     "physical fitting",
     "R31 gate repetition",
+    "proposal freeze or attempt reservation",
     "remote push"
   ]
 }

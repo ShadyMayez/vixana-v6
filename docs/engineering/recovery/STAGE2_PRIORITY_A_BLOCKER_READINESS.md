@@ -31,13 +31,19 @@ preflight checks and expanded expected-versus-observed manifest identities. No
 VM or live deployment path was accessed; the selected target is not observed
 deployment evidence and no prior sandbox is treated as equivalent.
 
+Option A policy follow-up (2026-10-19): commit `6b4a684` records owner approval
+for the restricted root broker and root-owned journal architecture, proposes the
+exact account/unit/path names for decision, hardens the zero-capability service
+profile, and adds a canonical inactive configuration template. All non-root
+numeric identities, key bytes and VM observations remain unresolved.
+
 This record is a non-executable engineering baseline. It is not a live
 qualification proposal, an activation decision, an attempt reservation or an
 authorization to access credentials, protected journals or workers.
 
-## Demonstrated blocker
+## Original demonstrated blocker (closed)
 
-The committed repository does not contain a deployed Stage 2 adapter that joins
+At baseline commit `39dda07`, the repository did not contain a deployed Stage 2 adapter that joined
 kernel peer identity, production signature verification, protected durable
 reservation custody and post-commit dispatch.
 
@@ -59,8 +65,9 @@ The source evidence is direct:
   It does not accept or verify the root-broker wire schema, own reservations or
   dispatch a broker launch.
 
-Owner authorization alone therefore cannot produce genuine Priority A evidence.
-The missing deployed adapter must first be implemented and safely reviewed.
+Owner authorization alone could not produce genuine Priority A evidence at that
+baseline. The implementation gap was subsequently closed by the accepted
+commits recorded above; deployed evidence remains future work.
 
 ## Frozen baseline identities
 
@@ -229,13 +236,10 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The target class is now selected: a dedicated Ubuntu 24.04 LTS VM. The owner
-must still resolve the explicit root-broker exception required by the existing
-root-owned `0700` journal (or separately authorize a different reviewed access
-contract), approve distinct supervisor/worker/owner identities, approve the
-service/config/socket names and access group, and approve the pinned-public-key
-and external-signer policy. A separately authorized deployment step must then
-provide the VM identifier, installed bytes, interpreter/dependency identities
-and mount observations. Only after those exact inputs pass offline and live
-preflight may the first protected proposal be frozen. No attempt is reserved by
-this record.
+Option A and the root broker architecture are approved for planning. The next
+owner decision is only to approve or modify the proposed exact names, paths,
+key-reference policy and journal mount policy in the canonical template. After
+that decision, a separate authorization is required to provision the VM and
+install the inactive artifacts. VM identity, numeric non-root identities,
+installed bytes, key identity, interpreter/dependency identities, capabilities
+and mount observations remain `UNVERIFIED`. No proposal or attempt is reserved.
