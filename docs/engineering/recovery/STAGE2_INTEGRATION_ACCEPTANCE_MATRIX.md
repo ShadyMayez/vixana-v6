@@ -24,12 +24,24 @@ not repeated.
   and `ecdbdf3d31e4609db974d15b1f7c649a55e7df39` are ancestors of this pass.
 - Safe-engineering commits: `126ab049321b95141d0ea76119760680daadfed4` and
   collector-cycle hardening `5db2fb809f0bb077deecfe4f60e8b0347a9abef8`.
+- Fit-authority reconciliation: `7e0783ccbc7c8bd9dafa9afd4669eb46397f6567`.
+
+Amendment 3 authorization was independently separated from its specification.
+The active owner-channel history contains the exact decision
+`AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3` bound to raw SHA-256
+`912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32`.
+Commit `c1bb0022b7c5d6fb5efc84371fc46b2f8eca5cb0` is only a secondary
+agent-authored attribution and cannot prove the owner message by itself. Because
+the primary transcript is not a cryptographically exportable repository record,
+the evidence package records `SESSION_PRIMARY_OBSERVED_NOT_INDEPENDENTLY_EXPORTABLE`
+and infers no operational permission. In any case, Amendment 3 covers the old
+21-file archive and not the corrections in this campaign.
 
 ## Qualification and dependency matrix
 
 | Priority | Safe engineering / verification | Genuine qualification | Independent acceptance | Exact remaining blocker and authority |
 |---|---|---|---|---|
-| **A — broker infrastructure** | Broker, AF_UNIX peer/signature contracts, durable journal, inert dispatch, disabled units and Option A policy already exist. This pass adds fail-closed seven-role offline bundle verification, exact source/dependency manifest construction and no-overwrite verified staging of all 21 archive members. Synthetic adversarial tests pass. | **Not run.** The Ubuntu VM remains unprovisioned. At observation, `MemAvailable=2392383488` bytes, below the mandatory `8589934592`; swap was not counted. | None | Existing Amendment-2/3 provisioning authority binds the old archive, which omits this pass. Owner must first approve a new exact release/transfer identity. When RAM and all other gates pass, provisioning may then use only that amended identity. Protected broker activation and qualification remain later authority. |
+| **A — broker infrastructure** | Broker, AF_UNIX peer/signature contracts, durable journal, inert dispatch, disabled units and Option A policy already exist. This pass adds fail-closed seven-role offline bundle verification, exact source/dependency manifest construction and no-overwrite verified staging of all 21 archive members. Synthetic adversarial tests pass. | **Not run.** The Ubuntu VM remains unprovisioned. At observation, `MemAvailable=2392383488` bytes, below the mandatory `8589934592`; swap was not counted. | None | Amendment 3's direct session decision is not independently exportable, and its old archive omits this pass. Owner must approve a new exact release/transfer identity. When RAM and all other gates pass, provisioning may then use only that identity. Protected broker activation and qualification remain later authority. |
 | **B — worker/kernel/collector** | Collector resource evidence schema v2 now binds root PID/start time, parent identity, complete descendant chains, one cgroup, CPU/memory counters and peak consistency. PID reuse, escape, cgroup substitution, missing evidence, replay and receipt forgery are synthetically refused. | **Not run.** No worker, process substitute outside tests, protected collector or cgroup workload was launched. | None | Requires accepted A plus a frozen protected B procedure and owner authorization for genuine kernel/cgroup/terminal observations. |
 | **C — dataset custody** | Existing source/target/split commitments, disjoint protected rows, fold coverage, replay and leakage refusal are synthetically verified. The B0 registry records exact metadata-only candidates and leaves hashes null and status `UNADMITTED`. | **Not run.** No real dataset was downloaded, opened, transformed or admitted. | None | Owner must approve source rights and exact acquisition/custody scope for each task before bytes are obtained. |
 | **D — coordinator** | Static committed-source analysis and inert bridge contracts cover the 32-module boundary, identity propagation, budget conservation and refusal semantics. No protected runtime import is used by the new benchmark layer. | **Not run.** Static reachability is not runtime qualification. | None | Requires accepted A/C and separate non-fitting protected coordinator proposal/authorization. R31 cannot be replayed for this. |
@@ -57,9 +69,16 @@ blocker and is complete for this bounded pass.
    tasks, comparator allowlist, normalized budgets, failures and the historical
    72-fit conflict. The new metadata-only module has no network, process, model or
    protected runtime imports and refuses any live flags.
+4. **Fit-authority ambiguity:** `ecdbdf3` correctly added candidate × trials ×
+   folds accounting but introduced a proposal ceiling of 48 without authority in
+   the R29 scientific contract. Static verification establishes
+   `MAX_EXPERIMENT_FITS=24`, `MAX_FITS_PER_TRIAL=1`, and an empty
+   `AUTHORIZED_STEP_IDS_FOR_PHYSICAL_FIT`. The per-task proposal ceiling is now
+   24 and current physical-fit authority is explicitly zero.
 
-The corrections in commits `126ab049321b95141d0ea76119760680daadfed4` and
-`5db2fb809f0bb077deecfe4f60e8b0347a9abef8` are not
+The corrections in commits `126ab049321b95141d0ea76119760680daadfed4`,
+`5db2fb809f0bb077deecfe4f60e8b0347a9abef8`, and
+`7e0783ccbc7c8bd9dafa9afd4669eb46397f6567` are not
 members of the already frozen `1451210` archive. They are reviewed local
 engineering input to a future release identity; the accepted archive was not
 silently changed, and deploying these bytes requires a new exact release/transfer
@@ -78,9 +97,17 @@ The prospective, unadmitted B0 registry is:
 The comparison allowlist is VIXANA Core, VIXANA Semantic, tuned random forest,
 AutoGluon, FLAML, H2O AutoML and GAMA. Fairness contracts bind task/split,
 metric, seed, CPU, RAM, time and failure accounting. These are interface names,
-not installed or qualified competitors. The historical `8 × 3 × 3 = 72` physical
-fit proposal is explicitly refused because the current authoritative ceiling is
-48 total fold fits. No substitute budget is approved.
+not installed or qualified competitors. The historical campaign is now recorded
+accurately as `8 candidates × 3 folds = 24` primitive fits per dataset and
+`24 × 3 tasks = 72` campaign fits. Twenty-four is the maximum proposal envelope
+for each separately authorized experiment; it is not an execution grant. Current
+physical-fit authority is zero, so all 72 are refused. No substitute budget is
+approved.
+
+The dry-run ladder now records B0 (3 tasks), B1 (19 development/ablation tasks),
+B2 (up to 50 historical AutoGluon tasks), and B3 (prospective OpenML suites 271
+and 269, historical combined target 104). Every phase is
+`UNADMITTED_PLANNING_ONLY` and performs no source resolution or fitting.
 
 Live Stage 3 requires formal Stage 2 acceptance, authentic dataset admission,
 pinned competitor environments, a budget at or below all V6 ceilings, authorized
@@ -90,8 +117,8 @@ signers/tokens and a separately signed execution proposal.
 
 The inspected bounded selection ran in normal and optimized Python:
 
-- normal: **358 passed, 705 subtests passed**, 25.54 s pytest / 27.33 s wall;
-- optimized: **358 passed, 705 subtests passed**, 23.91 s pytest / 25.53 s wall;
+- normal: **371 passed, 1 skipped, 737 subtests passed**, 26.91 s pytest / 28.34 s wall;
+- optimized: **371 passed, 1 skipped, 737 subtests passed**, 24.82 s pytest / 26.87 s wall;
 - optimized mode emitted the expected single Pytest warning that test-module
   `assert` statements are disabled under `-O`; all selected tests use framework
   assertions for their checks.
@@ -100,6 +127,11 @@ The selection covers broker security, durable ordering/recovery, deployment,
 release archive/install, collector custody, dataset governance, R30 replay and
 protocol evidence, R31 preauthorization/static boundaries, terminal evidence and
 Stage 3 proposal/benchmark contracts. No consumed or protected entrypoint ran.
+The single skip is exactly
+`test_r29_scientific_admission.py:254: module allowlist is asserted in the isolated R29 runner`.
+Antigravity's reported 267/266/767 totals had no raw command/log in the inspected
+archive, so those counts were not adopted. The underlying `ecdbdf3` diff and its
+candidate × trials × folds assertions were independently inspected and preserved.
 
 ## Installed development tooling
 
@@ -122,8 +154,8 @@ There is no safe-engineering approval loop left in this pass. The next decisions
 occur only at real authority boundaries:
 
 1. Approve a new deterministic release/archive and transfer identity containing
-   the two safe-engineering commits. Existing Amendment-2/3 authority remains
-   attributable but cannot silently cover bytes absent from its frozen archive.
+   the safe-engineering and fit-authority commits. Amendment 3 cannot silently
+   cover bytes absent from its frozen archive.
 2. When the host independently satisfies all resource and identity gates, execute
    only the amended bounded VM provisioning and inactive installation scope. A
    failed gate means stop, not substitution or cleanup.

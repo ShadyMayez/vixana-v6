@@ -3,8 +3,8 @@
   "recorded_at": "2026-10-19T18:05:00+03:00",
   "disposition": "SAFE_ENGINEERING_COMPLETE_FOR_THIS_PASS__GENUINE_STAGE2_NOT_ACCEPTED",
   "source": {
-    "engineering_commit": "5db2fb809f0bb077deecfe4f60e8b0347a9abef8",
-    "engineering_tree": "a6adda5e6c2aa20172fd7c5c7173ac61ee7c7ac2",
+    "engineering_commit": "7e0783ccbc7c8bd9dafa9afd4669eb46397f6567",
+    "engineering_tree": "aea68a019a9733ef6925a78ccec5020925e4fad2",
     "accepted_r29_commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
     "accepted_r29_path": "backend/automl/v6",
     "accepted_r29_modified": false,
@@ -18,6 +18,28 @@
     "provisioning_packet_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
     "fedora_amendment_2_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
     "release_amendment_3_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32"
+  },
+  "amendment_3_authorization_evidence": {
+    "decision": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
+    "bound_raw_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32",
+    "active_owner_channel_message_observed": true,
+    "repository_attribution_commit": "c1bb0022b7c5d6fb5efc84371fc46b2f8eca5cb0",
+    "repository_attribution_is_primary_proof": false,
+    "cryptographically_exportable_primary_record": false,
+    "independent_review_status": "SESSION_PRIMARY_OBSERVED_NOT_INDEPENDENTLY_EXPORTABLE",
+    "operational_permission_inferred": false
+  },
+  "fit_budget_reconciliation": {
+    "candidate_accounting": "SUM_CANDIDATE_TRIALS_TIMES_FOLDS",
+    "scientific_max_experiment_fits": 24,
+    "proposal_primitive_fits_per_task_maximum": 24,
+    "current_authorized_physical_fits": 0,
+    "historical_candidates_per_task": 8,
+    "historical_folds_per_candidate": 3,
+    "historical_task_count": 3,
+    "historical_primitive_fits_per_task": 24,
+    "historical_campaign_primitive_fits": 72,
+    "historical_campaign_status": "PLANNING_ONLY_NOT_AUTHORIZED"
   },
   "host_observation": {
     "memory_available_bytes": 2392383488,
@@ -37,8 +59,9 @@
     "F": {"safe": "REVIEW_PACKAGE_READY_TO_EXTENT_OF_AVAILABLE_EVIDENCE", "genuine": "DEPENDENT_ON_A_TO_E", "accepted": false}
   },
   "tests": {
-    "normal": {"passed": 358, "subtests_passed": 705, "failed": 0, "exit_code": 0},
-    "optimized": {"passed": 358, "subtests_passed": 705, "failed": 0, "warnings": 1, "exit_code": 0}
+    "normal": {"passed": 371, "skipped": 1, "subtests_passed": 737, "failed": 0, "exit_code": 0},
+    "optimized": {"passed": 371, "skipped": 1, "subtests_passed": 737, "failed": 0, "warnings": 1, "exit_code": 0},
+    "skip_attribution": "R29 module allowlist is asserted in the isolated R29 runner"
   },
   "protected_operations": {
     "vm_started": false,
