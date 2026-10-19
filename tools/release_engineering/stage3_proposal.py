@@ -42,6 +42,7 @@ MAX_CPU_CORES = 2
 MAX_TRIALS_PER_RUN = 24
 MAX_CANDIDATE_FITS = 16
 MAX_FOLDS = 10
+MAX_TOTAL_FOLD_FITS = 48
 
 ALLOWED_ESTIMATORS = (
     "logistic_regression",
@@ -81,6 +82,7 @@ class FitBudgetSpec:
     max_trials: int
     max_candidate_fits: int
     max_folds_per_candidate: int
+    max_total_fold_fits: int = 48
 
     def __post_init__(self):
         for name, val in (
@@ -90,6 +92,7 @@ class FitBudgetSpec:
             ("max_trials", self.max_trials),
             ("max_candidate_fits", self.max_candidate_fits),
             ("max_folds_per_candidate", self.max_folds_per_candidate),
+            ("max_total_fold_fits", self.max_total_fold_fits),
         ):
             if type(val) is not int:
                 raise Stage3ValidationError(f"{name} must be an integer, got {type(val).__name__}")
@@ -120,6 +123,10 @@ class FitBudgetSpec:
             raise Stage3ValidationError(
                 f"max_folds_per_candidate ({self.max_folds_per_candidate}) exceeds ceiling ({MAX_FOLDS})"
             )
+        if self.max_total_fold_fits > MAX_TOTAL_FOLD_FITS:
+            raise Stage3ValidationError(
+                f"max_total_fold_fits ({self.max_total_fold_fits}) exceeds ceiling ({MAX_TOTAL_FOLD_FITS})"
+            )
 
     @property
     def digest(self) -> str:
@@ -130,6 +137,7 @@ class FitBudgetSpec:
             "max_trials": self.max_trials,
             "max_candidate_fits": self.max_candidate_fits,
             "max_folds_per_candidate": self.max_folds_per_candidate,
+            "max_total_fold_fits": self.max_total_fold_fits,
         })
 
 
@@ -530,6 +538,7 @@ class ProposalAdmissionResult:
     authorization_id: str
     candidate_count: int
     total_trials_budgeted: int
+    total_effective_fold_fits: int
     reason: str
 
 
@@ -572,6 +581,12 @@ def verify_stage3_proposal_admission(
     if total_trials > policy.fit_budget.max_trials:
         raise Stage3ValidationError(f"total_trials_budgeted ({total_trials}) exceeds budget ceiling ({policy.fit_budget.max_trials})")
 
+    total_effective_fold_fits = payload.get("total_effective_fold_fits", 0)
+    if total_effective_fold_fits > policy.fit_budget.max_total_fold_fits:
+        raise Stage3ValidationError(
+            f"total_effective_fold_fits ({total_effective_fold_fits}) exceeds budget ceiling ({policy.fit_budget.max_total_fold_fits})"
+        )
+
     return ProposalAdmissionResult(
         admitted=True,
         is_dry_run=True,
@@ -580,6 +595,7 @@ def verify_stage3_proposal_admission(
         authorization_id=policy.authorization_id,
         candidate_count=candidate_count,
         total_trials_budgeted=total_trials,
+        total_effective_fold_fits=total_effective_fold_fits,
         reason="Cryptographic signature and dry-run pre-implementation invariants verified",
     )
 
@@ -627,6 +643,7 @@ def package_stage3_dry_run_proposal(
 
     # Validate candidates against budget, allowlist, and structure
     total_trials = 0
+    total_effective_fold_fits = 0
     validated_candidates = []
     for c_idx, candidate in enumerate(candidate_specs):
         if not isinstance(candidate, Mapping):
@@ -659,6 +676,8 @@ def package_stage3_dry_run_proposal(
                 f"Candidate {c_idx} fold count ({c_folds}) exceeds budget max_folds_per_candidate ({policy.fit_budget.max_folds_per_candidate})"
             )
 
+        total_effective_fold_fits += (c_trials * c_folds)
+
         # Prohibit unauthorized flags inside candidates
         if candidate.get("allow_physical_fit") or candidate.get("execute_fit"):
             raise Stage3AdmissionRefused(f"Candidate {c_idx} attempted to set physical fitting flags")
@@ -670,6 +689,12 @@ def package_stage3_dry_run_proposal(
             f"Total candidate trials ({total_trials}) exceeds authorized budget ({policy.fit_budget.max_trials})"
         )
 
+    if total_effective_fold_fits > policy.fit_budget.max_total_fold_fits:
+        raise Stage3ValidationError(
+            f"Total effective fold fits ({total_effective_fold_fits} = sum(trials * folds)) "
+            f"exceeds authorized budget ({policy.fit_budget.max_total_fold_fits})"
+        )
+
     proposal_payload = {
         "schema_version": _STAGE3_SCHEMA,
         "run_id": policy.declared_run_id,
@@ -679,6 +704,7 @@ def package_stage3_dry_run_proposal(
         "provenance_digest": provenance_contract.digest,
         "candidate_count": len(validated_candidates),
         "total_trials_budgeted": total_trials,
+        "total_effective_fold_fits": total_effective_fold_fits,
         "candidates": validated_candidates,
         "is_dry_run": True,
         "physical_fit_authorized": False,

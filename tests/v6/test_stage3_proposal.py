@@ -47,6 +47,7 @@ def sample_budget() -> FitBudgetSpec:
         max_trials=10,
         max_candidate_fits=5,
         max_folds_per_candidate=4,
+        max_total_fold_fits=24,
     )
 
 
@@ -524,6 +525,31 @@ class Stage3TrustBoundaryAndAdmissionTests(unittest.TestCase):
         self.assertFalse(res.physical_fit_authorized)
         self.assertEqual(res.candidate_count, 1)
         self.assertEqual(res.total_trials_budgeted, 1)
+        self.assertEqual(res.total_effective_fold_fits, 4)
+
+    def test_candidate_effective_fold_fit_budget_overflow_refused(self):
+        # Even if candidate_count <= max_candidate_fits and total_trials <= max_trials,
+        # the effective physical fits (trials * folds) cannot exceed max_total_fold_fits.
+        policy = sample_policy(self.exit_key, self.author_key)  # max_total_fold_fits=24
+        # 3 candidates, each with trials=3 and folds=4:
+        # candidate_count = 3 <= 5
+        # total_trials = 9 <= 10
+        # BUT total_effective_fold_fits = 3 * (3 * 4) = 36 > 24!
+        candidates = [
+            {"candidate_id": "c1", "estimator": "RidgeClassifier", "trials": 3, "folds": 4},
+            {"candidate_id": "c2", "estimator": "RidgeClassifier", "trials": 3, "folds": 4},
+            {"candidate_id": "c3", "estimator": "RidgeClassifier", "trials": 3, "folds": 4},
+        ]
+        with self.assertRaises(Stage3ValidationError) as ctx:
+            package_stage3_dry_run_proposal(
+                policy=policy,
+                task_spec=sample_task(),
+                provenance_contract=sample_provenance(),
+                candidate_specs=candidates,
+                signer_private_key=self.author_key,
+            )
+        self.assertIn("Total effective fold fits", str(ctx.exception))
+        self.assertIn("exceeds authorized budget", str(ctx.exception))
 
     def test_actual_single_bit_flip_in_signature_denial(self):
         policy = sample_policy(self.exit_key, self.author_key)
