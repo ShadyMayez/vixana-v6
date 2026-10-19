@@ -473,7 +473,10 @@ def render_systemd_service(config: DeploymentConfig, *, active: bool = False) ->
     if not active:
         lines.append('RefuseManualStart=yes')
     lines += [
-        'After=local-fs.target', f'Requires={systemd_socket_unit_name(config)}',
+        'After=local-fs.target',
+        f'RequiresMountsFor={config.journal_mount_point}',
+        f'ConditionPathIsMountPoint={config.journal_mount_point}',
+        f'Requires={systemd_socket_unit_name(config)}',
         f'After={systemd_socket_unit_name(config)}', '', '[Service]', 'Type=simple',
         f'Sockets={systemd_socket_unit_name(config)}',
         f'User={config.broker_uid}', f'Group={config.broker_gid}',
