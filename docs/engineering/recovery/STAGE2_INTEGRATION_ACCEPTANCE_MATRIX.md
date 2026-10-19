@@ -29,7 +29,7 @@ not repeated.
 
 | Priority | Safe engineering / verification | Genuine qualification | Independent acceptance | Exact remaining blocker and authority |
 |---|---|---|---|---|
-| **A — broker infrastructure** | Broker, AF_UNIX peer/signature contracts, durable journal, inert dispatch, disabled units and Option A policy already exist. This pass adds fail-closed seven-role offline bundle verification, exact source/dependency manifest construction and no-overwrite verified staging of all 21 archive members. Synthetic adversarial tests pass. | **Not run.** The Ubuntu VM remains unprovisioned. At observation, `MemAvailable=2392383488` bytes, below the mandatory `8589934592`; swap was not counted. | None | Owner may voluntarily free RAM, then separately authorize/reconfirm only the already bounded provisioning operation at execution time. Protected broker activation and qualification remain a later, exact authorization. |
+| **A — broker infrastructure** | Broker, AF_UNIX peer/signature contracts, durable journal, inert dispatch, disabled units and Option A policy already exist. This pass adds fail-closed seven-role offline bundle verification, exact source/dependency manifest construction and no-overwrite verified staging of all 21 archive members. Synthetic adversarial tests pass. | **Not run.** The Ubuntu VM remains unprovisioned. At observation, `MemAvailable=2392383488` bytes, below the mandatory `8589934592`; swap was not counted. | None | Existing Amendment-2/3 provisioning authority binds the old archive, which omits this pass. Owner must first approve a new exact release/transfer identity. When RAM and all other gates pass, provisioning may then use only that amended identity. Protected broker activation and qualification remain later authority. |
 | **B — worker/kernel/collector** | Collector resource evidence schema v2 now binds root PID/start time, parent identity, complete descendant chains, one cgroup, CPU/memory counters and peak consistency. PID reuse, escape, cgroup substitution, missing evidence, replay and receipt forgery are synthetically refused. | **Not run.** No worker, process substitute outside tests, protected collector or cgroup workload was launched. | None | Requires accepted A plus a frozen protected B procedure and owner authorization for genuine kernel/cgroup/terminal observations. |
 | **C — dataset custody** | Existing source/target/split commitments, disjoint protected rows, fold coverage, replay and leakage refusal are synthetically verified. The B0 registry records exact metadata-only candidates and leaves hashes null and status `UNADMITTED`. | **Not run.** No real dataset was downloaded, opened, transformed or admitted. | None | Owner must approve source rights and exact acquisition/custody scope for each task before bytes are obtained. |
 | **D — coordinator** | Static committed-source analysis and inert bridge contracts cover the 32-module boundary, identity propagation, budget conservation and refusal semantics. No protected runtime import is used by the new benchmark layer. | **Not run.** Static reachability is not runtime qualification. | None | Requires accepted A/C and separate non-fitting protected coordinator proposal/authorization. R31 cannot be replayed for this. |
@@ -121,11 +121,14 @@ Stage 3 proposal/benchmark contracts. No consumed or protected entrypoint ran.
 There is no safe-engineering approval loop left in this pass. The next decisions
 occur only at real authority boundaries:
 
-1. When the host independently satisfies all Amendment-2 resource and identity
-   gates, approve/reconfirm the bounded VM provisioning and inactive installation
-   run. A failed gate means stop, not substitution or cleanup.
-2. After inactive installation evidence is reviewed, authorize a frozen genuine A
+1. Approve a new deterministic release/archive and transfer identity containing
+   the two safe-engineering commits. Existing Amendment-2/3 authority remains
+   attributable but cannot silently cover bytes absent from its frozen archive.
+2. When the host independently satisfies all resource and identity gates, execute
+   only the amended bounded VM provisioning and inactive installation scope. A
+   failed gate means stop, not substitution or cleanup.
+3. After inactive installation evidence is reviewed, authorize a frozen genuine A
    broker qualification. B/D/E protected scopes remain separately authorized.
-3. Approve source rights and custody for each selected real dataset before any
+4. Approve source rights and custody for each selected real dataset before any
    download. Later approve the fit budget and legacy-admission disposition.
-4. Commission the independent Science decision only after genuine A–E evidence.
+5. Commission the independent Science decision only after genuine A–E evidence.
