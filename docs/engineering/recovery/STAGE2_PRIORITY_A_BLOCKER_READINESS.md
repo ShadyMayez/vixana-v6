@@ -24,6 +24,13 @@ The original implementation blocker is closed. No service was activated and no
 protected host path was inspected. The remaining state is
 `DEPLOYMENT_INFRASTRUCTURE_IMPLEMENTED_OWNER_INPUTS_REQUIRED`.
 
+Ubuntu target follow-up (2026-10-19): commit `bd9eac9` fixes the planned target
+contract to a dedicated Ubuntu 24.04 LTS VM and adds disabled-by-default service
+and socket renderings, systemd descriptor adoption, tmpfiles metadata, Ubuntu/VM
+preflight checks and expanded expected-versus-observed manifest identities. No
+VM or live deployment path was accessed; the selected target is not observed
+deployment evidence and no prior sandbox is treated as equivalent.
+
 This record is a non-executable engineering baseline. It is not a live
 qualification proposal, an activation decision, an attempt reservation or an
 authorization to access credentials, protected journals or workers.
@@ -222,12 +229,13 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The implementation step is complete. The owner must select the target Linux
-deployment and approve the explicit root-broker reconciliation required by the
-existing root-owned `0700` journal, the distinct supervisor/worker/owner
-identities required by `FrozenBrokerPolicy`, the service/config/socket names and
-access group, and the pinned public-key/external-signer policy. Engineering must
-then populate the configuration, deploy the reviewed inactive unit and collect
-the separately authorized runtime/mount identities. Only after those exact
-inputs pass offline validation may the first protected proposal be frozen. No
-attempt is reserved by this record.
+The target class is now selected: a dedicated Ubuntu 24.04 LTS VM. The owner
+must still resolve the explicit root-broker exception required by the existing
+root-owned `0700` journal (or separately authorize a different reviewed access
+contract), approve distinct supervisor/worker/owner identities, approve the
+service/config/socket names and access group, and approve the pinned-public-key
+and external-signer policy. A separately authorized deployment step must then
+provide the VM identifier, installed bytes, interpreter/dependency identities
+and mount observations. Only after those exact inputs pass offline and live
+preflight may the first protected proposal be frozen. No attempt is reserved by
+this record.

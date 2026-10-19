@@ -1,84 +1,105 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/2",
-  "status": "DEPLOYMENT_INFRASTRUCTURE_IMPLEMENTED_OWNER_INPUTS_REQUIRED",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/3",
+  "status": "UBUNTU_24_04_TARGET_DEFINED_NOT_DEPLOYED",
   "authorization_status": "NOT_AUTHORIZED",
   "executable_proposal": false,
   "attempt_reserved": false,
+  "deployment_target": {
+    "owner_selected": true,
+    "os_id": "ubuntu",
+    "os_version_id": "24.04",
+    "kind": "dedicated-vm",
+    "vm_identifier": null,
+    "observed_on_target": false,
+    "prior_sandbox_equivalence_assumed": false
+  },
   "implementation": {
-    "commit": "d3f1196379108d20b86cccf10039bfd59ebedff5",
-    "tree": "f280880dc6ba2163ee4b42c73d9aea29477e9b73",
+    "commit": "bd9eac9a6589a7ffcf980f700d71cd7222723b65",
+    "tree": "a191c9b95c6e667b50ce748d8bf9204ed7ba1f6a",
     "accepted_r29_source_changed": false,
     "components": [
       {
         "path": "tools/release_engineering/stage2_broker_service.py",
-        "git_blob": "556d38ba6e2e358382409b51f3a2d0c5db4ba3f8",
-        "sha256": "0f825bd022ece1ae32397fac2777e8686c5bad6823a11908ac362234919aa256"
+        "git_blob": "2b13c2e22cc41eb13e2ac6613a3318266851ab5d",
+        "sha256": "2775ded58777f765b513ed37bdc89695a8c76aab0c2ac9fb8e5cc37b2ff94c8b"
       },
       {
         "path": "tools/release_engineering/stage2_deployment.py",
-        "git_blob": "bc02f8bdcce796a0cfacc6fc4345d4acf5b91db0",
-        "sha256": "acfd0eab2e4c58e23fd81923ef89bb5fc00267a1851faa9918f2e51a82530a02"
+        "git_blob": "a6011ab5f5bcd77f913e5110a417f0bfcc7c85f8",
+        "sha256": "6b54b97ed10a086d198664693760a8a43a5a22070a86085b9925d3ed4623afe9"
       },
       {
         "path": "tools/release_engineering/stage2_deployment_manifest.py",
-        "git_blob": "d215e4c7074882bbe478fd11c04ec5bccba6037b",
-        "sha256": "21b1adae138d135cd1d8d0d73d30a9fe56e6a18f00e452fd99794d63038fbde3"
-      },
-      {
-        "path": "tools/release_engineering/stage2_external_signer.py",
-        "git_blob": "287b27aeb10def4067ca91f8d133a299826aaa6c",
-        "sha256": "c85752976eb75a8a77d4041ca1184809eb2b8a89819459f15640138c45e3918b"
+        "git_blob": "6267e281bcf03b676d87704c5ae12ea01f67ea2e",
+        "sha256": "b9fb15f00b6df061b606095d05d00d92f4f27b7e2902c29f36a95f6a61153b73"
       },
       {
         "path": "tests/v6/test_stage2_deployment_infrastructure.py",
-        "git_blob": "30df2c31125069a926f6bbe528dd03df2b4d1167",
-        "sha256": "b12c0451893d7c0668b15192956f605e3f989ad02efae83988468e3548cdc369"
+        "git_blob": "203c0108e7e1d33ab63afa165cb67e320f3fe972",
+        "sha256": "f811d837b309de241fff74fe12273879191eedc4a56c286ed85531e82873e9c4"
       }
     ]
   },
+  "implemented_and_synthetically_verified": [
+    "Ubuntu 24.04 dedicated-VM target is a fixed configuration invariant",
+    "canonical owner-input template contains no invented UID, GID, key, VM or measurement values",
+    "systemd service and socket units render deterministically and remain disabled by default",
+    "inactive socket unit refuses manual start and active rendering requires activation-enabled configuration",
+    "systemd listener adoption validates PID, descriptor count/name, AF_UNIX stream type, configured path and listening state",
+    "production socket adoption validates exact owner, group and mode",
+    "tmpfiles metadata renders the socket parent as root-owned with the approved supervisor access group",
+    "live preflight requires Ubuntu 24.04, VM virtualization, cgroup v2, systemd, SO_PEERCRED, exact unit bytes, protected path metadata and mount identity",
+    "source, interpreter, dependency, service, socket, tmpfiles, OS, VM and mount identities remain expected-versus-observed measurements",
+    "existing Ed25519, external signer, durable journal, replay and commit-before-dispatch contracts remain unchanged"
+  ],
+  "defined_but_not_deployed": [
+    "inactive service unit",
+    "inactive socket unit",
+    "tmpfiles runtime-directory metadata",
+    "canonical deployment configuration",
+    "Ubuntu and VM live-preflight observation contract",
+    "allowlisted deployment identity manifest"
+  ],
   "safe_verification": {
-    "focused_normal": {"tests": 13, "status": "PASS"},
-    "focused_optimized": {"tests": 13, "status": "PASS"},
-    "bounded_normal": {"tests": 93, "status": "PASS"},
-    "bounded_optimized": {"tests": 93, "status": "PASS"},
+    "focused_normal": {"tests": 15, "status": "PASS"},
+    "focused_optimized": {"tests": 15, "status": "PASS"},
+    "bounded_normal": {"tests": 95, "status": "PASS"},
+    "bounded_optimized": {"tests": 95, "status": "PASS"},
     "allowlisted_identity_files": 11,
     "offline_configuration_status": "VALIDATED_INCOMPLETE",
     "identity_manifest_status": "OFFLINE_IDENTITY_MANIFEST_NOT_EXECUTION_READY",
     "protected_paths_observed": false,
     "service_started": false,
+    "vm_provisioned": false,
     "worker_launched": false,
     "controller_or_coordinator_executed": false,
     "physical_fit_performed": false
   },
-  "verified_properties": [
-    "single-request AF_UNIX service reuses AuthenticatedBrokerAdapter and kernel SO_PEERCRED",
-    "existing ProtectedBrokerJournal preserves commit-before-inert-dispatch and restart replay refusal",
-    "broker owns only the pinned Ed25519 public key; detached signer accepts canonical unsigned bytes only",
-    "configuration is canonical, closed-schema, path-bounded and fails closed while owner values are absent",
-    "root service identity is explicit because the accepted journal parent remains root-owned mode 0700",
-    "checked-in service rendering is inactive; active rendering requires an exact activation digest",
-    "live host observation is a distinct authorized operation and was not run",
-    "deployment manifest reads only a fixed tracked source allowlist and separates expected from observed values",
-    "missing host measurements remain UNVERIFIED"
-  ],
   "implementation_defects_remaining": [],
-  "owner_decisions": [
-    "select the target Linux/systemd/cgroup-v2 deployment environment",
-    "approve the explicit root broker UID/GID required by the accepted protected-journal contract",
-    "approve distinct supervisor, worker and owner UID/GID values; worker identity remains required by the existing FrozenBrokerPolicy fixed-command contract even though qualification dispatch is inert",
+  "owner_decisions_required": [
+    "approve the explicit root-broker exception required by the accepted root-owned mode-0700 journal, or authorize a different reviewed journal-access contract",
+    "approve distinct supervisor, worker and owner UID/GID values; worker identity is required by the existing FrozenBrokerPolicy fixed-command contract",
     "approve the service name, configuration path, broker socket path and supervisor socket-access group",
     "approve the pinned Ed25519 public-key identity and separately controlled external signer provisioning policy",
-    "provide the deployed source, dependency-lock and interpreter identities plus journal mount filesystem/options expectations",
-    "after the complete inactive configuration and host evidence are reviewed, authorize one exact proposal digest and window"
+    "approve the journal mount point, filesystem type and exact mount-option identity expectations"
+  ],
+  "future_deployment_authorization_required": [
+    "provision or select the dedicated Ubuntu 24.04 LTS VM and record its identifier",
+    "create approved identities and protected directories",
+    "install exact release, interpreter, dependency, configuration, service, socket and tmpfiles bytes without enabling them",
+    "collect live Ubuntu, VM, systemd, cgroup-v2, filesystem, mount and protected-path observations",
+    "authorize one exact qualification proposal digest and execution window"
   ],
   "first_genuine_proposal": {
     "ready_to_freeze": false,
-    "reason": "Implementation prerequisites are closed, but an exact proposal cannot be frozen without owner-approved deployment values and deployed byte/mount evidence.",
-    "next_action": "Owner supplies the deployment decisions; engineering populates and offline-validates the inactive configuration, installs no active service, and prepares one exact proposal for separate authorization."
+    "reason": "The target architecture and implementation are complete, but concrete identities, access-policy approval and observed deployed bytes/mount evidence remain unresolved.",
+    "next_action": "Owner resolves the identity, journal-access, socket, key and mount inputs; a separately authorized deployment pass then installs inactive artifacts and collects live evidence before proposal freeze."
   },
   "prohibited_operations_preserved": [
-    "production activation",
-    "protected journal mutation",
+    "VM provisioning",
+    "package installation",
+    "service activation",
+    "protected journal access",
     "production key access",
     "worker dispatch",
     "controller or coordinator execution",
