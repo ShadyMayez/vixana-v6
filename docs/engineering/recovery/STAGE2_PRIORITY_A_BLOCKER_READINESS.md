@@ -243,7 +243,10 @@ below the 8-GiB `MemAvailable` launch gate. The next decision is whether to
 authorize `STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json`, including
 the exact Fedora packages, libvirt identities, temporary NAT provisioning
 network, verified Ubuntu media, deterministic release transfer and proposed
-one-time non-production administrator credential. That amendment still stops
-with a shut-down, networkless Ubuntu VM and disabled/stopped broker units. It
-excludes production keys, broker execution, protected preflight and
-qualification. No proposal or attempt is reserved.
+one-time non-production administrator credential. Version 2 requires guest-key
+removal and negative reconnect proof before NIC detachment, completes all later
+work through a serial console and read-only virtiofs, excludes the journal disk
+from the Ubuntu installer, and repeats memory/storage gates before relevant
+mutations. It still stops with a shut-down, networkless Ubuntu VM and
+disabled/stopped broker units. It excludes production keys, broker execution,
+protected preflight and qualification. No proposal or attempt is reserved.

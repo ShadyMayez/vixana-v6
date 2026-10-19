@@ -1,5 +1,5 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/6",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/7",
   "status": "FEDORA_HOST_CONDITIONALLY_SUITABLE_AMENDMENT_AUTHORIZATION_REQUIRED",
   "authorization_status": "VM_PROVISIONING_AUTHORIZED_BUT_BLOCKED_HOST_AMENDMENT_NOT_AUTHORIZED",
   "executable_proposal": false,
@@ -90,8 +90,8 @@
   ],
   "offline_validation": {
     "status": "VALIDATED_INCOMPLETE",
-    "normal_tests": {"passed": 78, "status": "PASS"},
-    "optimized_tests": {"passed": 78, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
+    "normal_tests": {"passed": 79, "status": "PASS"},
+    "optimized_tests": {"passed": 79, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
     "allowlisted_manifest_files": 21,
     "local_static_unit_parser_unexpected_diagnostics": 0,
     "protected_paths_observed": false,
@@ -134,16 +134,17 @@
   },
   "host_enablement_amendment": {
     "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
-    "sha256": "7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260",
+    "sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+    "supersedes_sha256": "7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260",
     "status": "OWNER_AUTHORIZATION_REQUIRED",
-    "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
+    "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
     "host_suitability": "CONDITIONAL_MEMORY_GATE_CURRENTLY_FAILED",
     "qualification_proposal": false,
     "attempt_reserved": false
   },
   "next_owner_decision": {
-    "request": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
-    "scope": "the exact bounded scope in STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json, including the proposed one-time non-production administrator credential policy",
+    "request": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
+    "scope": "the exact bounded version-2 scope in STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json, including ordered temporary-key revocation, networkless serial-console completion, installer disk isolation and repeated resource gates",
     "stop_condition": "preserve inactive-install evidence with units disabled and stopped; perform no protected action automatically",
     "not_requested": ["production key provisioning", "service activation", "protected live preflight", "qualification execution"]
   },

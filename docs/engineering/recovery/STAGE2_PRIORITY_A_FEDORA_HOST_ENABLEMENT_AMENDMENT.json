@@ -1,11 +1,23 @@
 {
-  "schema": "vixana.stage2.fedora-host-enablement-amendment/1",
+  "schema": "vixana.stage2.fedora-host-enablement-amendment/2",
   "status": "OWNER_AUTHORIZATION_REQUIRED",
-  "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
+  "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
   "amends": {
     "packet": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
     "packet_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
     "preserved_boundary": "Fedora is the virtualization host only; Ubuntu is the broker deployment target"
+  },
+  "revision_from_v1": {
+    "superseded_raw_sha256": "7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260",
+    "reason": "targeted execution-order correction; accepted architecture and existing artifact identities are retained, with the previously implicit temporary SSH server now added as an exact pinned execution dependency",
+    "changes": [
+      "the temporary SSH key is removed byte-for-byte from the guest, negative reconnect is proved, and host key files are deleted before shutdown and NIC detachment",
+      "openssh-server is pinned explicitly because version 1 depended on temporary SSH without identifying its server package",
+      "all post-network installation and verification uses the libvirt serial console plus a read-only virtiofs release share; SSH is never assumed after detachment",
+      "the journal image is absent from the Ubuntu installer VM and is created and attached only after OS installation, network teardown and explicit empty-device checks",
+      "resource gates now cover transaction growth, ISO bytes, sparse virtual-disk commitments, guest filesystem growth and every VM start",
+      "all mismatches stop without substitution and access failures quarantine the shut-down networkless VM"
+    ]
   },
   "current_authorization": {
     "host_package_installation": false,
@@ -60,17 +72,42 @@
     "host_capacity": "memory and free-space observations are point-in-time measurements and must pass again before any mutation"
   },
   "mandatory_resource_gates": {
+    "constants": {
+      "memory_available_before_every_VM_start_bytes": 8589934592,
+      "root_available_before_host_install_bytes": 64424509440,
+      "root_available_before_every_VM_start_bytes": 60129542144,
+      "host_effective_headroom_reserve_bytes": 17179869184,
+      "guest_root_post_transaction_reserve_bytes": 4294967296,
+      "os_virtual_commitment_bytes": 34359738368,
+      "journal_virtual_commitment_bytes": 4294967296
+    },
+    "host_effective_headroom_formula": "filesystem available bytes minus immediate mutation growth minus every exact VIXANA qcow2 virtual-size byte not yet host-allocated; result must be at least 17179869184 bytes",
     "before_host_install": {
       "root_filesystem_available_bytes_minimum": 64424509440,
+      "projected_check": "parse the signed dnf transaction download and installed-size deltas; after both deltas, the pinned ISO Content-Length, both virtual-disk commitments and the 17179869184-byte reserve are charged exactly once, projected effective headroom must not be negative",
       "observed_status": "PASS_AT_DISCOVERY_ONLY"
+    },
+    "before_ISO_download": {
+      "check": "require the HTTPS Content-Length for the exact pinned URL, reject absent or changing length, and require projected effective headroom after that byte count and all outstanding disk commitments to remain at least 17179869184 bytes"
+    },
+    "before_each_image_creation": {
+      "check": "require the exact path absent, the containing filesystem and pool target unchanged, then charge the full virtual size as an outstanding commitment and require effective headroom of at least 17179869184 bytes; sparse allocation never waives the commitment"
     },
     "before_VM_start": {
       "memory_available_bytes_minimum": 8589934592,
       "root_filesystem_available_bytes_minimum": 60129542144,
+      "effective_headroom_bytes_minimum": 17179869184,
       "swap_is_not_counted_as_available_memory": true,
+      "frequency": "repeat immediately before every start or resume, including installer, offline release installation and journal setup boots",
       "observed_status": "REFUSED_MEMORY_GATE"
     },
-    "failure_semantics": "stop without package install, VM start or image creation when the applicable gate fails"
+    "before_guest_package_install": {
+      "check": "use apt simulation for the exact pinned transaction and require guest-root available bytes after its download and installed-size deltas to remain at least 4294967296 bytes"
+    },
+    "before_release_copy": {
+      "check": "require guest-root available bytes after the exact tar and wheel byte counts to remain at least 4294967296 bytes"
+    },
+    "failure_semantics": "stop before the relevant mutation on a missing, unparsable or failed gate; do not use swap, overcommit, a smaller artifact, a different package, a different path or an automatic cleanup to make a gate pass"
   },
   "host_package_sources": {
     "allowed_repositories": [
@@ -147,14 +184,16 @@
         "path": "/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2",
         "format": "qcow2",
         "virtual_size_gib": 32,
-        "guest_serial": "VIXANA_OS"
+        "guest_serial": "VIXANA_OS",
+        "attachment_phase": "sole writable disk during Ubuntu installation"
       },
       {
         "role": "journal",
         "path": "/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2",
         "format": "qcow2",
         "virtual_size_gib": 4,
-        "guest_serial": "VIXANA_JOURNAL"
+        "guest_serial": "VIXANA_JOURNAL",
+        "attachment_phase": "create and attach only after OS installation, SSH-key revocation, VM shutdown and provisioning-network removal"
       }
     ],
     "collision_status": "NO_COLLISION_OBSERVED_WITH_EXACT_PATHS; LIBVIRT_NAMESPACE_RECHECK_REQUIRED_AFTER_INSTALL"
@@ -171,7 +210,7 @@
     "external_inbound": "prohibited by libvirt NAT",
     "ipv6": false,
     "autostart": false,
-    "lifetime": "destroy and undefine after guest package installation; detach the guest NIC before inactive VIXANA installation",
+    "lifetime": "after signed guest-package installation, remove and negatively verify the temporary SSH key, shut down the VM, detach the NIC from persistent XML, then destroy and undefine this network before any release or journal operation",
     "final_VM_network": "NO_VIRTUAL_NIC",
     "collision_status": "bridge and subnet absent from observed host links and routes"
   },
@@ -187,6 +226,7 @@
       "python3.12-venv=3.12.3-1ubuntu0.17",
       "python3-pip=24.0+dfsg-1ubuntu1.3",
       "python3-cryptography=41.0.7-4ubuntu0.4",
+      "openssh-server=1:9.6p1-3ubuntu13.20",
       "systemd=255.4-1ubuntu8.17",
       "ca-certificates=20260601~24.04.1"
     ],
@@ -221,14 +261,42 @@
     "verification": "verify source tar and wheel before attach, verify again in the guest, extract only the 21 manifest paths, hash every installed source and interpreter, then bind those measurements into the canonical inactive configuration"
   },
   "temporary_administrator_credential": {
-    "status": "OWNER_DECISION_REQUIRED_WITH_THIS_AMENDMENT",
-    "proposed_policy": "one installation-only Ed25519 SSH key generated on the Fedora host, used only on the temporary provisioning network, never used as the broker signing key, removed from the guest and host before the NIC is detached",
-    "host_private_key_path": "/var/lib/libvirt/vixana-stage2-provisioning/id_ed25519",
-    "host_public_key_path": "/var/lib/libvirt/vixana-stage2-provisioning/id_ed25519.pub",
+    "status": "PROPOSED_EXACT_POLICY_REQUIRES_AMENDMENT_2_AUTHORIZATION",
+    "proposed_policy": "one installation-only Ed25519 SSH key generated in the host runtime directory, used with ControlMaster disabled only while the temporary NIC exists, never used as the broker signing key, and removed under the ordered success policy below",
+    "host_private_key_path": "/run/vixana-stage2-provisioning/id_ed25519",
+    "host_public_key_path": "/run/vixana-stage2-provisioning/id_ed25519.pub",
     "guest_account": "shady",
     "private_key_mode": "0600",
     "production_or_broker_key": false,
-    "decision_needed": "approve this one-time credential policy or supply a different exact non-production installation access method"
+    "SSH_service_policy": "during the temporary network phase require PasswordAuthentication=no, KbdInteractiveAuthentication=no, PubkeyAuthentication=yes, AllowUsers=shady and the pinned Ubuntu openssh-server package; after guest-key removal disable and stop ssh.service and ssh.socket and leave them disabled",
+    "server_host_key_policy": "read the guest Ed25519 SSH host-key fingerprint through the libvirt serial console, pin that exact public key in /run/vixana-stage2-provisioning/known_hosts, require StrictHostKeyChecking=yes and UserKnownHostsFile equal to that file for every SSH call, and stop on any mismatch",
+    "authorized_keys_match": "remove only the byte-exact generated public-key line carrying comment vixana-stage2-provisioning-only; refuse if it occurs other than exactly once",
+    "success_order": [
+      "finish the exact signed guest-package transaction and persist its non-sensitive evidence while the NIC is present",
+      "from the final non-multiplexed SSH session remove the byte-exact generated key from shady's authorized_keys, fsync the replacement, verify the line and its fingerprint are absent, then disable and stop ssh.service and ssh.socket",
+      "close that SSH session and prove a fresh BatchMode public-key connection with ControlMaster=no and the same private key is refused",
+      "delete the exact host private and public key files and verify both paths are absent",
+      "shut down the guest through ACPI and require state shut off",
+      "remove the exact MAC from persistent VM XML, then destroy and undefine the exact provisioning network",
+      "prove VM XML has no interface and the network UUID no longer exists before any later boot"
+    ],
+    "success_invariant": "NIC detachment cannot precede guest-key removal and negative reconnect proof; release installation cannot begin until guest and host key absence plus network absence all pass",
+    "failure_revocation": "if guest-key removal or negative reconnect proof fails, force the VM off if graceful shutdown fails, remove the exact NIC from persistent XML, destroy the exact network only after UUID verification, delete the host key files, mark the OS image QUARANTINED_CREDENTIAL_REVOCATION_INCOMPLETE, and never boot or attach another network without new owner authorization",
+    "decision_needed": "authorize this exact success and failure policy as part of amendment 2"
+  },
+  "post_network_guest_access": {
+    "mechanism": "libvirt serial console on qemu:///system using the owner-controlled local shady administrator credential created interactively during Ubuntu installation; SSH and all guest networking are prohibited",
+    "host_command": "sudo virsh --connect qemu:///system console vixana-stage2-broker-q1 --safe",
+    "release_transport": "while the VM is shut off and networkless, attach only the exact host staging directory as read-only virtiofs tag vixana_release; mount it read-only at /mnt/vixana-release inside the guest",
+    "allowed_post_network_work": [
+      "verify host and guest hashes for the source tar, manifest, wheel and requirements file",
+      "install the allowlisted release and offline Python wheel",
+      "validate, format and mount the dedicated journal device under the destructive-action guard",
+      "render and install only the reviewed inactive VIXANA configuration and systemd artifacts",
+      "run offline identity and disabled/stopped-state verification"
+    ],
+    "console_failure": "do not reattach a NIC, recreate SSH access, substitute a cloud-init channel or modify disks offline; request graceful shutdown, then use virsh destroy only to force power off after timeout, preserve the images and non-sensitive evidence, mark the VM QUARANTINED_CONSOLE_ACCESS_FAILED and require new owner direction",
+    "evidence_rule": "authenticate before starting any console transcript; never record passwords, private keys or terminal input containing credentials"
   },
   "authorized_command_plan_if_approved": {
     "host_enablement": [
@@ -244,18 +312,23 @@
     ],
     "storage_and_VM": [
       "define non-autostart directory pool vixana-stage2 using the pinned UUID and target",
-      "require both volume paths absent, then create exactly one 32-GiB and one 4-GiB qcow2 image",
-      "define the non-autostart VM with the pinned name, UUID, resources, disk serials and temporary provisioning NIC",
-      "install Ubuntu only onto the VIXANA_OS disk and leave VIXANA_JOURNAL untouched until its explicit empty-device check"
+      "require the OS path absent and its projected resource gate passing, then create exactly one 32-GiB qcow2 OS image",
+      "define the non-autostart VM with only VIXANA_OS, the pinned name, UUID, resources and temporary provisioning NIC; the journal path and serial must be absent from installer XML",
+      "install Ubuntu only onto VIXANA_OS and prove the journal image path still does not exist after installer shutdown"
     ],
-    "guest_and_release": [
+    "networked_guest_phase": [
       "install the exact guest packages and record the signed dependency closure",
-      "shut down the guest, detach its NIC, destroy and undefine the provisioning network",
-      "attach the exact release staging directory read-only through virtiofs",
+      "execute the temporary SSH-key success order: guest removal and fsync, negative fresh reconnect, host-key deletion, guest shutdown, NIC detachment and network destruction",
+      "prove the VM is shut off, its XML has no interface, the exact network is undefined, both host key paths are absent and release prerequisites still match"
+    ],
+    "offline_guest_and_release": [
+      "while shut off and networkless, attach the exact release staging directory read-only through virtiofs and use only the libvirt serial console for guest control",
       "verify and install the allowlisted release plus hashed rfc8785 wheel",
-      "verify VIXANA_JOURNAL has no filesystem, create ext4, mount by UUID at /var/lib/vixana-stage2 with rw,nodev,noexec,nosuid, and create only the approved empty protected directories",
+      "require the journal path absent and its projected resource gate passing, create exactly one 4-GiB qcow2 image, prove its format, virtual size, no backing file and allocation identity, then attach it with serial VIXANA_JOURNAL",
+      "map the exact libvirt journal source to guest by-id serial, require a whole unmounted disk with no partition table, filesystem, RAID, LVM or other wipefs signature, then create ext4 only through /dev/disk/by-id/virtio-VIXANA_JOURNAL",
+      "mount the new filesystem by its observed UUID at /var/lib/vixana-stage2 with rw,nodev,noexec,nosuid and create only the approved empty protected directories",
       "install the reviewed inactive configuration, service, socket and tmpfiles artifacts, run daemon-reload, and keep both units disabled and stopped",
-      "remove the temporary administrator key from guest and host, detach the release share, preserve non-sensitive evidence, and shut down the VM"
+      "run offline verification through the serial console, detach the read-only release share, preserve non-sensitive evidence and shut down the VM"
     ]
   },
   "exact_commands_if_approved": {
@@ -264,18 +337,51 @@
     "host_libvirt_socket": "sudo systemctl enable --now libvirtd.socket",
     "ISO_download": "sudo curl --proto '=https' --tlsv1.2 --fail --location --output /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso https://releases.ubuntu.com/noble/ubuntu-24.04.5-live-server-amd64.iso",
     "ISO_digest_check": "printf '%s  %s\\n' 97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8 /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso | sha256sum --check --strict",
+    "temporary_SSH_key_create": "sudo install -d -m 0700 -o root -g root /run/vixana-stage2-provisioning && sudo ssh-keygen -q -t ed25519 -N '' -C vixana-stage2-provisioning-only -f /run/vixana-stage2-provisioning/id_ed25519",
     "os_image_create": "sudo qemu-img create -f qcow2 -o preallocation=metadata,lazy_refcounts=on /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2 32G",
     "journal_image_create": "sudo qemu-img create -f qcow2 -o preallocation=metadata,lazy_refcounts=on /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2 4G",
-    "VM_install": "sudo virt-install --connect qemu:///system --name vixana-stage2-broker-q1 --uuid 719d7f0b-7ff1-5fb0-89c8-ad0fee5d62e8 --memory 4096 --vcpus 2 --cpu host-passthrough --machine q35 --boot uefi --os-variant ubuntu24.04 --disk path=/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2,format=qcow2,bus=virtio,cache=none,discard=unmap,serial=VIXANA_OS --disk path=/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2,format=qcow2,bus=virtio,cache=none,discard=unmap,serial=VIXANA_JOURNAL --cdrom /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso --network network=vixana-stage2-provisioning,model=virtio,mac=52:54:00:1f:87:ab --graphics none --console pty,target.type=serial --noautoconsole",
+    "VM_install": "sudo virt-install --connect qemu:///system --name vixana-stage2-broker-q1 --uuid 719d7f0b-7ff1-5fb0-89c8-ad0fee5d62e8 --memory 4096 --vcpus 2 --cpu host-passthrough --machine q35 --boot uefi --os-variant ubuntu24.04 --disk path=/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2,format=qcow2,bus=virtio,cache=none,discard=unmap,serial=VIXANA_OS --cdrom /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso --network network=vixana-stage2-provisioning,model=virtio,mac=52:54:00:1f:87:ab --graphics none --console pty,target.type=serial --noautoconsole",
+    "installer_journal_absence_check": "test ! -e /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2 && ! sudo virsh --connect qemu:///system dumpxml vixana-stage2-broker-q1 | grep -F -e VIXANA_JOURNAL -e vixana-stage2-broker-q1-journal.qcow2",
     "network_teardown": [
       "sudo virsh --connect qemu:///system detach-interface vixana-stage2-broker-q1 network --mac 52:54:00:1f:87:ab --config",
       "sudo virsh --connect qemu:///system net-destroy vixana-stage2-provisioning",
       "sudo virsh --connect qemu:///system net-undefine vixana-stage2-provisioning"
     ],
-    "guest_package_install": "sudo apt-get --no-install-recommends install python3=3.12.3-0ubuntu2.1 python3-venv=3.12.3-0ubuntu2.1 python3.12-venv=3.12.3-1ubuntu0.17 python3-pip=24.0+dfsg-1ubuntu1.3 python3-cryptography=41.0.7-4ubuntu0.4 systemd=255.4-1ubuntu8.17 ca-certificates=20260601~24.04.1",
+    "guest_package_install": "sudo apt-get --no-install-recommends install python3=3.12.3-0ubuntu2.1 python3-venv=3.12.3-0ubuntu2.1 python3.12-venv=3.12.3-1ubuntu0.17 python3-pip=24.0+dfsg-1ubuntu1.3 python3-cryptography=41.0.7-4ubuntu0.4 openssh-server=1:9.6p1-3ubuntu13.20 systemd=255.4-1ubuntu8.17 ca-certificates=20260601~24.04.1",
+    "temporary_key_negative_reconnect_expected_to_fail": "sudo ssh -i /run/vixana-stage2-provisioning/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ControlMaster=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/vixana-stage2-provisioning/known_hosts shady@192.168.252.10 true",
+    "temporary_host_key_delete_after_negative_reconnect": "sudo rm -- /run/vixana-stage2-provisioning/id_ed25519 /run/vixana-stage2-provisioning/id_ed25519.pub && sudo test ! -e /run/vixana-stage2-provisioning/id_ed25519 && sudo test ! -e /run/vixana-stage2-provisioning/id_ed25519.pub",
+    "offline_console": "sudo virsh --connect qemu:///system console vixana-stage2-broker-q1 --safe",
+    "journal_image_identity_check": "sudo qemu-img info --output=json /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2",
+    "journal_attach_while_shut_off": "sudo virsh --connect qemu:///system attach-disk vixana-stage2-broker-q1 /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2 vdb --config --driver qemu --subdriver qcow2 --targetbus virtio --cache none --serial VIXANA_JOURNAL",
+    "journal_guest_destructive_guard": "test \"$(readlink -f /dev/disk/by-id/virtio-VIXANA_OS)\" = /dev/vda && test \"$(readlink -f /dev/disk/by-id/virtio-VIXANA_JOURNAL)\" = /dev/vdb && test \"$(lsblk -dnro TYPE /dev/vdb)\" = disk && ! findmnt --source /dev/vdb && ! blkid -p /dev/vdb && test -z \"$(wipefs -n --output TYPE --noheadings /dev/vdb)\"",
     "guest_venv_create": "sudo python3 -m venv --system-site-packages /opt/vixana-stage2/venv",
     "guest_rfc8785_install": "sudo /opt/vixana-stage2/venv/bin/python -m pip install --no-index --no-deps --require-hashes --find-links=/mnt/vixana-release -r /mnt/vixana-release/requirements-rfc8785.txt",
     "journal_format": "sudo mkfs.ext4 -L vixana-stage2-journal /dev/disk/by-id/virtio-VIXANA_JOURNAL"
+  },
+  "execution_order_if_approved": [
+    "01 remeasure host CPU/KVM, SELinux, routes, namespaces, memory and storage; stop on every gate or collision failure",
+    "02 refresh only fedora and updates, resolve the exact direct NEVRAs and signed dependency closure, evaluate transaction and projected-growth gates, then install without substitution",
+    "03 activate only libvirtd.socket and verify qemu:///system capabilities and all pinned namespaces remain absent",
+    "04 verify projected ISO/storage headroom, download only the four pinned Ubuntu media-verification artifacts, then verify signer fingerprint, checksum signature and ISO digest",
+    "05 define the exact non-autostart pool and temporary network after repeated path, UUID, bridge and subnet collision checks",
+    "06 generate the one-time SSH key in /run, create only the 32-GiB OS image after its path/resource gate, and prove the journal path remains absent",
+    "07 run the Ubuntu installer with VIXANA_OS as its only writable disk; create the local shady administrator credential interactively without recording it, install the exact generated public key once, enforce the temporary SSH service policy and pin the guest host key through the serial console",
+    "08 verify Ubuntu identity and signed apt sources, simulate the exact guest transaction, enforce guest growth reserve, install only exact versions, and preserve non-sensitive package evidence",
+    "09 execute the complete temporary-key success order and do not continue unless guest-key absence, negative reconnect, host-key absence, VM shutdown, NIC absence and network absence all pass",
+    "10 reverify all release hashes on the host, attach only the exact staging directory read-only as virtiofs while the VM is shut off and networkless",
+    "11 repeat every-VM-start gates, boot without a NIC, authenticate only through the serial console, mount vixana_release read-only and reverify every artifact in the guest",
+    "12 install the allowlisted source tar and hashed rfc8785 wheel offline; verify installed source, dependency and interpreter identities",
+    "13 shut down, require the journal path absent, enforce the 4-GiB commitment gate, create and inspect the exact no-backing-file qcow2 image, then attach it as vdb with serial VIXANA_JOURNAL",
+    "14 repeat every-VM-start gates, boot networkless, run the complete journal destructive guard, and only then format the by-id journal target",
+    "15 mount by observed UUID with rw,nodev,noexec,nosuid, install only inactive reviewed artifacts, and prove both broker units disabled, stopped and process-free",
+    "16 detach the read-only release share, shut down, preserve non-sensitive evidence, and stop without protected preflight or qualification"
+  ],
+  "identity_enforcement": {
+    "package_rule": "every direct and transitive Fedora or Ubuntu package name, architecture, epoch, version, release, repository and signature must match the approved allowlist and resolved signed closure; mismatch stops before transaction and never selects another version",
+    "media_rule": "URL, filename, signing fingerprint, signed-checksum entry and local SHA-256 must all match; mismatch deletes no evidence and stops before VM definition",
+    "libvirt_rule": "connection, names, UUIDs, paths, bridge, subnet, MAC, machine, firmware, CPU mode, resources, disk format, virtual sizes and serials must all match; any collision or normalized-path difference stops before mutation",
+    "release_rule": "commit, tree, source-file count, manifest digest, tar digest, wheel digest and requirements digest must all match on host and guest; mismatch stops without regeneration or substitution",
+    "no_substitution": true
   },
   "permitted_read_only_verification": [
     "host CPU, KVM API, memory, disk, SELinux, routes, libvirt namespaces, package signatures and versions",
@@ -298,10 +404,12 @@
     "default": "stop, preserve non-sensitive evidence and do not automatically retry or delete",
     "package_failure": "do not automatically run dnf history undo or remove shared dependencies",
     "collision": "stop before mutation; never rename, overwrite or reuse the conflicting object",
-    "image_or_install_failure": "leave the VM shut off and preserve created images; deletion requires a new explicit owner decision",
+    "image_or_install_failure": "leave the VM shut off and networkless and preserve created images; deletion, disk replacement or installer retry requires a new explicit owner decision",
     "network_failure": "stop the VM; remove only the exact amendment-created network if its UUID matches and no interface remains attached",
-    "credential_failure": "revoke the exact temporary key where possible, preserve no private-key bytes in evidence and request owner direction",
-    "journal_failure": "stop without mounting or creating protected files; never format any device whose serial, backing path or empty-state proof differs"
+    "credential_failure": "apply temporary_administrator_credential.failure_revocation exactly; never continue offline installation with an unproven guest-key removal",
+    "console_failure": "apply post_network_guest_access.console_failure exactly; never restore network or SSH as an automatic recovery path",
+    "journal_failure": "power off and stop without mounting or creating protected files; never format any device whose host path, libvirt target, guest serial, whole-disk type, unmounted state, no-backing-file property or empty-signature proof differs",
+    "identity_mismatch": "stop before the associated mutation, preserve non-sensitive evidence and never download, install, generate, rename or select a substitute"
   },
   "explicitly_not_authorized_by_this_proposal": [
     "any action before the requested amendment is approved",

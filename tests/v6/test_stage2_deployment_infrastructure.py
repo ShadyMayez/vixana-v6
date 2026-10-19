@@ -200,6 +200,55 @@ class DeploymentConfigurationTests(unittest.TestCase):
             'service or socket enablement, start, restart or activation',
             packet['explicitly_excluded_from_requested_authorization'])
 
+    def test_fedora_amendment_v2_orders_credentials_disks_and_gates_safely(self):
+        recovery = (Path(__file__).resolve().parents[2]
+                    / 'docs/engineering/recovery')
+        amendment_path = (
+            recovery / 'STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json')
+        readiness_path = recovery / 'STAGE2_PRIORITY_A_QUALIFICATION_READINESS.json'
+        amendment_raw = amendment_path.read_bytes()
+        amendment = json.loads(amendment_raw)
+        readiness = json.loads(readiness_path.read_bytes())
+        self.assertEqual(
+            amendment['schema'],
+            'vixana.stage2.fedora-host-enablement-amendment/2')
+        self.assertEqual(
+            amendment['revision_from_v1']['superseded_raw_sha256'],
+            '7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260')
+        self.assertEqual(
+            amendment['decision_requested'],
+            'AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2')
+        self.assertTrue(all(value is False
+                            for value in amendment['current_authorization'].values()))
+        install = amendment['exact_commands_if_approved']['VM_install']
+        self.assertIn('serial=VIXANA_OS', install)
+        self.assertNotIn('VIXANA_JOURNAL', install)
+        self.assertNotIn('vixana-stage2-broker-q1-journal.qcow2', install)
+        credential = amendment['temporary_administrator_credential']
+        ordered = '\n'.join(credential['success_order'])
+        self.assertLess(ordered.index('remove the byte-exact'),
+                        ordered.index('fresh BatchMode'))
+        self.assertLess(ordered.index('fresh BatchMode'),
+                        ordered.index('delete the exact host'))
+        self.assertLess(ordered.index('delete the exact host'),
+                        ordered.index('remove the exact MAC'))
+        self.assertIn('QUARANTINED_CREDENTIAL_REVOCATION_INCOMPLETE',
+                      credential['failure_revocation'])
+        access = amendment['post_network_guest_access']
+        self.assertIn('libvirt serial console', access['mechanism'])
+        self.assertIn('read-only virtiofs', access['release_transport'])
+        self.assertIn('do not reattach a NIC', access['console_failure'])
+        gates = amendment['mandatory_resource_gates']
+        self.assertEqual(
+            gates['constants']['memory_available_before_every_VM_start_bytes'],
+            8 * 1024 ** 3)
+        self.assertTrue(gates['before_VM_start']['swap_is_not_counted_as_available_memory'])
+        self.assertEqual(gates['before_VM_start']['frequency'].count('every'), 1)
+        self.assertTrue(amendment['identity_enforcement']['no_substitution'])
+        self.assertEqual(
+            readiness['host_enablement_amendment']['sha256'],
+            hashlib.sha256(amendment_raw).hexdigest())
+
     def test_identity_path_key_and_privilege_conflicts_fail_closed(self):
         config = complete_config(self.private_key)
         changes = (
