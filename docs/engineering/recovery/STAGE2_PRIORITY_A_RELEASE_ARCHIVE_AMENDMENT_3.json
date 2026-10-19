@@ -1,0 +1,89 @@
+{
+  "schema": "vixana.stage2.release-archive-amendment/1",
+  "status": "OWNER_AUTHORIZATION_REQUIRED",
+  "decision_requested": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
+  "amends": {
+    "fedora_amendment_2_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
+    "fedora_amendment_2_raw_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+    "original_packet_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+    "original_packet_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "scope": "replace only the unproven release-tar recipe, filename and digest; every other Amendment 2 identity, operation, gate, failure rule and prohibition remains unchanged"
+  },
+  "change_from_amendment_2": {
+    "old_filename": "vixana-stage2-release-1451210.tar",
+    "old_sha256": "76ca5a2ce1feed54b43a37c7f1543bd40c34e8e29e58ea6c1104405ed8f51263",
+    "old_disposition": "UNREPRODUCIBLE_NO_RECIPE_OR_ARTIFACT_BYTES",
+    "new_filename": "vixana-stage2-release-1451210.ustar",
+    "new_sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
+    "new_size_bytes": 221696,
+    "member_count": 21,
+    "source_allowlist_changed": false,
+    "source_commit_changed": false,
+    "source_tree_changed": false,
+    "accepted_R29_source_changed": false
+  },
+  "deterministic_recipe": {
+    "name": "USTAR_FIXED_V1",
+    "implementation_path": "tools/release_engineering/stage2_release_archive.py",
+    "implementation_git_blob": "1ec91b1b0914cdb0bc4e4393821b79b8101459bf",
+    "implementation_sha256": "1f00dceee310ea427aa50518bb2679c3ef421fe7feac8eb07a49efae17def8b7",
+    "evidence_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_EVIDENCE.json",
+    "evidence_raw_sha256": "fc4a1d27947ca7b3a6f4c643733e9de014d3ab90c445b4018c4e0e9aab8f8fce",
+    "build_command": "python3 -I tools/release_engineering/stage2_release_archive.py --repo /home/shady/Vixana-V6-automl --output /var/tmp/vixana-stage2-release-1451210.ustar",
+    "host_verify_command": "python3 -I tools/release_engineering/stage2_release_archive.py --repo /home/shady/Vixana-V6-automl --verify /var/tmp/vixana-stage2-release-1451210.ustar",
+    "guest_preverify_command": "printf '%s  %s\\n%s  %s\\n%s  %s\\n' 1f00dceee310ea427aa50518bb2679c3ef421fe7feac8eb07a49efae17def8b7 /mnt/vixana-release/stage2_release_archive.py fc4a1d27947ca7b3a6f4c643733e9de014d3ab90c445b4018c4e0e9aab8f8fce /mnt/vixana-release/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_EVIDENCE.json 754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7 /mnt/vixana-release/vixana-stage2-release-1451210.ustar | sha256sum --check --strict",
+    "guest_verify_command": "python3 -I /mnt/vixana-release/stage2_release_archive.py --evidence-file /mnt/vixana-release/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_EVIDENCE.json --verify /mnt/vixana-release/vixana-stage2-release-1451210.ustar",
+    "transfer_bundle": [
+      {"name":"vixana-stage2-release-1451210.ustar","sha256":"754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7"},
+      {"name":"stage2_release_archive.py","sha256":"1f00dceee310ea427aa50518bb2679c3ef421fe7feac8eb07a49efae17def8b7"},
+      {"name":"STAGE2_PRIORITY_A_RELEASE_ARCHIVE_EVIDENCE.json","sha256":"fc4a1d27947ca7b3a6f4c643733e9de014d3ab90c445b4018c4e0e9aab8f8fce"}
+    ],
+    "output_policy": "build refuses an existing output path and fsyncs successful bytes; after host verification install the exact three-file transfer bundle read-only into the already approved transfer directory, rehash all three before attach and in the guest, run guest_preverify_command before executing the verifier, and never regenerate on mismatch",
+    "safe_extraction_policy": "verification must pass before extraction; extract into a new empty root using only the exact 21 names, regular-file types and modes from evidence; never use tar path rewriting, strip-components, overwrite, symlink following or ownership restoration"
+  },
+  "resource_prerequisites": {
+    "snapshot_utc": "2026-10-19T10:41:50+00:00",
+    "total_ram_bytes": 16528310272,
+    "memory_available_bytes": 4260900864,
+    "required_before_every_VM_start_bytes": 8589934592,
+    "additional_available_bytes_needed": 4329033728,
+    "swap_counted": false,
+    "status": "CURRENT_HOST_MEMORY_GATE_FAILED",
+    "largest_observed_consumers": [
+      {"name":"brave","processes":17,"aggregate_rss_bytes":3544289280,"idle_status":"UNVERIFIED"},
+      {"name":"antigravity-ide","processes":25,"aggregate_rss_bytes":3488784384,"idle_status":"UNVERIFIED"},
+      {"name":"next-server (v1","processes":1,"aggregate_rss_bytes":2061365248,"idle_status":"UNVERIFIED"},
+      {"name":"language_server","processes":3,"aggregate_rss_bytes":614055936,"idle_status":"UNVERIFIED"}
+    ],
+    "action_policy": "owner may voluntarily close confirmed-idle development workloads; automation must not close applications, terminate processes, clear caches, alter swap or relax the threshold",
+    "feasibility": "the 16.53-GB host can run the 4-GiB VM only after MemAvailable reaches the unchanged 8-GiB gate; otherwise use a separately owner-approved x86_64 KVM host while retaining the same Ubuntu VM target and identities"
+  },
+  "local_administrative_session": {
+    "required": true,
+    "method": "the administrator opens a local interactive terminal with a controlling TTY and runs sudo -v, entering the password only into sudo's local terminal prompt",
+    "execution": "after successful local authentication, authorized commands may use the live sudo timestamp; if it expires sudo must prompt locally again",
+    "forbidden": [
+      "password in command arguments, standard input, environment variables, prompts generated by automation, logs, evidence or files",
+      "sudo -S, SUDO_ASKPASS, stored credentials, passwordless-sudo changes or privilege-escalation bypass",
+      "unattended execution that depends on retained credentials"
+    ],
+    "completion": "run sudo -k after the bounded host operation or any stop condition",
+    "failure": "if a local authenticated administrative session is unavailable, stop without host mutation and request owner intervention"
+  },
+  "authorization_effect": {
+    "current_infrastructure_resume_authorized": false,
+    "after_exact_owner_approval": "Amendment 2 operations may resume only with this corrected archive identity, after all unchanged runtime resource, package, media, collision and administrative-session gates pass",
+    "automatic_retry": false,
+    "qualification_proposal": false,
+    "attempt_reserved": false
+  },
+  "unchanged_prohibitions": [
+    "production broker signing credentials",
+    "broker service or socket activation",
+    "protected journal-content access or mutation",
+    "protected qualification preflight or genuine qualification",
+    "worker, controller or coordinator execution",
+    "real datasets, genuine tokens or fitting",
+    "R31 gate repetition, proposal freeze, attempt reservation or remote push"
+  ]
+}

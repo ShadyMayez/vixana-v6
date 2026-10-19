@@ -1,0 +1,96 @@
+{
+  "schema": "vixana.stage2.release-archive-evidence/1",
+  "status": "REPRODUCIBLE_CORRECTED_ARTIFACT_NOT_YET_AUTHORIZED",
+  "root_cause": {
+    "original_approved_sha256": "76ca5a2ce1feed54b43a37c7f1543bd40c34e8e29e58ea6c1104405ed8f51263",
+    "original_artifact_bytes_present": false,
+    "original_recipe_present": false,
+    "original_member_evidence_present": false,
+    "conclusion": "the original digest was recorded without an archive artifact or reproducible packaging recipe, so its generating bytes and method cannot be established from repository provenance",
+    "git_archive_observation": {
+      "sha256_at_frozen_commit": "a0fa6b7a66d6e44409f14a2f3f66854b97315fc5f5017b4b93673aad7ebd1638",
+      "embedded_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+      "embedded_mtime_epoch": 1792401166,
+      "implicit_directory_members_present": true,
+      "reason_not_adopted": "Git archive binds commit-specific PAX metadata, commit time and implicit directories; it is not the required exact 21-regular-file fixed-metadata artifact"
+    },
+    "same_content_git_archive_sha256": {
+      "1451210414604b9c47a9645818e24062f67c8c71": "a0fa6b7a66d6e44409f14a2f3f66854b97315fc5f5017b4b93673aad7ebd1638",
+      "c9ff23f1f89cdcc9f0c87c23400268fec13231dd": "0305e96faf99dc2c211f6081dcf5280fa87774d18eee0e0aee1bee8b17360604",
+      "86eb7ae96f50a034d3366ca9aa7712a31b5f2af8": "e00b409c658963eb19274decf6f87e8af2939e37011dd69542936f8d624c48d3"
+    }
+  },
+  "recipe": {
+    "name": "USTAR_FIXED_V1",
+    "implementation": "tools/release_engineering/stage2_release_archive.py",
+    "implementation_git_blob": "1ec91b1b0914cdb0bc4e4393821b79b8101459bf",
+    "implementation_sha256": "1f00dceee310ea427aa50518bb2679c3ef421fe7feac8eb07a49efae17def8b7",
+    "source_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "source_tree": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
+    "ordering": "21 unique approved paths in bytewise lexicographic order",
+    "path_prefix": "",
+    "members": "regular Git blobs only; Git modes 100644 and 100755 map to archive modes 0644 and 0755",
+    "fixed_metadata": {
+      "format": "POSIX USTAR",
+      "uid": 0,
+      "gid": 0,
+      "uname": "",
+      "gname": "",
+      "mtime": 0,
+      "typeflag": "0",
+      "linkname": "",
+      "pax_headers": false,
+      "device_numbers": 0
+    },
+    "termination": "exactly two 512-byte zero blocks after the final padded member",
+    "verification": "rebuild canonical bytes from frozen Git blobs, require complete byte equality, then independently parse and verify inventory, order, types, paths, modes, metadata, sizes and contents",
+    "refusals": [
+      "unexpected or duplicate member",
+      "absolute, traversal, non-normalized or overlength path",
+      "directory, symlink, hardlink, submodule or unsupported Git mode",
+      "PAX or other variable metadata",
+      "member over 2097152 bytes or archive over 67108864 bytes",
+      "Git blob, member byte, metadata or final archive digest mismatch",
+      "existing output path overwrite"
+    ]
+  },
+  "artifact": {
+    "filename": "vixana-stage2-release-1451210.ustar",
+    "sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
+    "size_bytes": 221696,
+    "member_count": 21,
+    "materialized_in_this_pass": false,
+    "repeated_in_process_builds_equal": true,
+    "independent_process_digest_equal": true
+  },
+  "members": [
+    {"path":"backend/__init__.py","git_mode":"100644","archive_mode":"0644","git_blob":"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391","size":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+    {"path":"backend/automl/__init__.py","git_mode":"100644","archive_mode":"0644","git_blob":"cc577341a415f545067ec935863b5cd733d3a638","size":36,"sha256":"6e60b460e5b3ab0abb635186e0d580c96d87673d2e05e801a38725d645f2ae57"},
+    {"path":"backend/automl/v6/__init__.py","git_mode":"100644","archive_mode":"0644","git_blob":"5133a16a47c49226cf6778a6adc080ece264d0ac","size":648,"sha256":"89af08fcb67454e1a1ccdbcc04b2324b962b1abde5316375a752867364c2c9f7"},
+    {"path":"backend/automl/v6/authorization.py","git_mode":"100644","archive_mode":"0644","git_blob":"3bdb710401bf0128634ffe2dd0c35b2885eb4d2e","size":4969,"sha256":"934e3d61fb1806fe1b343cacab23af10fbef4bda752957d73dae6a572fe3855d"},
+    {"path":"backend/automl/v6/canonical.py","git_mode":"100644","archive_mode":"0644","git_blob":"bf64f5ca1b57f871129cf432170bb591d9d9f1d3","size":1963,"sha256":"b6577800894e1188f888b2f4af2cfde8e0584ae55689f2df6b394a8703d72325"},
+    {"path":"backend/automl/v6/contracts.py","git_mode":"100644","archive_mode":"0644","git_blob":"0a52fc67a2a08804cae9a5b942a20f0079419409","size":22008,"sha256":"260397b35d9be7ff3347e3b3b5674feaa678122e538cdb941bd863e0606f9755"},
+    {"path":"backend/automl/v6/lineage.py","git_mode":"100644","archive_mode":"0644","git_blob":"c12db621803a55be9a12a0ee21ec508970933287","size":11615,"sha256":"a70e6d9063653b355bd3b952049df821f7696ed418547793655aebcdfb109869"},
+    {"path":"backend/automl/v6/metric_registry.py","git_mode":"100644","archive_mode":"0644","git_blob":"f14b2ce8732361075d8d0985acae1810dc20c844","size":1872,"sha256":"63e56880efe009514f07c9bc3c823ac0c5c082581b629504ee7de9c22e8702c5"},
+    {"path":"backend/automl/v6/policies.py","git_mode":"100644","archive_mode":"0644","git_blob":"4a0d96ad39c401f2a7f0f27b08b068581b1f1f2f","size":9976,"sha256":"3f96793bfd20a0150dcd851458e486a54de4632b6aefc66d4d2b693021b1ed06"},
+    {"path":"docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json","git_mode":"100644","archive_mode":"0644","git_blob":"0b6ea7edffcdf9f941f05c3695343d285e90a83c","size":1664,"sha256":"22d3f2800194f237b47d2c82496e44737468fa1bfa65b40dd04c88444401b926"},
+    {"path":"tools/release_engineering/__init__.py","git_mode":"100644","archive_mode":"0644","git_blob":"9bedd5d3696294b2a448b52990a9120102152b7f","size":83,"sha256":"b940338b98b5adf2916c98f6ce1473cb074e81b2e7b10af9f7defa7c63211e26"},
+    {"path":"tools/release_engineering/stage2_broker_adapter.py","git_mode":"100644","archive_mode":"0644","git_blob":"e4c2959dcb9d2d5ec24d88085945fde9d4924a65","size":12685,"sha256":"25c0909a402bdeb3662fdfcf647e0ac8ee988c2a1afb045551cc8967779a9e6f"},
+    {"path":"tools/release_engineering/stage2_broker_plan.py","git_mode":"100644","archive_mode":"0644","git_blob":"dd13dfc017b04ba4e081a63650ee5b3c4f293bdc","size":6681,"sha256":"edbe1d9f138ae439a4b663d58a7d9d812495d7ef7c0ad154ae5a1ae53e387aca"},
+    {"path":"tools/release_engineering/stage2_broker_service.py","git_mode":"100644","archive_mode":"0644","git_blob":"2b13c2e22cc41eb13e2ac6613a3318266851ab5d","size":12905,"sha256":"2775ded58777f765b513ed37bdc89695a8c76aab0c2ac9fb8e5cc37b2ff94c8b"},
+    {"path":"tools/release_engineering/stage2_collector_custody.py","git_mode":"100644","archive_mode":"0644","git_blob":"ded24fdf7593e126b2ac95e29cf44ce68750fd86","size":7242,"sha256":"220acc97341c919219a362a1859a8d08bf0501e1f0f908e94d3da9d3dcefbb54"},
+    {"path":"tools/release_engineering/stage2_deployment.py","git_mode":"100644","archive_mode":"0644","git_blob":"c714d9c57793d1137a20be42f69dc713c2de174d","size":46363,"sha256":"9f1e7dd945707f8aa3909ed24b950e7d47345db0dbb2c848230ab9945e082562"},
+    {"path":"tools/release_engineering/stage2_deployment_manifest.py","git_mode":"100644","archive_mode":"0644","git_blob":"14862f83f648836a92eab054bee6d4d27cbf396a","size":9695,"sha256":"33270587e9fa24fb5f417892513722b268b4d8b0fc3edf46c4d308bfaf6ecfa1"},
+    {"path":"tools/release_engineering/stage2_external_signer.py","git_mode":"100644","archive_mode":"0644","git_blob":"287b27aeb10def4067ca91f8d133a299826aaa6c","size":4663,"sha256":"c85752976eb75a8a77d4041ca1184809eb2b8a89819459f15640138c45e3918b"},
+    {"path":"tools/release_engineering/stage2_journal.py","git_mode":"100644","archive_mode":"0644","git_blob":"56cf31a2f58c98086339a073f2a8660b1ba3b329","size":34823,"sha256":"1d4885b03c348fd26120176ca5563446d9ebe5a3cf4185e6676f22405c67c5ec"},
+    {"path":"tools/release_engineering/stage2_protocol.py","git_mode":"100644","archive_mode":"0644","git_blob":"a3ef957147d8e676dc9f18d4a3f9c15bef98be04","size":13474,"sha256":"ae24d1caba927435c985f33595d33dced1c63309ee992e5ed7ba663494529583"},
+    {"path":"tools/release_engineering/stage2_resource_profile.py","git_mode":"100644","archive_mode":"0644","git_blob":"d01e9a87e33bea078f6308f7f6e48ef268d5e7ba","size":1001,"sha256":"80829bbb89215484398cf8cac480e1aa744a18463254772307854d25677ca859"}
+  ],
+  "boundaries": {
+    "source_allowlist_changed": false,
+    "accepted_R29_source_changed": false,
+    "archive_materialized": false,
+    "infrastructure_mutated": false,
+    "protected_operation_performed": false
+  }
+}

@@ -238,15 +238,14 @@ independent Science review (unless separately amended by the owner).
 
 The exact Option A policy, original VM provisioning packet and Fedora amendment
 2 are owner-approved. Execution stopped before the first host mutation because
-the approved release-tar SHA-256 could not be reproduced or verified from the
-pinned implementation commit and exact 21-path allowlist; the natural streamed
-Git archive produced a different digest and no approved tar bytes exist locally.
-The host also remained below the mandatory 8-GiB `MemAvailable` VM-start gate,
-and non-interactive administrative authentication was unavailable. Evidence is
-in `STAGE2_PRIORITY_A_AMENDMENT2_EXECUTION_RESULT.json`. Supply the exact
-approved archive bytes or issue a newly hashed amendment binding a reproducible
-archive recipe and digest; do not reauthorize unchanged bytes. Before a future
-VM start, satisfy the memory gate without automated process termination and use
-a locally authenticated administrative session. No package, libvirt, network,
-media, image, VM, credential, service, protected operation, proposal or attempt
-mutation occurred.
+the approved release-tar digest had no artifact bytes, recipe or member
+provenance. Investigation demonstrated that `git archive` adds commit-specific
+metadata and implicit directories, so its streamed digest is not an exact
+21-regular-file release recipe. `USTAR_FIXED_V1` now binds fixed metadata,
+lexicographic order, frozen Git blobs, strict member semantics and corrected
+digest `754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7`.
+Fresh owner approval of `STAGE2_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3.json` is
+required because the artifact digest changes. The host remains below the
+mandatory 8-GiB `MemAvailable` VM-start gate. Any later execution also requires
+a locally authenticated TTY `sudo` session; no stored or passwordless credential
+is permitted. No provisioning or protected operation occurred.

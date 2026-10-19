@@ -1,7 +1,7 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/8",
-  "status": "AMENDMENT_2_AUTHORIZED_BLOCKED_BEFORE_FIRST_HOST_MUTATION",
-  "authorization_status": "AMENDMENT_2_OWNER_AUTHORIZED_EXECUTION_STOPPED_ON_MANDATORY_GATE",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/9",
+  "status": "RELEASE_ARCHIVE_CORRECTED_AMENDMENT_3_AUTHORIZATION_REQUIRED",
+  "authorization_status": "AMENDMENT_2_STOPPED; CORRECTED_RELEASE_DIGEST_NOT_AUTHORIZED",
   "executable_proposal": false,
   "attempt_reserved": false,
   "approved_planning_values": {
@@ -90,8 +90,8 @@
   ],
   "offline_validation": {
     "status": "VALIDATED_INCOMPLETE",
-    "normal_tests": {"passed": 79, "status": "PASS"},
-    "optimized_tests": {"passed": 79, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
+    "normal_tests": {"passed": 86, "subtests_passed": 280, "status": "PASS"},
+    "optimized_tests": {"passed": 86, "subtests_passed": 280, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
     "allowlisted_manifest_files": 21,
     "local_static_unit_parser_unexpected_diagnostics": 0,
     "protected_paths_observed": false,
@@ -150,9 +150,21 @@
     "VM_start_memory_gate": "FAIL",
     "host_mutation_performed": false
   },
+  "release_archive_correction": {
+    "amendment_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3.json",
+    "amendment_raw_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32",
+    "evidence_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_EVIDENCE.json",
+    "evidence_raw_sha256": "fc4a1d27947ca7b3a6f4c643733e9de014d3ab90c445b4018c4e0e9aab8f8fce",
+    "recipe": "USTAR_FIXED_V1",
+    "corrected_archive_sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
+    "member_count": 21,
+    "status": "OWNER_AUTHORIZATION_REQUIRED",
+    "decision_requested": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
+    "infrastructure_resume_authorized": false
+  },
   "next_owner_decision": {
-    "request": "RESOLVE_APPROVED_RELEASE_TAR_IDENTITY; REAUTHORIZE ONLY IF ANY AUTHORIZED BYTES OR DIGEST CHANGE",
-    "scope": "supply the approved tar bytes matching the existing digest, or bind a reproducible archive recipe and resulting digest in a newly hashed amendment; separately satisfy the 8-GiB MemAvailable start gate and use a locally authenticated administrative session",
+    "request": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
+    "scope": "authorize only the USTAR_FIXED_V1 recipe and corrected release artifact digest; all Amendment 2 operations, gates and prohibitions remain unchanged, and provisioning does not resume under this preparation task",
     "stop_condition": "preserve inactive-install evidence with units disabled and stopped; perform no protected action automatically",
     "not_requested": ["production key provisioning", "service activation", "protected live preflight", "qualification execution"]
   },
