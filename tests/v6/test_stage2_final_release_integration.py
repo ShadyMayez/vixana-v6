@@ -20,6 +20,7 @@ from tools.release_engineering.stage2_release_install import (
     REQUIRED_TRANSFER_ROLES, TRANSFER_AUTHORIZATION_DECISION,
     TRANSFER_AUTHORIZATION_SCHEMA, TRANSFER_MANIFEST_SCHEMA,
     dependency_expectation_manifest_bytes, source_manifest_bytes,
+    load_transfer_authorization,
 )
 
 
@@ -187,6 +188,20 @@ class FinalReleaseIntegrationTests(unittest.TestCase):
         self.assertNotIn(
             'tools/release_engineering/stage2_release_install.py', APPROVED_PATHS)
         self.assertFalse(any('stage3' in path.lower() for path in APPROVED_PATHS))
+
+    def test_amendment_four_requires_exact_external_owner_decision(self):
+        packet = (REPO / 'docs/engineering/recovery'
+                  / 'STAGE2_FINAL_RELEASE_TRANSFER_AMENDMENT_4.json')
+        expected = 'f07dd7cc7b4b3d6dc332fc33697fa6ab3d64b01bdf0a059d0b86a6712e05ad60'
+        self.assertEqual(digest(packet.read_bytes()), expected)
+        authority = load_transfer_authorization(
+            authorization_path=packet, trusted_raw_sha256=expected,
+            trusted_decision=TRANSFER_AUTHORIZATION_DECISION)
+        self.assertEqual(authority.release['archive_sha256'], digest(self.archive))
+        with self.assertRaises(PermissionError):
+            load_transfer_authorization(
+                authorization_path=packet, trusted_raw_sha256=expected,
+                trusted_decision='DOCUMENTATION_IS_NOT_AUTHORIZATION')
 
     def test_self_consistent_unauthorized_replacement_is_refused(self):
         row = self.rows[1]
