@@ -1,0 +1,54 @@
+{
+  "schema": "vixana.stage2.a-to-f-engineering-state/1",
+  "recorded_at": "2026-10-19T18:05:00+03:00",
+  "disposition": "SAFE_ENGINEERING_COMPLETE_FOR_THIS_PASS__GENUINE_STAGE2_NOT_ACCEPTED",
+  "source": {
+    "engineering_commit": "126ab049321b95141d0ea76119760680daadfed4",
+    "engineering_tree": "36117999aa1b9a32a628e162e81ff34b1f01f48f",
+    "accepted_r29_commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
+    "accepted_r29_path": "backend/automl/v6",
+    "accepted_r29_modified": false,
+    "r31_gates_repeated": false
+  },
+  "release": {
+    "frozen_source_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "archive_format": "USTAR_FIXED_V1",
+    "archive_sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
+    "archive_member_count": 21,
+    "provisioning_packet_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "fedora_amendment_2_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+    "release_amendment_3_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32"
+  },
+  "host_observation": {
+    "memory_available_bytes": 2392383488,
+    "required_before_every_vm_start_bytes": 8589934592,
+    "swap_counted": false,
+    "vm_start_gate": "FAIL",
+    "workspace_filesystem": "btrfs",
+    "workspace_available_bytes": 66367430656,
+    "observation_is_execution_authority": false
+  },
+  "priorities": {
+    "A": {"safe": "IMPLEMENTED_SYNTHETICALLY_VERIFIED", "genuine": "NOT_RUN", "accepted": false},
+    "B": {"safe": "IMPLEMENTED_SYNTHETICALLY_VERIFIED", "genuine": "NOT_RUN", "accepted": false},
+    "C": {"safe": "IMPLEMENTED_SYNTHETICALLY_VERIFIED", "genuine": "NOT_RUN_UNADMITTED", "accepted": false},
+    "D": {"safe": "STATIC_AND_INERT_VERIFIED", "genuine": "NOT_RUN", "accepted": false},
+    "E": {"safe": "IMPLEMENTED_SYNTHETICALLY_VERIFIED", "genuine": "NOT_RUN", "accepted": false},
+    "F": {"safe": "REVIEW_PACKAGE_READY_TO_EXTENT_OF_AVAILABLE_EVIDENCE", "genuine": "DEPENDENT_ON_A_TO_E", "accepted": false}
+  },
+  "tests": {
+    "normal": {"passed": 358, "subtests_passed": 704, "failed": 0, "exit_code": 0},
+    "optimized": {"passed": 358, "subtests_passed": 704, "failed": 0, "warnings": 1, "exit_code": 0}
+  },
+  "protected_operations": {
+    "vm_started": false,
+    "service_activated": false,
+    "protected_journal_accessed": false,
+    "worker_launched": false,
+    "controller_or_coordinator_executed": false,
+    "real_dataset_accessed": false,
+    "genuine_token_issued_or_consumed": false,
+    "physical_fit_run": false,
+    "remote_push": false
+  }
+}

@@ -1,82 +1,123 @@
-# Vixana V6 Stage 2 integration evidence and acceptance matrix
+# Vixana V6 Stage 2 A–F engineering and acceptance matrix
 
-Date: 2026-10-19
+Date: 2026-10-19  
+Disposition: `SAFE_ENGINEERING_COMPLETE_FOR_THIS_PASS__GENUINE_STAGE2_NOT_ACCEPTED`
 
-Disposition: `STAGE2_BLOCKED_BY_SPECIFIC_MISSING_INTEGRATION`
+This is the single authoritative matrix for the consolidated A–F safe-engineering
+pass. It does not authorize a VM start, protected service, dataset admission,
+worker or coordinator execution, token issuance, physical fit, or scientific
+acceptance. Accepted R29 source was not modified and consumed R31 Gates 1–3 were
+not repeated.
 
-This is the consolidated engineering result for the safe Stage 2 integration
-pass. It does not amend scientific acceptance, authorize protected execution or
-repeat R31. Accepted R29 scientific source was not modified.
+## Frozen identities and present baseline
 
-## Evidence matrix
+- Accepted R29 scientific baseline: `f624a5a8d7247b741ed6757d573b2f00f6ff07a1`.
+- Frozen Stage 2 release source: `1451210414604b9c47a9645818e24062f67c8c71`.
+- Deterministic archive: `USTAR_FIXED_V1`, SHA-256
+  `754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7`,
+  exactly 21 regular-file members.
+- Provisioning packet, Amendment 2 and Amendment 3 raw SHA-256 values reverified:
+  `27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff`,
+  `bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a`,
+  and `912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32`.
+- Stage 3 trust-boundary commits `20de7f2860a23086b825c1dd2dd25cf53ee3e627`
+  and `ecdbdf3d31e4609db974d15b1f7c649a55e7df39` are ancestors of this pass.
+- Safe-engineering implementation commit: `126ab049321b95141d0ea76119760680daadfed4`.
 
-| Mandatory requirement | Owning interface | Status and evidence | Evidence level | Classification / remaining authority |
+## Qualification and dependency matrix
+
+| Priority | Safe engineering / verification | Genuine qualification | Independent acceptance | Exact remaining blocker and authority |
 |---|---|---|---|---|
-| Accepted scientific source | `backend/automl/v6` accepted R29 source | No accepted source byte changed in this pass. Existing numerical contracts remain the authority. | Existing accepted evidence | **PASS** for unchanged source; semantic changes would require fresh Science acceptance. |
-| Controller import, construction and selected non-fitting methods | R31 isolated launcher | Gates 1–3 are already authorized, executed and consumed. They were not repeated. | Actual isolated execution | **PASS** for their exact 11-module scopes only. |
-| Broker protocol, peer verification and durable write-before-transition custody | `stage2_protocol`, `stage2_journal`, `stage2_offline_session` | Existing structural checks now accept an injected inert HMAC verifier. Durable disposable storage uses canonical chained events, exclusive lock, fsync of file and directory, independently persisted count/tail/content anchor, replay refusal and one-record crash recovery. | Implemented and synthetically verified | **PARTIAL**: genuine deployed peer identity, production verifier/key custody and protected broker journal remain unqualified. |
-| Collector/executor lifecycle, cancellation and terminal evidence | `stage2_offline_session`, `stage2_terminal`, `stage2_evidence`, `stage2_collector_custody` | Protected-journal validation now requires committed `LAUNCH_OBSERVED` before collector arm. Inert process/resource identities and non-success terminal diagnostics are durably bound. A cancellation request preserves the spent reservation but is not treated as terminal proof; a later matching terminal observation closes the slot. No host collection or worker launch occurs. | Implemented and synthetically verified | **BLOCKED** on genuine process/kernel/resource/descendant observations and deployed protected collector operation. |
-| Dataset custody and leakage prevention | `DatasetCustodyExpectation`, `verify_dataset_custody` | Source/target bytes, content commitment, row identities, development/protected non-overlap, split digest and complete non-overlapping validation folds are bound and adversarially tested. | Implemented and synthetically verified | **BLOCKED** on approved authentic dataset provenance, intake/split custody and real pipeline leakage evidence. |
-| Controller-to-coordinator architecture | `controller_qualification.analyze` | Static committed-source analysis confirms the coordinator potential-eager boundary is 32 modules and reaches `modeling_search` and `modeling_executor`. The inert handoff binds run/candidate/source/content/split identities. | Static plus inert substitute | **BLOCKED** on separately authorized protected coordinator-to-boundary execution; no runtime claim. |
-| Evidence replay, legacy identity and full OOF | `historical_replay.recheck_archived_oof` | Schema 1.1 and explicit schema 1.0 diagnostics require pinned complete payloads, distinct execution identities, source/dependency/split manifests, non-overlapping folds, complete development-row coverage, target alignment, class order and current numerical semantics. | Implemented and synthetically verified | **PARTIAL**: authentic source/worker provenance and the explicit legacy admission decision remain missing. Legacy replay never becomes current admission automatically. |
-| Supported integrated runtime | R31 runtime plus current integration modules | R31 qualifies only the isolated 11-module controller scope. The new cross-module rehearsal runs without protected imports. | Partial actual plus synthetic | **BLOCKED** on integrated protected runtime qualification. |
-| Consolidated Science exit | `R30_CONTROLLER_READINESS.md`, `R30_SUBSYSTEM_CONTINUATION_HANDOFF.md` | The source requirement says consolidated independent Science. R31 owner self-review is explicitly `NOT_INDEPENDENT` and does not amend this requirement. | Governance requirement | **BLOCKED** pending independent review or an explicit owner-approved amendment to the governing acceptance contract. |
+| **A — broker infrastructure** | Broker, AF_UNIX peer/signature contracts, durable journal, inert dispatch, disabled units and Option A policy already exist. This pass adds fail-closed seven-role offline bundle verification, exact source/dependency manifest construction and no-overwrite verified staging of all 21 archive members. Synthetic adversarial tests pass. | **Not run.** The Ubuntu VM remains unprovisioned. At observation, `MemAvailable=2392383488` bytes, below the mandatory `8589934592`; swap was not counted. | None | Owner may voluntarily free RAM, then separately authorize/reconfirm only the already bounded provisioning operation at execution time. Protected broker activation and qualification remain a later, exact authorization. |
+| **B — worker/kernel/collector** | Collector resource evidence schema v2 now binds root PID/start time, parent identity, complete descendant chains, one cgroup, CPU/memory counters and peak consistency. PID reuse, escape, cgroup substitution, missing evidence, replay and receipt forgery are synthetically refused. | **Not run.** No worker, process substitute outside tests, protected collector or cgroup workload was launched. | None | Requires accepted A plus a frozen protected B procedure and owner authorization for genuine kernel/cgroup/terminal observations. |
+| **C — dataset custody** | Existing source/target/split commitments, disjoint protected rows, fold coverage, replay and leakage refusal are synthetically verified. The B0 registry records exact metadata-only candidates and leaves hashes null and status `UNADMITTED`. | **Not run.** No real dataset was downloaded, opened, transformed or admitted. | None | Owner must approve source rights and exact acquisition/custody scope for each task before bytes are obtained. |
+| **D — coordinator** | Static committed-source analysis and inert bridge contracts cover the 32-module boundary, identity propagation, budget conservation and refusal semantics. No protected runtime import is used by the new benchmark layer. | **Not run.** Static reachability is not runtime qualification. | None | Requires accepted A/C and separate non-fitting protected coordinator proposal/authorization. R31 cannot be replayed for this. |
+| **E — OOF/replay/legacy** | Existing tests cover fold membership/coverage, class ordering, probability validity, constant predictions, R² scale, undefined ROC-AUC, provenance, numerical replay and metric-version separation. | **Not run.** Synthetic predictions are not authentic OOF evidence. | None | Requires admitted datasets, authorized fits and a recorded owner/Science decision for legacy `metric/1.0`; no silent reinterpretation under `metric/2.0`. |
+| **F — consolidated Science exit** | This matrix separates implementation, static/synthetic proof, genuine qualification and acceptance. Historical R29/R31 identities are preserved. | Cannot precede genuine A–E evidence. | **Not accepted.** Codex cannot self-issue independent Science approval. | Commission independent Science review after genuine receipts exist; the reviewer must explicitly accept or reject the source-backed exit criteria. |
 
-## Connected synthetic rehearsal
+Dependency path: `A deployed custody → B genuine execution evidence`; `C authentic
+custody → D protected non-fitting authority → E authentic OOF/replay`; genuine
+`A–E receipts → F independent Science decision → Stage 3 live authorization`.
+Safe work on C/D/E and Stage 3 contracts is independent of the present A memory
+blocker and is complete for this bounded pass.
 
-The rehearsal connects:
+## Root-cause corrections
 
-`synthetic dataset custody → inert controller handoff → synthetically verified broker frame → durable reservation → collector arm/process observation → terminal and artifact custody → ingest → full-OOF replay`
+1. **Offline release gap:** archive verification previously stopped before safe
+   extraction and could not prove the complete Amendment-2-plus-3 transfer set.
+   `stage2_release_install.py` now verifies seven unique artifact roles through a
+   pinned directory descriptor, rejects links/extras/tampering, constructs strict
+   manifests and stages exact verified bytes only into an existing empty directory.
+   It never deletes, overwrites, restores owners, installs or starts services.
+2. **Collector evidence gap:** a root PID/start time and a cgroup string did not
+   establish descendant custody or real resource-counter coherence. Schema v2 now
+   requires a complete rooted process graph and validates cgroup and counters.
+3. **Stage 3 readiness gap:** no single pure contract described the three pilot
+   tasks, comparator allowlist, normalized budgets, failures and the historical
+   72-fit conflict. The new metadata-only module has no network, process, model or
+   protected runtime imports and refuses any live flags.
 
-It proves interface compatibility, durable ordering, crash recovery, replay
-rejection, identity propagation, failure propagation and current numerical replay
-under inert inputs. It records all of these as false: protected controller
-execution, protected coordinator execution, worker launch, physical fitting,
-genuine authentication, actual qualification and Science acceptance.
+## Stage 3 metadata-only handoff
 
-Focused integration result: 88 tests passed in normal Python and 88 tests passed
-under optimized `-O` Python. The original 81-test baseline remains included.
-The bounded safety selection, adding the R30 committed-source boundary and R31
-preauthorization suite, passed 111 tests in each mode.
+The prospective, unadmitted B0 registry is:
 
-## Exact completion boundary
+| Family | OpenML dataset/version | OpenML task / official split | Target | Metric |
+|---|---|---|---|---|
+| Binary | `credit-g` 31/v1 | 168757 | `class` | ROC-AUC |
+| Multiclass | `covertype` 1596/v4 | 7593 | `class` | log loss |
+| Regression | `california_housing` 43939/v1 | 362423 | `median_house_value` | MAE |
 
-Stage 2 cannot yet receive final owner acceptance. The shortest completion path
-is:
+The comparison allowlist is VIXANA Core, VIXANA Semantic, tuned random forest,
+AutoGluon, FLAML, H2O AutoML and GAMA. Fairness contracts bind task/split,
+metric, seed, CPU, RAM, time and failure accounting. These are interface names,
+not installed or qualified competitors. The historical `8 × 3 × 3 = 72` physical
+fit proposal is explicitly refused because the current authoritative ceiling is
+48 total fold fits. No substitute budget is approved.
 
-1. Select and commit the missing deployment identities, broker service/socket
-   configuration, external one-run signer interface and deployed byte/mount
-   manifest; then qualify the peer verifier and durable broker journal against
-   that exact implementation.
-2. Obtain genuine process/kernel/resource/descendant and collector recovery
-   evidence without broadening the worker workload.
-3. Bind an approved dataset's authentic source/target/split custody and leakage
-   evidence; this necessarily requires a separately authorized real-data scope.
-4. Qualify the 32-module coordinator-to-boundary path under a separately frozen,
-   non-fitting protected-execution proposal.
-5. Decide legacy admission compatibility and verify authentic full-OOF evidence.
-6. Complete consolidated independent Science review, or explicitly amend that
-   governing requirement before owner acceptance.
+Live Stage 3 requires formal Stage 2 acceptance, authentic dataset admission,
+pinned competitor environments, a budget at or below all V6 ceilings, authorized
+signers/tokens and a separately signed execution proposal.
 
-## Unsigned owner decision draft
+## Safe verification
 
-This is a draft for owner consideration, not a decision:
+The inspected bounded selection ran in normal and optimized Python:
 
-> I acknowledge that safe Stage 2 integration engineering is implemented and
-> synthetically verified, but Stage 2 is not yet accepted. I select one governance
-> path: (a) retain the independent-Science exit requirement and commission that
-> review after the protected qualifications above, or (b) explicitly amend the
-> governing Stage 2 acceptance contract to permit attributable owner-led final
-> scientific review, recording the loss of independence. This draft grants no
-> dataset, credential, token, worker, fitting, coordinator or production authority.
+- normal: **358 passed, 704 subtests passed**, 21.93 s pytest / 23.13 s wall;
+- optimized: **358 passed, 704 subtests passed**, 21.99 s pytest / 23.59 s wall;
+- optimized mode emitted the expected single Pytest warning that test-module
+  `assert` statements are disabled under `-O`; all selected tests use framework
+  assertions for their checks.
 
-## Shortest safe Stage 3 sequence after Stage 2 acceptance
+The selection covers broker security, durable ordering/recovery, deployment,
+release archive/install, collector custody, dataset governance, R30 replay and
+protocol evidence, R31 preauthorization/static boundaries, terminal evidence and
+Stage 3 proposal/benchmark contracts. No consumed or protected entrypoint ran.
 
-1. Freeze contracts and dependency identities from the accepted Stage 2 matrix.
-2. Implement static planning and dry-run packaging for the first non-zero fit
-   budget without issuing authority.
-3. Prepare a separately reviewed authorization boundary for genuine verifier,
-   worker and fit operations.
-4. Qualify one minimal synthetic-data physical-fit attempt under that new scope.
-5. Only after its evidence is accepted, add coordinator search/ranking and then
-   separately authorize any real-data scientific work.
+## Installed development tooling
+
+- RTK 1.0.1, source tag v1.0.1 / commit
+  `4ef8730cf3a0dea11c8d64a9b90bc0616fe52100`, user binary only. Global Codex
+  integration was backed up first. The small Git-status comparison measured 0%
+  reduction, so no savings claim is made; raw evidence remains authoritative.
+- Sema 0.9.0, commit `f4dede4bdc57b7b315c3edebcdbdbfee93d5637e`, isolated
+  `uv` environment with `mcp<2` compatibility constraint. Its local sanitized
+  index contains only approved tracked source/tests/docs; 89 files and 884 chunks,
+  peak index RSS 1,015,444 KiB. No service remains active.
+- Codex Token Saver 0.1.0, commit
+  `41e0815520e294c74f9ce9f33b6aaddc71f0407e`, installed only as a user skill;
+  repository and global Vixana instructions were preserved. Discovery begins in
+  a new Codex session. No global defaults or external provider were enabled.
+
+## Exact owner decisions still needed
+
+There is no safe-engineering approval loop left in this pass. The next decisions
+occur only at real authority boundaries:
+
+1. When the host independently satisfies all Amendment-2 resource and identity
+   gates, approve/reconfirm the bounded VM provisioning and inactive installation
+   run. A failed gate means stop, not substitution or cleanup.
+2. After inactive installation evidence is reviewed, authorize a frozen genuine A
+   broker qualification. B/D/E protected scopes remain separately authorized.
+3. Approve source rights and custody for each selected real dataset before any
+   download. Later approve the fit budget and legacy-admission disposition.
+4. Commission the independent Science decision only after genuine A–E evidence.
