@@ -28,7 +28,8 @@ from tools.release_engineering.stage2_deployment import (
     run_live_preflight, ubuntu_2404_owner_input_config,
 )
 from tools.release_engineering.stage2_deployment_manifest import (
-    generate_deployment_manifest, manifest_bytes,
+    APPROVED_SOURCE_PATHS, REQUIRED_DEPENDENCIES, generate_deployment_manifest,
+    manifest_bytes,
 )
 from tools.release_engineering.stage2_external_signer import (
     attach_detached_signature, construct_external_signing_request,
@@ -555,6 +556,22 @@ class ManifestAndBoundaryTests(unittest.TestCase):
             self.assertEqual(compared['measurements']['python_sha256']['status'],
                              'MISMATCH')
             self.assertEqual(compared['live_preflight_status'], 'REFUSED')
+
+    def test_deployed_import_closure_and_runtime_dependencies_are_allowlisted(self):
+        required_sources = {
+            'tools/release_engineering/__init__.py',
+            'backend/__init__.py',
+            'backend/automl/__init__.py',
+            'backend/automl/v6/__init__.py',
+            'backend/automl/v6/authorization.py',
+            'backend/automl/v6/contracts.py',
+            'backend/automl/v6/lineage.py',
+            'backend/automl/v6/metric_registry.py',
+            'backend/automl/v6/policies.py',
+        }
+        self.assertTrue(required_sources.issubset(APPROVED_SOURCE_PATHS))
+        self.assertEqual(REQUIRED_DEPENDENCIES,
+                         ('python', 'cryptography', 'rfc8785'))
 
     def test_fresh_process_imports_no_controller_coordinator_or_private_key_loader(self):
         code = r'''

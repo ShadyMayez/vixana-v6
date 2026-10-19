@@ -19,6 +19,7 @@ from .stage2_deployment import (
 
 MANIFEST_SCHEMA = 'vixana.stage2.deployment-identity-manifest/3'
 APPROVED_SOURCE_PATHS = (
+    'tools/release_engineering/__init__.py',
     'tools/release_engineering/stage2_broker_adapter.py',
     'tools/release_engineering/stage2_broker_service.py',
     'tools/release_engineering/stage2_deployment.py',
@@ -30,9 +31,17 @@ APPROVED_SOURCE_PATHS = (
     'tools/release_engineering/stage2_broker_plan.py',
     'tools/release_engineering/stage2_resource_profile.py',
     'backend/automl/v6/canonical.py',
+    'backend/__init__.py',
+    'backend/automl/__init__.py',
+    'backend/automl/v6/__init__.py',
+    'backend/automl/v6/authorization.py',
+    'backend/automl/v6/contracts.py',
+    'backend/automl/v6/lineage.py',
+    'backend/automl/v6/metric_registry.py',
+    'backend/automl/v6/policies.py',
     'docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json',
 )
-REQUIRED_DEPENDENCIES = ('python', 'cryptography')
+REQUIRED_DEPENDENCIES = ('python', 'cryptography', 'rfc8785')
 _HEX40 = re.compile(r'[0-9a-f]{40}\Z')
 _HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 _OBSERVED_FIELDS = {
