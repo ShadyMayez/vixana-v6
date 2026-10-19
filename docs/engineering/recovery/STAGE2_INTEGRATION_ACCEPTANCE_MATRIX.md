@@ -1,6 +1,6 @@
 # Vixana V6 Stage 2 A–F engineering and acceptance matrix
 
-Date: 2026-10-19  
+Date: 2026-10-19
 Disposition: `SAFE_ENGINEERING_COMPLETE_FOR_THIS_PASS__GENUINE_STAGE2_NOT_ACCEPTED`
 
 This is the single authoritative matrix for the consolidated A–F safe-engineering
@@ -56,6 +56,12 @@ blocker and is complete for this bounded pass.
    tasks, comparator allowlist, normalized budgets, failures and the historical
    72-fit conflict. The new metadata-only module has no network, process, model or
    protected runtime imports and refuses any live flags.
+
+The corrections in commit `126ab049321b95141d0ea76119760680daadfed4` are not
+members of the already frozen `1451210` archive. They are reviewed local
+engineering input to a future release identity; the accepted archive was not
+silently changed, and deploying these bytes requires a new exact release/transfer
+authorization.
 
 ## Stage 3 metadata-only handoff
 
