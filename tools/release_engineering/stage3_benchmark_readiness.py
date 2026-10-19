@@ -16,6 +16,10 @@ from typing import Mapping, Sequence
 TASK_SCHEMA = "vixana.stage3.benchmark-task/1"
 PLAN_SCHEMA = "vixana.stage3.benchmark-dry-run/1"
 FAILURE_SCHEMA = "vixana.stage3.benchmark-failure/1"
+LADDER_SCHEMA = "vixana.stage3.benchmark-ladder/1"
+
+MAX_PRIMITIVE_FITS_PER_EXPERIMENT = 24
+CURRENT_AUTHORIZED_PHYSICAL_FITS = 0
 
 ALLOWED_FAMILIES = ("binary_classification", "multiclass_classification", "regression")
 ALLOWED_COMPARATORS = (
@@ -141,10 +145,58 @@ class NormalizedBudget:
         if min(self.time_limit_seconds, self.memory_limit_mb, self.cpu_cores,
                self.max_total_fold_fits) <= 0 or self.seed < 0:
             raise BenchmarkContractError("budget is outside the dry-run domain")
-        if self.max_total_fold_fits > 48:
+        if self.max_total_fold_fits > MAX_PRIMITIVE_FITS_PER_EXPERIMENT:
             raise BenchmarkExecutionRefused(
-                "fold-fit budget exceeds authoritative V6 ceiling of 48"
+                "per-task fold-fit proposal exceeds scientific ceiling of 24"
             )
+
+
+@dataclass(frozen=True)
+class BenchmarkLadderPhase:
+    phase_id: str
+    description: str
+    planned_task_count: int
+    maximum_task_count: int
+    openml_suite_ids: tuple[int, ...]
+    admission_status: str = "UNADMITTED_PLANNING_ONLY"
+
+    def __post_init__(self) -> None:
+        if self.phase_id not in ("B0", "B1", "B2", "B3"):
+            raise BenchmarkContractError("unknown benchmark ladder phase")
+        if (type(self.planned_task_count) is not int
+                or type(self.maximum_task_count) is not int
+                or not 0 < self.planned_task_count <= self.maximum_task_count):
+            raise BenchmarkContractError("invalid benchmark task envelope")
+        if (type(self.openml_suite_ids) is not tuple
+                or any(type(item) is not int or item <= 0
+                       for item in self.openml_suite_ids)):
+            raise BenchmarkContractError("invalid OpenML suite identities")
+        if self.admission_status != "UNADMITTED_PLANNING_ONLY":
+            raise BenchmarkExecutionRefused("benchmark phase is not admitted")
+
+    def primitive(self) -> dict[str, object]:
+        return {
+            "schema": LADDER_SCHEMA,
+            "phase_id": self.phase_id,
+            "description": self.description,
+            "planned_task_count": self.planned_task_count,
+            "maximum_task_count": self.maximum_task_count,
+            "openml_suite_ids": list(self.openml_suite_ids),
+            "admission_status": self.admission_status,
+        }
+
+
+def benchmark_ladder() -> tuple[BenchmarkLadderPhase, ...]:
+    """Return the non-executing B0–B3 plan without resolving dataset bytes."""
+    return (
+        BenchmarkLadderPhase("B0", "three-family pilot", 3, 3, ()),
+        BenchmarkLadderPhase("B1", "development and ablation ladder", 19, 19, ()),
+        BenchmarkLadderPhase("B2", "historical AutoGluon comparison", 50, 50, ()),
+        BenchmarkLadderPhase(
+            "B3", "prospective AMLB classification 271 plus regression 269",
+            104, 104, (271, 269),
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -207,16 +259,39 @@ class DryRunBenchmarkPlan:
         })
 
 
-def reconcile_historical_fit_proposal(*, candidates: int, folds: int, tasks: int) -> int:
-    """Validate a historical physical-fit count against the current V6 ceiling."""
+def historical_fit_proposal_summary(*, candidates: int, folds: int,
+                                    tasks: int) -> dict[str, object]:
+    """Describe the old campaign without granting any execution authority."""
     if any(type(value) is not int or value <= 0 for value in (candidates, folds, tasks)):
         raise BenchmarkContractError("positive integer fit dimensions required")
-    total = candidates * folds * tasks
-    if total > 48:
+    per_task = candidates * folds
+    return {
+        "candidates_per_task": candidates,
+        "folds_per_candidate": folds,
+        "tasks": tasks,
+        "primitive_fits_per_task": per_task,
+        "campaign_primitive_fits": per_task * tasks,
+        "per_experiment_ceiling": MAX_PRIMITIVE_FITS_PER_EXPERIMENT,
+        "currently_authorized_physical_fits": CURRENT_AUTHORIZED_PHYSICAL_FITS,
+        "status": "PLANNING_ONLY_NOT_AUTHORIZED",
+    }
+
+
+def reconcile_historical_fit_proposal(*, candidates: int, folds: int, tasks: int) -> int:
+    """Always refuse the historical campaign while physical authority is zero."""
+    summary = historical_fit_proposal_summary(
+        candidates=candidates, folds=folds, tasks=tasks,
+    )
+    per_task = summary["primitive_fits_per_task"]
+    total = summary["campaign_primitive_fits"]
+    if per_task > MAX_PRIMITIVE_FITS_PER_EXPERIMENT:
         raise BenchmarkExecutionRefused(
-            f"historical proposal requires {total} physical fold fits; current ceiling is 48"
+            f"proposal requires {per_task} fits per task; per-experiment ceiling is 24"
         )
-    return total
+    raise BenchmarkExecutionRefused(
+        f"historical proposal records {total} campaign fits ({per_task} per task); "
+        "current physical-fit authority is zero"
+    )
 
 
 def build_safe_b0_dry_run(

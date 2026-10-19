@@ -24,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.automl.v6.contracts import MetricDirection, MetricSpec, TaskSpec, TaskType
 from tools.release_engineering.stage3_proposal import (
+    CURRENT_AUTHORIZED_PHYSICAL_FITS,
     FitBudgetSpec,
     Stage2AcceptanceAttestation,
     Stage2PriorityReceipt,
@@ -109,6 +110,7 @@ class Stage3TrustBoundaryAndAdmissionTests(unittest.TestCase):
         budget2 = sample_budget()
         self.assertEqual(budget1.digest, budget2.digest)
         self.assertEqual(len(budget1.digest), 64)
+        self.assertEqual(CURRENT_AUTHORIZED_PHYSICAL_FITS, 0)
 
     def test_fit_budget_overflow_and_invalid_types_refused(self):
         # time limit ceiling 240
@@ -129,6 +131,10 @@ class Stage3TrustBoundaryAndAdmissionTests(unittest.TestCase):
         # max folds ceiling 10
         with self.assertRaises(Stage3ValidationError):
             FitBudgetSpec(time_limit_seconds=120, memory_limit_mb=512, cpu_core_limit=1, max_trials=10, max_candidate_fits=5, max_folds_per_candidate=11)
+        # Per-task primitive-fit proposals cannot exceed scientific authority's
+        # global per-experiment ceiling of 24.
+        with self.assertRaises(Stage3ValidationError):
+            FitBudgetSpec(time_limit_seconds=120, memory_limit_mb=512, cpu_core_limit=1, max_trials=10, max_candidate_fits=5, max_folds_per_candidate=4, max_total_fold_fits=25)
         # negative / non-int
         with self.assertRaises(Stage3ValidationError):
             FitBudgetSpec(time_limit_seconds=0, memory_limit_mb=512, cpu_core_limit=1, max_trials=10, max_candidate_fits=5, max_folds_per_candidate=2)

@@ -6,20 +6,24 @@ import unittest
 
 from tools.release_engineering.stage3_benchmark_readiness import (
     ALLOWED_COMPARATORS,
+    CURRENT_AUTHORIZED_PHYSICAL_FITS,
     BenchmarkContractError,
     BenchmarkExecutionRefused,
     DryRunBenchmarkPlan,
     FailureRecord,
     NormalizedBudget,
     build_safe_b0_dry_run,
+    benchmark_ladder,
+    historical_fit_proposal_summary,
     proposed_b0_registry,
     reconcile_historical_fit_proposal,
 )
+from tools.release_engineering.stage3_proposal import MAX_TOTAL_FOLD_FITS
 
 
 class Stage3BenchmarkReadinessTests(unittest.TestCase):
     def budget(self):
-        return NormalizedBudget(240, 1024, 2, 20261019, 48)
+        return NormalizedBudget(240, 1024, 2, 20261019, 24)
 
     def test_three_task_registry_is_exact_and_unadmitted(self):
         tasks = proposed_b0_registry()
@@ -47,10 +51,45 @@ class Stage3BenchmarkReadinessTests(unittest.TestCase):
             )
 
     def test_historical_72_fit_proposal_and_budget_overflow_are_refused(self):
-        with self.assertRaisesRegex(BenchmarkExecutionRefused, "requires 72"):
+        summary = historical_fit_proposal_summary(candidates=8, folds=3, tasks=3)
+        self.assertEqual(summary["primitive_fits_per_task"], 24)
+        self.assertEqual(summary["campaign_primitive_fits"], 72)
+        self.assertEqual(summary["currently_authorized_physical_fits"], 0)
+        self.assertEqual(CURRENT_AUTHORIZED_PHYSICAL_FITS, 0)
+        with self.assertRaisesRegex(BenchmarkExecutionRefused, "72 campaign fits"):
             reconcile_historical_fit_proposal(candidates=8, folds=3, tasks=3)
         with self.assertRaises(BenchmarkExecutionRefused):
-            NormalizedBudget(240, 1024, 2, 1, 49)
+            NormalizedBudget(240, 1024, 2, 1, 25)
+
+    def test_b0_to_b3_ladder_is_metadata_only_and_pinned(self):
+        ladder = benchmark_ladder()
+        self.assertEqual([phase.phase_id for phase in ladder], ["B0", "B1", "B2", "B3"])
+        self.assertEqual([phase.planned_task_count for phase in ladder], [3, 19, 50, 104])
+        self.assertEqual(ladder[-1].openml_suite_ids, (271, 269))
+        self.assertTrue(all(phase.admission_status == "UNADMITTED_PLANNING_ONLY"
+                            for phase in ladder))
+
+    def test_budget_constants_match_scientific_authority_statically(self):
+        path = Path("backend/automl/v6/trial_authority.py")
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        values = {}
+        for node in tree.body:
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+                if isinstance(target, ast.Name) and target.id in {
+                    "MAX_EXPERIMENT_FITS", "AUTHORIZED_STEP_IDS_FOR_PHYSICAL_FIT",
+                }:
+                    if (isinstance(node.value, ast.Call)
+                            and isinstance(node.value.func, ast.Name)
+                            and node.value.func.id == "set"
+                            and not node.value.args and not node.value.keywords):
+                        values[target.id] = set()
+                    else:
+                        values[target.id] = ast.literal_eval(node.value)
+        self.assertEqual(values["MAX_EXPERIMENT_FITS"], 24)
+        self.assertEqual(values["AUTHORIZED_STEP_IDS_FOR_PHYSICAL_FIT"], set())
+        self.assertEqual(MAX_TOTAL_FOLD_FITS, 24)
+        self.assertEqual(CURRENT_AUTHORIZED_PHYSICAL_FITS, 0)
 
     def test_comparator_and_failure_contracts_fail_closed(self):
         plan = build_safe_b0_dry_run(budget=self.budget())

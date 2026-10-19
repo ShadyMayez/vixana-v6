@@ -33,16 +33,20 @@ _STAGE3_SCHEMA = "vixana.stage3.proposal/1.0"
 _ENVELOPE_SCHEMA = "vixana.stage3.envelope/1.0"
 _SYNTHETIC_FIXTURE_MARKER = "DISPOSABLE_SYNTHETIC_TEST_FIXTURE_DO_NOT_USE_IN_PROD"
 
-# Authoritative ceilings reconciled with existing VIXANA V6 scientific contracts
+# Proposal ceilings reconciled with existing VIXANA V6 scientific contracts
 # (trial_authority.py: MAX_EXPERIMENT_DURATION_SECONDS=240.0, MAX_EXPERIMENT_FITS=24;
 #  stage2_resource_profile.py: STAGE2_AGGREGATE_MEMORY_BYTES=1024*1024*1024, STAGE2_TASKS_MAX=16, STAGE2_THREAD_LIMIT=1)
+# These values only constrain a dry-run proposal. They do not grant primitive-fit
+# authority. The current scientific authority has no physical-fit-enabled step,
+# so the independently authorized physical-fit ceiling remains zero.
 MAX_TIME_LIMIT_SECONDS = 240
 MAX_MEMORY_LIMIT_MB = 1024
 MAX_CPU_CORES = 2
 MAX_TRIALS_PER_RUN = 24
 MAX_CANDIDATE_FITS = 16
 MAX_FOLDS = 10
-MAX_TOTAL_FOLD_FITS = 48
+MAX_TOTAL_FOLD_FITS = 24
+CURRENT_AUTHORIZED_PHYSICAL_FITS = 0
 
 ALLOWED_ESTIMATORS = (
     "logistic_regression",
@@ -82,7 +86,7 @@ class FitBudgetSpec:
     max_trials: int
     max_candidate_fits: int
     max_folds_per_candidate: int
-    max_total_fold_fits: int = 48
+    max_total_fold_fits: int = 24
 
     def __post_init__(self):
         for name, val in (
