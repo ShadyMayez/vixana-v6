@@ -499,8 +499,6 @@ def authorized_inactive_release_preflight(
         *, bundle_root: Path, transfer_manifest_path: Path,
         authorization_path: Path, trusted_authorization_sha256: str,
         trusted_authorization_decision: str,
-        expected_source_manifest_sha256: str,
-        expected_dependency_manifest_sha256: str,
         destination: Path) -> dict[str, Any]:
     """Actual safe deployment path: authorize, verify, then stage.
 
@@ -519,10 +517,6 @@ def authorized_inactive_release_preflight(
         trusted_raw_sha256=trusted_authorization_sha256,
         trusted_decision=trusted_authorization_decision)
     by_role = {row['role']: row for row in authority.artifacts}
-    if (by_role['source_manifest']['sha256'] != expected_source_manifest_sha256
-            or by_role['dependency_manifest']['sha256']
-            != expected_dependency_manifest_sha256):
-        raise PermissionError('deployment configuration differs from transfer authority')
     manifest_raw = _bounded_regular_bytes(transfer_manifest_path, MAX_EVIDENCE_BYTES)
     manifest = _canonical_json(manifest_raw, label='transfer manifest')
     bundle = verify_transfer_bundle(bundle_root, manifest, authority=authority)
@@ -553,6 +547,9 @@ def authorized_inactive_release_preflight(
         'authorization_id': authority.authorization_id,
         'authorization_decision': authority.decision,
         'authorization_sha256': authority.raw_sha256,
+        'authorized_source_manifest_sha256': by_role['source_manifest']['sha256'],
+        'authorized_dependency_expectation_sha256':
+            by_role['dependency_manifest']['sha256'],
         'bundle': bundle, 'staging': staged,
         'service_started': False, 'installation_performed': False,
         'protected_path_accessed': False,

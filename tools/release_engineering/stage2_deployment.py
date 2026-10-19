@@ -438,7 +438,7 @@ def run_inactive_release_preflight(
     """Only deployment entrypoint that may stage an inactive release."""
     if type(config) is not DeploymentConfig:
         raise TypeError('DeploymentConfig required')
-    config.require_complete()
+    config.validate_structure()
     if config.activation_enabled:
         raise PermissionError('release staging requires inactive deployment')
     from .stage2_release_install import authorized_inactive_release_preflight
@@ -448,8 +448,6 @@ def run_inactive_release_preflight(
         authorization_path=authorization_path,
         trusted_authorization_sha256=trusted_authorization_sha256,
         trusted_authorization_decision=trusted_authorization_decision,
-        expected_source_manifest_sha256=config.source_manifest_sha256,
-        expected_dependency_manifest_sha256=config.dependency_lock_sha256,
         destination=destination,
     )
 

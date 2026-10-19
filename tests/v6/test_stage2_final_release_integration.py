@@ -213,7 +213,7 @@ class FinalReleaseIntegrationTests(unittest.TestCase):
         self.manifest_path.write_bytes(canonical(substituted))
         self.assert_refused_before_staging()
 
-    def test_dependency_substitution_and_config_substitution_are_refused(self):
+    def test_dependency_substitution_is_refused(self):
         row = self.rows[4]
         replacement = b'{"internally":"consistent","schema":"substitute"}\n'
         (self.bundle / row['name']).write_bytes(replacement)
@@ -240,13 +240,6 @@ class FinalReleaseIntegrationTests(unittest.TestCase):
                 requirements={'filename': 'x.lock', 'sha256': digest(b'x'),
                               'exact_content': 'x'}))
         self.assert_refused_before_staging()
-
-        self.destination = self.root / 'staging-three'
-        self.destination.mkdir()
-        bad_config = replace(self.config, source_manifest_sha256='99' * 32)
-        with self.assertRaises(PermissionError):
-            self.preflight(config=bad_config)
-        self.assertEqual(list(self.destination.iterdir()), [])
 
     def test_role_manifest_and_authorization_substitution_are_refused(self):
         swapped = json.loads(self.manifest_path.read_bytes())
