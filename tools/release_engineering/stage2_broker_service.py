@@ -19,7 +19,7 @@ from typing import Any, Callable
 from .stage2_broker_adapter import AuthenticatedBrokerAdapter, InertDispatchRecorder
 from .stage2_deployment import (
     DeploymentConfig, load_deployment_config, render_systemd_service,
-    run_live_preflight,
+    render_systemd_socket, run_live_preflight,
 )
 from .stage2_journal import ProtectedBrokerJournal
 from .stage2_protocol import Ed25519PeerVerifier
@@ -172,7 +172,57 @@ def bind_protected_listener(config: DeploymentConfig) -> BoundListener:
         raise
 
 
-def run_protected_service(config: DeploymentConfig, *, activation_digest: str) -> dict[str, Any]:
+def adopt_systemd_listener(config: DeploymentConfig) -> socket.socket:
+    """Adopt exactly one systemd-owned AF_UNIX listener from descriptor 3."""
+    return _adopt_systemd_listener(
+        config, expected_path=config.socket_path, descriptor=3,
+        environment=dict(os.environ), enforce_metadata=True)
+
+
+def adopt_systemd_listener_for_disposable_test(
+        config: DeploymentConfig, *, socket_path: Path, descriptor: int,
+        environment: dict[str, str]) -> socket.socket:
+    """Exercise socket activation without using the protected runtime path."""
+    return _adopt_systemd_listener(
+        config, expected_path=Path(socket_path), descriptor=descriptor,
+        environment=environment, enforce_metadata=False)
+
+
+def _adopt_systemd_listener(
+        config: DeploymentConfig, *, expected_path: Path, descriptor: int,
+        environment: dict[str, str], enforce_metadata: bool) -> socket.socket:
+    config.require_complete()
+    if config.activation_enabled is not True:
+        raise PermissionError('inactive deployment cannot adopt broker socket')
+    expected = {
+        'LISTEN_PID': str(os.getpid()), 'LISTEN_FDS': '1',
+        'LISTEN_FDNAMES': 'stage2-broker',
+    }
+    if (type(environment) is not dict
+            or any(environment.get(name) != value for name, value in expected.items())
+            or type(descriptor) is not int or descriptor < 0):
+        raise PermissionError('exact systemd socket-activation identity required')
+    adopted = socket.fromfd(descriptor, socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        if (adopted.family != socket.AF_UNIX
+                or adopted.type & socket.SOCK_STREAM != socket.SOCK_STREAM
+                or adopted.getsockname() != str(expected_path)
+                or adopted.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1):
+            raise PermissionError('systemd listener differs from configured AF_UNIX socket')
+        if enforce_metadata:
+            info = expected_path.lstat()
+            if (not stat.S_ISSOCK(info.st_mode) or info.st_uid != config.broker_uid
+                    or info.st_gid != config.socket_gid
+                    or stat.S_IMODE(info.st_mode) != 0o660):
+                raise PermissionError('systemd broker socket metadata mismatch')
+        return adopted
+    except BaseException:
+        adopted.close()
+        raise
+
+
+def run_protected_service(config: DeploymentConfig, *, activation_digest: str,
+                          systemd_socket: bool = False) -> dict[str, Any]:
     """Run one inert-dispatch request after explicit protected preflight."""
     config.require_complete()
     if (config.activation_enabled is not True
@@ -180,7 +230,9 @@ def run_protected_service(config: DeploymentConfig, *, activation_digest: str) -
             or activation_digest != config.activation_digest):
         raise PermissionError('exact activated deployment digest required')
     unit = render_systemd_service(config, active=True)
-    preflight = run_live_preflight(config, service_unit=unit, authorized=True)
+    socket_unit = render_systemd_socket(config, active=True)
+    preflight = run_live_preflight(
+        config, service_unit=unit, socket_unit=socket_unit, authorized=True)
     if preflight['status'] != 'PASS':
         raise PermissionError('live deployment preflight refused service start')
     stop = threading.Event()
@@ -192,13 +244,21 @@ def run_protected_service(config: DeploymentConfig, *, activation_digest: str) -
     for signum in (signal.SIGTERM, signal.SIGINT):
         previous[signum] = signal.signal(signum, request_stop)
     bound_listener = None
+    adopted_listener = None
     try:
         with ProtectedBrokerJournal(config.policy()) as journal:
             service = BrokerService(
                 config=config, journal=journal, dispatcher=InertDispatchRecorder())
-            bound_listener = bind_protected_listener(config)
-            return service.serve_listener_once(bound_listener.listener, stop_event=stop)
+            if systemd_socket:
+                adopted_listener = adopt_systemd_listener(config)
+                listener = adopted_listener
+            else:
+                bound_listener = bind_protected_listener(config)
+                listener = bound_listener.listener
+            return service.serve_listener_once(listener, stop_event=stop)
     finally:
+        if adopted_listener is not None:
+            adopted_listener.close()
         if bound_listener is not None:
             bound_listener.close()
         for signum, handler in previous.items():
@@ -210,12 +270,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--config', required=True, type=Path)
     parser.add_argument('--activate', action='store_true')
     parser.add_argument('--activation-digest')
+    parser.add_argument('--systemd-socket', action='store_true')
     args = parser.parse_args(argv)
     try:
         config = load_deployment_config(args.config)
         if not args.activate:
             return 3
-        run_protected_service(config, activation_digest=args.activation_digest)
+        run_protected_service(
+            config, activation_digest=args.activation_digest,
+            systemd_socket=args.systemd_socket)
         return 0
     except (OSError, PermissionError, TypeError, ValueError):
         return 2

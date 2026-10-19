@@ -25,10 +25,15 @@ from .stage2_broker_plan import (
 )
 
 
-CONFIG_SCHEMA = 'vixana.stage2.broker-deployment/1'
-PREFLIGHT_SCHEMA = 'vixana.stage2.broker-live-preflight/1'
+CONFIG_SCHEMA = 'vixana.stage2.broker-deployment/2'
+PREFLIGHT_SCHEMA = 'vixana.stage2.broker-live-preflight/2'
+TARGET_OS_ID = 'ubuntu'
+TARGET_OS_VERSION_ID = '24.04'
+TARGET_DEPLOYMENT_KIND = 'dedicated-vm'
 SOCKET_ROOT = Path('/run/vixana-stage2')
 CONFIG_ROOT = Path('/etc/vixana-stage2')
+SYSTEMD_ROOT = Path('/etc/systemd/system')
+TMPFILES_ROOT = Path('/etc/tmpfiles.d')
 PROTECTED_BROKER_ANCHOR = PROTECTED_RUN_PARENT / 'broker.commit.json'
 JOURNAL_ACCESS_MODE = 'EXPLICIT_ROOT_BROKER_PROCESS'
 MAX_CONFIG_BYTES = 65_536
@@ -46,7 +51,8 @@ _FIELDS = {
     'supervisor_inbox', 'broker_journal', 'broker_anchor',
     'journal_access_mode', 'journal_mount_point', 'expected_filesystem_type',
     'expected_mount_options_sha256', 'requires_systemd', 'requires_cgroup_v2',
-    'activation_enabled',
+    'activation_enabled', 'target_os_id', 'target_os_version_id',
+    'target_deployment_kind',
 }
 _OWNER_FIELDS = (
     'service_name', 'config_path', 'broker_uid', 'broker_gid', 'supervisor_uid',
@@ -62,7 +68,9 @@ _LIVE_OBSERVATION_FIELDS = {
     'broker_identity', 'source_manifest_sha256', 'dependency_manifest_sha256',
     'python_sha256', 'journal_parent_metadata', 'socket_parent_metadata',
     'journal_files_metadata', 'installed_service_unit_sha256',
-    'systemd_fragment_path', 'journal_mount',
+    'installed_socket_unit_sha256', 'installed_tmpfiles_sha256',
+    'systemd_fragment_path', 'systemd_socket_fragment_path', 'journal_mount',
+    'os_release', 'virtualization',
 }
 
 
@@ -121,6 +129,9 @@ class DeploymentConfig:
     journal_access_mode: str = JOURNAL_ACCESS_MODE
     requires_systemd: bool = True
     requires_cgroup_v2: bool = True
+    target_os_id: str = TARGET_OS_ID
+    target_os_version_id: str = TARGET_OS_VERSION_ID
+    target_deployment_kind: str = TARGET_DEPLOYMENT_KIND
 
     @classmethod
     def from_bytes(cls, raw: bytes) -> 'DeploymentConfig':
@@ -184,6 +195,9 @@ class DeploymentConfig:
             journal_access_mode=value['journal_access_mode'],
             requires_systemd=value['requires_systemd'],
             requires_cgroup_v2=value['requires_cgroup_v2'],
+            target_os_id=value['target_os_id'],
+            target_os_version_id=value['target_os_version_id'],
+            target_deployment_kind=value['target_deployment_kind'],
         )
         config.validate_structure()
         return config
@@ -209,6 +223,9 @@ class DeploymentConfig:
         if (type(self.activation_enabled) is not bool
                 or self.journal_access_mode != JOURNAL_ACCESS_MODE
                 or self.requires_systemd is not True or self.requires_cgroup_v2 is not True
+                or self.target_os_id != TARGET_OS_ID
+                or self.target_os_version_id != TARGET_OS_VERSION_ID
+                or self.target_deployment_kind != TARGET_DEPLOYMENT_KIND
                 or self.release_root != PROTECTED_RELEASE_ROOT
                 or self.python_path != PROTECTED_PYTHON
                 or self.run_parent != PROTECTED_RUN_PARENT
@@ -295,6 +312,20 @@ class DeploymentConfig:
         return policy
 
 
+def ubuntu_2404_owner_input_config() -> DeploymentConfig:
+    """Return the canonical non-operational template with no invented inputs."""
+    return DeploymentConfig(
+        service_name=None, config_path=None, broker_uid=None, broker_gid=None,
+        supervisor_uid=None, supervisor_gid=None, worker_uid=None, worker_gid=None,
+        owner_uid=None, socket_path=None, socket_gid=None,
+        supervisor_public_key_hex=None, source_manifest_path=None,
+        source_manifest_sha256=None, dependency_manifest_path=None,
+        dependency_lock_sha256=None, deployed_python_sha256=None,
+        activation_digest=None, fold_plan_digests=None, journal_mount_point=None,
+        expected_filesystem_type=None, expected_mount_options_sha256=None,
+    )
+
+
 def _optional_release_file(value: Any) -> Path | None:
     if value is None:
         return None
@@ -339,13 +370,17 @@ def render_systemd_service(config: DeploymentConfig, *, active: bool = False) ->
                  + "); from tools.release_engineering.stage2_broker_service import main; "
                    "raise SystemExit(main())")
     argv = [str(config.python_path), '-I', '-B', '-c', bootstrap,
-            '--config', str(config.config_path)]
+            '--config', str(config.config_path), '--systemd-socket']
     if active:
         argv += ['--activate', '--activation-digest', config.activation_digest]
     exec_start = ' '.join(_systemd_escape_argument(value) for value in argv)
     lines = [
-        '[Unit]', 'Description=Vixana Stage 2 inactive authenticated broker',
-        'After=local-fs.target', '', '[Service]', 'Type=simple',
+        '[Unit]', ('Description=Vixana Stage 2 authenticated broker'
+                   if active else
+                   'Description=Vixana Stage 2 inactive authenticated broker'),
+        'After=local-fs.target', f'Requires={systemd_socket_unit_name(config)}',
+        f'After={systemd_socket_unit_name(config)}', '', '[Service]', 'Type=simple',
+        f'Sockets={systemd_socket_unit_name(config)}',
         f'User={config.broker_uid}', f'Group={config.broker_gid}',
         f'ExecStart={exec_start}', 'NoNewPrivileges=yes', 'PrivateNetwork=yes',
         'ProtectSystem=strict', 'ProtectHome=yes', 'ProtectControlGroups=yes',
@@ -354,9 +389,46 @@ def render_systemd_service(config: DeploymentConfig, *, active: bool = False) ->
         f'ReadWritePaths={config.run_parent} {SOCKET_ROOT}',
         'Restart=no', 'TimeoutStopSec=10s', '',
     ]
-    if active:
-        lines.extend(('[Install]', 'WantedBy=multi-user.target', ''))
     return '\n'.join(lines).encode('utf-8')
+
+
+def systemd_socket_unit_name(config: DeploymentConfig) -> str:
+    config.require_complete()
+    return config.service_name[:-len('.service')] + '.socket'
+
+
+def render_systemd_socket(config: DeploymentConfig, *, active: bool = False) -> bytes:
+    """Render a socket-activation unit; the review form cannot be started."""
+    config.require_complete()
+    if type(active) is not bool or active and not config.activation_enabled:
+        raise PermissionError('active socket rendering requires approved activation configuration')
+    lines = [
+        '[Unit]', 'Description=Vixana Stage 2 authenticated broker socket',
+    ]
+    if not active:
+        lines.append('RefuseManualStart=yes')
+    lines.extend((
+        '', '[Socket]', f'ListenStream={config.socket_path}',
+        f'SocketUser={config.broker_uid}', f'SocketGroup={config.socket_gid}',
+        'SocketMode=0660', 'DirectoryMode=0750', 'Accept=no',
+        f'Service={config.service_name}', 'FileDescriptorName=stage2-broker',
+        'RemoveOnStop=yes', '',
+    ))
+    if active:
+        lines.extend(('[Install]', 'WantedBy=sockets.target', ''))
+    return '\n'.join(lines).encode('utf-8')
+
+
+def render_tmpfiles_config(config: DeploymentConfig) -> bytes:
+    """Render reviewed runtime-directory metadata without creating it."""
+    config.require_complete()
+    return (f'd {SOCKET_ROOT} 0750 {config.broker_uid} {config.socket_gid} -\n'
+            .encode('utf-8'))
+
+
+def tmpfiles_name(config: DeploymentConfig) -> str:
+    config.require_complete()
+    return config.service_name[:-len('.service')] + '.conf'
 
 
 def _systemd_escape_argument(value: str) -> str:
@@ -396,6 +468,7 @@ def load_deployment_config(path: Path) -> DeploymentConfig:
 
 
 def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
+                       socket_unit: bytes,
                        authorized: bool = False) -> dict[str, Any]:
     """Inspect only explicit deployment paths after separate authorization."""
     if authorized is not True:
@@ -403,6 +476,7 @@ def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
     config.require_complete()
     observations = collect_live_observations(config)
     return evaluate_live_preflight(config, service_unit=service_unit,
+                                   socket_unit=socket_unit,
                                    observations=observations)
 
 
@@ -417,6 +491,8 @@ def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
         'systemd_run': Path('/usr/bin/systemd-run').is_file(),
         'cgroup_v2': Path('/sys/fs/cgroup/cgroup.controllers').is_file(),
         'broker_identity': os.geteuid() == config.broker_uid and os.getegid() == config.broker_gid,
+        'os_release': _read_os_release(),
+        'virtualization': _detect_virtualization(),
     }
     for label, path, expected in (
         ('source_manifest', config.source_manifest_path, config.source_manifest_sha256),
@@ -435,21 +511,31 @@ def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
         and socket_parent.st_gid == config.socket_gid
         and stat.S_IMODE(socket_parent.st_mode) == 0o750)
     observations['journal_files_metadata'] = _journal_pair_metadata(config)
-    unit_path = Path('/etc/systemd/system') / config.service_name
+    unit_path = SYSTEMD_ROOT / config.service_name
     observations['installed_service_unit_sha256'] = _bounded_regular_sha256(
         unit_path, limit=1024 * 1024)
+    socket_path = SYSTEMD_ROOT / systemd_socket_unit_name(config)
+    observations['installed_socket_unit_sha256'] = _bounded_regular_sha256(
+        socket_path, limit=1024 * 1024)
+    observations['installed_tmpfiles_sha256'] = _bounded_regular_sha256(
+        TMPFILES_ROOT / tmpfiles_name(config), limit=1024 * 1024)
     observations['systemd_fragment_path'] = _systemd_fragment_path(config.service_name)
+    observations['systemd_socket_fragment_path'] = _systemd_fragment_path(
+        systemd_socket_unit_name(config))
     observations['journal_mount'] = _mount_observation(config.run_parent)
     return observations
 
 
 def evaluate_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
+                            socket_unit: bytes,
                             observations: dict[str, Any]) -> dict[str, Any]:
     """Pure evaluation for inert tests and later authorized host observations."""
     config.require_complete()
     expected_unit = render_systemd_service(config, active=config.activation_enabled)
-    if type(service_unit) is not bytes or service_unit != expected_unit:
-        raise PermissionError('service configuration differs from rendered contract')
+    expected_socket = render_systemd_socket(config, active=config.activation_enabled)
+    if (type(service_unit) is not bytes or service_unit != expected_unit
+            or type(socket_unit) is not bytes or socket_unit != expected_socket):
+        raise PermissionError('systemd configuration differs from rendered contract')
     if type(observations) is not dict or set(observations) != _LIVE_OBSERVATION_FIELDS:
         raise PermissionError('live preflight observation fields missing or unexpected')
     checks = {
@@ -465,9 +551,23 @@ def evaluate_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
         'installed_service_unit': (
             observations['installed_service_unit_sha256']
             == hashlib.sha256(expected_unit).hexdigest()),
+        'installed_socket_unit': (
+            observations['installed_socket_unit_sha256']
+            == hashlib.sha256(expected_socket).hexdigest()),
+        'installed_tmpfiles': (
+            observations['installed_tmpfiles_sha256']
+            == hashlib.sha256(render_tmpfiles_config(config)).hexdigest()),
         'systemd_fragment_path': (
             observations['systemd_fragment_path']
-            == str(Path('/etc/systemd/system') / config.service_name)),
+            == str(SYSTEMD_ROOT / config.service_name)),
+        'systemd_socket_fragment_path': (
+            observations['systemd_socket_fragment_path']
+            == str(SYSTEMD_ROOT / systemd_socket_unit_name(config))),
+        'ubuntu_24_04': observations['os_release'] == {
+            'ID': TARGET_OS_ID, 'VERSION_ID': TARGET_OS_VERSION_ID},
+        'virtual_machine_detected': (
+            type(observations['virtualization']) is str
+            and observations['virtualization'] not in ('', 'none')),
     })
     mount = observations['journal_mount']
     if type(mount) is not dict or set(mount) != {'mount_point','filesystem_type','options_sha256'}:
@@ -481,6 +581,7 @@ def evaluate_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
         'schema': PREFLIGHT_SCHEMA, 'status': status, 'checks': checks,
         'observations': observations,
         'service_unit_sha256': hashlib.sha256(service_unit).hexdigest(),
+        'socket_unit_sha256': hashlib.sha256(socket_unit).hexdigest(),
         'protected_journal_contents_read': False, 'service_started': False,
     }
 
@@ -551,6 +652,37 @@ def _systemd_fragment_path(service_name: str) -> str:
     if (not value or not path.is_absolute() or '..' in path.parts
             or path != Path('/etc/systemd/system') / service_name):
         raise PermissionError('systemd service fragment differs from reviewed path')
+    return value
+
+
+def _read_os_release() -> dict[str, str]:
+    raw = Path('/etc/os-release').read_bytes()
+    if not 0 < len(raw) <= 65_536:
+        raise PermissionError('os-release exceeds bound')
+    values = {}
+    for line in raw.decode('utf-8').splitlines():
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        if key in ('ID', 'VERSION_ID'):
+            values[key] = value.strip().strip('"')
+    if set(values) != {'ID', 'VERSION_ID'}:
+        raise PermissionError('os-release identity is incomplete')
+    return values
+
+
+def _detect_virtualization() -> str:
+    result = subprocess.run(
+        ['/usr/bin/systemd-detect-virt', '--vm'], check=False,
+        capture_output=True, timeout=10)
+    if result.returncode not in (0, 1) or len(result.stdout) > 4096:
+        raise PermissionError('virtualization detection failed')
+    try:
+        value = result.stdout.decode('utf-8').strip()
+    except UnicodeError as exc:
+        raise PermissionError('invalid virtualization identity') from exc
+    if not value or re.fullmatch(r'[a-z0-9_.+-]{1,64}', value) is None:
+        raise PermissionError('malformed virtualization identity')
     return value
 
 

@@ -9,10 +9,13 @@ from typing import Any
 
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
 
-from .stage2_deployment import DeploymentConfig, offline_validate, render_systemd_service
+from .stage2_deployment import (
+    DeploymentConfig, offline_validate, render_systemd_service,
+    render_systemd_socket, render_tmpfiles_config,
+)
 
 
-MANIFEST_SCHEMA = 'vixana.stage2.deployment-identity-manifest/1'
+MANIFEST_SCHEMA = 'vixana.stage2.deployment-identity-manifest/2'
 APPROVED_SOURCE_PATHS = (
     'tools/release_engineering/stage2_broker_adapter.py',
     'tools/release_engineering/stage2_broker_service.py',
@@ -31,8 +34,10 @@ _HEX40 = re.compile(r'[0-9a-f]{40}\Z')
 _HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 _OBSERVED_FIELDS = {
     'source_manifest_sha256', 'dependency_lock_sha256', 'python_sha256',
-    'service_unit_sha256', 'mount_point', 'filesystem_type',
-    'mount_options_sha256', 'preflight_status',
+    'service_unit_sha256', 'socket_unit_sha256', 'tmpfiles_sha256',
+    'mount_point', 'filesystem_type', 'mount_options_sha256',
+    'os_id', 'os_version_id', 'deployment_kind', 'vm_identifier',
+    'systemd_version', 'kernel_release', 'preflight_status',
 }
 
 
@@ -90,26 +95,46 @@ def generate_deployment_manifest(
         if type(observed) is not dict or set(observed) != _OBSERVED_FIELDS:
             raise PermissionError('observed deployment fields missing or unexpected')
         for name in ('source_manifest_sha256', 'dependency_lock_sha256', 'python_sha256',
-                     'service_unit_sha256', 'mount_options_sha256'):
+                     'service_unit_sha256', 'socket_unit_sha256', 'tmpfiles_sha256',
+                     'mount_options_sha256'):
             value = observed[name]
             if value is not None and (type(value) is not str or _HEX64.fullmatch(value) is None):
                 raise PermissionError('malformed observed deployment digest')
         if observed['preflight_status'] not in ('PASS', 'REFUSED'):
             raise PermissionError('invalid observed preflight status')
+        for name in ('os_id', 'os_version_id', 'deployment_kind', 'vm_identifier',
+                     'systemd_version', 'kernel_release'):
+            value = observed[name]
+            if value is not None and (type(value) is not str or not value
+                                      or len(value.encode('utf-8')) > 256):
+                raise PermissionError('malformed observed runtime identity')
     values = {} if observed is None else observed
     service_unit_sha256 = None
+    socket_unit_sha256 = None
+    tmpfiles_sha256 = None
     if validation['ready_for_live_preflight']:
         service_unit_sha256 = hashlib.sha256(
             render_systemd_service(config, active=config.activation_enabled)).hexdigest()
+        socket_unit_sha256 = hashlib.sha256(
+            render_systemd_socket(config, active=config.activation_enabled)).hexdigest()
+        tmpfiles_sha256 = hashlib.sha256(render_tmpfiles_config(config)).hexdigest()
     expected = {
         'source_manifest_sha256': config.source_manifest_sha256,
         'dependency_lock_sha256': config.dependency_lock_sha256,
         'python_sha256': config.deployed_python_sha256,
         'service_unit_sha256': service_unit_sha256,
+        'socket_unit_sha256': socket_unit_sha256,
+        'tmpfiles_sha256': tmpfiles_sha256,
         'mount_point': (None if config.journal_mount_point is None
                         else str(config.journal_mount_point)),
         'filesystem_type': config.expected_filesystem_type,
         'mount_options_sha256': config.expected_mount_options_sha256,
+        'os_id': config.target_os_id,
+        'os_version_id': config.target_os_version_id,
+        'deployment_kind': config.target_deployment_kind,
+        'vm_identifier': None,
+        'systemd_version': None,
+        'kernel_release': None,
     }
     measurements = {
         name: {

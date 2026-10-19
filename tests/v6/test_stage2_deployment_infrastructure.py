@@ -1,6 +1,7 @@
 """Inactive Stage 2 deployment infrastructure tests; no protected host access."""
 from dataclasses import replace
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -17,10 +18,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.automl.v6.canonical import canonical_bytes
 from tools.release_engineering.stage2_broker_adapter import InertDispatchRecorder
-from tools.release_engineering.stage2_broker_service import BoundListener, BrokerService
+from tools.release_engineering.stage2_broker_service import (
+    BoundListener, BrokerService, adopt_systemd_listener_for_disposable_test,
+    bind_protected_listener,
+)
 from tools.release_engineering.stage2_deployment import (
     CONFIG_SCHEMA, DeploymentConfig, evaluate_live_preflight, offline_validate,
-    render_systemd_service, run_live_preflight,
+    render_systemd_service, render_systemd_socket, render_tmpfiles_config,
+    run_live_preflight, ubuntu_2404_owner_input_config,
 )
 from tools.release_engineering.stage2_deployment_manifest import (
     generate_deployment_manifest, manifest_bytes,
@@ -69,19 +74,6 @@ def complete_config(private_key, *, active=False):
     )
 
 
-def incomplete_config(private_key):
-    config = complete_config(private_key)
-    changes = {name: None for name in (
-        'service_name', 'config_path', 'broker_uid', 'broker_gid', 'supervisor_uid',
-        'supervisor_gid', 'worker_uid', 'worker_gid', 'owner_uid', 'socket_path',
-        'socket_gid', 'supervisor_public_key_hex', 'source_manifest_path',
-        'source_manifest_sha256', 'dependency_manifest_path',
-        'dependency_lock_sha256', 'deployed_python_sha256', 'activation_digest',
-        'fold_plan_digests', 'journal_mount_point', 'expected_filesystem_type',
-        'expected_mount_options_sha256')}
-    return replace(config, **changes)
-
-
 def passing_observations(config):
     return {
         'linux': True, 'af_unix': True, 'so_peercred': True,
@@ -94,7 +86,16 @@ def passing_observations(config):
         'journal_files_metadata': True,
         'installed_service_unit_sha256': hashlib.sha256(
             render_systemd_service(config, active=config.activation_enabled)).hexdigest(),
+        'installed_socket_unit_sha256': hashlib.sha256(
+            render_systemd_socket(config, active=config.activation_enabled)).hexdigest(),
+        'installed_tmpfiles_sha256': hashlib.sha256(
+            render_tmpfiles_config(config)).hexdigest(),
         'systemd_fragment_path': '/etc/systemd/system/' + config.service_name,
+        'systemd_socket_fragment_path': (
+            '/etc/systemd/system/' + config.service_name.removesuffix('.service')
+            + '.socket'),
+        'os_release': {'ID': 'ubuntu', 'VERSION_ID': '24.04'},
+        'virtualization': 'kvm',
         'journal_mount': {
             'mount_point': str(config.journal_mount_point),
             'filesystem_type': config.expected_filesystem_type,
@@ -108,12 +109,16 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.private_key = Ed25519PrivateKey.generate()
 
     def test_incomplete_configuration_is_reviewable_but_not_operational(self):
-        config = incomplete_config(self.private_key)
+        config = ubuntu_2404_owner_input_config()
         result = offline_validate(config)
         self.assertEqual(result['status'], 'VALIDATED_INCOMPLETE')
         self.assertFalse(result['ready_for_live_preflight'])
         self.assertFalse(result['ready_for_activation'])
         self.assertFalse(result['protected_paths_observed'])
+        self.assertEqual(config.target_os_id, 'ubuntu')
+        self.assertEqual(config.target_os_version_id, '24.04')
+        self.assertEqual(config.target_deployment_kind, 'dedicated-vm')
+        self.assertNotIn(b'1001', config.to_bytes())
         with self.assertRaises(PermissionError):
             config.policy()
 
@@ -139,6 +144,9 @@ class DeploymentConfigurationTests(unittest.TestCase):
             {'supervisor_public_key_hex': 'bad'},
             {'source_manifest_path': Path('/tmp/source.json')},
             {'journal_mount_point': Path('/tmp')},
+            {'target_os_id': 'debian'},
+            {'target_os_version_id': '25.04'},
+            {'target_deployment_kind': 'container'},
         )
         for change in changes:
             candidate = replace(config, **change)
@@ -155,22 +163,36 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertIn(b'CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER', unit)
         self.assertNotIn(b'--activate', unit)
         self.assertNotIn(b'Environment=', unit)
+        self.assertIn(b'--systemd-socket', unit)
+        socket_unit = render_systemd_socket(config)
+        self.assertIn(b'RefuseManualStart=yes', socket_unit)
+        self.assertNotIn(b'[Install]', socket_unit)
+        self.assertEqual(
+            render_tmpfiles_config(config),
+            f'd /run/vixana-stage2 0750 0 {config.socket_gid} -\n'.encode())
         active = render_systemd_service(replace(config, activation_enabled=True), active=True)
         self.assertIn(b'--activate', active)
         self.assertIn(config.activation_digest.encode(), active)
+        active_socket = render_systemd_socket(
+            replace(config, activation_enabled=True), active=True)
+        self.assertNotIn(b'RefuseManualStart=yes', active_socket)
+        self.assertIn(b'WantedBy=sockets.target', active_socket)
 
     def test_live_preflight_refuses_before_collection_without_authorization(self):
         config = complete_config(self.private_key)
         with patch('tools.release_engineering.stage2_deployment.collect_live_observations') as collect:
             with self.assertRaises(PermissionError):
-                run_live_preflight(config, service_unit=render_systemd_service(config))
+                run_live_preflight(
+                    config, service_unit=render_systemd_service(config),
+                    socket_unit=render_systemd_socket(config))
             collect.assert_not_called()
 
     def test_pure_preflight_catches_runtime_kernel_service_and_mount_failures(self):
         config = complete_config(self.private_key)
         unit = render_systemd_service(config)
+        socket_unit = render_systemd_socket(config)
         self.assertEqual(evaluate_live_preflight(
-            config, service_unit=unit,
+            config, service_unit=unit, socket_unit=socket_unit,
             observations=passing_observations(config))['status'], 'PASS')
         for key in ('linux', 'so_peercred', 'systemd', 'cgroup_v2',
                     'journal_parent_metadata', 'socket_parent_metadata',
@@ -179,24 +201,37 @@ class DeploymentConfigurationTests(unittest.TestCase):
             observations[key] = False
             with self.subTest(key=key):
                 self.assertEqual(evaluate_live_preflight(
-                    config, service_unit=unit, observations=observations)['status'],
+                    config, service_unit=unit, socket_unit=socket_unit,
+                    observations=observations)['status'],
                     'REFUSED')
         observations = passing_observations(config)
         observations['python_sha256'] = '9' * 64
         self.assertFalse(evaluate_live_preflight(
-            config, service_unit=unit,
+            config, service_unit=unit, socket_unit=socket_unit,
             observations=observations)['checks']['python_identity'])
         for key, value in (
                 ('installed_service_unit_sha256', '9' * 64),
-                ('systemd_fragment_path', '/etc/systemd/system/substitute.service')):
+                ('installed_socket_unit_sha256', '9' * 64),
+                ('installed_tmpfiles_sha256', '9' * 64),
+                ('systemd_fragment_path', '/etc/systemd/system/substitute.service'),
+                ('systemd_socket_fragment_path',
+                 '/etc/systemd/system/substitute.socket'),
+                ('os_release', {'ID': 'ubuntu', 'VERSION_ID': '22.04'}),
+                ('virtualization', 'none')):
             observations = passing_observations(config)
             observations[key] = value
             with self.subTest(key=key):
                 self.assertEqual(evaluate_live_preflight(
-                    config, service_unit=unit, observations=observations)['status'],
+                    config, service_unit=unit, socket_unit=socket_unit,
+                    observations=observations)['status'],
                     'REFUSED')
         with self.assertRaises(PermissionError):
             evaluate_live_preflight(config, service_unit=unit + b'\n',
+                                    socket_unit=socket_unit,
+                                    observations=passing_observations(config))
+        with self.assertRaises(PermissionError):
+            evaluate_live_preflight(config, service_unit=unit,
+                                    socket_unit=socket_unit + b'\n',
                                     observations=passing_observations(config))
 
 
@@ -346,6 +381,33 @@ class BrokerServiceTests(unittest.TestCase):
         owned.close()
         self.assertEqual(socket_path.read_text(), 'substitute')
 
+    def test_protected_bind_owns_creation_and_cleanup_path(self):
+        source = inspect.getsource(bind_protected_listener)
+        self.assertIn('listener.bind(str(config.socket_path))', source)
+        self.assertIn('return BoundListener(', source)
+        self.assertNotIn('mkdir', source)
+
+    def test_disposable_systemd_socket_adoption_checks_identity_and_path(self):
+        socket_path = Path(self.temporary.name) / 'systemd.sock'
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        listener.bind(str(socket_path))
+        listener.listen(1)
+        self.addCleanup(listener.close)
+        environment = {
+            'LISTEN_PID': str(os.getpid()), 'LISTEN_FDS': '1',
+            'LISTEN_FDNAMES': 'stage2-broker',
+        }
+        adopted = adopt_systemd_listener_for_disposable_test(
+            self.config, socket_path=socket_path, descriptor=listener.fileno(),
+            environment=environment)
+        self.addCleanup(adopted.close)
+        self.assertEqual(adopted.getsockname(), str(socket_path))
+        with self.assertRaises(PermissionError):
+            adopt_systemd_listener_for_disposable_test(
+                self.config, socket_path=socket_path,
+                descriptor=listener.fileno(),
+                environment={**environment, 'LISTEN_FDNAMES': 'substitute'})
+
 
 class ManifestAndBoundaryTests(unittest.TestCase):
     def setUp(self):
@@ -368,9 +430,14 @@ class ManifestAndBoundaryTests(unittest.TestCase):
                 'dependency_lock_sha256': self.config.dependency_lock_sha256,
                 'python_sha256': '9' * 64,
                 'service_unit_sha256': manifest['measurements']['service_unit_sha256']['expected'],
+                'socket_unit_sha256': manifest['measurements']['socket_unit_sha256']['expected'],
+                'tmpfiles_sha256': manifest['measurements']['tmpfiles_sha256']['expected'],
                 'mount_point': str(self.config.journal_mount_point),
                 'filesystem_type': self.config.expected_filesystem_type,
                 'mount_options_sha256': self.config.expected_mount_options_sha256,
+                'os_id': 'ubuntu', 'os_version_id': '24.04',
+                'deployment_kind': 'dedicated-vm', 'vm_identifier': None,
+                'systemd_version': None, 'kernel_release': None,
                 'preflight_status': 'REFUSED',
             }
             compared = generate_deployment_manifest(
