@@ -118,7 +118,7 @@ def generate_deployment_manifest(
     service_unit_sha256 = None
     socket_unit_sha256 = None
     tmpfiles_sha256 = None
-    if validation['ready_for_live_preflight']:
+    if not config.activation_enabled or validation['ready_for_live_preflight']:
         service_unit_sha256 = hashlib.sha256(
             render_systemd_service(config, active=config.activation_enabled)).hexdigest()
         socket_unit_sha256 = hashlib.sha256(
@@ -165,7 +165,7 @@ def generate_deployment_manifest(
             'unresolved_fields': validation['unresolved_fields'],
             'root_broker_explicitly_required': True,
             'option_a_status': config.option_a_status,
-            'account_names': validation['proposed_names'],
+            'account_names': validation['approved_account_names'],
             'service_name': config.service_name,
             'socket_unit_name': (None if config.service_name is None else
                                  config.service_name.removesuffix('.service') + '.socket'),

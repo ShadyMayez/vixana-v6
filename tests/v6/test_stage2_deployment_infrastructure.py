@@ -131,6 +131,8 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertEqual(config.target_os_id, 'ubuntu')
         self.assertEqual(config.target_os_version_id, '24.04')
         self.assertEqual(config.target_deployment_kind, 'dedicated-vm')
+        self.assertEqual(config.option_a_status,
+                         'APPROVE_OPTION_A_EXACT_DEPLOYMENT_POLICY')
         self.assertEqual(config.broker_uid, 0)
         self.assertEqual(config.broker_gid, 0)
         self.assertEqual(config.broker_account_name, 'root')
@@ -151,6 +153,14 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertIsNone(config.socket_gid)
         self.assertIsNone(config.supervisor_public_key_hex)
         self.assertNotIn(b'1001', config.to_bytes())
+        service = render_systemd_service(config)
+        socket_unit = render_systemd_socket(config)
+        tmpfiles = render_tmpfiles_config(config)
+        self.assertIn(b'RefuseManualStart=yes', service)
+        self.assertIn(b'SocketGroup=vixana-stage2-read', socket_unit)
+        self.assertIn(
+            b'd /var/lib/vixana-stage2/supervisor/inbox 0700 '
+            b'vixana-stage2-runtime vixana-stage2-read -', tmpfiles)
         with self.assertRaises(PermissionError):
             config.policy()
 
@@ -200,6 +210,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertEqual(config.broker_uid, 0)
         self.assertTrue(offline_validate(config)['root_broker_explicitly_required'])
         unit = render_systemd_service(config)
+        self.assertIn(b'RefuseManualStart=yes', unit)
         self.assertIn(b'User=0', unit)
         self.assertIn(b'Group=0', unit)
         self.assertIn(b'CapabilityBoundingSet=\n', unit)
@@ -218,13 +229,14 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertIn(b'RefuseManualStart=yes', socket_unit)
         self.assertNotIn(b'[Install]', socket_unit)
         tmpfiles = render_tmpfiles_config(config)
-        self.assertIn(f'd /etc/vixana-stage2 0700 0 0 -\n'.encode(), tmpfiles)
+        self.assertIn(b'd /etc/vixana-stage2 0700 root root -\n', tmpfiles)
         self.assertIn(
-            f'd /run/vixana-stage2 0750 0 {config.socket_gid} -\n'.encode(),
+            b'd /run/vixana-stage2 0750 root vixana-stage2-read -\n',
             tmpfiles)
-        self.assertIn(b'd /var/lib/vixana-stage2 0700 0 0 -\n', tmpfiles)
-        self.assertIn(b'd /var/lib/vixana-stage2/runs 0700 0 0 -\n', tmpfiles)
+        self.assertIn(b'd /var/lib/vixana-stage2 0700 root root -\n', tmpfiles)
+        self.assertIn(b'd /var/lib/vixana-stage2/runs 0700 root root -\n', tmpfiles)
         active = render_systemd_service(replace(config, activation_enabled=True), active=True)
+        self.assertNotIn(b'RefuseManualStart=yes', active)
         self.assertIn(b'--activate', active)
         self.assertIn(config.activation_digest.encode(), active)
         active_socket = render_systemd_socket(

@@ -27,7 +27,7 @@ from .stage2_broker_plan import (
 
 CONFIG_SCHEMA = 'vixana.stage2.broker-deployment/3'
 PREFLIGHT_SCHEMA = 'vixana.stage2.broker-live-preflight/3'
-OPTION_A_STATUS = 'OPTION_A_PLANNING_APPROVED'
+OPTION_A_STATUS = 'APPROVE_OPTION_A_EXACT_DEPLOYMENT_POLICY'
 TARGET_OS_ID = 'ubuntu'
 TARGET_OS_VERSION_ID = '24.04'
 TARGET_DEPLOYMENT_KIND = 'dedicated-vm'
@@ -414,7 +414,7 @@ def offline_validate(config: DeploymentConfig) -> dict[str, Any]:
         'ready_for_activation': complete and config.activation_enabled,
         'root_broker_explicitly_required': True,
         'option_a_status': config.option_a_status,
-        'proposed_names': {
+        'approved_account_names': {
             'broker': config.broker_account_name,
             'supervisor': config.supervisor_account_name,
             'worker': config.worker_account_name,
@@ -447,9 +447,16 @@ def external_signer_policy(config: DeploymentConfig) -> dict[str, Any]:
 
 
 def render_systemd_service(config: DeploymentConfig, *, active: bool = False) -> bytes:
-    config.require_complete()
+    config.validate_structure()
+    if (config.service_name is None or config.config_path is None
+            or config.socket_path is None):
+        raise PermissionError('fixed inactive service paths required')
     if type(active) is not bool or active and not config.activation_enabled:
         raise PermissionError('active service rendering requires approved activation configuration')
+    if active:
+        config.require_complete()
+    elif config.activation_enabled:
+        raise PermissionError('inactive service rendering requires inactive configuration')
     bootstrap = ("import sys; sys.path.insert(0," + repr(str(config.release_root))
                  + "); from tools.release_engineering.stage2_broker_service import main; "
                    "raise SystemExit(main())")
@@ -462,6 +469,10 @@ def render_systemd_service(config: DeploymentConfig, *, active: bool = False) ->
         '[Unit]', ('Description=Vixana Stage 2 authenticated broker'
                    if active else
                    'Description=Vixana Stage 2 inactive authenticated broker'),
+    ]
+    if not active:
+        lines.append('RefuseManualStart=yes')
+    lines += [
         'After=local-fs.target', f'Requires={systemd_socket_unit_name(config)}',
         f'After={systemd_socket_unit_name(config)}', '', '[Service]', 'Type=simple',
         f'Sockets={systemd_socket_unit_name(config)}',
@@ -490,15 +501,23 @@ def render_systemd_service(config: DeploymentConfig, *, active: bool = False) ->
 
 
 def systemd_socket_unit_name(config: DeploymentConfig) -> str:
-    config.require_complete()
+    config.validate_structure()
+    if config.service_name is None:
+        raise PermissionError('fixed service name required')
     return config.service_name[:-len('.service')] + '.socket'
 
 
 def render_systemd_socket(config: DeploymentConfig, *, active: bool = False) -> bytes:
     """Render a socket-activation unit; the review form cannot be started."""
-    config.require_complete()
+    config.validate_structure()
+    if config.service_name is None or config.socket_path is None:
+        raise PermissionError('fixed inactive socket paths required')
     if type(active) is not bool or active and not config.activation_enabled:
         raise PermissionError('active socket rendering requires approved activation configuration')
+    if active:
+        config.require_complete()
+    elif config.activation_enabled:
+        raise PermissionError('inactive socket rendering requires inactive configuration')
     lines = [
         '[Unit]', 'Description=Vixana Stage 2 authenticated broker socket',
     ]
@@ -506,7 +525,8 @@ def render_systemd_socket(config: DeploymentConfig, *, active: bool = False) -> 
         lines.append('RefuseManualStart=yes')
     lines.extend((
         '', '[Socket]', f'ListenStream={config.socket_path}',
-        f'SocketUser={config.broker_uid}', f'SocketGroup={config.socket_gid}',
+        f'SocketUser={config.broker_account_name}',
+        f'SocketGroup={config.socket_group_name}',
         'SocketMode=0660', 'DirectoryMode=0750', 'Accept=no',
         f'Service={config.service_name}', 'FileDescriptorName=stage2-broker',
         'RemoveOnStop=yes', '',
@@ -518,16 +538,20 @@ def render_systemd_socket(config: DeploymentConfig, *, active: bool = False) -> 
 
 def render_tmpfiles_config(config: DeploymentConfig) -> bytes:
     """Render reviewed runtime-directory metadata without creating it."""
-    config.require_complete()
+    config.validate_structure()
+    if config.journal_mount_point is None:
+        raise PermissionError('fixed journal mount point required')
     lines = (
-        f'd {CONFIG_ROOT} 0700 {config.broker_uid} {config.broker_gid} -',
-        f'd {SOCKET_ROOT} 0750 {config.broker_uid} {config.socket_gid} -',
-        f'd {config.journal_mount_point} 0700 {config.broker_uid} {config.broker_gid} -',
-        f'd {config.run_parent} 0700 {config.broker_uid} {config.broker_gid} -',
-        f'd {config.supervisor_inbox.parent} 0750 {config.broker_uid} '
-        f'{config.supervisor_gid} -',
-        f'd {config.supervisor_inbox} 0700 {config.supervisor_uid} '
-        f'{config.supervisor_gid} -',
+        f'd {CONFIG_ROOT} 0700 {config.broker_account_name} {config.broker_account_name} -',
+        f'd {SOCKET_ROOT} 0750 {config.broker_account_name} {config.socket_group_name} -',
+        f'd {config.journal_mount_point} 0700 {config.broker_account_name} '
+        f'{config.broker_account_name} -',
+        f'd {config.run_parent} 0700 {config.broker_account_name} '
+        f'{config.broker_account_name} -',
+        f'd {config.supervisor_inbox.parent} 0750 {config.broker_account_name} '
+        f'{config.socket_group_name} -',
+        f'd {config.supervisor_inbox} 0700 {config.supervisor_account_name} '
+        f'{config.socket_group_name} -',
     )
     return ('\n'.join(lines) + '\n').encode('utf-8')
 
