@@ -22,7 +22,8 @@ not repeated.
   and `912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32`.
 - Stage 3 trust-boundary commits `20de7f2860a23086b825c1dd2dd25cf53ee3e627`
   and `ecdbdf3d31e4609db974d15b1f7c649a55e7df39` are ancestors of this pass.
-- Safe-engineering implementation commit: `126ab049321b95141d0ea76119760680daadfed4`.
+- Safe-engineering commits: `126ab049321b95141d0ea76119760680daadfed4` and
+  collector-cycle hardening `5db2fb809f0bb077deecfe4f60e8b0347a9abef8`.
 
 ## Qualification and dependency matrix
 
@@ -57,7 +58,8 @@ blocker and is complete for this bounded pass.
    72-fit conflict. The new metadata-only module has no network, process, model or
    protected runtime imports and refuses any live flags.
 
-The corrections in commit `126ab049321b95141d0ea76119760680daadfed4` are not
+The corrections in commits `126ab049321b95141d0ea76119760680daadfed4` and
+`5db2fb809f0bb077deecfe4f60e8b0347a9abef8` are not
 members of the already frozen `1451210` archive. They are reviewed local
 engineering input to a future release identity; the accepted archive was not
 silently changed, and deploying these bytes requires a new exact release/transfer
@@ -88,8 +90,8 @@ signers/tokens and a separately signed execution proposal.
 
 The inspected bounded selection ran in normal and optimized Python:
 
-- normal: **358 passed, 704 subtests passed**, 21.93 s pytest / 23.13 s wall;
-- optimized: **358 passed, 704 subtests passed**, 21.99 s pytest / 23.59 s wall;
+- normal: **358 passed, 705 subtests passed**, 25.54 s pytest / 27.33 s wall;
+- optimized: **358 passed, 705 subtests passed**, 23.91 s pytest / 25.53 s wall;
 - optimized mode emitted the expected single Pytest warning that test-module
   `assert` statements are disabled under `-O`; all selected tests use framework
   assertions for their checks.

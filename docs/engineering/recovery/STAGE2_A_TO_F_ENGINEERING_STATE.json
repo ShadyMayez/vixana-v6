@@ -3,8 +3,8 @@
   "recorded_at": "2026-10-19T18:05:00+03:00",
   "disposition": "SAFE_ENGINEERING_COMPLETE_FOR_THIS_PASS__GENUINE_STAGE2_NOT_ACCEPTED",
   "source": {
-    "engineering_commit": "126ab049321b95141d0ea76119760680daadfed4",
-    "engineering_tree": "36117999aa1b9a32a628e162e81ff34b1f01f48f",
+    "engineering_commit": "5db2fb809f0bb077deecfe4f60e8b0347a9abef8",
+    "engineering_tree": "a6adda5e6c2aa20172fd7c5c7173ac61ee7c7ac2",
     "accepted_r29_commit": "f624a5a8d7247b741ed6757d573b2f00f6ff07a1",
     "accepted_r29_path": "backend/automl/v6",
     "accepted_r29_modified": false,
@@ -37,8 +37,8 @@
     "F": {"safe": "REVIEW_PACKAGE_READY_TO_EXTENT_OF_AVAILABLE_EVIDENCE", "genuine": "DEPENDENT_ON_A_TO_E", "accepted": false}
   },
   "tests": {
-    "normal": {"passed": 358, "subtests_passed": 704, "failed": 0, "exit_code": 0},
-    "optimized": {"passed": 358, "subtests_passed": 704, "failed": 0, "warnings": 1, "exit_code": 0}
+    "normal": {"passed": 358, "subtests_passed": 705, "failed": 0, "exit_code": 0},
+    "optimized": {"passed": 358, "subtests_passed": 705, "failed": 0, "warnings": 1, "exit_code": 0}
   },
   "protected_operations": {
     "vm_started": false,
