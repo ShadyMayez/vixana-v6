@@ -1,0 +1,406 @@
+"""Inactive Stage 2 deployment infrastructure tests; no protected host access."""
+from dataclasses import replace
+import hashlib
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from backend.automl.v6.canonical import canonical_bytes
+from tools.release_engineering.stage2_broker_adapter import InertDispatchRecorder
+from tools.release_engineering.stage2_broker_service import BoundListener, BrokerService
+from tools.release_engineering.stage2_deployment import (
+    CONFIG_SCHEMA, DeploymentConfig, evaluate_live_preflight, offline_validate,
+    render_systemd_service, run_live_preflight,
+)
+from tools.release_engineering.stage2_deployment_manifest import (
+    generate_deployment_manifest, manifest_bytes,
+)
+from tools.release_engineering.stage2_external_signer import (
+    attach_detached_signature, construct_external_signing_request,
+    request_detached_signature,
+)
+from tools.release_engineering.stage2_journal import ProtectedBrokerJournal
+from tools.release_engineering.stage2_protocol import parse_canonical_ipc_message
+
+
+NOW_MS = 1_000
+
+
+def public_hex(private_key):
+    return private_key.public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+
+
+def complete_config(private_key, *, active=False):
+    supervisor_uid = os.geteuid()
+    supervisor_gid = os.getegid()
+    if supervisor_uid <= 0 or supervisor_gid <= 0:
+        supervisor_uid, supervisor_gid = 1001, 1001
+    return DeploymentConfig(
+        service_name='vixana-stage2-broker.service',
+        config_path=Path('/etc/vixana-stage2/broker.json'),
+        broker_uid=0, broker_gid=0,
+        supervisor_uid=supervisor_uid, supervisor_gid=supervisor_gid,
+        worker_uid=supervisor_uid + 1000, worker_gid=supervisor_gid + 1000,
+        owner_uid=supervisor_uid + 2000,
+        socket_path=Path('/run/vixana-stage2/broker.sock'),
+        socket_gid=supervisor_gid,
+        supervisor_public_key_hex=public_hex(private_key),
+        source_manifest_path=Path('/opt/vixana-stage2/release/manifests/source.json'),
+        source_manifest_sha256='1' * 64,
+        dependency_manifest_path=Path('/opt/vixana-stage2/release/manifests/dependencies.json'),
+        dependency_lock_sha256='2' * 64,
+        deployed_python_sha256='3' * 64,
+        activation_digest='4' * 64,
+        fold_plan_digests=('5' * 64, '6' * 64, '7' * 64),
+        journal_mount_point=Path('/var/lib'), expected_filesystem_type='ext4',
+        expected_mount_options_sha256='8' * 64,
+        activation_enabled=active,
+    )
+
+
+def incomplete_config(private_key):
+    config = complete_config(private_key)
+    changes = {name: None for name in (
+        'service_name', 'config_path', 'broker_uid', 'broker_gid', 'supervisor_uid',
+        'supervisor_gid', 'worker_uid', 'worker_gid', 'owner_uid', 'socket_path',
+        'socket_gid', 'supervisor_public_key_hex', 'source_manifest_path',
+        'source_manifest_sha256', 'dependency_manifest_path',
+        'dependency_lock_sha256', 'deployed_python_sha256', 'activation_digest',
+        'fold_plan_digests', 'journal_mount_point', 'expected_filesystem_type',
+        'expected_mount_options_sha256')}
+    return replace(config, **changes)
+
+
+def passing_observations(config):
+    return {
+        'linux': True, 'af_unix': True, 'so_peercred': True,
+        'systemd': True, 'systemd_run': True, 'cgroup_v2': True,
+        'broker_identity': True,
+        'source_manifest_sha256': config.source_manifest_sha256,
+        'dependency_manifest_sha256': config.dependency_lock_sha256,
+        'python_sha256': config.deployed_python_sha256,
+        'journal_parent_metadata': True, 'socket_parent_metadata': True,
+        'journal_files_metadata': True,
+        'installed_service_unit_sha256': hashlib.sha256(
+            render_systemd_service(config, active=config.activation_enabled)).hexdigest(),
+        'systemd_fragment_path': '/etc/systemd/system/' + config.service_name,
+        'journal_mount': {
+            'mount_point': str(config.journal_mount_point),
+            'filesystem_type': config.expected_filesystem_type,
+            'options_sha256': config.expected_mount_options_sha256,
+        },
+    }
+
+
+class DeploymentConfigurationTests(unittest.TestCase):
+    def setUp(self):
+        self.private_key = Ed25519PrivateKey.generate()
+
+    def test_incomplete_configuration_is_reviewable_but_not_operational(self):
+        config = incomplete_config(self.private_key)
+        result = offline_validate(config)
+        self.assertEqual(result['status'], 'VALIDATED_INCOMPLETE')
+        self.assertFalse(result['ready_for_live_preflight'])
+        self.assertFalse(result['ready_for_activation'])
+        self.assertFalse(result['protected_paths_observed'])
+        with self.assertRaises(PermissionError):
+            config.policy()
+
+    def test_canonical_configuration_roundtrip_and_unknown_fields_refused(self):
+        config = complete_config(self.private_key)
+        raw = config.to_bytes()
+        self.assertEqual(DeploymentConfig.from_bytes(raw), config)
+        value = json.loads(raw)
+        value['unexpected'] = True
+        with self.assertRaises(PermissionError):
+            DeploymentConfig.from_bytes(canonical_bytes(value) + b'\n')
+        with self.assertRaises(PermissionError):
+            DeploymentConfig.from_bytes(raw.replace(b'"schema"', b'"schema" '))
+
+    def test_identity_path_key_and_privilege_conflicts_fail_closed(self):
+        config = complete_config(self.private_key)
+        changes = (
+            {'broker_uid': 100}, {'broker_gid': 100},
+            {'worker_uid': config.supervisor_uid},
+            {'socket_gid': config.supervisor_gid + 1},
+            {'socket_path': Path('/tmp/substitute.sock')},
+            {'config_path': Path('/tmp/config.json')},
+            {'supervisor_public_key_hex': 'bad'},
+            {'source_manifest_path': Path('/tmp/source.json')},
+            {'journal_mount_point': Path('/tmp')},
+        )
+        for change in changes:
+            candidate = replace(config, **change)
+            with self.subTest(change=change), self.assertRaises(PermissionError):
+                candidate.require_complete()
+
+    def test_root_journal_conflict_is_explicit_and_permissions_not_relaxed(self):
+        config = complete_config(self.private_key)
+        self.assertEqual(config.broker_uid, 0)
+        self.assertTrue(offline_validate(config)['root_broker_explicitly_required'])
+        unit = render_systemd_service(config)
+        self.assertIn(b'User=0', unit)
+        self.assertIn(b'Group=0', unit)
+        self.assertIn(b'CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER', unit)
+        self.assertNotIn(b'--activate', unit)
+        self.assertNotIn(b'Environment=', unit)
+        active = render_systemd_service(replace(config, activation_enabled=True), active=True)
+        self.assertIn(b'--activate', active)
+        self.assertIn(config.activation_digest.encode(), active)
+
+    def test_live_preflight_refuses_before_collection_without_authorization(self):
+        config = complete_config(self.private_key)
+        with patch('tools.release_engineering.stage2_deployment.collect_live_observations') as collect:
+            with self.assertRaises(PermissionError):
+                run_live_preflight(config, service_unit=render_systemd_service(config))
+            collect.assert_not_called()
+
+    def test_pure_preflight_catches_runtime_kernel_service_and_mount_failures(self):
+        config = complete_config(self.private_key)
+        unit = render_systemd_service(config)
+        self.assertEqual(evaluate_live_preflight(
+            config, service_unit=unit,
+            observations=passing_observations(config))['status'], 'PASS')
+        for key in ('linux', 'so_peercred', 'systemd', 'cgroup_v2',
+                    'journal_parent_metadata', 'socket_parent_metadata',
+                    'journal_files_metadata'):
+            observations = passing_observations(config)
+            observations[key] = False
+            with self.subTest(key=key):
+                self.assertEqual(evaluate_live_preflight(
+                    config, service_unit=unit, observations=observations)['status'],
+                    'REFUSED')
+        observations = passing_observations(config)
+        observations['python_sha256'] = '9' * 64
+        self.assertFalse(evaluate_live_preflight(
+            config, service_unit=unit,
+            observations=observations)['checks']['python_identity'])
+        for key, value in (
+                ('installed_service_unit_sha256', '9' * 64),
+                ('systemd_fragment_path', '/etc/systemd/system/substitute.service')):
+            observations = passing_observations(config)
+            observations[key] = value
+            with self.subTest(key=key):
+                self.assertEqual(evaluate_live_preflight(
+                    config, service_unit=unit, observations=observations)['status'],
+                    'REFUSED')
+        with self.assertRaises(PermissionError):
+            evaluate_live_preflight(config, service_unit=unit + b'\n',
+                                    observations=passing_observations(config))
+
+
+class ExternalSignerTests(unittest.TestCase):
+    def setUp(self):
+        self.private_key = Ed25519PrivateKey.generate()
+        self.config = complete_config(self.private_key)
+
+    def request(self, **changes):
+        values = dict(
+            run_id='a' * 32, fold_idx=0, nonce='b' * 32,
+            token_id='tok_' + 'c' * 32, grant_digest='d' * 64,
+            worker_request_bytes=b'inert worker request', expires_at_ms=2_000,
+            now_ms=NOW_MS)
+        values.update(changes)
+        return construct_external_signing_request(self.config.policy(), **values)
+
+    def test_detached_signer_produces_one_canonical_verifiable_frame(self):
+        request = self.request()
+        self.assertFalse(request.receipt()['signer_present'])
+        signature = request_detached_signature(
+            request, self.private_key.sign)
+        frame = attach_detached_signature(
+            request, signature=signature,
+            pinned_public_key_hex=self.config.supervisor_public_key_hex)
+        parsed = parse_canonical_ipc_message(frame)
+        self.assertEqual(parsed['nonce'], 'b' * 32)
+        self.assertEqual(parsed['signature'], signature.hex())
+
+    def test_absent_wrong_or_malformed_signer_and_nonce_are_refused(self):
+        request = self.request()
+        with self.assertRaises(PermissionError):
+            request_detached_signature(request, None)
+        with self.assertRaises(PermissionError):
+            request_detached_signature(request, lambda _raw: b'x')
+        wrong = Ed25519PrivateKey.generate()
+        with self.assertRaises(PermissionError):
+            attach_detached_signature(
+                request, signature=wrong.sign(request.canonical_unsigned_bytes),
+                pinned_public_key_hex=self.config.supervisor_public_key_hex)
+        with self.assertRaises(PermissionError):
+            self.request(nonce='0' * 32)
+        with self.assertRaises(PermissionError):
+            self.request(expires_at_ms=NOW_MS + 60_001)
+
+
+@unittest.skipIf(os.geteuid() <= 0 or os.getegid() <= 0,
+                 'kernel peer fixture requires a non-root supervisor identity')
+class BrokerServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.private_key = Ed25519PrivateKey.generate()
+        self.config = complete_config(self.private_key, active=True)
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name) / 'journal'
+        self.root.mkdir(mode=0o700)
+        self.journal = ProtectedBrokerJournal.for_disposable_test(
+            self.config.policy(), self.root)
+        self.addCleanup(self.journal.close)
+        self.dispatcher = InertDispatchRecorder()
+
+    def frame(self):
+        request = construct_external_signing_request(
+            self.config.policy(), run_id='a' * 32, fold_idx=0,
+            nonce='b' * 32, token_id='tok_' + 'c' * 32,
+            grant_digest='d' * 64, worker_request_bytes=b'inert worker request',
+            expires_at_ms=2_000, now_ms=NOW_MS)
+        signature = request_detached_signature(request, self.private_key.sign)
+        return attach_detached_signature(
+            request, signature=signature,
+            pinned_public_key_hex=self.config.supervisor_public_key_hex)
+
+    def exchange(self, frame, suffix):
+        socket_path = Path(self.temporary.name) / suffix
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        listener.bind(str(socket_path))
+        listener.listen(1)
+        self.addCleanup(listener.close)
+        service = BrokerService.for_disposable_test(
+            config=self.config, journal=self.journal, dispatcher=self.dispatcher,
+            socket_path=socket_path, clock_ms=lambda: NOW_MS)
+        outcome = {}
+
+        def serve():
+            try:
+                outcome['receipt'] = service.serve_listener_once(listener)
+            except Exception as exc:
+                outcome['error'] = exc
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.connect(str(socket_path))
+            client.sendall(frame)
+            response = bytearray()
+            while b'\n' not in response:
+                response.extend(client.recv(4096))
+        thread.join(5)
+        self.assertFalse(thread.is_alive())
+        return outcome, parse_canonical_ipc_message(bytes(response))
+
+    def test_service_wraps_existing_adapter_and_restart_replay_is_refused(self):
+        frame = self.frame()
+        outcome, response = self.exchange(frame, 'broker-one.sock')
+        self.assertNotIn('error', outcome)
+        self.assertTrue(response['authenticated'])
+        self.assertFalse(response['worker_launched'])
+        self.assertEqual(len(self.dispatcher.intents), 1)
+        replay, refusal = self.exchange(frame, 'broker-two.sock')
+        self.assertIsInstance(replay.get('error'), PermissionError)
+        self.assertEqual(refusal['status'], 'REFUSED')
+        self.assertEqual(len(self.dispatcher.intents), 1)
+
+    def test_controlled_shutdown_and_inactive_construction(self):
+        socket_path = Path(self.temporary.name) / 'shutdown.sock'
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        listener.bind(str(socket_path))
+        listener.listen(1)
+        self.addCleanup(listener.close)
+        service = BrokerService.for_disposable_test(
+            config=self.config, journal=self.journal, dispatcher=self.dispatcher,
+            socket_path=socket_path, clock_ms=lambda: NOW_MS)
+        stop = threading.Event()
+        stop.set()
+        result = service.serve_listener_once(listener, stop_event=stop)
+        self.assertEqual(result['status'], 'CONTROLLED_SHUTDOWN_NO_REQUEST')
+        inactive = replace(self.config, activation_enabled=False)
+        inactive_root = Path(self.temporary.name) / 'inactive'
+        inactive_root.mkdir(mode=0o700)
+        with ProtectedBrokerJournal.for_disposable_test(
+                inactive.policy(), inactive_root) as journal:
+            with self.assertRaises(PermissionError):
+                BrokerService.for_disposable_test(
+                    config=inactive, journal=journal,
+                    dispatcher=InertDispatchRecorder(), socket_path=socket_path)
+
+    def test_bound_listener_cleanup_refuses_substituted_path(self):
+        socket_path = Path(self.temporary.name) / 'owned.sock'
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        listener.bind(str(socket_path))
+        info = socket_path.lstat()
+        parent_fd = os.open(socket_path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        owned = BoundListener(listener, parent_fd, socket_path.name,
+                              info.st_dev, info.st_ino)
+        socket_path.unlink()
+        socket_path.write_text('substitute')
+        owned.close()
+        self.assertEqual(socket_path.read_text(), 'substitute')
+
+
+class ManifestAndBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.private_key = Ed25519PrivateKey.generate()
+        self.config = complete_config(self.private_key)
+        self.repo = Path(__file__).resolve().parents[2]
+
+    def test_allowlisted_manifest_separates_expected_from_unverified_observed(self):
+        approved = ('tools/release_engineering/stage2_broker_plan.py',)
+        with patch('tools.release_engineering.stage2_deployment_manifest.APPROVED_SOURCE_PATHS', approved):
+            manifest = generate_deployment_manifest(self.repo, self.config)
+            self.assertEqual(len(manifest['source_files']), 1)
+            self.assertEqual(manifest['measurements']['python_sha256']['status'],
+                             'UNVERIFIED')
+            self.assertFalse(manifest['executable_proposal'])
+            self.assertFalse(manifest['attempt_reserved'])
+            self.assertTrue(manifest_bytes(manifest).endswith(b'\n'))
+            observed = {
+                'source_manifest_sha256': self.config.source_manifest_sha256,
+                'dependency_lock_sha256': self.config.dependency_lock_sha256,
+                'python_sha256': '9' * 64,
+                'service_unit_sha256': manifest['measurements']['service_unit_sha256']['expected'],
+                'mount_point': str(self.config.journal_mount_point),
+                'filesystem_type': self.config.expected_filesystem_type,
+                'mount_options_sha256': self.config.expected_mount_options_sha256,
+                'preflight_status': 'REFUSED',
+            }
+            compared = generate_deployment_manifest(
+                self.repo, self.config, observed=observed)
+            self.assertEqual(compared['measurements']['python_sha256']['status'],
+                             'MISMATCH')
+            self.assertEqual(compared['live_preflight_status'], 'REFUSED')
+
+    def test_fresh_process_imports_no_controller_coordinator_or_private_key_loader(self):
+        code = r'''
+import importlib.abc, sys
+blocked=('backend.automl.v6.controller','backend.automl.v6.coordinator',
+         'backend.automl.v6.modeling_search','backend.automl.v6.modeling_executor')
+class Guard(importlib.abc.MetaPathFinder):
+ def find_spec(self, fullname, path=None, target=None):
+  if fullname.startswith(blocked): raise RuntimeError(fullname)
+sys.meta_path.insert(0, Guard())
+from tools.release_engineering.stage2_broker_service import BrokerService
+from tools.release_engineering.stage2_external_signer import ExternalSigningRequest
+from tools.release_engineering.stage2_deployment_manifest import generate_deployment_manifest
+if any(name.startswith(blocked) for name in sys.modules): raise RuntimeError('protected import')
+'''
+        result = subprocess.run(
+            [sys.executable] + (['-O'] if sys.flags.optimize else []) + ['-c', code],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        signer_source = (self.repo / 'tools/release_engineering/stage2_external_signer.py').read_text()
+        for forbidden in ('private_bytes', 'from_private_bytes', 'load_pem_private_key'):
+            self.assertNotIn(forbidden, signer_source)
+
+
+if __name__ == '__main__':
+    unittest.main()

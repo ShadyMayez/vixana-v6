@@ -1,0 +1,577 @@
+"""Inactive Stage 2 deployment configuration and preflight contracts.
+
+Offline validation is pure.  Live host inspection is a separate, explicitly
+authorized operation and is never performed while parsing configuration.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import stat
+import subprocess
+import sys
+from typing import Any
+
+from backend.automl.v6.canonical import canonical_bytes, canonical_digest
+
+from .stage2_broker_plan import (
+    FrozenBrokerPolicy, PROTECTED_BROKER_JOURNAL, PROTECTED_PYTHON,
+    PROTECTED_RELEASE_ROOT, PROTECTED_RUN_PARENT, PROTECTED_SUPERVISOR_INBOX,
+)
+
+
+CONFIG_SCHEMA = 'vixana.stage2.broker-deployment/1'
+PREFLIGHT_SCHEMA = 'vixana.stage2.broker-live-preflight/1'
+SOCKET_ROOT = Path('/run/vixana-stage2')
+CONFIG_ROOT = Path('/etc/vixana-stage2')
+PROTECTED_BROKER_ANCHOR = PROTECTED_RUN_PARENT / 'broker.commit.json'
+JOURNAL_ACCESS_MODE = 'EXPLICIT_ROOT_BROKER_PROCESS'
+MAX_CONFIG_BYTES = 65_536
+_HEX64 = re.compile(r'[0-9a-f]{64}\Z')
+_SERVICE = re.compile(r'[a-z][a-z0-9-]{2,63}\.service\Z')
+_SOCKET_NAME = re.compile(r'[a-z][a-z0-9-]{2,63}\.sock\Z')
+_CONFIG_NAME = re.compile(r'[a-z][a-z0-9-]{2,63}\.json\Z')
+_FIELDS = {
+    'schema', 'service_name', 'config_path', 'broker_uid', 'broker_gid',
+    'supervisor_uid', 'supervisor_gid', 'worker_uid', 'worker_gid', 'owner_uid',
+    'socket_path', 'socket_gid', 'supervisor_public_key_hex',
+    'source_manifest_path', 'source_manifest_sha256', 'dependency_manifest_path',
+    'dependency_lock_sha256', 'deployed_python_sha256', 'activation_digest',
+    'fold_plan_digests', 'release_root', 'python_path', 'run_parent',
+    'supervisor_inbox', 'broker_journal', 'broker_anchor',
+    'journal_access_mode', 'journal_mount_point', 'expected_filesystem_type',
+    'expected_mount_options_sha256', 'requires_systemd', 'requires_cgroup_v2',
+    'activation_enabled',
+}
+_OWNER_FIELDS = (
+    'service_name', 'config_path', 'broker_uid', 'broker_gid', 'supervisor_uid',
+    'supervisor_gid', 'worker_uid', 'worker_gid', 'owner_uid', 'socket_path',
+    'socket_gid', 'supervisor_public_key_hex', 'source_manifest_path',
+    'source_manifest_sha256', 'dependency_manifest_path', 'dependency_lock_sha256',
+    'deployed_python_sha256', 'activation_digest', 'fold_plan_digests',
+    'journal_mount_point', 'expected_filesystem_type',
+    'expected_mount_options_sha256',
+)
+_LIVE_OBSERVATION_FIELDS = {
+    'linux', 'af_unix', 'so_peercred', 'systemd', 'systemd_run', 'cgroup_v2',
+    'broker_identity', 'source_manifest_sha256', 'dependency_manifest_sha256',
+    'python_sha256', 'journal_parent_metadata', 'socket_parent_metadata',
+    'journal_files_metadata', 'installed_service_unit_sha256',
+    'systemd_fragment_path', 'journal_mount',
+}
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise PermissionError('duplicate deployment configuration field')
+        result[key] = value
+    return result
+
+
+def _optional_path(value: Any, *, parent: Path, pattern: re.Pattern[str]) -> Path | None:
+    if value is None:
+        return None
+    if type(value) is not str:
+        raise PermissionError('deployment path must be a string or null')
+    path = Path(value)
+    if (not path.is_absolute() or '..' in path.parts or path.parent != parent
+            or pattern.fullmatch(path.name) is None):
+        raise PermissionError('deployment path is outside its reviewed parent')
+    return path
+
+
+@dataclass(frozen=True)
+class DeploymentConfig:
+    service_name: str | None
+    config_path: Path | None
+    broker_uid: int | None
+    broker_gid: int | None
+    supervisor_uid: int | None
+    supervisor_gid: int | None
+    worker_uid: int | None
+    worker_gid: int | None
+    owner_uid: int | None
+    socket_path: Path | None
+    socket_gid: int | None
+    supervisor_public_key_hex: str | None
+    source_manifest_path: Path | None
+    source_manifest_sha256: str | None
+    dependency_manifest_path: Path | None
+    dependency_lock_sha256: str | None
+    deployed_python_sha256: str | None
+    activation_digest: str | None
+    fold_plan_digests: tuple[str, str, str] | None
+    journal_mount_point: Path | None
+    expected_filesystem_type: str | None
+    expected_mount_options_sha256: str | None
+    activation_enabled: bool = False
+    release_root: Path = PROTECTED_RELEASE_ROOT
+    python_path: Path = PROTECTED_PYTHON
+    run_parent: Path = PROTECTED_RUN_PARENT
+    supervisor_inbox: Path = PROTECTED_SUPERVISOR_INBOX
+    broker_journal: Path = PROTECTED_BROKER_JOURNAL
+    broker_anchor: Path = PROTECTED_BROKER_ANCHOR
+    journal_access_mode: str = JOURNAL_ACCESS_MODE
+    requires_systemd: bool = True
+    requires_cgroup_v2: bool = True
+
+    @classmethod
+    def from_bytes(cls, raw: bytes) -> 'DeploymentConfig':
+        if (type(raw) is not bytes or not 0 < len(raw) <= MAX_CONFIG_BYTES
+                or not raw.endswith(b'\n')):
+            raise PermissionError('bounded newline-terminated deployment configuration required')
+        try:
+            value = json.loads(raw[:-1].decode('utf-8'), object_pairs_hook=_unique,
+                               parse_constant=lambda item: (_ for _ in ()).throw(
+                                   ValueError('nonfinite ' + item)))
+        except (ValueError, UnicodeError, RecursionError) as exc:
+            raise PermissionError('invalid deployment configuration JSON') from exc
+        if type(value) is not dict or set(value) != _FIELDS or value['schema'] != CONFIG_SCHEMA:
+            raise PermissionError('deployment configuration fields or schema mismatch')
+        if canonical_bytes(value) + b'\n' != raw:
+            raise PermissionError('deployment configuration must use canonical JSON bytes')
+        fixed_paths = {
+            'release_root': PROTECTED_RELEASE_ROOT, 'python_path': PROTECTED_PYTHON,
+            'run_parent': PROTECTED_RUN_PARENT,
+            'supervisor_inbox': PROTECTED_SUPERVISOR_INBOX,
+            'broker_journal': PROTECTED_BROKER_JOURNAL,
+            'broker_anchor': PROTECTED_BROKER_ANCHOR,
+        }
+        if any(value[name] != str(path) for name, path in fixed_paths.items()):
+            raise PermissionError('fixed deployment contract path substitution')
+        fold = value['fold_plan_digests']
+        if fold is not None:
+            if type(fold) is not list or len(fold) != 3:
+                raise PermissionError('three fold plan digests or null required')
+            fold = tuple(fold)
+        mount_value = value['journal_mount_point']
+        if mount_value is not None and type(mount_value) is not str:
+            raise PermissionError('journal mount point must be a string or null')
+        config = cls(
+            service_name=value['service_name'],
+            config_path=_optional_path(value['config_path'], parent=CONFIG_ROOT,
+                                       pattern=_CONFIG_NAME),
+            broker_uid=value['broker_uid'], broker_gid=value['broker_gid'],
+            supervisor_uid=value['supervisor_uid'], supervisor_gid=value['supervisor_gid'],
+            worker_uid=value['worker_uid'], worker_gid=value['worker_gid'],
+            owner_uid=value['owner_uid'],
+            socket_path=_optional_path(value['socket_path'], parent=SOCKET_ROOT,
+                                       pattern=_SOCKET_NAME),
+            socket_gid=value['socket_gid'],
+            supervisor_public_key_hex=value['supervisor_public_key_hex'],
+            source_manifest_path=_optional_release_file(value['source_manifest_path']),
+            source_manifest_sha256=value['source_manifest_sha256'],
+            dependency_manifest_path=_optional_release_file(value['dependency_manifest_path']),
+            dependency_lock_sha256=value['dependency_lock_sha256'],
+            deployed_python_sha256=value['deployed_python_sha256'],
+            activation_digest=value['activation_digest'], fold_plan_digests=fold,
+            journal_mount_point=(None if mount_value is None else Path(mount_value)),
+            expected_filesystem_type=value['expected_filesystem_type'],
+            expected_mount_options_sha256=value['expected_mount_options_sha256'],
+            activation_enabled=value['activation_enabled'],
+            release_root=Path(value['release_root']), python_path=Path(value['python_path']),
+            run_parent=Path(value['run_parent']),
+            supervisor_inbox=Path(value['supervisor_inbox']),
+            broker_journal=Path(value['broker_journal']),
+            broker_anchor=Path(value['broker_anchor']),
+            journal_access_mode=value['journal_access_mode'],
+            requires_systemd=value['requires_systemd'],
+            requires_cgroup_v2=value['requires_cgroup_v2'],
+        )
+        config.validate_structure()
+        return config
+
+    def to_mapping(self) -> dict[str, Any]:
+        return {
+            'schema': CONFIG_SCHEMA,
+            **{name: (str(value) if isinstance(value, Path) else value)
+               for name, value in self.__dict__.items()
+               if name != 'fold_plan_digests'},
+            'fold_plan_digests': (None if self.fold_plan_digests is None
+                                  else list(self.fold_plan_digests)),
+        }
+
+    def to_bytes(self) -> bytes:
+        self.validate_structure()
+        return canonical_bytes(self.to_mapping()) + b'\n'
+
+    def unresolved_fields(self) -> tuple[str, ...]:
+        return tuple(name for name in _OWNER_FIELDS if getattr(self, name) is None)
+
+    def validate_structure(self) -> None:
+        if (type(self.activation_enabled) is not bool
+                or self.journal_access_mode != JOURNAL_ACCESS_MODE
+                or self.requires_systemd is not True or self.requires_cgroup_v2 is not True
+                or self.release_root != PROTECTED_RELEASE_ROOT
+                or self.python_path != PROTECTED_PYTHON
+                or self.run_parent != PROTECTED_RUN_PARENT
+                or self.supervisor_inbox != PROTECTED_SUPERVISOR_INBOX
+                or self.broker_journal != PROTECTED_BROKER_JOURNAL
+                or self.broker_anchor != PROTECTED_BROKER_ANCHOR):
+            raise PermissionError('deployment fixed policy differs from reviewed contract')
+        if self.service_name is not None and (type(self.service_name) is not str
+                                              or _SERVICE.fullmatch(self.service_name) is None):
+            raise PermissionError('invalid broker service name')
+        if self.config_path is not None and (
+                not isinstance(self.config_path, Path) or not self.config_path.is_absolute()
+                or '..' in self.config_path.parts or self.config_path.parent != CONFIG_ROOT
+                or _CONFIG_NAME.fullmatch(self.config_path.name) is None):
+            raise PermissionError('invalid broker configuration path')
+        if self.socket_path is not None and (
+                not isinstance(self.socket_path, Path) or not self.socket_path.is_absolute()
+                or '..' in self.socket_path.parts or self.socket_path.parent != SOCKET_ROOT
+                or _SOCKET_NAME.fullmatch(self.socket_path.name) is None):
+            raise PermissionError('invalid broker socket path')
+        for name in ('source_manifest_path', 'dependency_manifest_path'):
+            path = getattr(self, name)
+            if path is not None and (
+                    not isinstance(path, Path) or not path.is_absolute()
+                    or '..' in path.parts or not path.is_relative_to(self.release_root)
+                    or path == self.release_root):
+                raise PermissionError('invalid deployed manifest path')
+        for name in ('broker_uid', 'broker_gid', 'supervisor_uid', 'supervisor_gid',
+                     'worker_uid', 'worker_gid', 'owner_uid', 'socket_gid'):
+            value = getattr(self, name)
+            if value is not None and (type(value) is not int or value < 0):
+                raise PermissionError('invalid deployment numeric identity')
+        for name in ('supervisor_public_key_hex', 'source_manifest_sha256',
+                     'dependency_lock_sha256', 'deployed_python_sha256',
+                     'activation_digest', 'expected_mount_options_sha256'):
+            value = getattr(self, name)
+            if value is not None and (type(value) is not str or _HEX64.fullmatch(value) is None):
+                raise PermissionError('invalid deployment digest or public key')
+        if self.fold_plan_digests is not None and (
+                type(self.fold_plan_digests) is not tuple
+                or len(self.fold_plan_digests) != 3
+                or any(type(value) is not str or _HEX64.fullmatch(value) is None
+                       for value in self.fold_plan_digests)):
+            raise PermissionError('invalid fold plan identities')
+        if self.expected_filesystem_type is not None and (
+                type(self.expected_filesystem_type) is not str
+                or re.fullmatch(r'[A-Za-z0-9_.+-]{1,32}', self.expected_filesystem_type) is None):
+            raise PermissionError('invalid expected filesystem type')
+        if self.journal_mount_point is not None and (
+                not isinstance(self.journal_mount_point, Path)
+                or not self.journal_mount_point.is_absolute()
+                or '..' in self.journal_mount_point.parts
+                or not self.run_parent.is_relative_to(self.journal_mount_point)):
+            raise PermissionError('journal mount point does not contain protected run parent')
+
+    def require_complete(self) -> None:
+        self.validate_structure()
+        missing = self.unresolved_fields()
+        if missing:
+            raise PermissionError('deployment configuration unresolved: ' + ','.join(missing))
+        if (self.broker_uid != 0 or self.broker_gid != 0):
+            raise PermissionError('protected 0700 journal requires explicitly approved root broker')
+        positive = (self.supervisor_uid, self.supervisor_gid, self.worker_uid,
+                    self.worker_gid, self.owner_uid, self.socket_gid)
+        if any(type(value) is not int or value <= 0 for value in positive):
+            raise PermissionError('non-broker identities must be positive')
+        if len({self.supervisor_uid, self.worker_uid, self.owner_uid}) != 3:
+            raise PermissionError('supervisor, worker and owner UIDs must be distinct')
+        if self.socket_gid != self.supervisor_gid:
+            raise PermissionError('broker socket access group must equal supervisor GID')
+
+    def policy(self) -> FrozenBrokerPolicy:
+        self.require_complete()
+        policy = FrozenBrokerPolicy(
+            self.supervisor_uid, self.supervisor_gid, self.worker_uid,
+            self.worker_gid, self.owner_uid, self.supervisor_public_key_hex,
+            self.source_manifest_sha256, self.dependency_lock_sha256,
+            self.deployed_python_sha256, self.activation_digest,
+            self.fold_plan_digests, self.release_root, self.python_path,
+            self.run_parent, self.supervisor_inbox, self.broker_journal,
+            enabled=self.activation_enabled,
+        )
+        policy.validate()
+        return policy
+
+
+def _optional_release_file(value: Any) -> Path | None:
+    if value is None:
+        return None
+    if type(value) is not str:
+        raise PermissionError('release manifest path must be a string or null')
+    path = Path(value)
+    if (not path.is_absolute() or '..' in path.parts
+            or not path.is_relative_to(PROTECTED_RELEASE_ROOT)
+            or path == PROTECTED_RELEASE_ROOT):
+        raise PermissionError('manifest path must be beneath fixed release root')
+    return path
+
+
+def offline_validate(config: DeploymentConfig) -> dict[str, Any]:
+    if type(config) is not DeploymentConfig:
+        raise TypeError('DeploymentConfig required')
+    config.validate_structure()
+    unresolved = config.unresolved_fields()
+    complete = not unresolved
+    if complete:
+        config.require_complete()
+    return {
+        'schema': 'vixana.stage2.broker-offline-validation/1',
+        'configuration_sha256': canonical_digest(config.to_mapping()),
+        'status': 'VALIDATED_COMPLETE_INACTIVE' if complete and not config.activation_enabled
+                  else ('VALIDATED_COMPLETE_ACTIVATION_REQUESTED' if complete
+                        else 'VALIDATED_INCOMPLETE'),
+        'unresolved_fields': list(unresolved),
+        'ready_for_live_preflight': complete,
+        'ready_for_activation': complete and config.activation_enabled,
+        'root_broker_explicitly_required': True,
+        'protected_paths_observed': False,
+        'service_started': False,
+    }
+
+
+def render_systemd_service(config: DeploymentConfig, *, active: bool = False) -> bytes:
+    config.require_complete()
+    if type(active) is not bool or active and not config.activation_enabled:
+        raise PermissionError('active service rendering requires approved activation configuration')
+    bootstrap = ("import sys; sys.path.insert(0," + repr(str(config.release_root))
+                 + "); from tools.release_engineering.stage2_broker_service import main; "
+                   "raise SystemExit(main())")
+    argv = [str(config.python_path), '-I', '-B', '-c', bootstrap,
+            '--config', str(config.config_path)]
+    if active:
+        argv += ['--activate', '--activation-digest', config.activation_digest]
+    exec_start = ' '.join(_systemd_escape_argument(value) for value in argv)
+    lines = [
+        '[Unit]', 'Description=Vixana Stage 2 inactive authenticated broker',
+        'After=local-fs.target', '', '[Service]', 'Type=simple',
+        f'User={config.broker_uid}', f'Group={config.broker_gid}',
+        f'ExecStart={exec_start}', 'NoNewPrivileges=yes', 'PrivateNetwork=yes',
+        'ProtectSystem=strict', 'ProtectHome=yes', 'ProtectControlGroups=yes',
+        'RestrictAddressFamilies=AF_UNIX', 'UMask=0077',
+        'CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER',
+        f'ReadWritePaths={config.run_parent} {SOCKET_ROOT}',
+        'Restart=no', 'TimeoutStopSec=10s', '',
+    ]
+    if active:
+        lines.extend(('[Install]', 'WantedBy=multi-user.target', ''))
+    return '\n'.join(lines).encode('utf-8')
+
+
+def _systemd_escape_argument(value: str) -> str:
+    if type(value) is not str or not value or any(character in value for character in '\n\r\x00'):
+        raise PermissionError('invalid systemd argument')
+    escaped = value.replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%')
+    return '"' + escaped + '"'
+
+
+def load_deployment_config(path: Path) -> DeploymentConfig:
+    path = Path(path)
+    if not path.is_absolute() or '..' in path.parts:
+        raise PermissionError('absolute deployment configuration path required')
+    parent = path.parent.lstat()
+    if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_gid != 0
+            or stat.S_IMODE(parent.st_mode) != 0o700):
+        raise PermissionError('deployment configuration parent metadata invalid')
+    dir_fd = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
+                     | getattr(os, 'O_NOFOLLOW', 0))
+    try:
+        fd = os.open(path.name, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0), dir_fd=dir_fd)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_gid != 0
+                    or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600
+                    or not 0 < info.st_size <= MAX_CONFIG_BYTES):
+                raise PermissionError('deployment configuration file metadata invalid')
+            raw = _read_fd_bounded(fd, MAX_CONFIG_BYTES)
+        finally:
+            os.close(fd)
+    finally:
+        os.close(dir_fd)
+    config = DeploymentConfig.from_bytes(raw)
+    if config.config_path != path:
+        raise PermissionError('configuration self-path mismatch')
+    return config
+
+
+def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
+                       authorized: bool = False) -> dict[str, Any]:
+    """Inspect only explicit deployment paths after separate authorization."""
+    if authorized is not True:
+        raise PermissionError('live deployment preflight is not authorized')
+    config.require_complete()
+    observations = collect_live_observations(config)
+    return evaluate_live_preflight(config, service_unit=service_unit,
+                                   observations=observations)
+
+
+def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
+    """Perform the read-only host inspection used only by authorized preflight."""
+    config.require_complete()
+    observations: dict[str, Any] = {
+        'linux': sys.platform.startswith('linux'),
+        'af_unix': hasattr(socket, 'AF_UNIX'),
+        'so_peercred': hasattr(socket, 'SO_PEERCRED'),
+        'systemd': Path('/run/systemd/system').is_dir(),
+        'systemd_run': Path('/usr/bin/systemd-run').is_file(),
+        'cgroup_v2': Path('/sys/fs/cgroup/cgroup.controllers').is_file(),
+        'broker_identity': os.geteuid() == config.broker_uid and os.getegid() == config.broker_gid,
+    }
+    for label, path, expected in (
+        ('source_manifest', config.source_manifest_path, config.source_manifest_sha256),
+        ('dependency_manifest', config.dependency_manifest_path, config.dependency_lock_sha256),
+        ('python', config.python_path, config.deployed_python_sha256),
+    ):
+        observed = _bounded_regular_sha256(path)
+        observations[label + '_sha256'] = observed
+    parent = config.run_parent.lstat()
+    observations['journal_parent_metadata'] = (
+        stat.S_ISDIR(parent.st_mode) and parent.st_uid == 0 and parent.st_gid == 0
+        and stat.S_IMODE(parent.st_mode) == 0o700)
+    socket_parent = config.socket_path.parent.lstat()
+    observations['socket_parent_metadata'] = (
+        stat.S_ISDIR(socket_parent.st_mode) and socket_parent.st_uid == 0
+        and socket_parent.st_gid == config.socket_gid
+        and stat.S_IMODE(socket_parent.st_mode) == 0o750)
+    observations['journal_files_metadata'] = _journal_pair_metadata(config)
+    unit_path = Path('/etc/systemd/system') / config.service_name
+    observations['installed_service_unit_sha256'] = _bounded_regular_sha256(
+        unit_path, limit=1024 * 1024)
+    observations['systemd_fragment_path'] = _systemd_fragment_path(config.service_name)
+    observations['journal_mount'] = _mount_observation(config.run_parent)
+    return observations
+
+
+def evaluate_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
+                            observations: dict[str, Any]) -> dict[str, Any]:
+    """Pure evaluation for inert tests and later authorized host observations."""
+    config.require_complete()
+    expected_unit = render_systemd_service(config, active=config.activation_enabled)
+    if type(service_unit) is not bytes or service_unit != expected_unit:
+        raise PermissionError('service configuration differs from rendered contract')
+    if type(observations) is not dict or set(observations) != _LIVE_OBSERVATION_FIELDS:
+        raise PermissionError('live preflight observation fields missing or unexpected')
+    checks = {
+        name: observations[name] is True for name in (
+            'linux', 'af_unix', 'so_peercred', 'systemd', 'systemd_run',
+            'cgroup_v2', 'broker_identity', 'journal_parent_metadata',
+            'socket_parent_metadata', 'journal_files_metadata')
+    }
+    checks.update({
+        'source_manifest_identity': observations['source_manifest_sha256'] == config.source_manifest_sha256,
+        'dependency_manifest_identity': observations['dependency_manifest_sha256'] == config.dependency_lock_sha256,
+        'python_identity': observations['python_sha256'] == config.deployed_python_sha256,
+        'installed_service_unit': (
+            observations['installed_service_unit_sha256']
+            == hashlib.sha256(expected_unit).hexdigest()),
+        'systemd_fragment_path': (
+            observations['systemd_fragment_path']
+            == str(Path('/etc/systemd/system') / config.service_name)),
+    })
+    mount = observations['journal_mount']
+    if type(mount) is not dict or set(mount) != {'mount_point','filesystem_type','options_sha256'}:
+        raise PermissionError('malformed journal mount observation')
+    checks['journal_mount'] = (
+        mount['mount_point'] == str(config.journal_mount_point)
+        and mount['filesystem_type'] == config.expected_filesystem_type
+        and mount['options_sha256'] == config.expected_mount_options_sha256)
+    status = 'PASS' if all(checks.values()) else 'REFUSED'
+    return {
+        'schema': PREFLIGHT_SCHEMA, 'status': status, 'checks': checks,
+        'observations': observations,
+        'service_unit_sha256': hashlib.sha256(service_unit).hexdigest(),
+        'protected_journal_contents_read': False, 'service_started': False,
+    }
+
+
+def _bounded_regular_sha256(path: Path, *, limit: int = 256 * 1024 * 1024) -> str:
+    parent = path.parent.lstat()
+    if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0
+            or stat.S_IMODE(parent.st_mode) & 0o022):
+        raise PermissionError('deployment identity parent metadata invalid')
+    dir_fd = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
+                     | getattr(os, 'O_NOFOLLOW', 0))
+    try:
+        fd = os.open(path.name, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0), dir_fd=dir_fd)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_gid != 0
+                    or stat.S_IMODE(info.st_mode) & 0o022 or info.st_nlink != 1
+                    or info.st_size <= 0 or info.st_size > limit):
+                raise PermissionError('deployment identity file metadata or size invalid')
+            digest = hashlib.sha256()
+            while True:
+                block = os.read(fd, 65_536)
+                if not block:
+                    return digest.hexdigest()
+                digest.update(block)
+        finally:
+            os.close(fd)
+    finally:
+        os.close(dir_fd)
+
+
+def _read_fd_bounded(fd: int, limit: int) -> bytes:
+    result = bytearray()
+    while True:
+        block = os.read(fd, min(65_536, limit + 1 - len(result)))
+        if not block:
+            return bytes(result)
+        result.extend(block)
+        if len(result) > limit:
+            raise PermissionError('bounded file read exceeded')
+
+
+def _journal_pair_metadata(config: DeploymentConfig) -> bool:
+    results = []
+    for path in (config.broker_journal, config.broker_anchor):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            results.append(None)
+            continue
+        results.append(
+            stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_gid == 0
+            and stat.S_IMODE(info.st_mode) == 0o600 and info.st_nlink == 1)
+    return results in ([None, None], [True, True])
+
+
+def _systemd_fragment_path(service_name: str) -> str:
+    result = subprocess.run(
+        ['/usr/bin/systemctl', 'show', '--property=FragmentPath', '--value', '--',
+         service_name], check=False, capture_output=True, timeout=10)
+    if result.returncode != 0 or len(result.stdout) > 4096:
+        raise PermissionError('systemd service fragment lookup failed')
+    try:
+        value = result.stdout.decode('utf-8').strip()
+    except UnicodeError as exc:
+        raise PermissionError('invalid systemd service fragment path') from exc
+    path = Path(value)
+    if (not value or not path.is_absolute() or '..' in path.parts
+            or path != Path('/etc/systemd/system') / service_name):
+        raise PermissionError('systemd service fragment differs from reviewed path')
+    return value
+
+
+def _mount_observation(path: Path) -> dict[str, str]:
+    raw = Path('/proc/self/mountinfo').read_bytes()
+    if len(raw) > 4 * 1024 * 1024:
+        raise PermissionError('mount table exceeds bound')
+    candidates = []
+    for line in raw.decode('utf-8').splitlines():
+        left, separator, right = line.partition(' - ')
+        if not separator:
+            raise PermissionError('malformed mount table')
+        fields, after = left.split(), right.split()
+        if len(fields) < 6 or len(after) < 3:
+            raise PermissionError('malformed mount record')
+        mount_point = Path(fields[4].replace('\\040', ' '))
+        if path == mount_point or path.is_relative_to(mount_point):
+            candidates.append((len(mount_point.parts), mount_point, after[0],
+                               ','.join(sorted(set(fields[5].split(',') + after[2].split(','))))))
+    if not candidates:
+        raise PermissionError('journal mount not found')
+    _depth, mount_point, filesystem_type, options = max(candidates, key=lambda item: item[0])
+    return {'mount_point': str(mount_point), 'filesystem_type': filesystem_type,
+            'options_sha256': hashlib.sha256(options.encode('utf-8')).hexdigest()}
