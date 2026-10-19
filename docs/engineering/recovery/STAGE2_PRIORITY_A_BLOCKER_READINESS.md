@@ -236,16 +236,20 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The exact Option A policy, original VM provisioning packet and Fedora amendment
-2 are owner-approved. Execution stopped before the first host mutation because
-the approved release-tar digest had no artifact bytes, recipe or member
-provenance. Investigation demonstrated that `git archive` adds commit-specific
-metadata and implicit directories, so its streamed digest is not an exact
-21-regular-file release recipe. `USTAR_FIXED_V1` now binds fixed metadata,
-lexicographic order, frozen Git blobs, strict member semantics and corrected
-digest `754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7`.
-Fresh owner approval of `STAGE2_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3.json` is
-required because the artifact digest changes. The host remains below the
-mandatory 8-GiB `MemAvailable` VM-start gate. Any later execution also requires
-a locally authenticated TTY `sudo` session; no stored or passwordless credential
-is permitted. No provisioning or protected operation occurred.
+The exact Option A policy, original VM provisioning packet, Fedora amendment 2
+and release archive amendment 3 are owner-approved. All three authorization
+hashes passed, and `USTAR_FIXED_V1` was independently reconstructed in memory
+from the frozen Git blobs with exactly 21 regular-file members, 221696 bytes and
+SHA-256 `754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7`.
+
+Execution stopped before the first host mutation. At the mandatory boundary,
+`MemAvailable` was 2859008000 bytes, 5730926592 bytes below the unchanged
+8589934592-byte gate, and no local controlling-TTY administrative session was
+available. The root filesystem capacity gate passed at that observation, but
+later transaction and growth gates were not evaluated after the mandatory stop.
+The archive was not materialized or transferred; no package, libvirt, storage,
+network, VM, guest, credential, service or protected-journal mutation occurred.
+The owner must first make sufficient memory available without automated process
+termination and begin a fresh bounded attempt from a local terminal authenticated
+with `sudo -v`. No archive amendment is needed if every approved identity remains
+unchanged.

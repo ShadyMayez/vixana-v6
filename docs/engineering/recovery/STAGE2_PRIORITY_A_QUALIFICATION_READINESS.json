@@ -1,7 +1,7 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/9",
-  "status": "RELEASE_ARCHIVE_CORRECTED_AMENDMENT_3_AUTHORIZATION_REQUIRED",
-  "authorization_status": "AMENDMENT_2_STOPPED; CORRECTED_RELEASE_DIGEST_NOT_AUTHORIZED",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/10",
+  "status": "AMENDMENT_3_AUTHORIZED_BLOCKED_PRE_MUTATION_PREREQUISITES",
+  "authorization_status": "AMENDMENT_3_AUTHORIZED; EXECUTION_STOPPED_BEFORE_FIRST_HOST_MUTATION",
   "executable_proposal": false,
   "attempt_reserved": false,
   "approved_planning_values": {
@@ -158,13 +158,22 @@
     "recipe": "USTAR_FIXED_V1",
     "corrected_archive_sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
     "member_count": 21,
-    "status": "OWNER_AUTHORIZATION_REQUIRED",
-    "decision_requested": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
+    "status": "OWNER_AUTHORIZED_ARCHIVE_RECONSTRUCTED_AND_VERIFIED",
+    "decision_received": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
     "infrastructure_resume_authorized": false
   },
+  "amendment_3_execution_result": {
+    "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_AMENDMENT3_EXECUTION_RESULT.json",
+    "sha256": "28e1be10c4fdad983a39ae8af2d9ec3448b3ab872cfead1a2ce70e8e3165f557",
+    "status": "BLOCKED_PRE_MUTATION_PREREQUISITES",
+    "archive_reconstruction": "PASS_IN_MEMORY_NOT_MATERIALIZED",
+    "VM_start_memory_gate": "FAIL_2859008000_LT_8589934592",
+    "local_interactive_administrative_session": "UNAVAILABLE",
+    "host_mutation_performed": false
+  },
   "next_owner_decision": {
-    "request": "AUTHORIZE_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3",
-    "scope": "authorize only the USTAR_FIXED_V1 recipe and corrected release artifact digest; all Amendment 2 operations, gates and prohibitions remain unchanged, and provisioning does not resume under this preparation task",
+    "request": "RESOLVE_RUNTIME_PREREQUISITES_AND_DIRECT_A_FRESH_BOUNDED_EXECUTION_ATTEMPT",
+    "scope": "make at least 8589934592 bytes MemAvailable without automated process termination, then provide a local controlling-TTY session authenticated with sudo -v; retain the exact approved packets and archive identity",
     "stop_condition": "preserve inactive-install evidence with units disabled and stopped; perform no protected action automatically",
     "not_requested": ["production key provisioning", "service activation", "protected live preflight", "qualification execution"]
   },

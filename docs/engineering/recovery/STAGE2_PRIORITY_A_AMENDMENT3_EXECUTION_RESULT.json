@@ -1,0 +1,122 @@
+{
+  "schema": "vixana.stage2.priority-a-amendment3-execution-result/1",
+  "recorded_at": "2026-10-19T14:06:26+03:00",
+  "status": "BLOCKED_PRE_MUTATION_PREREQUISITES",
+  "authorization_verification": {
+    "release_archive_amendment_3": {
+      "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_RELEASE_ARCHIVE_AMENDMENT_3.json",
+      "required_raw_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32",
+      "observed_raw_sha256": "912036926a45b1d436a714953bdf22edb6fd725281786f2b781d0b619e579b32",
+      "status": "PASS"
+    },
+    "fedora_host_enablement_amendment_2": {
+      "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
+      "required_raw_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+      "observed_raw_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+      "status": "PASS"
+    },
+    "vm_provisioning_packet": {
+      "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+      "required_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+      "observed_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+      "status": "PASS"
+    },
+    "amendment_scope": {
+      "source_allowlist_changed": false,
+      "source_commit_changed": false,
+      "source_tree_changed": false,
+      "accepted_R29_source_changed": false,
+      "status": "PASS_RELEASE_PACKAGING_IDENTITY_AND_TRANSFER_RULES_ONLY"
+    }
+  },
+  "independent_archive_reconstruction": {
+    "performed_in_memory": true,
+    "materialized": false,
+    "recipe": "USTAR_FIXED_V1",
+    "filename": "vixana-stage2-release-1451210.ustar",
+    "source_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "source_tree": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
+    "regular_file_member_count": 21,
+    "size_bytes": 221696,
+    "sha256": "754fbfdad45ec72a88168c8069a95837682ce3b0b01c5dfa47c20bc3ca358cc7",
+    "canonical_metadata_verified": true,
+    "member_inventory_verified": true,
+    "status": "PASS"
+  },
+  "runtime_prerequisite_snapshot": {
+    "snapshot_utc": "2026-10-19T11:06:26+00:00",
+    "memory": {
+      "mem_available_bytes": 2859008000,
+      "required_before_every_VM_start_bytes": 8589934592,
+      "additional_available_bytes_needed": 5730926592,
+      "swap_counted": false,
+      "status": "FAIL"
+    },
+    "root_filesystem": {
+      "filesystem": "btrfs",
+      "total_bytes": 509332160512,
+      "available_bytes": 66976591872,
+      "used_percent": 87,
+      "host_enablement_minimum_available_bytes": 64424509440,
+      "VM_start_minimum_available_bytes": 60129542144,
+      "status_at_observation": "PASS",
+      "projected_transaction_and_growth_gates": "NOT_EVALUATED_AFTER_MANDATORY_STOP"
+    },
+    "local_administrative_session": {
+      "controlling_tty": false,
+      "noninteractive_sudo_available": false,
+      "credential_requested_or_recorded": false,
+      "status": "FAIL_LOCAL_INTERACTIVE_AUTHENTICATION_UNAVAILABLE"
+    }
+  },
+  "stop": {
+    "boundary": "BEFORE_FIRST_HOST_OR_INFRASTRUCTURE_MUTATION",
+    "reasons": [
+      "MemAvailable is below the mandatory 8589934592-byte VM-start gate",
+      "the required local interactive administrative session is unavailable"
+    ],
+    "automatic_retry": false,
+    "destructive_rollback_performed": false
+  },
+  "operations_performed": {
+    "archive_materialized_or_transferred": false,
+    "Fedora_packages_installed": false,
+    "libvirt_or_hypervisor_configured": false,
+    "ISO_downloaded": false,
+    "storage_pool_or_disks_created": false,
+    "network_created_or_changed": false,
+    "VM_created_or_started": false,
+    "Ubuntu_installed": false,
+    "VIXANA_artifacts_installed": false,
+    "accounts_or_credentials_created": false,
+    "broker_service_or_socket_activated": false,
+    "protected_journal_accessed_or_mutated": false,
+    "protected_qualification_performed": false
+  },
+  "safe_validation": {
+    "canonical_JSON_documents_valid": true,
+    "authorization_cross_references_match": true,
+    "archive_evidence_reconstruction": "PASS",
+    "normal_tests": {"passed": 25, "subtests_passed": 63, "status": "PASS"},
+    "optimized_tests": {"passed": 25, "subtests_passed": 63, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
+    "test_scope": [
+      "tests/v6/test_stage2_release_archive.py",
+      "tests/v6/test_stage2_deployment_infrastructure.py"
+    ]
+  },
+  "remaining_unverified": [
+    "complete signed Fedora package transaction and installed versions",
+    "downloaded Ubuntu ISO bytes and independent authenticated checksum verification",
+    "libvirt, storage-pool, VM, disk-serial and isolated-network runtime identities",
+    "Ubuntu guest installation and exact guest package closure",
+    "release transfer and installed-artifact hashes",
+    "guest accounts, numeric IDs, filesystem and mount measurements",
+    "inactive disabled/stopped systemd artifact installation"
+  ],
+  "required_before_resume": {
+    "memory": "owner may voluntarily close confirmed-idle workloads until MemAvailable is at least 8589934592 bytes; automation must not terminate processes or relax the threshold",
+    "administration": "run the bounded operation from a local terminal with a controlling TTY and authenticate using sudo -v; do not provide a password to automation or chat",
+    "alternative": "use a separately approved capable x86_64 Fedora KVM host while preserving the dedicated Ubuntu VM target and exact approved identities",
+    "archive_amendment": "no replacement archive identity is required if all three authorization files and the reconstructed bytes retain their approved hashes"
+  }
+}
