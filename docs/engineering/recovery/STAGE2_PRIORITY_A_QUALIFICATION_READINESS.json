@@ -1,7 +1,7 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/7",
-  "status": "FEDORA_HOST_CONDITIONALLY_SUITABLE_AMENDMENT_AUTHORIZATION_REQUIRED",
-  "authorization_status": "VM_PROVISIONING_AUTHORIZED_BUT_BLOCKED_HOST_AMENDMENT_NOT_AUTHORIZED",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/8",
+  "status": "AMENDMENT_2_AUTHORIZED_BLOCKED_BEFORE_FIRST_HOST_MUTATION",
+  "authorization_status": "AMENDMENT_2_OWNER_AUTHORIZED_EXECUTION_STOPPED_ON_MANDATORY_GATE",
   "executable_proposal": false,
   "attempt_reserved": false,
   "approved_planning_values": {
@@ -136,15 +136,23 @@
     "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
     "sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
     "supersedes_sha256": "7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260",
-    "status": "OWNER_AUTHORIZATION_REQUIRED",
+    "status": "OWNER_AUTHORIZED_BLOCKED_BEFORE_FIRST_HOST_MUTATION",
     "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
     "host_suitability": "CONDITIONAL_MEMORY_GATE_CURRENTLY_FAILED",
     "qualification_proposal": false,
     "attempt_reserved": false
   },
+  "host_enablement_execution_result": {
+    "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_AMENDMENT2_EXECUTION_RESULT.json",
+    "sha256": "ac6f5256286dbf4c074b0daee5c43227c4b86cb162d5e0556844d0e5ce204b73",
+    "status": "BLOCKED_BEFORE_FIRST_HOST_MUTATION",
+    "primary_blocker": "approved release tar digest not reproducible or verifiable from the pinned implementation commit and exact 21-path allowlist",
+    "VM_start_memory_gate": "FAIL",
+    "host_mutation_performed": false
+  },
   "next_owner_decision": {
-    "request": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
-    "scope": "the exact bounded version-2 scope in STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json, including ordered temporary-key revocation, networkless serial-console completion, installer disk isolation and repeated resource gates",
+    "request": "RESOLVE_APPROVED_RELEASE_TAR_IDENTITY; REAUTHORIZE ONLY IF ANY AUTHORIZED BYTES OR DIGEST CHANGE",
+    "scope": "supply the approved tar bytes matching the existing digest, or bind a reproducible archive recipe and resulting digest in a newly hashed amendment; separately satisfy the 8-GiB MemAvailable start gate and use a locally authenticated administrative session",
     "stop_condition": "preserve inactive-install evidence with units disabled and stopped; perform no protected action automatically",
     "not_requested": ["production key provisioning", "service activation", "protected live preflight", "qualification execution"]
   },

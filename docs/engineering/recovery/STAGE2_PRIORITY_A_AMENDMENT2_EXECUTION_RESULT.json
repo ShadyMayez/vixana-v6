@@ -1,0 +1,70 @@
+{
+  "schema": "vixana.stage2.priority-a-amendment2-execution-result/1",
+  "recorded_at": "2026-10-19T13:03:55+03:00",
+  "status": "BLOCKED_BEFORE_FIRST_HOST_MUTATION",
+  "authorization": {
+    "decision": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_2",
+    "amendment_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
+    "expected_amendment_raw_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+    "observed_amendment_raw_sha256": "bc6501e3e219cb65c2c345b59e8d64ec3e1482949f4145cdcbbdc26799b60a9a",
+    "amendment_digest_status": "PASS",
+    "packet_path": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+    "expected_packet_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "observed_packet_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "packet_digest_status": "PASS"
+  },
+  "repository_identity": {
+    "execution_record_head": "86eb7ae96f50a034d3366ca9aa7712a31b5f2af8",
+    "implementation_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "implementation_tree_expected": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
+    "implementation_tree_observed": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
+    "allowlisted_source_file_count": 21,
+    "allowlisted_source_bytes_status": "PASS_MATCH_IMPLEMENTATION_COMMIT",
+    "canonical_config_raw_sha256": "22d3f2800194f237b47d2c82496e44737468fa1bfa65b40dd04c88444401b926",
+    "canonical_config_status": "PASS"
+  },
+  "release_artifact_gate": {
+    "status": "FAIL_STOP",
+    "approved_source_tar_sha256": "76ca5a2ce1feed54b43a37c7f1543bd40c34e8e29e58ea6c1104405ed8f51263",
+    "observed_streamed_git_archive_sha256": "a0fa6b7a66d6e44409f14a2f3f66854b97315fc5f5017b4b93673aad7ebd1638",
+    "observation_method": "git archive --format=tar of the pinned implementation commit and exact 21-path allowlist, streamed directly to sha256sum without creating an archive file",
+    "approved_archive_present": false,
+    "failure": "the approved release tar digest cannot be reproduced or verified from the specified source identity and no approved archive bytes are present; substitution is prohibited"
+  },
+  "resource_observation": {
+    "memory_available_bytes_latest": 5064232960,
+    "memory_available_bytes_required_before_every_VM_start": 8589934592,
+    "swap_counted_as_memory": false,
+    "memory_gate_status": "FAIL_VM_START_PROHIBITED",
+    "root_filesystem_available_bytes": 67021172736,
+    "root_filesystem_available_bytes_required_before_host_install": 64424509440,
+    "root_filesystem_available_bytes_required_before_every_VM_start": 60129542144,
+    "raw_disk_gate_status": "PASS_AT_OBSERVATION_ONLY"
+  },
+  "privilege_boundary": {
+    "noninteractive_sudo_available": false,
+    "status": "HOST_MUTATION_CANNOT_BEGIN_WITHOUT_LOCAL_INTERACTIVE_ADMIN_AUTHENTICATION",
+    "credential_requested_or_recorded": false
+  },
+  "mutation_result": {
+    "fedora_package_metadata_refreshed": false,
+    "fedora_package_installed": false,
+    "libvirt_activated": false,
+    "media_downloaded": false,
+    "storage_pool_or_image_created": false,
+    "host_network_changed": false,
+    "VM_defined_or_started": false,
+    "account_or_credential_created": false,
+    "guest_installed": false,
+    "journal_created_formatted_mounted_or_accessed": false,
+    "systemd_artifact_installed_or_activated": false,
+    "broker_worker_controller_or_coordinator_executed": false,
+    "qualification_preflight_or_attempt_performed": false
+  },
+  "stop_reason": "Mandatory pre-mutation release identity verification failed. The current host also fails the independent 8-GiB MemAvailable VM-start gate, and privileged host mutation is unavailable without local interactive authentication. No substitution, threshold relaxation, process termination or mutation was attempted.",
+  "required_resolution": [
+    "supply the exact approved release-tar bytes whose SHA-256 is 76ca5a2ce1feed54b43a37c7f1543bd40c34e8e29e58ea6c1104405ed8f51263, or issue a newly hashed amendment binding a reproducible archive recipe and its resulting digest",
+    "make at least 8589934592 bytes MemAvailable without automated application closure or process termination before any VM start",
+    "perform the next authorized attempt in a locally authenticated administrative session without disclosing or recording the administrator credential"
+  ]
+}

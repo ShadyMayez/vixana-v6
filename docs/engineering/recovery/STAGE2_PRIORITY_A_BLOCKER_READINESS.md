@@ -236,17 +236,17 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The exact Option A policy and original VM provisioning packet are owner-approved,
-but execution remains blocked because they did not authorize Fedora host
-enablement. Bounded discovery found the Fedora host KVM-capable but currently
-below the 8-GiB `MemAvailable` launch gate. The next decision is whether to
-authorize `STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json`, including
-the exact Fedora packages, libvirt identities, temporary NAT provisioning
-network, verified Ubuntu media, deterministic release transfer and proposed
-one-time non-production administrator credential. Version 2 requires guest-key
-removal and negative reconnect proof before NIC detachment, completes all later
-work through a serial console and read-only virtiofs, excludes the journal disk
-from the Ubuntu installer, and repeats memory/storage gates before relevant
-mutations. It still stops with a shut-down, networkless Ubuntu VM and
-disabled/stopped broker units. It excludes production keys, broker execution,
-protected preflight and qualification. No proposal or attempt is reserved.
+The exact Option A policy, original VM provisioning packet and Fedora amendment
+2 are owner-approved. Execution stopped before the first host mutation because
+the approved release-tar SHA-256 could not be reproduced or verified from the
+pinned implementation commit and exact 21-path allowlist; the natural streamed
+Git archive produced a different digest and no approved tar bytes exist locally.
+The host also remained below the mandatory 8-GiB `MemAvailable` VM-start gate,
+and non-interactive administrative authentication was unavailable. Evidence is
+in `STAGE2_PRIORITY_A_AMENDMENT2_EXECUTION_RESULT.json`. Supply the exact
+approved archive bytes or issue a newly hashed amendment binding a reproducible
+archive recipe and digest; do not reauthorize unchanged bytes. Before a future
+VM start, satisfy the memory gate without automated process termination and use
+a locally authenticated administrative session. No package, libvirt, network,
+media, image, VM, credential, service, protected operation, proposal or attempt
+mutation occurred.
