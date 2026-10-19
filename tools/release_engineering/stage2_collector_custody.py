@@ -133,6 +133,9 @@ class InertCollectorCustody:
         if (root is None or root['parent_pid'] != value['parent_pid']
                 or root['parent_pid_start_ticks'] != value['parent_pid_start_ticks']):
             raise PermissionError('root process parent identity mismatch')
+        root_parent = (value['parent_pid'], value['parent_pid_start_ticks'])
+        if root_parent in identities:
+            raise PermissionError('observed root parent cannot be its descendant')
         for identity, row in identities.items():
             if identity == root_identity:
                 continue

@@ -186,7 +186,7 @@ class CollectorCustodyTests(AdapterFixture):
         self.assertNotEqual(self.journal.snapshot(), before)
 
         variants = []
-        for kind in ('escape', 'cgroup', 'reuse'):
+        for kind in ('escape', 'cgroup', 'reuse', 'root_parent_cycle'):
             candidate = self.resource(expected, terminal)
             descendant = {
                 'schema': PROCESS_SCHEMA, 'pid': 124, 'pid_start_ticks': 457,
@@ -197,8 +197,12 @@ class CollectorCustodyTests(AdapterFixture):
                 descendant.update(parent_pid=999, parent_pid_start_ticks=999)
             elif kind == 'cgroup':
                 descendant['control_group'] = '/escaped.slice'
-            else:
+            elif kind == 'reuse':
                 descendant.update(pid=123, pid_start_ticks=456)
+            else:
+                candidate.update(parent_pid=124, parent_pid_start_ticks=457)
+                candidate['process_tree'][0].update(
+                    parent_pid=124, parent_pid_start_ticks=457)
             candidate['process_tree'].append(descendant)
             variants.append((kind, candidate))
         # Use a fresh collector per refusal because the valid case above is terminal.
