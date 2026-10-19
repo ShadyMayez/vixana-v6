@@ -17,6 +17,13 @@ as a request rather than terminal proof, and durably binds inert terminal and
 resource identities. This does not collect host facts or reduce the deployed
 qualification requirements.
 
+Inactive deployment follow-up (2026-10-19): commit `d3f1196` adds the service
+entry point, detached signer boundary, strict deployment configuration, split
+offline/live preflight contract and allowlisted identity-manifest generator.
+The original implementation blocker is closed. No service was activated and no
+protected host path was inspected. The remaining state is
+`DEPLOYMENT_INFRASTRUCTURE_IMPLEMENTED_OWNER_INPUTS_REQUIRED`.
+
 This record is a non-executable engineering baseline. It is not a live
 qualification proposal, an activation decision, an attempt reservation or an
 authorization to access credentials, protected journals or workers.
@@ -215,9 +222,12 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The broker implementation step is complete. The owner must select the target
-Linux deployment and approve the concrete service identities, broker socket,
-pinned public-key identity and one-run private-key provisioning method. Engineering
-must then commit the service/socket entry point and deployed byte/mount manifest.
-Only after those prerequisites are hashed may one exact protected proposal be
-prepared. No attempt is reserved by this record.
+The implementation step is complete. The owner must select the target Linux
+deployment and approve the explicit root-broker reconciliation required by the
+existing root-owned `0700` journal, the distinct supervisor/worker/owner
+identities required by `FrozenBrokerPolicy`, the service/config/socket names and
+access group, and the pinned public-key/external-signer policy. Engineering must
+then populate the configuration, deploy the reviewed inactive unit and collect
+the separately authorized runtime/mount identities. Only after those exact
+inputs pass offline validation may the first protected proposal be frozen. No
+attempt is reserved by this record.

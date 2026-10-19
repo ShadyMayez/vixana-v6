@@ -1,217 +1,91 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/1",
-  "status": "IMPLEMENTED_SYNTHETICALLY_VERIFIED_DEPLOYMENT_INPUTS_INCOMPLETE",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/2",
+  "status": "DEPLOYMENT_INFRASTRUCTURE_IMPLEMENTED_OWNER_INPUTS_REQUIRED",
   "authorization_status": "NOT_AUTHORIZED",
   "executable_proposal": false,
   "attempt_reserved": false,
   "implementation": {
-    "commit": "cabe5314743f4f1e45e4e1be5fcb1dfd29c45b1f",
-    "tree": "9a307b0efb52516a02221947413a14f664c432d8",
-    "broker_baseline_commit": "1a55866d015e88489c7bb7a1890e1717071e1d68",
+    "commit": "d3f1196379108d20b86cccf10039bfd59ebedff5",
+    "tree": "f280880dc6ba2163ee4b42c73d9aea29477e9b73",
     "accepted_r29_source_changed": false,
-    "files": [
+    "components": [
       {
-        "path": "tools/release_engineering/stage2_broker_adapter.py",
-        "git_blob": "e4c2959dcb9d2d5ec24d88085945fde9d4924a65",
-        "sha256": "25c0909a402bdeb3662fdfcf647e0ac8ee988c2a1afb045551cc8967779a9e6f"
+        "path": "tools/release_engineering/stage2_broker_service.py",
+        "git_blob": "556d38ba6e2e358382409b51f3a2d0c5db4ba3f8",
+        "sha256": "0f825bd022ece1ae32397fac2777e8686c5bad6823a11908ac362234919aa256"
       },
       {
-        "path": "tools/release_engineering/stage2_protocol.py",
-        "git_blob": "a3ef957147d8e676dc9f18d4a3f9c15bef98be04",
-        "sha256": "ae24d1caba927435c985f33595d33dced1c63309ee992e5ed7ba663494529583"
+        "path": "tools/release_engineering/stage2_deployment.py",
+        "git_blob": "bc02f8bdcce796a0cfacc6fc4345d4acf5b91db0",
+        "sha256": "acfd0eab2e4c58e23fd81923ef89bb5fc00267a1851faa9918f2e51a82530a02"
       },
       {
-        "path": "tools/release_engineering/stage2_journal.py",
-        "git_blob": "56cf31a2f58c98086339a073f2a8660b1ba3b329",
-        "sha256": "1d4885b03c348fd26120176ca5563446d9ebe5a3cf4185e6676f22405c67c5ec"
+        "path": "tools/release_engineering/stage2_deployment_manifest.py",
+        "git_blob": "d215e4c7074882bbe478fd11c04ec5bccba6037b",
+        "sha256": "21b1adae138d135cd1d8d0d73d30a9fe56e6a18f00e452fd99794d63038fbde3"
       },
       {
-        "path": "tools/release_engineering/stage2_collector_custody.py",
-        "git_blob": "ded24fdf7593e126b2ac95e29cf44ce68750fd86",
-        "sha256": "220acc97341c919219a362a1859a8d08bf0501e1f0f908e94d3da9d3dcefbb54"
+        "path": "tools/release_engineering/stage2_external_signer.py",
+        "git_blob": "287b27aeb10def4067ca91f8d133a299826aaa6c",
+        "sha256": "c85752976eb75a8a77d4041ca1184809eb2b8a89819459f15640138c45e3918b"
       },
       {
-        "path": "tools/release_engineering/stage2_broker_plan.py",
-        "git_blob": "dd13dfc017b04ba4e081a63650ee5b3c4f293bdc",
-        "sha256": "edbe1d9f138ae439a4b663d58a7d9d812495d7ef7c0ad154ae5a1ae53e387aca"
-      },
-      {
-        "path": "tools/release_engineering/stage2_resource_profile.py",
-        "git_blob": "d01e9a87e33bea078f6308f7f6e48ef268d5e7ba",
-        "sha256": "80829bbb89215484398cf8cac480e1aa744a18463254772307854d25677ca859"
-      },
-      {
-        "path": "backend/automl/v6/canonical.py",
-        "git_blob": "bf64f5ca1b57f871129cf432170bb591d9d9f1d3",
-        "sha256": "b6577800894e1188f888b2f4af2cfde8e0584ae55689f2df6b394a8703d72325"
-      },
-      {
-        "path": "tests/v6/test_stage2_broker_adapter.py",
-        "git_blob": "109ffc122d79fa6ed5022f7e14ddb7ad92075899",
-        "sha256": "f6b2ec201ffa4cca1bf2827fe97f0b9d1759312d2a2913e42ad636673b34be7a"
-      },
-      {
-        "path": "tests/v6/test_stage2_collector_custody.py",
-        "git_blob": "c09e3569221b20fc2a2fc4c415e24f2c0bff4c5a",
-        "sha256": "6ca7c443f2f82242a733d5d94c5033fe54fe38e6ae773792403a8f18a5642a2e"
+        "path": "tests/v6/test_stage2_deployment_infrastructure.py",
+        "git_blob": "30df2c31125069a926f6bbe528dd03df2b4d1167",
+        "sha256": "b12c0451893d7c0668b15192956f605e3f989ad02efae83988468e3548cdc369"
       }
     ]
   },
-  "verified_safe_behavior": {
-    "preserved_broker_baseline_normal_tests_passed": 164,
-    "preserved_broker_baseline_optimized_tests_passed": 164,
-    "current_bounded_normal_tests_passed": 95,
-    "current_bounded_optimized_tests_passed": 95,
-    "kernel_peer_credentials": "DISPOSABLE_LOCAL_AF_UNIX",
-    "cryptography": "DISPOSABLE_ED25519_KEYPAIR",
-    "journal": "DISPOSABLE_ROOT_ONLY",
-    "dispatch": "INERT_RECORD_ONLY",
+  "safe_verification": {
+    "focused_normal": {"tests": 13, "status": "PASS"},
+    "focused_optimized": {"tests": 13, "status": "PASS"},
+    "bounded_normal": {"tests": 93, "status": "PASS"},
+    "bounded_optimized": {"tests": 93, "status": "PASS"},
+    "allowlisted_identity_files": 11,
+    "offline_configuration_status": "VALIDATED_INCOMPLETE",
+    "identity_manifest_status": "OFFLINE_IDENTITY_MANIFEST_NOT_EXECUTION_READY",
+    "protected_paths_observed": false,
+    "service_started": false,
     "worker_launched": false,
-    "protected_runtime_imported": false,
-    "physical_fit_performed": false,
-    "protected_collector_requires_committed_launch": true,
-    "cancellation_request_is_terminal_proof": false,
-    "inert_terminal_resource_custody": "DISPOSABLE_ROOT_ONLY"
+    "controller_or_coordinator_executed": false,
+    "physical_fit_performed": false
   },
-  "deployment_resolution": [
-    {
-      "requirement": "deployment runtime and interpreter paths",
-      "classification": "VERIFIED_EXISTING",
-      "value": {
-        "platform": "Linux",
-        "release_root": "/opt/vixana-stage2/release",
-        "python": "/opt/vixana-stage2/venv/bin/python"
-      },
-      "evidence": "tools/release_engineering/stage2_broker_plan.py"
-    },
-    {
-      "requirement": "deployed source, interpreter and dependency byte identities",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": null,
-      "evidence": "No committed deployed manifest or selected deployment environment"
-    },
-    {
-      "requirement": "broker service configuration and executable entry point",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": null,
-      "evidence": "No tracked Stage 2 broker .service/.socket unit or CLI entry point"
-    },
-    {
-      "requirement": "broker, supervisor, worker and owner UID/GID values",
-      "classification": "OWNER_DECISION_REQUIRED",
-      "value": null,
-      "evidence": "FrozenBrokerPolicy requires positive distinct identities; tests use disposable values only"
-    },
-    {
-      "requirement": "broker AF_UNIX socket path and access policy",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": null,
-      "evidence": "Gate socket paths exist; no broker listener socket contract is committed"
-    },
-    {
-      "requirement": "pinned Ed25519 public key identity",
-      "classification": "OWNER_DECISION_REQUIRED",
-      "value": null,
-      "evidence": "Ed25519PeerVerifier contract exists; no production public key is committed"
-    },
-    {
-      "requirement": "kernel credential binding policy",
-      "classification": "VERIFIED_EXISTING",
-      "value": "SO_PEERCRED pid/uid/gid; exact supervisor UID and GID match",
-      "evidence": "stage2_broker_adapter._peer_credentials and Ed25519PeerVerifier.verify"
-    },
-    {
-      "requirement": "one-run private-key provisioning interface",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": null,
-      "evidence": "The broker intentionally owns no private key; no approved external signer provisioning interface is committed"
-    },
-    {
-      "requirement": "protected journal and independent anchor paths",
-      "classification": "VERIFIED_EXISTING",
-      "value": {
-        "journal": "/var/lib/vixana-stage2/runs/broker.jsonl",
-        "anchor": "/var/lib/vixana-stage2/runs/broker.commit.json",
-        "pending_anchor": "/var/lib/vixana-stage2/runs/broker.commit.pending"
-      },
-      "evidence": "FrozenBrokerPolicy and ProtectedBrokerJournal constants"
-    },
-    {
-      "requirement": "filesystem ownership, modes and durability contract",
-      "classification": "VERIFIED_EXISTING",
-      "value": "root-owned 0700 parent; root-owned 0600 single-link regular files; openat/O_NOFOLLOW/flock/file-and-directory fsync",
-      "evidence": "ProtectedBrokerJournal production path checks"
-    },
-    {
-      "requirement": "selected mount and deployed filesystem durability evidence",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": null,
-      "evidence": "No deployment target or mount has been selected"
-    },
-    {
-      "requirement": "Linux capabilities, systemd and cgroup v2 dependencies",
-      "classification": "DEPLOYMENT_PREREQUISITE_MISSING",
-      "value": {
-        "required": ["AF_UNIX", "SO_PEERCRED", "systemd system manager", "cgroup v2", "fsync", "flock", "openat", "O_NOFOLLOW"],
-        "deployed_evidence": null
-      },
-      "evidence": "fixed_systemd_command and protected journal contract exist; no service capability unit or deployed preflight exists"
-    },
-    {
-      "requirement": "owner authorization window and single-attempt policy",
-      "classification": "OWNER_DECISION_REQUIRED",
-      "value": {
-        "protocol_max_request_ttl_ms": 60000,
-        "attempt_reserved": false,
-        "permanent_replay_refusal": true,
-        "exact_window": null
-      },
-      "evidence": "Protocol TTL and journal replay rules are committed; exact owner window/digest is not"
-    }
+  "verified_properties": [
+    "single-request AF_UNIX service reuses AuthenticatedBrokerAdapter and kernel SO_PEERCRED",
+    "existing ProtectedBrokerJournal preserves commit-before-inert-dispatch and restart replay refusal",
+    "broker owns only the pinned Ed25519 public key; detached signer accepts canonical unsigned bytes only",
+    "configuration is canonical, closed-schema, path-bounded and fails closed while owner values are absent",
+    "root service identity is explicit because the accepted journal parent remains root-owned mode 0700",
+    "checked-in service rendering is inactive; active rendering requires an exact activation digest",
+    "live host observation is a distinct authorized operation and was not run",
+    "deployment manifest reads only a fixed tracked source allowlist and separates expected from observed values",
+    "missing host measurements remain UNVERIFIED"
   ],
-  "deployment_environment": {
-    "selected": false,
-    "classification": "OWNER_DECISION_REQUIRED"
+  "implementation_defects_remaining": [],
+  "owner_decisions": [
+    "select the target Linux/systemd/cgroup-v2 deployment environment",
+    "approve the explicit root broker UID/GID required by the accepted protected-journal contract",
+    "approve distinct supervisor, worker and owner UID/GID values; worker identity remains required by the existing FrozenBrokerPolicy fixed-command contract even though qualification dispatch is inert",
+    "approve the service name, configuration path, broker socket path and supervisor socket-access group",
+    "approve the pinned Ed25519 public-key identity and separately controlled external signer provisioning policy",
+    "provide the deployed source, dependency-lock and interpreter identities plus journal mount filesystem/options expectations",
+    "after the complete inactive configuration and host evidence are reviewed, authorize one exact proposal digest and window"
+  ],
+  "first_genuine_proposal": {
+    "ready_to_freeze": false,
+    "reason": "Implementation prerequisites are closed, but an exact proposal cannot be frozen without owner-approved deployment values and deployed byte/mount evidence.",
+    "next_action": "Owner supplies the deployment decisions; engineering populates and offline-validates the inactive configuration, installs no active service, and prepares one exact proposal for separate authorization."
   },
-  "future_runtime_requirements": {
-    "platform": "Linux",
-    "interfaces": ["AF_UNIX", "SO_PEERCRED", "fsync", "flock", "openat", "O_NOFOLLOW"],
-    "broker_journal": "/var/lib/vixana-stage2/runs/broker.jsonl",
-    "broker_anchor": "/var/lib/vixana-stage2/runs/broker.commit.json",
-    "broker_socket": null,
-    "release_root": "/opt/vixana-stage2/release",
-    "python": "/opt/vixana-stage2/venv/bin/python",
-    "dispatch_kind": "INERT_RECORD_ONLY",
-    "worker_dispatch_permitted": false
-  },
-  "shortest_owner_inputs": [
-    "select the target Linux deployment environment",
-    "approve concrete broker/supervisor/worker/owner UID and GID identities",
-    "approve the broker AF_UNIX socket path and access group",
-    "approve the pinned Ed25519 public key identity and one-run private-key provisioning method",
-    "after deployment prerequisites are committed and hashed, authorize one exact proposal digest and window"
-  ],
-  "missing_deployment_prerequisites": [
-    "tracked broker service/socket configuration and executable entry point",
-    "deployed source/interpreter/dependency manifest",
-    "approved external one-run signing interface",
-    "selected journal mount and durability evidence",
-    "deployed systemd/cgroup v2/capability preflight evidence"
-  ],
-  "required_scenarios": [
-    "one authenticated PARK_FROZEN_FOLD request with inert dispatch",
-    "replay rejection without a second dispatch",
-    "service interruption after journal fsync and deterministic restart recovery",
-    "permanent reservation consumption with preserved failure evidence"
-  ],
-  "prohibited_operations": [
+  "prohibited_operations_preserved": [
     "production activation",
-    "systemd worker dispatch",
+    "protected journal mutation",
+    "production key access",
+    "worker dispatch",
     "controller or coordinator execution",
     "real dataset access",
-    "genuine trial-token issuance",
+    "genuine token use",
     "physical fitting",
-    "R31 gate repetition"
-  ],
-  "next_decision": "OWNER_SELECTS_DEPLOYMENT_AND_IDENTITIES_THEN_ENGINEERING_COMMITS_MISSING_DEPLOYMENT_PREREQUISITES_BEFORE_ANY_PROPOSAL"
+    "R31 gate repetition",
+    "remote push"
+  ]
 }
