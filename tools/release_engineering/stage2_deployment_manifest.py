@@ -10,12 +10,14 @@ from typing import Any
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
 
 from .stage2_deployment import (
-    DeploymentConfig, offline_validate, render_systemd_service,
+    DISALLOWED_JOURNAL_FILESYSTEMS, REQUIRED_JOURNAL_MOUNT_OPTIONS,
+    DeploymentConfig, external_signer_policy, offline_validate,
+    render_systemd_service,
     render_systemd_socket, render_tmpfiles_config,
 )
 
 
-MANIFEST_SCHEMA = 'vixana.stage2.deployment-identity-manifest/2'
+MANIFEST_SCHEMA = 'vixana.stage2.deployment-identity-manifest/3'
 APPROVED_SOURCE_PATHS = (
     'tools/release_engineering/stage2_broker_adapter.py',
     'tools/release_engineering/stage2_broker_service.py',
@@ -28,6 +30,7 @@ APPROVED_SOURCE_PATHS = (
     'tools/release_engineering/stage2_broker_plan.py',
     'tools/release_engineering/stage2_resource_profile.py',
     'backend/automl/v6/canonical.py',
+    'docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json',
 )
 REQUIRED_DEPENDENCIES = ('python', 'cryptography')
 _HEX40 = re.compile(r'[0-9a-f]{40}\Z')
@@ -38,6 +41,7 @@ _OBSERVED_FIELDS = {
     'mount_point', 'filesystem_type', 'mount_options_sha256',
     'os_id', 'os_version_id', 'deployment_kind', 'vm_identifier',
     'systemd_version', 'kernel_release', 'preflight_status',
+    'public_key_sha256',
 }
 
 
@@ -53,7 +57,9 @@ def _source_identities(repo: Path) -> list[dict[str, str]]:
     identities = []
     for relative in APPROVED_SOURCE_PATHS:
         if (relative.startswith('/') or '..' in Path(relative).parts
-                or not relative.endswith('.py')):
+                or (not relative.endswith('.py')
+                    and relative !=
+                    'docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json')):
             raise PermissionError('invalid approved deployment source path')
         committed = _git(repo, 'show', 'HEAD:' + relative)
         if len(committed) > 2 * 1024 * 1024:
@@ -96,7 +102,7 @@ def generate_deployment_manifest(
             raise PermissionError('observed deployment fields missing or unexpected')
         for name in ('source_manifest_sha256', 'dependency_lock_sha256', 'python_sha256',
                      'service_unit_sha256', 'socket_unit_sha256', 'tmpfiles_sha256',
-                     'mount_options_sha256'):
+                     'mount_options_sha256', 'public_key_sha256'):
             value = observed[name]
             if value is not None and (type(value) is not str or _HEX64.fullmatch(value) is None):
                 raise PermissionError('malformed observed deployment digest')
@@ -135,6 +141,9 @@ def generate_deployment_manifest(
         'vm_identifier': None,
         'systemd_version': None,
         'kernel_release': None,
+        'public_key_sha256': (
+            None if config.supervisor_public_key_hex is None else
+            hashlib.sha256(bytes.fromhex(config.supervisor_public_key_hex)).hexdigest()),
     }
     measurements = {
         name: {
@@ -155,6 +164,19 @@ def generate_deployment_manifest(
             'offline_status': validation['status'],
             'unresolved_fields': validation['unresolved_fields'],
             'root_broker_explicitly_required': True,
+            'option_a_status': config.option_a_status,
+            'account_names': validation['proposed_names'],
+            'service_name': config.service_name,
+            'socket_unit_name': (None if config.service_name is None else
+                                 config.service_name.removesuffix('.service') + '.socket'),
+            'config_path': None if config.config_path is None else str(config.config_path),
+            'socket_path': None if config.socket_path is None else str(config.socket_path),
+            'public_key_reference': str(config.supervisor_public_key_path),
+            'external_signer_policy': external_signer_policy(config),
+            'journal_mount_policy': {
+                'required_options': list(REQUIRED_JOURNAL_MOUNT_OPTIONS),
+                'disallowed_filesystems': list(DISALLOWED_JOURNAL_FILESYSTEMS),
+            },
         },
         'required_dependencies': list(REQUIRED_DEPENDENCIES),
         'measurements': measurements,

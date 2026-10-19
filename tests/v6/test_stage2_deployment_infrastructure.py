@@ -68,7 +68,8 @@ def complete_config(private_key, *, active=False):
         deployed_python_sha256='3' * 64,
         activation_digest='4' * 64,
         fold_plan_digests=('5' * 64, '6' * 64, '7' * 64),
-        journal_mount_point=Path('/var/lib'), expected_filesystem_type='ext4',
+        journal_mount_point=Path('/var/lib/vixana-stage2'),
+        expected_filesystem_type='ext4',
         expected_mount_options_sha256='8' * 64,
         activation_enabled=active,
     )
@@ -83,7 +84,7 @@ def passing_observations(config):
         'dependency_manifest_sha256': config.dependency_lock_sha256,
         'python_sha256': config.deployed_python_sha256,
         'journal_parent_metadata': True, 'socket_parent_metadata': True,
-        'journal_files_metadata': True,
+        'journal_files_metadata': True, 'journal_mount_metadata': True,
         'installed_service_unit_sha256': hashlib.sha256(
             render_systemd_service(config, active=config.activation_enabled)).hexdigest(),
         'installed_socket_unit_sha256': hashlib.sha256(
@@ -96,9 +97,16 @@ def passing_observations(config):
             + '.socket'),
         'os_release': {'ID': 'ubuntu', 'VERSION_ID': '24.04'},
         'virtualization': 'kvm',
+        'public_key_file_metadata': True,
+        'public_key_hex': config.supervisor_public_key_hex,
+        'effective_capabilities_zero': True,
+        'bounding_capabilities_zero': True,
+        'no_new_privileges': True,
+        'seccomp_filter': True,
         'journal_mount': {
             'mount_point': str(config.journal_mount_point),
             'filesystem_type': config.expected_filesystem_type,
+            'options': ['nodev', 'noexec', 'nosuid', 'rw'],
             'options_sha256': config.expected_mount_options_sha256,
         },
     }
@@ -115,9 +123,33 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertFalse(result['ready_for_live_preflight'])
         self.assertFalse(result['ready_for_activation'])
         self.assertFalse(result['protected_paths_observed'])
+        self.assertFalse(
+            result['external_signer_policy']['broker_private_key_access'])
+        self.assertEqual(
+            result['external_signer_policy']['private_key_provisioning'],
+            'OWNER_CONTROLLED_UNRESOLVED')
         self.assertEqual(config.target_os_id, 'ubuntu')
         self.assertEqual(config.target_os_version_id, '24.04')
         self.assertEqual(config.target_deployment_kind, 'dedicated-vm')
+        self.assertEqual(config.broker_uid, 0)
+        self.assertEqual(config.broker_gid, 0)
+        self.assertEqual(config.broker_account_name, 'root')
+        self.assertEqual(config.supervisor_account_name, 'vixana-stage2-runtime')
+        self.assertEqual(config.worker_account_name, 'vixana-stage2-worker')
+        self.assertEqual(config.administrator_account_name, 'shady')
+        self.assertEqual(config.socket_group_name, 'vixana-stage2-read')
+        self.assertEqual(config.service_name, 'vixana-stage2-broker.service')
+        self.assertEqual(str(config.config_path), '/etc/vixana-stage2/broker.json')
+        self.assertEqual(str(config.socket_path), '/run/vixana-stage2/broker.sock')
+        self.assertEqual(str(config.supervisor_public_key_path),
+                         '/etc/vixana-stage2/supervisor-ed25519.pub')
+        self.assertEqual(str(config.journal_mount_point), '/var/lib/vixana-stage2')
+        self.assertIsNone(config.supervisor_uid)
+        self.assertIsNone(config.supervisor_gid)
+        self.assertIsNone(config.worker_uid)
+        self.assertIsNone(config.worker_gid)
+        self.assertIsNone(config.socket_gid)
+        self.assertIsNone(config.supervisor_public_key_hex)
         self.assertNotIn(b'1001', config.to_bytes())
         with self.assertRaises(PermissionError):
             config.policy()
@@ -132,6 +164,9 @@ class DeploymentConfigurationTests(unittest.TestCase):
             DeploymentConfig.from_bytes(canonical_bytes(value) + b'\n')
         with self.assertRaises(PermissionError):
             DeploymentConfig.from_bytes(raw.replace(b'"schema"', b'"schema" '))
+        template = (Path(__file__).resolve().parents[2] / 'docs/engineering/recovery'
+                    / 'STAGE2_PRIORITY_A_OPTION_A_CONFIG.json').read_bytes()
+        self.assertEqual(template, ubuntu_2404_owner_input_config().to_bytes())
 
     def test_identity_path_key_and_privilege_conflicts_fail_closed(self):
         config = complete_config(self.private_key)
@@ -140,6 +175,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
             {'worker_uid': config.supervisor_uid},
             {'socket_gid': config.supervisor_gid + 1},
             {'socket_path': Path('/tmp/substitute.sock')},
+            {'service_name': 'substitute.service'},
             {'config_path': Path('/tmp/config.json')},
             {'supervisor_public_key_hex': 'bad'},
             {'source_manifest_path': Path('/tmp/source.json')},
@@ -147,6 +183,12 @@ class DeploymentConfigurationTests(unittest.TestCase):
             {'target_os_id': 'debian'},
             {'target_os_version_id': '25.04'},
             {'target_deployment_kind': 'container'},
+            {'broker_account_name': 'vixana-stage2-broker'},
+            {'supervisor_account_name': 'substitute'},
+            {'worker_account_name': 'substitute'},
+            {'administrator_account_name': 'root'},
+            {'socket_group_name': 'substitute'},
+            {'supervisor_public_key_path': Path('/tmp/key.pub')},
         )
         for change in changes:
             candidate = replace(config, **change)
@@ -160,16 +202,28 @@ class DeploymentConfigurationTests(unittest.TestCase):
         unit = render_systemd_service(config)
         self.assertIn(b'User=0', unit)
         self.assertIn(b'Group=0', unit)
-        self.assertIn(b'CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER', unit)
+        self.assertIn(b'CapabilityBoundingSet=\n', unit)
+        self.assertIn(b'AmbientCapabilities=\n', unit)
+        self.assertIn(b'SecureBits=noroot-locked', unit)
+        self.assertIn(b'PrivateDevices=yes', unit)
+        self.assertIn(b'ProtectKernelModules=yes', unit)
+        self.assertIn(b'RestrictNamespaces=yes', unit)
+        self.assertIn(b'SystemCallFilter=@system-service', unit)
+        self.assertIn(b'ReadWritePaths=/var/lib/vixana-stage2/runs', unit)
+        self.assertNotIn(b'ReadWritePaths=/var/lib/vixana-stage2/runs /run/', unit)
         self.assertNotIn(b'--activate', unit)
         self.assertNotIn(b'Environment=', unit)
         self.assertIn(b'--systemd-socket', unit)
         socket_unit = render_systemd_socket(config)
         self.assertIn(b'RefuseManualStart=yes', socket_unit)
         self.assertNotIn(b'[Install]', socket_unit)
-        self.assertEqual(
-            render_tmpfiles_config(config),
-            f'd /run/vixana-stage2 0750 0 {config.socket_gid} -\n'.encode())
+        tmpfiles = render_tmpfiles_config(config)
+        self.assertIn(f'd /etc/vixana-stage2 0700 0 0 -\n'.encode(), tmpfiles)
+        self.assertIn(
+            f'd /run/vixana-stage2 0750 0 {config.socket_gid} -\n'.encode(),
+            tmpfiles)
+        self.assertIn(b'd /var/lib/vixana-stage2 0700 0 0 -\n', tmpfiles)
+        self.assertIn(b'd /var/lib/vixana-stage2/runs 0700 0 0 -\n', tmpfiles)
         active = render_systemd_service(replace(config, activation_enabled=True), active=True)
         self.assertIn(b'--activate', active)
         self.assertIn(config.activation_digest.encode(), active)
@@ -196,7 +250,10 @@ class DeploymentConfigurationTests(unittest.TestCase):
             observations=passing_observations(config))['status'], 'PASS')
         for key in ('linux', 'so_peercred', 'systemd', 'cgroup_v2',
                     'journal_parent_metadata', 'socket_parent_metadata',
-                    'journal_files_metadata'):
+                    'journal_files_metadata', 'journal_mount_metadata',
+                    'effective_capabilities_zero',
+                    'bounding_capabilities_zero', 'no_new_privileges',
+                    'seccomp_filter'):
             observations = passing_observations(config)
             observations[key] = False
             with self.subTest(key=key):
@@ -217,7 +274,9 @@ class DeploymentConfigurationTests(unittest.TestCase):
                 ('systemd_socket_fragment_path',
                  '/etc/systemd/system/substitute.socket'),
                 ('os_release', {'ID': 'ubuntu', 'VERSION_ID': '22.04'}),
-                ('virtualization', 'none')):
+                ('virtualization', 'none'),
+                ('public_key_file_metadata', False),
+                ('public_key_hex', '9' * 64)):
             observations = passing_observations(config)
             observations[key] = value
             with self.subTest(key=key):
@@ -233,6 +292,21 @@ class DeploymentConfigurationTests(unittest.TestCase):
             evaluate_live_preflight(config, service_unit=unit,
                                     socket_unit=socket_unit + b'\n',
                                     observations=passing_observations(config))
+        observations = passing_observations(config)
+        observations['journal_mount']['options'].remove('noexec')
+        self.assertEqual(evaluate_live_preflight(
+            config, service_unit=unit, socket_unit=socket_unit,
+            observations=observations)['status'], 'REFUSED')
+        observations = passing_observations(config)
+        observations['journal_mount']['filesystem_type'] = 'overlay'
+        self.assertEqual(evaluate_live_preflight(
+            config, service_unit=unit, socket_unit=socket_unit,
+            observations=observations)['status'], 'REFUSED')
+        observations = passing_observations(config)
+        observations['journal_mount']['filesystem_type'] = 'fuse.sshfs'
+        self.assertEqual(evaluate_live_preflight(
+            config, service_unit=unit, socket_unit=socket_unit,
+            observations=observations)['status'], 'REFUSED')
 
 
 class ExternalSignerTests(unittest.TestCase):
@@ -438,6 +512,7 @@ class ManifestAndBoundaryTests(unittest.TestCase):
                 'os_id': 'ubuntu', 'os_version_id': '24.04',
                 'deployment_kind': 'dedicated-vm', 'vm_identifier': None,
                 'systemd_version': None, 'kernel_release': None,
+                'public_key_sha256': manifest['measurements']['public_key_sha256']['expected'],
                 'preflight_status': 'REFUSED',
             }
             compared = generate_deployment_manifest(
