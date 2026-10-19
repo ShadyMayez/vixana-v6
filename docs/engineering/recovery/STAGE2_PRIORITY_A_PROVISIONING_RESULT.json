@@ -1,0 +1,86 @@
+{
+  "schema": "vixana.stage2.priority-a-provisioning-result/1",
+  "recorded_at": "2026-10-19T11:58:43+03:00",
+  "status": "BLOCKED_PRE_EXECUTION",
+  "authorization": {
+    "decision": "AUTHORIZE_OPTION_A_VM_PROVISIONING_AND_INACTIVE_INSTALLATION",
+    "packet": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+    "expected_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "observed_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "digest_status": "PASS",
+    "schema_and_boundary_status": "PASS"
+  },
+  "reviewed_repository_identity": {
+    "implementation_commit": "4fd210d560825d4192be276739a867e3cca68fb7",
+    "authorization_record_commit": "e856b98c02e97ca7293975a68d36a75733b7bfd1",
+    "authorization_record_tree": "b701dc7a4f9803754b26a10aabc74e4239771aba",
+    "canonical_config_raw_sha256": "22d3f2800194f237b47d2c82496e44737468fa1bfa65b40dd04c88444401b926",
+    "allowlisted_source_identities": 12,
+    "source_identity_status": "PASS"
+  },
+  "intended_target": {
+    "name": "vixana-stage2-broker-q1",
+    "os": "Ubuntu Server 24.04 LTS amd64",
+    "virtual_cpu_count": 2,
+    "memory_mib": 4096,
+    "os_disk_gib": 32,
+    "journal_disk_gib": 4,
+    "target_selected": false
+  },
+  "observed_local_environment": {
+    "classification": "FEDORA_DEVELOPMENT_HOST_NOT_AUTHORIZED_AS_DEPLOYMENT_TARGET",
+    "os": "Fedora Linux 44 (Workstation Edition)",
+    "kernel": "Linux 7.2.10-200.fc44.x86_64",
+    "architecture": "x86_64",
+    "systemd_detect_virt": "none",
+    "dev_kvm_present": true,
+    "virsh_present": false,
+    "virt_install_present": false,
+    "qemu_img_present": false,
+    "libvirt_daemon_kvm_package_installed": false,
+    "qemu_kvm_package_installed": false,
+    "virt_install_package_installed": false
+  },
+  "blocking_prerequisites": [
+    "no authorized hypervisor, storage pool or provisioning tool was identified or accessible",
+    "no exact VM identifier or dedicated virtual-disk identifiers were supplied",
+    "no Ubuntu 24.04 installation-media location and SHA-256 were supplied",
+    "the package source snapshot and exact installable package versions remain UNVERIFIED",
+    "the dependency lock, deployed interpreter identity and release-transfer artifacts remain UNVERIFIED",
+    "the effective VM network implementation and isolation measurements remain UNVERIFIED"
+  ],
+  "offline_configuration": {
+    "status": "VALIDATED_INCOMPLETE",
+    "expected_for_inactive_preprovisioning": true,
+    "production_public_key_absent_by_policy": true,
+    "qualification_proposal_created": false,
+    "qualification_attempt_reserved": false
+  },
+  "mutation_result": {
+    "vm_created": false,
+    "package_installed": false,
+    "account_or_group_created": false,
+    "disk_created_formatted_or_mounted": false,
+    "protected_directory_created_or_accessed": false,
+    "systemd_artifact_installed": false,
+    "daemon_reload_performed": false,
+    "service_or_socket_enabled": false,
+    "service_or_socket_started": false,
+    "broker_or_worker_process_executed": false,
+    "production_key_created_or_accessed": false,
+    "protected_journal_created_read_or_modified": false,
+    "protected_preflight_or_qualification_performed": false
+  },
+  "installed_package_and_artifact_identities": "UNVERIFIED_NOT_INSTALLED",
+  "service_account_socket_policy": "UNVERIFIED_NOT_INSTALLED",
+  "journal_mount_and_directories": "UNVERIFIED_NOT_CREATED",
+  "next_required_owner_input": [
+    "identify and authorize the exact hypervisor and storage pool",
+    "bind the exact VM and new virtual-disk identifiers",
+    "bind the Ubuntu 24.04 installation-media location and SHA-256",
+    "bind the package source snapshot and permitted versions or offline package artifacts",
+    "bind the release and dependency artifact transfer source and hashes",
+    "bind the exact VM network implementation that enforces the approved isolation policy"
+  ],
+  "stop_reason": "Mandatory pre-execution checks found unresolved execution-critical parameters and no usable authorized virtualization deployment path. The Fedora development host was not substituted."
+}
