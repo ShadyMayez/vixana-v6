@@ -5,7 +5,7 @@ import sys
 import unittest
 
 from tools.release_engineering.stage2_collector_custody import (
-    InertCollectorCustody, RESOURCE_SCHEMA,
+    InertCollectorCustody, PROCESS_SCHEMA, RESOURCE_SCHEMA,
 )
 from tools.release_engineering.stage2_protocol import encode_ipc_message
 from tools.release_engineering.stage2_terminal import (
@@ -45,12 +45,21 @@ class CollectorCustodyTests(AdapterFixture):
 
     @staticmethod
     def resource(expected, terminal, **changes):
+        control_group = ('/vixana-stage2.slice/vixana-stage2-' +
+                         expected.run_id + '-f0.service')
         value = {
             'schema': RESOURCE_SCHEMA, 'run_id': expected.run_id,
             'fold_idx': expected.fold_idx, 'invocation_id': expected.launch_id,
             'pid': 123, 'pid_start_ticks': 456,
-            'control_group': '/vixana-stage2.slice/vixana-stage2-' +
-                             expected.run_id + '-f0.service',
+            'parent_pid': 100, 'parent_pid_start_ticks': 200,
+            'control_group': control_group,
+            'process_tree': [{
+                'schema': PROCESS_SCHEMA, 'pid': 123, 'pid_start_ticks': 456,
+                'parent_pid': 100, 'parent_pid_start_ticks': 200,
+                'control_group': control_group,
+            }],
+            'cpu_usage_usec': 10, 'memory_current_bytes': 1024,
+            'memory_peak_bytes': 2048,
             'worker_oom': terminal['worker_oom'],
             'aggregate_oom': terminal['aggregate_oom'],
             'descendants': terminal['descendants'],
@@ -152,12 +161,52 @@ class CollectorCustodyTests(AdapterFixture):
                 resource_observation=self.resource(expected, terminal))
         self.assertEqual(self.journal.snapshot(), before)
         terminal = self.terminal(expected, window)
-        for changes in ({'pid': True}, {'pid': 999}, {'pid_start_ticks': 999}):
+        for changes in ({'pid': True}, {'pid': 999}, {'pid_start_ticks': 999},
+                        {'parent_pid': True}, {'memory_peak_bytes': 1},
+                        {'process_tree': []}):
             with self.subTest(changes=changes), self.assertRaises(PermissionError):
                 collector.record_terminal(
                     fold_idx=0, window=window, terminal=terminal,
                     resource_observation=self.resource(expected, terminal, **changes))
             self.assertEqual(self.journal.snapshot(), before)
+
+    def test_descendant_escape_cgroup_substitution_and_pid_reuse_are_refused(self):
+        _request, expected, collector, window = self.start_observed()
+        terminal = self.terminal(expected, window, descendants=1)
+        resource = self.resource(expected, terminal)
+        root = resource['process_tree'][0]
+        resource['process_tree'].append({
+            'schema': PROCESS_SCHEMA, 'pid': 124, 'pid_start_ticks': 457,
+            'parent_pid': 123, 'parent_pid_start_ticks': 456,
+            'control_group': resource['control_group'],
+        })
+        before = self.journal.snapshot()
+        collector.record_terminal(fold_idx=0, window=window, terminal=terminal,
+                                  resource_observation=resource)
+        self.assertNotEqual(self.journal.snapshot(), before)
+
+        variants = []
+        for kind in ('escape', 'cgroup', 'reuse'):
+            candidate = self.resource(expected, terminal)
+            descendant = {
+                'schema': PROCESS_SCHEMA, 'pid': 124, 'pid_start_ticks': 457,
+                'parent_pid': 123, 'parent_pid_start_ticks': 456,
+                'control_group': candidate['control_group'],
+            }
+            if kind == 'escape':
+                descendant.update(parent_pid=999, parent_pid_start_ticks=999)
+            elif kind == 'cgroup':
+                descendant['control_group'] = '/escaped.slice'
+            else:
+                descendant.update(pid=123, pid_start_ticks=456)
+            candidate['process_tree'].append(descendant)
+            variants.append((kind, candidate))
+        # Use a fresh collector per refusal because the valid case above is terminal.
+        for kind, candidate in variants:
+            with self.subTest(kind=kind), self.assertRaises(PermissionError):
+                InertCollectorCustody._resource_identity(
+                    candidate, expected=expected, terminal=terminal,
+                    unit={'pid': 123, 'pid_start_ticks': 456})
 
     def test_collector_boundary_imports_no_operational_runtime(self):
         code = r'''

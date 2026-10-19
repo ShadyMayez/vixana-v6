@@ -19,11 +19,17 @@ from .stage2_terminal import (
 )
 
 
-RESOURCE_SCHEMA = 'vixana.stage2.inert-resource-observation/1'
+RESOURCE_SCHEMA = 'vixana.stage2.inert-resource-observation/2'
+PROCESS_SCHEMA = 'vixana.stage2.inert-process-observation/1'
 _RESOURCE_FIELDS = {
     'schema', 'run_id', 'fold_idx', 'invocation_id', 'pid', 'pid_start_ticks',
-    'control_group', 'worker_oom', 'aggregate_oom', 'descendants',
-    'observed_ns', 'source',
+    'parent_pid', 'parent_pid_start_ticks', 'control_group', 'process_tree',
+    'cpu_usage_usec', 'memory_current_bytes', 'memory_peak_bytes',
+    'worker_oom', 'aggregate_oom', 'descendants', 'observed_ns', 'source',
+}
+_PROCESS_FIELDS = {
+    'schema', 'pid', 'pid_start_ticks', 'parent_pid',
+    'parent_pid_start_ticks', 'control_group',
 }
 
 
@@ -96,6 +102,50 @@ class InertCollectorCustody:
         if any(type(value.get(key)) is not type(item) or value.get(key) != item
                for key, item in required.items()):
             raise PermissionError('resource observation identity substitution')
+        for name in ('parent_pid', 'parent_pid_start_ticks', 'cpu_usage_usec',
+                     'memory_current_bytes', 'memory_peak_bytes'):
+            if type(value[name]) is not int or value[name] < 0:
+                raise PermissionError('resource counter or parent identity malformed')
+        if value['parent_pid'] <= 0 or value['parent_pid_start_ticks'] <= 0:
+            raise PermissionError('positive parent process identity required')
+        if value['memory_peak_bytes'] < value['memory_current_bytes']:
+            raise PermissionError('resource memory peak contradicts current usage')
+        tree = value['process_tree']
+        if type(tree) is not list or len(tree) != value['descendants'] + 1:
+            raise PermissionError('complete root and descendant process tree required')
+        identities = {}
+        for row in tree:
+            if type(row) is not dict or set(row) != _PROCESS_FIELDS:
+                raise PermissionError('process observation fields missing or unexpected')
+            if (row['schema'] != PROCESS_SCHEMA
+                    or any(type(row[name]) is not int or row[name] <= 0
+                           for name in ('pid', 'pid_start_ticks', 'parent_pid',
+                                        'parent_pid_start_ticks'))
+                    or type(row['control_group']) is not str
+                    or row['control_group'] != required['control_group']):
+                raise PermissionError('process observation identity or cgroup mismatch')
+            identity = (row['pid'], row['pid_start_ticks'])
+            if identity in identities:
+                raise PermissionError('duplicate process identity')
+            identities[identity] = row
+        root_identity = (required['pid'], required['pid_start_ticks'])
+        root = identities.get(root_identity)
+        if (root is None or root['parent_pid'] != value['parent_pid']
+                or root['parent_pid_start_ticks'] != value['parent_pid_start_ticks']):
+            raise PermissionError('root process parent identity mismatch')
+        for identity, row in identities.items():
+            if identity == root_identity:
+                continue
+            seen = {identity}
+            current = row
+            while True:
+                parent = (current['parent_pid'], current['parent_pid_start_ticks'])
+                if parent == root_identity:
+                    break
+                if parent in seen or parent not in identities:
+                    raise PermissionError('descendant chain escapes observed root')
+                seen.add(parent)
+                current = identities[parent]
         return canonical_digest(value)
 
     def record_terminal(self, *, fold_idx: int, window: TerminalWindow,
