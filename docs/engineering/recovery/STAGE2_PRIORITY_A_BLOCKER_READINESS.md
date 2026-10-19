@@ -236,10 +236,12 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-Option A and the root broker architecture are approved for planning. The next
-owner decision is only to approve or modify the proposed exact names, paths,
-key-reference policy and journal mount policy in the canonical template. After
-that decision, a separate authorization is required to provision the VM and
-install the inactive artifacts. VM identity, numeric non-root identities,
-installed bytes, key identity, interpreter/dependency identities, capabilities
-and mount observations remain `UNVERIFIED`. No proposal or attempt is reserved.
+The exact Option A deployment policy is approved for planning under
+`APPROVE_OPTION_A_EXACT_DEPLOYMENT_POLICY`. The next owner decision is whether
+to authorize the bounded VM provisioning and inactive installation scope in
+`STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json`. That scope stops
+with both units disabled and stopped; it excludes production keys, broker
+execution, protected preflight and qualification. VM identity, numeric non-root
+identities, installed bytes, key identity, interpreter/dependency identities,
+capabilities and mount observations remain `UNVERIFIED`. No proposal or attempt
+is reserved.

@@ -178,6 +178,27 @@ class DeploymentConfigurationTests(unittest.TestCase):
                     / 'STAGE2_PRIORITY_A_OPTION_A_CONFIG.json').read_bytes()
         self.assertEqual(template, ubuntu_2404_owner_input_config().to_bytes())
 
+    def test_provisioning_packet_is_bounded_and_non_executable(self):
+        packet_path = (
+            Path(__file__).resolve().parents[2] / 'docs/engineering/recovery'
+            / 'STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json')
+        packet = json.loads(packet_path.read_bytes())
+        self.assertEqual(
+            packet['decision_requested'],
+            'AUTHORIZE_OPTION_A_VM_PROVISIONING_AND_INACTIVE_INSTALLATION')
+        self.assertEqual(packet['status'], 'OWNER_AUTHORIZATION_REQUIRED')
+        self.assertFalse(packet['executable_qualification_proposal'])
+        self.assertFalse(packet['qualification_attempt_reserved'])
+        self.assertTrue(all(value is False
+                            for value in packet['current_authorization'].values()))
+        self.assertEqual(
+            packet['inactive_installation_artifacts'][
+                '/etc/vixana-stage2/supervisor-ed25519.pub'],
+            'DO_NOT_CREATE under provisioning/inactive-install authorization')
+        self.assertIn(
+            'service or socket enablement, start, restart or activation',
+            packet['explicitly_excluded_from_requested_authorization'])
+
     def test_identity_path_key_and_privilege_conflicts_fail_closed(self):
         config = complete_config(self.private_key)
         changes = (
@@ -218,6 +239,8 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertIn(b'SecureBits=noroot-locked', unit)
         self.assertIn(b'PrivateDevices=yes', unit)
         self.assertIn(b'ProtectKernelModules=yes', unit)
+        self.assertIn(b'RequiresMountsFor=/var/lib/vixana-stage2', unit)
+        self.assertIn(b'ConditionPathIsMountPoint=/var/lib/vixana-stage2', unit)
         self.assertIn(b'RestrictNamespaces=yes', unit)
         self.assertIn(b'SystemCallFilter=@system-service', unit)
         self.assertIn(b'ReadWritePaths=/var/lib/vixana-stage2/runs', unit)

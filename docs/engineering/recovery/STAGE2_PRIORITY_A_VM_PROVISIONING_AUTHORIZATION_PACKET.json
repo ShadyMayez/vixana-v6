@@ -1,0 +1,164 @@
+{
+  "schema": "vixana.stage2.vm-provisioning-authorization-packet/1",
+  "status": "OWNER_AUTHORIZATION_REQUIRED",
+  "decision_requested": "AUTHORIZE_OPTION_A_VM_PROVISIONING_AND_INACTIVE_INSTALLATION",
+  "planning_policy": "APPROVE_OPTION_A_EXACT_DEPLOYMENT_POLICY",
+  "executable_qualification_proposal": false,
+  "qualification_attempt_reserved": false,
+  "current_authorization": {
+    "vm_provisioning": false,
+    "package_installation": false,
+    "account_creation": false,
+    "filesystem_creation_or_mounting": false,
+    "systemd_artifact_installation_or_reload": false,
+    "service_enablement_or_activation": false,
+    "production_key_provisioning": false,
+    "protected_live_preflight": false,
+    "protected_qualification": false
+  },
+  "proposed_vm": {
+    "purpose": "dedicated inactive Stage 2 broker qualification environment",
+    "name": "vixana-stage2-broker-q1",
+    "operating_system": "Ubuntu Server 24.04 LTS",
+    "architecture": "amd64",
+    "virtual_cpu_count": 2,
+    "memory_mib": 4096,
+    "os_disk_gib": 32,
+    "journal_disk_gib": 4,
+    "journal_disk_separate": true,
+    "network_policy": "NO_INBOUND; package/release acquisition only through an owner-approved source during provisioning; no broker network access",
+    "capacity_basis": {
+      "stage2_aggregate_memory_limit_bytes": 1073741824,
+      "stage2_worker_memory_limit_bytes": 805306368,
+      "stage2_cpu_quota": "100%",
+      "stage2_tasks_max": 16,
+      "worker_launch_authorized": false
+    },
+    "provisioning_dependent_unverified": [
+      "hypervisor and storage pool",
+      "VM identifier",
+      "Ubuntu installation-media version and SHA-256",
+      "effective VM architecture",
+      "virtual NIC identity and effective network policy",
+      "virtual-disk identifiers"
+    ]
+  },
+  "proposed_accounts": {
+    "root": {
+      "role": "broker service",
+      "uid": 0,
+      "gid": 0,
+      "action": "verify existing operating-system identity"
+    },
+    "vixana-stage2-read": {
+      "role": "broker socket access group and supervisor primary group",
+      "action": "create system group with operating-system-assigned positive GID; record the GID"
+    },
+    "vixana-stage2-runtime": {
+      "role": "supervisor",
+      "action": "create locked non-login system account with no writable home and primary group vixana-stage2-read; record positive UID/GID"
+    },
+    "vixana-stage2-worker": {
+      "role": "inactive worker",
+      "action": "create locked non-login system account and distinct system group with no writable home; record positive UID/GID; grant no socket-group membership"
+    },
+    "shady": {
+      "role": "administrator and owner identity",
+      "action": "verify the actual VM account and record its positive UID; account authentication material and privilege changes are not authorized by this packet"
+    },
+    "identity_invariants": [
+      "all non-root UIDs are distinct",
+      "supervisor GID equals the vixana-stage2-read socket-group GID",
+      "worker GID is distinct from the socket-group GID",
+      "group membership never substitutes for SO_PEERCRED plus signed-request authentication"
+    ]
+  },
+  "proposed_packages": {
+    "ubuntu_packages": [
+      "python3",
+      "python3-venv",
+      "python3-pip",
+      "systemd"
+    ],
+    "python_runtime_dependencies": [
+      "cryptography"
+    ],
+    "installation_policy": "install only pinned Ubuntu 24.04 package candidates and owner-approved local release/dependency artifacts; record package versions and artifact SHA-256 values; do not install compilers or unrelated services",
+    "versions": "UNVERIFIED"
+  },
+  "proposed_filesystems": {
+    "journal_mount": "/var/lib/vixana-stage2",
+    "filesystem": "ext4",
+    "mount_options": [
+      "rw",
+      "nodev",
+      "noexec",
+      "nosuid"
+    ],
+    "fstab_source": "provisioned journal-volume UUID; UNVERIFIED until the exact volume exists",
+    "required_semantics": [
+      "local persistent POSIX filesystem",
+      "atomic replace",
+      "flock",
+      "file fsync",
+      "directory fsync"
+    ],
+    "creation_order": [
+      "resolve and record the exact dedicated virtual-disk identifier",
+      "confirm the target contains no data before formatting",
+      "create ext4 on that exact target",
+      "mount it at /var/lib/vixana-stage2 with the approved options",
+      "create root:root 0700 protected parent and runs directory",
+      "leave broker.jsonl and broker.commit.json absent until a separately authorized protected run"
+    ]
+  },
+  "inactive_installation_artifacts": {
+    "/opt/vixana-stage2/release": "root:root, immutable release copy after allowlisted manifest verification",
+    "/opt/vixana-stage2/venv": "root:root, pinned interpreter environment",
+    "/etc/vixana-stage2/broker.json": "canonical inactive configuration; unresolved deployment measurements remain null",
+    "/etc/systemd/system/vixana-stage2-broker.service": "inactive root broker unit with RefuseManualStart=yes, empty capabilities and reviewed confinement",
+    "/etc/systemd/system/vixana-stage2-broker.socket": "inactive socket unit with RefuseManualStart=yes and no Install section",
+    "/etc/tmpfiles.d/vixana-stage2-broker.conf": "reviewed directory ownership and mode declarations",
+    "/etc/vixana-stage2/supervisor-ed25519.pub": "DO_NOT_CREATE under provisioning/inactive-install authorization"
+  },
+  "proposed_provisioning_and_inactive_install_scope": [
+    "create the dedicated VM with the approved resource envelope and verified Ubuntu 24.04 LTS installation media",
+    "install only the listed operating-system packages",
+    "create or verify the listed accounts and record numeric identities",
+    "attach, verify empty, format and mount only the resolved dedicated journal virtual disk",
+    "create the approved protected directories without journal or anchor content",
+    "copy the allowlisted release and construct the pinned virtual environment",
+    "install the canonical inactive configuration and exact inactive systemd/tmpfiles artifacts",
+    "run systemctl daemon-reload only to make installed units inspectable",
+    "leave both units disabled and stopped"
+  ],
+  "permitted_inactive_preflight": [
+    "read /etc/os-release and record kernel, systemd and virtualization identities",
+    "query installed package versions and hash explicitly allowlisted release, runtime, configuration and unit files",
+    "query getent for only the approved accounts and groups",
+    "run systemd-analyze verify against only the installed broker service/socket units",
+    "confirm service and socket are disabled, inactive and not failed",
+    "inspect cgroup-v2 availability and the journal mount's filesystem, source, options and root-directory metadata",
+    "confirm the public-key, journal and anchor files are absent",
+    "run pure offline configuration and deterministic-manifest validation"
+  ],
+  "explicitly_excluded_from_requested_authorization": [
+    "production private or public key generation, access or installation",
+    "external signer operation",
+    "service or socket enablement, start, restart or activation",
+    "broker process execution or protected live preflight",
+    "journal or anchor creation, reading or mutation",
+    "supervisor request signing or submission",
+    "worker, controller or coordinator execution",
+    "real datasets, genuine tokens or fitting",
+    "qualification proposal freeze or attempt reservation",
+    "R31 gate repetition or remote push"
+  ],
+  "post_install_stop_condition": "inactive installation evidence is preserved and reviewed; no service process exists and no protected qualification action follows automatically",
+  "later_separate_authorizations": [
+    "production public-key provisioning and completed deployment-identity freeze",
+    "protected live preflight",
+    "exact Priority A qualification proposal and single attempt",
+    "any worker, controller, coordinator, dataset, token or fit activity"
+  ]
+}
