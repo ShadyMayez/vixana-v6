@@ -13,6 +13,7 @@ from tools.release_engineering.stage2_release_archive import build_release_archi
 from tools.release_engineering.stage2_release_install import (
     DEPENDENCY_MANIFEST_SCHEMA, REQUIRED_TRANSFER_ROLES,
     SOURCE_MANIFEST_SCHEMA, TRANSFER_MANIFEST_SCHEMA,
+    TransferAuthorization,
     dependency_manifest_bytes, source_manifest_bytes,
     stage_verified_release, verify_transfer_bundle,
 )
@@ -112,25 +113,31 @@ class ReleaseInstallTests(unittest.TestCase):
                 rows.append({'role': role, 'name': name, 'bytes': len(raw),
                              'sha256': hashlib.sha256(raw).hexdigest()})
             manifest = {'schema': TRANSFER_MANIFEST_SCHEMA, 'artifacts': rows}
-            self.assertEqual(verify_transfer_bundle(root, manifest)['artifact_count'], 7)
+            authority = TransferAuthorization(
+                raw_sha256='1' * 64, decision='disposable-test-decision',
+                authorization_id='disposable-test',
+                release={}, artifacts=tuple(rows))
+            self.assertEqual(
+                verify_transfer_bundle(root, manifest, authority=authority)[
+                    'artifact_count'], 7)
             (root / rows[0]['name']).write_bytes(b'tamper')
             with self.assertRaises(PermissionError):
-                verify_transfer_bundle(root, manifest)
+                verify_transfer_bundle(root, manifest, authority=authority)
             (root / rows[0]['name']).write_bytes(REQUIRED_TRANSFER_ROLES[0].encode())
             (root / 'extra').write_bytes(b'x')
             with self.assertRaises(PermissionError):
-                verify_transfer_bundle(root, manifest)
+                verify_transfer_bundle(root, manifest, authority=authority)
             (root / 'extra').unlink()
             duplicate = json.loads(json.dumps(manifest))
             duplicate['artifacts'][1]['name'] = duplicate['artifacts'][0]['name']
             with self.assertRaises(PermissionError):
-                verify_transfer_bundle(root, duplicate)
+                verify_transfer_bundle(root, duplicate, authority=authority)
             outside = root / 'outside'
             outside.mkdir()
             link = root / 'bundle-link'
             link.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(PermissionError):
-                verify_transfer_bundle(link, manifest)
+                verify_transfer_bundle(link, manifest, authority=authority)
 
 
 if __name__ == '__main__':

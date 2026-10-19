@@ -430,6 +430,30 @@ def offline_validate(config: DeploymentConfig) -> dict[str, Any]:
     }
 
 
+def run_inactive_release_preflight(
+        config: DeploymentConfig, *, bundle_root: Path,
+        transfer_manifest_path: Path, authorization_path: Path,
+        trusted_authorization_sha256: str,
+        trusted_authorization_decision: str, destination: Path) -> dict[str, Any]:
+    """Only deployment entrypoint that may stage an inactive release."""
+    if type(config) is not DeploymentConfig:
+        raise TypeError('DeploymentConfig required')
+    config.require_complete()
+    if config.activation_enabled:
+        raise PermissionError('release staging requires inactive deployment')
+    from .stage2_release_install import authorized_inactive_release_preflight
+    return authorized_inactive_release_preflight(
+        bundle_root=bundle_root,
+        transfer_manifest_path=transfer_manifest_path,
+        authorization_path=authorization_path,
+        trusted_authorization_sha256=trusted_authorization_sha256,
+        trusted_authorization_decision=trusted_authorization_decision,
+        expected_source_manifest_sha256=config.source_manifest_sha256,
+        expected_dependency_manifest_sha256=config.dependency_lock_sha256,
+        destination=destination,
+    )
+
+
 def external_signer_policy(config: DeploymentConfig) -> dict[str, Any]:
     config.validate_structure()
     return {

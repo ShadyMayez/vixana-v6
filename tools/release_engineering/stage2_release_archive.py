@@ -197,27 +197,36 @@ def verify_release_archive(repo: Path, archive: bytes) -> dict[str, object]:
     }
 
 
-def verify_release_archive_evidence(
-        archive: bytes, evidence: dict[str, object]) -> dict[str, object]:
-    """Verify canonical archive bytes without requiring a Git checkout."""
+def verify_release_archive_evidence_identity(
+        archive: bytes, evidence: dict[str, object], *,
+        expected_archive_sha256: str, expected_source_commit: str,
+        expected_source_tree: str,
+        expected_paths: tuple[str, ...] = APPROVED_PATHS) -> dict[str, object]:
+    """Verify canonical bytes against an externally selected release identity."""
     if type(archive) is not bytes or len(archive) > 64 * 1024 * 1024:
         raise PermissionError('bounded archive bytes required')
     if type(evidence) is not dict or evidence.get('schema') != (
             'vixana.stage2.release-archive-evidence/1'):
         raise PermissionError('release archive evidence required')
     artifact = evidence.get('artifact')
+    recipe = evidence.get('recipe')
     rows = evidence.get('members')
-    if type(artifact) is not dict or type(rows) is not list or len(rows) != 21:
+    if (type(artifact) is not dict or type(recipe) is not dict
+            or type(rows) is not list or len(rows) != len(expected_paths)
+            or tuple(sorted(expected_paths)) != expected_paths
+            or len(set(expected_paths)) != len(expected_paths)):
         raise PermissionError('complete release archive evidence required')
-    if (artifact.get('sha256') != EXPECTED_ARCHIVE_SHA256
+    if (artifact.get('sha256') != expected_archive_sha256
             or artifact.get('size_bytes') != len(archive)
-            or artifact.get('member_count') != 21
-            or hashlib.sha256(archive).hexdigest() != EXPECTED_ARCHIVE_SHA256):
+            or artifact.get('member_count') != len(expected_paths)
+            or hashlib.sha256(archive).hexdigest() != expected_archive_sha256
+            or recipe.get('source_commit') != expected_source_commit
+            or recipe.get('source_tree') != expected_source_tree):
         raise PermissionError('release archive evidence identity mismatch')
     observed_members = []
     with tarfile.open(fileobj=BytesIO(archive), mode='r:') as handle:
         infos = handle.getmembers()
-        if len(infos) != 21:
+        if len(infos) != len(expected_paths):
             raise PermissionError('unexpected release archive member count')
         for info, row in zip(infos, rows, strict=True):
             if type(row) is not dict:
@@ -226,7 +235,7 @@ def verify_release_archive_evidence(
             if type(expected_path) is not str:
                 raise PermissionError('malformed release member path')
             _validate_path(expected_path)
-            if (expected_path not in APPROVED_PATHS or info.name != expected_path
+            if (expected_path not in expected_paths or info.name != expected_path
                     or not info.isfile() or info.issym() or info.islnk()
                     or info.linkname or info.uid != 0 or info.gid != 0
                     or info.mtime != 0 or info.uname or info.gname
@@ -251,14 +260,25 @@ def verify_release_archive_evidence(
                 path=expected_path, git_mode=git_mode, archive_mode=info.mode,
                 git_blob=git_blob, sha256=str(row.get('sha256')),
                 data=data))
-    if tuple(member.path for member in observed_members) != APPROVED_PATHS:
+    if tuple(member.path for member in observed_members) != expected_paths:
         raise PermissionError('release archive inventory mismatch')
     if archive_bytes(observed_members) != archive:
         raise PermissionError('release archive canonical byte mismatch')
     return {
         'status': 'PASS', 'format': ARCHIVE_FORMAT,
-        'member_count': 21, 'archive_sha256': EXPECTED_ARCHIVE_SHA256,
+        'member_count': len(expected_paths), 'archive_sha256': expected_archive_sha256,
     }
+
+
+def verify_release_archive_evidence(
+        archive: bytes, evidence: dict[str, object]) -> dict[str, object]:
+    """Verify the historical Amendment-3 archive identity."""
+    return verify_release_archive_evidence_identity(
+        archive, evidence,
+        expected_archive_sha256=EXPECTED_ARCHIVE_SHA256,
+        expected_source_commit=FROZEN_COMMIT,
+        expected_source_tree=FROZEN_TREE,
+    )
 
 
 def _write_exclusive(path: Path, content: bytes) -> None:
