@@ -1,0 +1,319 @@
+{
+  "schema": "vixana.stage2.fedora-host-enablement-amendment/1",
+  "status": "OWNER_AUTHORIZATION_REQUIRED",
+  "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
+  "amends": {
+    "packet": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+    "packet_raw_sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
+    "preserved_boundary": "Fedora is the virtualization host only; Ubuntu is the broker deployment target"
+  },
+  "current_authorization": {
+    "host_package_installation": false,
+    "libvirt_configuration_or_activation": false,
+    "host_network_change": false,
+    "storage_pool_or_image_creation": false,
+    "media_or_dependency_download": false,
+    "VM_creation_or_start": false,
+    "guest_installation": false,
+    "broker_activation_or_qualification": false
+  },
+  "host_discovery": {
+    "os": "Fedora Linux 44 (Workstation Edition)",
+    "kernel": "Linux 7.2.10-200.fc44.x86_64",
+    "architecture": "x86_64",
+    "cpu": "11th Gen Intel Core i5-11300H",
+    "logical_cpu_count": 8,
+    "physical_core_count": 4,
+    "virtualization": "Intel VT-x with EPT and VPID",
+    "kvm_modules": ["kvm", "kvm_intel"],
+    "nested_kvm": true,
+    "dev_kvm": {
+      "owner_group_mode": "root:kvm 0666",
+      "current_user_readable": true,
+      "current_user_writable": true,
+      "kvm_api_version": 12
+    },
+    "selinux": "Enforcing",
+    "root_filesystem": "btrfs",
+    "root_filesystem_available_bytes": 66965000192,
+    "memory_total_bytes": 16528310272,
+    "memory_available_bytes": 5512273920,
+    "swap_total_bytes": 42949664768,
+    "suitability": "CONDITIONAL",
+    "passed": [
+      "CPU virtualization and KVM API",
+      "2-vCPU capacity",
+      "SELinux-enabled host",
+      "minimum disk gate at discovery time",
+      "proposed names, paths, bridge and IPv4 subnet have no observed collision"
+    ],
+    "failed_or_marginal": [
+      "MemAvailable is 5512273920 bytes, below the required 8589934592-byte launch gate",
+      "the btrfs root is already 87 percent used; projected fully allocated images and ISO leave about 22.8 GiB"
+    ]
+  },
+  "discovery_limitations": {
+    "libvirt_namespace_check": "filesystem and process namespace only because libvirt is not installed; repeat through qemu:///system after authorized installation",
+    "package_metadata": "versions were resolved from the existing Fedora cache and cross-checked against official Fedora package pages; refresh and signed transaction resolution remain execution-time gates",
+    "repository_command_note": "one read-only-intended dnf repo-info invocation began a non-cache-only metadata load and was terminated immediately; no recent libdnf cache-file write and no package transaction were observed",
+    "ubuntu_media": "official signed remote identity is resolved; local bytes cannot be verified until download is authorized",
+    "host_capacity": "memory and free-space observations are point-in-time measurements and must pass again before any mutation"
+  },
+  "mandatory_resource_gates": {
+    "before_host_install": {
+      "root_filesystem_available_bytes_minimum": 64424509440,
+      "observed_status": "PASS_AT_DISCOVERY_ONLY"
+    },
+    "before_VM_start": {
+      "memory_available_bytes_minimum": 8589934592,
+      "root_filesystem_available_bytes_minimum": 60129542144,
+      "swap_is_not_counted_as_available_memory": true,
+      "observed_status": "REFUSED_MEMORY_GATE"
+    },
+    "failure_semantics": "stop without package install, VM start or image creation when the applicable gate fails"
+  },
+  "host_package_sources": {
+    "allowed_repositories": [
+      {
+        "id": "fedora",
+        "metalink": "https://mirrors.fedoraproject.org/metalink?repo=fedora-44&arch=x86_64"
+      },
+      {
+        "id": "updates",
+        "metalink": "https://mirrors.fedoraproject.org/metalink?repo=updates-released-f44&arch=x86_64"
+      }
+    ],
+    "rpm_key": "/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64",
+    "gpgcheck_required": true,
+    "repodata_gpgcheck_observed": false,
+    "third_party_repositories_allowed": false,
+    "direct_nevra": [
+      "libvirt-daemon-12.0.0-5.fc44.x86_64",
+      "libvirt-daemon-kvm-12.0.0-5.fc44.x86_64",
+      "libvirt-client-12.0.0-5.fc44.x86_64",
+      "libvirt-daemon-driver-network-12.0.0-5.fc44.x86_64",
+      "libvirt-daemon-config-nwfilter-12.0.0-5.fc44.x86_64",
+      "qemu-kvm-2:10.2.2-1.fc44.x86_64",
+      "qemu-img-2:10.2.2-1.fc44.x86_64",
+      "virt-install-5.1.0-4.fc44.noarch",
+      "edk2-ovmf-20260812-8.fc44.noarch",
+      "virtiofsd-1.14.0-1.fc44.x86_64"
+    ],
+    "already_installed_support": [
+      "firewalld-2.4.4-1.fc44.noarch",
+      "dnsmasq-2.92rel2-9.fc44.x86_64",
+      "nftables-1:1.1.6-2.fc44.x86_64",
+      "iptables-nft-1.8.11-13.fc44.x86_64"
+    ],
+    "transaction_rule": "refresh and resolve only fedora and updates; require every direct NEVRA exactly, every dependency from those two repositories with a valid Fedora signature, zero removals, zero downgrades and no weak dependencies; otherwise stop before installation"
+  },
+  "ubuntu_installation_media": {
+    "release": "Ubuntu Server 24.04.5 LTS amd64",
+    "url": "https://releases.ubuntu.com/noble/ubuntu-24.04.5-live-server-amd64.iso",
+    "filename": "ubuntu-24.04.5-live-server-amd64.iso",
+    "sha256": "97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8",
+    "checksums_url": "https://releases.ubuntu.com/noble/SHA256SUMS",
+    "signature_url": "https://releases.ubuntu.com/noble/SHA256SUMS.gpg",
+    "keyring_url": "https://archive.ubuntu.com/ubuntu/project/ubuntu-archive-keyring.gpg",
+    "required_cd_image_signing_key_fingerprint": "843938DF228D22F7B3742BC0D94AA3F0EFE21092",
+    "local_path": "/var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso",
+    "remote_identity_status": "FULLY_IDENTIFIED_FROM_OFFICIAL_SIGNED_CHECKSUMS",
+    "local_bytes_status": "UNVERIFIED_NOT_DOWNLOADED",
+    "verification_rule": "verify the keyring contains the exact pinned fingerprint, verify SHA256SUMS.gpg with that keyring, then require the ISO SHA-256 to equal the pinned value before VM creation"
+  },
+  "libvirt_identities": {
+    "connection": "qemu:///system",
+    "storage_pool": {
+      "name": "vixana-stage2",
+      "uuid": "6c1f3e5c-835e-5bda-8f17-ee2a0e6ec92d",
+      "type": "dir",
+      "target": "/var/lib/libvirt/images/vixana-stage2",
+      "autostart": false
+    },
+    "VM": {
+      "name": "vixana-stage2-broker-q1",
+      "uuid": "719d7f0b-7ff1-5fb0-89c8-ad0fee5d62e8",
+      "os_variant": "ubuntu24.04",
+      "machine": "q35",
+      "firmware": "UEFI",
+      "vcpus": 2,
+      "memory_mib": 4096,
+      "cpu_mode": "host-passthrough",
+      "autostart": false
+    },
+    "disks": [
+      {
+        "role": "OS",
+        "path": "/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2",
+        "format": "qcow2",
+        "virtual_size_gib": 32,
+        "guest_serial": "VIXANA_OS"
+      },
+      {
+        "role": "journal",
+        "path": "/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2",
+        "format": "qcow2",
+        "virtual_size_gib": 4,
+        "guest_serial": "VIXANA_JOURNAL"
+      }
+    ],
+    "collision_status": "NO_COLLISION_OBSERVED_WITH_EXACT_PATHS; LIBVIRT_NAMESPACE_RECHECK_REQUIRED_AFTER_INSTALL"
+  },
+  "provisioning_network": {
+    "name": "vixana-stage2-provisioning",
+    "uuid": "7ab59e61-59dd-56df-8e8f-7d6824f6ee17",
+    "bridge": "virbr-stage2",
+    "ipv4_subnet": "192.168.252.0/24",
+    "host_address": "192.168.252.1",
+    "guest_address": "192.168.252.10",
+    "guest_mac": "52:54:00:1f:87:ab",
+    "forwarding": "IPv4 NAT during Ubuntu and signed-package acquisition only",
+    "external_inbound": "prohibited by libvirt NAT",
+    "ipv6": false,
+    "autostart": false,
+    "lifetime": "destroy and undefine after guest package installation; detach the guest NIC before inactive VIXANA installation",
+    "final_VM_network": "NO_VIRTUAL_NIC",
+    "collision_status": "bridge and subnet absent from observed host links and routes"
+  },
+  "guest_package_sources": {
+    "allowed_suites": ["noble", "noble-updates", "noble-security"],
+    "allowed_components": ["main", "universe"],
+    "architectures": ["amd64"],
+    "archive_keyring": "/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+    "third_party_apt_sources_allowed": false,
+    "direct_versions": [
+      "python3=3.12.3-0ubuntu2.1",
+      "python3-venv=3.12.3-0ubuntu2.1",
+      "python3.12-venv=3.12.3-1ubuntu0.17",
+      "python3-pip=24.0+dfsg-1ubuntu1.3",
+      "python3-cryptography=41.0.7-4ubuntu0.4",
+      "systemd=255.4-1ubuntu8.17",
+      "ca-certificates=20260601~24.04.1"
+    ],
+    "transaction_rule": "install exact direct versions with --no-install-recommends from signed Ubuntu noble, noble-updates and noble-security only; preserve the complete apt transaction and installed dpkg-query output; stop on any version mismatch or unsigned/unapproved source"
+  },
+  "python_dependency_artifact": {
+    "name": "rfc8785",
+    "version": "0.1.4",
+    "filename": "rfc8785-0.1.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+    "sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "dependencies": [],
+    "requirements_file": {
+      "filename": "requirements-rfc8785.txt",
+      "exact_content": "rfc8785==0.1.4 --hash=sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48\n",
+      "sha256": "6683fd16460289a439ad08184ebe7fc8e4a758de5100e2a63c11ece3b1a04be5"
+    },
+    "installation": "pip --no-index --require-hashes from the read-only transfer directory; no PyPI access from the guest"
+  },
+  "release_transfer": {
+    "implementation_commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "implementation_tree": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
+    "allowlisted_source_files": 21,
+    "non_executable_manifest_sha256": "d1d21e28b223dc9eb1f32925c33120fae730a5d232829127bbd75345bd771dca",
+    "source_tar_filename": "vixana-stage2-release-1451210.tar",
+    "source_tar_sha256": "76ca5a2ce1feed54b43a37c7f1543bd40c34e8e29e58ea6c1104405ed8f51263",
+    "host_staging_directory": "/var/lib/libvirt/vixana-stage2-transfer/1451210414604b9c47a9645818e24062f67c8c71",
+    "transport": "read-only virtiofs tag vixana_release after the provisioning NIC is detached",
+    "guest_release_root": "/opt/vixana-stage2/release",
+    "guest_python": "/opt/vixana-stage2/venv/bin/python",
+    "required_runtime_dependencies": ["python", "cryptography", "rfc8785"],
+    "verification": "verify source tar and wheel before attach, verify again in the guest, extract only the 21 manifest paths, hash every installed source and interpreter, then bind those measurements into the canonical inactive configuration"
+  },
+  "temporary_administrator_credential": {
+    "status": "OWNER_DECISION_REQUIRED_WITH_THIS_AMENDMENT",
+    "proposed_policy": "one installation-only Ed25519 SSH key generated on the Fedora host, used only on the temporary provisioning network, never used as the broker signing key, removed from the guest and host before the NIC is detached",
+    "host_private_key_path": "/var/lib/libvirt/vixana-stage2-provisioning/id_ed25519",
+    "host_public_key_path": "/var/lib/libvirt/vixana-stage2-provisioning/id_ed25519.pub",
+    "guest_account": "shady",
+    "private_key_mode": "0600",
+    "production_or_broker_key": false,
+    "decision_needed": "approve this one-time credential policy or supply a different exact non-production installation access method"
+  },
+  "authorized_command_plan_if_approved": {
+    "host_enablement": [
+      "dnf5 --refresh --disablerepo=* --enablerepo=fedora --enablerepo=updates repoquery the exact direct NEVRAs and their recursive dependency closure",
+      "dnf5 --refresh --disablerepo=* --enablerepo=fedora --enablerepo=updates --setopt=install_weak_deps=False install the exact direct NEVRAs after an --assumeno transaction review",
+      "systemctl enable --now libvirtd.socket",
+      "verify virsh -c qemu:///system capabilities, SELinux labels and exact namespace non-collision"
+    ],
+    "media": [
+      "create /var/lib/libvirt/boot/vixana-stage2 root:root 0755",
+      "download only the pinned ISO, SHA256SUMS, SHA256SUMS.gpg and Ubuntu archive keyring URLs",
+      "perform the pinned fingerprint, signature and SHA-256 verification before any VM definition"
+    ],
+    "storage_and_VM": [
+      "define non-autostart directory pool vixana-stage2 using the pinned UUID and target",
+      "require both volume paths absent, then create exactly one 32-GiB and one 4-GiB qcow2 image",
+      "define the non-autostart VM with the pinned name, UUID, resources, disk serials and temporary provisioning NIC",
+      "install Ubuntu only onto the VIXANA_OS disk and leave VIXANA_JOURNAL untouched until its explicit empty-device check"
+    ],
+    "guest_and_release": [
+      "install the exact guest packages and record the signed dependency closure",
+      "shut down the guest, detach its NIC, destroy and undefine the provisioning network",
+      "attach the exact release staging directory read-only through virtiofs",
+      "verify and install the allowlisted release plus hashed rfc8785 wheel",
+      "verify VIXANA_JOURNAL has no filesystem, create ext4, mount by UUID at /var/lib/vixana-stage2 with rw,nodev,noexec,nosuid, and create only the approved empty protected directories",
+      "install the reviewed inactive configuration, service, socket and tmpfiles artifacts, run daemon-reload, and keep both units disabled and stopped",
+      "remove the temporary administrator key from guest and host, detach the release share, preserve non-sensitive evidence, and shut down the VM"
+    ]
+  },
+  "exact_commands_if_approved": {
+    "host_package_transaction_preview": "sudo dnf5 --refresh --disablerepo='*' --enablerepo=fedora --enablerepo=updates --setopt=install_weak_deps=False install --assumeno libvirt-daemon-12.0.0-5.fc44.x86_64 libvirt-daemon-kvm-12.0.0-5.fc44.x86_64 libvirt-client-12.0.0-5.fc44.x86_64 libvirt-daemon-driver-network-12.0.0-5.fc44.x86_64 libvirt-daemon-config-nwfilter-12.0.0-5.fc44.x86_64 'qemu-kvm-2:10.2.2-1.fc44.x86_64' 'qemu-img-2:10.2.2-1.fc44.x86_64' virt-install-5.1.0-4.fc44.noarch edk2-ovmf-20260812-8.fc44.noarch virtiofsd-1.14.0-1.fc44.x86_64",
+    "host_package_install": "sudo dnf5 --refresh --disablerepo='*' --enablerepo=fedora --enablerepo=updates --setopt=install_weak_deps=False install libvirt-daemon-12.0.0-5.fc44.x86_64 libvirt-daemon-kvm-12.0.0-5.fc44.x86_64 libvirt-client-12.0.0-5.fc44.x86_64 libvirt-daemon-driver-network-12.0.0-5.fc44.x86_64 libvirt-daemon-config-nwfilter-12.0.0-5.fc44.x86_64 'qemu-kvm-2:10.2.2-1.fc44.x86_64' 'qemu-img-2:10.2.2-1.fc44.x86_64' virt-install-5.1.0-4.fc44.noarch edk2-ovmf-20260812-8.fc44.noarch virtiofsd-1.14.0-1.fc44.x86_64",
+    "host_libvirt_socket": "sudo systemctl enable --now libvirtd.socket",
+    "ISO_download": "sudo curl --proto '=https' --tlsv1.2 --fail --location --output /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso https://releases.ubuntu.com/noble/ubuntu-24.04.5-live-server-amd64.iso",
+    "ISO_digest_check": "printf '%s  %s\\n' 97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8 /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso | sha256sum --check --strict",
+    "os_image_create": "sudo qemu-img create -f qcow2 -o preallocation=metadata,lazy_refcounts=on /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2 32G",
+    "journal_image_create": "sudo qemu-img create -f qcow2 -o preallocation=metadata,lazy_refcounts=on /var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2 4G",
+    "VM_install": "sudo virt-install --connect qemu:///system --name vixana-stage2-broker-q1 --uuid 719d7f0b-7ff1-5fb0-89c8-ad0fee5d62e8 --memory 4096 --vcpus 2 --cpu host-passthrough --machine q35 --boot uefi --os-variant ubuntu24.04 --disk path=/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-os.qcow2,format=qcow2,bus=virtio,cache=none,discard=unmap,serial=VIXANA_OS --disk path=/var/lib/libvirt/images/vixana-stage2/vixana-stage2-broker-q1-journal.qcow2,format=qcow2,bus=virtio,cache=none,discard=unmap,serial=VIXANA_JOURNAL --cdrom /var/lib/libvirt/boot/vixana-stage2/ubuntu-24.04.5-live-server-amd64.iso --network network=vixana-stage2-provisioning,model=virtio,mac=52:54:00:1f:87:ab --graphics none --console pty,target.type=serial --noautoconsole",
+    "network_teardown": [
+      "sudo virsh --connect qemu:///system detach-interface vixana-stage2-broker-q1 network --mac 52:54:00:1f:87:ab --config",
+      "sudo virsh --connect qemu:///system net-destroy vixana-stage2-provisioning",
+      "sudo virsh --connect qemu:///system net-undefine vixana-stage2-provisioning"
+    ],
+    "guest_package_install": "sudo apt-get --no-install-recommends install python3=3.12.3-0ubuntu2.1 python3-venv=3.12.3-0ubuntu2.1 python3.12-venv=3.12.3-1ubuntu0.17 python3-pip=24.0+dfsg-1ubuntu1.3 python3-cryptography=41.0.7-4ubuntu0.4 systemd=255.4-1ubuntu8.17 ca-certificates=20260601~24.04.1",
+    "guest_venv_create": "sudo python3 -m venv --system-site-packages /opt/vixana-stage2/venv",
+    "guest_rfc8785_install": "sudo /opt/vixana-stage2/venv/bin/python -m pip install --no-index --no-deps --require-hashes --find-links=/mnt/vixana-release -r /mnt/vixana-release/requirements-rfc8785.txt",
+    "journal_format": "sudo mkfs.ext4 -L vixana-stage2-journal /dev/disk/by-id/virtio-VIXANA_JOURNAL"
+  },
+  "permitted_read_only_verification": [
+    "host CPU, KVM API, memory, disk, SELinux, routes, libvirt namespaces, package signatures and versions",
+    "Ubuntu ISO signature and SHA-256",
+    "VM XML, volume metadata, guest OS/package identities and explicitly allowlisted installed artifact hashes",
+    "journal mount metadata and empty protected-directory metadata without reading journal contents",
+    "systemd unit content and disabled/inactive state, process absence and final absence of a virtual NIC"
+  ],
+  "execution_time_unverified_values": [
+    "refreshed Fedora dependency closure and transaction result",
+    "local Ubuntu ISO bytes and signature verification result",
+    "libvirt capabilities and post-install namespace collision check",
+    "current host memory and disk gates",
+    "installed guest package closure and interpreter hash",
+    "numeric non-root guest UID/GID values",
+    "journal filesystem UUID and mount measurements",
+    "production supervisor public-key identity, which remains outside this amendment"
+  ],
+  "failure_and_rollback": {
+    "default": "stop, preserve non-sensitive evidence and do not automatically retry or delete",
+    "package_failure": "do not automatically run dnf history undo or remove shared dependencies",
+    "collision": "stop before mutation; never rename, overwrite or reuse the conflicting object",
+    "image_or_install_failure": "leave the VM shut off and preserve created images; deletion requires a new explicit owner decision",
+    "network_failure": "stop the VM; remove only the exact amendment-created network if its UUID matches and no interface remains attached",
+    "credential_failure": "revoke the exact temporary key where possible, preserve no private-key bytes in evidence and request owner direction",
+    "journal_failure": "stop without mounting or creating protected files; never format any device whose serial, backing path or empty-state proof differs"
+  },
+  "explicitly_not_authorized_by_this_proposal": [
+    "any action before the requested amendment is approved",
+    "Fedora host use as the broker deployment target",
+    "third-party Fedora or Ubuntu package repositories",
+    "production broker signing credentials",
+    "broker service or socket enablement or start",
+    "protected journal record creation, reading or mutation",
+    "protected live preflight or genuine broker qualification",
+    "worker, controller or coordinator execution",
+    "real datasets, genuine tokens or fitting",
+    "R31 gate repetition, qualification proposal freeze, attempt reservation or remote push"
+  ],
+  "stop_condition": "inactive Ubuntu VM is shut down with no virtual NIC; broker units are installed but disabled and stopped; evidence is preserved; no protected phase follows automatically"
+}

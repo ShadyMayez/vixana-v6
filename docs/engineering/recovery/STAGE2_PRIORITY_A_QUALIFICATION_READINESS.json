@@ -1,7 +1,7 @@
 {
-  "schema": "vixana.stage2.priority-a-qualification-readiness/5",
-  "status": "OPTION_A_EXACT_POLICY_APPROVED_PROVISIONING_AUTHORIZATION_REQUIRED",
-  "authorization_status": "EXACT_POLICY_APPROVED_PLANNING_ONLY",
+  "schema": "vixana.stage2.priority-a-qualification-readiness/6",
+  "status": "FEDORA_HOST_CONDITIONALLY_SUITABLE_AMENDMENT_AUTHORIZATION_REQUIRED",
+  "authorization_status": "VM_PROVISIONING_AUTHORIZED_BUT_BLOCKED_HOST_AMENDMENT_NOT_AUTHORIZED",
   "executable_proposal": false,
   "attempt_reserved": false,
   "approved_planning_values": {
@@ -61,8 +61,8 @@
     }
   },
   "implementation": {
-    "commit": "4fd210d560825d4192be276739a867e3cca68fb7",
-    "tree": "e6efa73828754280576989740402958720eee023",
+    "commit": "1451210414604b9c47a9645818e24062f67c8c71",
+    "tree": "32bb7d2e797845541e3a35eb9f16e1c6352aff54",
     "canonical_template": {
       "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_OPTION_A_CONFIG.json",
       "git_blob": "0b6ea7edffcdf9f941f05c3695343d285e90a83c",
@@ -90,9 +90,9 @@
   ],
   "offline_validation": {
     "status": "VALIDATED_INCOMPLETE",
-    "normal_tests": {"passed": 77, "status": "PASS"},
-    "optimized_tests": {"passed": 77, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
-    "allowlisted_manifest_files": 12,
+    "normal_tests": {"passed": 78, "status": "PASS"},
+    "optimized_tests": {"passed": 78, "status": "PASS_WITH_EXPECTED_PYTEST_OPTIMIZATION_WARNING"},
+    "allowlisted_manifest_files": 21,
     "local_static_unit_parser_unexpected_diagnostics": 0,
     "protected_paths_observed": false,
     "service_started": false,
@@ -127,14 +127,23 @@
   "provisioning_authorization_packet": {
     "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
     "sha256": "27a7f9e9fcbdafb170c1763019c402743b2873c45d2239836e44d7ce8c7e23ff",
-    "status": "OWNER_AUTHORIZATION_REQUIRED",
+    "status": "OWNER_AUTHORIZED_BLOCKED_PRE_EXECUTION",
     "decision_requested": "AUTHORIZE_OPTION_A_VM_PROVISIONING_AND_INACTIVE_INSTALLATION",
     "qualification_proposal": false,
     "attempt_reserved": false
   },
+  "host_enablement_amendment": {
+    "path": "docs/engineering/recovery/STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json",
+    "sha256": "7393dafda2001834dc82fab4c8948a5f577be9aa957a020c6df0705490896260",
+    "status": "OWNER_AUTHORIZATION_REQUIRED",
+    "decision_requested": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
+    "host_suitability": "CONDITIONAL_MEMORY_GATE_CURRENTLY_FAILED",
+    "qualification_proposal": false,
+    "attempt_reserved": false
+  },
   "next_owner_decision": {
-    "request": "AUTHORIZE_OPTION_A_VM_PROVISIONING_AND_INACTIVE_INSTALLATION",
-    "scope": "the exact bounded scope in STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json",
+    "request": "AUTHORIZE_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AND_VM_PROVISIONING_AMENDMENT_1",
+    "scope": "the exact bounded scope in STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json, including the proposed one-time non-production administrator credential policy",
     "stop_condition": "preserve inactive-install evidence with units disabled and stopped; perform no protected action automatically",
     "not_requested": ["production key provisioning", "service activation", "protected live preflight", "qualification execution"]
   },

@@ -236,12 +236,14 @@ independent Science review (unless separately amended by the owner).
 
 ## Immediate next action
 
-The exact Option A deployment policy is approved for planning under
-`APPROVE_OPTION_A_EXACT_DEPLOYMENT_POLICY`. The next owner decision is whether
-to authorize the bounded VM provisioning and inactive installation scope in
-`STAGE2_PRIORITY_A_VM_PROVISIONING_AUTHORIZATION_PACKET.json`. That scope stops
-with both units disabled and stopped; it excludes production keys, broker
-execution, protected preflight and qualification. VM identity, numeric non-root
-identities, installed bytes, key identity, interpreter/dependency identities,
-capabilities and mount observations remain `UNVERIFIED`. No proposal or attempt
-is reserved.
+The exact Option A policy and original VM provisioning packet are owner-approved,
+but execution remains blocked because they did not authorize Fedora host
+enablement. Bounded discovery found the Fedora host KVM-capable but currently
+below the 8-GiB `MemAvailable` launch gate. The next decision is whether to
+authorize `STAGE2_PRIORITY_A_FEDORA_HOST_ENABLEMENT_AMENDMENT.json`, including
+the exact Fedora packages, libvirt identities, temporary NAT provisioning
+network, verified Ubuntu media, deterministic release transfer and proposed
+one-time non-production administrator credential. That amendment still stops
+with a shut-down, networkless Ubuntu VM and disabled/stopped broker units. It
+excludes production keys, broker execution, protected preflight and
+qualification. No proposal or attempt is reserved.
