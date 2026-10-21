@@ -24,9 +24,12 @@ from typing import Any, Iterable
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
 
 
-NATIVE_INSTALL_MANIFEST_SCHEMA = "vixana.stage2.native-installation-manifest/2"
-NATIVE_INSTALL_AUTHORIZATION_SCHEMA = "vixana.stage2.native-install-authorization/2"
-NATIVE_INSTALL_DECISION_V2 = "AUTHORIZE_STAGE2_NATIVE_FEDORA_INACTIVE_INSTALLATION_2"
+NATIVE_INSTALL_MANIFEST_SCHEMA = "vixana.stage2.native-installation-manifest/3"
+NATIVE_INSTALL_AUTHORIZATION_SCHEMA = "vixana.stage2.native-install-authorization/3"
+NATIVE_INSTALL_DECISION_V3 = "AUTHORIZE_STAGE2_NATIVE_FEDORA_INACTIVE_INSTALLATION_3"
+# Compatibility name used by the already-versioned A--F campaign module.  The
+# value, rather than the Python identifier, is the external authority boundary.
+NATIVE_INSTALL_DECISION_V2 = NATIVE_INSTALL_DECISION_V3
 NATIVE_RELEASE_ARCHIVE_FORMAT = "USTAR_NATIVE_INACTIVE_BROKER_V1"
 MAX_MEMBER_BYTES = 2 * 1024 * 1024
 MAX_PACKET_BYTES = 4 * 1024 * 1024
@@ -402,24 +405,77 @@ def observe_native_dependency_runtime(repo: Path) -> dict[str, Any]:
     }
 
 
-def native_destination_plan() -> list[dict[str, Any]]:
-    """Exact future destinations; names are measured to numeric IDs post-install."""
-    return [
-        {"path": "/opt/vixana-stage2/release", "kind": "directory", "mode": "0555", "owner": "root", "group": "root"},
-        {"path": "/opt/vixana-stage2/venv", "kind": "directory", "mode": "0555", "owner": "root", "group": "root"},
-        {"path": "/etc/vixana-stage2", "kind": "directory", "mode": "0700", "owner": "root", "group": "root"},
-        {"path": "/etc/vixana-stage2/broker.json", "kind": "file", "mode": "0600", "owner": "root", "group": "root"},
-        {"path": "/etc/vixana-stage2/supervisor-ed25519.pub", "kind": "file", "mode": "0644", "owner": "root", "group": "root"},
-        {"path": "/run/vixana-stage2", "kind": "directory", "mode": "0750", "owner": "root", "group": "vixana-stage2-read"},
-        {"path": "/var/lib/vixana-stage2", "kind": "directory", "mode": "0700", "owner": "root", "group": "root"},
-        {"path": "/var/lib/vixana-stage2/runs", "kind": "directory", "mode": "0700", "owner": "root", "group": "root"},
-        {"path": "/var/lib/vixana-stage2/supervisor", "kind": "directory", "mode": "0750", "owner": "root", "group": "vixana-stage2-read"},
-        {"path": "/var/lib/vixana-stage2/supervisor/inbox", "kind": "directory", "mode": "0700", "owner": "vixana-stage2-runtime", "group": "vixana-stage2-read"},
-        {"path": "/etc/systemd/system/vixana-stage2-broker.service", "kind": "file", "mode": "0644", "owner": "root", "group": "root"},
-        {"path": "/etc/systemd/system/vixana-stage2-broker.socket", "kind": "file", "mode": "0644", "owner": "root", "group": "root"},
-        {"path": "/etc/systemd/system/vixana-stage2.slice", "kind": "file", "mode": "0644", "owner": "root", "group": "root"},
-        {"path": "/etc/tmpfiles.d/vixana-stage2-broker.conf", "kind": "file", "mode": "0644", "owner": "root", "group": "root"},
+def _destination(path: str, kind: str, mode: str, owner: str, group: str,
+                 selinux_type: str, *, required: bool = True,
+                 source: str | None = None) -> dict[str, Any]:
+    return {
+        "path": path, "kind": kind, "mode": mode, "owner": owner,
+        "group": group, "selinux_type": selinux_type,
+        "link_policy": "DIRECTORY_NO_SYMLINK" if kind == "directory"
+        else "REGULAR_SINGLE_LINK_NO_SYMLINK",
+        "required_for_inactive_install": required,
+        "source": source,
+        "verification": (
+            "lstat+uid+gid+mode+matchpathcon+restorecon-dry-run"
+            if required else "lstat-must-report-absent"),
+    }
+
+
+def native_destination_plan(
+        manifest: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Complete source-to-destination contract for the inactive installation."""
+    rows = [
+        _destination("/opt/vixana-stage2/release", "directory", "0555", "root", "root", "vixana_stage2_release_t"),
+        _destination("/opt/vixana-stage2/release/manifests", "directory", "0555", "root", "root", "vixana_stage2_release_t"),
+        _destination("/opt/vixana-stage2/release/templates", "directory", "0555", "root", "root", "vixana_stage2_release_t"),
+        _destination("/opt/vixana-stage2/release/policy", "directory", "0555", "root", "root", "vixana_stage2_release_t"),
+        _destination("/opt/vixana-stage2/venv", "directory", "0555", "root", "root", "vixana_stage2_release_t", source="derived:cpython312+15-locked-wheels"),
+        _destination("/etc/vixana-stage2", "directory", "0700", "root", "root", "vixana_stage2_config_t"),
+        _destination("/etc/vixana-stage2/broker.json", "file", "0600", "root", "root", "vixana_stage2_config_t", source="derived:measured-inactive-config"),
+        _destination("/etc/vixana-stage2/supervisor-ed25519.pub", "absent", "----", "root", "root", "vixana_stage2_config_t", required=False, source="DEFERRED_SEPARATE_PRIORITY_A_AUTHORIZATION"),
+        _destination("/run/vixana-stage2", "directory", "0750", "root", "vixana-stage2-read", "vixana_stage2_runtime_t"),
+        _destination("/run/vixana-stage2/broker.sock", "absent", "----", "root", "vixana-stage2-read", "vixana_stage2_runtime_t", required=False, source="socket-unit-not-activated"),
+        _destination("/var/lib/vixana-stage2", "directory", "0700", "root", "root", "vixana_stage2_journal_t"),
+        _destination("/var/lib/vixana-stage2/runs", "directory", "0700", "root", "root", "vixana_stage2_journal_t"),
+        _destination("/var/lib/vixana-stage2/runs/broker.jsonl", "absent", "----", "root", "root", "vixana_stage2_journal_t", required=False, source="protected-operation-not-authorized"),
+        _destination("/var/lib/vixana-stage2/runs/broker.commit.json", "absent", "----", "root", "root", "vixana_stage2_journal_t", required=False, source="protected-operation-not-authorized"),
+        _destination("/var/lib/vixana-stage2/supervisor", "directory", "0750", "root", "vixana-stage2-read", "vixana_stage2_supervisor_inbox_t"),
+        _destination("/var/lib/vixana-stage2/supervisor/inbox", "directory", "0700", "vixana-stage2-runtime", "vixana-stage2-read", "vixana_stage2_supervisor_inbox_t"),
     ]
+    deployed = {
+        "deploy/systemd/vixana-stage2-broker.service": "/etc/systemd/system/vixana-stage2-broker.service",
+        "deploy/systemd/vixana-stage2-broker.socket": "/etc/systemd/system/vixana-stage2-broker.socket",
+        "deploy/systemd/vixana-stage2.slice": "/etc/systemd/system/vixana-stage2.slice",
+        "deploy/tmpfiles/vixana-stage2-broker.conf": "/etc/tmpfiles.d/vixana-stage2-broker.conf",
+        NATIVE_DEPENDENCY_WHEEL_MANIFEST: "/opt/vixana-stage2/release/manifests/dependencies.json",
+        NATIVE_DEPENDENCY_LOCK: "/opt/vixana-stage2/release/manifests/requirements-r21-selected-lock.txt",
+        "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json": "/opt/vixana-stage2/release/templates/STAGE2_NATIVE_FEDORA_CONFIG.json",
+        "deploy/selinux/vixana_stage2.te": "/opt/vixana-stage2/release/policy/vixana_stage2.te",
+        "deploy/selinux/vixana_stage2.fc": "/opt/vixana-stage2/release/policy/vixana_stage2.fc",
+    }
+    for source, path in deployed.items():
+        selinux_type = ("systemd_unit_file_t" if path.startswith("/etc/systemd")
+                        else "etc_t" if path.startswith("/etc/tmpfiles")
+                        else "vixana_stage2_release_t")
+        rows.append(_destination(path, "file", "0644", "root", "root",
+                                 selinux_type, source="repository:" + source))
+    rows.append(_destination(
+        "/opt/vixana-stage2/release/manifests/source.json", "file", "0444",
+        "root", "root", "vixana_stage2_release_t",
+        source="derived:canonical-installation-manifest"))
+    if manifest is not None:
+        runtime = manifest.get("runtime_sources")
+        if type(runtime) is not list:
+            raise PermissionError("runtime rows required for complete destination plan")
+        for row in runtime:
+            rows.append(_destination(
+                "/opt/vixana-stage2/release/" + row["path"], "file",
+                "0555" if row["git_mode"] == "100755" else "0444",
+                "root", "root", "vixana_stage2_release_t",
+                source="runtime-archive:" + row["path"]))
+    if len({row["path"] for row in rows}) != len(rows):
+        raise PermissionError("duplicate native installation destination")
+    return rows
 
 
 def native_access_matrix() -> list[dict[str, Any]]:
@@ -463,6 +519,45 @@ def build_native_installation_proposal(
             or dependency_runtime.get("dependency_lock_sha256")
             != dependency_by_path.get(NATIVE_DEPENDENCY_LOCK, {}).get("sha256")):
         raise PermissionError("dependency runtime does not bind deployment inputs")
+    template_row = next(
+        row for row in deployment_rows
+        if row["path"].endswith("STAGE2_NATIVE_FEDORA_CONFIG.json"))
+    template_raw = _working_bytes(Path.cwd() / template_row["path"])
+    if hashlib.sha256(template_raw).hexdigest() != template_row["sha256"]:
+        raise PermissionError("configuration template differs from manifest")
+    template = json.loads(template_raw)
+    template.update({
+        "owner_uid": 1000,
+        "socket_gid": 61001,
+        "supervisor_uid": 61001,
+        "supervisor_gid": 61001,
+        "worker_uid": 61002,
+        "worker_gid": 61002,
+        "source_manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),
+        "dependency_lock_sha256": dependency_runtime["dependency_lock_sha256"],
+        "deployed_python_sha256": dependency_runtime["python_sha256"],
+        "selinux_policy_sha256": canonical_digest({
+            row["path"]: row["sha256"] for row in deployment_rows
+            if row["path"].startswith("deploy/selinux/")}),
+    })
+    measured_config_raw = canonical_bytes(template) + b"\n"
+    destinations = native_destination_plan(manifest)
+    deployment_by_path = {row["path"]: row for row in deployment_rows}
+    runtime_by_path = {row["path"]: row for row in runtime_rows}
+    for destination in destinations:
+        source = destination["source"]
+        if source and source.startswith("repository:"):
+            destination["source_sha256"] = deployment_by_path[
+                source.removeprefix("repository:")]["sha256"]
+        elif source and source.startswith("runtime-archive:"):
+            destination["source_sha256"] = runtime_by_path[
+                source.removeprefix("runtime-archive:")]["sha256"]
+        elif source == "derived:canonical-installation-manifest":
+            destination["source_sha256"] = hashlib.sha256(manifest_raw).hexdigest()
+        elif source == "derived:measured-inactive-config":
+            destination["source_sha256"] = hashlib.sha256(measured_config_raw).hexdigest()
+        else:
+            destination["source_sha256"] = None
     return {
         "schema": NATIVE_INSTALL_AUTHORIZATION_SCHEMA,
         "status": "OWNER_AUTHORIZATION_REQUIRED",
@@ -479,9 +574,27 @@ def build_native_installation_proposal(
             "deployment_members": deployment_rows,
             "host_tool_sources": tool_rows,
         },
-        "installed_configuration_template": next(
-            row for row in deployment_rows
-            if row["path"].endswith("STAGE2_NATIVE_FEDORA_CONFIG.json")),
+        "installed_configuration_template": template_row,
+        "measured_inactive_configuration": {
+            "source": "derived from immutable template plus exact numeric identities and payload measurements",
+            "sha256": hashlib.sha256(measured_config_raw).hexdigest(),
+            "bytes": len(measured_config_raw),
+            "canonical_json": template,
+            "activation_enabled": False,
+            "unresolved_activation_fields": [
+                "supervisor_public_key_hex", "activation_digest",
+                "fold_plan_digests"],
+        },
+        "supervisor_public_key_contract": {
+            "status": "DEFERRED_NO_APPROVED_PUBLIC_KEY_RECORD_FOUND",
+            "private_key_accessed_or_generated": False,
+            "inactive_destination_must_be_absent":
+                "/etc/vixana-stage2/supervisor-ed25519.pub",
+            "activation_requires_separate_packet": True,
+            "activation_packet_must_bind": [
+                "exact public key bytes", "SHA-256", "provenance",
+                "designated signer identity", "destination"],
+        },
         "host_installation_tools": host_tools,
         "dependency_runtime": dependency_runtime,
         "exact_identities": {
@@ -491,7 +604,34 @@ def build_native_installation_proposal(
             "socket_group": {"name": "vixana-stage2-read", "gid": 61001},
             "administrator": {"name": "shady", "uid": 1000},
         },
-        "destinations": native_destination_plan(),
+        "destinations": destinations,
+        "destination_contract_complete": True,
+        "activation_guards": {
+            "service_exec_omits_activate": True,
+            "service_refuse_manual_start": True,
+            "socket_refuse_manual_start": True,
+            "units_have_no_install_section": True,
+            "broker_requires_complete_configuration_before_listener": True,
+            "missing_public_key_prevents_complete_configuration": True,
+        },
+        "authorization_timeline": [
+            {
+                "phase": "pre-authorization-read-only-preflight",
+                "owner_authorization_observed": False,
+                "privileged_mutation": False,
+            },
+            {
+                "phase": "external-v2-owner-decision",
+                "decision": "AUTHORIZE_STAGE2_NATIVE_FEDORA_INACTIVE_INSTALLATION_2",
+                "packet_sha256": "452974af0a813ff6a39283543d75e555e59854cf8b4170a91b3b02864a274547",
+                "result": "BLOCKED_PACKET_INSTALL_INPUTS_INCOMPLETE__NO_MUTATION",
+            },
+            {
+                "phase": "v3-contract-closure",
+                "owner_authorization_observed": False,
+                "reason": "new packet bytes require a new external decision",
+            },
+        ],
         "access_matrix": native_access_matrix(),
         "host_observation_sha256": canonical_digest(host_observation),
         "resource_policy": resource_policy,
@@ -578,7 +718,9 @@ def load_native_installation_authorization(
     expected_fields = {
         "schema", "status", "decision_requested", "architecture_id", "source",
         "installed_configuration_template", "host_installation_tools", "exact_identities",
-        "dependency_runtime",
+        "dependency_runtime", "measured_inactive_configuration",
+        "supervisor_public_key_contract", "destination_contract_complete",
+        "activation_guards", "authorization_timeline",
         "destinations", "access_matrix", "host_observation_sha256",
         "resource_policy", "current_authorization", "permitted_if_exactly_approved",
         "still_prohibited", "required_post_install_measurements",
@@ -597,6 +739,11 @@ def load_native_installation_authorization(
             or value.get("status") != "OWNER_AUTHORIZATION_REQUIRED"
             or value.get("decision_requested") != trusted_decision
             or value.get("physical_fit_authority") != 0
+            or value.get("destination_contract_complete") is not True
+            or value.get("supervisor_public_key_contract", {}).get("status")
+            != "DEFERRED_NO_APPROVED_PUBLIC_KEY_RECORD_FOUND"
+            or value.get("activation_guards", {}).get(
+                "missing_public_key_prevents_complete_configuration") is not True
             or type(source) is not dict
             or _HEX40.fullmatch(source.get("commit", "")) is None
             or _HEX40.fullmatch(source.get("tree", "")) is None
@@ -618,6 +765,7 @@ def load_native_installation_authorization(
                 dependency.get("dependency_lock_sha256", "")) is None
             or any(value.get("current_authorization", {}).values())):
         raise PermissionError("native installation proposal fields invalid")
+    _verify_packet_destination_contract(value)
     return NativeInstallationAuthorization(
         raw_sha256=trusted_raw_sha256, decision=trusted_decision,
         packet=value)
@@ -642,4 +790,127 @@ def verify_authorized_native_payload(
         "service_started": False,
         "worker_launched": False,
         "physical_fit_authority": 0,
+    }
+
+
+def _verify_packet_destination_contract(packet: dict[str, Any]) -> None:
+    rows = packet.get("destinations")
+    if type(rows) is not list or not rows:
+        raise PermissionError("complete installation destination contract required")
+    expected = native_destination_plan({
+        "runtime_sources": packet.get("source", {}).get("runtime_members")})
+    if [row.get("path") for row in rows] != [row["path"] for row in expected]:
+        raise PermissionError("installation destination inventory mismatch")
+    allowed_keys = set(expected[0]) | {"source_sha256"}
+    for row in rows:
+        if (type(row) is not dict or set(row) != allowed_keys
+                or not str(row.get("path", "")).startswith("/")
+                or ".." in Path(row["path"]).parts
+                or row.get("link_policy") not in {
+                    "DIRECTORY_NO_SYMLINK", "REGULAR_SINGLE_LINK_NO_SYMLINK"}
+                or row.get("required_for_inactive_install") not in {True, False}
+                or (row["required_for_inactive_install"] is True
+                    and row["kind"] == "file"
+                    and _HEX64.fullmatch(row.get("source_sha256") or "") is None)):
+            raise PermissionError("invalid installation destination mapping")
+
+
+def _verify_wheelhouse(packet: dict[str, Any], wheelhouse: Path) -> list[dict[str, Any]]:
+    wheelhouse = Path(wheelhouse)
+    manifest_path = Path.cwd() / NATIVE_DEPENDENCY_WHEEL_MANIFEST
+    raw = _working_bytes(manifest_path)
+    dependency = packet["dependency_runtime"]
+    if hashlib.sha256(raw).hexdigest() != dependency["wheel_manifest_sha256"]:
+        raise PermissionError("dependency manifest source mismatch")
+    value = json.loads(raw)
+    wheels = value.get("wheels")
+    paths = sorted(wheelhouse.iterdir()) if wheelhouse.is_dir() else []
+    if (type(wheels) is not dict or len(wheels) != 15
+            or len(paths) != 15 or any(path.is_symlink() or not path.is_file()
+                                       for path in paths)
+            or {path.name for path in paths}
+            != {row["filename"] for row in wheels.values()}):
+        raise PermissionError("exact complete dependency wheelhouse required")
+    observed = []
+    for name, row in sorted(wheels.items()):
+        path = wheelhouse / row["filename"]
+        info = path.stat()
+        raw_wheel = path.read_bytes()
+        digest = hashlib.sha256(raw_wheel).hexdigest()
+        if (info.st_nlink != 1 or digest != row["sha256"]
+                or len(raw_wheel) != row["size_bytes"]):
+            raise PermissionError("dependency wheel identity mismatch: " + name)
+        observed.append({"name": name, "version": row["version"],
+                         "filename": path.name, "sha256": digest,
+                         "bytes": len(raw_wheel)})
+    return observed
+
+
+def preflight_authorized_native_installation(
+        authority: NativeInstallationAuthorization, *, repo: Path,
+        manifest_raw: bytes, runtime_archive: bytes,
+        wheelhouse: Path, inspect_destinations: bool = True) -> dict[str, Any]:
+    """Validate every install input before the future privileged mutation phase."""
+    repo = Path(repo).resolve()
+    packet = authority.packet
+    payload = verify_authorized_native_payload(
+        authority, manifest_raw=manifest_raw, runtime_archive=runtime_archive)
+    try:
+        manifest = json.loads(manifest_raw)
+    except (ValueError, UnicodeError) as exc:
+        raise PermissionError("installation manifest malformed") from exc
+    if native_installation_manifest_bytes(manifest) != manifest_raw:
+        raise PermissionError("installation manifest is not canonical")
+    if (manifest["git"] != {key: packet["source"][key]
+                            for key in ("commit", "tree")}
+            or manifest["runtime_sources"] != packet["source"]["runtime_members"]
+            or manifest["deployment_members"] != packet["source"]["deployment_members"]
+            or manifest["host_only_tools"] != packet["source"]["host_tool_sources"]):
+        raise PermissionError("packet and installation manifest source mismatch")
+    verify_native_runtime_archive(repo, manifest, runtime_archive)
+    _verify_packet_destination_contract(packet)
+    _committed_rows(repo, NATIVE_COMPLETE_PATHS, manifest["git"]["commit"])
+    wheels = _verify_wheelhouse(packet, wheelhouse)
+    config = packet["measured_inactive_configuration"]
+    if (config.get("activation_enabled") is not False
+            or config.get("canonical_json", {}).get("supervisor_public_key_hex") is not None
+            or config.get("canonical_json", {}).get("activation_digest") is not None
+            or config.get("canonical_json", {}).get("fold_plan_digests") is not None):
+        raise PermissionError("deferred-key measured configuration must remain inactive")
+    service = _working_bytes(repo / "deploy/systemd/vixana-stage2-broker.service")
+    socket_raw = _working_bytes(repo / "deploy/systemd/vixana-stage2-broker.socket")
+    for raw in (service, socket_raw):
+        if b"RefuseManualStart=yes" not in raw or b"[Install]" in raw:
+            raise PermissionError("inactive systemd guard mismatch")
+    if b"--activate" in service:
+        raise PermissionError("inactive service must omit activation argument")
+    collisions = []
+    if inspect_destinations:
+        for row in packet["destinations"]:
+            path = Path(row["path"])
+            exists = path.exists() or path.is_symlink()
+            if exists:
+                collisions.append(row["path"])
+    if collisions:
+        raise PermissionError("native installation destination collision: "
+                              + ",".join(collisions))
+    return {
+        "schema": "vixana.stage2.native-install-preflight/3",
+        "status": "AUTHORIZED_COMPLETE_INPUTS_PREFLIGHT_PASS__NO_MUTATION",
+        "authorization_packet_sha256": authority.raw_sha256,
+        "source_commit": manifest["git"]["commit"],
+        "manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),
+        "runtime_archive_sha256": hashlib.sha256(runtime_archive).hexdigest(),
+        "runtime_member_count": len(manifest["runtime_sources"]),
+        "destination_count": len(packet["destinations"]),
+        "wheel_count": len(wheels),
+        "public_key_status": packet["supervisor_public_key_contract"]["status"],
+        "owner_authorization_observed": True,
+        "privileged_mutation_performed": False,
+        "service_started": False,
+        "socket_started": False,
+        "protected_journal_accessed": False,
+        "worker_launched": False,
+        "physical_fit_authority": 0,
+        "payload_authorization": payload,
     }
