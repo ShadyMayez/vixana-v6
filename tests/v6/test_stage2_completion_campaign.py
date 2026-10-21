@@ -120,7 +120,8 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
                     packet_path=path, trusted_packet_sha256=digest,
                     section_id="A", trusted_decision=DECISIONS["B"])
             changed = json.loads(raw)
-            changed["sections"][1]["resource_budget"]["primitive_fits"] = 1
+            changed["sections"][1]["stop_conditions"].append(
+                "self-consistent unauthorized replacement")
             path.write_bytes(completion_packet_bytes(changed))
             with self.assertRaisesRegex(PermissionError, "trust-root mismatch"):
                 load_scoped_owner_authorization(
