@@ -8,9 +8,12 @@ independent Science decision.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import grp
 import hashlib
+import importlib.metadata
 import json
 from pathlib import Path
+import pwd
 import re
 import stat
 import subprocess
@@ -18,10 +21,24 @@ from typing import Any, Iterable
 
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
 from tools.recovery.controller_qualification import analyze
-from .stage2_native_fedora import NativeResourcePolicy
+from .stage2_native_fedora import (
+    NATIVE_DEPENDENCY_LOCK,
+    NativeResourcePolicy,
+    collect_native_host_observation,
+    evaluate_native_resource_observation,
+    native_owner_input_config,
+    validate_selinux_policy_artifacts,
+    verify_checked_in_native_artifacts,
+)
 from .stage2_native_installation import (
     NATIVE_INSTALL_AUTHORIZATION_SCHEMA,
     NATIVE_INSTALL_DECISION_V2,
+    build_native_installation_manifest,
+    build_native_runtime_archive,
+    native_destination_plan,
+    native_installation_manifest_bytes,
+    observe_host_installation_tools,
+    verify_native_runtime_archive,
 )
 from .stage3_benchmark_readiness import proposed_b0_registry
 
@@ -444,3 +461,114 @@ def build_completion_status(packet: dict[str, Any]) -> dict[str, Any]:
     }
     value["canonical_sha256"] = canonical_digest(value)
     return value
+
+
+def collect_read_only_installation_preflight(
+        repo: Path, *, installation_packet_path: Path,
+        installation_packet_sha256: str) -> dict[str, Any]:
+    """Inspect current host prerequisites without installing or authorizing."""
+    repo = Path(repo).resolve()
+    installation_raw, installation = _read_canonical_proposal(
+        installation_packet_path, installation_packet_sha256)
+    manifest = build_native_installation_manifest(repo)
+    manifest_raw = native_installation_manifest_bytes(manifest)
+    archive = build_native_runtime_archive(repo, manifest)
+    archive_result = verify_native_runtime_archive(repo, manifest, archive)
+    source = installation["source"]
+    if (source["commit"] != manifest["git"]["commit"]
+            or source["tree"] != manifest["git"]["tree"]
+            or source["manifest_sha256"] != hashlib.sha256(manifest_raw).hexdigest()
+            or source["runtime_archive_sha256"] != hashlib.sha256(archive).hexdigest()):
+        raise PermissionError("installation proposal does not bind current exact release")
+
+    config = native_owner_input_config()
+    checked = verify_checked_in_native_artifacts(repo, config)
+    selinux = validate_selinux_policy_artifacts(
+        (repo / "deploy/selinux/vixana_stage2.te").read_bytes(),
+        (repo / "deploy/selinux/vixana_stage2.fc").read_bytes())
+    host = collect_native_host_observation()
+    resource_input = {
+        key: host[key] for key in (
+            "mem_available_bytes", "swap_total_bytes", "root_available_bytes",
+            "cpu_online", "cgroup_controllers")}
+    resource = evaluate_native_resource_observation(
+        NativeResourcePolicy(), resource_input)
+
+    dependencies = []
+    for line in (repo / NATIVE_DEPENDENCY_LOCK).read_text("utf-8").splitlines():
+        value = line.strip()
+        if not value or value.startswith("#"):
+            continue
+        if value.count("==") != 1:
+            raise PermissionError("exact pinned dependency required")
+        name, expected = value.split("==", 1)
+        try:
+            observed = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            observed = None
+        dependencies.append({
+            "name": name, "expected_version": expected,
+            "observed_version": observed, "compatible": observed == expected,
+        })
+
+    identity_specs = (
+        ("user", 61001, "vixana-stage2-runtime"),
+        ("user", 61002, "vixana-stage2-worker"),
+        ("group", 61001, "vixana-stage2-read"),
+        ("group", 61002, "vixana-stage2-worker"),
+    )
+    identities = []
+    for kind, numeric_id, expected_name in identity_specs:
+        try:
+            record = (pwd.getpwuid(numeric_id) if kind == "user"
+                      else grp.getgrgid(numeric_id))
+            observed_name = record.pw_name if kind == "user" else record.gr_name
+        except KeyError:
+            observed_name = None
+        identities.append({
+            "kind": kind, "numeric_id": numeric_id,
+            "expected_name": expected_name, "observed_name": observed_name,
+            "collision": observed_name not in (None, expected_name),
+            "preexisting": observed_name is not None,
+        })
+    destinations = [{
+        **item,
+        "exists": Path(item["path"]).exists() or Path(item["path"]).is_symlink(),
+    } for item in native_destination_plan()]
+    collisions = [item for item in destinations if item["exists"]]
+    identity_collisions = [item for item in identities if item["collision"]]
+    dependencies_pass = bool(dependencies) and all(
+        item["compatible"] for item in dependencies)
+    return {
+        "schema": "vixana.stage2.native-installation-read-only-preflight/1",
+        "status": ("READY_EXCEPT_OWNER_AUTHORIZATION_AND_UNAPPROVED_RESOURCE_LIMITS"
+                   if not collisions and not identity_collisions and dependencies_pass
+                   and resource["status"]
+                   == "MEASURED_PROPOSAL_GATES_PASS_OWNER_APPROVAL_REQUIRED"
+                   else "PREFLIGHT_BLOCKED"),
+        "source": manifest["git"],
+        "installation_packet_sha256": hashlib.sha256(installation_raw).hexdigest(),
+        "manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),
+        "runtime_archive": archive_result,
+        "checked_in_deployment": checked,
+        "selinux": selinux,
+        "dependencies": dependencies,
+        "host_observation": host,
+        "resource_evaluation": resource,
+        "host_installation_tools": observe_host_installation_tools(),
+        "identity_checks": identities,
+        "destination_checks": destinations,
+        "identity_collision_count": len(identity_collisions),
+        "destination_collision_count": len(collisions),
+        "architecture": {
+            "decision": config.architecture_decision,
+            "id": config.architecture_id,
+            "target": "Fedora 44 native systemd/cgroup-v2/SELinux",
+            "vm_isolation_guarantees_retained": False,
+            "same_host_root_or_kernel_compromise_is_out_of_scope": True,
+        },
+        "owner_authorization_observed": False,
+        "protected_execution_limits_approved": False,
+        "privileged_operations_performed": False,
+        "physical_fit_authority": 0,
+    }

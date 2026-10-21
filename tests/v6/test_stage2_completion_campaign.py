@@ -14,6 +14,7 @@ from tools.release_engineering.stage2_completion_campaign import (
     SECTION_ORDER,
     build_completion_authorization_packet,
     build_completion_status,
+    collect_read_only_installation_preflight,
     completion_packet_bytes,
     load_scoped_owner_authorization,
     verify_completion_authorization_packet,
@@ -139,6 +140,24 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
         content = dict(status)
         digest = content.pop("canonical_sha256")
         self.assertEqual(digest, canonical_digest(content))
+
+    def test_read_only_preflight_binds_release_without_granting_authority(self):
+        result = collect_read_only_installation_preflight(
+            REPO, installation_packet_path=self.install_packet,
+            installation_packet_sha256=self.install_sha256)
+        self.assertIn(
+            result["status"],
+            {"READY_EXCEPT_OWNER_AUTHORIZATION_AND_UNAPPROVED_RESOURCE_LIMITS",
+             "PREFLIGHT_BLOCKED"})
+        self.assertEqual(result["runtime_archive"]["member_count"], 19)
+        self.assertEqual(result["installation_packet_sha256"], self.install_sha256)
+        self.assertEqual(len(result["host_installation_tools"]), 8)
+        self.assertFalse(result["owner_authorization_observed"])
+        self.assertFalse(result["protected_execution_limits_approved"])
+        self.assertFalse(result["privileged_operations_performed"])
+        self.assertEqual(result["physical_fit_authority"], 0)
+        self.assertFalse(
+            result["architecture"]["vm_isolation_guarantees_retained"])
 
     def test_structure_tampering_and_science_self_acceptance_are_refused(self):
         changed = json.loads(completion_packet_bytes(self.packet))
