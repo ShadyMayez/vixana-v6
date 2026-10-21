@@ -1,0 +1,11 @@
+[Unit]
+Description=Vixana Stage 2 aggregate native worker envelope
+RefuseManualStart=yes
+
+[Slice]
+MemoryAccounting=yes
+MemoryMax=1073741824
+MemorySwapMax=0
+CPUQuota=100%
+TasksAccounting=yes
+TasksMax=16

@@ -176,7 +176,7 @@ class Stage2AcceptanceAttestation:
     1. Caller-supplied booleans or unverified digest strings alone cannot establish acceptance.
     2. Must contain valid receipts for all six Priorities A through F.
     3. Must bear a valid cryptographic signature from the Stage 2 Exit Authority.
-    4. Production verification fails closed while authentic VM qualification is incomplete.
+    4. Production verification fails closed while authentic Stage 2 deployment qualification is incomplete.
     5. Synthetic acceptance is permitted only in explicitly marked disposable test fixtures.
     """
     receipts: Tuple[Stage2PriorityReceipt, ...]
@@ -209,7 +209,7 @@ class Stage2AcceptanceAttestation:
         if not self.is_disposable_test_fixture:
             raise Stage3AdmissionRefused(
                 "Stage 2 acceptance cannot be verified: authentic production receipts for Priorities A-F "
-                "are not yet qualified on dedicated VM infrastructure and exit authority signature is unavailable. "
+                "are not yet qualified on the approved deployment architecture and exit authority signature is unavailable. "
                 "Production entry remains strictly fail-closed."
             )
 

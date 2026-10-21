@@ -1,0 +1,55 @@
+module vixana_stage2 1.0;
+
+require {
+    type init_t;
+    role system_r;
+    class process { transition sigchld };
+    class file { append create entrypoint execute execute_no_trans getattr ioctl lock map open read rename setattr unlink write };
+    class dir { add_name create getattr ioctl lock open read remove_name search setattr write };
+    class unix_stream_socket { accept bind connectto create getattr getopt listen read setopt shutdown write };
+    class sock_file { create getattr open read setattr unlink write };
+    class fd use;
+}
+
+type vixana_stage2_broker_t;
+type vixana_stage2_worker_t;
+type vixana_stage2_release_t;
+type vixana_stage2_config_t;
+type vixana_stage2_journal_t;
+type vixana_stage2_runtime_t;
+type vixana_stage2_worker_output_t;
+
+# Permit systemd's reviewed system_r service contexts to name the two process
+# domains.  This is role association only; it grants no transition by itself.
+role system_r types { vixana_stage2_broker_t vixana_stage2_worker_t };
+
+# systemd applies the reviewed service domain explicitly.  The production
+# installation packet must obtain independent SELinux review before permitting
+# these transitions on the host.
+allow init_t vixana_stage2_broker_t:process transition;
+allow init_t vixana_stage2_worker_t:process transition;
+allow vixana_stage2_broker_t init_t:fd use;
+allow vixana_stage2_worker_t init_t:fd use;
+
+# Broker: immutable code/config, AF_UNIX runtime authority, protected journal.
+allow vixana_stage2_broker_t vixana_stage2_release_t:dir { getattr open read search };
+allow vixana_stage2_broker_t vixana_stage2_release_t:file { entrypoint execute execute_no_trans getattr map open read };
+allow vixana_stage2_broker_t vixana_stage2_config_t:dir { getattr open read search };
+allow vixana_stage2_broker_t vixana_stage2_config_t:file { getattr open read };
+allow vixana_stage2_broker_t vixana_stage2_runtime_t:dir { add_name getattr open read remove_name search write };
+allow vixana_stage2_broker_t vixana_stage2_runtime_t:sock_file { create getattr open read setattr unlink write };
+allow vixana_stage2_broker_t self:unix_stream_socket { accept bind create getattr getopt listen read setopt shutdown write };
+allow vixana_stage2_broker_t vixana_stage2_journal_t:dir { add_name create getattr lock open read remove_name search setattr write };
+allow vixana_stage2_broker_t vixana_stage2_journal_t:file { append create getattr ioctl lock open read rename setattr unlink write };
+
+# Worker: immutable release input and its own output type only.  No rule grants
+# worker access to vixana_stage2_journal_t or vixana_stage2_config_t.
+allow vixana_stage2_worker_t vixana_stage2_release_t:dir { getattr open read search };
+allow vixana_stage2_worker_t vixana_stage2_release_t:file { entrypoint execute execute_no_trans getattr map open read };
+allow vixana_stage2_worker_t vixana_stage2_worker_output_t:dir { add_name create getattr open read remove_name search setattr write };
+allow vixana_stage2_worker_t vixana_stage2_worker_output_t:file { create getattr ioctl lock open read rename setattr unlink write };
+
+# The broker may ingest completed output only after higher-level identity and
+# terminal verification.  SELinux grants bytes, not scientific acceptance.
+allow vixana_stage2_broker_t vixana_stage2_worker_output_t:dir { getattr open read search };
+allow vixana_stage2_broker_t vixana_stage2_worker_output_t:file { getattr open read };

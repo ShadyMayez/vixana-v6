@@ -140,7 +140,7 @@ class Stage3TrustBoundaryAndAdmissionTests(unittest.TestCase):
             FitBudgetSpec(time_limit_seconds=0, memory_limit_mb=512, cpu_core_limit=1, max_trials=10, max_candidate_fits=5, max_folds_per_candidate=2)
 
     def test_forged_stage2_acceptance_and_production_fail_closed(self):
-        # 1. Attempting production mode without genuine VM qualification must fail closed
+        # 1. Production mode without genuine deployment qualification must fail closed
         with self.assertRaises(Stage3AdmissionRefused) as ctx:
             Stage2AcceptanceAttestation(
                 receipts=tuple(
