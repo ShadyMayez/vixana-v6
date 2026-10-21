@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from backend.automl.v6.canonical import canonical_bytes
+import tools.release_engineering.stage2_native_recovery as recovery
 from tools.release_engineering.stage2_native_recovery import (
     OLD_POLICY_CIL_SHA256,
     OLD_POLICY_FC_SHA256,
@@ -48,9 +49,27 @@ def packet() -> dict:
         "status": "OWNER_AUTHORIZATION_REQUIRED",
         "decision_requested": RECOVERY_DECISION,
         "architecture_id": "VIXANA_V6_STAGE2_NATIVE_FEDORA_1",
-        "corrected_source": {"commit": "1" * 40, "tree": "2" * 40, "members": []},
-        "prior_v3_authority": {"packet_sha256": V3_PACKET_SHA256},
-        "partial_installation_evidence": {"raw_sha256": PARTIAL_EVIDENCE_SHA256},
+        "corrected_source": {
+            "commit": "1" * 40, "tree": "2" * 40,
+            "members": [{
+                "path": path, "git_mode": "100644", "git_blob": "3" * 40,
+                "bytes": 1, "sha256": "4" * 64,
+            } for path in recovery._RECOVERY_SOURCE_PATHS],
+        },
+        "prior_v3_authority": {
+            "decision": recovery.V3_DECISION,
+            "packet_sha256": V3_PACKET_SHA256,
+            "source_commit": recovery.V3_SOURCE_COMMIT,
+            "manifest_sha256": recovery.V3_MANIFEST_SHA256,
+            "runtime_archive_sha256": recovery.V3_RUNTIME_ARCHIVE_SHA256,
+            "installed_policy_package_sha256": V3_POLICY_PACKAGE_SHA256,
+        },
+        "partial_installation_evidence": {
+            "raw_sha256": PARTIAL_EVIDENCE_SHA256,
+            "blocked_zip_sha256": recovery.BLOCKED_EVIDENCE_ZIP_SHA256,
+            "status": "BLOCKED_SELINUX_RELABEL_GATE__PARTIAL_INACTIVE_INSTALLATION",
+            "installed_file_count": 31, "label_mismatch_count": 38,
+        },
         "corrected_policy": {
             "te_sha256": sha(te), "fc_sha256": sha(fc),
             "pp_sha256": corrected_pp, "pp_bytes": 100,
@@ -60,7 +79,7 @@ def packet() -> dict:
             "old_cil_sha256": OLD_POLICY_CIL_SHA256,
             "semantic_delta": validate_corrected_policy_semantics(te, cil),
         },
-        "permitted_operations": [],
+        "permitted_operations": list(recovery._PERMITTED_OPERATIONS),
         "policy_destinations": {
             "te": "/opt/vixana-stage2/release/policy/vixana_stage2.te",
             "fc": "/opt/vixana-stage2/release/policy/vixana_stage2.fc",
@@ -74,7 +93,7 @@ def packet() -> dict:
             "/etc/systemd/system/vixana-stage2.slice",
             "/etc/tmpfiles.d/vixana-stage2-broker.conf",
         ],
-        "expected_object_types": [],
+        "expected_object_types": list(recovery._OBJECT_TYPES),
         "forbidden_paths": [
             "/etc/vixana-stage2/supervisor-ed25519.pub",
             "/run/vixana-stage2/broker.sock",
@@ -82,7 +101,8 @@ def packet() -> dict:
             "/var/lib/vixana-stage2/runs/broker.commit.json",
         ],
         "units": ["vixana-stage2-broker.service", "vixana-stage2-broker.socket"],
-        "still_prohibited": [], "required_stop_conditions": [],
+        "still_prohibited": list(recovery._STILL_PROHIBITED),
+        "required_stop_conditions": list(recovery._STOP_CONDITIONS),
         "post_recovery_status": "INACTIVE_INSTALLATION_RECOVERED__PRIORITY_A_NOT_AUTHORIZED",
         "current_authorization": {
             "privileged_recovery": False, "activation": False,
@@ -208,6 +228,7 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
         self.assertFalse(result["service_started"])
         self.assertNotIn("start", " ".join(backend.operations))
+        self.assertNotIn("install_fc", backend.operations)
         count = len(backend.operations)
         repeated = execute_authorized_recovery(
             self.auth, backend=backend, policy_package=self.pp,

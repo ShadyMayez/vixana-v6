@@ -91,6 +91,37 @@ _UNITS = (
     "vixana-stage2-broker.service",
     "vixana-stage2-broker.socket",
 )
+_RECOVERY_SOURCE_PATHS = (
+    "deploy/selinux/vixana_stage2.te",
+    "deploy/selinux/vixana_stage2.fc",
+    "tools/release_engineering/stage2_native_recovery.py",
+    "tools/release_engineering/stage2_native_fedora.py",
+    "docs/engineering/recovery/"
+    "STAGE2_NATIVE_SELINUX_RECOVERY_AND_PRIORITY_A_HANDOFF.md",
+)
+_PERMITTED_OPERATIONS = (
+    "replace priority-400 vixana_stage2 module with exact corrected PP",
+    "replace only the installed TE and PP policy evidence with corrected bytes",
+    "leave the byte-identical FC evidence in place",
+    "restore default SELinux contexts only on the eight exact Vixana roots",
+    "perform read-only identity, byte, metadata, ACL, dependency, label, AVC and unit verification",
+)
+_STILL_PROHIBITED = (
+    "account or group creation, deletion or modification",
+    "runtime, dependency, configuration, unit or tmpfiles reinstallation",
+    "service or socket enablement or start",
+    "supervisor public or private key creation or installation",
+    "protected journal, anchor, socket, worker, coordinator, dataset, token or fit operation",
+    "R31 repetition, VM operation or remote push",
+)
+_STOP_CONDITIONS = (
+    "SELinux remains Enforcing",
+    "any installed-byte, identity, metadata, ACL or dependency drift",
+    "any active or enabled Vixana unit or Vixana process",
+    "any forbidden path present",
+    "any substituted policy byte or unexpected active module semantics",
+    "any new AVC denial during recovery",
+)
 
 
 @dataclass(frozen=True)
@@ -232,14 +263,8 @@ def build_recovery_proposal(
     if _HEX40.fullmatch(commit) is None or _HEX40.fullmatch(tree) is None:
         raise PermissionError("recovery Git identity malformed")
     sources = [
-        _committed_identity(repo, path, commit) for path in (
-            "deploy/selinux/vixana_stage2.te",
-            "deploy/selinux/vixana_stage2.fc",
-            "tools/release_engineering/stage2_native_recovery.py",
-            "tools/release_engineering/stage2_native_fedora.py",
-            "docs/engineering/recovery/"
-            "STAGE2_NATIVE_SELINUX_RECOVERY_AND_PRIORITY_A_HANDOFF.md",
-        )]
+        _committed_identity(repo, path, commit)
+        for path in _RECOVERY_SOURCE_PATHS]
     te_raw = (repo / "deploy/selinux/vixana_stage2.te").read_bytes()
     fc_raw = (repo / "deploy/selinux/vixana_stage2.fc").read_bytes()
     package = compile_native_selinux_package(repo)
@@ -284,34 +309,14 @@ def build_recovery_proposal(
             "old_cil_sha256": OLD_POLICY_CIL_SHA256,
             "semantic_delta": semantics,
         },
-        "permitted_operations": [
-            "replace priority-400 vixana_stage2 module with exact corrected PP",
-            "replace only the installed TE and PP policy evidence with corrected bytes",
-            "leave the byte-identical FC evidence in place",
-            "restore default SELinux contexts only on the eight exact Vixana roots",
-            "perform read-only identity, byte, metadata, ACL, dependency, label, AVC and unit verification",
-        ],
+        "permitted_operations": list(_PERMITTED_OPERATIONS),
         "policy_destinations": dict(_POLICY_DESTINATIONS),
         "relabel_roots": list(_RELABEL_ROOTS),
         "expected_object_types": list(_OBJECT_TYPES),
         "forbidden_paths": list(_FORBIDDEN_PATHS),
         "units": list(_UNITS),
-        "still_prohibited": [
-            "account or group creation, deletion or modification",
-            "runtime, dependency, configuration, unit or tmpfiles reinstallation",
-            "service or socket enablement or start",
-            "supervisor public or private key creation or installation",
-            "protected journal, anchor, socket, worker, coordinator, dataset, token or fit operation",
-            "R31 repetition, VM operation or remote push",
-        ],
-        "required_stop_conditions": [
-            "SELinux remains Enforcing",
-            "any installed-byte, identity, metadata, ACL or dependency drift",
-            "any active or enabled Vixana unit or Vixana process",
-            "any forbidden path present",
-            "any substituted policy byte or unexpected active module semantics",
-            "any new AVC denial during recovery",
-        ],
+        "still_prohibited": list(_STILL_PROHIBITED),
+        "required_stop_conditions": list(_STOP_CONDITIONS),
         "post_recovery_status": (
             "INACTIVE_INSTALLATION_RECOVERED__PRIORITY_A_NOT_AUTHORIZED"),
         "current_authorization": {
@@ -361,21 +366,65 @@ def load_recovery_authority(
         "physical_fit_authority",
     }
     policy = packet.get("corrected_policy", {})
+    source = packet.get("corrected_source", {})
+    source_rows = source.get("members") if type(source) is dict else None
+    prior = packet.get("prior_v3_authority", {})
+    partial = packet.get("partial_installation_evidence", {})
+    semantic = policy.get("semantic_delta", {}) if type(policy) is dict else {}
+    row_fields = {"path", "git_mode", "git_blob", "bytes", "sha256"}
     if (set(packet) != expected_fields
             or packet.get("decision_requested") != trusted_decision
-            or packet.get("prior_v3_authority", {}).get("packet_sha256")
-            != V3_PACKET_SHA256
-            or packet.get("partial_installation_evidence", {}).get("raw_sha256")
-            != PARTIAL_EVIDENCE_SHA256
+            or type(source) is not dict
+            or set(source) != {"commit", "tree", "members"}
+            or _HEX40.fullmatch(source.get("commit", "")) is None
+            or _HEX40.fullmatch(source.get("tree", "")) is None
+            or type(source_rows) is not list
+            or [row.get("path") for row in source_rows
+                if type(row) is dict] != list(_RECOVERY_SOURCE_PATHS)
+            or any(type(row) is not dict or set(row) != row_fields
+                   or row.get("git_mode") not in {"100644", "100755"}
+                   or _HEX40.fullmatch(row.get("git_blob", "")) is None
+                   or type(row.get("bytes")) is not int or row["bytes"] <= 0
+                   or _HEX64.fullmatch(row.get("sha256", "")) is None
+                   for row in source_rows)
+            or prior != {
+                "decision": V3_DECISION,
+                "packet_sha256": V3_PACKET_SHA256,
+                "source_commit": V3_SOURCE_COMMIT,
+                "manifest_sha256": V3_MANIFEST_SHA256,
+                "runtime_archive_sha256": V3_RUNTIME_ARCHIVE_SHA256,
+                "installed_policy_package_sha256": V3_POLICY_PACKAGE_SHA256,
+            }
+            or partial != {
+                "raw_sha256": PARTIAL_EVIDENCE_SHA256,
+                "blocked_zip_sha256": BLOCKED_EVIDENCE_ZIP_SHA256,
+                "status": "BLOCKED_SELINUX_RELABEL_GATE__PARTIAL_INACTIVE_INSTALLATION",
+                "installed_file_count": 31,
+                "label_mismatch_count": 38,
+            }
             or packet.get("policy_destinations") != _POLICY_DESTINATIONS
             or packet.get("relabel_roots") != list(_RELABEL_ROOTS)
+            or packet.get("expected_object_types") != list(_OBJECT_TYPES)
             or packet.get("forbidden_paths") != list(_FORBIDDEN_PATHS)
             or packet.get("units") != list(_UNITS)
+            or packet.get("permitted_operations") != list(_PERMITTED_OPERATIONS)
+            or packet.get("still_prohibited") != list(_STILL_PROHIBITED)
+            or packet.get("required_stop_conditions") != list(_STOP_CONDITIONS)
             or policy.get("old_pp_sha256") != V3_POLICY_PACKAGE_SHA256
             or policy.get("old_cil_sha256") != OLD_POLICY_CIL_SHA256
             or any(_HEX64.fullmatch(policy.get(name, "")) is None for name in (
                 "te_sha256", "fc_sha256", "pp_sha256", "cil_sha256"))
             or policy.get("fc_sha256") != OLD_POLICY_FC_SHA256
+            or type(policy.get("pp_bytes")) is not int
+            or not 0 < policy["pp_bytes"] <= MAX_PACKET_BYTES
+            or semantic != {
+                "object_types": list(_OBJECT_TYPES),
+                "added_attributes": list(_STANDARD_FILE_ATTRIBUTES),
+                "direct_relabel_allow_added": False,
+                "process_domain_attribute_added": False,
+                "te_sha256": policy.get("te_sha256"),
+                "cil_sha256": policy.get("cil_sha256"),
+            }
             or packet.get("post_recovery_status")
             != "INACTIVE_INSTALLATION_RECOVERED__PRIORITY_A_NOT_AUTHORIZED"):
         raise PermissionError("recovery packet contract mismatch")
@@ -480,14 +529,19 @@ def execute_authorized_recovery(
     before = backend.observe(authority)
     state_before = validate_recovery_observation(authority, before, final=False)
     if state_before != "RECOVERED_INACTIVE":
-        backend.install_policy(policy_package)
-        backend.install_policy_source(
-            policy_te, _POLICY_DESTINATIONS["te"], "0644")
-        backend.install_policy_source(
-            policy_fc, _POLICY_DESTINATIONS["fc"], "0644")
-        backend.install_policy_source(
-            policy_package, _POLICY_DESTINATIONS["pp"], "0444")
-        backend.restore_labels(_RELABEL_ROOTS)
+        policy = authority.packet["corrected_policy"]
+        if before["active_policy_cil_sha256"] == policy["old_cil_sha256"]:
+            backend.install_policy(policy_package)
+        if before["policy_file_sha256"]["te"] == policy["old_te_sha256"]:
+            backend.install_policy_source(
+                policy_te, _POLICY_DESTINATIONS["te"], "0644")
+        # FC is byte-identical across V3 and the correction.  It is verified,
+        # never rewritten.
+        if before["policy_file_sha256"]["pp"] == policy["old_pp_sha256"]:
+            backend.install_policy_source(
+                policy_package, _POLICY_DESTINATIONS["pp"], "0444")
+        if before["label_mismatch_count"]:
+            backend.restore_labels(_RELABEL_ROOTS)
     denials = backend.new_avc_denials()
     if denials:
         raise PermissionError("new AVC denial observed during recovery")
