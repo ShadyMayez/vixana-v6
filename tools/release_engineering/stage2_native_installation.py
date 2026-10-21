@@ -728,6 +728,7 @@ def load_native_installation_authorization(
     }
     source = value.get("source")
     dependency = value.get("dependency_runtime")
+    measured = value.get("measured_inactive_configuration")
     dependency_fields = {
         "python_path", "python_sha256", "python_version", "implementation",
         "cache_tag", "architecture", "wheel_manifest_path",
@@ -750,6 +751,19 @@ def load_native_installation_authorization(
             or _HEX64.fullmatch(source.get("manifest_sha256", "")) is None
             or _HEX64.fullmatch(source.get("runtime_archive_sha256", "")) is None
             or type(dependency) is not dict or set(dependency) != dependency_fields
+            or type(measured) is not dict
+            or set(measured) != {"source", "sha256", "bytes", "canonical_json",
+                                 "activation_enabled", "unresolved_activation_fields"}
+            or measured.get("activation_enabled") is not False
+            or measured.get("canonical_json", {}).get("activation_enabled") is not False
+            or measured.get("canonical_json", {}).get("supervisor_public_key_hex") is not None
+            or measured.get("canonical_json", {}).get("activation_digest") is not None
+            or measured.get("canonical_json", {}).get("fold_plan_digests") is not None
+            or hashlib.sha256(canonical_bytes(
+                measured.get("canonical_json", {})) + b"\n").hexdigest()
+            != measured.get("sha256")
+            or len(canonical_bytes(measured.get("canonical_json", {})) + b"\n")
+            != measured.get("bytes")
             or dependency.get("cache_tag") != "cpython-312"
             or dependency.get("implementation") != "CPython"
             or dependency.get("architecture") != "x86_64"
@@ -802,8 +816,10 @@ def _verify_packet_destination_contract(packet: dict[str, Any]) -> None:
     if [row.get("path") for row in rows] != [row["path"] for row in expected]:
         raise PermissionError("installation destination inventory mismatch")
     allowed_keys = set(expected[0]) | {"source_sha256"}
-    for row in rows:
+    contract_keys = set(expected[0])
+    for row, exact in zip(rows, expected, strict=True):
         if (type(row) is not dict or set(row) != allowed_keys
+                or {key: row[key] for key in contract_keys} != exact
                 or not str(row.get("path", "")).startswith("/")
                 or ".." in Path(row["path"]).parts
                 or row.get("link_policy") not in {
