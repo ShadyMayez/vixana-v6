@@ -17,6 +17,9 @@ type vixana_stage2_release_t;
 type vixana_stage2_config_t;
 type vixana_stage2_journal_t;
 type vixana_stage2_runtime_t;
+type vixana_stage2_supervisor_inbox_t;
+type vixana_stage2_worker_parent_t;
+type vixana_stage2_worker_input_t;
 type vixana_stage2_worker_output_t;
 
 # Permit systemd's reviewed system_r service contexts to name the two process
@@ -41,11 +44,20 @@ allow vixana_stage2_broker_t vixana_stage2_runtime_t:sock_file { create getattr 
 allow vixana_stage2_broker_t self:unix_stream_socket { accept bind create getattr getopt listen read setopt shutdown write };
 allow vixana_stage2_broker_t vixana_stage2_journal_t:dir { add_name create getattr lock open read remove_name search setattr write };
 allow vixana_stage2_broker_t vixana_stage2_journal_t:file { append create getattr ioctl lock open read rename setattr unlink write };
+allow vixana_stage2_broker_t vixana_stage2_supervisor_inbox_t:dir { getattr open read search };
+allow vixana_stage2_broker_t vixana_stage2_supervisor_inbox_t:file { getattr open read };
+allow vixana_stage2_broker_t vixana_stage2_worker_parent_t:dir { add_name create getattr open read remove_name search setattr write };
+allow vixana_stage2_broker_t vixana_stage2_worker_input_t:dir { add_name create getattr open read remove_name search setattr write };
+allow vixana_stage2_broker_t vixana_stage2_worker_input_t:file { create getattr open read rename setattr unlink write };
 
 # Worker: immutable release input and its own output type only.  No rule grants
 # worker access to vixana_stage2_journal_t or vixana_stage2_config_t.
 allow vixana_stage2_worker_t vixana_stage2_release_t:dir { getattr open read search };
 allow vixana_stage2_worker_t vixana_stage2_release_t:file { entrypoint execute execute_no_trans getattr map open read };
+allow vixana_stage2_worker_t vixana_stage2_journal_t:dir search;
+allow vixana_stage2_worker_t vixana_stage2_worker_parent_t:dir { getattr search };
+allow vixana_stage2_worker_t vixana_stage2_worker_input_t:dir { getattr open read search };
+allow vixana_stage2_worker_t vixana_stage2_worker_input_t:file { getattr open read };
 allow vixana_stage2_worker_t vixana_stage2_worker_output_t:dir { add_name create getattr open read remove_name search setattr write };
 allow vixana_stage2_worker_t vixana_stage2_worker_output_t:file { create getattr ioctl lock open read rename setattr unlink write };
 

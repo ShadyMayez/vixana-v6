@@ -57,6 +57,7 @@ from .stage2_resource_profile import (
     STAGE2_THREAD_LIMIT,
     STAGE2_WORKER_MEMORY_BYTES,
 )
+from .stage2_native_installation import NATIVE_COMPLETE_PATHS
 
 
 NATIVE_CONFIG_SCHEMA = "vixana.stage2.native-fedora-deployment/1"
@@ -117,42 +118,7 @@ _UNRESOLVED_FIELDS = (
     "resource_policy_sha256", "selinux_policy_sha256",
 )
 
-NATIVE_SOURCE_PATHS = tuple(sorted((
-    "backend/__init__.py",
-    "backend/automl/__init__.py",
-    "backend/automl/v6/__init__.py",
-    "backend/automl/v6/authorization.py",
-    "backend/automl/v6/canonical.py",
-    "backend/automl/v6/cgroup_executor.py",
-    "backend/automl/v6/contracts.py",
-    "backend/automl/v6/lineage.py",
-    "backend/automl/v6/metric_registry.py",
-    "backend/automl/v6/policies.py",
-    "backend/automl/v6/stage2_execution_contract.py",
-    "backend/automl/v6/stage2_native_supervisor.py",
-    "backend/automl/v6/stage2_supervisor_gate.py",
-    "backend/automl/v6/stage2_worker_child.py",
-    "deploy/selinux/vixana_stage2.fc",
-    "deploy/selinux/vixana_stage2.te",
-    "deploy/stage2/requirements-r21-selected-lock.txt",
-    "deploy/systemd/vixana-stage2-broker.service",
-    "deploy/systemd/vixana-stage2-broker.socket",
-    "deploy/systemd/vixana-stage2.slice",
-    "deploy/tmpfiles/vixana-stage2-broker.conf",
-    "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json",
-    "tools/release_engineering/__init__.py",
-    "tools/release_engineering/stage2_broker_adapter.py",
-    "tools/release_engineering/stage2_broker_plan.py",
-    "tools/release_engineering/stage2_broker_service.py",
-    "tools/release_engineering/stage2_collector_custody.py",
-    "tools/release_engineering/stage2_evidence.py",
-    "tools/release_engineering/stage2_external_signer.py",
-    "tools/release_engineering/stage2_journal.py",
-    "tools/release_engineering/stage2_native_fedora.py",
-    "tools/release_engineering/stage2_protocol.py",
-    "tools/release_engineering/stage2_resource_profile.py",
-    "tools/release_engineering/stage2_terminal.py",
-)))
+NATIVE_SOURCE_PATHS = NATIVE_COMPLETE_PATHS
 
 
 def _unique(pairs):
@@ -582,6 +548,8 @@ def render_native_tmpfiles(config: NativeDeploymentConfig) -> bytes:
         f"d {config.supervisor_inbox.parent} 0750 root {config.socket_group_name} -",
         f"d {config.supervisor_inbox} 0700 {config.supervisor_account_name} "
         f"{config.socket_group_name} -",
+        f"a+ {NATIVE_JOURNAL_ROOT} - - - - u:61001:--x,u:61002:--x",
+        f"a+ {config.run_parent} - - - - u:61002:--x",
     )
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -645,7 +613,8 @@ def validate_selinux_policy_artifacts(te_bytes: bytes, fc_bytes: bytes) -> dict[
         "vixana_stage2_broker_t", "vixana_stage2_worker_t",
         "vixana_stage2_release_t", "vixana_stage2_config_t",
         "vixana_stage2_journal_t", "vixana_stage2_runtime_t",
-        "vixana_stage2_worker_output_t",
+        "vixana_stage2_supervisor_inbox_t", "vixana_stage2_worker_parent_t",
+        "vixana_stage2_worker_input_t", "vixana_stage2_worker_output_t",
     )
     if any(f"type {name};" not in te for name in required_types):
         raise PermissionError("SELinux artifact omits a required type")
@@ -659,6 +628,9 @@ def validate_selinux_policy_artifacts(te_bytes: bytes, fc_bytes: bytes) -> dict[
             ("/opt/vixana-stage2/release", "vixana_stage2_release_t"),
             ("/etc/vixana-stage2", "vixana_stage2_config_t"),
             ("/var/lib/vixana-stage2", "vixana_stage2_journal_t"),
+            ("/var/lib/vixana-stage2/supervisor", "vixana_stage2_supervisor_inbox_t"),
+            ("/var/lib/vixana-stage2/runs/[^/]+", "vixana_stage2_worker_parent_t"),
+            ("/var/lib/vixana-stage2/runs/[^/]+/input", "vixana_stage2_worker_input_t"),
             ("/run/vixana-stage2", "vixana_stage2_runtime_t")):
         if path not in fc or kind not in fc:
             raise PermissionError("SELinux file-context mapping incomplete")
