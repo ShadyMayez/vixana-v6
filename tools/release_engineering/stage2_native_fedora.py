@@ -164,12 +164,14 @@ def _unique(pairs):
     return value
 
 
-def _regular_file_bytes(path: Path, limit: int = 2 * 1024 * 1024) -> bytes:
+def _regular_file_bytes(path: Path, limit: int = 2 * 1024 * 1024,
+                        *, allow_empty: bool = False) -> bytes:
     path = Path(path)
     if path.is_symlink() or not path.is_file():
         raise PermissionError(f"regular non-symlink file required: {path}")
     info = path.stat()
-    if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+    minimum = 0 if allow_empty else 1
+    if not stat.S_ISREG(info.st_mode) or not minimum <= info.st_size <= limit:
         raise PermissionError(f"bounded regular file required: {path}")
     data = path.read_bytes()
     if len(data) != info.st_size:
@@ -889,7 +891,7 @@ def build_native_release_manifest(
         if path.is_absolute() or ".." in path.parts:
             raise PermissionError("native release path escaped repository")
         committed = _git(repo, "show", "HEAD:" + relative)
-        working = _regular_file_bytes(repo / relative)
+        working = _regular_file_bytes(repo / relative, allow_empty=True)
         if committed != working:
             raise PermissionError("native release scoped source is uncommitted: " + relative)
         blob = _git(repo, "rev-parse", "HEAD:" + relative).decode().strip()
