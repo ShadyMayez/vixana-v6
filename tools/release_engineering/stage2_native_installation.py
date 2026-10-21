@@ -64,6 +64,7 @@ NATIVE_DEPLOYMENT_PATHS = tuple(sorted((
     "deploy/selinux/vixana_stage2.fc",
     "deploy/selinux/vixana_stage2.te",
     "deploy/stage2/requirements-r21-selected-lock.txt",
+    "deploy/stage2/r21-wheel-manifest.json",
     "deploy/systemd/vixana-stage2-broker.service",
     "deploy/systemd/vixana-stage2-broker.socket",
     "deploy/systemd/vixana-stage2.slice",
@@ -82,6 +83,8 @@ REQUIRED_HOST_COMMANDS = (
     "checkmodule", "install", "restorecon", "semodule", "semodule_package",
     "systemctl", "systemd-analyze", "systemd-tmpfiles",
 )
+NATIVE_DEPENDENCY_WHEEL_MANIFEST = "deploy/stage2/r21-wheel-manifest.json"
+NATIVE_DEPENDENCY_LOCK = "deploy/stage2/requirements-r21-selected-lock.txt"
 
 
 @dataclass(frozen=True)
@@ -345,6 +348,60 @@ def observe_host_installation_tools() -> list[dict[str, Any]]:
     return rows
 
 
+def observe_native_dependency_runtime(repo: Path) -> dict[str, Any]:
+    """Bind Fedora's CPython 3.12 ABI to the reviewed CPython 3.12 wheels."""
+    repo = Path(repo).resolve()
+    resolved = shutil.which("python3.12")
+    if resolved is None:
+        raise PermissionError("CPython 3.12 dependency runtime unavailable")
+    python_path = Path(resolved).resolve()
+    python_raw = _working_bytes(
+        python_path, allow_empty=False, limit=64 * 1024 * 1024)
+    result = subprocess.run(
+        [str(python_path), "-c",
+         "import json,platform,sys;print(json.dumps({"
+         "'version':platform.python_version(),'implementation':platform.python_implementation(),"
+         "'cache_tag':sys.implementation.cache_tag,'architecture':platform.machine()}))"],
+        capture_output=True, text=True, timeout=15, check=False)
+    if result.returncode != 0:
+        raise PermissionError("CPython 3.12 dependency runtime probe failed")
+    try:
+        identity = json.loads(result.stdout)
+    except (ValueError, UnicodeError) as exc:
+        raise PermissionError("CPython dependency runtime identity malformed") from exc
+    if (identity.get("implementation") != "CPython"
+            or not str(identity.get("version", "")).startswith("3.12.")
+            or identity.get("cache_tag") != "cpython-312"
+            or identity.get("architecture") != "x86_64"):
+        raise PermissionError("CPython dependency runtime ABI mismatch")
+    manifest_raw = _working_bytes(repo / NATIVE_DEPENDENCY_WHEEL_MANIFEST)
+    lock_raw = _working_bytes(repo / NATIVE_DEPENDENCY_LOCK)
+    try:
+        wheel_manifest = json.loads(manifest_raw)
+    except (ValueError, UnicodeError) as exc:
+        raise PermissionError("dependency wheel manifest malformed") from exc
+    wheels = wheel_manifest.get("wheels")
+    if (wheel_manifest.get("schema") != "vixana.r21.selected-entrypoint-wheels/1"
+            or wheel_manifest.get("complete_inventory") is not True
+            or wheel_manifest.get("wheel_count") != 15
+            or type(wheels) is not dict or len(wheels) != 15):
+        raise PermissionError("exact complete dependency wheel manifest required")
+    return {
+        "python_path": str(python_path),
+        "python_sha256": hashlib.sha256(python_raw).hexdigest(),
+        "python_version": identity["version"],
+        "implementation": identity["implementation"],
+        "cache_tag": identity["cache_tag"],
+        "architecture": identity["architecture"],
+        "wheel_manifest_path": NATIVE_DEPENDENCY_WHEEL_MANIFEST,
+        "wheel_manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),
+        "wheel_count": 15,
+        "dependency_lock_path": NATIVE_DEPENDENCY_LOCK,
+        "dependency_lock_sha256": hashlib.sha256(lock_raw).hexdigest(),
+        "installed": False,
+    }
+
+
 def native_destination_plan() -> list[dict[str, Any]]:
     """Exact future destinations; names are measured to numeric IDs post-install."""
     return [
@@ -380,7 +437,8 @@ def native_access_matrix() -> list[dict[str, Any]]:
 def build_native_installation_proposal(
         *, manifest_raw: bytes, runtime_archive: bytes,
         host_observation: dict[str, Any], resource_policy: dict[str, Any],
-        host_tools: list[dict[str, Any]]) -> dict[str, Any]:
+        host_tools: list[dict[str, Any]],
+        dependency_runtime: dict[str, Any]) -> dict[str, Any]:
     try:
         manifest = json.loads(manifest_raw)
     except (ValueError, UnicodeError) as exc:
@@ -392,8 +450,19 @@ def build_native_installation_proposal(
     deployment_rows = manifest.get("deployment_members")
     tool_rows = manifest.get("host_only_tools")
     if (type(runtime_rows) is not list or type(deployment_rows) is not list
-            or type(tool_rows) is not list or type(host_tools) is not list):
+            or type(tool_rows) is not list or type(host_tools) is not list
+            or type(dependency_runtime) is not dict
+            or dependency_runtime.get("cache_tag") != "cpython-312"
+            or dependency_runtime.get("wheel_count") != 15
+            or dependency_runtime.get("installed") is not False):
         raise PermissionError("complete native installation identities required")
+    dependency_by_path = {
+        row.get("path"): row for row in deployment_rows if type(row) is dict}
+    if (dependency_runtime.get("wheel_manifest_sha256")
+            != dependency_by_path.get(NATIVE_DEPENDENCY_WHEEL_MANIFEST, {}).get("sha256")
+            or dependency_runtime.get("dependency_lock_sha256")
+            != dependency_by_path.get(NATIVE_DEPENDENCY_LOCK, {}).get("sha256")):
+        raise PermissionError("dependency runtime does not bind deployment inputs")
     return {
         "schema": NATIVE_INSTALL_AUTHORIZATION_SCHEMA,
         "status": "OWNER_AUTHORIZATION_REQUIRED",
@@ -414,6 +483,7 @@ def build_native_installation_proposal(
             row for row in deployment_rows
             if row["path"].endswith("STAGE2_NATIVE_FEDORA_CONFIG.json")),
         "host_installation_tools": host_tools,
+        "dependency_runtime": dependency_runtime,
         "exact_identities": {
             "broker": {"name": "root", "uid": 0, "gid": 0},
             "supervisor": {"name": "vixana-stage2-runtime", "uid": 61001, "gid": 61001},
@@ -453,6 +523,7 @@ def build_native_installation_proposal(
             "numeric UID/GID uniqueness and exact name resolution",
             "regular single-link installed files with exact SHA-256, mode and owner",
             "release source manifest and isolated import closure byte equality",
+            "CPython 3.12 executable plus all 15 installed locked dependency versions",
             "directory modes, owners and named traverse-only ACL equality",
             "SELinux module identity plus exact file-context labels",
             "systemd fragment identities; units disabled, inactive and process-free",
@@ -507,12 +578,20 @@ def load_native_installation_authorization(
     expected_fields = {
         "schema", "status", "decision_requested", "architecture_id", "source",
         "installed_configuration_template", "host_installation_tools", "exact_identities",
+        "dependency_runtime",
         "destinations", "access_matrix", "host_observation_sha256",
         "resource_policy", "current_authorization", "permitted_if_exactly_approved",
         "still_prohibited", "required_post_install_measurements",
         "post_install_stop_condition", "physical_fit_authority",
     }
     source = value.get("source")
+    dependency = value.get("dependency_runtime")
+    dependency_fields = {
+        "python_path", "python_sha256", "python_version", "implementation",
+        "cache_tag", "architecture", "wheel_manifest_path",
+        "wheel_manifest_sha256", "wheel_count", "dependency_lock_path",
+        "dependency_lock_sha256", "installed",
+    }
     if (set(value) != expected_fields
             or value.get("schema") != NATIVE_INSTALL_AUTHORIZATION_SCHEMA
             or value.get("status") != "OWNER_AUTHORIZATION_REQUIRED"
@@ -523,6 +602,20 @@ def load_native_installation_authorization(
             or _HEX40.fullmatch(source.get("tree", "")) is None
             or _HEX64.fullmatch(source.get("manifest_sha256", "")) is None
             or _HEX64.fullmatch(source.get("runtime_archive_sha256", "")) is None
+            or type(dependency) is not dict or set(dependency) != dependency_fields
+            or dependency.get("cache_tag") != "cpython-312"
+            or dependency.get("implementation") != "CPython"
+            or dependency.get("architecture") != "x86_64"
+            or dependency.get("wheel_manifest_path")
+            != NATIVE_DEPENDENCY_WHEEL_MANIFEST
+            or dependency.get("dependency_lock_path") != NATIVE_DEPENDENCY_LOCK
+            or dependency.get("wheel_count") != 15
+            or dependency.get("installed") is not False
+            or _HEX64.fullmatch(dependency.get("python_sha256", "")) is None
+            or _HEX64.fullmatch(
+                dependency.get("wheel_manifest_sha256", "")) is None
+            or _HEX64.fullmatch(
+                dependency.get("dependency_lock_sha256", "")) is None
             or any(value.get("current_authorization", {}).values())):
         raise PermissionError("native installation proposal fields invalid")
     return NativeInstallationAuthorization(

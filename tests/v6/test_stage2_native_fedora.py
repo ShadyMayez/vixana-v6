@@ -54,6 +54,7 @@ from tools.release_engineering.stage2_native_installation import (
     native_installation_proposal_bytes,
     native_runtime_import_closure,
     observe_host_installation_tools,
+    observe_native_dependency_runtime,
     verify_authorized_native_payload,
     verify_native_runtime_archive,
 )
@@ -466,6 +467,10 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
         verified = verify_native_runtime_archive(REPO, manifest, archive)
         self.assertEqual(verified["member_count"], len(NATIVE_RUNTIME_SOURCE_PATHS))
         self.assertEqual(len(observe_host_installation_tools()), 8)
+        dependency = observe_native_dependency_runtime(REPO)
+        self.assertEqual(dependency["cache_tag"], "cpython-312")
+        self.assertEqual(dependency["wheel_count"], 15)
+        self.assertFalse(dependency["installed"])
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             with tarfile.open(fileobj=__import__("io").BytesIO(archive), mode="r:") as handle:
@@ -486,7 +491,7 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             manifest_raw=manifest_raw, runtime_archive=archive,
             host_observation={"synthetic": True},
             resource_policy=NativeResourcePolicy().to_mapping(),
-            host_tools=[])
+            host_tools=[], dependency_runtime=observe_native_dependency_runtime(REPO))
         raw = native_installation_proposal_bytes(proposal)
         trusted = hashlib.sha256(raw).hexdigest()
         with tempfile.TemporaryDirectory() as temporary:

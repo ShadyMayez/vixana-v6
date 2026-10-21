@@ -17,6 +17,7 @@ from tools.release_engineering.stage2_completion_campaign import (
     collect_read_only_installation_preflight,
     completion_packet_bytes,
     load_scoped_owner_authorization,
+    verify_disposable_dependency_environment,
     verify_completion_authorization_packet,
 )
 from tools.release_engineering.stage2_native_fedora import NativeResourcePolicy
@@ -26,6 +27,7 @@ from tools.release_engineering.stage2_native_installation import (
     build_native_runtime_archive,
     native_installation_manifest_bytes,
     native_installation_proposal_bytes,
+    observe_native_dependency_runtime,
 )
 
 
@@ -39,7 +41,8 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
         install_proposal = build_native_installation_proposal(
             manifest_raw=manifest_raw, runtime_archive=archive,
             host_observation={"synthetic_non_authorizing_test": True},
-            resource_policy=NativeResourcePolicy().to_mapping(), host_tools=[])
+            resource_policy=NativeResourcePolicy().to_mapping(), host_tools=[],
+            dependency_runtime=observe_native_dependency_runtime(REPO))
         install_raw = native_installation_proposal_bytes(install_proposal)
         cls.temporary = tempfile.TemporaryDirectory()
         cls.install_packet = Path(cls.temporary.name) / "installation.json"
@@ -164,6 +167,12 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
         self.assertEqual(result["physical_fit_authority"], 0)
         self.assertFalse(
             result["architecture"]["vm_isolation_guarantees_retained"])
+
+    def test_disposable_dependency_verifier_rejects_incomplete_wheelhouse(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(PermissionError, "complete dependency"):
+                verify_disposable_dependency_environment(
+                    REPO, wheelhouse=Path(temporary))
 
     def test_structure_tampering_and_science_self_acceptance_are_refused(self):
         changed = json.loads(completion_packet_bytes(self.packet))

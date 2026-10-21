@@ -17,6 +17,7 @@ import pwd
 import re
 import stat
 import subprocess
+import tempfile
 from typing import Any, Iterable
 
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
@@ -38,6 +39,7 @@ from .stage2_native_installation import (
     native_destination_plan,
     native_installation_manifest_bytes,
     observe_host_installation_tools,
+    observe_native_dependency_runtime,
     verify_native_runtime_archive,
 )
 from .stage3_benchmark_readiness import proposed_b0_registry
@@ -608,5 +610,87 @@ def collect_read_only_installation_preflight(
         "owner_authorization_observed": False,
         "protected_execution_limits_approved": False,
         "privileged_operations_performed": False,
+        "physical_fit_authority": 0,
+    }
+
+
+def verify_disposable_dependency_environment(
+        repo: Path, *, wheelhouse: Path) -> dict[str, Any]:
+    """Install the exact wheel set in a disposable non-privileged CPython 3.12 venv."""
+    repo = Path(repo).resolve()
+    wheelhouse = Path(wheelhouse).resolve()
+    runtime = observe_native_dependency_runtime(repo)
+    try:
+        manifest = json.loads(
+            (repo / runtime["wheel_manifest_path"]).read_bytes())
+    except (ValueError, UnicodeError) as exc:
+        raise PermissionError("dependency wheel manifest malformed") from exc
+    expected = manifest["wheels"]
+    observed_paths = sorted(wheelhouse.iterdir()) if wheelhouse.is_dir() else []
+    if (len(observed_paths) != len(expected)
+            or any(path.is_symlink() or not path.is_file() for path in observed_paths)
+            or {path.name for path in observed_paths}
+            != {row["filename"] for row in expected.values()}):
+        raise PermissionError("exact complete dependency wheelhouse required")
+    wheel_rows = []
+    for name, row in sorted(expected.items()):
+        path = wheelhouse / row["filename"]
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != row["sha256"] or len(raw) != row["size_bytes"]:
+            raise PermissionError("dependency wheel identity mismatch: " + name)
+        wheel_rows.append({
+            "name": name, "version": row["version"], "filename": path.name,
+            "bytes": len(raw), "sha256": digest,
+        })
+    with tempfile.TemporaryDirectory(prefix="vixana-stage2-deps-") as temporary:
+        root = Path(temporary)
+        created = subprocess.run(
+            [runtime["python_path"], "-m", "venv", str(root / "venv")],
+            capture_output=True, text=True, timeout=60, check=False)
+        if created.returncode != 0:
+            raise PermissionError("disposable CPython 3.12 venv creation failed")
+        python = root / "venv/bin/python"
+        installed = subprocess.run(
+            [str(python), "-m", "pip", "install", "--disable-pip-version-check",
+             "--no-index", "--no-deps", "--require-hashes",
+             "--find-links", str(wheelhouse), "-r",
+             str(repo / NATIVE_DEPENDENCY_LOCK)],
+            capture_output=True, text=True, timeout=180, check=False)
+        if installed.returncode != 0:
+            raise PermissionError("exact disposable dependency installation failed")
+        checked = subprocess.run(
+            [str(python), "-m", "pip", "check"], capture_output=True,
+            text=True, timeout=30, check=False)
+        if checked.returncode != 0:
+            raise PermissionError("disposable dependency consistency check failed")
+        probe_code = (
+            "import importlib.metadata as m,json;"
+            "mods=('cryptography','numpy','pandas','pyarrow','rfc8785','sklearn','scipy');"
+            "[__import__(x) for x in mods];"
+            "print(json.dumps({x:m.version(x) for x in "
+            + repr(tuple(sorted(expected))) + "},sort_keys=True))")
+        probed = subprocess.run(
+            [str(python), "-I", "-B", "-c", probe_code], capture_output=True,
+            text=True, timeout=60, check=False)
+        if probed.returncode != 0:
+            raise PermissionError("disposable dependency import probe failed")
+        try:
+            versions = json.loads(probed.stdout)
+        except (ValueError, UnicodeError) as exc:
+            raise PermissionError("dependency version probe malformed") from exc
+        if versions != {name: row["version"] for name, row in sorted(expected.items())}:
+            raise PermissionError("installed dependency versions differ from wheel manifest")
+    return {
+        "schema": "vixana.stage2.native-disposable-dependency-verification/1",
+        "status": "PASS_DISPOSABLE_NON_PRIVILEGED_NOT_INSTALLED",
+        "runtime": runtime,
+        "wheelhouse_path": str(wheelhouse),
+        "wheels": wheel_rows,
+        "versions": versions,
+        "network_used": False,
+        "system_environment_modified": False,
+        "temporary_environment_removed": True,
+        "protected_execution": False,
         "physical_fit_authority": 0,
     }
