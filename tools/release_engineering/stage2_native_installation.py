@@ -196,11 +196,12 @@ def native_runtime_import_closure(repo: Path) -> tuple[str, ...]:
     return tuple(sorted(path.as_posix() for path in seen))
 
 
-def _committed_rows(repo: Path, paths: Iterable[str]) -> list[dict[str, Any]]:
+def _committed_rows(
+        repo: Path, paths: Iterable[str], source_commit: str) -> list[dict[str, Any]]:
     rows = []
     for value in paths:
         relative = _safe_relative(value)
-        line = _git(repo, "ls-tree", "HEAD", "--", value).decode().rstrip("\n")
+        line = _git(repo, "ls-tree", source_commit, "--", value).decode().rstrip("\n")
         if "\n" in line or "\t" not in line:
             raise PermissionError("missing or ambiguous committed native member")
         identity, observed = line.split("\t", 1)
@@ -223,7 +224,8 @@ def _committed_rows(repo: Path, paths: Iterable[str]) -> list[dict[str, Any]]:
     return rows
 
 
-def build_native_installation_manifest(repo: Path) -> dict[str, Any]:
+def build_native_installation_manifest(
+        repo: Path, *, source_ref: str = "HEAD") -> dict[str, Any]:
     """Bind exact committed runtime, deployment and host-only tool inventories."""
     repo = Path(repo).resolve()
     if (len(set(NATIVE_COMPLETE_PATHS)) != len(NATIVE_COMPLETE_PATHS)
@@ -232,8 +234,10 @@ def build_native_installation_manifest(repo: Path) -> dict[str, Any]:
     closure = native_runtime_import_closure(repo)
     if closure != NATIVE_RUNTIME_SOURCE_PATHS:
         raise PermissionError("installed native runtime import closure drift")
-    commit = _git(repo, "rev-parse", "HEAD").decode().strip()
-    tree = _git(repo, "show", "-s", "--format=%T", "HEAD").decode().strip()
+    if type(source_ref) is not str or not source_ref:
+        raise PermissionError("native source ref required")
+    commit = _git(repo, "rev-parse", source_ref + "^{commit}").decode().strip()
+    tree = _git(repo, "show", "-s", "--format=%T", commit).decode().strip()
     if _HEX40.fullmatch(commit) is None or _HEX40.fullmatch(tree) is None:
         raise PermissionError("native source identity malformed")
     value = {
@@ -242,9 +246,12 @@ def build_native_installation_manifest(repo: Path) -> dict[str, Any]:
         "git": {"commit": commit, "tree": tree},
         "runtime_entrypoints": list(NATIVE_RUNTIME_ENTRYPOINTS),
         "runtime_import_closure": list(closure),
-        "runtime_sources": _committed_rows(repo, NATIVE_RUNTIME_SOURCE_PATHS),
-        "deployment_members": _committed_rows(repo, NATIVE_DEPLOYMENT_PATHS),
-        "host_only_tools": _committed_rows(repo, NATIVE_HOST_TOOL_PATHS),
+        "runtime_sources": _committed_rows(
+            repo, NATIVE_RUNTIME_SOURCE_PATHS, commit),
+        "deployment_members": _committed_rows(
+            repo, NATIVE_DEPLOYMENT_PATHS, commit),
+        "host_only_tools": _committed_rows(
+            repo, NATIVE_HOST_TOOL_PATHS, commit),
         "worker_payload_installed": False,
         "worker_qualification_required": True,
         "physical_fit_authority": 0,

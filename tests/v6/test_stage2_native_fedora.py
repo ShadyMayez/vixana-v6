@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import textwrap
 import unittest
@@ -44,13 +45,17 @@ from tools.release_engineering.stage2_native_installation import (
     NATIVE_INSTALL_MANIFEST_SCHEMA,
     NATIVE_RUNTIME_SOURCE_PATHS,
     NativeInstallationAuthorization,
+    build_native_installation_manifest,
     build_native_installation_proposal,
+    build_native_runtime_archive,
     load_native_installation_authorization,
     native_access_matrix,
     native_installation_manifest_bytes,
     native_installation_proposal_bytes,
     native_runtime_import_closure,
+    observe_host_installation_tools,
     verify_authorized_native_payload,
+    verify_native_runtime_archive,
 )
 from tools.release_engineering.stage2_release_install import (
     TRANSFER_AUTHORIZATION_DECISION,
@@ -410,6 +415,25 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             set(NATIVE_COMPLETE_PATHS),
             set(NATIVE_RUNTIME_SOURCE_PATHS)
             | set(NATIVE_DEPLOYMENT_PATHS) | set(NATIVE_HOST_TOOL_PATHS))
+
+    def test_committed_runtime_archive_imports_without_development_tree(self):
+        manifest = build_native_installation_manifest(REPO)
+        archive = build_native_runtime_archive(REPO, manifest)
+        verified = verify_native_runtime_archive(REPO, manifest, archive)
+        self.assertEqual(verified["member_count"], len(NATIVE_RUNTIME_SOURCE_PATHS))
+        self.assertEqual(len(observe_host_installation_tools()), 8)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with tarfile.open(fileobj=__import__("io").BytesIO(archive), mode="r:") as handle:
+                handle.extractall(root, filter="data")
+            result = subprocess.run(
+                [os.sys.executable, "-P", "-B", "-c",
+                 "import sys;sys.path.insert(0,sys.argv[1]);"
+                 "import tools.release_engineering.stage2_broker_service as s;"
+                 "print(s.__file__)", str(root)],
+                cwd="/tmp", capture_output=True, text=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(result.stdout.strip().startswith(str(root)))
 
     def test_external_packet_digest_rejects_self_consistent_replacement(self):
         manifest_raw = native_installation_manifest_bytes(self._manifest())
