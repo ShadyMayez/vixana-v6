@@ -351,6 +351,14 @@ def verify_completion_authorization_packet(value: dict[str, Any]) -> None:
         raise PermissionError("exact ordered Stage 2 authorization sections required")
     if len({item.get("decision_requested") for item in sections}) != len(SECTION_ORDER):
         raise PermissionError("independent section decisions required")
+    installation = value.get("installation_proposal", {})
+    if (set(installation) != {"schema", "decision_requested", "raw_sha256",
+                             "authorized"}
+            or installation.get("schema") != NATIVE_INSTALL_AUTHORIZATION_SCHEMA
+            or installation.get("decision_requested") != NATIVE_INSTALL_DECISION_V2
+            or _HEX64.fullmatch(installation.get("raw_sha256", "")) is None
+            or installation.get("authorized") is not False):
+        raise PermissionError("exact unapproved installation reference required")
     for item in sections:
         section_id = item["section_id"]
         if (set(item) != {"section_id", "status", "decision_requested",
@@ -369,7 +377,28 @@ def verify_completion_authorization_packet(value: dict[str, Any]) -> None:
                 or section_source.get("tree") != source["tree"]
                 or section_source.get("campaign_tool") != campaign_tool):
             raise PermissionError("section source identity mismatch")
+        for row in section_source.get("members", []):
+            if (type(row) is not dict
+                    or set(row) != {"path", "git_blob", "git_mode", "bytes", "sha256"}
+                    or type(row["path"]) is not str or not row["path"]
+                    or Path(row["path"]).is_absolute()
+                    or ".." in Path(row["path"]).parts
+                    or type(row["git_blob"]) is not str
+                    or _HEX40.fullmatch(row["git_blob"]) is None
+                    or row["git_mode"] not in {"100644", "100755"}
+                    or type(row["bytes"]) is not int or row["bytes"] < 0
+                    or type(row["sha256"]) is not str
+                    or _HEX64.fullmatch(row["sha256"]) is None):
+                raise PermissionError("malformed scoped source member")
     by_id = {item["section_id"]: item for item in sections}
+    install_source = by_id["INSTALL"]["source"]
+    if (install_source.get("installation_packet_sha256")
+            != installation["raw_sha256"]
+            or _HEX64.fullmatch(
+                install_source.get("installation_manifest_sha256", "")) is None
+            or _HEX64.fullmatch(
+                install_source.get("runtime_archive_sha256", "")) is None):
+        raise PermissionError("installation section reference mismatch")
     tasks = by_id["C"]["source"].get("prospective_tasks")
     if (type(tasks) is not list
             or [task.get("task_id") for task in tasks if type(task) is dict]
@@ -387,7 +416,10 @@ def verify_completion_authorization_packet(value: dict[str, Any]) -> None:
             or e_budget.get("protected_execution_limits_approved") is not False):
         raise PermissionError("unapproved exact E fit envelope required")
     science = value.get("independent_science_exit", {})
-    if (science.get("status") != "BLOCKED_PENDING_GENUINE_A_TO_E_RECEIPTS"
+    if (set(science) != {"priority", "status", "codex_may_accept",
+                        "required_decision"}
+            or science.get("priority") != "F"
+            or science.get("status") != "BLOCKED_PENDING_GENUINE_A_TO_E_RECEIPTS"
             or science.get("codex_may_accept") is not False):
         raise PermissionError("independent Science exit must remain blocked")
 

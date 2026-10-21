@@ -172,6 +172,14 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
         changed["physical_fit_authority"] = 72
         with self.assertRaises(PermissionError):
             verify_completion_authorization_packet(changed)
+        changed = json.loads(completion_packet_bytes(self.packet))
+        changed["installation_proposal"]["raw_sha256"] = "0" * 64
+        with self.assertRaisesRegex(PermissionError, "reference mismatch"):
+            verify_completion_authorization_packet(changed)
+        changed = json.loads(completion_packet_bytes(self.packet))
+        changed["sections"][1]["source"]["members"][0]["git_blob"] = "bad"
+        with self.assertRaisesRegex(PermissionError, "malformed scoped"):
+            verify_completion_authorization_packet(changed)
 
 
 if __name__ == "__main__":
