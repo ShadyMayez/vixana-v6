@@ -351,10 +351,10 @@ def observe_host_installation_tools() -> list[dict[str, Any]]:
 def observe_native_dependency_runtime(repo: Path) -> dict[str, Any]:
     """Bind Fedora's CPython 3.12 ABI to the reviewed CPython 3.12 wheels."""
     repo = Path(repo).resolve()
-    resolved = shutil.which("python3.12")
-    if resolved is None:
+    python_path = Path("/usr/bin/python3.12")
+    if (not python_path.is_file() or python_path.is_symlink()
+            or not os.access(python_path, os.X_OK)):
         raise PermissionError("CPython 3.12 dependency runtime unavailable")
-    python_path = Path(resolved).resolve()
     python_raw = _working_bytes(
         python_path, allow_empty=False, limit=64 * 1024 * 1024)
     result = subprocess.run(

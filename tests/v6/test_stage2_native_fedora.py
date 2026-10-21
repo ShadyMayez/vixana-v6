@@ -428,6 +428,7 @@ class NativeFedoraHistoricalBoundaryTests(unittest.TestCase):
 class NativeFedoraInstallationClosureTests(unittest.TestCase):
     def _manifest(self):
         dependency = observe_native_dependency_runtime(REPO)
+        self.assertEqual(dependency["python_path"], "/usr/bin/python3.12")
         config_row = {
             "path": "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json",
             "git_mode": "100644", "git_blob": "1" * 40,

@@ -499,7 +499,8 @@ def build_completion_status(packet: dict[str, Any]) -> dict[str, Any]:
 
 def collect_read_only_installation_preflight(
         repo: Path, *, installation_packet_path: Path,
-        installation_packet_sha256: str) -> dict[str, Any]:
+        installation_packet_sha256: str,
+        dependency_wheelhouse: Path | None = None) -> dict[str, Any]:
     """Inspect current host prerequisites without installing or authorizing."""
     repo = Path(repo).resolve()
     installation_raw, installation = _read_canonical_proposal(
@@ -579,6 +580,13 @@ def collect_read_only_installation_preflight(
     identity_collisions = [item for item in identities if item["collision"]]
     dependencies_pass = bool(dependencies) and all(
         item["compatible"] for item in dependencies)
+    dependency_environment = None
+    if dependency_wheelhouse is not None:
+        dependency_environment = verify_disposable_dependency_environment(
+            repo, wheelhouse=dependency_wheelhouse)
+        dependencies_pass = (
+            dependency_environment["status"]
+            == "PASS_DISPOSABLE_NON_PRIVILEGED_NOT_INSTALLED")
     return {
         "schema": "vixana.stage2.native-installation-read-only-preflight/1",
         "status": ("READY_EXCEPT_OWNER_AUTHORIZATION_AND_UNAPPROVED_RESOURCE_LIMITS"
@@ -593,6 +601,7 @@ def collect_read_only_installation_preflight(
         "checked_in_deployment": checked,
         "selinux": selinux,
         "dependencies": dependencies,
+        "disposable_dependency_environment": dependency_environment,
         "host_observation": host,
         "resource_evaluation": resource,
         "host_installation_tools": observe_host_installation_tools(),
