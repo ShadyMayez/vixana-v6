@@ -3,6 +3,9 @@ module vixana_stage2 1.0;
 require {
     type init_t;
     role system_r;
+    attribute file_type;
+    attribute non_auth_file_type;
+    attribute non_security_file_type;
     class process { transition sigchld };
     class file { append create entrypoint execute execute_no_trans getattr ioctl lock map open read rename setattr unlink write };
     class dir { add_name create getattr ioctl lock open read remove_name search setattr write };
@@ -21,6 +24,21 @@ type vixana_stage2_supervisor_inbox_t;
 type vixana_stage2_worker_parent_t;
 type vixana_stage2_worker_input_t;
 type vixana_stage2_worker_output_t;
+
+# Fedora's administrative relabel rules are intentionally expressed against
+# file_type rather than every local object type.  The two non-* attributes are
+# the remainder of Fedora's standard files_type() classification: these are
+# application data/configuration objects, not authentication or security-policy
+# databases.  Process domains are deliberately not added to the broad domain
+# attribute here.
+typeattribute vixana_stage2_release_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_config_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_journal_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_runtime_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_supervisor_inbox_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_worker_parent_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_worker_input_t file_type, non_auth_file_type, non_security_file_type;
+typeattribute vixana_stage2_worker_output_t file_type, non_auth_file_type, non_security_file_type;
 
 # Permit systemd's reviewed system_r service contexts to name the two process
 # domains.  This is role association only; it grants no transition by itself.

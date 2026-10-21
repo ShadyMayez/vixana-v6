@@ -79,6 +79,7 @@ NATIVE_DEPLOYMENT_PATHS = tuple(sorted((
 NATIVE_HOST_TOOL_PATHS = tuple(sorted((
     "tools/release_engineering/stage2_native_fedora.py",
     "tools/release_engineering/stage2_native_installation.py",
+    "tools/release_engineering/stage2_native_recovery.py",
 )))
 NATIVE_COMPLETE_PATHS = tuple(sorted(
     NATIVE_RUNTIME_SOURCE_PATHS + NATIVE_DEPLOYMENT_PATHS + NATIVE_HOST_TOOL_PATHS

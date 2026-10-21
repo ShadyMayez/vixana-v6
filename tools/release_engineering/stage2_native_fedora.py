@@ -618,6 +618,24 @@ def validate_selinux_policy_artifacts(te_bytes: bytes, fc_bytes: bytes) -> dict[
     )
     if any(f"type {name};" not in te for name in required_types):
         raise PermissionError("SELinux artifact omits a required type")
+    object_types = required_types[2:]
+    standard_file_attributes = (
+        "file_type", "non_auth_file_type", "non_security_file_type")
+    for attribute in standard_file_attributes:
+        if f"attribute {attribute};" not in te:
+            raise PermissionError(
+                "SELinux artifact omits Fedora file-type attribute: " + attribute)
+    for name in object_types:
+        declaration = (
+            f"typeattribute {name} file_type, non_auth_file_type, "
+            "non_security_file_type;")
+        if declaration not in te:
+            raise PermissionError(
+                "SELinux object type lacks standard Fedora classification: "
+                + name)
+    for name in required_types[:2]:
+        if re.search(rf"typeattribute\s+{re.escape(name)}\s+[^;]*\bfile_type\b", te):
+            raise PermissionError("SELinux process domain classified as file type")
     if ("/var/lib/vixana-stage2/runs/[^/]+       -d "
             "system_u:object_r:vixana_stage2_worker_parent_t:s0" not in fc):
         raise PermissionError(

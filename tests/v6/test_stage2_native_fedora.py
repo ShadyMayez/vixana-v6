@@ -432,6 +432,8 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             "tools/release_engineering/stage2_native_fedora.py", closure)
         self.assertNotIn(
             "tools/release_engineering/stage2_native_installation.py", closure)
+        self.assertNotIn(
+            "tools/release_engineering/stage2_native_recovery.py", closure)
         self.assertIn("tools/release_engineering/stage2_deployment.py", closure)
         self.assertEqual(
             set(NATIVE_COMPLETE_PATHS),
