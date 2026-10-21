@@ -7,6 +7,7 @@ systemd, starts a unit, launches a worker, issues authority, or fits a model.
 from __future__ import annotations
 
 import ast
+import argparse
 from dataclasses import dataclass
 import hashlib
 from io import BytesIO
@@ -19,6 +20,7 @@ import shutil
 import stat
 import subprocess
 import tarfile
+import tempfile
 from typing import Any, Iterable
 
 from backend.automl.v6.canonical import canonical_bytes, canonical_digest
@@ -405,6 +407,28 @@ def observe_native_dependency_runtime(repo: Path) -> dict[str, Any]:
     }
 
 
+def compile_native_selinux_package(repo: Path) -> bytes:
+    """Compile the exact reviewed policy without loading it into the kernel."""
+    repo = Path(repo).resolve()
+    with tempfile.TemporaryDirectory(prefix="vixana-stage2-policy-") as value:
+        root = Path(value)
+        module = root / "vixana_stage2.mod"
+        package = root / "vixana_stage2.pp"
+        commands = (
+            ["checkmodule", "-M", "-m", "-o", str(module),
+             str(repo / "deploy/selinux/vixana_stage2.te")],
+            ["semodule_package", "-o", str(package), "-m", str(module),
+             "-f", str(repo / "deploy/selinux/vixana_stage2.fc")],
+        )
+        for command in commands:
+            result = subprocess.run(
+                command, capture_output=True, text=True, timeout=30,
+                check=False)
+            if result.returncode != 0:
+                raise PermissionError("offline SELinux package compilation failed")
+        return _working_bytes(package, allow_empty=False, limit=4 * 1024 * 1024)
+
+
 def _destination(path: str, kind: str, mode: str, owner: str, group: str,
                  selinux_type: str, *, required: bool = True,
                  source: str | None = None) -> dict[str, Any]:
@@ -463,6 +487,10 @@ def native_destination_plan(
         "/opt/vixana-stage2/release/manifests/source.json", "file", "0444",
         "root", "root", "vixana_stage2_release_t",
         source="derived:canonical-installation-manifest"))
+    rows.append(_destination(
+        "/opt/vixana-stage2/release/policy/vixana_stage2.pp", "file", "0444",
+        "root", "root", "vixana_stage2_release_t",
+        source="derived:compiled-selinux-package"))
     if manifest is not None:
         runtime = manifest.get("runtime_sources")
         if type(runtime) is not list:
@@ -541,6 +569,7 @@ def build_native_installation_proposal(
             if row["path"].startswith("deploy/selinux/")}),
     })
     measured_config_raw = canonical_bytes(template) + b"\n"
+    selinux_package = compile_native_selinux_package(Path.cwd())
     destinations = native_destination_plan(manifest)
     deployment_by_path = {row["path"]: row for row in deployment_rows}
     runtime_by_path = {row["path"]: row for row in runtime_rows}
@@ -556,6 +585,8 @@ def build_native_installation_proposal(
             destination["source_sha256"] = hashlib.sha256(manifest_raw).hexdigest()
         elif source == "derived:measured-inactive-config":
             destination["source_sha256"] = hashlib.sha256(measured_config_raw).hexdigest()
+        elif source == "derived:compiled-selinux-package":
+            destination["source_sha256"] = hashlib.sha256(selinux_package).hexdigest()
         else:
             destination["source_sha256"] = None
     return {
@@ -594,6 +625,12 @@ def build_native_installation_proposal(
             "activation_packet_must_bind": [
                 "exact public key bytes", "SHA-256", "provenance",
                 "designated signer identity", "destination"],
+        },
+        "compiled_selinux_package": {
+            "sha256": hashlib.sha256(selinux_package).hexdigest(),
+            "bytes": len(selinux_package),
+            "derivation": "checkmodule -M -m then semodule_package with exact committed .te/.fc",
+            "installed_or_loaded": False,
         },
         "host_installation_tools": host_tools,
         "dependency_runtime": dependency_runtime,
@@ -720,7 +757,7 @@ def load_native_installation_authorization(
         "installed_configuration_template", "host_installation_tools", "exact_identities",
         "dependency_runtime", "measured_inactive_configuration",
         "supervisor_public_key_contract", "destination_contract_complete",
-        "activation_guards", "authorization_timeline",
+        "activation_guards", "authorization_timeline", "compiled_selinux_package",
         "destinations", "access_matrix", "host_observation_sha256",
         "resource_policy", "current_authorization", "permitted_if_exactly_approved",
         "still_prohibited", "required_post_install_measurements",
@@ -729,6 +766,7 @@ def load_native_installation_authorization(
     source = value.get("source")
     dependency = value.get("dependency_runtime")
     measured = value.get("measured_inactive_configuration")
+    selinux_package = value.get("compiled_selinux_package")
     dependency_fields = {
         "python_path", "python_sha256", "python_version", "implementation",
         "cache_tag", "architecture", "wheel_manifest_path",
@@ -764,6 +802,13 @@ def load_native_installation_authorization(
             != measured.get("sha256")
             or len(canonical_bytes(measured.get("canonical_json", {})) + b"\n")
             != measured.get("bytes")
+            or type(selinux_package) is not dict
+            or set(selinux_package) != {"sha256", "bytes", "derivation",
+                                        "installed_or_loaded"}
+            or _HEX64.fullmatch(selinux_package.get("sha256", "")) is None
+            or type(selinux_package.get("bytes")) is not int
+            or not 0 < selinux_package["bytes"] <= 4 * 1024 * 1024
+            or selinux_package.get("installed_or_loaded") is not False
             or dependency.get("cache_tag") != "cpython-312"
             or dependency.get("implementation") != "CPython"
             or dependency.get("architecture") != "x86_64"
@@ -887,6 +932,11 @@ def preflight_authorized_native_installation(
     _verify_packet_destination_contract(packet)
     _committed_rows(repo, NATIVE_COMPLETE_PATHS, manifest["git"]["commit"])
     wheels = _verify_wheelhouse(packet, wheelhouse)
+    compiled_policy = compile_native_selinux_package(repo)
+    if (hashlib.sha256(compiled_policy).hexdigest()
+            != packet["compiled_selinux_package"]["sha256"]
+            or len(compiled_policy) != packet["compiled_selinux_package"]["bytes"]):
+        raise PermissionError("compiled SELinux package identity mismatch")
     config = packet["measured_inactive_configuration"]
     if (config.get("activation_enabled") is not False
             or config.get("canonical_json", {}).get("supervisor_public_key_hex") is not None
@@ -930,3 +980,34 @@ def preflight_authorized_native_installation(
         "physical_fit_authority": 0,
         "payload_authorization": payload,
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the exact non-mutating installer preflight from packet-bound inputs."""
+    parser = argparse.ArgumentParser(prog="stage2-native-installation")
+    parser.add_argument("--packet", required=True, type=Path)
+    parser.add_argument("--trusted-packet-sha256", required=True)
+    parser.add_argument("--decision", required=True)
+    parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument("--runtime-archive", required=True, type=Path)
+    parser.add_argument("--wheelhouse", required=True, type=Path)
+    parser.add_argument("--repo", default=Path.cwd(), type=Path)
+    args = parser.parse_args(argv)
+    try:
+        authority = load_native_installation_authorization(
+            packet_path=args.packet,
+            trusted_raw_sha256=args.trusted_packet_sha256,
+            trusted_decision=args.decision)
+        result = preflight_authorized_native_installation(
+            authority, repo=args.repo,
+            manifest_raw=_single_link_packet_bytes(args.manifest),
+            runtime_archive=_single_link_packet_bytes(args.runtime_archive),
+            wheelhouse=args.wheelhouse)
+    except (OSError, PermissionError, TypeError, ValueError):
+        return 2
+    print(canonical_bytes(result).decode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
