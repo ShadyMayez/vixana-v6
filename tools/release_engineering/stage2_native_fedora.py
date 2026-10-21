@@ -618,6 +618,10 @@ def validate_selinux_policy_artifacts(te_bytes: bytes, fc_bytes: bytes) -> dict[
     )
     if any(f"type {name};" not in te for name in required_types):
         raise PermissionError("SELinux artifact omits a required type")
+    if ("/var/lib/vixana-stage2/runs/[^/]+       -d "
+            "system_u:object_r:vixana_stage2_worker_parent_t:s0" not in fc):
+        raise PermissionError(
+            "SELinux worker parent mapping must be directory-only")
     forbidden = (
         "permissive ", "execmem", "execstack", "tcp_socket", "udp_socket",
         "rawip_socket", "netif", "node_bind", "sys_admin", "mounton",

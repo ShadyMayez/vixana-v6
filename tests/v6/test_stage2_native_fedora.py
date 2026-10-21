@@ -303,6 +303,12 @@ class NativeFedoraSelinuxAndAuthorizationTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             validate_selinux_policy_artifacts(
                 self.te, self.fc.replace(b"/run/vixana-stage2", b"/run/substitute"))
+        with self.assertRaisesRegex(PermissionError, "directory-only"):
+            validate_selinux_policy_artifacts(
+                self.te,
+                self.fc.replace(
+                    b"/var/lib/vixana-stage2/runs/[^/]+       -d ",
+                    b"/var/lib/vixana-stage2/runs/[^/]+          "))
 
     def test_selinux_worker_has_traversal_and_output_but_no_journal_file_access(self):
         policy = self.te.decode("ascii")
@@ -321,6 +327,44 @@ class NativeFedoraSelinuxAndAuthorizationTests(unittest.TestCase):
         self.assertIn("vixana_stage2_supervisor_inbox_t", contexts)
         self.assertIn("vixana_stage2_worker_parent_t", contexts)
         self.assertIn("vixana_stage2_worker_input_t", contexts)
+        self.assertIn(
+            "/var/lib/vixana-stage2/runs/[^/]+       -d "
+            "system_u:object_r:vixana_stage2_worker_parent_t:s0",
+            contexts)
+
+    def test_fedora_file_context_selection_is_exact_and_type_aware(self):
+        if not shutil.which("matchpathcon"):
+            self.skipTest("Fedora matchpathcon unavailable")
+        run = "/var/lib/vixana-stage2/runs/" + "a" * 32
+        cases = (
+            ("file", "/var/lib/vixana-stage2/runs/broker.jsonl",
+             "vixana_stage2_journal_t"),
+            ("file", "/var/lib/vixana-stage2/runs/broker.commit.json",
+             "vixana_stage2_journal_t"),
+            ("dir", run, "vixana_stage2_worker_parent_t"),
+            ("file", run, "vixana_stage2_journal_t"),
+            ("dir", run + "/input", "vixana_stage2_worker_input_t"),
+            ("file", run + "/input/request.json", "vixana_stage2_worker_input_t"),
+            ("dir", run + "/worker-output", "vixana_stage2_worker_output_t"),
+            ("file", run + "/worker-output/result.json",
+             "vixana_stage2_worker_output_t"),
+            ("dir", "/var/lib/vixana-stage2/supervisor/inbox",
+             "vixana_stage2_supervisor_inbox_t"),
+            ("sock_file", "/run/vixana-stage2/broker.sock",
+             "vixana_stage2_runtime_t"),
+            ("file", "/opt/vixana-stage2/release/tools/release_engineering/"
+             "stage2_broker_service.py", "vixana_stage2_release_t"),
+        )
+        for kind, path, expected_type in cases:
+            with self.subTest(kind=kind, path=path):
+                result = subprocess.run(
+                    ["matchpathcon", "-N", "-n", "-f",
+                     str(REPO / NATIVE_SELINUX_FC), "-m", kind, path],
+                    capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(
+                    result.stdout.strip(),
+                    f"system_u:object_r:{expected_type}:s0")
 
     def test_install_packet_requests_exact_future_permission_only(self):
         observed = json.loads(

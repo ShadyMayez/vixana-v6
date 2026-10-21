@@ -3,7 +3,7 @@
 /etc/vixana-stage2(/.*)?               system_u:object_r:vixana_stage2_config_t:s0
 /var/lib/vixana-stage2(/.*)?           system_u:object_r:vixana_stage2_journal_t:s0
 /var/lib/vixana-stage2/supervisor(/.*)? system_u:object_r:vixana_stage2_supervisor_inbox_t:s0
-/var/lib/vixana-stage2/runs/[^/]+       system_u:object_r:vixana_stage2_worker_parent_t:s0
+/var/lib/vixana-stage2/runs/[^/]+       -d system_u:object_r:vixana_stage2_worker_parent_t:s0
 /var/lib/vixana-stage2/runs/[^/]+/input(/.*)? system_u:object_r:vixana_stage2_worker_input_t:s0
 /var/lib/vixana-stage2/runs/[^/]+/worker-output(/.*)? system_u:object_r:vixana_stage2_worker_output_t:s0
 /run/vixana-stage2(/.*)?               system_u:object_r:vixana_stage2_runtime_t:s0
