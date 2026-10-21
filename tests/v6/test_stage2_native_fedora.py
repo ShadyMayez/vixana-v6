@@ -42,7 +42,6 @@ from tools.release_engineering.stage2_native_installation import (
     NATIVE_DEPLOYMENT_PATHS,
     NATIVE_HOST_TOOL_PATHS,
     NATIVE_INSTALL_DECISION_V2,
-    NATIVE_INSTALL_MANIFEST_SCHEMA,
     NATIVE_RUNTIME_SOURCE_PATHS,
     NativeInstallationAuthorization,
     build_native_installation_manifest,
@@ -55,6 +54,7 @@ from tools.release_engineering.stage2_native_installation import (
     native_runtime_import_closure,
     observe_host_installation_tools,
     observe_native_dependency_runtime,
+    preflight_authorized_native_installation,
     verify_authorized_native_payload,
     verify_native_runtime_archive,
 )
@@ -62,7 +62,6 @@ from tools.release_engineering.stage2_release_install import (
     TRANSFER_AUTHORIZATION_DECISION,
     load_transfer_authorization,
 )
-from backend.automl.v6.canonical import canonical_digest
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -426,38 +425,6 @@ class NativeFedoraHistoricalBoundaryTests(unittest.TestCase):
 
 
 class NativeFedoraInstallationClosureTests(unittest.TestCase):
-    def _manifest(self):
-        dependency = observe_native_dependency_runtime(REPO)
-        self.assertEqual(dependency["python_path"], "/usr/bin/python3.12")
-        config_row = {
-            "path": "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json",
-            "git_mode": "100644", "git_blob": "1" * 40,
-            "bytes": 1, "sha256": "2" * 64,
-        }
-        value = {
-            "schema": NATIVE_INSTALL_MANIFEST_SCHEMA,
-            "status": "COMMITTED_INACTIVE_INSTALLATION_INPUT",
-            "git": {"commit": "3" * 40, "tree": "4" * 40},
-            "runtime_entrypoints": ["tools/release_engineering/stage2_broker_service.py"],
-            "runtime_import_closure": list(NATIVE_RUNTIME_SOURCE_PATHS),
-            "runtime_sources": [],
-            "deployment_members": [
-                config_row,
-                {"path": "deploy/stage2/r21-wheel-manifest.json",
-                 "git_mode": "100644", "git_blob": "5" * 40,
-                 "bytes": 1, "sha256": dependency["wheel_manifest_sha256"]},
-                {"path": "deploy/stage2/requirements-r21-selected-lock.txt",
-                 "git_mode": "100644", "git_blob": "6" * 40,
-                 "bytes": 1, "sha256": dependency["dependency_lock_sha256"]},
-            ],
-            "host_only_tools": [],
-            "worker_payload_installed": False,
-            "worker_qualification_required": True,
-            "physical_fit_authority": 0,
-        }
-        value["content_sha256"] = canonical_digest(value)
-        return value
-
     def test_runtime_import_closure_is_exact_and_host_tools_are_excluded(self):
         closure = native_runtime_import_closure(REPO)
         self.assertEqual(closure, NATIVE_RUNTIME_SOURCE_PATHS)
@@ -495,8 +462,9 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             self.assertTrue(result.stdout.strip().startswith(str(root)))
 
     def test_external_packet_digest_rejects_self_consistent_replacement(self):
-        manifest_raw = native_installation_manifest_bytes(self._manifest())
-        archive = b"synthetic-inert-archive"
+        manifest = build_native_installation_manifest(REPO)
+        manifest_raw = native_installation_manifest_bytes(manifest)
+        archive = build_native_runtime_archive(REPO, manifest)
         proposal = build_native_installation_proposal(
             manifest_raw=manifest_raw, runtime_archive=archive,
             host_observation={"synthetic": True},
@@ -527,6 +495,103 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
                 verify_authorized_native_payload(
                     authority, manifest_raw=manifest_raw + b" ",
                     runtime_archive=archive)
+
+    def test_v3_contract_is_complete_deferred_key_and_fail_closed(self):
+        manifest = build_native_installation_manifest(REPO)
+        manifest_raw = native_installation_manifest_bytes(manifest)
+        archive = build_native_runtime_archive(REPO, manifest)
+        proposal = build_native_installation_proposal(
+            manifest_raw=manifest_raw, runtime_archive=archive,
+            host_observation={"synthetic_non_authorizing_test": True},
+            resource_policy=NativeResourcePolicy().to_mapping(), host_tools=[],
+            dependency_runtime=observe_native_dependency_runtime(REPO))
+        self.assertEqual(
+            proposal["decision_requested"],
+            "AUTHORIZE_STAGE2_NATIVE_FEDORA_INACTIVE_INSTALLATION_3")
+        self.assertEqual(
+            proposal["supervisor_public_key_contract"]["status"],
+            "DEFERRED_NO_APPROVED_PUBLIC_KEY_RECORD_FOUND")
+        self.assertIsNone(
+            proposal["measured_inactive_configuration"]["canonical_json"]
+            ["supervisor_public_key_hex"])
+        destinations = {row["path"]: row for row in proposal["destinations"]}
+        self.assertEqual(
+            len([path for path in destinations
+                 if path.startswith("/opt/vixana-stage2/release/")
+                 and path.endswith(".py")]), 19)
+        self.assertFalse(destinations[
+            "/etc/vixana-stage2/supervisor-ed25519.pub"]
+            ["required_for_inactive_install"])
+        self.assertEqual(destinations[
+            "/var/lib/vixana-stage2/runs/broker.jsonl"]["kind"], "absent")
+        raw = native_installation_proposal_bytes(proposal)
+        with tempfile.TemporaryDirectory() as temporary:
+            packet = Path(temporary) / "packet.json"
+            packet.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            authority = load_native_installation_authorization(
+                packet_path=packet, trusted_raw_sha256=digest,
+                trusted_decision=NATIVE_INSTALL_DECISION_V2)
+            wheelhouse = Path("/home/shady/.codex/vixana-r21-work/wheelhouse")
+            if wheelhouse.is_dir():
+                result = preflight_authorized_native_installation(
+                    authority, repo=REPO, manifest_raw=manifest_raw,
+                    runtime_archive=archive, wheelhouse=wheelhouse,
+                    inspect_destinations=False)
+                self.assertEqual(
+                    result["status"],
+                    "AUTHORIZED_COMPLETE_INPUTS_PREFLIGHT_PASS__NO_MUTATION")
+                self.assertEqual(result["wheel_count"], 15)
+                self.assertFalse(result["privileged_mutation_performed"])
+
+    def test_v3_contract_rejects_mapping_config_activation_and_packet_aliases(self):
+        manifest = build_native_installation_manifest(REPO)
+        manifest_raw = native_installation_manifest_bytes(manifest)
+        archive = build_native_runtime_archive(REPO, manifest)
+        proposal = build_native_installation_proposal(
+            manifest_raw=manifest_raw, runtime_archive=archive,
+            host_observation={"synthetic_non_authorizing_test": True},
+            resource_policy=NativeResourcePolicy().to_mapping(), host_tools=[],
+            dependency_runtime=observe_native_dependency_runtime(REPO))
+        mutations = []
+        missing = json.loads(native_installation_proposal_bytes(proposal))
+        missing["destinations"].pop()
+        mutations.append(missing)
+        traversal = json.loads(native_installation_proposal_bytes(proposal))
+        traversal["destinations"][0]["path"] = "/opt/vixana-stage2/../escape"
+        mutations.append(traversal)
+        owner = json.loads(native_installation_proposal_bytes(proposal))
+        owner["destinations"][0]["owner"] = "vixana-stage2-runtime"
+        mutations.append(owner)
+        label = json.loads(native_installation_proposal_bytes(proposal))
+        label["destinations"][0]["selinux_type"] = "etc_t"
+        mutations.append(label)
+        activated = json.loads(native_installation_proposal_bytes(proposal))
+        activated["measured_inactive_configuration"]["canonical_json"][
+            "activation_enabled"] = True
+        mutations.append(activated)
+        public_key = json.loads(native_installation_proposal_bytes(proposal))
+        public_key["measured_inactive_configuration"]["canonical_json"][
+            "supervisor_public_key_hex"] = "11" * 32
+        mutations.append(public_key)
+        with tempfile.TemporaryDirectory() as temporary:
+            packet = Path(temporary) / "packet.json"
+            for changed in mutations:
+                changed_raw = native_installation_proposal_bytes(changed)
+                packet.write_bytes(changed_raw)
+                with self.assertRaises(PermissionError):
+                    load_native_installation_authorization(
+                        packet_path=packet,
+                        trusted_raw_sha256=hashlib.sha256(changed_raw).hexdigest(),
+                        trusted_decision=NATIVE_INSTALL_DECISION_V2)
+            packet.write_bytes(native_installation_proposal_bytes(proposal))
+            alias = Path(temporary) / "alias.json"
+            os.link(packet, alias)
+            with self.assertRaisesRegex(PermissionError, "single-link"):
+                load_native_installation_authorization(
+                    packet_path=packet,
+                    trusted_raw_sha256=hashlib.sha256(packet.read_bytes()).hexdigest(),
+                    trusted_decision=NATIVE_INSTALL_DECISION_V2)
 
     def test_disposable_user_namespace_proves_dac_positive_and_negative_paths(self):
         if not shutil.which("unshare") or not shutil.which("setfacl"):
