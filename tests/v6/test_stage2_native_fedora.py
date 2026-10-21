@@ -427,6 +427,7 @@ class NativeFedoraHistoricalBoundaryTests(unittest.TestCase):
 
 class NativeFedoraInstallationClosureTests(unittest.TestCase):
     def _manifest(self):
+        dependency = observe_native_dependency_runtime(REPO)
         config_row = {
             "path": "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json",
             "git_mode": "100644", "git_blob": "1" * 40,
@@ -439,7 +440,15 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             "runtime_entrypoints": ["tools/release_engineering/stage2_broker_service.py"],
             "runtime_import_closure": list(NATIVE_RUNTIME_SOURCE_PATHS),
             "runtime_sources": [],
-            "deployment_members": [config_row],
+            "deployment_members": [
+                config_row,
+                {"path": "deploy/stage2/r21-wheel-manifest.json",
+                 "git_mode": "100644", "git_blob": "5" * 40,
+                 "bytes": 1, "sha256": dependency["wheel_manifest_sha256"]},
+                {"path": "deploy/stage2/requirements-r21-selected-lock.txt",
+                 "git_mode": "100644", "git_blob": "6" * 40,
+                 "bytes": 1, "sha256": dependency["dependency_lock_sha256"]},
+            ],
             "host_only_tools": [],
             "worker_payload_installed": False,
             "worker_qualification_required": True,
