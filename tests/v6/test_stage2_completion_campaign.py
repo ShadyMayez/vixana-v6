@@ -152,6 +152,12 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
         self.assertEqual(result["runtime_archive"]["member_count"], 19)
         self.assertEqual(result["installation_packet_sha256"], self.install_sha256)
         self.assertEqual(len(result["host_installation_tools"]), 8)
+        self.assertGreater(len(result["dependencies"]), 0)
+        self.assertTrue(all("--hash" not in item["expected_version"]
+                            for item in result["dependencies"]))
+        self.assertTrue(all(len(item["sha256"]) >= 1
+                            and all(len(digest) == 64 for digest in item["sha256"])
+                            for item in result["dependencies"]))
         self.assertFalse(result["owner_authorization_observed"])
         self.assertFalse(result["protected_execution_limits_approved"])
         self.assertFalse(result["privileged_operations_performed"])

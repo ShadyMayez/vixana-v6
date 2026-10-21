@@ -531,15 +531,21 @@ def collect_read_only_installation_preflight(
         value = line.strip()
         if not value or value.startswith("#"):
             continue
-        if value.count("==") != 1:
+        parts = value.split()
+        requirement = parts[0]
+        hashes = [part.removeprefix("--hash=sha256:") for part in parts[1:]
+                  if part.startswith("--hash=sha256:")]
+        if (requirement.count("==") != 1 or len(parts) != 1 + len(hashes)
+                or not hashes or any(_HEX64.fullmatch(item) is None for item in hashes)):
             raise PermissionError("exact pinned dependency required")
-        name, expected = value.split("==", 1)
+        name, expected = requirement.split("==", 1)
         try:
             observed = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
             observed = None
         dependencies.append({
             "name": name, "expected_version": expected,
+            "sha256": hashes,
             "observed_version": observed, "compatible": observed == expected,
         })
 
