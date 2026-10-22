@@ -543,13 +543,14 @@ def render_native_tmpfiles(config: NativeDeploymentConfig) -> bytes:
     lines = (
         f"d {CONFIG_ROOT} 0700 root root -",
         f"d {SOCKET_ROOT} 0750 root {config.socket_group_name} -",
-        f"d {config.journal_root} 0700 root root -",
-        f"d {config.run_parent} 0700 root root -",
+        f"d {config.journal_root} 0710 root root -",
+        f"d {config.run_parent} 0710 root root -",
         f"d {config.supervisor_inbox.parent} 0750 root {config.socket_group_name} -",
         f"d {config.supervisor_inbox} 0700 {config.supervisor_account_name} "
         f"{config.socket_group_name} -",
-        f"a+ {NATIVE_JOURNAL_ROOT} - - - - u:61001:--x,u:61002:--x",
-        f"a+ {config.run_parent} - - - - u:61002:--x",
+        f"a+ {NATIVE_JOURNAL_ROOT} - - - - "
+        "u:61001:--x,u:61002:--x,g::---,m::--x",
+        f"a+ {config.run_parent} - - - - u:61002:--x,g::---,m::--x",
     )
     return ("\n".join(lines) + "\n").encode("utf-8")
 
