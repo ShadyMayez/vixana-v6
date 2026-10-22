@@ -23,6 +23,9 @@ from .stage2_deployment import (
 )
 from .stage2_journal import ProtectedBrokerJournal
 from .stage2_protocol import Ed25519PeerVerifier
+from .stage2_local_authorization import (
+    LocalAuthorizationLedger, LocalAuthorizationVerifier, LocalBrokerConfig,
+)
 
 
 @dataclass
@@ -112,6 +115,44 @@ class BrokerService:
             'execution_authorized': False, 'worker_launched': False,
             'science_accepted': False,
         }
+
+
+class LocalBrokerService:
+    """Candidate service wiring for root-policy local authorization.
+
+    The service is intentionally separate from ``BrokerService`` so the
+    historical Ed25519 deployment path and its configuration remain available
+    for audit.  It still uses the same protected journal and inert dispatcher.
+    """
+
+    def __init__(self, *, config: LocalBrokerConfig,
+                 journal: ProtectedBrokerJournal,
+                 ledger: LocalAuthorizationLedger,
+                 dispatcher: InertDispatchRecorder,
+                 clock_ms: Callable[[], int] | None = None):
+        if (type(config) is not LocalBrokerConfig
+                or type(journal) is not ProtectedBrokerJournal
+                or type(ledger) is not LocalAuthorizationLedger
+                or type(dispatcher) is not InertDispatchRecorder):
+            raise TypeError('exact local broker service dependencies required')
+        config.validate()
+        if config.activation_enabled is not True:
+            raise PermissionError('local broker service requires an explicitly activated candidate config')
+        if journal.policy != config.policy or ledger.authorization != config.authorization:
+            raise PermissionError('local broker service dependency identity mismatch')
+        self.config = config
+        self.expected_socket_path = config.socket_path
+        self.adapter = AuthenticatedBrokerAdapter(
+            policy=config.policy,
+            verifier=LocalAuthorizationVerifier(config.authorization, ledger),
+            journal=journal, dispatcher=dispatcher, clock_ms=clock_ms)
+
+    def serve_listener_once(self, listener: socket.socket) -> dict[str, Any]:
+        if (not isinstance(listener, socket.socket) or listener.family != socket.AF_UNIX
+                or listener.type & socket.SOCK_STREAM != socket.SOCK_STREAM
+                or listener.getsockname() != str(self.expected_socket_path)):
+            raise PermissionError('local broker listener differs from configured socket')
+        return self.adapter.serve_one(listener)
 
 
 def bind_protected_listener(config: DeploymentConfig) -> BoundListener:

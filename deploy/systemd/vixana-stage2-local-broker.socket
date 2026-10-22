@@ -1,0 +1,14 @@
+[Unit]
+Description=Vixana Stage 2 candidate local-policy broker socket
+RefuseManualStart=yes
+
+[Socket]
+ListenStream=/run/vixana-stage2/local-broker.sock
+SocketUser=root
+SocketGroup=vixana-stage2-read
+SocketMode=0660
+DirectoryMode=0750
+Accept=no
+Service=vixana-stage2-local-broker.service
+FileDescriptorName=stage2-local-broker
+RemoveOnStop=yes

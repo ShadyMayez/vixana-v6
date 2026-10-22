@@ -19,6 +19,7 @@ from .stage2_protocol import (
     MAX_IPC_BYTES, Ed25519PeerVerifier, PeerCredentials, encode_ipc_message,
     hex_value, identity, parse_canonical_ipc_message,
 )
+from .stage2_local_authorization import LocalAuthorizationVerifier
 
 
 RECEIPT_SCHEMA = 'vixana.stage2.inactive-authenticated-broker-receipt/1'
@@ -61,17 +62,25 @@ class InertDispatchRecorder:
 class AuthenticatedBrokerAdapter:
     """Authenticate one peer frame, commit custody, then record dispatch intent."""
 
-    def __init__(self, *, policy: FrozenBrokerPolicy, verifier: Ed25519PeerVerifier,
+    def __init__(self, *, policy: FrozenBrokerPolicy,
+                 verifier: Ed25519PeerVerifier | LocalAuthorizationVerifier,
                  journal: ProtectedBrokerJournal, dispatcher: InertDispatchRecorder,
                  clock_ms: Callable[[], int] | None = None):
         if (type(policy) is not FrozenBrokerPolicy
-                or type(verifier) is not Ed25519PeerVerifier
+                or type(verifier) not in (Ed25519PeerVerifier, LocalAuthorizationVerifier)
                 or type(journal) is not ProtectedBrokerJournal
                 or type(dispatcher) is not InertDispatchRecorder):
             raise TypeError('exact authenticated broker dependencies required')
         policy.validate()
-        if journal.policy != policy or verifier.public_key_hex != policy.supervisor_public_key_hex:
+        if journal.policy != policy:
             raise PermissionError('broker dependency policy identity mismatch')
+        if (type(verifier) is Ed25519PeerVerifier
+                and (policy.authorization_mode != 'ED25519_PINNED_PUBLIC_KEY'
+                     or verifier.public_key_hex != policy.supervisor_public_key_hex)):
+            raise PermissionError('Ed25519 verifier differs from frozen policy')
+        if (type(verifier) is LocalAuthorizationVerifier
+                and policy.authorization_mode != 'LOCAL_ROOT_POLICY_PEER'):
+            raise PermissionError('local verifier differs from frozen policy')
         if dispatcher.non_launching is not True:
             raise PermissionError('development broker dispatcher must be non-launching')
         self.policy = policy

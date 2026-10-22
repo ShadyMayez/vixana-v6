@@ -39,10 +39,12 @@ _HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 
 # Only the inactive broker is installed.  The genuine worker payload remains a
-# separately reviewed Priority-B qualification artifact.  This is the complete
-# local import closure of the single installed Python entrypoint.
+# separately reviewed Priority-B qualification artifact.  These are the
+# complete local import closures of the historical and explicit candidate
+# Python entrypoints.
 NATIVE_RUNTIME_ENTRYPOINTS = (
     "tools/release_engineering/stage2_broker_service.py",
+    "tools/release_engineering/stage2_local_broker_entrypoint.py",
 )
 NATIVE_RUNTIME_SOURCE_PATHS = tuple(sorted((
     "backend/__init__.py",
@@ -60,6 +62,8 @@ NATIVE_RUNTIME_SOURCE_PATHS = tuple(sorted((
     "tools/release_engineering/stage2_broker_service.py",
     "tools/release_engineering/stage2_deployment.py",
     "tools/release_engineering/stage2_journal.py",
+    "tools/release_engineering/stage2_local_authorization.py",
+    "tools/release_engineering/stage2_local_broker_entrypoint.py",
     "tools/release_engineering/stage2_protocol.py",
     "tools/release_engineering/stage2_release_archive.py",
     "tools/release_engineering/stage2_release_install.py",
@@ -72,8 +76,11 @@ NATIVE_DEPLOYMENT_PATHS = tuple(sorted((
     "deploy/stage2/r21-wheel-manifest.json",
     "deploy/systemd/vixana-stage2-broker.service",
     "deploy/systemd/vixana-stage2-broker.socket",
+    "deploy/systemd/vixana-stage2-local-broker.service",
+    "deploy/systemd/vixana-stage2-local-broker.socket",
     "deploy/systemd/vixana-stage2.slice",
     "deploy/tmpfiles/vixana-stage2-broker.conf",
+    "deploy/tmpfiles/vixana-stage2-local-broker.conf",
     "docs/engineering/recovery/STAGE2_NATIVE_FEDORA_CONFIG.json",
 )))
 NATIVE_HOST_TOOL_PATHS = tuple(sorted((

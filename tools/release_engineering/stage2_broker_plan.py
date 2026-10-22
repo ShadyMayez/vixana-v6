@@ -38,7 +38,7 @@ class FrozenBrokerPolicy:
     worker_uid: int
     worker_gid: int
     owner_uid: int
-    supervisor_public_key_hex: str
+    supervisor_public_key_hex: str | None
     source_manifest_sha256: str
     dependency_lock_sha256: str
     deployed_python_sha256: str
@@ -50,6 +50,7 @@ class FrozenBrokerPolicy:
     supervisor_inbox: Path
     broker_journal: Path
     enabled: bool = False
+    authorization_mode: str = "ED25519_PINNED_PUBLIC_KEY"
 
     def validate(self) -> None:
         if (type(self.enabled) is not bool
@@ -60,7 +61,16 @@ class FrozenBrokerPolicy:
             raise PermissionError("Broker identities must be distinct non-root UIDs")
         if type(self.fold_plan_digests) is not tuple or len(self.fold_plan_digests) != 3:
             raise PermissionError("Exactly three frozen fold plan identities required")
-        for value in (self.supervisor_public_key_hex, self.source_manifest_sha256,
+        if self.authorization_mode not in {
+                "ED25519_PINNED_PUBLIC_KEY", "LOCAL_ROOT_POLICY_PEER"}:
+            raise PermissionError("unknown broker authorization mode")
+        if self.authorization_mode == "ED25519_PINNED_PUBLIC_KEY":
+            if (type(self.supervisor_public_key_hex) is not str
+                    or not _HEX64.fullmatch(self.supervisor_public_key_hex)):
+                raise PermissionError("Ed25519 broker policy requires a 32-byte public key")
+        elif self.supervisor_public_key_hex is not None:
+            raise PermissionError("local broker policy must not carry a public key")
+        for value in (self.source_manifest_sha256,
                       self.dependency_lock_sha256, self.deployed_python_sha256,
                       self.activation_digest,
                       *self.fold_plan_digests):
