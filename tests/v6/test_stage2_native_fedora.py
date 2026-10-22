@@ -40,8 +40,10 @@ from tools.release_engineering.stage2_native_fedora import (
 from tools.release_engineering.stage2_native_installation import (
     NATIVE_COMPLETE_PATHS,
     NATIVE_DEPLOYMENT_PATHS,
+    NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS,
     NATIVE_HOST_TOOL_PATHS,
     NATIVE_INSTALL_DECISION_V2,
+    NATIVE_LOCAL_RUNTIME_SOURCE_PATHS,
     NATIVE_RUNTIME_SOURCE_PATHS,
     NativeInstallationAuthorization,
     build_native_installation_manifest,
@@ -552,10 +554,25 @@ class NativeFedoraInstallationClosureTests(unittest.TestCase):
             proposal["measured_inactive_configuration"]["canonical_json"]
             ["supervisor_public_key_hex"])
         destinations = {row["path"]: row for row in proposal["destinations"]}
+        runtime_destinations = {
+            path.removeprefix("/opt/vixana-stage2/release/")
+            for path in destinations
+            if path.startswith("/opt/vixana-stage2/release/")
+            and path.endswith(".py")
+        }
         self.assertEqual(
-            len([path for path in destinations
-                 if path.startswith("/opt/vixana-stage2/release/")
-                 and path.endswith(".py")]), 19)
+            runtime_destinations, set(NATIVE_LOCAL_RUNTIME_SOURCE_PATHS))
+        self.assertEqual(
+            set(NATIVE_LOCAL_RUNTIME_SOURCE_PATHS)
+            - set(NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS),
+            {
+                "tools/release_engineering/stage2_local_authorization.py",
+                "tools/release_engineering/stage2_local_broker_entrypoint.py",
+            })
+        self.assertEqual(len(NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS), 19)
+        self.assertEqual(len(runtime_destinations), 21)
+        self.assertEqual(
+            set(NATIVE_RUNTIME_SOURCE_PATHS), runtime_destinations)
         self.assertFalse(destinations[
             "/etc/vixana-stage2/supervisor-ed25519.pub"]
             ["required_for_inactive_install"])

@@ -39,14 +39,13 @@ _HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 
 # Only the inactive broker is installed.  The genuine worker payload remains a
-# separately reviewed Priority-B qualification artifact.  These are the
-# complete local import closures of the historical and explicit candidate
-# Python entrypoints.
-NATIVE_RUNTIME_ENTRYPOINTS = (
+# separately reviewed Priority-B qualification artifact.  Keep the historical
+# release contract explicit so the local-authorization release can add its two
+# modules without broadening the original 19-member allowlist in place.
+NATIVE_HISTORICAL_RUNTIME_ENTRYPOINTS = (
     "tools/release_engineering/stage2_broker_service.py",
-    "tools/release_engineering/stage2_local_broker_entrypoint.py",
 )
-NATIVE_RUNTIME_SOURCE_PATHS = tuple(sorted((
+NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS = tuple(sorted((
     "backend/__init__.py",
     "backend/automl/__init__.py",
     "backend/automl/v6/__init__.py",
@@ -62,13 +61,22 @@ NATIVE_RUNTIME_SOURCE_PATHS = tuple(sorted((
     "tools/release_engineering/stage2_broker_service.py",
     "tools/release_engineering/stage2_deployment.py",
     "tools/release_engineering/stage2_journal.py",
-    "tools/release_engineering/stage2_local_authorization.py",
-    "tools/release_engineering/stage2_local_broker_entrypoint.py",
     "tools/release_engineering/stage2_protocol.py",
     "tools/release_engineering/stage2_release_archive.py",
     "tools/release_engineering/stage2_release_install.py",
     "tools/release_engineering/stage2_resource_profile.py",
 )))
+NATIVE_LOCAL_RUNTIME_ENTRYPOINTS = (
+    "tools/release_engineering/stage2_broker_service.py",
+    "tools/release_engineering/stage2_local_broker_entrypoint.py",
+)
+NATIVE_LOCAL_RUNTIME_SOURCE_PATHS = tuple(sorted(
+    NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS + (
+        "tools/release_engineering/stage2_local_authorization.py",
+        "tools/release_engineering/stage2_local_broker_entrypoint.py",
+    )))
+NATIVE_RUNTIME_ENTRYPOINTS = NATIVE_LOCAL_RUNTIME_ENTRYPOINTS
+NATIVE_RUNTIME_SOURCE_PATHS = NATIVE_LOCAL_RUNTIME_SOURCE_PATHS
 NATIVE_DEPLOYMENT_PATHS = tuple(sorted((
     "deploy/selinux/vixana_stage2.fc",
     "deploy/selinux/vixana_stage2.te",
