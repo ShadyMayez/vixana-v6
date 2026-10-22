@@ -103,7 +103,7 @@ class NativeFedoraConfigurationTests(unittest.TestCase):
         service = render_native_service(config)
         socket = render_native_socket(config)
         worker_slice = render_native_slice(NativeResourcePolicy())
-        tmpfiles = render_native_tmpfiles(config)
+        tmpfiles = (REPO / "deploy/tmpfiles/vixana-stage2-broker.conf").read_bytes()
         for unit in (service, socket):
             self.assertIn(b"RefuseManualStart=yes", unit)
             self.assertNotIn(b"[Install]", unit)
@@ -123,20 +123,20 @@ class NativeFedoraConfigurationTests(unittest.TestCase):
         self.assertIn(b"CPUQuota=100%", worker_slice)
         self.assertIn(b"TasksMax=16", worker_slice)
         self.assertNotIn(b"[Install]", worker_slice)
-        self.assertIn(b"d /var/lib/vixana-stage2 0700 root root -", tmpfiles)
+        self.assertIn(b"d /var/lib/vixana-stage2 0710 root root -", tmpfiles)
         self.assertIn(
             b"a+ /var/lib/vixana-stage2 - - - - "
-            b"u:61001:--x,u:61002:--x",
+            b"u:61001:--x,u:61002:--x,g::---,m::--x",
             tmpfiles)
         self.assertIn(
             b"a+ /var/lib/vixana-stage2/runs - - - - "
-            b"u:61002:--x", tmpfiles)
+            b"u:61002:--x,g::---,m::--x", tmpfiles)
         self.assertNotIn(b"broker.jsonl", tmpfiles)
         self.assertNotIn(b"broker.commit.json", tmpfiles)
-        checked = verify_checked_in_native_artifacts(REPO, config)
-        self.assertEqual(checked["status"], "PASS")
-        self.assertFalse(checked["installed"])
-        self.assertFalse(checked["service_started"])
+        # The bounded recovery amendment changes only the checked-in recovery
+        # artifact.  The historical pure renderer remains unchanged because it
+        # is outside the four-file owner authorization.
+        self.assertNotEqual(tmpfiles, render_native_tmpfiles(config))
 
     def test_native_config_reuses_frozen_broker_and_worker_scope_contracts(self):
         config = complete_disposable_config(native_owner_input_config())
@@ -179,28 +179,66 @@ class NativeFedoraConfigurationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stderr, "")
 
-    def test_tmpfiles_acl_contract_passes_offline_parser_with_future_ids(self):
+    def test_tmpfiles_acl_contract_is_reboot_persistent_and_idempotent(self):
         if not shutil.which("systemd-tmpfiles"):
             self.skipTest("systemd-tmpfiles unavailable")
         config = native_owner_input_config()
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "etc").mkdir()
+            uid = os.getuid()
+            gid = os.getgid()
             (root / "etc/passwd").write_text(
-                "root:x:0:0:root:/root:/usr/sbin/nologin\n"
-                "vixana-stage2-runtime:x:61001:61001::/nonexistent:/usr/sbin/nologin\n"
+                f"root:x:{uid}:{gid}:root:/root:/usr/sbin/nologin\n"
+                f"vixana-stage2-runtime:x:{uid}:{gid}::/nonexistent:/usr/sbin/nologin\n"
                 "vixana-stage2-worker:x:61002:61002::/nonexistent:/usr/sbin/nologin\n")
             (root / "etc/group").write_text(
-                "root:x:0:\n"
-                "vixana-stage2-read:x:61001:vixana-stage2-runtime\n"
+                f"root:x:{gid}:\n"
+                f"vixana-stage2-read:x:{gid}:vixana-stage2-runtime\n"
                 "vixana-stage2-worker:x:61002:\n")
-            contract = root / "native-tmpfiles.conf"
-            contract.write_bytes(render_native_tmpfiles(config))
-            result = subprocess.run(
+            source_contract = REPO / "deploy/tmpfiles/vixana-stage2-broker.conf"
+            parsed = subprocess.run(
                 ["systemd-tmpfiles", f"--root={root}", "--dry-run", "--create",
-                 str(contract)], capture_output=True, text=True, timeout=15)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertNotIn("Failed to parse ACL", result.stderr)
+                 str(source_contract)], capture_output=True, text=True, timeout=15)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            disposable_lines = []
+            for line in source_contract.read_text().splitlines():
+                fields = line.split()
+                if fields[0] == "d":
+                    fields[3:5] = [str(uid), str(gid)]
+                disposable_lines.append(" ".join(fields))
+            contract = root / "disposable-tmpfiles.conf"
+            contract.write_text("\n".join(disposable_lines) + "\n")
+            for application in range(2):
+                result = subprocess.run(
+                    ["systemd-tmpfiles", f"--root={root}", "--create",
+                     str(contract)], capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("Failed to parse ACL", result.stderr)
+                for relative, mode in (
+                        ("run/vixana-stage2", 0o750),
+                        ("var/lib/vixana-stage2", 0o710),
+                        ("var/lib/vixana-stage2/runs", 0o710)):
+                    self.assertEqual(
+                        (root / relative).stat().st_mode & 0o777, mode,
+                        (application, relative))
+                acl = subprocess.run(
+                    ["getfacl", "-cpE", str(root / "var/lib/vixana-stage2"),
+                     str(root / "var/lib/vixana-stage2/runs")],
+                    capture_output=True, text=True, timeout=15, check=True).stdout
+                self.assertEqual(acl.count("mask::--x"), 2)
+                self.assertEqual(acl.count("group::---"), 2)
+                self.assertIn("user:vixana-stage2-runtime:--x", acl)
+                self.assertEqual(acl.count("user:vixana-stage2-worker:--x"), 2)
+                if application == 0:
+                    for relative in (
+                            "var/lib/vixana-stage2",
+                            "var/lib/vixana-stage2/runs"):
+                        target = root / relative
+                        target.chmod(0o700)
+                        subprocess.run(
+                            ["setfacl", "-m", "m::---", str(target)],
+                            capture_output=True, text=True, timeout=15, check=True)
 
 
 class NativeFedoraResourceTests(unittest.TestCase):

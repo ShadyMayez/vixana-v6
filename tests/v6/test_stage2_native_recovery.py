@@ -79,6 +79,15 @@ def packet() -> dict:
             "old_cil_sha256": OLD_POLICY_CIL_SHA256,
             "semantic_delta": validate_corrected_policy_semantics(te, cil),
         },
+        "tmpfiles_contract": {
+            "source": recovery._TMPFILES_SOURCE,
+            "destination": recovery._TMPFILES_DESTINATION,
+            "old_sha256": recovery.OLD_TMPFILES_SHA256,
+            "corrected_sha256": sha(
+                (REPO / recovery._TMPFILES_SOURCE).read_bytes()),
+            "semantic_contract": recovery.validate_tmpfiles_contract(
+                (REPO / recovery._TMPFILES_SOURCE).read_bytes()),
+        },
         "permitted_operations": list(recovery._PERMITTED_OPERATIONS),
         "policy_destinations": {
             "te": "/opt/vixana-stage2/release/policy/vixana_stage2.te",
@@ -133,7 +142,11 @@ def observation(auth: RecoveryAuthority, *, corrected: bool = False) -> dict:
         "units_inactive": True,
         "units_not_enabled": True,
         "vixana_processes_absent": True,
-        "runtime_directory_state": "EXACT",
+        "runtime_directory_state": "EXACT" if corrected else "ABSENT",
+        "tmpfiles_file_sha256": auth.packet["tmpfiles_contract"][
+            "corrected_sha256" if corrected else "old_sha256"],
+        "tmpfiles_repair_paths": (
+            [] if corrected else list(recovery._TMPFILES_REPAIR_PATHS)),
         "active_policy_cil_sha256": (
             policy["cil_sha256"] if corrected else policy["old_cil_sha256"]),
         "policy_file_sha256": {
@@ -169,18 +182,28 @@ class FixtureBackend:
         self.current["active_policy_cil_sha256"] = self.auth.packet["corrected_policy"]["cil_sha256"]
         self._step("install_policy")
 
+    def active_policy_cil_sha256(self):
+        self._step("verify_active_policy")
+        return self.current["active_policy_cil_sha256"]
+
     def install_policy_source(self, source, destination, mode):
         key = destination.rsplit(".", 1)[-1]
         self.current["policy_file_sha256"][key] = self.auth.packet["corrected_policy"][key + "_sha256"]
         self._step("install_" + key)
 
-    def ensure_runtime_directory(self):
-        self.current["runtime_directory_state"] = "EXACT"
-        self._step("ensure_runtime_directory")
-
     def restore_labels(self, paths):
         self.current["label_mismatch_count"] = 0
         self._step("restore_labels")
+
+    def install_tmpfiles_source(self, source):
+        self.current["tmpfiles_file_sha256"] = self.auth.packet[
+            "tmpfiles_contract"]["corrected_sha256"]
+        self._step("install_tmpfiles")
+
+    def reconcile_tmpfiles(self):
+        self.current["runtime_directory_state"] = "EXACT"
+        self.current["tmpfiles_repair_paths"] = []
+        self._step("reconcile_tmpfiles")
 
     def new_avc_denials(self):
         return list(self.current["new_avc_denials"])
@@ -219,7 +242,8 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         self.pp = root / "vixana_stage2.pp"
         self.te = root / "vixana_stage2.te"
         self.fc = root / "vixana_stage2.fc"
-        for path in (self.pp, self.te, self.fc):
+        self.tmpfiles = root / "vixana-stage2-broker.conf"
+        for path in (self.pp, self.te, self.fc, self.tmpfiles):
             path.write_bytes(b"fixture")
 
     def tearDown(self):
@@ -229,15 +253,22 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         backend = FixtureBackend(self.auth)
         result = execute_authorized_recovery(
             self.auth, backend=backend, policy_package=self.pp,
-            policy_te=self.te, policy_fc=self.fc)
+            policy_te=self.te, policy_fc=self.fc,
+            tmpfiles_source=self.tmpfiles)
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
         self.assertFalse(result["service_started"])
         self.assertNotIn("start", " ".join(backend.operations))
         self.assertNotIn("install_fc", backend.operations)
+        expected_order = [
+            "install_policy", "verify_active_policy", "install_te", "install_pp",
+            "restore_labels", "install_tmpfiles", "reconcile_tmpfiles",
+        ]
+        self.assertEqual(backend.operations, expected_order)
         count = len(backend.operations)
         repeated = execute_authorized_recovery(
             self.auth, backend=backend, policy_package=self.pp,
-            policy_te=self.te, policy_fc=self.fc)
+            policy_te=self.te, policy_fc=self.fc,
+            tmpfiles_source=self.tmpfiles)
         self.assertTrue(repeated["operations_skipped_as_already_complete"])
         self.assertEqual(len(backend.operations), count)
 
@@ -246,36 +277,71 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "interruption"):
             execute_authorized_recovery(
                 self.auth, backend=backend, policy_package=self.pp,
-                policy_te=self.te, policy_fc=self.fc)
+                policy_te=self.te, policy_fc=self.fc,
+                tmpfiles_source=self.tmpfiles)
         self.assertEqual(
             validate_recovery_observation(self.auth, backend.observe(self.auth), final=False),
             "POLICY_REPLACED_SOURCE_PENDING")
         result = execute_authorized_recovery(
             self.auth, backend=backend, policy_package=self.pp,
-            policy_te=self.te, policy_fc=self.fc)
+            policy_te=self.te, policy_fc=self.fc,
+            tmpfiles_source=self.tmpfiles)
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
+        self.assertEqual(backend.operations.count("install_policy"), 1)
 
-    def test_absent_volatile_runtime_directory_is_recreated_before_relabel(self):
+    def test_every_mutating_step_is_retry_safe_after_interruption(self):
+        for interrupted in (
+                "restore_labels", "install_tmpfiles", "reconcile_tmpfiles"):
+            with self.subTest(interrupted=interrupted):
+                backend = FixtureBackend(self.auth, interrupt_after=interrupted)
+                with self.assertRaisesRegex(RuntimeError, "interruption"):
+                    execute_authorized_recovery(
+                        self.auth, backend=backend, policy_package=self.pp,
+                        policy_te=self.te, policy_fc=self.fc,
+                        tmpfiles_source=self.tmpfiles)
+                result = execute_authorized_recovery(
+                    self.auth, backend=backend, policy_package=self.pp,
+                    policy_te=self.te, policy_fc=self.fc,
+                    tmpfiles_source=self.tmpfiles)
+                self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
+                self.assertEqual(backend.operations.count("install_policy"), 1)
+                self.assertEqual(backend.operations.count("install_tmpfiles"), 1)
+                self.assertEqual(backend.operations.count("reconcile_tmpfiles"), 1)
+
+    def test_policy_activation_is_verified_before_any_following_mutation(self):
+        backend = FixtureBackend(self.auth)
+        backend.active_policy_cil_sha256 = lambda: self.auth.packet[
+            "corrected_policy"]["old_cil_sha256"]
+        with self.assertRaisesRegex(PermissionError, "did not become active"):
+            execute_authorized_recovery(
+                self.auth, backend=backend, policy_package=self.pp,
+                policy_te=self.te, policy_fc=self.fc,
+                tmpfiles_source=self.tmpfiles)
+        self.assertEqual(backend.operations, ["install_policy"])
+
+    def test_absent_volatile_runtime_directory_is_recreated_by_tmpfiles_after_relabel(self):
         backend = FixtureBackend(self.auth)
         backend.current["runtime_directory_state"] = "ABSENT"
         result = execute_authorized_recovery(
             self.auth, backend=backend, policy_package=self.pp,
-            policy_te=self.te, policy_fc=self.fc)
+            policy_te=self.te, policy_fc=self.fc,
+            tmpfiles_source=self.tmpfiles)
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
-        self.assertIn("ensure_runtime_directory", backend.operations)
+        self.assertIn("reconcile_tmpfiles", backend.operations)
         self.assertLess(
-            backend.operations.index("ensure_runtime_directory"),
-            backend.operations.index("restore_labels"))
+            backend.operations.index("restore_labels"),
+            backend.operations.index("reconcile_tmpfiles"))
         already_corrected = FixtureBackend(self.auth)
         already_corrected.current = observation(self.auth, corrected=True)
         already_corrected.current["runtime_directory_state"] = "ABSENT"
         result = execute_authorized_recovery(
             self.auth, backend=already_corrected, policy_package=self.pp,
-            policy_te=self.te, policy_fc=self.fc)
+            policy_te=self.te, policy_fc=self.fc,
+            tmpfiles_source=self.tmpfiles)
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
         self.assertEqual(
             already_corrected.operations,
-            ["ensure_runtime_directory", "restore_labels"])
+            ["verify_active_policy", "reconcile_tmpfiles"])
 
     def test_drift_metadata_extra_file_policy_substitution_and_avc_fail_closed(self):
         fields = (
@@ -298,6 +364,22 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         denial["new_avc_denials"] = ["avc: denied"]
         with self.assertRaises(PermissionError):
             validate_recovery_observation(self.auth, denial, final=False)
+        wrong_repair_path = observation(self.auth)
+        wrong_repair_path["tmpfiles_repair_paths"] = ["/etc"]
+        with self.assertRaises(PermissionError):
+            validate_recovery_observation(
+                self.auth, wrong_repair_path, final=False)
+        substituted_tmpfiles = observation(self.auth)
+        substituted_tmpfiles["tmpfiles_file_sha256"] = "8" * 64
+        with self.assertRaises(PermissionError):
+            validate_recovery_observation(
+                self.auth, substituted_tmpfiles, final=False)
+        premature_tmpfiles = observation(self.auth)
+        premature_tmpfiles["tmpfiles_file_sha256"] = self.auth.packet[
+            "tmpfiles_contract"]["corrected_sha256"]
+        with self.assertRaises(PermissionError):
+            validate_recovery_observation(
+                self.auth, premature_tmpfiles, final=False)
 
     def test_activation_or_key_presence_is_refused_before_mutation(self):
         value = observation(self.auth)
@@ -307,7 +389,8 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             execute_authorized_recovery(
                 self.auth, backend=backend, policy_package=self.pp,
-                policy_te=self.te, policy_fc=self.fc)
+                policy_te=self.te, policy_fc=self.fc,
+                tmpfiles_source=self.tmpfiles)
         self.assertEqual(backend.operations, [])
         value = observation(self.auth)
         value["forbidden_paths_absent"] = False
@@ -316,6 +399,18 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
 
 
 class Stage2NativeRecoveryAuthorityTests(unittest.TestCase):
+    def test_tmpfiles_contract_rejects_broader_modes_missing_masks_and_extra_paths(self):
+        raw = (REPO / recovery._TMPFILES_SOURCE).read_bytes()
+        semantics = recovery.validate_tmpfiles_contract(raw)
+        self.assertEqual(semantics["repair_paths"], list(recovery._TMPFILES_REPAIR_PATHS))
+        for changed in (
+                raw.replace(b" 0710 ", b" 0750 ", 1),
+                raw.replace(b",m::--x", b"", 1),
+                raw + b"d /etc/unrelated 0755 root root -\n"):
+            with self.subTest(changed=sha(changed)):
+                with self.assertRaises(PermissionError):
+                    recovery.validate_tmpfiles_contract(changed)
+
     def test_absent_runtime_root_is_the_only_skipped_label_observation(self):
         rows = [
             {"path": "/run/vixana-stage2"},
