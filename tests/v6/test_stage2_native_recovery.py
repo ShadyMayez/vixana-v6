@@ -316,6 +316,17 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
 
 
 class Stage2NativeRecoveryAuthorityTests(unittest.TestCase):
+    def test_absent_runtime_root_is_the_only_skipped_label_observation(self):
+        rows = [
+            {"path": "/run/vixana-stage2"},
+            {"path": "/opt/vixana-stage2/release"},
+        ]
+        self.assertEqual(
+            recovery._observable_label_rows(rows, "ABSENT"),
+            ({"path": "/opt/vixana-stage2/release"},))
+        self.assertEqual(
+            recovery._observable_label_rows(rows, "EXACT"), tuple(rows))
+
     def test_installed_file_digest_accepts_empty_regular_file_only(self):
         with tempfile.TemporaryDirectory() as temporary:
             empty = Path(temporary) / "__init__.py"

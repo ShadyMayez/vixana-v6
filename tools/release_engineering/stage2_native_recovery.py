@@ -170,6 +170,16 @@ def _sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _observable_label_rows(
+        rows: list[dict[str, Any]], runtime_directory_state: str
+        ) -> tuple[dict[str, Any], ...]:
+    """Exclude only the explicitly accepted absent volatile runtime root."""
+    return tuple(
+        row for row in rows
+        if not (runtime_directory_state == "ABSENT"
+                and row.get("path") == _VOLATILE_RUNTIME_ROOT))
+
+
 def _git(repo: Path, *arguments: str) -> str:
     result = subprocess.run(
         ["git", *arguments], cwd=repo, capture_output=True, text=True,
@@ -711,7 +721,8 @@ class FedoraRecoveryBackend:
             for line in ps.splitlines())
         mismatches = 0
         unexpected_labels = []
-        for row in self.baseline["label_mismatches"]:
+        for row in _observable_label_rows(
+                self.baseline["label_mismatches"], runtime_directory_state):
             result = _run(["ls", "-Zd", row["path"]])
             actual = result.split()[0] if result.split() else ""
             actual_type = actual.split(":")[2] if actual.count(":") >= 2 else ""
