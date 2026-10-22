@@ -133,6 +133,7 @@ def observation(auth: RecoveryAuthority, *, corrected: bool = False) -> dict:
         "units_inactive": True,
         "units_not_enabled": True,
         "vixana_processes_absent": True,
+        "runtime_directory_state": "EXACT",
         "active_policy_cil_sha256": (
             policy["cil_sha256"] if corrected else policy["old_cil_sha256"]),
         "policy_file_sha256": {
@@ -172,6 +173,10 @@ class FixtureBackend:
         key = destination.rsplit(".", 1)[-1]
         self.current["policy_file_sha256"][key] = self.auth.packet["corrected_policy"][key + "_sha256"]
         self._step("install_" + key)
+
+    def ensure_runtime_directory(self):
+        self.current["runtime_directory_state"] = "EXACT"
+        self._step("ensure_runtime_directory")
 
     def restore_labels(self, paths):
         self.current["label_mismatch_count"] = 0
@@ -249,6 +254,28 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
             self.auth, backend=backend, policy_package=self.pp,
             policy_te=self.te, policy_fc=self.fc)
         self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
+
+    def test_absent_volatile_runtime_directory_is_recreated_before_relabel(self):
+        backend = FixtureBackend(self.auth)
+        backend.current["runtime_directory_state"] = "ABSENT"
+        result = execute_authorized_recovery(
+            self.auth, backend=backend, policy_package=self.pp,
+            policy_te=self.te, policy_fc=self.fc)
+        self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
+        self.assertIn("ensure_runtime_directory", backend.operations)
+        self.assertLess(
+            backend.operations.index("ensure_runtime_directory"),
+            backend.operations.index("restore_labels"))
+        already_corrected = FixtureBackend(self.auth)
+        already_corrected.current = observation(self.auth, corrected=True)
+        already_corrected.current["runtime_directory_state"] = "ABSENT"
+        result = execute_authorized_recovery(
+            self.auth, backend=already_corrected, policy_package=self.pp,
+            policy_te=self.te, policy_fc=self.fc)
+        self.assertEqual(result["state_after"], "RECOVERED_INACTIVE")
+        self.assertEqual(
+            already_corrected.operations,
+            ["ensure_runtime_directory", "restore_labels"])
 
     def test_drift_metadata_extra_file_policy_substitution_and_avc_fail_closed(self):
         fields = (

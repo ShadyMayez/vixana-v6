@@ -35,10 +35,10 @@ from tools.release_engineering.stage2_native_installation import (
 )
 
 
-RECOVERY_PACKET_SCHEMA = "vixana.stage2.native-selinux-recovery-authorization/1"
-RECOVERY_DECISION = "AUTHORIZE_STAGE2_NATIVE_FEDORA_SELINUX_RECOVERY_1"
-RECOVERY_OBSERVATION_SCHEMA = "vixana.stage2.native-selinux-recovery-observation/1"
-RECOVERY_RESULT_SCHEMA = "vixana.stage2.native-selinux-recovery-result/1"
+RECOVERY_PACKET_SCHEMA = "vixana.stage2.native-selinux-recovery-authorization/2"
+RECOVERY_DECISION = "AUTHORIZE_STAGE2_NATIVE_FEDORA_SELINUX_RECOVERY_2"
+RECOVERY_OBSERVATION_SCHEMA = "vixana.stage2.native-selinux-recovery-observation/2"
+RECOVERY_RESULT_SCHEMA = "vixana.stage2.native-selinux-recovery-result/2"
 
 V3_DECISION = "AUTHORIZE_STAGE2_NATIVE_FEDORA_INACTIVE_INSTALLATION_3"
 V3_PACKET_SHA256 = "7c295c1007b66ec2137261c92f3130824398e90d494422e92956bdfcac804997"
@@ -91,6 +91,7 @@ _UNITS = (
     "vixana-stage2-broker.service",
     "vixana-stage2-broker.socket",
 )
+_VOLATILE_RUNTIME_ROOT = "/run/vixana-stage2"
 _RECOVERY_SOURCE_PATHS = (
     "deploy/selinux/vixana_stage2.te",
     "deploy/selinux/vixana_stage2.fc",
@@ -103,12 +104,13 @@ _PERMITTED_OPERATIONS = (
     "replace priority-400 vixana_stage2 module with exact corrected PP",
     "replace only the installed TE and PP policy evidence with corrected bytes",
     "leave the byte-identical FC evidence in place",
+    "recreate only an absent /run/vixana-stage2 directory as root:vixana-stage2-read mode 0750 after corrected policy activation",
     "restore default SELinux contexts only on the eight exact Vixana roots",
     "perform read-only identity, byte, metadata, ACL, dependency, label, AVC and unit verification",
 )
 _STILL_PROHIBITED = (
     "account or group creation, deletion or modification",
-    "runtime, dependency, configuration, unit or tmpfiles reinstallation",
+    "release-runtime, dependency, configuration, unit or tmpfiles reinstallation",
     "service or socket enablement or start",
     "supervisor public or private key creation or installation",
     "protected journal, anchor, socket, worker, coordinator, dataset, token or fit operation",
@@ -116,7 +118,8 @@ _STILL_PROHIBITED = (
 )
 _STOP_CONDITIONS = (
     "SELinux remains Enforcing",
-    "any installed-byte, identity, metadata, ACL or dependency drift",
+    "any installed-byte, identity, non-volatile metadata, ACL or dependency drift",
+    "/run/vixana-stage2 is neither absent nor exact root:vixana-stage2-read mode 0750",
     "any active or enabled Vixana unit or Vixana process",
     "any forbidden path present",
     "any substituted policy byte or unexpected active module semantics",
@@ -139,6 +142,8 @@ class RecoveryBackend(Protocol):
     def install_policy(self, package: Path) -> None: ...
 
     def install_policy_source(self, source: Path, destination: str, mode: str) -> None: ...
+
+    def ensure_runtime_directory(self) -> None: ...
 
     def restore_labels(self, paths: tuple[str, ...]) -> None: ...
 
@@ -475,7 +480,8 @@ def validate_recovery_observation(
         "metadata_exact", "acls_exact", "dependencies_exact", "release_inventory_exact",
         "forbidden_paths_absent", "units_inactive", "units_not_enabled",
         "vixana_processes_absent", "active_policy_cil_sha256", "policy_file_sha256",
-        "label_mismatch_count", "unexpected_labels", "new_avc_denials",
+        "runtime_directory_state", "label_mismatch_count", "unexpected_labels",
+        "new_avc_denials",
         "protected_journal_accessed", "physical_fit_authority",
     }
     if set(observation) != required:
@@ -483,6 +489,7 @@ def validate_recovery_observation(
     if (observation["selinux_mode"] != "Enforcing"
             or observation["physical_fit_authority"] != 0
             or observation["protected_journal_accessed"] is not False
+            or observation["runtime_directory_state"] not in {"ABSENT", "EXACT"}
             or any(observation[name] is not True for name in (
                 "identities_exact", "immutable_bytes_exact", "metadata_exact",
                 "acls_exact", "dependencies_exact", "release_inventory_exact",
@@ -508,12 +515,14 @@ def validate_recovery_observation(
         if (active != policy["cil_sha256"]
                 or files != {"te": policy["te_sha256"], "fc": policy["fc_sha256"],
                              "pp": policy["pp_sha256"]}
+                or observation["runtime_directory_state"] != "EXACT"
                 or observation["label_mismatch_count"] != 0):
             raise PermissionError("recovery postcondition incomplete")
         return "RECOVERED_INACTIVE"
     if (active == policy["cil_sha256"]
             and files["te"] == policy["te_sha256"]
             and files["pp"] == policy["pp_sha256"]
+            and observation["runtime_directory_state"] == "EXACT"
             and observation["label_mismatch_count"] == 0):
         return "RECOVERED_INACTIVE"
     if active == policy["old_cil_sha256"]:
@@ -544,7 +553,10 @@ def execute_authorized_recovery(
         if before["policy_file_sha256"]["pp"] == policy["old_pp_sha256"]:
             backend.install_policy_source(
                 policy_package, _POLICY_DESTINATIONS["pp"], "0444")
-        if before["label_mismatch_count"]:
+        if before["runtime_directory_state"] == "ABSENT":
+            backend.ensure_runtime_directory()
+        if (before["label_mismatch_count"]
+                or before["runtime_directory_state"] == "ABSENT"):
             backend.restore_labels(_RELABEL_ROOTS)
     denials = backend.new_avc_denials()
     if denials:
@@ -620,6 +632,7 @@ class FedoraRecoveryBackend:
         mutable = set(_POLICY_DESTINATIONS.values())
         immutable_exact = True
         metadata_exact = True
+        runtime_directory_state = "ABSENT"
         expected_release_files = set()
         for path, row in baseline_files.items():
             target = Path(path)
@@ -636,11 +649,17 @@ class FedoraRecoveryBackend:
                 expected_release_files.add(path)
         for row in self.baseline["directories"]:
             target = Path(row["path"])
+            if (row["path"] == _VOLATILE_RUNTIME_ROOT
+                    and not target.exists() and not target.is_symlink()):
+                continue
             info = target.stat(follow_symlinks=False)
-            if (target.is_symlink() or not stat.S_ISDIR(info.st_mode)
-                    or info.st_uid != row["uid"] or info.st_gid != row["gid"]
-                    or f"{stat.S_IMODE(info.st_mode):04o}" != row["mode"]):
+            exact = (not target.is_symlink() and stat.S_ISDIR(info.st_mode)
+                     and info.st_uid == row["uid"] and info.st_gid == row["gid"]
+                     and f"{stat.S_IMODE(info.st_mode):04o}" == row["mode"])
+            if not exact:
                 metadata_exact = False
+            if row["path"] == _VOLATILE_RUNTIME_ROOT and exact:
+                runtime_directory_state = "EXACT"
         observed_release_files = {
             str(path) for path in Path("/opt/vixana-stage2/release").rglob("*")
             if path.is_file() and not path.is_symlink()}
@@ -702,7 +721,10 @@ class FedoraRecoveryBackend:
                 mismatches += 1
             elif actual_type != expected:
                 unexpected_labels.append({"path": row["path"], "type": actual_type})
-        dry_run = _run(["restorecon", "-nRFv", *_RELABEL_ROOTS], timeout=600)
+        existing_roots = tuple(
+            path for path in _RELABEL_ROOTS
+            if Path(path).exists() and not Path(path).is_symlink())
+        dry_run = _run(["restorecon", "-nRFv", *existing_roots], timeout=600)
         mismatches = max(mismatches, len([
             line for line in dry_run.splitlines() if line.strip()]))
         return {
@@ -720,6 +742,7 @@ class FedoraRecoveryBackend:
             "units_inactive": units_inactive,
             "units_not_enabled": units_not_enabled,
             "vixana_processes_absent": process_absent,
+            "runtime_directory_state": runtime_directory_state,
             "active_policy_cil_sha256": _sha(self._active_cil()),
             "policy_file_sha256": {
                 name: self._file_digest(path)
@@ -739,6 +762,19 @@ class FedoraRecoveryBackend:
             return
         _run(["install", "-o", "root", "-g", "root", "-m", mode,
               str(source), destination])
+
+    def ensure_runtime_directory(self) -> None:
+        target = Path(_VOLATILE_RUNTIME_ROOT)
+        if target.exists() or target.is_symlink():
+            info = target.stat(follow_symlinks=False)
+            read_group = grp.getgrnam("vixana-stage2-read").gr_gid
+            if (target.is_symlink() or not stat.S_ISDIR(info.st_mode)
+                    or info.st_uid != 0 or info.st_gid != read_group
+                    or stat.S_IMODE(info.st_mode) != 0o750):
+                raise PermissionError("volatile runtime directory is not exact")
+            return
+        _run(["install", "-d", "-o", "root", "-g", "vixana-stage2-read",
+              "-m", "0750", _VOLATILE_RUNTIME_ROOT])
 
     def restore_labels(self, paths: tuple[str, ...]) -> None:
         _run(["restorecon", "-RF", *paths], timeout=600)
