@@ -145,11 +145,15 @@ class RecoveryBackend(Protocol):
     def new_avc_denials(self) -> list[str]: ...
 
 
-def _bounded_regular_bytes(path: Path, limit: int = MAX_PACKET_BYTES) -> bytes:
+def _bounded_regular_bytes(
+        path: Path, limit: int = MAX_PACKET_BYTES, *,
+        allow_empty: bool = False) -> bytes:
     path = Path(path)
     info = path.stat(follow_symlinks=False)
+    minimum = 0 if allow_empty else 1
     if (path.is_symlink() or not stat.S_ISREG(info.st_mode)
-            or info.st_nlink != 1 or not 0 < info.st_size <= limit):
+            or info.st_nlink != 1
+            or not minimum <= info.st_size <= limit):
         raise PermissionError("bounded regular single-link input required")
     raw = path.read_bytes()
     if len(raw) != info.st_size:
@@ -587,7 +591,10 @@ class FedoraRecoveryBackend:
 
     @staticmethod
     def _file_digest(path: str) -> str:
-        return _sha(_bounded_regular_bytes(Path(path), 64 * 1024 * 1024))
+        # Committed Python package initializers may legitimately be empty.
+        # Packet, policy, and evidence inputs retain the non-empty default.
+        return _sha(_bounded_regular_bytes(
+            Path(path), 64 * 1024 * 1024, allow_empty=True))
 
     @staticmethod
     def _active_cil() -> bytes:

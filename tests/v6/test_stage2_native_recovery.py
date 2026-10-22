@@ -289,6 +289,16 @@ class Stage2NativeRecoveryStateMachineTests(unittest.TestCase):
 
 
 class Stage2NativeRecoveryAuthorityTests(unittest.TestCase):
+    def test_installed_file_digest_accepts_empty_regular_file_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            empty = Path(temporary) / "__init__.py"
+            empty.write_bytes(b"")
+            self.assertEqual(
+                recovery.FedoraRecoveryBackend._file_digest(str(empty)),
+                sha(b""))
+            with self.assertRaises(PermissionError):
+                recovery._bounded_regular_bytes(empty)
+
     def test_missing_malformed_and_self_consistent_authority_are_rejected(self):
         value = packet()
         raw = recovery_proposal_bytes(value)
