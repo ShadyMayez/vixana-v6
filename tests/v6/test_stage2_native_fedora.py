@@ -133,10 +133,7 @@ class NativeFedoraConfigurationTests(unittest.TestCase):
             b"u:61002:--x,g::---,m::--x", tmpfiles)
         self.assertNotIn(b"broker.jsonl", tmpfiles)
         self.assertNotIn(b"broker.commit.json", tmpfiles)
-        # The bounded recovery amendment changes only the checked-in recovery
-        # artifact.  The historical pure renderer remains unchanged because it
-        # is outside the four-file owner authorization.
-        self.assertNotEqual(tmpfiles, render_native_tmpfiles(config))
+        self.assertEqual(tmpfiles, render_native_tmpfiles(config))
 
     def test_native_config_reuses_frozen_broker_and_worker_scope_contracts(self):
         config = complete_disposable_config(native_owner_input_config())
