@@ -50,6 +50,35 @@ class Stage3BenchmarkReadinessTests(unittest.TestCase):
                 first.metric_by_family, fit_allowed=True,
             )
 
+    def test_b0_plan_rejects_substituted_task_identity(self):
+        tasks = proposed_b0_registry()
+        substituted = (
+            tasks[0].__class__(
+                "binary_classification", "OpenML", 999, "substitute", 1, 999,
+                "class", "openml-task-999-official-cv", "roc_auc", "unreviewed",
+            ),
+            *tasks[1:],
+        )
+        with self.assertRaisesRegex(BenchmarkContractError, "exact B0 task registry"):
+            DryRunBenchmarkPlan(
+                substituted, ("VIXANA_CORE",), self.budget(),
+                {task.family: task.metric for task in substituted},
+            )
+
+    def test_b0_plan_digest_is_stable_after_input_map_mutation(self):
+        tasks = proposed_b0_registry()
+        metrics = {task.family: task.metric for task in tasks}
+        comparators = ["VIXANA_CORE"]
+        plan = DryRunBenchmarkPlan(tasks, comparators, self.budget(), metrics)
+        original_digest = plan.digest
+        metrics["binary_classification"] = "arbitrary"
+        comparators.append("VIXANA_SEMANTIC")
+        self.assertEqual(plan.digest, original_digest)
+        self.assertEqual(plan.comparators, ("VIXANA_CORE",))
+        self.assertEqual(plan.metric_by_family["binary_classification"], "roc_auc")
+        with self.assertRaises(TypeError):
+            plan.metric_by_family["binary_classification"] = "arbitrary"
+
     def test_historical_72_fit_proposal_and_budget_overflow_are_refused(self):
         summary = historical_fit_proposal_summary(candidates=8, folds=3, tasks=3)
         self.assertEqual(summary["primitive_fits_per_task"], 24)

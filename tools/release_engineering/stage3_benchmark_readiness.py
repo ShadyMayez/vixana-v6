@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
+from types import MappingProxyType
 from typing import Mapping, Sequence
 
 
@@ -233,17 +234,21 @@ class DryRunBenchmarkPlan:
     execute_allowed: bool = False
 
     def __post_init__(self) -> None:
-        if tuple(task.family for task in self.tasks) != ALLOWED_FAMILIES:
-            raise BenchmarkContractError("B0 requires binary, multiclass, regression order")
-        if not self.comparators or len(set(self.comparators)) != len(self.comparators):
+        if self.tasks != proposed_b0_registry():
+            raise BenchmarkContractError("B0 requires the exact B0 task registry")
+        comparators = tuple(self.comparators)
+        if not comparators or len(set(comparators)) != len(comparators):
             raise BenchmarkContractError("unique comparator list required")
-        if any(name not in ALLOWED_COMPARATORS for name in self.comparators):
+        if any(name not in ALLOWED_COMPARATORS for name in comparators):
             raise BenchmarkContractError("unapproved comparator")
         expected_metrics = {task.family: task.metric for task in self.tasks}
-        if dict(self.metric_by_family) != expected_metrics:
+        metrics = dict(self.metric_by_family)
+        if metrics != expected_metrics:
             raise BenchmarkContractError("metric normalization does not match task registry")
         if self.download_allowed or self.fit_allowed or self.execute_allowed:
             raise BenchmarkExecutionRefused("safe benchmark plan cannot authorize live work")
+        object.__setattr__(self, "comparators", comparators)
+        object.__setattr__(self, "metric_by_family", MappingProxyType(metrics))
 
     @property
     def digest(self) -> str:
