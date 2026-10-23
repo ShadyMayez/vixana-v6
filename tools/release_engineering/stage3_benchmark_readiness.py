@@ -18,6 +18,7 @@ TASK_SCHEMA = "vixana.stage3.benchmark-task/1"
 PLAN_SCHEMA = "vixana.stage3.benchmark-dry-run/1"
 FAILURE_SCHEMA = "vixana.stage3.benchmark-failure/1"
 LADDER_SCHEMA = "vixana.stage3.benchmark-ladder/1"
+COMPARISON_SLOT_SCHEMA = "vixana.stage3.benchmark-comparison-slot/1"
 
 MAX_PRIMITIVE_FITS_PER_EXPERIMENT = 24
 CURRENT_AUTHORIZED_PHYSICAL_FITS = 0
@@ -256,7 +257,7 @@ class DryRunBenchmarkPlan:
             "schema": PLAN_SCHEMA,
             "tasks": [task.primitive() for task in self.tasks],
             "comparators": list(self.comparators),
-            "budget": self.budget.__dict__,
+            "budget": dict(self.budget.__dict__),
             "metric_by_family": dict(self.metric_by_family),
             "download_allowed": False,
             "fit_allowed": False,
@@ -308,4 +309,58 @@ def build_safe_b0_dry_run(
         comparators=tuple(comparators),
         budget=budget,
         metric_by_family={task.family: task.metric for task in tasks},
+    )
+
+
+@dataclass(frozen=True)
+class DryRunComparisonSlot:
+    """One inert, identity-bound B0 task/comparator assignment."""
+
+    plan: DryRunBenchmarkPlan
+    task: ProspectiveTask
+    comparator: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.plan, DryRunBenchmarkPlan):
+            raise BenchmarkContractError("comparison slot requires a B0 dry-run plan")
+        if self.task not in self.plan.tasks:
+            raise BenchmarkContractError("comparison slot task is outside its B0 plan")
+        if self.comparator not in self.plan.comparators:
+            raise BenchmarkContractError("comparison slot comparator is outside its B0 plan")
+
+    @property
+    def budget(self) -> NormalizedBudget:
+        return self.plan.budget
+
+    @property
+    def plan_digest(self) -> str:
+        return self.plan.digest
+
+    def primitive(self) -> dict[str, object]:
+        return {
+            "schema": COMPARISON_SLOT_SCHEMA,
+            "plan_digest": self.plan_digest,
+            "task": self.task.primitive(),
+            "comparator": self.comparator,
+            "budget": dict(self.budget.__dict__),
+            "download_allowed": False,
+            "fit_allowed": False,
+            "execute_allowed": False,
+        }
+
+    @property
+    def digest(self) -> str:
+        return _digest(self.primitive())
+
+
+def build_safe_b0_comparison_matrix(
+    plan: DryRunBenchmarkPlan,
+) -> tuple[DryRunComparisonSlot, ...]:
+    """Expand a validated B0 plan without resolving data or launching work."""
+    if not isinstance(plan, DryRunBenchmarkPlan):
+        raise BenchmarkContractError("comparison matrix requires a B0 dry-run plan")
+    return tuple(
+        DryRunComparisonSlot(plan, task, comparator)
+        for task in plan.tasks
+        for comparator in plan.comparators
     )

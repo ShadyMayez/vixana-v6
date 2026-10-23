@@ -10,8 +10,10 @@ from tools.release_engineering.stage3_benchmark_readiness import (
     BenchmarkContractError,
     BenchmarkExecutionRefused,
     DryRunBenchmarkPlan,
+    DryRunComparisonSlot,
     FailureRecord,
     NormalizedBudget,
+    build_safe_b0_comparison_matrix,
     build_safe_b0_dry_run,
     benchmark_ladder,
     historical_fit_proposal_summary,
@@ -78,6 +80,54 @@ class Stage3BenchmarkReadinessTests(unittest.TestCase):
         self.assertEqual(plan.metric_by_family["binary_classification"], "roc_auc")
         with self.assertRaises(TypeError):
             plan.metric_by_family["binary_classification"] = "arbitrary"
+
+    def test_b0_comparison_matrix_covers_every_exact_pair_with_matched_budget(self):
+        plan = build_safe_b0_dry_run(budget=self.budget())
+        slots = build_safe_b0_comparison_matrix(plan)
+        self.assertEqual(len(slots), len(plan.tasks) * len(plan.comparators))
+        self.assertEqual(
+            [(slot.task.task_id, slot.comparator) for slot in slots],
+            [(task.task_id, comparator)
+             for task in plan.tasks for comparator in plan.comparators],
+        )
+        self.assertEqual(len({slot.digest for slot in slots}), len(slots))
+        for slot in slots:
+            payload = slot.primitive()
+            self.assertEqual(payload["plan_digest"], plan.digest)
+            self.assertEqual(payload["task"]["metric"], slot.task.metric)
+            self.assertEqual(payload["task"]["split_id"], slot.task.split_id)
+            self.assertEqual(payload["budget"], plan.budget.__dict__)
+            self.assertEqual(payload["task"]["admission_status"], "UNADMITTED")
+            self.assertFalse(payload["download_allowed"])
+            self.assertFalse(payload["fit_allowed"])
+            self.assertFalse(payload["execute_allowed"])
+        self.assertEqual(
+            [slot.digest for slot in slots],
+            [slot.digest for slot in build_safe_b0_comparison_matrix(plan)],
+        )
+        original_digest = slots[0].digest
+        exported = slots[0].primitive()
+        exported["budget"]["seed"] = -1
+        self.assertEqual(slots[0].digest, original_digest)
+        self.assertEqual(slots[0].budget.seed, plan.budget.seed)
+
+    def test_b0_comparison_matrix_rejects_unbound_or_substituted_inputs(self):
+        plan = build_safe_b0_dry_run(
+            budget=self.budget(), comparators=("VIXANA_CORE", "VIXANA_SEMANTIC"),
+        )
+        self.assertEqual(len(build_safe_b0_comparison_matrix(plan)), 6)
+        with self.assertRaises(BenchmarkContractError):
+            build_safe_b0_comparison_matrix(object())
+        with self.assertRaises(BenchmarkContractError):
+            DryRunComparisonSlot(plan, plan.tasks[0], "UNAPPROVED")
+        with self.assertRaises(BenchmarkContractError):
+            DryRunComparisonSlot(object(), plan.tasks[0], "VIXANA_CORE")
+        substituted = plan.tasks[0].__class__(
+            "binary_classification", "OpenML", 999, "substitute", 1, 999,
+            "class", "openml-task-999-official-cv", "roc_auc", "unreviewed",
+        )
+        with self.assertRaises(BenchmarkContractError):
+            DryRunComparisonSlot(plan, substituted, "VIXANA_CORE")
 
     def test_historical_72_fit_proposal_and_budget_overflow_are_refused(self):
         summary = historical_fit_proposal_summary(candidates=8, folds=3, tasks=3)
