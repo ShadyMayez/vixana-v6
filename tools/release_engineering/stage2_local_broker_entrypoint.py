@@ -13,11 +13,9 @@ from pathlib import Path
 import socket
 from typing import Any
 
-from dataclasses import replace
-
 from .stage2_broker_service import LocalBrokerService
 from .stage2_broker_adapter import InertDispatchRecorder
-from .stage2_deployment import load_deployment_config
+from .stage2_deployment import load_deployment_config, run_live_preflight
 from .stage2_journal import ProtectedBrokerJournal
 from .stage2_local_authorization import (
     LOCAL_AUTHORIZATION_MODE, LOCAL_AUTHORIZATION_ROOT, LOCAL_LEDGER_ROOT,
@@ -52,11 +50,14 @@ def _adopt_listener() -> socket.socket:
 
 def run_once() -> dict[str, Any]:
     deployment = load_deployment_config(CONFIG_PATH)
-    historical = deployment.policy()
-    if historical.supervisor_public_key_hex is not None:
+    if deployment.supervisor_public_key_hex is not None:
         raise PermissionError("local candidate cannot carry the historical public key")
-    policy = replace(historical, authorization_mode=LOCAL_AUTHORIZATION_MODE,
-                     supervisor_public_key_hex=None)
+    preflight = run_live_preflight(
+        deployment, service_unit=None, socket_unit=None,
+        authorized=True, local_candidate=True)
+    if preflight["status"] != "PASS":
+        raise PermissionError("local candidate installed-byte preflight refused activation")
+    policy = deployment.local_policy()
     authorization = load_root_local_authorization()
     ledger = LocalAuthorizationLedger.open_production(authorization)
     try:

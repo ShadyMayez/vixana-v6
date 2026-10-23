@@ -15,7 +15,8 @@ from tools.release_engineering.stage2_broker_adapter import (
 from tools.release_engineering.stage2_broker_service import LocalBrokerService
 from tools.release_engineering.stage2_journal import ProtectedBrokerJournal
 from tools.release_engineering.stage2_local_authorization import (
-    LOCAL_AUTHORIZATION_MODE, LOCAL_SOCKET_PATH, LocalAuthorizationLedger, LocalAuthorizationRecord,
+    LOCAL_AUTHORIZATION_MODE, LOCAL_SOCKET_PATH, MAX_AUTH_TTL_MS,
+    LocalAuthorizationLedger, LocalAuthorizationRecord,
     LocalAuthorizationVerifier, local_policy_identity,
     LocalBrokerConfig, _load_local_authorization_at,
 )
@@ -45,6 +46,7 @@ class LocalAuthorizationTests(unittest.TestCase):
             dependency_lock_sha256=self.policy.dependency_lock_sha256,
             activation_digest=self.policy.activation_digest,
             fold_plan_digests=self.policy.fold_plan_digests,
+            issued_at_ms=NOW_MS,
             expires_at_ms=NOW_MS + 1000,
         )
         self.temp = tempfile.TemporaryDirectory()
@@ -182,6 +184,37 @@ class LocalAuthorizationTests(unittest.TestCase):
         tampered = self.authorization.to_bytes().replace(b'"attempt_limit":1', b'"attempt_limit":2')
         with self.assertRaises(PermissionError):
             LocalAuthorizationRecord.from_bytes(tampered)
+
+    def test_authorization_lifetime_is_bounded_and_clock_validated(self):
+        exact = replace(
+            self.authorization,
+            expires_at_ms=self.authorization.issued_at_ms + MAX_AUTH_TTL_MS)
+        exact.validate()
+        exact.validate(now_ms=exact.expires_at_ms - 1)
+        with self.assertRaises(PermissionError):
+            exact.validate(now_ms=exact.expires_at_ms)
+        with self.assertRaises(PermissionError):
+            exact.validate(now_ms=exact.issued_at_ms - 1)
+        with self.assertRaises(PermissionError):
+            replace(exact, expires_at_ms=exact.issued_at_ms + MAX_AUTH_TTL_MS + 1).validate()
+        with self.assertRaises(PermissionError):
+            replace(exact, expires_at_ms=exact.issued_at_ms).validate()
+
+    def test_malformed_or_future_issued_timestamp_fails_closed(self):
+        value = self.authorization.to_mapping()
+        value["issued_at_ms"] = "1000000"
+        with self.assertRaises(PermissionError):
+            LocalAuthorizationRecord.from_bytes(
+                json.dumps(value, separators=(",", ":"), sort_keys=True).encode() + b"\n")
+        missing = self.authorization.to_mapping()
+        del missing["issued_at_ms"]
+        with self.assertRaises(PermissionError):
+            LocalAuthorizationRecord.from_bytes(
+                json.dumps(missing, separators=(",", ":"), sort_keys=True).encode() + b"\n")
+        future = replace(self.authorization, issued_at_ms=NOW_MS + 1,
+                         expires_at_ms=NOW_MS + 1001)
+        with self.assertRaises(PermissionError):
+            future.validate(now_ms=NOW_MS)
 
     def test_local_service_wiring_requires_explicit_activation_and_no_key(self):
         service_policy = replace(self.policy, enabled=True)

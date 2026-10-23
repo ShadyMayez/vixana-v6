@@ -49,6 +49,18 @@ SUPERVISOR_PUBLIC_KEY_PATH = CONFIG_ROOT / 'supervisor-ed25519.pub'
 SOURCE_MANIFEST_PATH = PROTECTED_RELEASE_ROOT / 'manifests/source.json'
 DEPENDENCY_MANIFEST_PATH = PROTECTED_RELEASE_ROOT / 'manifests/dependencies.json'
 JOURNAL_MOUNT_POINT = Path('/var/lib/vixana-stage2')
+LOCAL_BROKER_SERVICE_NAME = 'vixana-stage2-local-broker.service'
+LOCAL_BROKER_SOCKET_NAME = 'vixana-stage2-local-broker.socket'
+LOCAL_BROKER_TMPFILES_NAME = 'vixana-stage2-local-broker.conf'
+LOCAL_BROKER_SERVICE_PATH = SYSTEMD_ROOT / LOCAL_BROKER_SERVICE_NAME
+LOCAL_BROKER_SOCKET_UNIT_PATH = SYSTEMD_ROOT / LOCAL_BROKER_SOCKET_NAME
+LOCAL_BROKER_TMPFILES_PATH = TMPFILES_ROOT / LOCAL_BROKER_TMPFILES_NAME
+# These are immutable source identities for the reviewed local candidate
+# artifacts.  Tests bind them back to the checked-in deployment bytes.
+LOCAL_BROKER_SERVICE_SHA256 = '7c00956d4b8b3aede7de83ada0bd039d44d1ab154dfed130efbfe7c3e0951b51'
+LOCAL_BROKER_SOCKET_SHA256 = 'a7a7e826c3d484ae72cd361f255e89f3faa16d228f89d077ba5fe893ba556f0b'
+LOCAL_BROKER_TMPFILES_SHA256 = '7d40f20bfc968eb6e5fa4ece97cb3bec35353dd64d0d4b744c9540ebd6624c23'
+LOCAL_PREFLIGHT_SCHEMA = 'vixana.stage2.local-broker-live-preflight/1'
 REQUIRED_JOURNAL_MOUNT_OPTIONS = ('nodev', 'noexec', 'nosuid')
 DISALLOWED_JOURNAL_FILESYSTEMS = ('9p', 'cifs', 'fuse', 'nfs', 'nfs4', 'overlay', 'tmpfs')
 MAX_CONFIG_BYTES = 65_536
@@ -90,6 +102,18 @@ _LIVE_OBSERVATION_FIELDS = {
     'systemd_fragment_path', 'systemd_socket_fragment_path', 'journal_mount',
     'os_release', 'virtualization', 'public_key_file_metadata',
     'public_key_hex', 'effective_capabilities_zero',
+    'bounding_capabilities_zero', 'no_new_privileges', 'seccomp_filter',
+    'journal_mount_metadata',
+}
+_LOCAL_LIVE_OBSERVATION_FIELDS = {
+    'linux', 'af_unix', 'so_peercred', 'systemd', 'systemd_run', 'cgroup_v2',
+    'broker_identity', 'source_manifest_sha256', 'dependency_manifest_sha256',
+    'python_sha256', 'journal_parent_metadata', 'socket_parent_metadata',
+    'journal_files_metadata', 'installed_service_unit_sha256',
+    'installed_socket_unit_sha256', 'installed_tmpfiles_sha256',
+    'systemd_fragment_path', 'systemd_socket_fragment_path', 'journal_mount',
+    'os_release', 'virtualization', 'supervisor_public_key_absent',
+    'activation_enabled', 'activation_digest', 'effective_capabilities_zero',
     'bounding_capabilities_zero', 'no_new_privileges', 'seccomp_filter',
     'journal_mount_metadata',
 }
@@ -253,8 +277,10 @@ class DeploymentConfig:
         self.validate_structure()
         return canonical_bytes(self.to_mapping()) + b'\n'
 
-    def unresolved_fields(self) -> tuple[str, ...]:
-        return tuple(name for name in _OWNER_FIELDS if getattr(self, name) is None)
+    def unresolved_fields(self, *, local_candidate: bool = False) -> tuple[str, ...]:
+        fields = tuple(name for name in _OWNER_FIELDS
+                       if not (local_candidate and name == 'supervisor_public_key_hex'))
+        return tuple(name for name in fields if getattr(self, name) is None)
 
     def validate_structure(self) -> None:
         if (type(self.activation_enabled) is not bool
@@ -335,9 +361,9 @@ class DeploymentConfig:
                 or self.journal_mount_point != JOURNAL_MOUNT_POINT):
             raise PermissionError('journal mount point does not contain protected run parent')
 
-    def require_complete(self) -> None:
+    def require_complete(self, *, local_candidate: bool = False) -> None:
         self.validate_structure()
-        missing = self.unresolved_fields()
+        missing = self.unresolved_fields(local_candidate=local_candidate)
         if missing:
             raise PermissionError('deployment configuration unresolved: ' + ','.join(missing))
         if (self.broker_uid != 0 or self.broker_gid != 0):
@@ -350,6 +376,24 @@ class DeploymentConfig:
             raise PermissionError('supervisor, worker and owner UIDs must be distinct')
         if self.socket_gid != self.supervisor_gid:
             raise PermissionError('broker socket access group must equal supervisor GID')
+
+    def local_policy(self) -> FrozenBrokerPolicy:
+        """Build the explicit keyless policy without weakening the historical path."""
+        self.require_complete(local_candidate=True)
+        if self.supervisor_public_key_hex is not None:
+            raise PermissionError('local broker configuration must omit the historical public key')
+        policy = FrozenBrokerPolicy(
+            self.supervisor_uid, self.supervisor_gid, self.worker_uid,
+            self.worker_gid, self.owner_uid, None,
+            self.source_manifest_sha256, self.dependency_lock_sha256,
+            self.deployed_python_sha256, self.activation_digest,
+            self.fold_plan_digests, self.release_root, self.python_path,
+            self.run_parent, self.supervisor_inbox, self.broker_journal,
+            enabled=self.activation_enabled,
+            authorization_mode='LOCAL_ROOT_POLICY_PEER',
+        )
+        policy.validate()
+        return policy
 
     def policy(self) -> FrozenBrokerPolicy:
         self.require_complete()
@@ -622,22 +666,30 @@ def load_deployment_config(path: Path) -> DeploymentConfig:
     return config
 
 
-def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
-                       socket_unit: bytes,
-                       authorized: bool = False) -> dict[str, Any]:
+def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes | None,
+                       socket_unit: bytes | None,
+                       authorized: bool = False,
+                       local_candidate: bool = False) -> dict[str, Any]:
     """Inspect only explicit deployment paths after separate authorization."""
     if authorized is not True:
         raise PermissionError('live deployment preflight is not authorized')
+    if local_candidate:
+        config.require_complete(local_candidate=True)
+        observations = collect_live_observations(config, local_candidate=True)
+        return evaluate_local_live_preflight(config, observations=observations)
     config.require_complete()
+    if type(service_unit) is not bytes or type(socket_unit) is not bytes:
+        raise PermissionError('historical live preflight requires rendered unit bytes')
     observations = collect_live_observations(config)
     return evaluate_live_preflight(config, service_unit=service_unit,
                                    socket_unit=socket_unit,
                                    observations=observations)
 
 
-def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
+def collect_live_observations(config: DeploymentConfig, *,
+                              local_candidate: bool = False) -> dict[str, Any]:
     """Perform the read-only host inspection used only by authorized preflight."""
-    config.require_complete()
+    config.require_complete(local_candidate=local_candidate)
     observations: dict[str, Any] = {
         'linux': sys.platform.startswith('linux'),
         'af_unix': hasattr(socket, 'AF_UNIX'),
@@ -650,9 +702,6 @@ def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
         'virtualization': _detect_virtualization(),
     }
     observations.update(_process_security_observation())
-    public_key_hex, public_key_metadata = _read_public_key(config.supervisor_public_key_path)
-    observations['public_key_hex'] = public_key_hex
-    observations['public_key_file_metadata'] = public_key_metadata
     for label, path, expected in (
         ('source_manifest', config.source_manifest_path, config.source_manifest_sha256),
         ('dependency_manifest', config.dependency_manifest_path, config.dependency_lock_sha256),
@@ -674,6 +723,26 @@ def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
         and socket_parent.st_gid == config.socket_gid
         and stat.S_IMODE(socket_parent.st_mode) == 0o750)
     observations['journal_files_metadata'] = _journal_pair_metadata(config)
+    observations['journal_mount'] = _mount_observation(config.run_parent)
+    if local_candidate:
+        observations['supervisor_public_key_absent'] = _path_absent(
+            config.supervisor_public_key_path)
+        observations['activation_enabled'] = config.activation_enabled
+        observations['activation_digest'] = config.activation_digest
+        observations['installed_service_unit_sha256'] = _bounded_regular_sha256(
+            LOCAL_BROKER_SERVICE_PATH, limit=1024 * 1024)
+        observations['installed_socket_unit_sha256'] = _bounded_regular_sha256(
+            LOCAL_BROKER_SOCKET_UNIT_PATH, limit=1024 * 1024)
+        observations['installed_tmpfiles_sha256'] = _bounded_regular_sha256(
+            LOCAL_BROKER_TMPFILES_PATH, limit=1024 * 1024)
+        observations['systemd_fragment_path'] = _systemd_fragment_path(
+            LOCAL_BROKER_SERVICE_NAME)
+        observations['systemd_socket_fragment_path'] = _systemd_fragment_path(
+            LOCAL_BROKER_SOCKET_NAME)
+        return observations
+    public_key_hex, public_key_metadata = _read_public_key(config.supervisor_public_key_path)
+    observations['public_key_hex'] = public_key_hex
+    observations['public_key_file_metadata'] = public_key_metadata
     unit_path = SYSTEMD_ROOT / config.service_name
     observations['installed_service_unit_sha256'] = _bounded_regular_sha256(
         unit_path, limit=1024 * 1024)
@@ -685,8 +754,63 @@ def collect_live_observations(config: DeploymentConfig) -> dict[str, Any]:
     observations['systemd_fragment_path'] = _systemd_fragment_path(config.service_name)
     observations['systemd_socket_fragment_path'] = _systemd_fragment_path(
         systemd_socket_unit_name(config))
-    observations['journal_mount'] = _mount_observation(config.run_parent)
     return observations
+
+
+def evaluate_local_live_preflight(config: DeploymentConfig, *,
+                                  observations: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate the keyless candidate against exact installed-byte identities."""
+    config.require_complete(local_candidate=True)
+    if config.supervisor_public_key_hex is not None:
+        raise PermissionError('local candidate configuration carries a historical public key')
+    if type(observations) is not dict or set(observations) != _LOCAL_LIVE_OBSERVATION_FIELDS:
+        raise PermissionError('local live preflight observation fields missing or unexpected')
+    checks = {
+        name: observations[name] is True for name in (
+            'linux', 'af_unix', 'so_peercred', 'systemd', 'systemd_run',
+            'cgroup_v2', 'broker_identity', 'journal_parent_metadata',
+            'socket_parent_metadata', 'journal_files_metadata',
+            'journal_mount_metadata', 'effective_capabilities_zero',
+            'bounding_capabilities_zero', 'no_new_privileges', 'seccomp_filter',
+            'supervisor_public_key_absent', 'activation_enabled')
+    }
+    checks.update({
+        'source_manifest_identity': (
+            observations['source_manifest_sha256'] == config.source_manifest_sha256),
+        'dependency_manifest_identity': (
+            observations['dependency_manifest_sha256'] == config.dependency_lock_sha256),
+        'python_identity': observations['python_sha256'] == config.deployed_python_sha256,
+        'activation_identity': observations['activation_digest'] == config.activation_digest,
+        'installed_local_service_unit': (
+            observations['installed_service_unit_sha256'] == LOCAL_BROKER_SERVICE_SHA256),
+        'installed_local_socket_unit': (
+            observations['installed_socket_unit_sha256'] == LOCAL_BROKER_SOCKET_SHA256),
+        'installed_local_tmpfiles': (
+            observations['installed_tmpfiles_sha256'] == LOCAL_BROKER_TMPFILES_SHA256),
+        'systemd_fragment_path': (
+            observations['systemd_fragment_path'] == str(LOCAL_BROKER_SERVICE_PATH)),
+        'systemd_socket_fragment_path': (
+            observations['systemd_socket_fragment_path'] == str(LOCAL_BROKER_SOCKET_UNIT_PATH)),
+    })
+    mount = observations['journal_mount']
+    if type(mount) is not dict or set(mount) != {
+            'mount_point', 'filesystem_type', 'options', 'options_sha256'}:
+        raise PermissionError('malformed local journal mount observation')
+    checks['journal_mount'] = (
+        mount['mount_point'] == str(config.journal_mount_point)
+        and mount['filesystem_type'] == config.expected_filesystem_type
+        and _journal_filesystem_allowed(mount['filesystem_type'])
+        and type(mount['options']) is list
+        and all(type(value) is str for value in mount['options'])
+        and set(REQUIRED_JOURNAL_MOUNT_OPTIONS).issubset(mount['options'])
+        and mount['options_sha256'] == config.expected_mount_options_sha256)
+    status = 'PASS' if all(checks.values()) else 'REFUSED'
+    return {
+        'schema': LOCAL_PREFLIGHT_SCHEMA, 'status': status, 'checks': checks,
+        'observations': observations, 'service_unit_sha256': LOCAL_BROKER_SERVICE_SHA256,
+        'socket_unit_sha256': LOCAL_BROKER_SOCKET_SHA256,
+        'protected_journal_contents_read': False, 'service_started': False,
+    }
 
 
 def evaluate_live_preflight(config: DeploymentConfig, *, service_unit: bytes,
@@ -866,6 +990,17 @@ def _read_public_key(path: Path) -> tuple[str, bool]:
     if not metadata or re.fullmatch(rb'[0-9a-f]{64}\n', raw) is None:
         raise PermissionError('pinned public-key file invalid')
     return raw[:-1].decode('ascii'), True
+
+
+def _path_absent(path: Path) -> bool:
+    """Return true only when the fixed path has no directory entry."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    except OSError as exc:
+        raise PermissionError('fixed path absence could not be verified') from exc
+    return False
 
 
 def _process_security_observation() -> dict[str, bool]:

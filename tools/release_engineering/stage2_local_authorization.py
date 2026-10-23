@@ -29,8 +29,8 @@ from .stage2_protocol import (
 )
 
 
-LOCAL_AUTH_SCHEMA = "vixana.stage2.local-root-authorization/1"
-LOCAL_LEDGER_SCHEMA = "vixana.stage2.local-authorization-ledger/1"
+LOCAL_AUTH_SCHEMA = "vixana.stage2.local-root-authorization/2"
+LOCAL_LEDGER_SCHEMA = "vixana.stage2.local-authorization-ledger/2"
 LOCAL_AUTHORIZATION_MODE = "LOCAL_ROOT_POLICY_PEER"
 LOCAL_OPERATION = "PARK_FROZEN_FOLD"
 LOCAL_AUTHORIZATION_ROOT = Path("/etc/vixana-stage2")
@@ -113,6 +113,7 @@ class LocalAuthorizationRecord:
     dependency_lock_sha256: str
     activation_digest: str
     fold_plan_digests: tuple[str, str, str]
+    issued_at_ms: int
     expires_at_ms: int
     operation: str = LOCAL_OPERATION
     attempt_limit: int = 1
@@ -128,6 +129,7 @@ class LocalAuthorizationRecord:
             "dependency_lock_sha256": self.dependency_lock_sha256,
             "activation_digest": self.activation_digest,
             "fold_plan_digests": list(self.fold_plan_digests),
+            "issued_at_ms": self.issued_at_ms,
             "expires_at_ms": self.expires_at_ms,
             "operation": self.operation,
             "attempt_limit": self.attempt_limit,
@@ -165,7 +167,8 @@ class LocalAuthorizationRecord:
             authorization_id="1" * 32, operator_uid=1, operator_gid=1,
             broker_policy_sha256="1" * 64, source_manifest_sha256="1" * 64,
             dependency_lock_sha256="1" * 64, activation_digest="1" * 64,
-            fold_plan_digests=("1" * 64,) * 3, expires_at_ms=1).to_mapping())
+            fold_plan_digests=("1" * 64,) * 3, issued_at_ms=1,
+            expires_at_ms=2).to_mapping())
         if type(value) is not dict or set(value) != fields or value.get("schema") != LOCAL_AUTH_SCHEMA:
             raise PermissionError("local authorization record fields mismatch")
         try:
@@ -177,6 +180,7 @@ class LocalAuthorizationRecord:
                 dependency_lock_sha256=value["dependency_lock_sha256"],
                 activation_digest=value["activation_digest"],
                 fold_plan_digests=tuple(value["fold_plan_digests"]),
+                issued_at_ms=value["issued_at_ms"],
                 expires_at_ms=value["expires_at_ms"], operation=value["operation"],
                 attempt_limit=value["attempt_limit"],
             )
@@ -187,7 +191,7 @@ class LocalAuthorizationRecord:
             raise PermissionError("local authorization record digest or canonical bytes mismatch")
         return record
 
-    def validate(self) -> None:
+    def validate(self, *, now_ms: int | None = None) -> None:
         if (type(self.authorization_id) is not str
                 or _HEX32.fullmatch(self.authorization_id) is None
                 or self.authorization_id == "0" * 32):
@@ -203,9 +207,17 @@ class LocalAuthorizationRecord:
                 raise PermissionError("local authorization contains an invalid digest")
         if (type(self.fold_plan_digests) is not tuple
                 or len(self.fold_plan_digests) != 3
-                or type(self.expires_at_ms) is not int or self.expires_at_ms <= 0
+                or type(self.issued_at_ms) is not int or self.issued_at_ms <= 0
+                or type(self.expires_at_ms) is not int
+                or self.expires_at_ms <= self.issued_at_ms
+                or self.expires_at_ms - self.issued_at_ms > MAX_AUTH_TTL_MS
                 or self.operation != LOCAL_OPERATION or self.attempt_limit != 1):
             raise PermissionError("local authorization bounds are invalid")
+        if now_ms is not None:
+            if type(now_ms) is not int or now_ms < 0:
+                raise PermissionError("local authorization clock value is invalid")
+            if not self.issued_at_ms <= now_ms < self.expires_at_ms:
+                raise PermissionError("local authorization is not currently valid")
 
 
 def _required_open_flags(*, directory: bool = False, write: bool = False) -> int:
@@ -494,6 +506,7 @@ class LocalAuthorizationLedger:
         if (not _HEX64.fullmatch(request_sha256) or type(peer_uid) is not int
                 or peer_uid <= 0 or type(now_ms) is not int or now_ms <= 0):
             raise PermissionError("invalid local authorization consumption identity")
+        self.authorization.validate(now_ms=now_ms)
         fd = os.open(self.LOCK, _required_open_flags(), dir_fd=self._dir_fd)
         try:
             _validate_regular_fd(fd, uid=self._expected_uid, gid=self._expected_gid,
@@ -555,8 +568,7 @@ class LocalAuthorizationVerifier:
             raise PermissionError("local operator peer mismatch")
         if local_policy_identity(policy) != self.authorization.broker_policy_sha256:
             raise PermissionError("local broker policy identity mismatch")
-        if type(now_ms) is not int or now_ms < 0 or now_ms >= self.authorization.expires_at_ms:
-            raise PermissionError("local authorization expired")
+        self.authorization.validate(now_ms=now_ms)
         if type(envelope) is not dict or set(envelope) != LOCAL_REQUEST_KEYS:
             raise PermissionError("local request fields mismatch")
         if (envelope["schema_version"] != "vixana.v6.stage2.root-broker/1"

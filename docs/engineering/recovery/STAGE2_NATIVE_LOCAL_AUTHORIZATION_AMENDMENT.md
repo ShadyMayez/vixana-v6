@@ -19,7 +19,10 @@ The candidate broker uses `LOCAL_ROOT_POLICY_PEER` authorization:
 3. A root-owned one-time authorization record binds one operation, one policy
    identity, one expiry and one attempt. The request carries the exact record
    identity and all source/activation digests.
-4. A durable ledger transitions `AVAILABLE → PENDING → CONSUMED` under an
+4. A root-created authorization record carries canonical `issued_at_ms` and
+   `expires_at_ms` values, with `0 < expires_at_ms - issued_at_ms <= 60,000`.
+   The verifier and ledger reject expired or future-dated records. A durable
+   ledger transitions `AVAILABLE → PENDING → CONSUMED` under an
    exclusive file lock. Production state is fixed at
    `/var/lib/vixana-stage2/authorization`; every directory and regular file is
    opened relative to descriptor-validated, no-follow directory handles, with
@@ -33,6 +36,14 @@ The candidate broker uses `LOCAL_ROOT_POLICY_PEER` authorization:
 The local candidate has no public-key field and never reads the existing PEM
 files. The historical `ED25519_PINNED_PUBLIC_KEY` verifier remains available
 for old packets and audit replay.
+
+Before loading the local authorization or opening the protected journal, the
+local entrypoint performs the mandatory local live preflight. It rehashes the
+configured source manifest, dependency manifest and interpreter, checks the
+exact source-bound local systemd service/socket and tmpfiles identities, checks
+the applicable activation digest and fragment paths, and requires the
+supervisor public-key path to remain absent. Any missing, replaced or mismatched
+artifact refuses activation.
 
 The production policy loader uses only the fixed
 `/etc/vixana-stage2/local-authorization.json` record. It traverses
