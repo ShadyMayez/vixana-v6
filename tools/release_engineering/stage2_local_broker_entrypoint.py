@@ -15,7 +15,9 @@ from typing import Any
 
 from .stage2_broker_service import LocalBrokerService
 from .stage2_broker_adapter import InertDispatchRecorder
-from .stage2_deployment import load_deployment_config, run_live_preflight
+from .stage2_deployment import (
+    load_native_active_config, run_native_active_preflight,
+)
 from .stage2_journal import ProtectedBrokerJournal
 from .stage2_local_authorization import (
     LOCAL_AUTHORIZATION_MODE, LOCAL_AUTHORIZATION_ROOT, LOCAL_LEDGER_ROOT,
@@ -49,12 +51,10 @@ def _adopt_listener() -> socket.socket:
 
 
 def run_once() -> dict[str, Any]:
-    deployment = load_deployment_config(CONFIG_PATH)
+    deployment = load_native_active_config(CONFIG_PATH)
     if deployment.supervisor_public_key_hex is not None:
         raise PermissionError("local candidate cannot carry the historical public key")
-    preflight = run_live_preflight(
-        deployment, service_unit=None, socket_unit=None,
-        authorized=True, local_candidate=True)
+    preflight = run_native_active_preflight(deployment, authorized=True)
     if preflight["status"] != "PASS":
         raise PermissionError("local candidate installed-byte preflight refused activation")
     policy = deployment.local_policy()

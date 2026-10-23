@@ -6,10 +6,13 @@ authorized operation and is never performed while parsing configuration.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import base64
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
+from pathlib import PurePosixPath
 import re
 import socket
 import stat
@@ -61,6 +64,46 @@ LOCAL_BROKER_SERVICE_SHA256 = '7c00956d4b8b3aede7de83ada0bd039d44d1ab154dfed130e
 LOCAL_BROKER_SOCKET_SHA256 = 'a7a7e826c3d484ae72cd361f255e89f3faa16d228f89d077ba5fe893ba556f0b'
 LOCAL_BROKER_TMPFILES_SHA256 = '7d40f20bfc968eb6e5fa4ece97cb3bec35353dd64d0d4b744c9540ebd6624c23'
 LOCAL_PREFLIGHT_SCHEMA = 'vixana.stage2.local-broker-live-preflight/1'
+NATIVE_ACTIVE_SCHEMA = 'vixana.stage2.native-fedora-active-deployment/1'
+NATIVE_INACTIVE_SCHEMA = 'vixana.stage2.native-fedora-deployment/1'
+NATIVE_ACTIVE_PREFLIGHT_SCHEMA = 'vixana.stage2.native-active-live-preflight/1'
+NATIVE_ACTIVE_FIELDS = frozenset({
+    'schema', 'inactive_config_sha256', 'authorization_operation',
+    'architecture_id', 'architecture_decision', 'target_os_id',
+    'target_os_version_id', 'target_deployment_kind', 'service_name',
+    'config_path', 'broker_uid', 'broker_gid', 'supervisor_uid',
+    'supervisor_gid', 'worker_uid', 'worker_gid', 'owner_uid',
+    'socket_path', 'socket_gid', 'supervisor_public_key_hex',
+    'source_manifest_path', 'source_manifest_sha256',
+    'dependency_manifest_path', 'dependency_lock_sha256',
+    'deployed_python_sha256', 'activation_digest', 'fold_plan_digests',
+    'release_root', 'python_path', 'run_parent', 'supervisor_inbox',
+    'broker_journal', 'broker_anchor', 'journal_root',
+    'journal_filesystem_policy', 'expected_filesystem_type',
+    'resource_policy_sha256', 'selinux_policy_sha256',
+    'selinux_broker_domain', 'selinux_worker_domain', 'activation_enabled',
+    'broker_account_name', 'supervisor_account_name', 'worker_account_name',
+    'administrator_account_name', 'socket_group_name',
+    'supervisor_public_key_path',
+})
+NATIVE_RUNTIME_PATHS = tuple(sorted((
+    'backend/__init__.py', 'backend/automl/__init__.py',
+    'backend/automl/v6/__init__.py', 'backend/automl/v6/authorization.py',
+    'backend/automl/v6/canonical.py', 'backend/automl/v6/contracts.py',
+    'backend/automl/v6/lineage.py', 'backend/automl/v6/metric_registry.py',
+    'backend/automl/v6/policies.py', 'tools/release_engineering/__init__.py',
+    'tools/release_engineering/stage2_broker_adapter.py',
+    'tools/release_engineering/stage2_broker_plan.py',
+    'tools/release_engineering/stage2_broker_service.py',
+    'tools/release_engineering/stage2_deployment.py',
+    'tools/release_engineering/stage2_journal.py',
+    'tools/release_engineering/stage2_local_authorization.py',
+    'tools/release_engineering/stage2_local_broker_entrypoint.py',
+    'tools/release_engineering/stage2_protocol.py',
+    'tools/release_engineering/stage2_release_archive.py',
+    'tools/release_engineering/stage2_release_install.py',
+    'tools/release_engineering/stage2_resource_profile.py',
+)))
 REQUIRED_JOURNAL_MOUNT_OPTIONS = ('nodev', 'noexec', 'nosuid')
 DISALLOWED_JOURNAL_FILESYSTEMS = ('9p', 'cifs', 'fuse', 'nfs', 'nfs4', 'overlay', 'tmpfs')
 MAX_CONFIG_BYTES = 65_536
@@ -664,6 +707,434 @@ def load_deployment_config(path: Path) -> DeploymentConfig:
     if config.config_path != path:
         raise PermissionError('configuration self-path mismatch')
     return config
+
+
+@dataclass(frozen=True)
+class NativeActiveDeploymentConfig:
+    """The separately authorized Fedora-local activation record.
+
+    The 45-field native installation record remains inactive-only.  This
+    distinct schema adds an exact inactive-byte binding and operation.  Its
+    activation digest commits to every other active field, avoiding a
+    self-referential hash while binding the source, dependencies and folds.
+    """
+
+    _items: tuple[tuple[str, Any], ...]
+
+    def __post_init__(self) -> None:
+        if (type(self._items) is not tuple
+                or any(type(row) is not tuple or len(row) != 2
+                       or type(row[0]) is not str
+                       or (type(row[1]) not in (str, int, bool, tuple, type(None)))
+                       for row in self._items)):
+            raise PermissionError('native active configuration representation invalid')
+        value = self.to_mapping()
+        if len(self._items) != len(value) or set(value) != NATIVE_ACTIVE_FIELDS:
+            raise PermissionError('native active configuration fields invalid')
+        self._validate(value)
+
+    @classmethod
+    def from_bytes(cls, raw: bytes) -> 'NativeActiveDeploymentConfig':
+        if type(raw) is not bytes or not 0 < len(raw) <= MAX_CONFIG_BYTES or not raw.endswith(b'\n'):
+            raise PermissionError('bounded canonical native active configuration required')
+        try:
+            value = json.loads(raw[:-1].decode('utf-8'), object_pairs_hook=_unique,
+                               parse_constant=lambda item: (_ for _ in ()).throw(ValueError(item)))
+        except (ValueError, UnicodeError, RecursionError) as exc:
+            raise PermissionError('invalid native active configuration JSON') from exc
+        if (type(value) is not dict or set(value) != NATIVE_ACTIVE_FIELDS
+                or canonical_bytes(value) + b'\n' != raw):
+            raise PermissionError('native active configuration fields or canonical bytes mismatch')
+        cls._validate(value)
+        return cls(tuple(sorted((key, tuple(item) if key == 'fold_plan_digests' else item)
+                                for key, item in value.items())))
+
+    @staticmethod
+    def _validate(value: dict[str, Any]) -> None:
+        fixed = {
+            'schema': NATIVE_ACTIVE_SCHEMA,
+            'authorization_operation': 'PARK_FROZEN_FOLD',
+            'architecture_id': 'VIXANA_V6_STAGE2_NATIVE_FEDORA_1',
+            'architecture_decision': 'APPROVE_STAGE2_NATIVE_FEDORA_ARCHITECTURE',
+            'target_os_id': 'fedora', 'target_os_version_id': '44',
+            'target_deployment_kind': 'native-host',
+            'service_name': LOCAL_BROKER_SERVICE_NAME,
+            'config_path': str(BROKER_CONFIG_PATH),
+            'broker_uid': 0, 'broker_gid': 0,
+            'socket_path': str(SOCKET_ROOT / 'local-broker.sock'),
+            'supervisor_public_key_hex': None,
+            'source_manifest_path': str(SOURCE_MANIFEST_PATH),
+            'dependency_manifest_path': str(DEPENDENCY_MANIFEST_PATH),
+            'release_root': str(PROTECTED_RELEASE_ROOT),
+            'python_path': str(PROTECTED_PYTHON),
+            'run_parent': str(PROTECTED_RUN_PARENT),
+            'supervisor_inbox': str(PROTECTED_SUPERVISOR_INBOX),
+            'broker_journal': str(PROTECTED_BROKER_JOURNAL),
+            'broker_anchor': str(PROTECTED_BROKER_ANCHOR),
+            'journal_root': str(JOURNAL_MOUNT_POINT),
+            'journal_filesystem_policy': 'SAME_HOST_LOCAL_FILESYSTEM_ROOT_OWNED_0700',
+            'selinux_broker_domain': 'system_u:system_r:vixana_stage2_broker_t:s0',
+            'selinux_worker_domain': 'system_u:system_r:vixana_stage2_worker_t:s0',
+            'activation_enabled': True,
+            'broker_account_name': BROKER_ACCOUNT_NAME,
+            'supervisor_account_name': SUPERVISOR_ACCOUNT_NAME,
+            'worker_account_name': WORKER_ACCOUNT_NAME,
+            'administrator_account_name': ADMINISTRATOR_ACCOUNT_NAME,
+            'socket_group_name': SOCKET_GROUP_NAME,
+            'supervisor_public_key_path': str(SUPERVISOR_PUBLIC_KEY_PATH),
+        }
+        if any(value.get(name) != expected or type(value.get(name)) is not type(expected)
+               for name, expected in fixed.items()):
+            raise PermissionError('native active fixed deployment identity mismatch')
+        positive = ('supervisor_uid', 'supervisor_gid', 'worker_uid',
+                    'worker_gid', 'owner_uid', 'socket_gid')
+        if (any(type(value[name]) is not int or value[name] <= 0 for name in positive)
+                or len({value['supervisor_uid'], value['worker_uid'], value['owner_uid']}) != 3
+                or value['socket_gid'] != value['supervisor_gid']):
+            raise PermissionError('native active account identities invalid')
+        digests = ('inactive_config_sha256', 'source_manifest_sha256',
+                   'dependency_lock_sha256', 'deployed_python_sha256',
+                   'activation_digest', 'resource_policy_sha256',
+                   'selinux_policy_sha256')
+        if any(type(value[name]) is not str or _HEX64.fullmatch(value[name]) is None
+               for name in digests):
+            raise PermissionError('native active digest missing or malformed')
+        folds = value['fold_plan_digests']
+        if (type(folds) is not list or len(folds) != 3
+                or any(type(item) is not str or _HEX64.fullmatch(item) is None for item in folds)
+                or len(set(folds)) != 3):
+            raise PermissionError('native active fold identities invalid')
+        if (type(value['expected_filesystem_type']) is not str
+                or re.fullmatch(r'[A-Za-z0-9_.+-]{1,32}', value['expected_filesystem_type']) is None
+                or value['expected_filesystem_type'] in DISALLOWED_JOURNAL_FILESYSTEMS):
+            raise PermissionError('native active filesystem identity invalid')
+        unsigned = dict(value)
+        activation_digest = unsigned.pop('activation_digest')
+        if activation_digest != canonical_digest(unsigned):
+            raise PermissionError('native active activation identity mismatch')
+
+    def to_mapping(self) -> dict[str, Any]:
+        return {key: list(value) if key == 'fold_plan_digests' else value
+                for key, value in self._items}
+
+    def to_bytes(self) -> bytes:
+        return canonical_bytes(self.to_mapping()) + b'\n'
+
+    def __getattr__(self, name: str) -> Any:
+        if name in NATIVE_ACTIVE_FIELDS:
+            value = dict(self._items)[name]
+            if name == 'fold_plan_digests':
+                return tuple(value)
+            if name in ('broker_journal', 'broker_anchor'):
+                return Path(value)
+            return value
+        raise AttributeError(name)
+
+    def local_policy(self) -> FrozenBrokerPolicy:
+        value = self.to_mapping()
+        policy = FrozenBrokerPolicy(
+            value['supervisor_uid'], value['supervisor_gid'], value['worker_uid'],
+            value['worker_gid'], value['owner_uid'], None,
+            value['source_manifest_sha256'], value['dependency_lock_sha256'],
+            value['deployed_python_sha256'], value['activation_digest'],
+            tuple(value['fold_plan_digests']), PROTECTED_RELEASE_ROOT,
+            PROTECTED_PYTHON, PROTECTED_RUN_PARENT, PROTECTED_SUPERVISOR_INBOX,
+            PROTECTED_BROKER_JOURNAL, enabled=True,
+            authorization_mode='LOCAL_ROOT_POLICY_PEER')
+        policy.validate()
+        return policy
+
+
+def load_native_active_config(path: Path) -> NativeActiveDeploymentConfig:
+    """Read only exact root-owned active bytes through the protected directory."""
+    if Path(path) != BROKER_CONFIG_PATH:
+        raise PermissionError('fixed native active configuration path required')
+    parent = path.parent.lstat()
+    if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_gid != 0
+            or stat.S_IMODE(parent.st_mode) != 0o700):
+        raise PermissionError('native active configuration parent metadata invalid')
+    dir_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_gid != 0
+                    or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600
+                    or not 0 < info.st_size <= MAX_CONFIG_BYTES):
+                raise PermissionError('native active configuration metadata invalid')
+            raw = _read_fd_bounded(fd, MAX_CONFIG_BYTES)
+        finally:
+            os.close(fd)
+    finally:
+        os.close(dir_fd)
+    return NativeActiveDeploymentConfig.from_bytes(raw)
+
+
+def _native_root_file_bytes(path: Path, *, limit: int = 2 * 1024 * 1024) -> bytes:
+    """Read a bounded root-controlled regular file without following a link."""
+    if not path.is_absolute() or '..' in path.parts or path == Path('/'):
+        raise PermissionError('native installed file path invalid')
+    current = Path('/')
+    for component in path.parts[1:-1]:
+        current /= component
+        info = current.lstat()
+        if (not stat.S_ISDIR(info.st_mode) or info.st_uid != 0
+                or stat.S_IMODE(info.st_mode) & 0o022):
+            raise PermissionError('native installed file parent is mutable or unsafe')
+    dir_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
+                    or info.st_gid != 0 or info.st_nlink != 1
+                    or stat.S_IMODE(info.st_mode) & 0o022
+                    or not 0 <= info.st_size <= limit):
+                raise PermissionError('native installed file metadata invalid')
+            raw = _read_fd_bounded(fd, limit)
+            if len(raw) != info.st_size:
+                raise PermissionError('native installed file changed during read')
+            return raw
+        finally:
+            os.close(fd)
+    finally:
+        os.close(dir_fd)
+
+
+def _native_selinux_type(path: Path) -> str:
+    try:
+        label = os.getxattr(path, 'security.selinux', follow_symlinks=False)
+        parts = label.rstrip(b'\x00').decode('ascii').split(':')
+    except (OSError, UnicodeError) as exc:
+        raise PermissionError('native SELinux label unreadable') from exc
+    if len(parts) != 4:
+        raise PermissionError('native SELinux label malformed')
+    return parts[2]
+
+
+def _native_distribution_exact(name: str, version: str) -> bool:
+    """Verify installed wheel RECORD SHA-256 entries, not just versions."""
+    if (type(name) is not str or re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', name) is None
+            or type(version) is not str or not version):
+        raise PermissionError('invalid native dependency identity')
+    try:
+        distribution = importlib.metadata.distribution(name)
+    except importlib.metadata.PackageNotFoundError as exc:
+        raise PermissionError('native dependency distribution missing') from exc
+    if distribution.version != version or not distribution.files:
+        return False
+    prefix = Path(sys.prefix)
+    if prefix != Path('/opt/vixana-stage2/venv'):
+        return False
+    checked = 0
+    for member in distribution.files:
+        target = Path(distribution.locate_file(member))
+        if (not target.is_absolute() or '..' in target.parts
+                or not target.is_relative_to(prefix)):
+            return False
+        # CPython's Fedora venv uses one fixed root-owned lib64 -> lib alias.
+        # Resolve only this reviewed alias; every other link still fails in
+        # _native_root_file_bytes.
+        alias = prefix / 'lib64'
+        if target.is_relative_to(alias):
+            info = alias.lstat()
+            if (not stat.S_ISLNK(info.st_mode) or info.st_uid != 0
+                    or info.st_gid != 0 or os.readlink(alias) != 'lib'):
+                return False
+            target = prefix / 'lib' / target.relative_to(alias)
+        if member.hash is None:
+            if target.name != 'RECORD':
+                return False
+            continue
+        if member.hash.mode != 'sha256':
+            return False
+        raw = _native_root_file_bytes(target, limit=128 * 1024 * 1024)
+        digest = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b'=').decode()
+        if digest != member.hash.value or (member.size is not None and len(raw) != member.size):
+            return False
+        checked += 1
+    return checked > 0
+
+
+def run_native_active_preflight(config: NativeActiveDeploymentConfig, *,
+                                authorized: bool = False) -> dict[str, Any]:
+    """Verify installed Fedora bytes before opening authorization or journal.
+
+    This does not read, initialize or create protected authority.  The live
+    broker must call it before the local authorization loader.
+    """
+    if authorized is not True or type(config) is not NativeActiveDeploymentConfig:
+        raise PermissionError('authorized exact native active preflight required')
+    NativeActiveDeploymentConfig._validate(config.to_mapping())
+    manifest_raw = _native_root_file_bytes(SOURCE_MANIFEST_PATH)
+    try:
+        manifest = json.loads(manifest_raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise PermissionError('installed native source manifest malformed') from exc
+    if (type(manifest) is not dict or canonical_bytes(manifest) + b'\n' != manifest_raw
+            or manifest.get('schema') != 'vixana.stage2.native-installation-manifest/3'
+            or manifest.get('worker_payload_installed') is not False
+            or manifest.get('physical_fit_authority') != 0):
+        raise PermissionError('installed native source manifest contract invalid')
+    manifest_content = dict(manifest)
+    content_digest = manifest_content.pop('content_sha256', None)
+    rows = manifest.get('runtime_sources')
+    if (content_digest != canonical_digest(manifest_content)
+            or type(rows) is not list or len(rows) != len(NATIVE_RUNTIME_PATHS)
+            or tuple(row.get('path') for row in rows if type(row) is dict)
+            != NATIVE_RUNTIME_PATHS
+            or manifest.get('runtime_import_closure') != list(NATIVE_RUNTIME_PATHS)):
+        raise PermissionError('installed native runtime inventory invalid')
+    runtime_exact = True
+    for row in rows:
+        relative = row['path']
+        if (type(relative) is not str or PurePosixPath(relative).as_posix() != relative
+                or '..' in PurePosixPath(relative).parts
+                or type(row.get('sha256')) is not str
+                or _HEX64.fullmatch(row['sha256']) is None
+                or type(row.get('bytes')) is not int or row['bytes'] < 0):
+            raise PermissionError('installed native runtime member invalid')
+        raw = _native_root_file_bytes(PROTECTED_RELEASE_ROOT / relative)
+        runtime_exact &= (len(raw) == row['bytes']
+                          and hashlib.sha256(raw).hexdigest() == row['sha256']
+                          and _native_selinux_type(PROTECTED_RELEASE_ROOT / relative)
+                          == 'vixana_stage2_release_t')
+    dependency_raw = _native_root_file_bytes(DEPENDENCY_MANIFEST_PATH)
+    lock_raw = _native_root_file_bytes(
+        PROTECTED_RELEASE_ROOT / 'manifests/requirements-r21-selected-lock.txt')
+    try:
+        dependencies = json.loads(dependency_raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise PermissionError('installed dependency manifest malformed') from exc
+    wheels = dependencies.get('wheels') if type(dependencies) is dict else None
+    if (dependencies.get('schema') != 'vixana.r21.selected-entrypoint-wheels/1'
+            or dependencies.get('complete_inventory') is not True
+            or dependencies.get('wheel_count') != 15
+            or type(wheels) is not dict or len(wheels) != 15):
+        raise PermissionError('installed dependency inventory invalid')
+    versions_exact = all(
+        type(row) is dict and _native_distribution_exact(name, row.get('version'))
+        for name, row in wheels.items())
+    deployment_rows = manifest.get('deployment_members')
+    if type(deployment_rows) is not list:
+        raise PermissionError('installed native deployment inventory invalid')
+    policy_rows = {row['path']: row['sha256'] for row in deployment_rows
+                   if type(row) is dict and type(row.get('path')) is str
+                   and row['path'].startswith('deploy/selinux/')}
+    expected_units = {
+        'deploy/systemd/vixana-stage2-local-broker.service':
+            (LOCAL_BROKER_SERVICE_PATH, LOCAL_BROKER_SERVICE_SHA256),
+        'deploy/systemd/vixana-stage2-local-broker.socket':
+            (LOCAL_BROKER_SOCKET_UNIT_PATH, LOCAL_BROKER_SOCKET_SHA256),
+        'deploy/tmpfiles/vixana-stage2-local-broker.conf':
+            (LOCAL_BROKER_TMPFILES_PATH, LOCAL_BROKER_TMPFILES_SHA256),
+    }
+    deployment_by_path = {row['path']: row for row in deployment_rows
+                          if type(row) is dict and type(row.get('path')) is str}
+    dependency_manifest_exact = (
+        deployment_by_path.get('deploy/stage2/r21-wheel-manifest.json', {}).get('sha256')
+        == hashlib.sha256(dependency_raw).hexdigest())
+    dependency_lock_exact = (
+        deployment_by_path.get('deploy/stage2/requirements-r21-selected-lock.txt', {}).get('sha256')
+        == hashlib.sha256(lock_raw).hexdigest())
+    installed_policy = {
+        'deploy/selinux/vixana_stage2.te':
+            PROTECTED_RELEASE_ROOT / 'policy/vixana_stage2.te',
+        'deploy/selinux/vixana_stage2.fc':
+            PROTECTED_RELEASE_ROOT / 'policy/vixana_stage2.fc',
+    }
+    policy_exact = all(
+        policy_rows.get(source) == hashlib.sha256(_native_root_file_bytes(path)).hexdigest()
+        for source, path in installed_policy.items())
+    unit_exact = all(
+        deployment_by_path.get(source, {}).get('sha256') == digest
+        and hashlib.sha256(_native_root_file_bytes(path, limit=1024 * 1024)).hexdigest()
+        == digest for source, (path, digest) in expected_units.items())
+    checks = {
+        'source_manifest': hashlib.sha256(manifest_raw).hexdigest()
+            == config.source_manifest_sha256,
+        'runtime_21': runtime_exact,
+        'dependency_lock': dependency_lock_exact
+            and hashlib.sha256(lock_raw).hexdigest() == config.dependency_lock_sha256,
+        'dependencies_15': versions_exact and dependency_manifest_exact,
+        'interpreter': _bounded_regular_sha256(PROTECTED_PYTHON)
+            == config.deployed_python_sha256,
+        'local_units': unit_exact,
+        'selinux_policy': policy_exact and canonical_digest(policy_rows)
+            == config.selinux_policy_sha256,
+        'selinux_enforcing': Path('/sys/fs/selinux/enforce').read_text().strip() == '1',
+        'broker_domain': Path('/proc/self/attr/current').read_text().strip()
+            == config.selinux_broker_domain,
+        'selinux_labels': all(
+            _native_selinux_type(path) == expected for path, expected in (
+                (BROKER_CONFIG_PATH, 'vixana_stage2_config_t'),
+                (PROTECTED_RELEASE_ROOT, 'vixana_stage2_release_t'),
+                (SOURCE_MANIFEST_PATH, 'vixana_stage2_release_t'),
+                (DEPENDENCY_MANIFEST_PATH, 'vixana_stage2_release_t'),
+                (PROTECTED_RELEASE_ROOT / 'manifests/requirements-r21-selected-lock.txt',
+                 'vixana_stage2_release_t'),
+                (PROTECTED_RELEASE_ROOT / 'policy/vixana_stage2.te',
+                 'vixana_stage2_release_t'),
+                (PROTECTED_RELEASE_ROOT / 'policy/vixana_stage2.fc',
+                 'vixana_stage2_release_t'),
+                (JOURNAL_MOUNT_POINT, 'vixana_stage2_journal_t'),
+                (PROTECTED_RUN_PARENT, 'vixana_stage2_journal_t'),
+                (JOURNAL_MOUNT_POINT / 'authorization', 'vixana_stage2_journal_t'),
+                (SOCKET_ROOT, 'vixana_stage2_runtime_t'),
+                (LOCAL_BROKER_SERVICE_PATH, 'systemd_unit_file_t'),
+                (LOCAL_BROKER_SOCKET_UNIT_PATH, 'systemd_unit_file_t'))),
+        'fedora_44': _read_os_release() == {'ID': 'fedora', 'VERSION_ID': '44'},
+        'root_broker': os.geteuid() == 0 and os.getegid() == 0,
+        'systemd': Path('/run/systemd/system').is_dir(),
+        'cgroup_v2': Path('/sys/fs/cgroup/cgroup.controllers').is_file(),
+        'peercred': hasattr(socket, 'SO_PEERCRED'),
+        'historical_key_absent': _path_absent(SUPERVISOR_PUBLIC_KEY_PATH),
+        'fragment_path': _systemd_fragment_path(LOCAL_BROKER_SERVICE_NAME)
+            == str(LOCAL_BROKER_SERVICE_PATH),
+        'socket_fragment_path': _systemd_fragment_path(LOCAL_BROKER_SOCKET_NAME)
+            == str(LOCAL_BROKER_SOCKET_UNIT_PATH),
+    }
+    mount = _mount_observation(PROTECTED_RUN_PARENT)
+    journal_root = JOURNAL_MOUNT_POINT.lstat()
+    run_parent = PROTECTED_RUN_PARENT.lstat()
+    checks['journal_root'] = (stat.S_ISDIR(journal_root.st_mode)
+                              and journal_root.st_uid == journal_root.st_gid == 0
+                              and not stat.S_IMODE(journal_root.st_mode) & 0o007)
+    checks['journal_parent'] = (stat.S_ISDIR(run_parent.st_mode)
+                                and run_parent.st_uid == run_parent.st_gid == 0
+                                and stat.S_IMODE(run_parent.st_mode) == 0o700)
+    ledger_root = (JOURNAL_MOUNT_POINT / 'authorization').lstat()
+    checks['ledger_root_metadata'] = (
+        stat.S_ISDIR(ledger_root.st_mode)
+        and ledger_root.st_uid == ledger_root.st_gid == 0
+        and stat.S_IMODE(ledger_root.st_mode) == 0o700)
+    checks['journal_files_metadata'] = _journal_pair_metadata(config)
+    checks['native_filesystem'] = (mount['filesystem_type']
+                                   == config.expected_filesystem_type
+                                   and mount['filesystem_type']
+                                   not in DISALLOWED_JOURNAL_FILESYSTEMS)
+    socket_parent = LOCAL_BROKER_SOCKET_UNIT_PATH.parent.lstat()
+    checks['unit_parent'] = (stat.S_ISDIR(socket_parent.st_mode)
+                             and socket_parent.st_uid == 0
+                             and not stat.S_IMODE(socket_parent.st_mode) & 0o022)
+    local_socket_parent = SOCKET_ROOT.lstat()
+    checks['local_socket_parent'] = (
+        stat.S_ISDIR(local_socket_parent.st_mode)
+        and local_socket_parent.st_uid == 0
+        and local_socket_parent.st_gid == config.socket_gid
+        and stat.S_IMODE(local_socket_parent.st_mode) == 0o750)
+    security = _process_security_observation()
+    checks['process_hardening'] = all(security.get(name) is True for name in (
+        'effective_capabilities_zero', 'bounding_capabilities_zero',
+        'no_new_privileges', 'seccomp_filter'))
+    return {
+        'schema': NATIVE_ACTIVE_PREFLIGHT_SCHEMA,
+        'status': 'PASS' if all(checks.values()) else 'REFUSED',
+        'checks': checks,
+        'protected_authorization_accessed': False,
+        'protected_journal_contents_read': False,
+        'worker_launched': False,
+    }
 
 
 def run_live_preflight(config: DeploymentConfig, *, service_unit: bytes | None,

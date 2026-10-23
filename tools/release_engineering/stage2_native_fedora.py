@@ -38,6 +38,8 @@ from .stage2_deployment import (
     BROKER_CONFIG_PATH,
     BROKER_SERVICE_NAME,
     BROKER_SOCKET_PATH,
+    NativeActiveDeploymentConfig,
+    NATIVE_ACTIVE_SCHEMA,
     CONFIG_ROOT,
     DEPENDENCY_MANIFEST_PATH,
     SOCKET_GROUP_NAME,
@@ -415,6 +417,43 @@ class NativeDeploymentConfig:
         if config.to_bytes() != raw:
             raise PermissionError("native configuration is not canonical")
         return config
+
+
+def derive_native_active_configuration(
+        inactive_raw: bytes, *, fold_plan_digests: tuple[str, str, str]
+        ) -> NativeActiveDeploymentConfig:
+    """Derive candidate active bytes only from a valid, complete inactive record.
+
+    This is an offline derivation, not an activation or an authority grant.  A
+    separately approved packet must bind both byte hashes before installation.
+    """
+    inactive = NativeDeploymentConfig.from_bytes(inactive_raw)
+    value = inactive.to_mapping()
+    if (value['activation_enabled'] is not False
+            or value['activation_digest'] is not None
+            or value['fold_plan_digests'] is not None
+            or value['supervisor_public_key_hex'] is not None):
+        raise PermissionError('native active transition requires exact inactive source')
+    required = (
+        'supervisor_uid', 'supervisor_gid', 'worker_uid', 'worker_gid',
+        'owner_uid', 'socket_gid', 'source_manifest_sha256',
+        'dependency_lock_sha256', 'deployed_python_sha256',
+        'resource_policy_sha256', 'selinux_policy_sha256',
+    )
+    if any(value[name] is None for name in required):
+        raise PermissionError('native inactive installation is not fully measured')
+    value.update({
+        'schema': NATIVE_ACTIVE_SCHEMA,
+        'inactive_config_sha256': hashlib.sha256(inactive_raw).hexdigest(),
+        'authorization_operation': 'PARK_FROZEN_FOLD',
+        'activation_enabled': True,
+        'service_name': 'vixana-stage2-local-broker.service',
+        'socket_path': '/run/vixana-stage2/local-broker.sock',
+        'fold_plan_digests': list(fold_plan_digests),
+    })
+    value['activation_digest'] = canonical_digest({
+        key: item for key, item in value.items() if key != 'activation_digest'})
+    return NativeActiveDeploymentConfig.from_bytes(canonical_bytes(value) + b'\n')
 
 
 def native_owner_input_config() -> NativeDeploymentConfig:

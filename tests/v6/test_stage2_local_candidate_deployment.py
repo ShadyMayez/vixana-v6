@@ -127,8 +127,8 @@ class LocalCandidateDeploymentTests(unittest.TestCase):
     def test_entrypoint_refuses_before_loading_authorization_when_preflight_fails(self):
         from tools.release_engineering import stage2_local_broker_entrypoint as entrypoint
         deployment = Mock(supervisor_public_key_hex=None)
-        with patch.object(entrypoint, 'load_deployment_config', return_value=deployment), \
-             patch.object(entrypoint, 'run_live_preflight', side_effect=PermissionError('drift')), \
+        with patch.object(entrypoint, 'load_native_active_config', return_value=deployment), \
+             patch.object(entrypoint, 'run_native_active_preflight', side_effect=PermissionError('drift')), \
              patch.object(entrypoint, 'load_root_local_authorization') as load_authorization:
             with self.assertRaises(PermissionError):
                 entrypoint.run_once()
