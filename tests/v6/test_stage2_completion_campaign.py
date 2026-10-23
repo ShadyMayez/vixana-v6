@@ -27,6 +27,8 @@ from tools.release_engineering.stage2_native_installation import (
     build_native_runtime_archive,
     native_installation_manifest_bytes,
     native_installation_proposal_bytes,
+    NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS,
+    NATIVE_RUNTIME_SOURCE_PATHS,
     observe_native_dependency_runtime,
 )
 
@@ -152,7 +154,17 @@ class Stage2CompletionCampaignTests(unittest.TestCase):
             result["status"],
             {"READY_EXCEPT_OWNER_AUTHORIZATION_AND_UNAPPROVED_RESOURCE_LIMITS",
              "PREFLIGHT_BLOCKED"})
-        self.assertEqual(result["runtime_archive"]["member_count"], 19)
+        self.assertEqual(
+            result["runtime_archive"]["member_count"],
+            len(NATIVE_RUNTIME_SOURCE_PATHS))
+        self.assertEqual(len(NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS), 19)
+        self.assertEqual(
+            set(NATIVE_RUNTIME_SOURCE_PATHS)
+            - set(NATIVE_HISTORICAL_RUNTIME_SOURCE_PATHS),
+            {
+                "tools/release_engineering/stage2_local_authorization.py",
+                "tools/release_engineering/stage2_local_broker_entrypoint.py",
+            })
         self.assertEqual(result["installation_packet_sha256"], self.install_sha256)
         self.assertEqual(len(result["host_installation_tools"]), 8)
         self.assertGreater(len(result["dependencies"]), 0)
