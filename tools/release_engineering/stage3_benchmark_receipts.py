@@ -23,6 +23,7 @@ from tools.release_engineering.stage3_benchmark_readiness import (
 )
 
 RECEIPT_SCHEMA = "vixana.stage3.benchmark-result-receipt/1"
+RECEIPT_SCHEMA_V2 = "vixana.stage3.benchmark-result-receipt/2"
 SYNTHETIC = "SYNTHETIC_FIXTURE"
 EXECUTION_CLAIM = "EXECUTION_CLAIM_UNVERIFIED"
 OUTCOMES = ("SUCCESS", "FAILED", "TIMEOUT", "RESOURCE_EXHAUSTED", "INCOMPLETE_EVIDENCE")
@@ -40,6 +41,7 @@ _FIELDS = {
     "schema", "plan_digest", "slot_digest", "slot", "metric", "metric_direction",
     "outcome", "score", "failure_detail", "provenance", "evidence",
 }
+_FIELDS_V2 = _FIELDS | {"development_evidence"}
 
 
 def _exact_keys(value: object, expected: set[str], label: str) -> None:
@@ -70,9 +72,10 @@ class ValidatedBenchmarkResultReceipt:
             record = json.loads(raw)
         except (CanonicalizationError, TypeError, ValueError) as exc:
             raise BenchmarkContractError("receipt is not canonical JSON") from exc
-        _exact_keys(record, _FIELDS, "receipt")
-        if record["schema"] != RECEIPT_SCHEMA:
+        schema = record.get("schema") if type(record) is dict else None
+        if schema not in (RECEIPT_SCHEMA, RECEIPT_SCHEMA_V2):
             raise BenchmarkContractError("unsupported receipt schema")
+        _exact_keys(record, _FIELDS_V2 if schema == RECEIPT_SCHEMA_V2 else _FIELDS, "receipt")
         _sha(record["plan_digest"], "plan_digest")
         _sha(record["slot_digest"], "slot_digest")
         if record["plan_digest"] != slot.plan_digest:
@@ -112,6 +115,16 @@ class ValidatedBenchmarkResultReceipt:
         for key in EVIDENCE_KEYS:
             if evidence[key] is not None:
                 _sha(evidence[key], key)
+        if schema == RECEIPT_SCHEMA_V2:
+            development = record["development_evidence"]
+            _exact_keys(development, {"dataset_admission", "split_manifest"},
+                        "development evidence")
+            for key in ("dataset_admission", "split_manifest"):
+                _sha(development[key], key)
+            if provenance == EXECUTION_CLAIM and any(
+                evidence[key] != development[key] for key in development
+            ):
+                raise BenchmarkContractError("execution evidence references disagree")
         if provenance == SYNTHETIC:
             if any(evidence[key] is not None for key in EVIDENCE_KEYS):
                 raise BenchmarkContractError("synthetic fixture cannot claim execution evidence")
