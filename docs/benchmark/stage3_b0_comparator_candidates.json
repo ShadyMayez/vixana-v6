@@ -1,0 +1,410 @@
+{
+  "schema": "vixana.stage3.b0-comparator-candidate-manifest/1",
+  "amlb_source_reference": {
+    "tag": "v2.1.7",
+    "revision": "73823c55d8674761aab25520a75cbeea065ca124"
+  },
+  "comparators": [
+    {
+      "comparator": "VIXANA_CORE",
+      "framework_version_proposed": "V6_MAINLINE_CORE_V1",
+      "exact_build_artifact": null,
+      "adapter_source_revision": null,
+      "adapter_source_path": "backend/automl/v6/v6_mainline.py",
+      "adapter_source_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+      "related_source_sha256": {
+        "backend/automl/v6/v6_mainline_selection.py": "e79095383e6e7274a52cd5c00bf65caaf6c73aabbe33f6ff1b5e50a34de61d90",
+        "backend/automl/v6/preprocessing_search.py": "5c063a8b82b1c856dafd7f22844d7dffb0e48b645534785c7599355d05189106"
+      },
+      "required_runtime_dependencies_unpinned": [
+        "numpy",
+        "scikit-learn",
+        "catboost"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "CORE_SOURCE_MAE_SUPPORTED_B0_ADAPTER_UNVERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": null,
+          "runner_objective": "roc_auc",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": null,
+          "runner_objective": "log_loss",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": null,
+          "runner_objective": "mae",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "VIXANA_SEMANTIC",
+      "framework_version_proposed": "PHASE3C_R4_DIVERSITY_STATIC_V1_PORTFOLIO_REFERENCE",
+      "exact_build_artifact": null,
+      "adapter_source_revision": null,
+      "adapter_source_path": null,
+      "adapter_source_sha256": null,
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "VIXANA_CORE",
+        "MODELING_LLM_ADAPTER"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "NOT_VERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": null,
+          "runner_objective": null,
+          "runner_direction": null,
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": null,
+          "runner_objective": null,
+          "runner_direction": null,
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": null,
+          "runner_objective": null,
+          "runner_direction": null,
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "TUNED_RF",
+      "framework_version_proposed": "UNSELECTED",
+      "exact_build_artifact": null,
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "adapter_source_path": "frameworks/TunedRandomForest/exec.py",
+      "adapter_source_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "scikit-learn"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "ADAPTER_MAPPING_VERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": "auc",
+          "runner_objective": "roc_auc",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": "logloss",
+          "runner_objective": "neg_log_loss",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": "mae",
+          "runner_objective": "neg_mean_absolute_error",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "AUTOGLUON",
+      "framework_version_proposed": "UNSELECTED",
+      "exact_build_artifact": null,
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "adapter_source_path": "frameworks/AutoGluon/exec.py",
+      "adapter_source_sha256": "13cde0745e88155f4b5e69d1e068a38e75d7119db20dac78970d0d1ca37e9a73",
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "autogluon.tabular"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "ADAPTER_MAPPING_VERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": "auc",
+          "runner_objective": "roc_auc",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": "logloss",
+          "runner_objective": "log_loss",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": "mae",
+          "runner_objective": "mean_absolute_error",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "FLAML",
+      "framework_version_proposed": "UNSELECTED",
+      "exact_build_artifact": null,
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "adapter_source_path": "frameworks/flaml/exec.py",
+      "adapter_source_sha256": "10dbe15e5b6f9d6fcda6135bbba0685e2f26691ea72314f632ec6c0086e7b786",
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "flaml"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "ADAPTER_MAPPING_VERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": "auc",
+          "runner_objective": "roc_auc",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": "logloss",
+          "runner_objective": "log_loss",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": "mae",
+          "runner_objective": "mae",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "H2O_AUTOML",
+      "framework_version_proposed": "3.46.0.12",
+      "exact_build_artifact": null,
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "adapter_source_path": "frameworks/H2OAutoML/exec.py",
+      "adapter_source_sha256": "b2132dc1ae2e1fbe1cee381b6340a7b8cbd617a1d44b7ee2e1b71476134a1210",
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "h2o",
+        "Java runtime"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "SORT_AND_STOP_CONFIGURATION_INTENT_ONLY",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": "auc",
+          "runner_objective": "AUC",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": "AUC",
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": "f618d18efefd3e77c9f5f0085ea739fe4a250431d4e2f3887dace695c376ff29"
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": "logloss",
+          "runner_objective": "logloss",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": "logloss",
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": "88f14c3dd3f3003ca9d6f3134fe60259a41dd46c61f790a301d9400ed1a175f7"
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": "mae",
+          "runner_objective": "mae",
+          "runner_direction": "MINIMIZE",
+          "stopping_objective": "MAE",
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": "d6eb2521c7f51d3fe80b169a6deb172ea2d8730b250734f256bf55818e90d540"
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    },
+    {
+      "comparator": "GAMA",
+      "framework_version_proposed": "UNSELECTED",
+      "exact_build_artifact": null,
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "adapter_source_path": "frameworks/GAMA/exec.py",
+      "adapter_source_sha256": "ec13d393d5bc17b4ebf13ac20f780b9de3dc4bcdaf1b38e813cb8f47a35e4074",
+      "related_source_sha256": {},
+      "required_runtime_dependencies_unpinned": [
+        "gama"
+      ],
+      "dependency_closure_verified": false,
+      "source_verification_status": "ADAPTER_MAPPING_VERIFIED",
+      "runtime_verification_status": "NOT_VERIFIED",
+      "task_objectives": [
+        {
+          "task_id": 168757,
+          "primary_metric": "roc_auc",
+          "direction": "MAXIMIZE",
+          "amlb_metric": "auc",
+          "runner_objective": "roc_auc",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 7593,
+          "primary_metric": "log_loss",
+          "direction": "MINIMIZE",
+          "amlb_metric": "logloss",
+          "runner_objective": "neg_log_loss",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "CLASS_PROBABILITIES",
+          "h2o_override_digest": null
+        },
+        {
+          "task_id": 362423,
+          "primary_metric": "mean_absolute_error",
+          "direction": "MINIMIZE",
+          "amlb_metric": "mae",
+          "runner_objective": "neg_mean_absolute_error",
+          "runner_direction": "MAXIMIZE",
+          "stopping_objective": null,
+          "prediction_requirement": "SCALAR",
+          "h2o_override_digest": null
+        }
+      ],
+      "outstanding_blockers": [
+        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
+        "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
+        "SCIENCE_AND_OWNER_APPROVAL"
+      ]
+    }
+  ],
+  "physical_fit_authority": 0,
+  "protocol_status": "PROPOSED_SCIENCE_REVIEW_PENDING"
+}

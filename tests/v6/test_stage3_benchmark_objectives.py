@@ -119,7 +119,7 @@ class Stage3BenchmarkObjectiveTests(unittest.TestCase):
             "GAMA": ("neg_mean_absolute_error", MAPPING_ONLY, "NEGATE_LOSS_FOR_MAXIMIZING_SCORER"),
             "TUNED_RF": ("neg_mean_absolute_error", MAPPING_ONLY, "NEGATE_LOSS_FOR_MAXIMIZING_SCORER"),
             "H2O_AUTOML": ("mae", NOT_VERIFIED, "FRAMEWORK_INTERNAL_OR_IDENTITY"),
-            "VIXANA_CORE": (None, UNSUPPORTED, None),
+            "VIXANA_CORE": ("mae", NOT_VERIFIED, "FRAMEWORK_INTERNAL_OR_IDENTITY"),
             "VIXANA_SEMANTIC": (None, NOT_VERIFIED, None),
         }
         for comparator, result in expected.items():
@@ -131,7 +131,7 @@ class Stage3BenchmarkObjectiveTests(unittest.TestCase):
         self.assertEqual(self.binding(168757, "FLAML").primitive()["scoring_transform"],
                          "ONE_MINUS_AUC_INTERNAL")
         self.assertEqual(self.binding(168757, "H2O_AUTOML").primitive()["selection_use"],
-                         "LEADERBOARD_SORT_ONLY_STOPPING_AUTO")
+                         "SORT_AND_STOPPING_OVERRIDE_PROPOSED_RUNTIME_UNVERIFIED")
 
     def test_substitution_and_false_verification_rejected(self):
         slot = self.slot(362423, "AUTOGLUON")

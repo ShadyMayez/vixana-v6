@@ -49,10 +49,10 @@ _RUNNER_MAP = {
     "GAMA": {"roc_auc": "roc_auc", "log_loss": "neg_log_loss", "mean_absolute_error": "neg_mean_absolute_error"},
     "H2O_AUTOML": {"roc_auc": "AUC", "log_loss": "logloss", "mean_absolute_error": "mae"},
     "TUNED_RF": {"roc_auc": "roc_auc", "log_loss": "neg_log_loss", "mean_absolute_error": "neg_mean_absolute_error"},
-    "VIXANA_CORE": {"roc_auc": "roc_auc", "log_loss": "log_loss", "mean_absolute_error": None},
+    "VIXANA_CORE": {"roc_auc": "roc_auc", "log_loss": "log_loss", "mean_absolute_error": "mae"},
     "VIXANA_SEMANTIC": {"roc_auc": None, "log_loss": None, "mean_absolute_error": None},
 }
-_CORE_SOURCE_SHA256 = "fa09ff5142577c54cd7df85d471a5cfde78d863b23a2eb566401265ea63d972b"
+_CORE_SOURCE_SHA256 = "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d"
 
 
 def candidate_config_sha256() -> str:
@@ -102,11 +102,11 @@ def proposed_objective_payload(
     source_url, source_sha = _source_reference(comparator)
     external = comparator in _AMLB_SOURCES
     if comparator == "VIXANA_CORE" and metric == "mean_absolute_error":
-        state, selection_use = UNSUPPORTED, "CURRENT_MAINLINE_RMSE_ONLY"
+        state, selection_use = NOT_VERIFIED, "MAINLINE_MAE_SOURCE_IMPLEMENTED_B0_ADAPTER_UNPINNED"
     elif comparator in ("VIXANA_CORE", "VIXANA_SEMANTIC"):
         state, selection_use = NOT_VERIFIED, "B0_ADAPTER_NOT_PINNED"
     elif comparator == "H2O_AUTOML":
-        state, selection_use = NOT_VERIFIED, "LEADERBOARD_SORT_ONLY_STOPPING_AUTO"
+        state, selection_use = NOT_VERIFIED, "SORT_AND_STOPPING_OVERRIDE_PROPOSED_RUNTIME_UNVERIFIED"
     else:
         state, selection_use = MAPPING_ONLY, "SEARCH_OR_SELECTION_ARGUMENT"
     if runner_metric is None:
