@@ -1,8 +1,8 @@
 """Read-only B0 protocol draft and provenance checks; never execution authority.
 
-OpenML task/data metadata was queried on 2026-10-23 without retrieving dataset
-rows or split ARFF files. API response digests pin what was observed, not dataset
-content or split membership. AMLB v2.1.7 is a documented reference, not an
+OpenML task/data metadata and the three authorized split ARFF files were verified
+without retrieving dataset rows. Split membership is pinned; dataset-content
+correspondence remains unverified. AMLB v2.1.7 is a documented reference, not an
 approved runner/version choice. This module cannot independently admit data.
 """
 
@@ -26,8 +26,11 @@ from tools.release_engineering.stage3_benchmark_dataset_evidence import (
 from tools.release_engineering.stage3_benchmark_receipts import (
     EXECUTION_CLAIM, SYNTHETIC, ValidatedBenchmarkResultReceipt,
 )
+from tools.release_engineering.stage3_official_split_evidence import (
+    OfficialOpenMLSplitEvidence, pinned_official_splits,
+)
 
-PROTOCOL_SCHEMA = "vixana.stage3.b0-evaluation-protocol-draft/1"
+PROTOCOL_SCHEMA = "vixana.stage3.b0-evaluation-protocol-draft/2"
 BLOCKED = "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS"
 READY_FOR_REVIEW = "PROTOCOL_READY_FOR_INDEPENDENT_REVIEW"
 INDEPENDENTLY_VERIFIED_ADMISSION = "INDEPENDENTLY_VERIFIED_ADMISSION"  # unreachable here
@@ -76,8 +79,11 @@ def _strict_json(value: object) -> bool:
 
 def _observations() -> list[dict[str, object]]:
     result = []
+    pins = pinned_official_splits()
     for (task_id, dataset_id, version, target, license_label, task_type, stratified,
          openml_metric, task_sha, dataset_sha) in _OPENML_OBSERVATIONS:
+        pin = pins[task_id]
+        split = pin.primitive()
         result.append({
             "task_id": task_id, "dataset_id": dataset_id,
             "dataset_version": version, "target": target,
@@ -96,8 +102,9 @@ def _observations() -> list[dict[str, object]]:
                 f"https://openml.org{'/' if task_id == 362423 else ''}/api_splits/get/"
                 f"{task_id}/Task_{task_id}_splits.arff"
             ),
-            "official_fold_ids": None,
-            "split_artifact_sha256": None,
+            "official_fold_ids": [item["fold_id"] for item in split["memberships"]],
+            "split_artifact_sha256": split["artifact_sha256"],
+            "official_split_evidence_digest": pin.digest,
         })
     return result
 
@@ -170,18 +177,9 @@ class BenchmarkProtocolDraft:
         for item, observed in zip(observations, expected["openml_observations"]):
             if type(item) is not dict or set(item) != set(observed):
                 raise BenchmarkContractError("OpenML observation fields mismatch")
-            for key in set(observed) - {"official_fold_ids", "split_artifact_sha256"}:
+            for key in set(observed):
                 if item[key] != observed[key] or type(item[key]) is not type(observed[key]):
                     raise BenchmarkContractError(f"OpenML observation {key} mismatch")
-            ids = item["official_fold_ids"]
-            split_sha = item["split_artifact_sha256"]
-            if (ids is None) != (split_sha is None):
-                raise BenchmarkContractError("official fold IDs and split digest must appear together")
-            if ids is not None:
-                if (type(ids) is not list or len(ids) != observed["fold_count"]
-                        or any(type(fid) is not str or not fid for fid in ids)
-                        or len(set(ids)) != len(ids) or not _sha(split_sha)):
-                    raise BenchmarkContractError("invalid official fold commitment")
         for key in ("comparator_versions", "portfolio_config_digests",
                     "admission_authority_refs"):
             if type(record[key]) is not dict or set(record[key]) != set(expected[key]):
@@ -197,9 +195,6 @@ class BenchmarkProtocolDraft:
             if record[key] is not None and not _sha(record[key]):
                 raise BenchmarkContractError(f"protocol {key} requires a digest")
         unresolved = []
-        for item in record["openml_observations"]:
-            if item["official_fold_ids"] is None or item["split_artifact_sha256"] is None:
-                unresolved.append(f"official_split:{item['task_id']}")
         for key in ("seed_policy_decision_ref", "budget_approval_ref",
                     "metric_policy_decision_ref", "statistical_comparison_rule_ref",
                     "governance_decision_ref"):
@@ -255,6 +250,38 @@ def verify_dataset_custody_references(
     return "REAL_ADMISSION_CLAIM_UNVERIFIED"
 
 
+def verify_official_split_reference(
+    protocol: BenchmarkProtocolDraft, slot: DryRunComparisonSlot,
+    dataset: DatasetAdmissionEvidence, evidence: OfficialOpenMLSplitEvidence,
+) -> str:
+    """Bind the pinned artifact to a B0 slot while preserving unadmitted status."""
+    if verify_dataset_custody_references(protocol, slot, dataset) != "PLANNED_METADATA":
+        raise BenchmarkContractError("official split reference requires unadmitted dataset")
+    if not isinstance(evidence, OfficialOpenMLSplitEvidence):
+        raise BenchmarkContractError("official split evidence required")
+    pinned = pinned_official_splits()[slot.task.task_id]
+    record = evidence.primitive()
+    observation = next(item for item in protocol.primitive()["openml_observations"]
+                       if item["task_id"] == slot.task.task_id)
+    if (canonical_bytes(record) != canonical_bytes(pinned.primitive())
+            or evidence.digest != pinned.digest
+            or record["task"] != slot.task.primitive()
+            or record["artifact_sha256"] != observation["split_artifact_sha256"]
+            or evidence.digest != observation["official_split_evidence_digest"]
+            or [item["fold_id"] for item in record["memberships"]]
+            != observation["official_fold_ids"]):
+        raise BenchmarkContractError("official split evidence or task binding mismatch")
+    return "OFFICIAL_SPLIT_STRUCTURALLY_VERIFIED_DATASET_UNADMITTED"
+
+
+def _canonical_numeric_rows(rows: list[str]) -> str:
+    if any(type(row) is not str or not row.isascii() or not row.isdecimal()
+           or str(int(row)) != row
+           for row in rows):
+        raise BenchmarkContractError("official split requires numeric row IDs")
+    return canonical_digest([str(row) for row in sorted((int(row) for row in rows))])
+
+
 def verify_split_provenance(
     protocol: BenchmarkProtocolDraft, slot: DryRunComparisonSlot,
     dataset: DatasetAdmissionEvidence, split: EvaluationSplitEvidence,
@@ -288,6 +315,18 @@ def verify_split_provenance(
             or s["strategy_version"] != str(observation["procedure_id"])):
         raise BenchmarkContractError("official split provenance mismatch")
     EvaluationSplitEvidence(s, slot, dataset, expected_fold_ids=tuple(ids))
+    pin = pinned_official_splits()[slot.task.task_id].primitive()
+    if (observation["official_split_evidence_digest"]
+            != pinned_official_splits()[slot.task.task_id].digest
+            or _canonical_numeric_rows(dataset.primitive()["row_ids"])
+            != pin["row_ids_digest"]):
+        raise BenchmarkContractError("official split population mismatch")
+    for actual, official in zip(s["folds"], pin["memberships"]):
+        outer_train = actual["train_rows"] + actual["validation_rows"]
+        if (_canonical_numeric_rows(outer_train) != official["train_rows_digest"]
+                or _canonical_numeric_rows(actual["outer_evaluation_rows"])
+                != official["test_rows_digest"]):
+            raise BenchmarkContractError("official split membership mismatch")
     return "REAL_SPLIT_CLAIM_UNVERIFIED"
 
 

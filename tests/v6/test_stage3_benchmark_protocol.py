@@ -21,7 +21,10 @@ from tools.release_engineering.stage3_benchmark_protocol import (
     BLOCKED, INDEPENDENTLY_VERIFIED_ADMISSION, BenchmarkProtocolDraft,
     proposed_b0_protocol_payload,
     verify_benchmark_evidence_chain, verify_dataset_custody_references,
-    verify_split_provenance,
+    verify_official_split_reference, verify_split_provenance,
+)
+from tools.release_engineering.stage3_official_split_evidence import (
+    OfficialOpenMLSplitEvidence, pinned_official_splits,
 )
 from tools.release_engineering.stage3_benchmark_receipts import (
     EVIDENCE_KEYS, RECEIPT_SCHEMA, RECEIPT_SCHEMA_V2, SYNTHETIC,
@@ -95,7 +98,7 @@ class Stage3BenchmarkProtocolTests(unittest.TestCase):
         self.assertEqual([x["fold_count"] for x in p["openml_observations"]], [10, 10, 10])
         self.assertEqual([x["repeats"] for x in p["openml_observations"]], [1, 1, 1])
         self.assertEqual([x["official_fold_ids"] for x in p["openml_observations"]],
-                         [None, None, None])
+                         [[str(i) for i in range(10)]] * 3)
         self.assertEqual(p["openml_observations"][1]["openml_evaluation_measure"], [])
         self.assertEqual(p["openml_observations"][2]["dataset_license_metadata"], "public")
         self.assertIn("openml.org//api_splits", p["openml_observations"][2]["split_source_url"])
@@ -103,7 +106,7 @@ class Stage3BenchmarkProtocolTests(unittest.TestCase):
         self.assertEqual(p["metric_policy"][2]["amlb_default_metric"],
                          "root_mean_squared_error")
         self.assertEqual(self.protocol.readiness_status, BLOCKED)
-        self.assertIn("official_split:168757", self.protocol.unresolved_decisions)
+        self.assertNotIn("official_split:168757", self.protocol.unresolved_decisions)
         self.assertIn("metric_policy_decision_ref", self.protocol.unresolved_decisions)
         self.assertIsNone(proposed_b0_protocol_payload()["budget"])
 
@@ -155,9 +158,35 @@ class Stage3BenchmarkProtocolTests(unittest.TestCase):
         with self.assertRaises(BenchmarkContractError):
             BenchmarkProtocolDraft(raw, self.plan)
         raw["openml_observations"][0]["official_fold_ids"] = [str(i) for i in range(10)]
-        draft = BenchmarkProtocolDraft(raw, self.plan)
-        self.assertEqual(draft.readiness_status, BLOCKED)
-        self.assertNotIn("official_split:168757", draft.unresolved_decisions)
+        with self.assertRaises(BenchmarkContractError):
+            BenchmarkProtocolDraft(raw, self.plan)
+
+    def test_pinned_official_split_binds_unadmitted_dataset_and_slot(self):
+        raw = self.dataset_raw()
+        raw.update(status=NOT_ADMITTED, source_provenance="OPENML_METADATA_ONLY",
+                   content_sha256=None, schema_digest=None, row_ids=[],
+                   row_ids_digest=None, column_ids=[])
+        dataset = DatasetAdmissionEvidence(raw, self.slot.task)
+        pin = pinned_official_splits()[168757]
+        self.assertEqual(verify_official_split_reference(
+            self.protocol, self.slot, dataset, pin,
+        ), "OFFICIAL_SPLIT_STRUCTURALLY_VERIFIED_DATASET_UNADMITTED")
+        altered = pin.primitive()
+        altered["artifact_sha256"] = "a" * 64
+        with self.assertRaises(BenchmarkContractError):
+            verify_official_split_reference(
+                self.protocol, self.slot, dataset, OfficialOpenMLSplitEvidence(altered),
+            )
+        altered = pin.primitive()
+        altered["memberships"][0]["test_rows_digest"] = "b" * 64
+        with self.assertRaises(BenchmarkContractError):
+            verify_official_split_reference(
+                self.protocol, self.slot, dataset, OfficialOpenMLSplitEvidence(altered),
+            )
+        with self.assertRaises(BenchmarkContractError):
+            verify_official_split_reference(
+                self.protocol, self.slot, dataset, pinned_official_splits()[7593],
+            )
 
     def test_synthetic_custody_and_split_remain_development_only(self):
         dataset = self.dataset()
@@ -211,7 +240,7 @@ class Stage3BenchmarkProtocolTests(unittest.TestCase):
         sp["strategy_reference"] = "c" * 64
         split = EvaluationSplitEvidence(sp, self.slot, dataset,
                                         expected_fold_ids=("synthetic-fold-0",))
-        with self.assertRaisesRegex(BenchmarkContractError, "official split artifact"):
+        with self.assertRaisesRegex(BenchmarkContractError, "official split provenance"):
             verify_split_provenance(self.protocol, self.slot, dataset, split)
 
     def test_wrong_slot_parent_and_receipt_reference_refused(self):

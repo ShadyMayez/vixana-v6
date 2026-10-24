@@ -1,0 +1,503 @@
+[
+  {
+    "arff_attributes": [
+      "type",
+      "rowid",
+      "repeat",
+      "fold"
+    ],
+    "arff_relation": "credit-g_splits",
+    "artifact_sha256": "71a9403433b9461501ecddd9388889c519d423fbaf33a4f5832484ed8dece7b5",
+    "byte_length": 138037,
+    "dataset_content_correspondence": "NOT_VERIFIED",
+    "effective_url": "https://www.openml.org/api_splits/get/168757/Task_168757_splits.arff",
+    "fold_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "membership_line_count": 10000,
+    "membership_status": "STRUCTURALLY_VERIFIED",
+    "memberships": [
+      {
+        "fold": 0,
+        "fold_id": "0",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
+        "train_count": 900,
+        "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+      },
+      {
+        "fold": 1,
+        "fold_id": "1",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "5f4b1f492a8ee56b135e58ca954c02cf9b7f494e94c4958477f21674feca6539",
+        "train_count": 900,
+        "train_rows_digest": "0b8b840c81b166e6281aaaf5686414c03a4c43f9f0511b058f6a945a403019af"
+      },
+      {
+        "fold": 2,
+        "fold_id": "2",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "4313f520c296f2fb47ebdb0caac640e36aa318a1590bd587b3f8f3e956e3ebbb",
+        "train_count": 900,
+        "train_rows_digest": "536285ebac121076a334771d987dcb08bc99dec7a772cf65d072579bc471f385"
+      },
+      {
+        "fold": 3,
+        "fold_id": "3",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "42742a2a8e4d89314ab849842d0d9ae1c07d07ad8977c3495b764cf9e53cfc02",
+        "train_count": 900,
+        "train_rows_digest": "1998c4741ea057342162411b3110f759987d359b5a7e28613cf57ebebf9fb902"
+      },
+      {
+        "fold": 4,
+        "fold_id": "4",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "a7fa3c0e418f8ccdb77cfcf0e71cce2bf2b9082bc660a5ad84ae06ddeac5d83b",
+        "train_count": 900,
+        "train_rows_digest": "ca59bd10ab3a15e03369fb586dec4fd3a93078f749c2af906f19a23e1bdfa9b3"
+      },
+      {
+        "fold": 5,
+        "fold_id": "5",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "4d33595426a618f6c7f545c317d9e17a887c7b907592032d44914e727c44fb63",
+        "train_count": 900,
+        "train_rows_digest": "e4bccc2c102ea850aea7f3571c69baa9966d78ae070beb26c389bdb72072f343"
+      },
+      {
+        "fold": 6,
+        "fold_id": "6",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "a3af52d6032afe4494085cb8803881cf14be3fcd1888b6ebe76f1dc6befd5060",
+        "train_count": 900,
+        "train_rows_digest": "fc6b0dd23e01e7ebbf9be5a252e69706e4ea4509485a9c8f05bd4d1aa2f149fe"
+      },
+      {
+        "fold": 7,
+        "fold_id": "7",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "6861178233c63d828d7b1e13668cd896e42258f0396130cdd1c093b343f7859b",
+        "train_count": 900,
+        "train_rows_digest": "96e86f3e372f8a5a6bafe8a02df19825f72511b05970c3af7507500afe37e6b5"
+      },
+      {
+        "fold": 8,
+        "fold_id": "8",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "2f7cced8da8b398ccbf98ba91685934919ff299180a9b2a5939fa4493136ef33",
+        "train_count": 900,
+        "train_rows_digest": "7b67dad86c38ab99b4803bf4851f80ca012b00fed705b607c78ff66401b1332c"
+      },
+      {
+        "fold": 9,
+        "fold_id": "9",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 100,
+        "test_rows_digest": "5b6dd62490840337fbbb38ba9b8f9b6b3fa2f5454bcf5cd9db707fe70d4d95c0",
+        "train_count": 900,
+        "train_rows_digest": "8645eb8c7b41a16cad322ba2718d6c322768e1f9151a0d42926b44617c209096"
+      }
+    ],
+    "procedure_id": 1,
+    "procedure_type": "crossvalidation",
+    "protocol_approval": "PENDING",
+    "redirects": [
+      "https://openml.org/api_splits/get/168757/Task_168757_splits.arff",
+      "https://www.openml.org/api_splits/get/168757/Task_168757_splits.arff"
+    ],
+    "repeat_ids": [
+      0
+    ],
+    "retrieval_status": "HTTP_200_COMPLETE",
+    "row_count_from_split": 1000,
+    "row_ids_digest": "cb88c247513aefa5aa24be76cb5df285105ff4041dc4eda601082af9cf3f075f",
+    "row_index_max": 999,
+    "row_index_min": 0,
+    "sample_dimension_present": false,
+    "sample_ids": [],
+    "schema": "vixana.stage3.official-openml-split-evidence/1",
+    "scientific_execution": "NOT_PERFORMED",
+    "source_bytes_status": "VERIFIED",
+    "split_source_url": "https://openml.org/api_splits/get/168757/Task_168757_splits.arff",
+    "task": {
+      "admission_status": "UNADMITTED",
+      "content_sha256": null,
+      "dataset_id": 31,
+      "dataset_name": "credit-g",
+      "dataset_version": 1,
+      "family": "binary_classification",
+      "metric": "roc_auc",
+      "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+      "schema": "vixana.stage3.benchmark-task/1",
+      "source": "OpenML",
+      "split_id": "openml-task-168757-official-cv",
+      "target": "class",
+      "task_id": 168757
+    },
+    "task_metadata_sha256": "85d7f40ac2abb0693d6ce7e9c17f142e0f8cacc1a20a76694b3d3623b24b360e",
+    "task_metadata_url": "https://www.openml.org/api/v1/json/task/168757"
+  },
+  {
+    "arff_attributes": [
+      "type",
+      "rowid",
+      "repeat",
+      "fold"
+    ],
+    "arff_relation": "covertype_splits",
+    "artifact_sha256": "3658598c9b144e6c237a4734c7ffb53dcc3642105f8ea86a0c670614f09c2088",
+    "byte_length": 97080066,
+    "dataset_content_correspondence": "NOT_VERIFIED",
+    "effective_url": "https://www.openml.org/api_splits/get/7593/Task_7593_splits.arff",
+    "fold_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "membership_line_count": 5810120,
+    "membership_status": "STRUCTURALLY_VERIFIED",
+    "memberships": [
+      {
+        "fold": 0,
+        "fold_id": "0",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58102,
+        "test_rows_digest": "ad34338135812e79404ef869425d81428954b7d0d82fd5a9d329968cbd83248f",
+        "train_count": 522910,
+        "train_rows_digest": "841f769e955a1cc94ff73e498e734e72d1289c5c1f86643e9e5ad85a6e0e0b63"
+      },
+      {
+        "fold": 1,
+        "fold_id": "1",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58102,
+        "test_rows_digest": "362e68e9238cb772c5c9cd7727b6085ff4826384d2af7f3975a3a8c6a4582ce8",
+        "train_count": 522910,
+        "train_rows_digest": "4df17a0697285a2c4c9605f44108e3760a87939ab5dd4a2cb4bd44c03b6c26a4"
+      },
+      {
+        "fold": 2,
+        "fold_id": "2",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "01db60f6ec1f014aaf40e5393dac187dde40b646e0d309f48366c3da07551f35",
+        "train_count": 522911,
+        "train_rows_digest": "a7c0e8f4c01443cc6d6f45b75583fa404ad36714132bddd7491c48ff32745f80"
+      },
+      {
+        "fold": 3,
+        "fold_id": "3",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "dedef8fbf24791752e59c96bde2c3c9e9c241ea7597dfa6835a2ad0736e233b6",
+        "train_count": 522911,
+        "train_rows_digest": "06d93098f4d55f3bba53c90ec0feb067441189db22dd3a29b3945821411371da"
+      },
+      {
+        "fold": 4,
+        "fold_id": "4",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "a07f4528a906683d6d8dbbeb63c73ea5eacd328d2ffedcc417dd8824a095c478",
+        "train_count": 522911,
+        "train_rows_digest": "db1e0e1978af382dc2c52baea8be7f0b0d4fb1e3820d479f7f4be84e6fce5374"
+      },
+      {
+        "fold": 5,
+        "fold_id": "5",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "72c48d2fb3cfb9b19c1be3a14ed168d607b4d7333e92c14225906aa97ce39bf6",
+        "train_count": 522911,
+        "train_rows_digest": "a99f1c14a21eb7be891e96d8fa699037ffc3a4559f9c71e449967efbb296f568"
+      },
+      {
+        "fold": 6,
+        "fold_id": "6",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "be35eb577b5dcb5b9324fbf136e9c7f3888c4ce3e5269d8e6a868d7eda79195c",
+        "train_count": 522911,
+        "train_rows_digest": "dc400cd39bbd08c7fbce7705f15a14d394ef449a9e37025cc628a02cce75caa9"
+      },
+      {
+        "fold": 7,
+        "fold_id": "7",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "11fb2447a5a9f78abcd72cace8e150a500563f0964c756f0a8f4e1e091b4cfd8",
+        "train_count": 522911,
+        "train_rows_digest": "18befae21bbd1dd9fe483de51a7d4641c7a9380e8dffe3d91a3d7f377c1434b7"
+      },
+      {
+        "fold": 8,
+        "fold_id": "8",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "a7088326d532e67817c1fe0378844e607d00f7564792498935f82e9f4f7a47c1",
+        "train_count": 522911,
+        "train_rows_digest": "3488be4663528eebd90aa79ce96d1d09c93822842b35830047f2cccd5d826481"
+      },
+      {
+        "fold": 9,
+        "fold_id": "9",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 58101,
+        "test_rows_digest": "26a760c333dc2619af0237105a69dde07e0d688603a13e76d6e827e452c39c28",
+        "train_count": 522911,
+        "train_rows_digest": "3f3f93c4a2897e5b875ed1f2331d1911042df6fec69ac75ce0364c12ffa69792"
+      }
+    ],
+    "procedure_id": 1,
+    "procedure_type": "crossvalidation",
+    "protocol_approval": "PENDING",
+    "redirects": [
+      "https://openml.org/api_splits/get/7593/Task_7593_splits.arff",
+      "https://www.openml.org/api_splits/get/7593/Task_7593_splits.arff"
+    ],
+    "repeat_ids": [
+      0
+    ],
+    "retrieval_status": "HTTP_200_COMPLETE",
+    "row_count_from_split": 581012,
+    "row_ids_digest": "58d64464c6e78c20028a23621cfe2dc940d232712cc0193c39db750c9c44b4c4",
+    "row_index_max": 581011,
+    "row_index_min": 0,
+    "sample_dimension_present": false,
+    "sample_ids": [],
+    "schema": "vixana.stage3.official-openml-split-evidence/1",
+    "scientific_execution": "NOT_PERFORMED",
+    "source_bytes_status": "VERIFIED",
+    "split_source_url": "https://openml.org/api_splits/get/7593/Task_7593_splits.arff",
+    "task": {
+      "admission_status": "UNADMITTED",
+      "content_sha256": null,
+      "dataset_id": 1596,
+      "dataset_name": "covertype",
+      "dataset_version": 4,
+      "family": "multiclass_classification",
+      "metric": "log_loss",
+      "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+      "schema": "vixana.stage3.benchmark-task/1",
+      "source": "OpenML",
+      "split_id": "openml-task-7593-official-cv",
+      "target": "class",
+      "task_id": 7593
+    },
+    "task_metadata_sha256": "70f36bdf86a13b97b7c488d654a3e09ec881e1c6751649e86b49cb15fc6a4775",
+    "task_metadata_url": "https://www.openml.org/api/v1/json/task/7593"
+  },
+  {
+    "arff_attributes": [
+      "type",
+      "rowid",
+      "repeat",
+      "fold"
+    ],
+    "arff_relation": "california_housing_splits",
+    "artifact_sha256": "9f9c96fc2e1c16e4431bd7660aafbf011a791af6caaedead5e7d84f842f048f2",
+    "byte_length": 3170807,
+    "dataset_content_correspondence": "NOT_VERIFIED",
+    "effective_url": "https://www.openml.org/api_splits/get/362423/Task_362423_splits.arff",
+    "fold_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "membership_line_count": 206400,
+    "membership_status": "STRUCTURALLY_VERIFIED",
+    "memberships": [
+      {
+        "fold": 0,
+        "fold_id": "0",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "a3c3e906d514af1b423f62e0f2b6a1450f90bd24b55c9fe0c8882ae6c5187d27",
+        "train_count": 18576,
+        "train_rows_digest": "f4fdc316bf0058aa8911ad3c00c82ea26dbd4649236d920adeb0a1391158c1f9"
+      },
+      {
+        "fold": 1,
+        "fold_id": "1",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "a569794069657a685b4f00592cc7b66761ce3948d0e359dbbfd5a6d37370557a",
+        "train_count": 18576,
+        "train_rows_digest": "ff6168f554098ff850fecab1e107872cf560f2c986df79c728c37893bb864b0e"
+      },
+      {
+        "fold": 2,
+        "fold_id": "2",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "72ec85b5c85bfe41055f3aaaabf16a0b154accae632ced3285e2c7889b8b36f2",
+        "train_count": 18576,
+        "train_rows_digest": "326f6ef56fea335b13d9d1bdaf9ec93e7869365a23839520ff0556f16123bcaa"
+      },
+      {
+        "fold": 3,
+        "fold_id": "3",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "206fb58fbf1c76370e342e8f884bf7e39ed6c7fa9953f7b03869610ece019282",
+        "train_count": 18576,
+        "train_rows_digest": "e31962ef0ab19abf7dddb9a367b6232ac0b631f07225d94584a71c335718f896"
+      },
+      {
+        "fold": 4,
+        "fold_id": "4",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "6be8e6dbf6f2af6c31533e273785be8b2cc72b4b3bff1e9528eafef728d7a97b",
+        "train_count": 18576,
+        "train_rows_digest": "bffd4acfcf5dbd8416c95e13126c8850876fc079058a7bf2a43c6923daac676c"
+      },
+      {
+        "fold": 5,
+        "fold_id": "5",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "20cf96e45db93f6039050a7a1cdd446e16c272943554921572f5541192062f61",
+        "train_count": 18576,
+        "train_rows_digest": "9421c77a1f8c0e73929c3d72998a3b8a549e18728be14057afc2df36d1c31ab0"
+      },
+      {
+        "fold": 6,
+        "fold_id": "6",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "db493c847948a4bef53570ff5b3a9300488b8028cb3efd93850824739a0bb011",
+        "train_count": 18576,
+        "train_rows_digest": "6308be407709e840057b2b3ec5f1299cdee2c1e024849d0bb24f3d0cf52d8257"
+      },
+      {
+        "fold": 7,
+        "fold_id": "7",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "3d760cd824fbb33e524ca33001e3ee1d7f8859121ff9ee0fd0c92b230b7d93fa",
+        "train_count": 18576,
+        "train_rows_digest": "9577623a6ead54db5206f2a9dd8db0e050d835fc9f54b6c7cf290180d5f13fe6"
+      },
+      {
+        "fold": 8,
+        "fold_id": "8",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "ef72c1488d3834dfefab81bb58df80c52ff6e9bef4f50855007299ef3378ed89",
+        "train_count": 18576,
+        "train_rows_digest": "26fc1153340700b41ddabf872bc964f7f0b82970b63af93e076e4cc05e02c39a"
+      },
+      {
+        "fold": 9,
+        "fold_id": "9",
+        "repeat": 0,
+        "sample": null,
+        "test_count": 2064,
+        "test_rows_digest": "903e73fc5642c6e54f73815245b63c1047ded0fb1387092b9b2d2ca3448508fe",
+        "train_count": 18576,
+        "train_rows_digest": "b9eb3a48f68232df50b4259f1abd3321bfdf45270a81e067557f06fb46d2e8f6"
+      }
+    ],
+    "procedure_id": 1,
+    "procedure_type": "crossvalidation",
+    "protocol_approval": "PENDING",
+    "redirects": [
+      "https://openml.org//api_splits/get/362423/Task_362423_splits.arff",
+      "https://www.openml.org/api_splits/get/362423/Task_362423_splits.arff"
+    ],
+    "repeat_ids": [
+      0
+    ],
+    "retrieval_status": "HTTP_200_COMPLETE",
+    "row_count_from_split": 20640,
+    "row_ids_digest": "2d6f434c8611c8b5ba01664211408c1c18ead2e86f22335ba88fab73ea4eb4a2",
+    "row_index_max": 20639,
+    "row_index_min": 0,
+    "sample_dimension_present": false,
+    "sample_ids": [],
+    "schema": "vixana.stage3.official-openml-split-evidence/1",
+    "scientific_execution": "NOT_PERFORMED",
+    "source_bytes_status": "VERIFIED",
+    "split_source_url": "https://openml.org//api_splits/get/362423/Task_362423_splits.arff",
+    "task": {
+      "admission_status": "UNADMITTED",
+      "content_sha256": null,
+      "dataset_id": 43939,
+      "dataset_name": "california_housing",
+      "dataset_version": 1,
+      "family": "regression",
+      "metric": "mean_absolute_error",
+      "rights_label": "OpenML metadata labels the dataset public; owner rights review required",
+      "schema": "vixana.stage3.benchmark-task/1",
+      "source": "OpenML",
+      "split_id": "openml-task-362423-official-cv",
+      "target": "median_house_value",
+      "task_id": 362423
+    },
+    "task_metadata_sha256": "cdd1a20e903a367a351fb30ad604d050dfeab291c202b87e5f87b0857dc252f1",
+    "task_metadata_url": "https://www.openml.org/api/v1/json/task/362423"
+  }
+]
