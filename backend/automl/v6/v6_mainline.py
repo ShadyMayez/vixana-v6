@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
-from sklearn.metrics import log_loss, roc_auc_score, root_mean_squared_error
+from sklearn.metrics import log_loss, mean_absolute_error, roc_auc_score, root_mean_squared_error
 
 from .canonical import canonical_digest, to_primitive
 from .contracts import (
@@ -135,6 +135,7 @@ SUPPORTED_METRIC_MAPPINGS: dict[tuple[TaskType, str], MetricDirection] = {
     (TaskType.BINARY, "log_loss"): MetricDirection.FAVOR_LOWER,
     (TaskType.MULTICLASS, "log_loss"): MetricDirection.FAVOR_LOWER,
     (TaskType.REGRESSION, "rmse"): MetricDirection.FAVOR_LOWER,
+    (TaskType.REGRESSION, "mae"): MetricDirection.FAVOR_LOWER,
 }
 
 CORE_V1_LEARNER_IDS: tuple[str, ...] = (
@@ -185,6 +186,7 @@ def score_predictions_deterministic(
     class_order: Sequence[str],
 ) -> float:
     """Computes primary metric score deterministically."""
+    validate_metric_mapping(task_type, metric_spec.metric_id, metric_spec.direction)
     if len(y_true) != len(predictions):
         raise ValueError("y_true and predictions row count mismatch")
     if len(y_true) == 0:
@@ -233,6 +235,11 @@ def score_predictions_deterministic(
         y_pred = [row[0] for row in predictions]
         y_actual = [float(v) for v in y_true]
         return float(root_mean_squared_error(y_actual, y_pred))
+
+    if metric_spec.metric_id == "mae":
+        y_pred = [row[0] for row in predictions]
+        y_actual = [float(v) for v in y_true]
+        return float(mean_absolute_error(y_actual, y_pred))
 
     raise UnsupportedMetricError(f"unsupported metric scoring kernel: {metric_spec.metric_id}")
 
@@ -899,7 +906,7 @@ class V6MainlineOrchestrator:
         # ====================================================================
         self._state = V6MainlineState.FINALIST_FROZEN
         candidate_pool = tuple(raw_candidates + transformed_candidates)
-        winner = select_finalist_candidate(candidate_pool)
+        winner = select_finalist_candidate(candidate_pool, expected_metric=task_spec.metric)
 
         finalist = V6MainlineFinalist(
             finalist_id=f"finalist_{run_id}_{winner.candidate_id}",
@@ -1026,7 +1033,8 @@ class V6MainlineOrchestrator:
             feature_candidate_rejections=yield_result.candidate_rejections,
             selected_feature_representation=selected_representation,
             transformed_candidates=tuple(transformed_candidates),
-            finalist_ranking_inputs=tuple(c.candidate_id for c in rank_candidates(candidate_pool)),
+            finalist_ranking_inputs=tuple(c.candidate_id for c in rank_candidates(
+                candidate_pool, expected_metric=task_spec.metric)),
             winning_candidate=winner,
             selection_policy_identity=SELECTION_POLICY_IDENTITY,
             degraded_states=tuple(degraded_reasons),
@@ -1298,6 +1306,8 @@ class V6MainlineOrchestrator:
         self._child_worker_fits += 1
 
         worker_payload = WorkerPredictionPayload.from_file(prediction_output_path)
+        if worker_payload.evaluation_row_ids != tuple(eval_row_ids):
+            raise V6MainlineError("worker prediction rows do not match the requested evaluation rows")
         pred_values = worker_payload.values
         class_order = worker_payload.class_order
 

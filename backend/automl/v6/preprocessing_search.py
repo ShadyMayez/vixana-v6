@@ -35,6 +35,7 @@ import scipy.sparse as sp
 from .canonical import canonical_digest, to_primitive
 from .scientific_integrity import ScientificIntegrityError, is_scientific_integrity_failure
 from .contracts import MetricDirection, TaskType
+from .metric_registry import validate_task_metric
 from .dataset_processing_profile import DatasetProcessingProfile
 from .preprocessing_compiler import _resolve_resource_limit_bytes
 from .preprocessing_executor import (
@@ -327,6 +328,7 @@ def compute_metric_score(
     class_order: Sequence[str] | None = None,
 ) -> float:
     """Computes fold or out-of-fold metric deterministically."""
+    validate_task_metric(task_type.value, metric_name)
     preds_arr = np.asarray(predictions)
     n = len(y_true)
     if n == 0 or len(preds_arr) != n:
@@ -761,6 +763,7 @@ class PreprocessingSearchEngine:
         outer_eval_targets: Sequence[Any] | None = None,
     ) -> PreprocessingSearchResult:
         """Executes fold-local OOF preprocessing search on the development partition only."""
+        validate_task_metric(task_type.value, metric_name, metric_direction.value)
         if isinstance(pipeline_cache_max_bytes, bool) or not isinstance(pipeline_cache_max_bytes, int) or pipeline_cache_max_bytes < 0:
             raise ValueError("pipeline_cache_max_bytes must be a non-negative integer")
 

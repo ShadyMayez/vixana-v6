@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from typing import Any, Sequence
 
-from .contracts import MetricDirection
+from .contracts import MetricDirection, MetricSpec
 from .v6_mainline_contracts import V6MainlineCandidateEvidence
 
 
@@ -107,6 +107,8 @@ def candidate_sort_key(
 
 def rank_candidates(
     candidates: Sequence[V6MainlineCandidateEvidence],
+    *,
+    expected_metric: MetricSpec | None = None,
 ) -> tuple[V6MainlineCandidateEvidence, ...]:
     """Sorts candidates strictly according to V6_CORE_V1_FINALIST_SELECTION_POLICY.
 
@@ -114,17 +116,24 @@ def rank_candidates(
     """
     if not candidates:
         raise ValueError("cannot rank an empty candidate pool")
+    metric_id = expected_metric.metric_id if expected_metric else candidates[0].metric_id
+    direction = expected_metric.direction if expected_metric else candidates[0].metric_direction
+    if any(candidate.metric_id != metric_id or candidate.metric_direction is not direction
+           for candidate in candidates):
+        raise ValueError("candidate metric or direction differs from selection policy")
     return tuple(sorted(candidates, key=candidate_sort_key))
 
 
 def select_finalist_candidate(
     candidates: Sequence[V6MainlineCandidateEvidence],
+    *,
+    expected_metric: MetricSpec | None = None,
 ) -> V6MainlineCandidateEvidence:
     """Selects the single winning finalist pipeline candidate.
 
     Raises ValueError if the candidate pool is empty or if all candidates are invalid.
     """
-    ranked = rank_candidates(candidates)
+    ranked = rank_candidates(candidates, expected_metric=expected_metric)
     winner = ranked[0]
     if not winner.is_valid:
         raise ValueError(

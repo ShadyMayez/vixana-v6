@@ -2,14 +2,17 @@
 
 import numpy as np
 import pytest
+from dataclasses import replace
 
 from backend.automl.v6.contracts import MetricDirection, MetricSpec, TaskSpec, TaskType
 from pathlib import Path
 from backend.automl.v6.preprocessing_programs import OperatorInvocation, PreprocessingProgram
 from backend.automl.v6.v6_mainline import (
-    LeakageDetectedError, V6MainlineError, V6MainlineOrchestrator, score_predictions_deterministic,
+    LeakageDetectedError, UnsupportedMetricError, V6MainlineError, V6MainlineOrchestrator,
+    score_predictions_deterministic, validate_metric_mapping,
 )
 from backend.automl.v6.v6_mainline_contracts import V6MainlineCandidateEvidence, V6MainlineState
+from backend.automl.v6.v6_mainline_selection import select_finalist_candidate
 from tests.v6.test_v6_mainline_core import (
     _build_test_authorization, _build_test_role_assignment, _build_test_split, _digest,
 )
@@ -137,6 +140,63 @@ def test_regression_rejects_extra_prediction_columns():
                         objective_id='min_rmse', reporting_name='RMSE')
     with pytest.raises(ValueError, match='shape'):
         score_predictions_deterministic(metric, TaskType.REGRESSION, [1.0, 2.0], [[1.0, 99], [2.0, 99]], [])
+
+
+def test_mae_scoring_and_direction_refuse_rmse_or_invalid_evidence():
+    mae = MetricSpec(metric_id='mae', direction=MetricDirection.FAVOR_LOWER,
+                     objective_id='min_mae', reporting_name='MAE')
+    rmse = MetricSpec(metric_id='rmse', direction=MetricDirection.FAVOR_LOWER,
+                      objective_id='min_rmse', reporting_name='RMSE')
+    truth, predictions = [0.0, 0.0, 9.0], [[0.0], [0.0], [0.0]]
+    assert score_predictions_deterministic(mae, TaskType.REGRESSION, truth, predictions, ()) == pytest.approx(3.0)
+    assert score_predictions_deterministic(rmse, TaskType.REGRESSION, truth, predictions, ()) == pytest.approx(np.sqrt(27))
+    with pytest.raises(UnsupportedMetricError, match='direction mismatch'):
+        validate_metric_mapping(TaskType.REGRESSION, 'mae', MetricDirection.FAVOR_HIGHER)
+    with pytest.raises(ValueError, match='row count'):
+        score_predictions_deterministic(mae, TaskType.REGRESSION, truth, predictions[:-1], ())
+    with pytest.raises(ValueError, match='finite'):
+        score_predictions_deterministic(mae, TaskType.REGRESSION, truth, [[0.0], [float('nan')], [0.0]], ())
+    from backend.automl.v6.preprocessing_search import PreprocessingSearchEngine, compute_metric_score
+    assert compute_metric_score(TaskType.REGRESSION, 'mae', truth, [0.0, 0.0, 0.0]) == pytest.approx(3.0)
+    with pytest.raises(ValueError, match='[Dd]irection mismatch'):
+        PreprocessingSearchEngine().search(
+            None, {}, (), (), task_type=TaskType.REGRESSION, metric_name='mae',
+            metric_direction=MetricDirection.FAVOR_HIGHER,
+        )
+
+
+def test_no_fit_core_mae_ranking_and_outer_metric(scripted_run, monkeypatch):
+    orchestrator, kwargs, calls, _ = scripted_run
+    kwargs['task_spec'] = TaskSpec(
+        task_id='regression_task', task_type=TaskType.REGRESSION, target_column='target',
+        metric=MetricSpec(metric_id='mae', direction=MetricDirection.FAVOR_LOWER,
+                          objective_id='min_mae', reporting_name='MAE'),
+    )
+    kwargs['targets'] = [float(i % 11) for i in range(40)]
+    scripted_execute = orchestrator._execute_candidate_fit
+    scores = {'ridge_regression': 0.4, 'hist_gradient_boosting': 0.8,
+              'extra_trees': 1.2, 'catboost': 1.6}
+
+    def execute(**call):
+        base = scripted_execute(**call)
+        return replace(base, metric_id='mae', metric_direction=MetricDirection.FAVOR_LOWER,
+                       metric_value=scores[call['learner_id']])
+
+    monkeypatch.setattr(orchestrator, '_execute_candidate_fit', execute)
+    result = orchestrator.run_pipeline(**kwargs)
+    assert result.finalist.learner_id == 'ridge_regression'
+    assert result.finalist.metric_policy.metric_id == 'mae'
+    assert result.outer_metric_evidence.metric_id == 'mae'
+    assert result.outer_metric_evidence.metric_value == pytest.approx(0.4)
+    assert result.decision_provenance.metric_id == 'mae'
+    assert calls
+
+    raw = result.decision_provenance.raw_candidates
+    with pytest.raises(ValueError, match='metric or direction'):
+        select_finalist_candidate((raw[0], replace(raw[1], metric_id='rmse')),
+                                 expected_metric=kwargs['task_spec'].metric)
+    with pytest.raises(ValueError, match='finite'):
+        replace(raw[0], metric_value=float('nan'))
 
 
 def test_concurrent_or_reentrant_run_is_rejected_before_state_reset(scripted_run, monkeypatch):
