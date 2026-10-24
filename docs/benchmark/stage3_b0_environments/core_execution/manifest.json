@@ -1,0 +1,507 @@
+{
+  "schema": "vixana.stage3.b0-core-scope-wheel-environment/1",
+  "scope": "core_execution",
+  "target": {
+    "implementation": "CPython",
+    "python": "3.11.15",
+    "platform": "manylinux_2_28_x86_64"
+  },
+  "resolver": {
+    "name": "uv",
+    "version": "0.11.15",
+    "binary_only": true,
+    "input_sha256": "0e97bf0ef8a78250a67bdf0c31c8fc6a534755c54cad878ac8b387f832571b82",
+    "pylock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300"
+  },
+  "roots": [
+    "numpy==2.3.5",
+    "scikit-learn==1.8.0",
+    "catboost==1.2.10",
+    "pandas",
+    "pyarrow",
+    "psutil",
+    "rfc8785==0.1.4"
+  ],
+  "packages": [
+    {
+      "name": "catboost",
+      "version": "1.2.10",
+      "filename": "catboost-1.2.10-cp311-cp311-manylinux2014_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/7c/62/5839abf95f9ee4bc2beb1be4a45f1a912859362477a4eb0f4c9d81298f53/catboost-1.2.10-cp311-cp311-manylinux2014_x86_64.whl",
+      "size": 97159502,
+      "published_sha256": "5819a880af6b314f4980e6c26ad0f7552eafcf247d521bc884fe726347fdd87d",
+      "verified_sha256": "5819a880af6b314f4980e6c26ad0f7552eafcf247d521bc884fe726347fdd87d",
+      "wheel_metadata_sha256": "4f9ff25c9958463739644450e9d838926396fc8a586e506d0b16bc540478064a",
+      "pypi_json_sha256": "3f6336a39a31a4906ec533f1c2b79813cae385dd6bcdd9236894386152114cdf",
+      "requires_python": null
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "filename": "cloudpickle-3.1.2-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl",
+      "size": 22228,
+      "published_sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a",
+      "verified_sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a",
+      "wheel_metadata_sha256": "3d0263bfe9ee4f23b244bdcaff73acbe7a1957ebf82743b6ae42693adc48d721",
+      "pypi_json_sha256": "36cd9b8b2a3b6691c78f87bac524652edbe9e81cda0f13767577174de31954bc",
+      "requires_python": ">=3.8"
+    },
+    {
+      "name": "contourpy",
+      "version": "1.3.3",
+      "filename": "contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/5f/4b/6157f24ca425b89fe2eb7e7be642375711ab671135be21e6faa100f7448c/contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 355238,
+      "published_sha256": "51e79c1f7470158e838808d4a996fa9bac72c498e93d8ebe5119bc1e6becb0db",
+      "verified_sha256": "51e79c1f7470158e838808d4a996fa9bac72c498e93d8ebe5119bc1e6becb0db",
+      "wheel_metadata_sha256": "c43cef86baef09cff9c77975e578fa8cca0c9454df40dc176938b499a63de54a",
+      "pypi_json_sha256": "d9f84d19398beebd015473d40ea0b10a1eb96705ee18df05bd947a12584ac28d",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl",
+      "size": 8321,
+      "published_sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+      "verified_sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+      "wheel_metadata_sha256": "23289e19b76f1e01394227696e6af2b6cd1ce79e89731209bf9195148b18ed36",
+      "pypi_json_sha256": "c4dc853a4b3611f48cfef3e363faeb85c70af63e3d49fe2c64dbe56ab5d688f0",
+      "requires_python": ">=3.8"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.67.0",
+      "filename": "fonttools-4.67.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/b3/74/6117d6bec5736133fffd5cc4500426ddd43c761df9b380c796cd2268c069/fonttools-4.67.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "size": 5458613,
+      "published_sha256": "59f44309ce78851c9621ee88e3f667ca3fbcc89dc0e8641336be3f12ba06bfd4",
+      "verified_sha256": "59f44309ce78851c9621ee88e3f667ca3fbcc89dc0e8641336be3f12ba06bfd4",
+      "wheel_metadata_sha256": "33dec14bec601b457a07a6550086cb6725b5aaedc3a881f9fa7a84d3841ddcfe",
+      "pypi_json_sha256": "d1fbc08b439af8b15c880f5467ec5ad4946bc684c2984e401acf2102818edcf4",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "graphviz",
+      "version": "0.21",
+      "filename": "graphviz-0.21-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/91/4c/e0ce1ef95d4000ebc1c11801f9b944fa5910ecc15b5e351865763d8657f8/graphviz-0.21-py3-none-any.whl",
+      "size": 47300,
+      "published_sha256": "54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42",
+      "verified_sha256": "54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42",
+      "wheel_metadata_sha256": "f84c936649b5d3f67e5914dd8a37ef8d1aa682d46f0b8d107cd7486d386a6f56",
+      "pypi_json_sha256": "506c1c12f9bcf246ff07e0462a713b81d3d5981edcae223bdb7add7695bcfbd4",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "filename": "joblib-1.6.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/18/53/84099323c2ec4be98d935f63c033ac4151ee83836ca1050ede3b3aadf155/joblib-1.6.0-py3-none-any.whl",
+      "size": 306115,
+      "published_sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "verified_sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "wheel_metadata_sha256": "c5fd6509906c5795fd6724d97bc1709d1f266b78aff92c0156d6cf5ad7c045e3",
+      "pypi_json_sha256": "7b5f78a64b3685fd996ea5e641ae14b8990a40f3998a24a9e7adc03d84f7e7fa",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.5.1",
+      "filename": "kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/89/00/05c2d0369ac322d22d5c05f84b5c4a6856fa6207fbae42869108a28f0383/kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "size": 1438206,
+      "published_sha256": "95a02752aa032eef4aed01cda6d9b687c669bd0396bf4519eef8bba22a286720",
+      "verified_sha256": "95a02752aa032eef4aed01cda6d9b687c669bd0396bf4519eef8bba22a286720",
+      "wheel_metadata_sha256": "f07b7b6c0c9c2a624c8a31f931e16712f2cf3490e7dfd51643d68e9d42d4b2c9",
+      "pypi_json_sha256": "9b4053c476b6cd0da61e905cc5cdf4a7309dc0ce17809475e615c5444ade86fe",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.11.2",
+      "filename": "matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/2e/a4/1ca765c63a60e3096ae2ad132eb25f6f7eab0377418cd0472808befd9665/matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "size": 9854405,
+      "published_sha256": "07d9b9fa60cd4c393692f50d0bb03123242ddf61c99bb0e95e75feb354e7c1a8",
+      "verified_sha256": "07d9b9fa60cd4c393692f50d0bb03123242ddf61c99bb0e95e75feb354e7c1a8",
+      "wheel_metadata_sha256": "e5f532226d1025af2dd15ff951df27391f66d46403b8244ea61e6b8eb3e4d806",
+      "pypi_json_sha256": "5f75d7e3ecb136a2b41d647188dd25f670558870661e0f870aedc76643d20606",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.27.1",
+      "filename": "narwhals-2.27.1-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/d1/89/5d4c86da1130d9059681e5b6cd7645df5c10279a6a079c5c37dcb2cc6f3f/narwhals-2.27.1-py3-none-any.whl",
+      "size": 483211,
+      "published_sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31",
+      "verified_sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31",
+      "wheel_metadata_sha256": "5962ef236f36fe34aff21a837a0698386dcb1f0de54462aa18b73698e6ef1a4f",
+      "pypi_json_sha256": "c09ad7c5a8b73b84e692c394babcab016fd286a56bf0116a0582fcb063dc02bd",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "numpy",
+      "version": "2.3.5",
+      "filename": "numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/65/fb/2b23769462b34398d9326081fad5655198fcf18966fcb1f1e49db44fbf31/numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 16897903,
+      "published_sha256": "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4",
+      "verified_sha256": "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4",
+      "wheel_metadata_sha256": "6002f29765e5bc1a3be4a1b92ed56b64968a0fecba73e7f81cd536d0c40f4fa3",
+      "pypi_json_sha256": "b152ed47e23df7c54138ba3f4841ce36f7c607def65185e80de0367ad51f0c84",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+      "size": 129956,
+      "published_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "verified_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "wheel_metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "pypi_json_sha256": "4f190d2f0b312b3086058cee64ab4333bf3ce67fb78b4c2bdb43899049b29f4d",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "pandas",
+      "version": "3.1.0",
+      "filename": "pandas-3.1.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/14/41/2d264868728f7cb2add91a605bea5f2aabd3da41889ee97746a586ec34ee/pandas-3.1.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 12330371,
+      "published_sha256": "0a28602573f50453b57802d282f9f8cb7663aa10201127ecbbe95ed4a41c64ce",
+      "verified_sha256": "0a28602573f50453b57802d282f9f8cb7663aa10201127ecbbe95ed4a41c64ce",
+      "wheel_metadata_sha256": "b2b43910a5ef734a08be961df9c484f4664ad9ec2fa5a08294d0edfa08bcdd4b",
+      "pypi_json_sha256": "22fdd3bd46dfe287d02a70c640837ce39d81f95c453fb613f374c698b5d48129",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "filename": "pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/36/46/f509b74787f40ce0627501089d630b2c741b63b244c1f40b640b3b01e181/pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 7140667,
+      "published_sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
+      "verified_sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
+      "wheel_metadata_sha256": "dba7fdfe24e302f46bae562f55d66cc367c0618abae9894a1ebec93dc8f0e511",
+      "pypi_json_sha256": "183d4151cbc909acf39d4d5d48469d6bc66d5516e7f506854241839d0611b69e",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "plotly",
+      "version": "7.1.0",
+      "filename": "plotly-7.1.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/e5/7d/905a3a3d51087515719058c94cfbda2ff0fc14417c20d557ae3e82d8b250/plotly-7.1.0-py3-none-any.whl",
+      "size": 9692368,
+      "published_sha256": "dbb7fa18afce40d0a8e80d1bf162eceb3faa0ce5a77fe741ad09a74cf78f53f3",
+      "verified_sha256": "dbb7fa18afce40d0a8e80d1bf162eceb3faa0ce5a77fe741ad09a74cf78f53f3",
+      "wheel_metadata_sha256": "06b5359b97e92b0cf267237e7ec1b51fe531b6744d83810f2fb543e743687e1e",
+      "pypi_json_sha256": "74c97cfb2e394e042fcb1ef1c162d9c9f0abe6dd68765ba7587fa1fd10c7a80e",
+      "requires_python": ">=3.8"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 155560,
+      "published_sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "verified_sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "wheel_metadata_sha256": "525f8ba78523cf7bc3759d62a105e7c57fd679ea702402b9449fb0746aa0217f",
+      "pypi_json_sha256": "84f9d2597c3c15fe19d1ce069bfdbf25951dc423dc51d67c3979468c029b6415",
+      "requires_python": ">=3.6"
+    },
+    {
+      "name": "pyarrow",
+      "version": "26.0.0",
+      "filename": "pyarrow-26.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/e1/81/8e685683897a6d3d5887c3e2fd24f3c14bc5d6d6bb3a2387484e665c580e/pyarrow-26.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "size": 53904793,
+      "published_sha256": "6e89dee53aaeb50505ed6152ea55bc7ddfd4f4df264f5427ea255288d8f0e580",
+      "verified_sha256": "6e89dee53aaeb50505ed6152ea55bc7ddfd4f4df264f5427ea255288d8f0e580",
+      "wheel_metadata_sha256": "be4adabcb9b03f3a468f17bb0f42b48e7e17cdd58741ba15753f28610c2497fb",
+      "pypi_json_sha256": "820e0086a99265aeb261219e687d72eae106dba6290a66683315b4fe85276be5",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+      "size": 126420,
+      "published_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "verified_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "wheel_metadata_sha256": "f2ca34052d720622d300023472ef8ae94fe5b57d69acbb28a8667f6dd0e13497",
+      "pypi_json_sha256": "b851d5414eca50b38263f56c00a1fbec80383a26a3ad8e41a204b72cdeee5751",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "3.0.0",
+      "filename": "python_dateutil-3.0.0-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/5a/17/cebee01d1c0c1441174cf0456ddc91b280d79acb65340c05e41d77866ee8/python_dateutil-3.0.0-py2.py3-none-any.whl",
+      "size": 94659,
+      "published_sha256": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd",
+      "verified_sha256": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd",
+      "wheel_metadata_sha256": "e10ead93598aed51bdb28aa30ef64ee5d6ccc871e88741d220e504e979af4695",
+      "pypi_json_sha256": "6e33ca795417ca662f2820675158d64500733c354a7f7b81184a5471886240a7",
+      "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+    },
+    {
+      "name": "rfc8785",
+      "version": "0.1.4",
+      "filename": "rfc8785-0.1.4-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+      "size": 9240,
+      "published_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "verified_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "wheel_metadata_sha256": "9dfbf420c8c18077dd7697ec12fe2838b5901683573ae128df2d3403330f7aa9",
+      "pypi_json_sha256": "eab7c92b5b9d82953497a77fdb97930e92a8303dddb1866a7f31911eb2a77e69",
+      "requires_python": ">=3.8"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.8.0",
+      "filename": "scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/36/4d/4a67f30778a45d542bbea5db2dbfa1e9e100bf9ba64aefe34215ba9f11f6/scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 9103788,
+      "published_sha256": "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1",
+      "verified_sha256": "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1",
+      "wheel_metadata_sha256": "95a8f42f4170fc940a71fedfed4fd9353723eb44126130a971a072fe5305d967",
+      "pypi_json_sha256": "3a03f6c0768b1ff0fbd319286501fe34f4d8bc5917d90239a1c9caff203ab6ae",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "scipy",
+      "version": "1.17.1",
+      "filename": "scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/09/7d/af933f0f6e0767995b4e2d705a0665e454d1c19402aa7e895de3951ebb04/scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 35349300,
+      "published_sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4",
+      "verified_sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4",
+      "wheel_metadata_sha256": "7cdd5544eb610b86e000b6f0a21e86f84423faf0aacbb99990f3d41f25e1f314",
+      "pypi_json_sha256": "64100ae97ba1779a5e40b650496d1714bb494c8d9733b1223d3d3e804025103d",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "filename": "six-1.17.0-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+      "size": 11050,
+      "published_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "verified_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "wheel_metadata_sha256": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468",
+      "pypi_json_sha256": "d8de39dd52b73048d81a8fd78022ee2bc72f8b568bcf0d88e5d5069c302b1208",
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.7.0",
+      "filename": "threadpoolctl-3.7.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/43/3f/f88a53f60a472b46f4023f56d204dd7de33d34c5d2acbfa0d70a674e639e/threadpoolctl-3.7.0-py3-none-any.whl",
+      "size": 26362,
+      "published_sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be",
+      "verified_sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be",
+      "wheel_metadata_sha256": "09b19e721560cd12246402d44e53c1ede5194b8398ef60822f02cab86ccf8d1f",
+      "pypi_json_sha256": "4992649d4a9d522c81340716d1652452f9b89f73142b04d34157317e90e24bac",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.5",
+      "filename": "tzdata-2026.5-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/94/21/1e5995a1c920cce14e4bffae20c665ec10e7ed03ab25e006cd741092b718/tzdata-2026.5-py2.py3-none-any.whl",
+      "size": 347996,
+      "published_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac",
+      "verified_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac",
+      "wheel_metadata_sha256": "e0780e8b6dc8882ce87e871a9d4589d59cb05a0c2d64f58b1ba62cde1ee91f6a",
+      "pypi_json_sha256": "27547051b51333cb7ba03f91b91fc7c92179937ccb62bb81ce46dc943c69873b",
+      "requires_python": ">=2"
+    }
+  ],
+  "dependency_edges": [
+    {
+      "from": "catboost",
+      "requirement": "graphviz",
+      "to": "graphviz"
+    },
+    {
+      "from": "catboost",
+      "requirement": "matplotlib",
+      "to": "matplotlib"
+    },
+    {
+      "from": "catboost",
+      "requirement": "numpy<3.0,>=1.16.0",
+      "to": "numpy"
+    },
+    {
+      "from": "catboost",
+      "requirement": "pandas<4.0,>=0.24",
+      "to": "pandas"
+    },
+    {
+      "from": "catboost",
+      "requirement": "plotly",
+      "to": "plotly"
+    },
+    {
+      "from": "catboost",
+      "requirement": "scipy",
+      "to": "scipy"
+    },
+    {
+      "from": "catboost",
+      "requirement": "six",
+      "to": "six"
+    },
+    {
+      "from": "contourpy",
+      "requirement": "numpy>=1.25",
+      "to": "numpy"
+    },
+    {
+      "from": "joblib",
+      "requirement": "cloudpickle>=3.0",
+      "to": "cloudpickle"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "contourpy>=1.0.1",
+      "to": "contourpy"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "cycler>=0.10",
+      "to": "cycler"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "fonttools>=4.28.2",
+      "to": "fonttools"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "kiwisolver>=1.3.1",
+      "to": "kiwisolver"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "numpy>=1.25",
+      "to": "numpy"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "packaging>=20.0",
+      "to": "packaging"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "pillow>=9",
+      "to": "pillow"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "pyparsing>=3",
+      "to": "pyparsing"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "python-dateutil>=2.7",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "pandas",
+      "requirement": "numpy>=2.0.2; python_version < \"3.14\"",
+      "to": "numpy"
+    },
+    {
+      "from": "pandas",
+      "requirement": "python-dateutil>=2.9.0",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "plotly",
+      "requirement": "narwhals>=1.15.1",
+      "to": "narwhals"
+    },
+    {
+      "from": "plotly",
+      "requirement": "packaging",
+      "to": "packaging"
+    },
+    {
+      "from": "python-dateutil",
+      "requirement": "six>=1.6",
+      "to": "six"
+    },
+    {
+      "from": "python-dateutil",
+      "requirement": "tzdata",
+      "to": "tzdata"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "joblib>=1.3.0",
+      "to": "joblib"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "numpy>=1.24.1",
+      "to": "numpy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "scipy>=1.10.0",
+      "to": "scipy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "threadpoolctl>=3.2.0",
+      "to": "threadpoolctl"
+    },
+    {
+      "from": "scipy",
+      "requirement": "numpy<2.7,>=1.26.4",
+      "to": "numpy"
+    }
+  ],
+  "active_extras": {
+    "catboost": [],
+    "cloudpickle": [],
+    "contourpy": [],
+    "cycler": [],
+    "fonttools": [],
+    "graphviz": [],
+    "joblib": [],
+    "kiwisolver": [],
+    "matplotlib": [],
+    "narwhals": [],
+    "numpy": [],
+    "packaging": [],
+    "pandas": [],
+    "pillow": [],
+    "plotly": [],
+    "psutil": [],
+    "pyarrow": [],
+    "pyparsing": [],
+    "python-dateutil": [],
+    "rfc8785": [],
+    "scikit-learn": [],
+    "scipy": [],
+    "six": [],
+    "threadpoolctl": [],
+    "tzdata": []
+  },
+  "artifact_bytes_status": "VERIFIED_FROM_PYPI_AND_LOCAL_BYTES",
+  "python_distribution_status": "DEPENDENCY_CLOSED_CANDIDATE",
+  "runtime_status": "NOT_VERIFIED",
+  "scientific_eligibility_status": "PENDING",
+  "physical_fit_authority": 0,
+  "core_v1_source_snapshot_commit": "784718003c55485f19d76f15f39e0c264e41fdbb"
+}

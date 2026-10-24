@@ -1,0 +1,281 @@
+{
+  "schema": "vixana.stage3.b0-amlb-runner-readiness/1",
+  "source_tag": "v2.1.7",
+  "source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+  "target": {
+    "python": "CPython 3.11.15",
+    "platform": "manylinux_2_28_x86_64"
+  },
+  "source_components": [
+    {
+      "role": "benchmark_definition",
+      "path": "amlb/benchmarks/file.py",
+      "sha256": "3da3d632eb497c57e23dfe8d1f7a76f8eaaeee75c3b8f8ae50d113fcff341ad9"
+    },
+    {
+      "role": "benchmark_parser",
+      "path": "amlb/benchmarks/parser.py",
+      "sha256": "8e2409553e43cdf4eab211fcfeea3989dc288a231a9e2b1fc9f0ca0238190f45"
+    },
+    {
+      "role": "openml_task_loading",
+      "path": "amlb/benchmarks/openml.py",
+      "sha256": "fc2a3526d47060efd786615af598f99bdb6cef9e353381f43bd9819bcc1f43a3"
+    },
+    {
+      "role": "configuration_and_dispatch",
+      "path": "amlb/benchmark.py",
+      "sha256": "a6ac088046df88ca8ee04854de96d988381a3fb8bdb1381f03753c75ea7da4f8"
+    },
+    {
+      "role": "resources_and_constraints",
+      "path": "amlb/resources.py",
+      "sha256": "c36e8b278ed172d770afc5fe23639d60d3366ab4275625c8adaa9a4196c617c6"
+    },
+    {
+      "role": "framework_definitions",
+      "path": "amlb/frameworks/definitions.py",
+      "sha256": "9461ba0c511bbad82832fdb794c2b88a8cae1db09d0866c7d34beb73a2609c02"
+    },
+    {
+      "role": "openml_fold_loader",
+      "path": "amlb/datasets/openml.py",
+      "sha256": "04228c4074c91389ad0946706380da88c13cbc1684a26894eb7e8e3c0f5cb0de"
+    },
+    {
+      "role": "prediction_result_schema",
+      "path": "amlb/results.py",
+      "sha256": "1d1107dbb67246c618f54db82f13fdf13b4eb22229391ab37e8df449f3b040a0"
+    },
+    {
+      "role": "failure_and_job_control",
+      "path": "amlb/job.py",
+      "sha256": "18d18dd1166509f5e567d3d0a982b542db98f6bc1042c132b8e4d1fa0ce3f9b7"
+    },
+    {
+      "role": "dataset_schema",
+      "path": "amlb/data.py",
+      "sha256": "4537b8963da655e23bf169127f6256bb147c78fca87e56e6c2beb018f68f41f3"
+    },
+    {
+      "role": "metric_mapping",
+      "path": "amlb/datautils.py",
+      "sha256": "c514537efd47034e481c632a84cf538c25f1225988567e3c3b22fefd8eed3467"
+    },
+    {
+      "role": "root_dependency_declaration",
+      "path": "requirements.in",
+      "sha256": "71a5f2d7972da60c7b600a9fd9d04308b8cd5bf3e7fde8cc6fb82940b3de0fa6"
+    },
+    {
+      "role": "stock_pinned_lock",
+      "path": "requirements.txt",
+      "sha256": "2bb2edf155a181b74f9eca0dcb66e8d89f17a7a92811b947af4e2d950101793b"
+    },
+    {
+      "role": "shared_dependency_declaration",
+      "path": "frameworks/shared/requirements.in",
+      "sha256": "689271915ac6764fa15d2ca30fbc7644ccfe09561479ec510adc0971cbef180e"
+    },
+    {
+      "role": "shared_pinned_lock",
+      "path": "frameworks/shared/requirements.txt",
+      "sha256": "26644c64c2c6c2b7e494b69d95f52e821e36cd98aa367f566e7778e2558fd42e"
+    },
+    {
+      "role": "resource_defaults",
+      "path": "resources/config.yaml",
+      "sha256": "7a7c6fe7ac4b5697f7919aaac830a5e4e1c65f98919f1690fd7c7e6815fb3d48"
+    },
+    {
+      "role": "framework_configurations",
+      "path": "resources/frameworks.yaml",
+      "sha256": "aff52894154a0703564e25f2ba55d42227980cfb461aec9e867aae13e33b950c"
+    },
+    {
+      "role": "autogluon_adapter",
+      "path": "frameworks/AutoGluon/exec.py",
+      "sha256": "13cde0745e88155f4b5e69d1e068a38e75d7119db20dac78970d0d1ca37e9a73"
+    },
+    {
+      "role": "flaml_adapter",
+      "path": "frameworks/flaml/exec.py",
+      "sha256": "10dbe15e5b6f9d6fcda6135bbba0685e2f26691ea72314f632ec6c0086e7b786"
+    },
+    {
+      "role": "tuned_rf_adapter",
+      "path": "frameworks/TunedRandomForest/exec.py",
+      "sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6"
+    },
+    {
+      "role": "dataset_dispatch_imports",
+      "path": "amlb/datasets/__init__.py",
+      "sha256": "2a78f6aabe2315bb911e554cc33a85cf144b250ee4d9f70e4066a876c86829a6"
+    },
+    {
+      "role": "configuration_yaml_loader",
+      "path": "amlb/utils/config.py",
+      "sha256": "a7ddae782770c40f0351612bd3e4ccfb03e495a1d775b3d0b2a5ff5fceb74893"
+    },
+    {
+      "role": "utility_imports",
+      "path": "amlb/utils/__init__.py",
+      "sha256": "2cbb814de90c18a166c2c74faf8b75a559bf62d7763c6129e213afb24103b226"
+    },
+    {
+      "role": "framework_imports",
+      "path": "amlb/frameworks/__init__.py",
+      "sha256": "bbd71272fb48be161617f9f7bcecff806454758a9243038d0f376bedb92fc331"
+    },
+    {
+      "role": "stock_cli_entrypoint",
+      "path": "runbenchmark.py",
+      "sha256": "afcc006ce4088a36c348a9f8301b55e1ae4f48c162e23770b575e865a4dcd25e"
+    },
+    {
+      "role": "stock_package_entrypoint",
+      "path": "amlb/__init__.py",
+      "sha256": "5ca9df6809abbf04ce8425c607efd1859151def82e7082fbd7361f87e2157461"
+    },
+    {
+      "role": "default_openml_configuration",
+      "path": "amlb/defaults.py",
+      "sha256": "2c175f4a8133d89dc2c5e49a61d0ea8a132e1dfd61c2d43f0fa718325a215718"
+    },
+    {
+      "role": "runner_dispatch_imports",
+      "path": "amlb/runners/__init__.py",
+      "sha256": "8f93abbbf10f06b53f254daec1f51fa006ac7a4e8859a82d68f11bc9705df210"
+    },
+    {
+      "role": "local_file_loader",
+      "path": "amlb/datasets/file.py",
+      "sha256": "d6b9872410f579fd3b633c2549f62c95e1ff6ab46843302388d25613f927fc91"
+    },
+    {
+      "role": "file_loader_utilities",
+      "path": "amlb/datasets/fileutils.py",
+      "sha256": "f3cbb63a519e99718958df0eee317dd860b2a066cebe49b10d40a77d5176bf9a"
+    },
+    {
+      "role": "aws_runner_imported_by_package",
+      "path": "amlb/runners/aws.py",
+      "sha256": "a7cf864fdd879e58f95255722330263b187e5fd5726c494f1fef2bb12a1afc36"
+    },
+    {
+      "role": "docker_runner_imported_by_package",
+      "path": "amlb/runners/docker.py",
+      "sha256": "a2190b6de8ed0ed48de631a50f21942877fe34f71461f0dc9bde1b6199d7c144"
+    },
+    {
+      "role": "singularity_runner_imported_by_package",
+      "path": "amlb/runners/singularity.py",
+      "sha256": "5df3e667b3ede48082394fa8e714df9761877a91bf1ac5ffac363afdf87d7e91"
+    }
+  ],
+  "candidate_comparators": [
+    {
+      "comparator": "VIXANA_CORE",
+      "stock": {
+        "requirements_sha256": "4834f5766a54643302cbe3f8b3a954ebaf05577b5ccca3e5c67a649d47f4fe2d",
+        "resolver_failure_sha256": "42a4eec2251f5d16bd10cb3b2ebc86b7fb5601f9b21bdf2c94345d0fe661e335",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because you require numpy==2.3.5 and numpy>=1.24,<2.0, we can conclude\n      that your requirements are unsatisfiable.",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/core_stock_runner.in"
+      },
+      "compat": {
+        "requirements_sha256": "6ec90c991a76a6bd003026cd49da9c17ae5f13eb1d75f5add27568ada006aa4d",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/core_compat_runner.in"
+      }
+    },
+    {
+      "comparator": "TUNED_RF",
+      "stock": {
+        "requirements_sha256": "94a024d471a7086e1a0498823a14a144bc393d48c46e4c16933bd179e8759bf0",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/tuned_rf_stock_runner.in"
+      },
+      "compat": {
+        "requirements_sha256": "26536061460d3a102ae703a4bec66be920189b0976209875ba695eba21683cd8",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/tuned_rf_compat_runner.in"
+      }
+    },
+    {
+      "comparator": "FLAML",
+      "stock": {
+        "requirements_sha256": "01693f11dc73b31b36a051ef617178aafec369b1ae07b7cfaf8dbe2bb88061da",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/flaml_stock_runner.in"
+      },
+      "compat": {
+        "requirements_sha256": "01cc29926b4f88b7c3f9704c890ea897dffc7b37b9a078150a9fc1e7ace773ff",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/flaml_compat_runner.in"
+      }
+    },
+    {
+      "comparator": "AUTOGLUON",
+      "stock": {
+        "requirements_sha256": "2188c566dd6965a4763e2dea43a933a81574298efa7f66db5aad8d3c5f300327",
+        "resolver_failure_sha256": "afc6dbfd75dcb8550fd2624397d21133a2f1cdeb41b3cf7be3207548643a5479",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because autogluon-tabular==1.6.3 depends on pandas>=2.0.0,<2.4.0 and you\n      require autogluon-tabular[skex]==1.6.3, we can conclude that you require\n      pandas>=2.0.0,<2.4.0.\n      And because you require pandas>=1.5,<2.0, we can conclude that your\n      requirements are unsatisfiable.",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/autogluon_stock_runner.in"
+      },
+      "compat": {
+        "requirements_sha256": "71191eebf971ede404a9c73af2ad784261269cbd235753b2ba7cc80c1518027e",
+        "resolver_failure_sha256": "207d9735c952e6f395465b9cc7ba43036b3b51409435dbc32c3b8644a8dbf547",
+        "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because openml==0.13.1 has no usable wheels and you require\n      openml==0.13.1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `openml` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+        "status": "NO_BINARY_SOLUTION",
+        "requirements_path": "docs/benchmark/stage3_b0_runner_inputs/autogluon_compat_runner.in"
+      }
+    }
+  ],
+  "source_only_blockers": [
+    {
+      "name": "openml",
+      "version": "0.13.1",
+      "pypi_json_url": "https://pypi.org/pypi/openml/0.13.1/json",
+      "pypi_json_sha256": "de897a7a03350d06fc1a143055a0745be2a4e30e07e4baa2f6cb0062ee20647d",
+      "distributions": [
+        {
+          "filename": "openml-0.13.1.tar.gz",
+          "published_sha256": "38ce7c32c28293cb1446d22e96e95e0352f7c62a5d88fe58ffdcad0e8c7a945b",
+          "size": 127553,
+          "packagetype": "sdist"
+        }
+      ],
+      "artifact_bytes_verified": false
+    },
+    {
+      "name": "liac-arff",
+      "version": "2.5.0",
+      "pypi_json_url": "https://pypi.org/pypi/liac-arff/2.5.0/json",
+      "pypi_json_sha256": "c44f656194b4645a100e81ed0566b0c65a246f9384b0bc96305f529b8e92ea43",
+      "distributions": [
+        {
+          "filename": "liac-arff-2.5.0.tar.gz",
+          "published_sha256": "3220d0af6487c5aa71b47579be7ad1d94f3849ff1e224af3bf05ad49a0b5c4da",
+          "size": 13358,
+          "packagetype": "sdist"
+        }
+      ],
+      "artifact_bytes_verified": false
+    }
+  ],
+  "runner_distribution_status": "BLOCKED_SOURCE_BUILD_REQUIRED",
+  "runtime_status": "NOT_VERIFIED",
+  "physical_fit_authority": 0
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "vixana.stage3.b0-core-scope-wheel-environment/1",
+  "scope": "core_no_fit",
+  "target": {
+    "implementation": "CPython",
+    "python": "3.11.15",
+    "platform": "manylinux_2_28_x86_64"
+  },
+  "resolver": {
+    "name": "uv",
+    "version": "0.11.15",
+    "binary_only": true,
+    "input_sha256": "268da7925dc1dee80f13837d758cdbcb2dd05917cbe90a586cb2638669884bda",
+    "pylock_sha256": "e28a89be84b2ae627770fca859e2b29814f8fad9021060072ddcebcf543d2736"
+  },
+  "roots": [
+    "packaging==26.3",
+    "rfc8785==0.1.4"
+  ],
+  "packages": [
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+      "size": 129956,
+      "published_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "verified_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "wheel_metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "pypi_json_sha256": "4f190d2f0b312b3086058cee64ab4333bf3ce67fb78b4c2bdb43899049b29f4d",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "rfc8785",
+      "version": "0.1.4",
+      "filename": "rfc8785-0.1.4-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+      "size": 9240,
+      "published_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "verified_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "wheel_metadata_sha256": "9dfbf420c8c18077dd7697ec12fe2838b5901683573ae128df2d3403330f7aa9",
+      "pypi_json_sha256": "eab7c92b5b9d82953497a77fdb97930e92a8303dddb1866a7f31911eb2a77e69",
+      "requires_python": ">=3.8"
+    }
+  ],
+  "dependency_edges": [],
+  "active_extras": {
+    "packaging": [],
+    "rfc8785": []
+  },
+  "artifact_bytes_status": "VERIFIED_FROM_PYPI_AND_LOCAL_BYTES",
+  "python_distribution_status": "DEPENDENCY_CLOSED_CANDIDATE",
+  "runtime_status": "NOT_VERIFIED",
+  "scientific_eligibility_status": "PENDING",
+  "physical_fit_authority": 0,
+  "core_v1_source_snapshot_commit": "784718003c55485f19d76f15f39e0c264e41fdbb"
+}
