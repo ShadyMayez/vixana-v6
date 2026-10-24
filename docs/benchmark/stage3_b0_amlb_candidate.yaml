@@ -1,0 +1,16 @@
+---
+# AMLB v2.1.7 task-definition candidate only; no resource or execution approval.
+- name: vixana-b0-credit-g
+  openml_task_id: 168757
+  metric: [auc, logloss, acc, balacc]
+  folds: 10
+
+- name: vixana-b0-covertype
+  openml_task_id: 7593
+  metric: [logloss, acc, balacc]
+  folds: 10
+
+- name: vixana-b0-california-housing
+  openml_task_id: 362423
+  metric: [mae, rmse, r2]
+  folds: 10
