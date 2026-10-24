@@ -1,0 +1,78 @@
+{
+  "schema": "vixana.stage3.b0-unresolved-dependencies/1",
+  "candidate_manifest_sha256": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
+  "target": {
+    "python": "CPython 3.11.15",
+    "platform": "manylinux_2_28_x86_64"
+  },
+  "resolution": {
+    "tool": "uv 0.11.15",
+    "binary_only": true
+  },
+  "comparators": [
+    {
+      "comparator": "GAMA",
+      "candidate_version": "23.0.0.post1",
+      "status": "BLOCKED_SOURCE_BUILD_REQUIRED",
+      "exact_blocker": "stopit>=1.1.1",
+      "requirements_sha256": "6b554e5a0c7632d6b35a8ed543f6b80ae0f8a3f6bf1b807308ebd56f0539c511",
+      "resolver_failure_sha256": "8c8cdfa200c54570a288fe6b334c9ca0c6b3056208bae8bf799e5c7355c56889",
+      "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because only the following versions of stopit are available:\n          stopit<=1.1.1\n          stopit==1.1.2\n      and stopit>=1.1.1 has no usable wheels, we can conclude that\n      stopit>=1.1.1 cannot be used.\n      And because gama==23.0.0.post1 depends on stopit>=1.1.1 and you\n      require gama==23.0.0.post1, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `stopit` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+      "source_artifact": {
+        "name": "stopit",
+        "version": "1.1.2",
+        "filename": "stopit-1.1.2.tar.gz",
+        "source_url": "https://files.pythonhosted.org/packages/35/58/e8bb0b0fb05baf07bbac1450c447d753da65f9701f551dca79823ce15d50/stopit-1.1.2.tar.gz",
+        "size": 18281,
+        "sha256": "f7f39c583fd92027bd9d06127b259aee7a5b7945c1f1fa56263811e1e766996d",
+        "metadata_url": "https://pypi.org/pypi/stopit/1.1.2/json",
+        "metadata_response_sha256": "f3f66532c790376c454b7c060fedac96d1b90028188a3607ea74f9a988221507",
+        "artifact_bytes_verified": true,
+        "binary_closure_status": "BLOCKED_SOURCE_BUILD_REQUIRED"
+      },
+      "runtime_status": "NOT_VERIFIED",
+      "scientific_eligibility_status": "INDEPENDENT_SCIENCE_REVIEW_PENDING",
+      "top_level_wheel": {
+        "filename": "gama-23.0.0.post1-py3-none-any.whl",
+        "source_url": "https://files.pythonhosted.org/packages/b7/c0/271284a12fd697ff4949e8062f9c0cf87858ea3d330f0330a347a507354b/gama-23.0.0.post1-py3-none-any.whl",
+        "size": 85905,
+        "published_sha256": "5762808d13bf6c047982966b2453400394380bfa7ab94c7d58f41eb03ba03d8f",
+        "verified_sha256": "5762808d13bf6c047982966b2453400394380bfa7ab94c7d58f41eb03ba03d8f",
+        "pypi_json_sha256": "233267bec7c5b45d1e502372fad78cc9d9d079f5eada0f1a30674df60a276317"
+      },
+      "additional_constraint": "gama 23.0.0.post1 requires scikit-learn>=1.1.0,<1.3; isolated from Core/RF scikit-learn 1.8.0"
+    },
+    {
+      "comparator": "H2O_AUTOML",
+      "candidate_version": "3.46.0.12",
+      "status": "BLOCKED_SOURCE_BUILD_REQUIRED",
+      "exact_blocker": "h2o==3.46.0.12",
+      "requirements_sha256": "54f6c2cce762710701568390501ce2d1803decbbb95d79a668b10b37e17fbe18",
+      "resolver_failure_sha256": "f77b8cfd66f62584dbe3686da2fa3dccbe6bbac5a699aff4957cf5ea0126cf1e",
+      "resolver_failure": "\u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because h2o==3.46.0.12 has no usable wheels and you require\n      h2o==3.46.0.12, we can conclude that your requirements are\n      unsatisfiable.\n\n      hint: Wheels are required for `h2o` because building from source is\n      disabled for all packages (i.e., with `--no-build`)",
+      "source_artifact": {
+        "name": "h2o",
+        "version": "3.46.0.12",
+        "filename": "h2o-3.46.0.12.tar.gz",
+        "source_url": "https://files.pythonhosted.org/packages/5a/d4/ae286531072f6c5271ecc981ad7b3e8a0a35cfbcc131c390a4b248175b8d/h2o-3.46.0.12.tar.gz",
+        "size": 266315612,
+        "sha256": "64279024cadea9c19ed49580c7733aa21bb9aff302805a1ae2f6cdf2e3cea0d3",
+        "metadata_url": "https://pypi.org/pypi/h2o/3.46.0.12/json",
+        "metadata_response_sha256": "ad4a1004d13ba208f36f61542d534c916710b2398a0ca382aecf625bb497bb63",
+        "artifact_bytes_verified": true,
+        "binary_closure_status": "BLOCKED_SOURCE_BUILD_REQUIRED"
+      },
+      "runtime_status": "NOT_VERIFIED",
+      "scientific_eligibility_status": "INDEPENDENT_SCIENCE_REVIEW_PENDING",
+      "additional_constraint": "H2O Python 3.11 supported by published package metadata; Java 8-17 and NumPy<2 from H2O docs require isolated runtime verification"
+    },
+    {
+      "comparator": "VIXANA_SEMANTIC",
+      "status": "NO_ACTIVE_B0_COMPARATOR_BUILD",
+      "reason": "proposal validator and shadow source only; no active B0 comparator dependency graph",
+      "runtime_status": "NOT_VERIFIED",
+      "scientific_eligibility_status": "PROPOSED_PRIMARY_EXCLUSION_PENDING_SCIENCE"
+    }
+  ],
+  "physical_fit_authority": 0
+}

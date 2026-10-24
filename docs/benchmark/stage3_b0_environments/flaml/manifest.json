@@ -1,0 +1,422 @@
+{
+  "schema": "vixana.stage3.b0-dependency-environment/1",
+  "comparator": "FLAML",
+  "candidate_manifest_sha256": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
+  "framework_version_proposed": "2.7.0",
+  "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+  "adapter_source_path": "frameworks/flaml/exec.py",
+  "adapter_source_sha256": "10dbe15e5b6f9d6fcda6135bbba0685e2f26691ea72314f632ec6c0086e7b786",
+  "vixana_source_snapshot": null,
+  "candidate_configuration_digest": "721dd3cdf34f0be3aa20ab369f0012395232ac335e5dbbc9eaf3b03135897870",
+  "task_objective_digests": {
+    "168757": "9effb127b7e388787e3316a822415f32f8f6758181ca2aad3e01ec8b7fcddcde",
+    "7593": "57343a3c3ef721d052cd7d47703f8ec0e9a2d405f04dfb6f7e08c732d48c0a14",
+    "362423": "9ef955436fa759d702bcca1cc8892960ef3df87c45a22aab670ee78c1be14e6f"
+  },
+  "target": {
+    "implementation": "CPython",
+    "python": "3.11.15",
+    "platform": "manylinux_2_28_x86_64",
+    "architecture": "x86_64"
+  },
+  "root_requirements": [
+    "flaml[automl]==2.7.0",
+    "pandas",
+    "psutil>=5.4",
+    "pyarrow>=4.0"
+  ],
+  "environment_scope": "AMLB FLAML adapter libraries with automl extra; full AMLB runner is not closed",
+  "resolution": {
+    "name": "uv",
+    "version": "0.11.15",
+    "binary_only": true,
+    "input_sha256": "189d4b16a489da1b36b3492c06ad7858e0e9f68f96e0667234ada65431503a0a",
+    "pylock_sha256": "e90a5c461e04e5377ab9da6a801d444350a3cc28474f0c416ff3ad1bd68b5706",
+    "source_index": "https://pypi.org/simple/"
+  },
+  "packages": [
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "filename": "cloudpickle-3.1.2-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl",
+      "size": 22228,
+      "published_sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a",
+      "verified_sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a",
+      "wheel_metadata_sha256": "3d0263bfe9ee4f23b244bdcaff73acbe7a1957ebf82743b6ae42693adc48d721",
+      "pypi_json_url": "https://pypi.org/pypi/cloudpickle/3.1.2/json",
+      "pypi_json_sha256": "36cd9b8b2a3b6691c78f87bac524652edbe9e81cda0f13767577174de31954bc",
+      "requires_python": ">=3.8"
+    },
+    {
+      "name": "flaml",
+      "version": "2.7.0",
+      "filename": "flaml-2.7.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/05/06/9ba0ecb3a267f872cbad2987a82870cdbbb1ce84149e2aa2afd047a1e282/flaml-2.7.0-py3-none-any.whl",
+      "size": 352956,
+      "published_sha256": "993aacfc52632fbd32a9f91861ae8245fb920814a5ca3bec57e9b14a6ebe4afc",
+      "verified_sha256": "993aacfc52632fbd32a9f91861ae8245fb920814a5ca3bec57e9b14a6ebe4afc",
+      "wheel_metadata_sha256": "8ceb488b5ae90ad6632db28bc1b10bc78f679f26ad4a147b4a0848cb82d94936",
+      "pypi_json_url": "https://pypi.org/pypi/flaml/2.7.0/json",
+      "pypi_json_sha256": "7e64bc1aa8fa751896973c20d8b4abe9ebbea0ab13372e6864c36e831011d1ff",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "filename": "joblib-1.6.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/18/53/84099323c2ec4be98d935f63c033ac4151ee83836ca1050ede3b3aadf155/joblib-1.6.0-py3-none-any.whl",
+      "size": 306115,
+      "published_sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "verified_sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "wheel_metadata_sha256": "c5fd6509906c5795fd6724d97bc1709d1f266b78aff92c0156d6cf5ad7c045e3",
+      "pypi_json_url": "https://pypi.org/pypi/joblib/1.6.0/json",
+      "pypi_json_sha256": "7b5f78a64b3685fd996ea5e641ae14b8990a40f3998a24a9e7adc03d84f7e7fa",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "lightgbm",
+      "version": "4.7.0",
+      "filename": "lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/15/eb/837ea3b40cc36e22eeebb9785c01e42b2c255d033eea1d2d9ee8e2540e55/lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 3476028,
+      "published_sha256": "d23e922acd891e77212e4d0fbcee9ba973c96dee479491341d05ba595357ebb7",
+      "verified_sha256": "d23e922acd891e77212e4d0fbcee9ba973c96dee479491341d05ba595357ebb7",
+      "wheel_metadata_sha256": "5d4c523f458fa8998bff7dfccc81d5a163bac9c626281c2816c8bc446681a0c9",
+      "pypi_json_url": "https://pypi.org/pypi/lightgbm/4.7.0/json",
+      "pypi_json_sha256": "e12d729d2bc9febba70dfbf0642a405fd3b8c8f0a96732514b8aa5380473defd",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.27.1",
+      "filename": "narwhals-2.27.1-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/d1/89/5d4c86da1130d9059681e5b6cd7645df5c10279a6a079c5c37dcb2cc6f3f/narwhals-2.27.1-py3-none-any.whl",
+      "size": 483211,
+      "published_sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31",
+      "verified_sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31",
+      "wheel_metadata_sha256": "5962ef236f36fe34aff21a837a0698386dcb1f0de54462aa18b73698e6ef1a4f",
+      "pypi_json_url": "https://pypi.org/pypi/narwhals/2.27.1/json",
+      "pypi_json_sha256": "c09ad7c5a8b73b84e692c394babcab016fd286a56bf0116a0582fcb063dc02bd",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "filename": "numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/02/03/74fe2a4cb3817d94d86402f2506554130a2f01414e299b5a843e5a8a957f/numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 16918164,
+      "published_sha256": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
+      "verified_sha256": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
+      "wheel_metadata_sha256": "b082c52ccbe3b880bae177c35171b52ed6c947f3ad71e3762f2723f60a411de0",
+      "pypi_json_url": "https://pypi.org/pypi/numpy/2.4.6/json",
+      "pypi_json_sha256": "59a347f81abff9afe9053bbcc7b69a8b118dd896c5247b15396f1aac57dcf582",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "nvidia-nccl-cu12",
+      "version": "2.32.3",
+      "filename": "nvidia_nccl_cu12-2.32.3-py3-none-manylinux_2_27_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/f3/f8/9dce3698eed6fae28078eb38f748feb1665767693d8017c099de9fbf0b08/nvidia_nccl_cu12-2.32.3-py3-none-manylinux_2_27_x86_64.whl",
+      "size": 351526311,
+      "published_sha256": "bb94b2348e4861d5e8aa00b36c3d12d9bdf9c6369b82cbb723de0b582280a21c",
+      "verified_sha256": "bb94b2348e4861d5e8aa00b36c3d12d9bdf9c6369b82cbb723de0b582280a21c",
+      "wheel_metadata_sha256": "172da0ce51190c95fcae2d61c0386a4f7ce752774467bcfb0064810097391a98",
+      "pypi_json_url": "https://pypi.org/pypi/nvidia-nccl-cu12/2.32.3/json",
+      "pypi_json_sha256": "49f4e26389a1f676c575b9fa78ad939fc630b3c36985f1f52de1dd8577f19dd2",
+      "requires_python": ">=3"
+    },
+    {
+      "name": "pandas",
+      "version": "3.1.0",
+      "filename": "pandas-3.1.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/14/41/2d264868728f7cb2add91a605bea5f2aabd3da41889ee97746a586ec34ee/pandas-3.1.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 12330371,
+      "published_sha256": "0a28602573f50453b57802d282f9f8cb7663aa10201127ecbbe95ed4a41c64ce",
+      "verified_sha256": "0a28602573f50453b57802d282f9f8cb7663aa10201127ecbbe95ed4a41c64ce",
+      "wheel_metadata_sha256": "b2b43910a5ef734a08be961df9c484f4664ad9ec2fa5a08294d0edfa08bcdd4b",
+      "pypi_json_url": "https://pypi.org/pypi/pandas/3.1.0/json",
+      "pypi_json_sha256": "22fdd3bd46dfe287d02a70c640837ce39d81f95c453fb613f374c698b5d48129",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 155560,
+      "published_sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "verified_sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "wheel_metadata_sha256": "525f8ba78523cf7bc3759d62a105e7c57fd679ea702402b9449fb0746aa0217f",
+      "pypi_json_url": "https://pypi.org/pypi/psutil/7.2.2/json",
+      "pypi_json_sha256": "84f9d2597c3c15fe19d1ce069bfdbf25951dc423dc51d67c3979468c029b6415",
+      "requires_python": ">=3.6"
+    },
+    {
+      "name": "pyarrow",
+      "version": "26.0.0",
+      "filename": "pyarrow-26.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/e1/81/8e685683897a6d3d5887c3e2fd24f3c14bc5d6d6bb3a2387484e665c580e/pyarrow-26.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "size": 53904793,
+      "published_sha256": "6e89dee53aaeb50505ed6152ea55bc7ddfd4f4df264f5427ea255288d8f0e580",
+      "verified_sha256": "6e89dee53aaeb50505ed6152ea55bc7ddfd4f4df264f5427ea255288d8f0e580",
+      "wheel_metadata_sha256": "be4adabcb9b03f3a468f17bb0f42b48e7e17cdd58741ba15753f28610c2497fb",
+      "pypi_json_url": "https://pypi.org/pypi/pyarrow/26.0.0/json",
+      "pypi_json_sha256": "820e0086a99265aeb261219e687d72eae106dba6290a66683315b4fe85276be5",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "3.0.0",
+      "filename": "python_dateutil-3.0.0-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/5a/17/cebee01d1c0c1441174cf0456ddc91b280d79acb65340c05e41d77866ee8/python_dateutil-3.0.0-py2.py3-none-any.whl",
+      "size": 94659,
+      "published_sha256": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd",
+      "verified_sha256": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd",
+      "wheel_metadata_sha256": "e10ead93598aed51bdb28aa30ef64ee5d6ccc871e88741d220e504e979af4695",
+      "pypi_json_url": "https://pypi.org/pypi/python-dateutil/3.0.0/json",
+      "pypi_json_sha256": "6e33ca795417ca662f2820675158d64500733c354a7f7b81184a5471886240a7",
+      "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.9.1",
+      "filename": "scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/69/46/f8b95a7a16fd13b458401d5e85a63d88ecb3679f3649812d5fdbea4c8357/scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 9315422,
+      "published_sha256": "52a0703bbc07ad27f560fa63fa68e4c54dd735bfbbf65b4dd3c225dc7547b6df",
+      "verified_sha256": "52a0703bbc07ad27f560fa63fa68e4c54dd735bfbbf65b4dd3c225dc7547b6df",
+      "wheel_metadata_sha256": "32e503c710a61e4e04be4edb450f9f8141233ac6af3f3db59a877667538fa4ec",
+      "pypi_json_url": "https://pypi.org/pypi/scikit-learn/1.9.1/json",
+      "pypi_json_sha256": "504deae727e6f297cc441e5208453ec61edb2e923052ff19db712630a62d7de2",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "scipy",
+      "version": "1.17.1",
+      "filename": "scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/09/7d/af933f0f6e0767995b4e2d705a0665e454d1c19402aa7e895de3951ebb04/scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "size": 35349300,
+      "published_sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4",
+      "verified_sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4",
+      "wheel_metadata_sha256": "7cdd5544eb610b86e000b6f0a21e86f84423faf0aacbb99990f3d41f25e1f314",
+      "pypi_json_url": "https://pypi.org/pypi/scipy/1.17.1/json",
+      "pypi_json_sha256": "64100ae97ba1779a5e40b650496d1714bb494c8d9733b1223d3d3e804025103d",
+      "requires_python": ">=3.11"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "filename": "six-1.17.0-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+      "size": 11050,
+      "published_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "verified_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "wheel_metadata_sha256": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468",
+      "pypi_json_url": "https://pypi.org/pypi/six/1.17.0/json",
+      "pypi_json_sha256": "d8de39dd52b73048d81a8fd78022ee2bc72f8b568bcf0d88e5d5069c302b1208",
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.7.0",
+      "filename": "threadpoolctl-3.7.0-py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/43/3f/f88a53f60a472b46f4023f56d204dd7de33d34c5d2acbfa0d70a674e639e/threadpoolctl-3.7.0-py3-none-any.whl",
+      "size": 26362,
+      "published_sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be",
+      "verified_sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be",
+      "wheel_metadata_sha256": "09b19e721560cd12246402d44e53c1ede5194b8398ef60822f02cab86ccf8d1f",
+      "pypi_json_url": "https://pypi.org/pypi/threadpoolctl/3.7.0/json",
+      "pypi_json_sha256": "4992649d4a9d522c81340716d1652452f9b89f73142b04d34157317e90e24bac",
+      "requires_python": ">=3.9"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.5",
+      "filename": "tzdata-2026.5-py2.py3-none-any.whl",
+      "download_url": "https://files.pythonhosted.org/packages/94/21/1e5995a1c920cce14e4bffae20c665ec10e7ed03ab25e006cd741092b718/tzdata-2026.5-py2.py3-none-any.whl",
+      "size": 347996,
+      "published_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac",
+      "verified_sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac",
+      "wheel_metadata_sha256": "e0780e8b6dc8882ce87e871a9d4589d59cb05a0c2d64f58b1ba62cde1ee91f6a",
+      "pypi_json_url": "https://pypi.org/pypi/tzdata/2026.5/json",
+      "pypi_json_sha256": "27547051b51333cb7ba03f91b91fc7c92179937ccb62bb81ce46dc943c69873b",
+      "requires_python": ">=2"
+    },
+    {
+      "name": "xgboost",
+      "version": "2.1.4",
+      "filename": "xgboost-2.1.4-py3-none-manylinux_2_28_x86_64.whl",
+      "download_url": "https://files.pythonhosted.org/packages/e4/3c/e3a93bfa7e8693c825df5ec02a40f7ff5f0950e02198b1e85da9315a8d47/xgboost-2.1.4-py3-none-manylinux_2_28_x86_64.whl",
+      "size": 223642416,
+      "published_sha256": "8df6da72963969ab2bf49a520c3e147b1e15cbeddd3aa0e3e039b3532c739339",
+      "verified_sha256": "8df6da72963969ab2bf49a520c3e147b1e15cbeddd3aa0e3e039b3532c739339",
+      "wheel_metadata_sha256": "806f22d6807e66c661f745d7cc8eeba5338b8170975cf037fed3600e652c9872",
+      "pypi_json_url": "https://pypi.org/pypi/xgboost/2.1.4/json",
+      "pypi_json_sha256": "1bf8df703789726ec7c61875c1583277a731db2db2d145d39ed58648d9b28d7e",
+      "requires_python": ">=3.8"
+    }
+  ],
+  "dependency_edges": [
+    {
+      "from": "flaml",
+      "requirement": "NumPy>=1.17",
+      "to": "numpy"
+    },
+    {
+      "from": "flaml",
+      "requirement": "lightgbm>=2.3.1; extra == \"automl\"",
+      "to": "lightgbm"
+    },
+    {
+      "from": "flaml",
+      "requirement": "pandas>=1.1.4; extra == \"automl\"",
+      "to": "pandas"
+    },
+    {
+      "from": "flaml",
+      "requirement": "scikit-learn>=1.0.0; extra == \"automl\"",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "flaml",
+      "requirement": "scipy>=1.4.1; extra == \"automl\"",
+      "to": "scipy"
+    },
+    {
+      "from": "flaml",
+      "requirement": "xgboost<3.0.0,>=0.90; extra == \"automl\"",
+      "to": "xgboost"
+    },
+    {
+      "from": "joblib",
+      "requirement": "cloudpickle>=3.0",
+      "to": "cloudpickle"
+    },
+    {
+      "from": "lightgbm",
+      "requirement": "narwhals>=1.15",
+      "to": "narwhals"
+    },
+    {
+      "from": "lightgbm",
+      "requirement": "numpy>=1.21.3",
+      "to": "numpy"
+    },
+    {
+      "from": "lightgbm",
+      "requirement": "scipy",
+      "to": "scipy"
+    },
+    {
+      "from": "pandas",
+      "requirement": "numpy>=2.0.2; python_version < \"3.14\"",
+      "to": "numpy"
+    },
+    {
+      "from": "pandas",
+      "requirement": "python-dateutil>=2.9.0",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "python-dateutil",
+      "requirement": "six>=1.6",
+      "to": "six"
+    },
+    {
+      "from": "python-dateutil",
+      "requirement": "tzdata",
+      "to": "tzdata"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "joblib>=1.4.0",
+      "to": "joblib"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "narwhals>=2.0.1",
+      "to": "narwhals"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "numpy>=1.24.1",
+      "to": "numpy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "scipy>=1.10.0",
+      "to": "scipy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "threadpoolctl>=3.5.0",
+      "to": "threadpoolctl"
+    },
+    {
+      "from": "scipy",
+      "requirement": "numpy<2.7,>=1.26.4",
+      "to": "numpy"
+    },
+    {
+      "from": "xgboost",
+      "requirement": "numpy",
+      "to": "numpy"
+    },
+    {
+      "from": "xgboost",
+      "requirement": "nvidia-nccl-cu12; platform_system == \"Linux\" and platform_machine != \"aarch64\"",
+      "to": "nvidia-nccl-cu12"
+    },
+    {
+      "from": "xgboost",
+      "requirement": "scipy",
+      "to": "scipy"
+    }
+  ],
+  "active_extras": {
+    "cloudpickle": [],
+    "flaml": [
+      "automl"
+    ],
+    "joblib": [],
+    "lightgbm": [],
+    "narwhals": [],
+    "numpy": [],
+    "nvidia-nccl-cu12": [],
+    "pandas": [],
+    "psutil": [],
+    "pyarrow": [],
+    "python-dateutil": [],
+    "scikit-learn": [],
+    "scipy": [],
+    "six": [],
+    "threadpoolctl": [],
+    "tzdata": [],
+    "xgboost": []
+  },
+  "native_static_inventory": {
+    "raw_sha256": "d4f5bca96dd1739b5d556cbd39048e34aba5ac6321ea215f65754ad3c869ed1f",
+    "member_count": 294,
+    "external_or_system_sonames": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libgomp.so.1",
+      "libm.so.6",
+      "libpthread.so.0",
+      "librt.so.1",
+      "libstdc++.so.6",
+      "libz.so.1"
+    ],
+    "method": "readelf -d, static ELF inspection only"
+  },
+  "python_distribution_status": "DEPENDENCY_CLOSED_CANDIDATE",
+  "artifact_bytes_status": "VERIFIED_FROM_ARCHIVED_PYPI_AND_LOCAL_BYTES",
+  "native_runtime_status": "NOT_VERIFIED",
+  "framework_runtime_status": "NOT_VERIFIED",
+  "benchmark_executable_status": "NOT_VERIFIED",
+  "scientific_eligibility_status": "INDEPENDENT_SCIENCE_REVIEW_PENDING",
+  "physical_fit_authority": 0
+}

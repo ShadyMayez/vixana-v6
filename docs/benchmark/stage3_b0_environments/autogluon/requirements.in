@@ -1,0 +1,5 @@
+autogluon.tabular[skex]==1.6.3
+matplotlib
+pandas
+psutil>=5.4
+pyarrow>=4.0

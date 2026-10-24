@@ -1,0 +1,4 @@
+flaml[automl]==2.7.0
+pandas
+psutil>=5.4
+pyarrow>=4.0
