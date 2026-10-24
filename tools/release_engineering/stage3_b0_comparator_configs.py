@@ -1,7 +1,8 @@
-"""Canonical, non-executing B0 comparator configuration candidates.
+"""Canonical, non-executing B0 comparator source and build candidates.
 
-This records proposed source/configuration identities only. No selected build,
-dependency closure, runtime objective receipt, or science approval exists.
+Published package digests identify upstream metadata, not downloaded bytes or
+a resolved environment. No selected build, dependency closure, runtime
+objective receipt, or science approval exists.
 """
 
 from __future__ import annotations
@@ -26,23 +27,101 @@ from tools.release_engineering.stage3_h2o_b0_objective import (
     H2O_API_CANDIDATE_VERSION, H2OB0ObjectiveOverride, proposed_h2o_override,
 )
 
-MANIFEST_SCHEMA = "vixana.stage3.b0-comparator-candidate-manifest/1"
-CONFIG_SCHEMA = "vixana.stage3.b0-comparator-slot-config/1"
-MANIFEST_SHA256 = "6ba35b1a8ce59732105aab5c2f0469d627fd249ace1d78ffc5b15973765b79d6"
+MANIFEST_SCHEMA = "vixana.stage3.b0-comparator-candidate-manifest/2"
+CONFIG_SCHEMA = "vixana.stage3.b0-comparator-slot-config/2"
+MANIFEST_SHA256 = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
 _TASK_METRICS = ((168757, "roc_auc"), (7593, "log_loss"),
                  (362423, "mean_absolute_error"))
 _PROPOSALS = {
     "VIXANA_CORE": ("V6_MAINLINE_CORE_V1", ("numpy", "scikit-learn", "catboost"),
                     "CORE_SOURCE_MAE_SUPPORTED_B0_ADAPTER_UNVERIFIED"),
-    "VIXANA_SEMANTIC": ("PHASE3C_R4_DIVERSITY_STATIC_V1_PORTFOLIO_REFERENCE",
-                        ("VIXANA_CORE", "MODELING_LLM_ADAPTER"), "NOT_VERIFIED"),
-    "AUTOGLUON": ("UNSELECTED", ("autogluon.tabular",), "ADAPTER_MAPPING_VERIFIED"),
+    "VIXANA_SEMANTIC": (None, (),
+                        "SHADOW_ONLY_B0_ADAPTER_UNIMPLEMENTED"),
+    "AUTOGLUON": ("1.6.3", ("autogluon.tabular",), "ADAPTER_MAPPING_VERIFIED"),
     "H2O_AUTOML": (H2O_API_CANDIDATE_VERSION, ("h2o", "Java runtime"),
                     "SORT_AND_STOP_CONFIGURATION_INTENT_ONLY"),
-    "FLAML": ("UNSELECTED", ("flaml",), "ADAPTER_MAPPING_VERIFIED"),
-    "GAMA": ("UNSELECTED", ("gama",), "ADAPTER_MAPPING_VERIFIED"),
-    "TUNED_RF": ("UNSELECTED", ("scikit-learn",), "ADAPTER_MAPPING_VERIFIED"),
+    "FLAML": ("2.7.0", ("flaml",), "ADAPTER_MAPPING_VERIFIED"),
+    "GAMA": ("23.0.0.post1", ("gama",), "ADAPTER_MAPPING_VERIFIED"),
+    "TUNED_RF": ("scikit-learn==1.8.0", ("scikit-learn",), "ADAPTER_MAPPING_VERIFIED"),
 }
+
+# Observed from public PyPI version JSON on 2026-10-24. These are metadata
+# claims only; no distribution was downloaded, installed, or byte-verified.
+_ARTIFACTS = {
+    "numpy": ("2.3.5", "numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+              "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4", ">=3.11"),
+    "scikit-learn": ("1.8.0", "scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+                     "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1", ">=3.11"),
+    "catboost": ("1.2.10", "catboost-1.2.10-cp311-cp311-manylinux2014_x86_64.whl",
+                 "5819a880af6b314f4980e6c26ad0f7552eafcf247d521bc884fe726347fdd87d", None),
+    "autogluon.tabular": ("1.6.3", "autogluon_tabular-1.6.3-py3-none-any.whl",
+                           "6511e7e3edf9a93bf7b214f2f6782c1e00f3755c2150f4863f031fd0b3f44895", "<3.14,>=3.10"),
+    "flaml": ("2.7.0", "flaml-2.7.0-py3-none-any.whl",
+              "993aacfc52632fbd32a9f91861ae8245fb920814a5ca3bec57e9b14a6ebe4afc", ">=3.10"),
+    "gama": ("23.0.0.post1", "gama-23.0.0.post1-py3-none-any.whl",
+             "5762808d13bf6c047982966b2453400394380bfa7ab94c7d58f41eb03ba03d8f", ">=3.9"),
+    "h2o": ("3.46.0.12", "h2o-3.46.0.12.tar.gz",
+            "64279024cadea9c19ed49580c7733aa21bb9aff302805a1ae2f6cdf2e3cea0d3", ">=3.7"),
+}
+_ARTIFACT_PACKAGES = {
+    "VIXANA_CORE": ("numpy", "scikit-learn", "catboost"),
+    "VIXANA_SEMANTIC": (),
+    "AUTOGLUON": ("autogluon.tabular",),
+    "H2O_AUTOML": ("h2o",),
+    "FLAML": ("flaml",),
+    "GAMA": ("gama",),
+    "TUNED_RF": ("scikit-learn",),
+}
+_SOURCE_COMMIT = "88614807c1b4deda62b6d312170715924f0bbc6f"
+_SOURCE_TREE = "d8579ee47f4c133c47c50833c674d1777adceabc"
+
+
+def _published_artifact(name: str) -> dict[str, object]:
+    version, filename, digest, requires_python = _ARTIFACTS[name]
+    return {
+        "package": name, "version": version, "filename": filename,
+        "published_sha256": digest, "requires_python_metadata": requires_python,
+        "metadata_url": f"https://pypi.org/pypi/{name}/{version}/json",
+        "distribution_bytes_verified": False,
+    }
+
+
+def _candidate_configuration(comparator: str) -> dict[str, object]:
+    common = {
+        "framework_params": {"n_estimators": 2000} if comparator == "TUNED_RF" else {},
+        "task_specific_h2o_override": comparator == "H2O_AUTOML",
+        "per_fold_budget": None, "seed_derivation": None,
+        "hardware_parity": None,
+    }
+    if comparator == "VIXANA_CORE":
+        common.update({
+            "classification_portfolio": list(("logistic_regression", "hist_gradient_boosting", "extra_trees", "catboost")),
+            "regression_portfolio": list(("ridge_regression", "hist_gradient_boosting", "extra_trees", "catboost")),
+            "finalist_selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING",
+            "feature_generation": "INNER_FIT_TARGETS_CATBOOST_ANCHOR_SEARCH",
+            "preprocessing": "RAW_DEFAULT_OPTIONAL_COMPLETE_OOF_SURVIVOR_SEARCH",
+            "outer_evaluation": "LOCKED_OUTER_TRAIN_REFIT_THEN_OUTER_EVAL_SCORE",
+            "parallelism": "GATE6_RESOURCE_EXECUTION_POLICY_UNSELECTED_FOR_B0",
+        })
+    elif comparator == "VIXANA_SEMANTIC":
+        common.update({
+            "implementation": "PROPOSAL_VALIDATOR_AND_SHADOW_EVALUATION_ONLY",
+            "production_selection_integration": None,
+            "historical_reference": "PHASE3C_R4_DIVERSITY_STATIC_V1_NOT_ACTIVE_COMPARATOR",
+        })
+    else:
+        common["parallelism"] = (
+            "AMLB_CONFIG_CORES_WITH_FRAMEWORK_DEFAULTS" if comparator == "AUTOGLUON"
+            else "AMLB_CONFIG_CORES" if comparator != "H2O_AUTOML"
+            else "AMLB_CONFIG_CORES_AS_H2O_NTHREADS")
+        common["internal_selection"] = {
+            "AUTOGLUON": "TABULAR_PREDICTOR_EVAL_METRIC_BEST_MODEL",
+            "H2O_AUTOML": "LEADERBOARD_SORT_METRIC_WITH_TASK_STOPPING_OVERRIDE",
+            "FLAML": "AUTOML_FIT_METRIC_SEARCH",
+            "GAMA": "GAMA_SCORING_SEARCH",
+            "TUNED_RF": "UP_TO_TEN_MAX_FEATURES_FIVE_FOLD_SCORER_TUNING",
+        }[comparator]
+    return common
 
 
 def proposed_candidate_manifest() -> dict[str, object]:
@@ -52,6 +131,14 @@ def proposed_candidate_manifest() -> dict[str, object]:
     entries = []
     for comparator in ALLOWED_COMPARATORS:
         version, dependencies, source_state = _PROPOSALS[comparator]
+        related_paths = (
+            ("backend/automl/v6/v6_mainline_selection.py",
+             "backend/automl/v6/preprocessing_search.py") if comparator == "VIXANA_CORE"
+            else ("backend/automl/v6/modeling_agent_boundary.py",
+                  "backend/automl/v6/modeling_agent_shadow.py",
+                  "scripts/modeling_dataset_phase3c_r4_portfolio.py")
+            if comparator == "VIXANA_SEMANTIC" else ()
+        )
         tasks = []
         for task_id, metric in _TASK_METRICS:
             direction, amlb_metric, prediction = _METRICS[metric]
@@ -85,20 +172,33 @@ def proposed_candidate_manifest() -> dict[str, object]:
             "adapter_source_sha256": (_AMLB_SOURCES[comparator][1] if comparator in _AMLB_SOURCES
                                       else _CORE_SOURCE_SHA256 if comparator == "VIXANA_CORE"
                                       else None),
-            "related_source_sha256": ({
+            "related_source_sha256": {
                 name: hashlib.sha256((Path(__file__).resolve().parents[2] / name).read_bytes()).hexdigest()
-                for name in (
-                    "backend/automl/v6/v6_mainline_selection.py",
-                    "backend/automl/v6/preprocessing_search.py",
-                )
-            } if comparator == "VIXANA_CORE" else {}),
+                for name in related_paths
+            },
+            "vixana_source_snapshot": (
+                {"commit": _SOURCE_COMMIT, "tree": _SOURCE_TREE}
+                if comparator in ("VIXANA_CORE", "VIXANA_SEMANTIC") else None
+            ),
+            "published_top_level_artifacts": [
+                _published_artifact(name) for name in _ARTIFACT_PACKAGES[comparator]
+            ],
+            "candidate_runtime": {
+                "python": "CPython 3.11", "os": "Linux", "architecture": "x86_64",
+                "platform_compatibility_verified": False,
+                "java_runtime_version": None,
+            },
+            "candidate_configuration": _candidate_configuration(comparator),
+            "dependency_resolution_evidence": None,
+            "dependency_lock_sha256": None,
+            "candidate_build_status": "CANDIDATE_UNRESOLVED",
             "required_runtime_dependencies_unpinned": list(dependencies),
             "dependency_closure_verified": False,
             "source_verification_status": source_state,
             "runtime_verification_status": "NOT_VERIFIED",
             "task_objectives": tasks,
             "outstanding_blockers": [
-                "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+                "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
                 "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
                 "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
                 "SCIENCE_AND_OWNER_APPROVAL",
@@ -160,6 +260,16 @@ def proposed_slot_configuration_payload(binding: BenchmarkObjectiveBinding,
         "manifest_sha256": MANIFEST_SHA256,
         "comparator_configuration_digest": canonical_digest(entry),
         "task_configuration_digest": canonical_digest(task),
+        "candidate_build_status": entry["candidate_build_status"],
+        "candidate_build_digest": canonical_digest({
+            "runtime": entry["candidate_runtime"],
+            "artifacts": entry["published_top_level_artifacts"],
+            "configuration": entry["candidate_configuration"],
+            "dependency_resolution_evidence": entry["dependency_resolution_evidence"],
+            "dependency_lock_sha256": entry["dependency_lock_sha256"],
+            "dependency_closure_verified": entry["dependency_closure_verified"],
+            "exact_build_artifact": entry["exact_build_artifact"],
+        }),
         "comparator": slot.comparator,
         "task_id": slot.task.task_id,
         "primary_metric": task["primary_metric"],

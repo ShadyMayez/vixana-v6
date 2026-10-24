@@ -111,6 +111,24 @@ def test_profile_excludes_outer_eval_targets(scripted_run):
     assert result.decision_provenance.diagnostics['profile_row_count'] == 30
 
 
+def test_no_fit_finalist_search_uses_inner_rows_and_locked_refit_uses_outer_rows(scripted_run):
+    orchestrator, kwargs, calls, _ = scripted_run
+    split = kwargs['split_manifest']
+    outer_eval_set = set(split.outer_evaluation_row_ids)
+    # Only the scripted evidence seam is invoked; no learner or protected worker fits.
+    result = orchestrator.run_pipeline(**kwargs)
+    assert result.finalist is not None
+    assert len(calls) > 1
+    for call in calls[:-1]:
+        assert tuple(call['train_row_ids']) == split.inner_fit_row_ids
+        assert tuple(call['eval_row_ids']) == split.inner_search_validation_row_ids
+        assert not outer_eval_set.intersection(call['train_row_ids'])
+        assert not outer_eval_set.intersection(call['eval_row_ids'])
+    assert calls[-1]['coordinate_name'] == 'finalist_refit_eval'
+    assert tuple(calls[-1]['train_row_ids']) == split.outer_train_row_ids
+    assert tuple(calls[-1]['eval_row_ids']) == split.outer_evaluation_row_ids
+
+
 def test_worker_schema_tracks_expanded_preprocessing_columns(scripted_run):
     orchestrator, kwargs, calls, _ = scripted_run
     kwargs['features']['cat'] = ['a', 'b', 'c', 'd'] * 10

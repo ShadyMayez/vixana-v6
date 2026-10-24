@@ -1,5 +1,5 @@
 {
-  "schema": "vixana.stage3.b0-comparator-candidate-manifest/1",
+  "schema": "vixana.stage3.b0-comparator-candidate-manifest/2",
   "amlb_source_reference": {
     "tag": "v2.1.7",
     "revision": "73823c55d8674761aab25520a75cbeea065ca124"
@@ -16,6 +16,73 @@
         "backend/automl/v6/v6_mainline_selection.py": "e79095383e6e7274a52cd5c00bf65caaf6c73aabbe33f6ff1b5e50a34de61d90",
         "backend/automl/v6/preprocessing_search.py": "5c063a8b82b1c856dafd7f22844d7dffb0e48b645534785c7599355d05189106"
       },
+      "vixana_source_snapshot": {
+        "commit": "88614807c1b4deda62b6d312170715924f0bbc6f",
+        "tree": "d8579ee47f4c133c47c50833c674d1777adceabc"
+      },
+      "published_top_level_artifacts": [
+        {
+          "package": "numpy",
+          "version": "2.3.5",
+          "filename": "numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "published_sha256": "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4",
+          "requires_python_metadata": ">=3.11",
+          "metadata_url": "https://pypi.org/pypi/numpy/2.3.5/json",
+          "distribution_bytes_verified": false
+        },
+        {
+          "package": "scikit-learn",
+          "version": "1.8.0",
+          "filename": "scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "published_sha256": "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1",
+          "requires_python_metadata": ">=3.11",
+          "metadata_url": "https://pypi.org/pypi/scikit-learn/1.8.0/json",
+          "distribution_bytes_verified": false
+        },
+        {
+          "package": "catboost",
+          "version": "1.2.10",
+          "filename": "catboost-1.2.10-cp311-cp311-manylinux2014_x86_64.whl",
+          "published_sha256": "5819a880af6b314f4980e6c26ad0f7552eafcf247d521bc884fe726347fdd87d",
+          "requires_python_metadata": null,
+          "metadata_url": "https://pypi.org/pypi/catboost/1.2.10/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "classification_portfolio": [
+          "logistic_regression",
+          "hist_gradient_boosting",
+          "extra_trees",
+          "catboost"
+        ],
+        "regression_portfolio": [
+          "ridge_regression",
+          "hist_gradient_boosting",
+          "extra_trees",
+          "catboost"
+        ],
+        "finalist_selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING",
+        "feature_generation": "INNER_FIT_TARGETS_CATBOOST_ANCHOR_SEARCH",
+        "preprocessing": "RAW_DEFAULT_OPTIONAL_COMPLETE_OOF_SURVIVOR_SEARCH",
+        "outer_evaluation": "LOCKED_OUTER_TRAIN_REFIT_THEN_OUTER_EVAL_SCORE",
+        "parallelism": "GATE6_RESOURCE_EXECUTION_POLICY_UNSELECTED_FOR_B0"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "numpy",
         "scikit-learn",
@@ -60,7 +127,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -68,18 +135,44 @@
     },
     {
       "comparator": "VIXANA_SEMANTIC",
-      "framework_version_proposed": "PHASE3C_R4_DIVERSITY_STATIC_V1_PORTFOLIO_REFERENCE",
+      "framework_version_proposed": null,
       "exact_build_artifact": null,
       "adapter_source_revision": null,
       "adapter_source_path": null,
       "adapter_source_sha256": null,
-      "related_source_sha256": {},
-      "required_runtime_dependencies_unpinned": [
-        "VIXANA_CORE",
-        "MODELING_LLM_ADAPTER"
-      ],
+      "related_source_sha256": {
+        "backend/automl/v6/modeling_agent_boundary.py": "b6d220163995a23d3931680f7ab8219e6ac124fa2ead8b8ec2cb3f2fd7f85236",
+        "backend/automl/v6/modeling_agent_shadow.py": "ce374a0bf726a28332d1f745ca04f0156cc9ef669f22ab36f0752941cb090f0f",
+        "scripts/modeling_dataset_phase3c_r4_portfolio.py": "2d6f46aa08cbbc55ef7567921f9d587cb1f1370422974eb6add061eb45eb144b"
+      },
+      "vixana_source_snapshot": {
+        "commit": "88614807c1b4deda62b6d312170715924f0bbc6f",
+        "tree": "d8579ee47f4c133c47c50833c674d1777adceabc"
+      },
+      "published_top_level_artifacts": [],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "implementation": "PROPOSAL_VALIDATOR_AND_SHADOW_EVALUATION_ONLY",
+        "production_selection_integration": null,
+        "historical_reference": "PHASE3C_R4_DIVERSITY_STATIC_V1_NOT_ACTIVE_COMPARATOR"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
+      "required_runtime_dependencies_unpinned": [],
       "dependency_closure_verified": false,
-      "source_verification_status": "NOT_VERIFIED",
+      "source_verification_status": "SHADOW_ONLY_B0_ADAPTER_UNIMPLEMENTED",
       "runtime_verification_status": "NOT_VERIFIED",
       "task_objectives": [
         {
@@ -117,7 +210,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -125,12 +218,45 @@
     },
     {
       "comparator": "TUNED_RF",
-      "framework_version_proposed": "UNSELECTED",
+      "framework_version_proposed": "scikit-learn==1.8.0",
       "exact_build_artifact": null,
       "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
       "adapter_source_path": "frameworks/TunedRandomForest/exec.py",
       "adapter_source_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
       "related_source_sha256": {},
+      "vixana_source_snapshot": null,
+      "published_top_level_artifacts": [
+        {
+          "package": "scikit-learn",
+          "version": "1.8.0",
+          "filename": "scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "published_sha256": "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1",
+          "requires_python_metadata": ">=3.11",
+          "metadata_url": "https://pypi.org/pypi/scikit-learn/1.8.0/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {
+          "n_estimators": 2000
+        },
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "parallelism": "AMLB_CONFIG_CORES",
+        "internal_selection": "UP_TO_TEN_MAX_FEATURES_FIVE_FOLD_SCORER_TUNING"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "scikit-learn"
       ],
@@ -173,7 +299,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -181,12 +307,43 @@
     },
     {
       "comparator": "AUTOGLUON",
-      "framework_version_proposed": "UNSELECTED",
+      "framework_version_proposed": "1.6.3",
       "exact_build_artifact": null,
       "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
       "adapter_source_path": "frameworks/AutoGluon/exec.py",
       "adapter_source_sha256": "13cde0745e88155f4b5e69d1e068a38e75d7119db20dac78970d0d1ca37e9a73",
       "related_source_sha256": {},
+      "vixana_source_snapshot": null,
+      "published_top_level_artifacts": [
+        {
+          "package": "autogluon.tabular",
+          "version": "1.6.3",
+          "filename": "autogluon_tabular-1.6.3-py3-none-any.whl",
+          "published_sha256": "6511e7e3edf9a93bf7b214f2f6782c1e00f3755c2150f4863f031fd0b3f44895",
+          "requires_python_metadata": "<3.14,>=3.10",
+          "metadata_url": "https://pypi.org/pypi/autogluon.tabular/1.6.3/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "parallelism": "AMLB_CONFIG_CORES_WITH_FRAMEWORK_DEFAULTS",
+        "internal_selection": "TABULAR_PREDICTOR_EVAL_METRIC_BEST_MODEL"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "autogluon.tabular"
       ],
@@ -229,7 +386,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -237,12 +394,43 @@
     },
     {
       "comparator": "FLAML",
-      "framework_version_proposed": "UNSELECTED",
+      "framework_version_proposed": "2.7.0",
       "exact_build_artifact": null,
       "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
       "adapter_source_path": "frameworks/flaml/exec.py",
       "adapter_source_sha256": "10dbe15e5b6f9d6fcda6135bbba0685e2f26691ea72314f632ec6c0086e7b786",
       "related_source_sha256": {},
+      "vixana_source_snapshot": null,
+      "published_top_level_artifacts": [
+        {
+          "package": "flaml",
+          "version": "2.7.0",
+          "filename": "flaml-2.7.0-py3-none-any.whl",
+          "published_sha256": "993aacfc52632fbd32a9f91861ae8245fb920814a5ca3bec57e9b14a6ebe4afc",
+          "requires_python_metadata": ">=3.10",
+          "metadata_url": "https://pypi.org/pypi/flaml/2.7.0/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "parallelism": "AMLB_CONFIG_CORES",
+        "internal_selection": "AUTOML_FIT_METRIC_SEARCH"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "flaml"
       ],
@@ -285,7 +473,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -299,6 +487,37 @@
       "adapter_source_path": "frameworks/H2OAutoML/exec.py",
       "adapter_source_sha256": "b2132dc1ae2e1fbe1cee381b6340a7b8cbd617a1d44b7ee2e1b71476134a1210",
       "related_source_sha256": {},
+      "vixana_source_snapshot": null,
+      "published_top_level_artifacts": [
+        {
+          "package": "h2o",
+          "version": "3.46.0.12",
+          "filename": "h2o-3.46.0.12.tar.gz",
+          "published_sha256": "64279024cadea9c19ed49580c7733aa21bb9aff302805a1ae2f6cdf2e3cea0d3",
+          "requires_python_metadata": ">=3.7",
+          "metadata_url": "https://pypi.org/pypi/h2o/3.46.0.12/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": true,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "parallelism": "AMLB_CONFIG_CORES_AS_H2O_NTHREADS",
+        "internal_selection": "LEADERBOARD_SORT_METRIC_WITH_TASK_STOPPING_OVERRIDE"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "h2o",
         "Java runtime"
@@ -342,7 +561,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
@@ -350,12 +569,43 @@
     },
     {
       "comparator": "GAMA",
-      "framework_version_proposed": "UNSELECTED",
+      "framework_version_proposed": "23.0.0.post1",
       "exact_build_artifact": null,
       "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
       "adapter_source_path": "frameworks/GAMA/exec.py",
       "adapter_source_sha256": "ec13d393d5bc17b4ebf13ac20f780b9de3dc4bcdaf1b38e813cb8f47a35e4074",
       "related_source_sha256": {},
+      "vixana_source_snapshot": null,
+      "published_top_level_artifacts": [
+        {
+          "package": "gama",
+          "version": "23.0.0.post1",
+          "filename": "gama-23.0.0.post1-py3-none-any.whl",
+          "published_sha256": "5762808d13bf6c047982966b2453400394380bfa7ab94c7d58f41eb03ba03d8f",
+          "requires_python_metadata": ">=3.9",
+          "metadata_url": "https://pypi.org/pypi/gama/23.0.0.post1/json",
+          "distribution_bytes_verified": false
+        }
+      ],
+      "candidate_runtime": {
+        "python": "CPython 3.11",
+        "os": "Linux",
+        "architecture": "x86_64",
+        "platform_compatibility_verified": false,
+        "java_runtime_version": null
+      },
+      "candidate_configuration": {
+        "framework_params": {},
+        "task_specific_h2o_override": false,
+        "per_fold_budget": null,
+        "seed_derivation": null,
+        "hardware_parity": null,
+        "parallelism": "AMLB_CONFIG_CORES",
+        "internal_selection": "GAMA_SCORING_SEARCH"
+      },
+      "dependency_resolution_evidence": null,
+      "dependency_lock_sha256": null,
+      "candidate_build_status": "CANDIDATE_UNRESOLVED",
       "required_runtime_dependencies_unpinned": [
         "gama"
       ],
@@ -398,7 +648,7 @@
         }
       ],
       "outstanding_blockers": [
-        "SELECTED_BUILD_AND_DEPENDENCY_LOCK",
+        "FULL_TRANSITIVE_RESOLUTION_ARTIFACT_BYTES_AND_PLATFORM_PROOF",
         "B0_ADAPTER_AND_OUTPUT_CUSTODY_VERIFICATION",
         "OBJECTIVE_SEARCH_STOPPING_AND_FINAL_SCORE_RUNTIME_VERIFICATION",
         "SCIENCE_AND_OWNER_APPROVAL"
