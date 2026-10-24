@@ -1,0 +1,22 @@
+--- a/amlb/datautils.py
++++ b/amlb/datautils.py
+@@ -249 +249 @@
+-                    res[mask] = np.NaN if self.encoded_type == float else None
++                    res[mask] = np.nan if self.encoded_type == float else None
+@@ -270 +270 @@
+-def impute_array(X_fit, *X_s, missing_values=np.NaN, strategy="mean", keep_empty_features: bool = False):
++def impute_array(X_fit, *X_s, missing_values=np.nan, strategy="mean", keep_empty_features: bool = False):
+@@ -299 +299 @@
+-def impute_dataframe(X_fit: pd.DataFrame, *X_s: pd.DataFrame, missing_values=np.NaN, strategy='mean'):
++def impute_dataframe(X_fit: pd.DataFrame, *X_s: pd.DataFrame, missing_values=np.nan, strategy='mean'):
+@@ -323 +323 @@
+-def _impute_pd(X_fit, *X_s, missing_values=np.NaN, strategy=None, is_int=False):
++def _impute_pd(X_fit, *X_s, missing_values=np.nan, strategy=None, is_int=False):
+--- a/amlb/results.py
++++ b/amlb/results.py
+@@ -115 +115 @@
+-            df = read_csv(path).append(data_frame)
++            df = pd.concat([read_csv(path), data_frame], axis=0)
+@@ -203 +203 @@
+-        scores = self.as_data_frame().append(to_append)
++        scores = pd.concat([self.as_data_frame(), to_append], axis=0)

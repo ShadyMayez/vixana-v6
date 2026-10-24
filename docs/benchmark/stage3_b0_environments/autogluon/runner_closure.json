@@ -1,0 +1,1051 @@
+{
+  "schema": "vixana.stage3.b0-amlb-runner-closure/1",
+  "comparator": "AUTOGLUON",
+  "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+  "runner_readiness_sha256": "86d2c4c47c63819e6a2de607c0a82543d783759fec2767f7056aa570b5691c00",
+  "compatibility_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+  "compatibility_patch_status": "PROPOSED_NOT_APPLIED_RUNTIME_UNVERIFIED",
+  "candidate_manifest_sha256": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
+  "framework_version_proposed": "1.6.3",
+  "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+  "adapter_source_sha256": "13cde0745e88155f4b5e69d1e068a38e75d7119db20dac78970d0d1ca37e9a73",
+  "candidate_configuration_digest": "96caf9577b8711e7902f69de396b6f18fdc77437d96b4fcfdbd381d506397156",
+  "task_objective_digests": {
+    "168757": "8e43c3aae6d9760e9a8723be04356057982187624139140ebc6b5ca784f943f9",
+    "7593": "57343a3c3ef721d052cd7d47703f8ec0e9a2d405f04dfb6f7e08c732d48c0a14",
+    "362423": "f0f509df2919796558d79f12498fe6e8362b63fa908c372634121cfacc9df374"
+  },
+  "target": {
+    "python": "3.11.15",
+    "platform": "manylinux_2_28_x86_64"
+  },
+  "resolution": {
+    "tool": "uv 0.11.15",
+    "binary_only": true,
+    "profile": "AMLB_COMPATIBILITY_PROPOSAL",
+    "input_sha256": "71191eebf971ede404a9c73af2ad784261269cbd235753b2ba7cc80c1518027e",
+    "pylock_sha256": "6e09c72de5375acfb68b979c03656ff429f7b0553bc9662fe2743fcf2d093e73"
+  },
+  "source_build_digest": "52cc8b808a3b6c6b908e65069467ad54f73e5d32f6abe5c62866db8e30c23c30",
+  "packages": [
+    {
+      "name": "argon2-cffi",
+      "version": "25.1.0",
+      "filename": "argon2_cffi-25.1.0-py3-none-any.whl",
+      "sha256": "fdc8b074db390fccb6eb4a3604ae7231f219aa669a2652e0f20e16ba513d5741",
+      "size": 14657,
+      "metadata_sha256": "e90851075b68261faccf407b29430f45e6a5b1a0759a0d50b8d93101b0de2179",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "argon2-cffi-bindings",
+      "version": "26.1.0",
+      "filename": "argon2_cffi_bindings-26.1.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "27f1821903e2ceadcb88ec2b45ef190897b7682449c772f4d9b53e42c520cf29",
+      "size": 26597,
+      "metadata_sha256": "f6bd89c593104a1d78990be57cdf022b414b666c7630a480de6d67309a02323b",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "autogluon-common",
+      "version": "1.6.3",
+      "filename": "autogluon_common-1.6.3-py3-none-any.whl",
+      "sha256": "140fdd669ad8c45e3c2a34e153f01261b6fa284ff277185dcbcee6a914d2e42e",
+      "size": 90708,
+      "metadata_sha256": "0ea0a7ed7dc936d7a1d1240abcd4f9b09be586b538af628ddb8689267ddb2bf4",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "autogluon-core",
+      "version": "1.6.3",
+      "filename": "autogluon_core-1.6.3-py3-none-any.whl",
+      "sha256": "74db0b6ce97a4bd7810d533331b0001794ef6b7b7bc498c7fc56dc32babc64d6",
+      "size": 248395,
+      "metadata_sha256": "6248404945fdea69fefdbb19fb543388632457ead64ec3114484047b9844ba8b",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "autogluon-features",
+      "version": "1.6.3",
+      "filename": "autogluon_features-1.6.3-py3-none-any.whl",
+      "sha256": "b9f4f5cb5162ab7f04930ddc1ab8e44191adec86ae468c51abecaffab95e9a3e",
+      "size": 112291,
+      "metadata_sha256": "9cb5ba5d3c5ff541f2549d20ef4a48f41eaace148442291c544c7920efa70cc2",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "autogluon-tabular",
+      "version": "1.6.3",
+      "filename": "autogluon_tabular-1.6.3-py3-none-any.whl",
+      "sha256": "6511e7e3edf9a93bf7b214f2f6782c1e00f3755c2150f4863f031fd0b3f44895",
+      "size": 514811,
+      "metadata_sha256": "ca88ab1178aab013692bec236754b15aa60ecf6b59a2ddaf48b5e45a761461ba",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "boto3",
+      "version": "1.43.118",
+      "filename": "boto3-1.43.118-py3-none-any.whl",
+      "sha256": "ab8f3d2c622ef039338b4f228d97ea55f1abd573d84bb9b9a5ee8cb6780c0ccd",
+      "size": 140045,
+      "metadata_sha256": "a574d1daf07c9c08da9aa1b79b4b4daacda8e38e1bf8e9ad09029a74d3404be9",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "botocore",
+      "version": "1.43.118",
+      "filename": "botocore-1.43.118-py3-none-any.whl",
+      "sha256": "a45d7ae570674161e4a3542d8c68633bf7503f92d1de781ef7361b79488eda6f",
+      "size": 16122016,
+      "metadata_sha256": "73ad89188263afb263ce231d722aaa13c0aff0562aae907f6fa5c92afd162b97",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.10.23",
+      "filename": "certifi-2026.10.23-py3-none-any.whl",
+      "sha256": "e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1",
+      "size": 135082,
+      "metadata_sha256": "e463e38f7fe7da36a11e6d3fecc5dfa5b97be8c8022620400750d79ae7d842bc",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "filename": "cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "34e261f78cb6ceaaa36f42f2613f4380d94d9c759a9c73c769ee6e0247364632",
+      "size": 217807,
+      "metadata_sha256": "558bafb9093a8e790175d9ecff9688382981d744877dad86fd6770db0f4dc918",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "filename": "charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "211d5a3eb6af8f513b8d4ca19a8c1b7accab1b5f0d3175f9826b03c1a920dc1f",
+      "size": 269972,
+      "metadata_sha256": "89ce6362bb7be88558f4be99a98f5d1b4da93d19cd0323e5ee0bac05cf883dfb",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "filename": "cloudpickle-3.1.2-py3-none-any.whl",
+      "sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a",
+      "size": 22228,
+      "metadata_sha256": "3d0263bfe9ee4f23b244bdcaff73acbe7a1957ebf82743b6ae42693adc48d721",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "contourpy",
+      "version": "1.3.3",
+      "filename": "contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "51e79c1f7470158e838808d4a996fa9bac72c498e93d8ebe5119bc1e6becb0db",
+      "size": 355238,
+      "metadata_sha256": "c43cef86baef09cff9c77975e578fa8cca0c9454df40dc176938b499a63de54a",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+      "size": 8321,
+      "metadata_sha256": "23289e19b76f1e01394227696e6af2b6cd1ce79e89731209bf9195148b18ed36",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "daal",
+      "version": "2026.1.0",
+      "filename": "daal-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "sha256": "62d1a83c486dc39996887c95d5f3b0937ee6395602e556addc8d790d772b6195",
+      "size": 31988582,
+      "metadata_sha256": "744d361e4e18840f0a41b232a3f8a5f87b5df2e9e6f895952ab3244b14eee55b",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.4",
+      "filename": "filelock-4.2.4-py3-none-any.whl",
+      "sha256": "301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e",
+      "size": 162475,
+      "metadata_sha256": "d99c0f72a7ab84c924b734018a28a5001505fe0f96280c4462b864313edddb50",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.67.0",
+      "filename": "fonttools-4.67.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "59f44309ce78851c9621ee88e3f667ca3fbcc89dc0e8641336be3f12ba06bfd4",
+      "size": 5458613,
+      "metadata_sha256": "33dec14bec601b457a07a6550086cb6725b5aaedc3a881f9fa7a84d3841ddcfe",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "filename": "idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "size": 69583,
+      "metadata_sha256": "dbd8c14c1e4ca1e0c9824a6dbc7cbbf78884f38eb52d91148cd3025f671e4b85",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "jmespath",
+      "version": "1.1.0",
+      "filename": "jmespath-1.1.0-py3-none-any.whl",
+      "sha256": "a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64",
+      "size": 20419,
+      "metadata_sha256": "81181e9a312f1b87e5be7c8376c57b0e8c962ba524a25a313d43dc2e2d3984f3",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "filename": "joblib-1.6.0-py3-none-any.whl",
+      "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "size": 306115,
+      "metadata_sha256": "c5fd6509906c5795fd6724d97bc1709d1f266b78aff92c0156d6cf5ad7c045e3",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.5.1",
+      "filename": "kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "95a02752aa032eef4aed01cda6d9b687c669bd0396bf4519eef8bba22a286720",
+      "size": 1438206,
+      "metadata_sha256": "f07b7b6c0c9c2a624c8a31f931e16712f2cf3490e7dfd51643d68e9d42d4b2c9",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "liac-arff",
+      "version": "2.5.0",
+      "filename": "liac_arff-2.5.0-py3-none-any.whl",
+      "sha256": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7",
+      "size": 11769,
+      "metadata_sha256": "f796cbad9269e184a46a1f6b6b5c6366d4589969144e6fcfb58d0d2ed0d2f46b",
+      "provenance": "VERIFIED_SOURCE_BUILD"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.11.2",
+      "filename": "matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "07d9b9fa60cd4c393692f50d0bb03123242ddf61c99bb0e95e75feb354e7c1a8",
+      "size": 9854405,
+      "metadata_sha256": "e5f532226d1025af2dd15ff951df27391f66d46403b8244ea61e6b8eb3e4d806",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "minio",
+      "version": "7.2.20",
+      "filename": "minio-7.2.20-py3-none-any.whl",
+      "sha256": "eb33dd2fb80e04c3726a76b13241c6be3c4c46f8d81e1d58e757786f6501897e",
+      "size": 93751,
+      "metadata_sha256": "726c839e7058b420535d0e686246dcf70de927362d02d1c49eeb231bc186a9c3",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.27.1",
+      "filename": "narwhals-2.27.1-py3-none-any.whl",
+      "sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31",
+      "size": 483211,
+      "metadata_sha256": "5962ef236f36fe34aff21a837a0698386dcb1f0de54462aa18b73698e6ef1a4f",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "networkx",
+      "version": "3.6.1",
+      "filename": "networkx-3.6.1-py3-none-any.whl",
+      "sha256": "d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762",
+      "size": 2068504,
+      "metadata_sha256": "aca5d94a97d1f70f301d033addb635f6e66be8973a00aba4127637eed2ef316a",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "filename": "numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93",
+      "size": 16918164,
+      "metadata_sha256": "b082c52ccbe3b880bae177c35171b52ed6c947f3ad71e3762f2723f60a411de0",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "openml",
+      "version": "0.13.1",
+      "filename": "openml-0.13.1-py3-none-any.whl",
+      "sha256": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c",
+      "size": 142889,
+      "metadata_sha256": "8fe7a123767c3c2cd86f3442aaf4b6565e9f1da00635c1d2a9c738e2b8accf28",
+      "provenance": "VERIFIED_SOURCE_BUILD"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "size": 129956,
+      "metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pandas",
+      "version": "2.3.3",
+      "filename": "pandas-2.3.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b98560e98cb334799c0b07ca7967ac361a47326e9b4e5a7dfb5ab2b1c9d35a1b",
+      "size": 12789281,
+      "metadata_sha256": "40ee953dc7ca155840b639a1881ff84578075187fce0ac20eeda55a7fa0d9a90",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "filename": "pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
+      "size": 7140667,
+      "metadata_sha256": "dba7fdfe24e302f46bae562f55d66cc367c0618abae9894a1ebec93dc8f0e511",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "size": 155560,
+      "metadata_sha256": "525f8ba78523cf7bc3759d62a105e7c57fd679ea702402b9449fb0746aa0217f",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pyarrow",
+      "version": "24.0.0",
+      "filename": "pyarrow-24.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "sha256": "14e31a3c9e35f1ab6356c6378f6f72830e6d2d5f1791df3774a7b097d18a6a1e",
+      "size": 48837449,
+      "metadata_sha256": "c006cc50875d58fc9454198ea054ee79a834b6d3b7067161bc5306b337d4647f",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "filename": "pycparser-3.12-py3-none-any.whl",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "size": 62600,
+      "metadata_sha256": "ad8db5fe2b0e0a3b0e8419fe5041b80be92470a40b06bd9c1462a0a8bb637c92",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pycryptodome",
+      "version": "4.1.0",
+      "filename": "pycryptodome-4.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "f282f3f30725e4889a70543efeaa1ad67f8ca52329aa3b5fa1cd2575dc8c3cfc",
+      "size": 2775502,
+      "metadata_sha256": "f669f9a48766e13c08f2fc7f700aed45bbe78c0448c4a282317500a33dfbea02",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "size": 126420,
+      "metadata_sha256": "f2ca34052d720622d300023472ef8ae94fe5b57d69acbb28a8667f6dd0e13497",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "filename": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+      "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+      "size": 229892,
+      "metadata_sha256": "a9d436da322be808332f98d88325998e87cb693a678a9969feb4cfad729a6e93",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pytz",
+      "version": "2026.5",
+      "filename": "pytz-2026.5-py2.py3-none-any.whl",
+      "sha256": "e658af3757f9e26a9d25dd2aff38335acd92bc9104f890a894b2c1ba28311b03",
+      "size": 506342,
+      "metadata_sha256": "4d20d16f6004b1d7f9b01a96f4d3eb462c0c2a8413d9aa878effe50a21535929",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "filename": "pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b8bb0864c5a28024fac8a632c443c87c5aa6f215c0b126c449ae1a150412f31d",
+      "size": 806638,
+      "metadata_sha256": "03c3b415ed38d09faedc49360e930769b40c58f68585e6de00e2e4916a858d34",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "filename": "requests-2.34.2-py3-none-any.whl",
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "size": 73075,
+      "metadata_sha256": "8c384ba3e979480faae2859d3c5e6c1276dd2c3616e322e124d52c8cfc556f27",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "ruamel-yaml",
+      "version": "0.19.1",
+      "filename": "ruamel_yaml-0.19.1-py3-none-any.whl",
+      "sha256": "27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93",
+      "size": 118102,
+      "metadata_sha256": "1ecd311518266882ede8804686f758255d6dff89a71a646bb6970a69615e39f6",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "s3transfer",
+      "version": "0.19.3",
+      "filename": "s3transfer-0.19.3-py3-none-any.whl",
+      "sha256": "24eb7535804306355e31c952a90022bf5b2f9d760f9a11062c7493a217c08553",
+      "size": 90252,
+      "metadata_sha256": "7b7029ecab804a4f394906ed493b93402beb32538be18caa7b462873e2ed7d81",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.9.1",
+      "filename": "scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "52a0703bbc07ad27f560fa63fa68e4c54dd735bfbbf65b4dd3c225dc7547b6df",
+      "size": 9315422,
+      "metadata_sha256": "32e503c710a61e4e04be4edb450f9f8141233ac6af3f3db59a877667538fa4ec",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "scikit-learn-intelex",
+      "version": "2026.1.0",
+      "filename": "scikit_learn_intelex-2026.1.0-py311-none-manylinux_2_28_x86_64.whl",
+      "sha256": "7b4b873b94033e15f62445e00a559426b0d91209ac9dce9592fff0240ea5d6c8",
+      "size": 3169462,
+      "metadata_sha256": "513a3eedfb8a138ee400038c3f6a52d60b08b0c7c32b24368df0e14623aa40de",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "scipy",
+      "version": "1.17.1",
+      "filename": "scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4",
+      "size": 35349300,
+      "metadata_sha256": "7cdd5544eb610b86e000b6f0a21e86f84423faf0aacbb99990f3d41f25e1f314",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "filename": "six-1.17.0-py2.py3-none-any.whl",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "size": 11050,
+      "metadata_sha256": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "tbb",
+      "version": "2023.2.0",
+      "filename": "tbb-2023.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "sha256": "7d80615b6e970f11671fa05b6eaa9483ac864fbfe525ac280271a78b37870b7c",
+      "size": 6864088,
+      "metadata_sha256": "e64724d34789fea6df7ee2701f6d132eaf15f57cd12bbbb7889474fafe1f294a",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "tcmlib",
+      "version": "1.6.0",
+      "filename": "tcmlib-1.6.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "sha256": "46c2491988bfd18c4733eeb08aca6a386706a497b92cc51d155f37ddea003c14",
+      "size": 2802717,
+      "metadata_sha256": "0bf1a1ab42bbb9953378e1c529202177ea3d8c518e76bcbc5a179a3ffffbea0e",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.7.0",
+      "filename": "threadpoolctl-3.7.0-py3-none-any.whl",
+      "sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be",
+      "size": 26362,
+      "metadata_sha256": "09b19e721560cd12246402d44e53c1ede5194b8398ef60822f02cab86ccf8d1f",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "filename": "tqdm-4.70.1-py3-none-any.whl",
+      "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+      "size": 80199,
+      "metadata_sha256": "a5da70b966afea3a759716041bad7187f2ece02c22348cf9e7c0a512bbf15f57",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "size": 45571,
+      "metadata_sha256": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.5",
+      "filename": "tzdata-2026.5-py2.py3-none-any.whl",
+      "sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac",
+      "size": 347996,
+      "metadata_sha256": "e0780e8b6dc8882ce87e871a9d4589d59cb05a0c2d64f58b1ba62cde1ee91f6a",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "filename": "urllib3-2.8.0-py3-none-any.whl",
+      "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+      "size": 135717,
+      "metadata_sha256": "10898c620e8007c030e07fa5622b68358a43010025dfbd78a1cb797699de2bb4",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    },
+    {
+      "name": "xmltodict",
+      "version": "1.0.4",
+      "filename": "xmltodict-1.0.4-py3-none-any.whl",
+      "sha256": "a4a00d300b0e1c59fc2bfccb53d7b2e88c32f200df138a0dd2229f842497026a",
+      "size": 13580,
+      "metadata_sha256": "08b2908e0ceb1edc16c270e005d52d3484ecab089aa1bb3dbe5a896507f7f1e3",
+      "provenance": "VERIFIED_PYPI_WHEEL"
+    }
+  ],
+  "dependency_edges": [
+    {
+      "from": "argon2-cffi",
+      "requirement": "argon2-cffi-bindings",
+      "to": "argon2-cffi-bindings"
+    },
+    {
+      "from": "argon2-cffi-bindings",
+      "requirement": "cffi>=1.0.1; python_version < \"3.14\"",
+      "to": "cffi"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "boto3<2,>=1.10",
+      "to": "boto3"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "joblib<1.7,>=1.2",
+      "to": "joblib"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "numpy<2.6.0,>=1.25.0",
+      "to": "numpy"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "packaging>=20",
+      "to": "packaging"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "pandas<2.4.0,>=2.0.0",
+      "to": "pandas"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "psutil<7.3.0,>=5.7.3",
+      "to": "psutil"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "pyarrow<25.0.0,>=23.0.1",
+      "to": "pyarrow"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "pyyaml>=5.4",
+      "to": "pyyaml"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "requests",
+      "to": "requests"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "scikit-learn<1.10.0,>=1.4.0",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "autogluon-common",
+      "requirement": "tqdm<5,>=4.38",
+      "to": "tqdm"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "autogluon.common==1.6.3",
+      "to": "autogluon-common"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "autogluon.features==1.6.3",
+      "to": "autogluon-features"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "boto3<2,>=1.10",
+      "to": "boto3"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "matplotlib<3.12,>=3.7.0",
+      "to": "matplotlib"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "networkx<4,>=3.0",
+      "to": "networkx"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "numpy<2.6.0,>=1.25.0",
+      "to": "numpy"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "pandas<2.4.0,>=2.0.0",
+      "to": "pandas"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "requests",
+      "to": "requests"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "scikit-learn<1.10.0,>=1.4.0",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "scipy<1.19,>=1.5.4",
+      "to": "scipy"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "tqdm<5,>=4.38",
+      "to": "tqdm"
+    },
+    {
+      "from": "autogluon-core",
+      "requirement": "typing-extensions<5,>=4.14.0",
+      "to": "typing-extensions"
+    },
+    {
+      "from": "autogluon-features",
+      "requirement": "autogluon.common==1.6.3",
+      "to": "autogluon-common"
+    },
+    {
+      "from": "autogluon-features",
+      "requirement": "numpy<2.6.0,>=1.25.0",
+      "to": "numpy"
+    },
+    {
+      "from": "autogluon-features",
+      "requirement": "pandas<2.4.0,>=2.0.0",
+      "to": "pandas"
+    },
+    {
+      "from": "autogluon-features",
+      "requirement": "scikit-learn<1.10.0,>=1.4.0",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "autogluon.core==1.6.3",
+      "to": "autogluon-core"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "autogluon.features==1.6.3",
+      "to": "autogluon-features"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "networkx<4,>=3.0",
+      "to": "networkx"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "numpy<2.6.0,>=1.25.0",
+      "to": "numpy"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "pandas<2.4.0,>=2.0.0",
+      "to": "pandas"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "scikit-learn-intelex<2026.2,>=2025.0; extra == \"skex\"",
+      "to": "scikit-learn-intelex"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "scikit-learn<1.10.0,>=1.4.0",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "autogluon-tabular",
+      "requirement": "scipy<1.19,>=1.5.4",
+      "to": "scipy"
+    },
+    {
+      "from": "boto3",
+      "requirement": "botocore<1.44.0,>=1.43.118",
+      "to": "botocore"
+    },
+    {
+      "from": "boto3",
+      "requirement": "jmespath<2.0.0,>=0.7.1",
+      "to": "jmespath"
+    },
+    {
+      "from": "boto3",
+      "requirement": "s3transfer<0.20.0,>=0.19.0",
+      "to": "s3transfer"
+    },
+    {
+      "from": "botocore",
+      "requirement": "jmespath<2.0.0,>=0.7.1",
+      "to": "jmespath"
+    },
+    {
+      "from": "botocore",
+      "requirement": "python-dateutil<3.0.0,>=2.1",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "botocore",
+      "requirement": "urllib3!=2.2.0,<3,>=1.25.4",
+      "to": "urllib3"
+    },
+    {
+      "from": "cffi",
+      "requirement": "pycparser; implementation_name != \"PyPy\"",
+      "to": "pycparser"
+    },
+    {
+      "from": "contourpy",
+      "requirement": "numpy>=1.25",
+      "to": "numpy"
+    },
+    {
+      "from": "daal",
+      "requirement": "tbb==2023.*",
+      "to": "tbb"
+    },
+    {
+      "from": "joblib",
+      "requirement": "cloudpickle>=3.0",
+      "to": "cloudpickle"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "contourpy>=1.0.1",
+      "to": "contourpy"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "cycler>=0.10",
+      "to": "cycler"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "fonttools>=4.28.2",
+      "to": "fonttools"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "kiwisolver>=1.3.1",
+      "to": "kiwisolver"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "numpy>=1.25",
+      "to": "numpy"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "packaging>=20.0",
+      "to": "packaging"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "pillow>=9",
+      "to": "pillow"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "pyparsing>=3",
+      "to": "pyparsing"
+    },
+    {
+      "from": "matplotlib",
+      "requirement": "python-dateutil>=2.7",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "minio",
+      "requirement": "argon2-cffi",
+      "to": "argon2-cffi"
+    },
+    {
+      "from": "minio",
+      "requirement": "certifi",
+      "to": "certifi"
+    },
+    {
+      "from": "minio",
+      "requirement": "pycryptodome",
+      "to": "pycryptodome"
+    },
+    {
+      "from": "minio",
+      "requirement": "typing-extensions",
+      "to": "typing-extensions"
+    },
+    {
+      "from": "minio",
+      "requirement": "urllib3",
+      "to": "urllib3"
+    },
+    {
+      "from": "openml",
+      "requirement": "liac-arff>=2.4.0",
+      "to": "liac-arff"
+    },
+    {
+      "from": "openml",
+      "requirement": "minio",
+      "to": "minio"
+    },
+    {
+      "from": "openml",
+      "requirement": "numpy>=1.6.2",
+      "to": "numpy"
+    },
+    {
+      "from": "openml",
+      "requirement": "pandas>=1.0.0",
+      "to": "pandas"
+    },
+    {
+      "from": "openml",
+      "requirement": "pyarrow",
+      "to": "pyarrow"
+    },
+    {
+      "from": "openml",
+      "requirement": "python-dateutil",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "openml",
+      "requirement": "requests",
+      "to": "requests"
+    },
+    {
+      "from": "openml",
+      "requirement": "scikit-learn>=0.18",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "openml",
+      "requirement": "scipy>=0.13.3",
+      "to": "scipy"
+    },
+    {
+      "from": "openml",
+      "requirement": "xmltodict",
+      "to": "xmltodict"
+    },
+    {
+      "from": "pandas",
+      "requirement": "numpy>=1.23.2; python_version == \"3.11\"",
+      "to": "numpy"
+    },
+    {
+      "from": "pandas",
+      "requirement": "python-dateutil>=2.8.2",
+      "to": "python-dateutil"
+    },
+    {
+      "from": "pandas",
+      "requirement": "pytz>=2020.1",
+      "to": "pytz"
+    },
+    {
+      "from": "pandas",
+      "requirement": "tzdata>=2022.7",
+      "to": "tzdata"
+    },
+    {
+      "from": "python-dateutil",
+      "requirement": "six>=1.5",
+      "to": "six"
+    },
+    {
+      "from": "requests",
+      "requirement": "certifi>=2023.5.7",
+      "to": "certifi"
+    },
+    {
+      "from": "requests",
+      "requirement": "charset_normalizer<4,>=2",
+      "to": "charset-normalizer"
+    },
+    {
+      "from": "requests",
+      "requirement": "idna<4,>=2.5",
+      "to": "idna"
+    },
+    {
+      "from": "requests",
+      "requirement": "urllib3<3,>=1.26",
+      "to": "urllib3"
+    },
+    {
+      "from": "s3transfer",
+      "requirement": "botocore<2.0a.0,>=1.37.4",
+      "to": "botocore"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "joblib>=1.4.0",
+      "to": "joblib"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "narwhals>=2.0.1",
+      "to": "narwhals"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "numpy>=1.24.1",
+      "to": "numpy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "scipy>=1.10.0",
+      "to": "scipy"
+    },
+    {
+      "from": "scikit-learn",
+      "requirement": "threadpoolctl>=3.5.0",
+      "to": "threadpoolctl"
+    },
+    {
+      "from": "scikit-learn-intelex",
+      "requirement": "daal==2026.1.0",
+      "to": "daal"
+    },
+    {
+      "from": "scikit-learn-intelex",
+      "requirement": "numpy>=1.23.5",
+      "to": "numpy"
+    },
+    {
+      "from": "scikit-learn-intelex",
+      "requirement": "scikit-learn>=1.0",
+      "to": "scikit-learn"
+    },
+    {
+      "from": "scipy",
+      "requirement": "numpy<2.7,>=1.26.4",
+      "to": "numpy"
+    },
+    {
+      "from": "tbb",
+      "requirement": "tcmlib==1.*",
+      "to": "tcmlib"
+    }
+  ],
+  "active_extras": {
+    "argon2-cffi": [],
+    "argon2-cffi-bindings": [],
+    "autogluon-common": [],
+    "autogluon-core": [],
+    "autogluon-features": [],
+    "autogluon-tabular": [
+      "skex"
+    ],
+    "boto3": [],
+    "botocore": [],
+    "certifi": [],
+    "cffi": [],
+    "charset-normalizer": [],
+    "cloudpickle": [],
+    "contourpy": [],
+    "cycler": [],
+    "daal": [],
+    "filelock": [],
+    "fonttools": [],
+    "idna": [],
+    "jmespath": [],
+    "joblib": [],
+    "kiwisolver": [],
+    "liac-arff": [],
+    "matplotlib": [],
+    "minio": [],
+    "narwhals": [],
+    "networkx": [],
+    "numpy": [],
+    "openml": [],
+    "packaging": [],
+    "pandas": [],
+    "pillow": [],
+    "psutil": [],
+    "pyarrow": [],
+    "pycparser": [],
+    "pycryptodome": [],
+    "pyparsing": [],
+    "python-dateutil": [],
+    "pytz": [],
+    "pyyaml": [],
+    "requests": [],
+    "ruamel-yaml": [],
+    "s3transfer": [],
+    "scikit-learn": [],
+    "scikit-learn-intelex": [],
+    "scipy": [],
+    "six": [],
+    "tbb": [],
+    "tcmlib": [],
+    "threadpoolctl": [],
+    "tqdm": [],
+    "typing-extensions": [],
+    "tzdata": [],
+    "urllib3": [],
+    "xmltodict": []
+  },
+  "native_static_inventory_sha256": "d4f5bca96dd1739b5d556cbd39048e34aba5ac6321ea215f65754ad3c869ed1f",
+  "native_external_sonames": [
+    "ld-linux-x86-64.so.2",
+    "libc.so.6",
+    "libdl.so.2",
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libmpi.so.12",
+    "libpthread.so.0",
+    "librt.so.1",
+    "libstdc++.so.6",
+    "libz.so.1"
+  ],
+  "python_distribution_status": "DEPENDENCY_CLOSED_CANDIDATE",
+  "native_runtime_status": "NOT_VERIFIED",
+  "runner_runtime_status": "NOT_VERIFIED",
+  "scientific_eligibility_status": "INDEPENDENT_SCIENCE_REVIEW_PENDING",
+  "physical_fit_authority": 0
+}

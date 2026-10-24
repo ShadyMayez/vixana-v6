@@ -1,0 +1,80 @@
+{
+  "schema": "vixana.stage3.b0-source-build/1",
+  "isolation": "bubblewrap-unprivileged-no-network-disposable-filesystem",
+  "python": "3.11.15",
+  "frontend": "pip 26.1.2",
+  "backend": "setuptools 82.0.1 + wheel 0.46.3 + packaging 26.3",
+  "source_date_epoch": 1700000000,
+  "sources": [
+    {
+      "name": "openml",
+      "version": "0.13.1",
+      "filename": "openml-0.13.1.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/fd/f6/91ade3eb03f51e3d47c3439d7317558e9bc154fed842007148969fec896a/openml-0.13.1.tar.gz",
+      "size": 127553,
+      "sha256": "38ce7c32c28293cb1446d22e96e95e0352f7c62a5d88fe58ffdcad0e8c7a945b",
+      "pypi_json_sha256": "de897a7a03350d06fc1a143055a0745be2a4e30e07e4baa2f6cb0062ee20647d"
+    },
+    {
+      "name": "liac-arff",
+      "version": "2.5.0",
+      "filename": "liac-arff-2.5.0.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/6e/43/73944aa5ad2b3185c0f0ba0ee6f73277f2eb51782ca6ccf3e6793caf209a/liac-arff-2.5.0.tar.gz",
+      "size": 13358,
+      "sha256": "3220d0af6487c5aa71b47579be7ad1d94f3849ff1e224af3bf05ad49a0b5c4da",
+      "pypi_json_sha256": "c44f656194b4645a100e81ed0566b0c65a246f9384b0bc96305f529b8e92ea43"
+    }
+  ],
+  "build_dependencies": [
+    {
+      "name": "setuptools",
+      "version": "82.0.1",
+      "filename": "setuptools-82.0.1-py3-none-any.whl",
+      "size": 1006223,
+      "sha256": "a59e362652f08dcd477c78bb6e7bd9d80a7995bc73ce773050228a348ce2e5bb",
+      "pypi_json_sha256": "0252a8a2a34fb6c97e015f460028ea8a09a844367e90909adc770438b291529a"
+    },
+    {
+      "name": "wheel",
+      "version": "0.46.3",
+      "filename": "wheel-0.46.3-py3-none-any.whl",
+      "size": 30557,
+      "sha256": "4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d",
+      "pypi_json_sha256": "fab1ef024a0366d42bcb3b5455d4a45bedd65c243987b229c935e40eaa360cd7"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "size": 129956,
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "pypi_json_sha256": "4f190d2f0b312b3086058cee64ab4333bf3ce67fb78b4c2bdb43899049b29f4d"
+    }
+  ],
+  "wheels": [
+    {
+      "name": "openml",
+      "version": "0.13.1",
+      "filename": "openml-0.13.1-py3-none-any.whl",
+      "tag": "py3-none-any",
+      "size": 142889,
+      "sha256": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c"
+    },
+    {
+      "name": "liac-arff",
+      "version": "2.5.0",
+      "filename": "liac_arff-2.5.0-py3-none-any.whl",
+      "tag": "py3-none-any",
+      "size": 11769,
+      "sha256": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7"
+    }
+  ],
+  "independent_build_runs": [
+    5,
+    6
+  ],
+  "unstamped_builds_byte_identical": false,
+  "stamped_builds_byte_identical": true,
+  "runtime_status": "NOT_VERIFIED",
+  "physical_fit_authority": 0
+}

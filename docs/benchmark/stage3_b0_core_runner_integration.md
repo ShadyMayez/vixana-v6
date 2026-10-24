@@ -1,5 +1,7 @@
 # Stage 3 B0 Core adapter and AMLB runner integration readiness
 
+**Later dependency milestone:** The source archive and full Python distribution closure status in this historical note has been superseded by [runner dependency completion](stage3_b0_runner_dependency_completion.md). Its source and no-fit adapter findings remain applicable.
+
 Status: **source implemented and no-fit contract tested; runner blocked; runtime unverified; Science unapproved** (2026-10-24). Physical fit authority is zero. This package does not admit a dataset, install a comparator, authorize a worker, or record a benchmark result.
 
 ## Core V1 adapter boundary
