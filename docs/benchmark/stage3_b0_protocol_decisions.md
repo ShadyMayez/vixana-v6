@@ -178,7 +178,7 @@ is pending approval. The plan is explicitly proposed and fit-disabled.
 
 The no-fit Gate 6 integration trace is
 [`stage3_b0_protected_execution_preflight.json`](stage3_b0_protected_execution_preflight.json),
-digest `717a6f178fb455bec6352c7d1c4525fecf1bd5ad6887f8bd6b6d2314cdda8438`.
+digest `f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8`.
 It confirms the source path for admission/custody, authority, worker, Core
 adapter, scoring, and receipts, while retaining blockers for formal admission,
 registered resource policy, protected authorization, prediction provenance,
@@ -197,3 +197,37 @@ authority remains zero.
    process isolation.
 4. Grant formal rights/admission and a separately scoped protected Gate 6
    authorization. These decisions are not represented by this record.
+
+## Core execution-path closure (no-fit)
+
+The proposed credit-g fold-zero Core path is bound to the existing protected
+architecture: the Core B0 adapter references
+`V6MainlineOrchestrator.run_pipeline`; a future protected workload must carry
+Gate 6 authorization, the registered resource policy, official fold custody,
+and `RealWorkerFitRequest` identity before the worker can run. The new bridge
+only validates those future references and provides a synthetic worker double
+that has no fit operation. It does not mint or consume credentials and cannot
+produce a scientific score.
+
+OpenML 0.13.1's `np.sctypes` access is corrected by the scoped, versioned Core
+compatibility overlay. The exact sandbox evidence is recorded in
+`stage3_b0_core_runtime_compatibility.json` (digest
+`1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d`). The
+observed import, pinned read-only credit-g loader, and state-restoration checks
+are no-fit capability evidence; protected production handoff and formal admission remain pending.
+
+The final preflight is `stage3_b0_core_first_fit_final_preflight.json` (digest
+`c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`). No
+approval field is populated by this development milestone. The next action is
+to obtain the exact owner, Science, dataset-admission, and protected-host/Gate
+6 decisions for this one proposed Core attempt, then issue a separate
+physical-fit authorization naming the same plan digest and budget.
+
+The bounded source review keeps the production handoff open. Mainline's current
+private Gate 6 map insertion, default and hardcoded resource/seed values, and
+`outer_prediction_block=None` do not supply an authenticated Core B0 result
+under the proposed smoke ceiling. The bridge records these exact missing
+interfaces and cannot call `run_pipeline` under the current no-fit authority.
+The historical local broker socket SELinux `init_t` create denial also leaves
+protected-host qualification pending. These source and host gaps must be
+closed under separate review before an actual execution authorization.

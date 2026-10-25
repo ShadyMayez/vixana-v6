@@ -1,0 +1,43 @@
+{
+  "amlb_fold_zero_semantic_rows_sha256": "f5923022c189410c174596c0a46917fdd38b89a5537183aac425c6d90e83d6d4",
+  "correction": "scoped_numpy_sctypes_legacy_dtype_table_during_openml_import_only",
+  "dataset_content_access": "EXISTING_PINNED_SOURCE_READ_ONLY_IN_SANDBOX",
+  "digest": "1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d",
+  "fit_called": false,
+  "numpy_target": "2.3.5",
+  "observed_log_sha256": "93bb7588eaadd48338e9389783b1c09e18edd498b1d24f1d653e650fe442cdc8",
+  "overlay_identity": "vixana-core-openml-numpy-sctypes-table/1",
+  "overlay_source": "tools/release_engineering/stage3_b0_core_runtime_compat.py",
+  "overlay_source_sha256": "8fe082e912503c93e93f8f7591e90eeda53e579167c027f70d46e1655b2f8e5d",
+  "physical_fit_authority": 0,
+  "pristine_upstream_source": "openml/extensions/sklearn/extension.py",
+  "pristine_upstream_source_sha256": "3db9fe3c8b78a744b3e3e8ffbd8ce7d820121dceaf1aa51ec48179c8968818db",
+  "read_only_loader_log": "artifacts/stage3_b0_runtime_qualification_20261025c/logs/core_selected_scoped_loader.log",
+  "read_only_loader_log_sha256": "32edbcb5ec2ac09cee99b369326c815bf38bcb8f8532fc4a55a929df95b44357",
+  "read_only_loader_status": "CREDIT_G_1000_ROWS_SOURCE_CLASS_ORDER_AND_FOLD_ZERO_VERIFIED",
+  "sandbox": "bubblewrap-unprivileged-no-network-disposable-filesystem",
+  "sandbox_log": "artifacts/stage3_b0_runtime_qualification_20261025c/logs/core_scoped_overlay.log",
+  "schema": "vixana.stage3.b0-core-runtime-compatibility/1",
+  "scope": "import_and_read_only_loader_initialization",
+  "selected_runtime_site": "artifacts/stage3_b0_runtime_qualification_20261025c/core/site",
+  "selected_runtime_versions": {
+    "catboost": "1.2.10",
+    "numpy": "2.3.5",
+    "openml": "0.13.1",
+    "pandas": "3.1.0",
+    "scikit_learn": "1.8.0"
+  },
+  "semantic_preservation": [
+    "task_dataset_identity_unchanged",
+    "feature_target_separation_unchanged",
+    "source_row_order_unchanged",
+    "official_split_indices_unchanged",
+    "categorical_label_interpretation_unchanged",
+    "numeric_conversion_policy_unchanged",
+    "objective_semantics_unchanged"
+  ],
+  "source_to_openml_semantic_rows_sha256": "4ed3cdaee2f412fce041f5fe25bb9ba00115d20c6e4b984e688680a51c1091a6",
+  "status": "SCOPED_IMPORT_AND_READ_ONLY_LOADER_VERIFIED_NO_FIT",
+  "upstream_openml": "0.13.1",
+  "upstream_reference": "openml/extensions/sklearn/extension.py:53 (np.sctypes)"
+}

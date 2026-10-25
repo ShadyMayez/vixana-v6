@@ -1,0 +1,291 @@
+"""Core B0 execution bridge and deterministic no-fit rehearsal.
+
+This module binds the proposed credit-g fold-zero plan to the existing adapter,
+Gate 6, mainline, custody, scoring, and receipt contracts. It never creates a
+protected authorization, launches a worker, calls ``run_pipeline`` or calls a
+model ``fit`` method. The only executable path here is a synthetic worker
+interface that cannot fit.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+from backend.automl.v6.canonical import canonical_bytes, canonical_digest
+from backend.automl.v6.contracts import TaskSpec
+from tools.release_engineering.stage3_b0_core_adapter import CoreB0AdapterContract
+from tools.release_engineering.stage3_b0_prediction_custody import (
+    HeldOutTruthEvidence, IndependentMetricEvidence, PredictionEvidence,
+    ReportedScoreComparison, SyntheticCustodyContext,
+    bind_synthetic_recomputation_receipt,
+)
+from tools.release_engineering.stage3_benchmark_dataset_evidence import (
+    DatasetAdmissionEvidence, EvaluationSplitEvidence,
+)
+from tools.release_engineering.stage3_benchmark_readiness import (
+    BenchmarkContractError, BenchmarkExecutionRefused,
+)
+from tools.release_engineering.stage3_b0_runtime_qualification import (
+    build_credit_g_smoke_plan, verify_credit_g_smoke_plan,
+)
+
+SCHEMA = "vixana.stage3.b0-core-execution-bridge/1"
+PREFLIGHT_SCHEMA = "vixana.stage3.b0-core-first-fit-final-preflight/1"
+SMOKE_PLAN_DIGEST = "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3"
+PHYSICAL_FIT_AUTHORITY = 0
+ROOT = Path(__file__).resolve().parents[2]
+COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
+_REQUIRED_BUDGET = {
+    "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
+    "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
+}
+
+
+def _sha(value: object) -> str:
+    return hashlib.sha256(canonical_bytes(value)).hexdigest()
+
+
+def _digest(value: object, label: str) -> str:
+    if type(value) is not str or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+        raise BenchmarkContractError(f"{label} requires a SHA-256 reference")
+    return value
+
+
+@dataclass(frozen=True)
+class SyntheticNoFitWorker:
+    """Worker interface double whose only operation returns supplied artifacts."""
+
+    prediction_payload: Mapping[str, object]
+    truth_payload: Mapping[str, object]
+
+    def execute(self, request: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
+        if request.get("mode") != "SYNTHETIC_NO_FIT":
+            raise BenchmarkExecutionRefused("synthetic worker accepts no genuine workload")
+        return {"prediction": dict(self.prediction_payload), "truth": dict(self.truth_payload)}
+
+    def fit(self, *_args: object, **_kwargs: object) -> None:
+        raise BenchmarkExecutionRefused("synthetic worker has no fit operation")
+
+
+@dataclass(frozen=True)
+class CoreExecutionBridge:
+    adapter: CoreB0AdapterContract
+    task_spec: TaskSpec
+    smoke_plan: Mapping[str, object]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.adapter, CoreB0AdapterContract) or not isinstance(self.task_spec, TaskSpec):
+            raise BenchmarkContractError("Core adapter and TaskSpec are required")
+        plan = verify_credit_g_smoke_plan(dict(self.smoke_plan))
+        if plan.get("digest") != SMOKE_PLAN_DIGEST:
+            raise BenchmarkContractError("credit-g smoke-plan identity changed")
+        object.__setattr__(self, "smoke_plan", plan)
+        current = self.adapter.primitive()
+        if (current["task_id"] != 168757 or current["fold"] != 0 or current["repeat"] != 0
+                or current["outer_train_count"] != 900 or current["outer_evaluation_count"] != 100
+                or current["core_metric_id"] != "roc_auc"
+                or self.task_spec.class_labels != ("good", "bad")
+                or self.task_spec != self.adapter.build_core_task_spec(class_labels=("good", "bad"))):
+            raise BenchmarkContractError("Core bridge is not bound to credit-g fold zero")
+
+    @property
+    def digest(self) -> str:
+        return _sha(self.reference())
+
+    def reference(self) -> dict[str, object]:
+        current = self.adapter.primitive()
+        return {
+            "schema": SCHEMA,
+            "smoke_plan_digest": SMOKE_PLAN_DIGEST,
+            "adapter_digest": self.adapter.digest,
+            "task_spec_digest": self.task_spec.digest,
+            "loader_import_entrypoint": "tools.release_engineering.stage3_b0_core_runtime_compat.import_openml_scoped",
+            "production_entrypoint": current["core_entrypoint"],
+            "worker_entrypoint": "backend.automl.v6.gate6_real_worker_child.execute_real_worker",
+            "worker_contract": "backend.automl.v6.gate6_worker.RealWorkerFitRequest",
+            "authority_contract": "backend.automl.v6.gate6_authority.Gate6ExecutionAuthority",
+            "authorization_contract": "backend.automl.v6.gate6_authority.WorkloadAuthorization",
+            "custody_contract": "tools.release_engineering.stage3_b0_prediction_custody",
+            "receipt_contract": "tools.release_engineering.stage3_benchmark_receipts",
+            "integration_status": "SOURCE_LEVEL_CONTRACT_BOUND_PRODUCTION_HANDOFF_PENDING",
+            "production_handoff_blockers": [
+                "MAINLINE_INJECTS_AUTHORIZATION_AND_COMMITMENT_DIRECTLY_INTO_GATE6_PRIVATE_MAPS",
+                "MAINLINE_DEFAULT_POLICY_4_THREADS_8_GIB_600_SECONDS_EXCEEDS_PROPOSED_CEILINGS",
+                "MAINLINE_WORKER_REQUEST_THREAD_LIMIT_4_EXCEEDS_PROPOSED_2_CORES",
+                "MAINLINE_FIXED_SEED_20260922_NOT_BOUND_TO_APPROVED_ROOT_SEED",
+                "MAINLINE_OUTER_PREDICTION_BLOCK_NONE_NO_AUTHENTIC_CUSTODY_EXPORT",
+                "STAGE2_LOCAL_BROKER_SOCKET_SELINUX_CREATE_DENIAL",
+            ],
+            "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
+        }
+
+    def build_future_input(self, *, dataset_admission_digest: str,
+                           dataset_content_digest: str, nested_split_digest: str,
+                           role_assignment_digest: str,
+                           workload_authorization_digest: str,
+                           resource_policy_digest: str,
+                           budget_approval_digest: str,
+                           class_order_digest: str,
+                           preprocessing_mode: str = "RAW") -> dict[str, object]:
+        """Build the adapter's reference-only input envelope; no authority is minted."""
+        if dataset_content_digest != self.smoke_plan["official_fold"]["source_content_sha256"]:
+            raise BenchmarkContractError("dataset content differs from the pinned credit-g source")
+        refs = {
+            "schema": "vixana.stage3.b0-core-future-input-reference/1",
+            "adapter_digest": self.adapter.digest,
+            "task_spec_digest": self.task_spec.digest,
+            "dataset_admission_digest": dataset_admission_digest,
+            "dataset_content_digest": dataset_content_digest,
+            "official_split_digest": self.adapter.primitive()["official_split_digest"],
+            "nested_split_digest": nested_split_digest,
+            "role_assignment_digest": role_assignment_digest,
+            "workload_authorization_digest": workload_authorization_digest,
+            "resource_policy_digest": resource_policy_digest,
+            "budget_approval_digest": budget_approval_digest,
+            "class_order_digest": class_order_digest,
+            "outer_train_rows_digest": self.adapter.primitive()["outer_train_rows_digest"],
+            "outer_evaluation_rows_digest": self.adapter.primitive()["outer_evaluation_rows_digest"],
+            "preprocessing_mode": preprocessing_mode,
+            "execution_status": "REFERENCE_ONLY_NOT_AUTHORIZED",
+        }
+        return self.adapter.future_input_reference(refs, task_spec=self.task_spec)
+
+    def prepare_future_authorized_reference(self, *, input_reference: Mapping[str, object],
+                                            root_seed: int | None,
+                                            dataset_status: str,
+                                            gate6_authorization_status: str,
+                                            protected_host_status: str,
+                                            resource_policy: Mapping[str, object]) -> dict[str, object]:
+        """Check declared prerequisites as source references, never authenticate them."""
+        if root_seed is None or type(root_seed) is not int or root_seed < 0:
+            raise BenchmarkContractError("approved root seed is required before authorized execution")
+        if dataset_status != "FORMALLY_ADMITTED":
+            raise BenchmarkContractError("formal dataset admission is required before execution")
+        if gate6_authorization_status != "AUTHORIZED":
+            raise BenchmarkContractError("Gate 6 authorization is required before execution")
+        if protected_host_status != "READY":
+            raise BenchmarkContractError("protected host qualification is required before execution")
+        if type(resource_policy) is not dict or resource_policy != _REQUIRED_BUDGET:
+            raise BenchmarkContractError("resource policy does not match the approved smoke ceiling")
+        verified = self.adapter.future_input_reference(input_reference, task_spec=self.task_spec)
+        return {
+            "schema": SCHEMA,
+            "bridge_digest": self.digest,
+            "input_reference_digest": canonical_digest(verified),
+            "root_seed": root_seed,
+            "dataset_status": dataset_status,
+            "gate6_authorization_status": gate6_authorization_status,
+            "protected_host_status": protected_host_status,
+            "resource_policy": dict(resource_policy),
+            "execution_status": "SOURCE_LEVEL_REFERENCE_PROTECTED_HANDOFF_PENDING",
+            "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
+        }
+
+    def rehearse_synthetic(self, *, context: SyntheticCustodyContext,
+                           slot: Any, dataset: DatasetAdmissionEvidence,
+                           split: EvaluationSplitEvidence,
+                           prediction_payload: Mapping[str, object],
+                           truth_payload: Mapping[str, object],
+                           receipt_payload: Mapping[str, object],
+                           reported_score: float | None,
+                           reported_representation: str = "RAW_SCIENTIFIC") -> dict[str, object]:
+        """Traverse the complete custody/scoring/receipt flow with no-fit artifacts."""
+        if not isinstance(context, SyntheticCustodyContext) or not isinstance(dataset, DatasetAdmissionEvidence) or not isinstance(split, EvaluationSplitEvidence):
+            raise BenchmarkContractError("synthetic custody parents are required")
+        if context.primitive().get("core_adapter_digest") != self.adapter.digest:
+            raise BenchmarkContractError("synthetic context is not bound to Core adapter")
+        worker = SyntheticNoFitWorker(prediction_payload, truth_payload)
+        artifacts = worker.execute({"mode": "SYNTHETIC_NO_FIT"})
+        prediction = PredictionEvidence(artifacts["prediction"], context)
+        truth = HeldOutTruthEvidence(artifacts["truth"], context)
+        for evidence in (prediction, truth):
+            record = evidence.primitive()
+            if record["class_order"] != ["good", "bad"] or record["positive_class"] != "bad":
+                raise BenchmarkContractError("Core credit-g source class order or positive class changed")
+        metric = IndependentMetricEvidence(context, prediction, truth,
+                                            claimed_metric="roc_auc", claimed_direction="MAXIMIZE")
+        comparison = ReportedScoreComparison(
+            context, metric, reported_metric="roc_auc", reported_direction="MAXIMIZE",
+            reported_score=reported_score, representation=reported_representation)
+        trace = bind_synthetic_recomputation_receipt(
+            context, prediction, truth, metric, comparison, receipt_payload, slot, dataset, split)
+        return {
+            "schema": SCHEMA,
+            "bridge_digest": self.digest,
+            "path": ["plan", "adapter", "synthetic_worker_interface", "prediction_custody",
+                     "held_out_truth_custody", "independent_roc_auc", "incomplete_receipt"],
+            "prediction_digest": prediction.digest, "truth_digest": truth.digest,
+            "metric_digest": metric.digest, "comparison_digest": comparison.digest,
+            "trace_digest": canonical_digest(trace), "comparison_status": comparison.status,
+            "worker_fit_called": False, "worker_launch": False,
+            "production_run_pipeline_called": False,
+            "status": "SYNTHETIC_NO_FIT_PATH_COMPLETE_RUNTIME_UNVERIFIED",
+            "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
+        }
+
+    def failure_reference(self, *, outcome: str, detail: str) -> dict[str, object]:
+        if outcome not in {"FAILURE", "TIMEOUT", "INCOMPLETE_EVIDENCE", "AUTHORIZATION_FAILURE"} or not detail:
+            raise BenchmarkContractError("failure evidence requires an explicit terminal outcome and detail")
+        return {"schema": SCHEMA, "bridge_digest": self.digest, "outcome": outcome,
+                "score": None, "failure_detail": detail, "status": "TERMINAL_FAILURE_NO_SCORE",
+                "physical_fit_authority": PHYSICAL_FIT_AUTHORITY}
+
+
+def build_final_preflight(*, bridge: CoreExecutionBridge,
+                          compatibility_digest: str) -> dict[str, object]:
+    """Produce the single deterministic Core first-fit blocker report."""
+    _digest(compatibility_digest, "compatibility evidence")
+    try:
+        compatibility = json.loads(COMPATIBILITY_EVIDENCE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("Core compatibility evidence is unavailable") from exc
+    if (type(compatibility) is not dict
+            or compatibility.get("digest") != compatibility_digest
+            or canonical_digest({k: v for k, v in compatibility.items() if k != "digest"}) != compatibility_digest
+            or compatibility.get("physical_fit_authority") != 0
+            or compatibility.get("fit_called") is not False
+            or compatibility.get("read_only_loader_status") != "CREDIT_G_1000_ROWS_SOURCE_CLASS_ORDER_AND_FOLD_ZERO_VERIFIED"):
+        raise BenchmarkContractError("Core compatibility evidence is not the verified no-fit record")
+    payload: dict[str, object] = {
+        "schema": PREFLIGHT_SCHEMA,
+        "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
+        "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
+        "smoke_plan_digest": SMOKE_PLAN_DIGEST,
+        "proposed_task": dict(bridge.smoke_plan["task"]),
+        "official_fold": dict(bridge.smoke_plan["official_fold"]),
+        "proposed_resource_policy": dict(bridge.smoke_plan["resource_policy"]),
+        "root_seed": None,
+        "bridge_digest": bridge.digest,
+        "compatibility_evidence_digest": compatibility_digest,
+        "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+        "status_matrix": {
+            "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
+            "production_handoff": "RUNTIME_VERIFICATION_PENDING",
+            "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
+            "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
+            "science_approval": "SCIENCE_APPROVAL_PENDING",
+            "owner_approval": "OWNER_APPROVAL_PENDING",
+            "protected_host_qualification": "PROTECTED_HOST_QUALIFICATION_PENDING",
+            "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
+        },
+        "remaining_blockers": [
+            "formal_dataset_admission", "approved_root_seed", "science_approval",
+            "owner_approval", "protected_gate6_authorization", "protected_host_qualification",
+            "protected_runtime_integration_verification",
+            "mainline_gate6_registered_authority_policy_seed_handoff",
+            "mainline_authenticated_outer_prediction_export",
+        ],
+        "protected_host_observed_blocker": {
+            "component": "vixana-stage2-local-broker.socket",
+            "path": "/run/vixana-stage2/local-broker.sock",
+            "avc": "systemd init_t denied create on vixana_stage2_broker_t unix_stream_socket",
+            "source": "artifacts/stage2_corrected_priority_a_preparation/PRIORITY_A_EXECUTION_REPORT.md",
+            "status": "HISTORICAL_BLOCKER_NOT_REQUALIFIED",
+        },
+        "bridge_reference": bridge.reference(),
+    }
+    payload["digest"] = canonical_digest(payload)
+    return payload

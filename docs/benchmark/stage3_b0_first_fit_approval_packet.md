@@ -168,7 +168,7 @@ The compact machine-readable records are:
 - [exact credit-g smoke plan](stage3_b0_credit_g_engineering_smoke.json), digest
   `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`;
 - [protected execution preflight](stage3_b0_protected_execution_preflight.json),
-  digest `717a6f178fb455bec6352c7d1c4525fecf1bd5ad6887f8bd6b6d2314cdda8438`.
+  digest `f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8`.
 
 Core package and native imports pass with the existing startup-only NumPy
 `sctypes` shim, and the synthetic ROC-AUC interface check passes. Direct
@@ -192,3 +192,60 @@ the worker. Formal dataset admission, a registered resource policy, real
 workload authorization, protected custody, genuine held-out predictions,
 independent scoring, and runtime receipts remain unresolved. Native Fedora and
 SELinux qualification remains a separate deferred Stage 2 boundary.
+
+## 11. Core first-fit execution-path completion
+
+The Core-only bridge now binds a complete no-fit source contract and synthetic custody rehearsal.
+The bridge binds the exact credit-g smoke-plan digest
+`629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3`, the
+Core B0 adapter, `TaskSpec` (`good,bad`, `bad` positive class), the existing
+`V6MainlineOrchestrator.run_pipeline` integration point, the existing Gate 6
+`RealWorkerFitRequest` contract, prediction/truth custody, independent
+ROC-AUC recomputation, and terminal receipt handling. It creates no authority,
+worker, token, model, prediction, or benchmark result.
+
+The selected OpenML 0.13.1 / NumPy 2.3.5 defect is the upstream read of the
+removed `np.sctypes` table at `openml/extensions/sklearn/extension.py:53`.
+`tools/release_engineering/stage3_b0_core_runtime_compat.py` provides a
+versioned, scoped legacy dtype table for import and read-only loader
+initialization, then restores NumPy state. The sandbox log is recorded in
+`artifacts/stage3_b0_runtime_qualification_20261025c/logs/core_scoped_overlay.log`.
+The compatibility evidence digest is
+`1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d`.
+The sandbox import result was `CORE_OPENML_SCOPED_IMPORT_OK 0.13.1 3.1.0`
+and `CORE_OPENML_SCOPED_RESTORE_OK`. A second no-network sandbox check used the selected Core site and the
+existing pinned credit-g source and official split without fitting: 1,000 rows,
+source class order `good,bad`, 900/100 fold-zero membership, exact semantic
+row hashes, and restored NumPy state. The read-only loader log SHA-256 is
+`32edbcb5ec2ac09cee99b369326c815bf38bcb8f8532fc4a55a929df95b44357`.
+Production loader operation and fitting remain unverified.
+
+The deterministic synthetic rehearsal traversed plan identity, adapter,
+no-fit worker interface, held-out prediction and truth custody, independent
+ROC-AUC, reported-score comparison, and an incomplete development receipt.
+It rejected missing seed, missing formal admission, missing Gate 6 authority,
+non-ready protected host, budget mismatch, wrong class order, and terminal
+success claims for failure/timeout evidence. Synthetic evidence remains
+`SYNTHETIC_DEVELOPMENT_ONLY`, with physical fit authority zero.
+
+The final machine-readable Core preflight is
+`stage3_b0_core_first_fit_final_preflight.json`, digest
+`c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
+It classifies synthetic contracts as `TECHNICALLY_COMPLETE_WITHIN_SCOPE`, overall status as `BLOCKED_FIRST_FIT_AUTHORIZATION`, and retains
+`RUNTIME_VERIFICATION_PENDING`, `FORMAL_ADMISSION_PENDING`,
+`SCIENCE_APPROVAL_PENDING`, `OWNER_APPROVAL_PENDING`,
+`PROTECTED_HOST_QUALIFICATION_PENDING`, and
+`PHYSICAL_FIT_AUTHORITY_ZERO`.
+
+Source review found a specific production handoff still missing. Mainline
+currently inserts `WorkloadAuthorization` and `ExecutionCommitment` into Gate 6
+private maps, uses a default 4-thread / 8-GiB / 600-second policy and a
+4-thread worker request, uses fixed seed `20260922`, and returns
+`outer_prediction_block=None`. Those behaviors cannot prove the proposed
+2-core / 4096-MiB / 300-second ceiling, approved-root-seed lineage, registered
+protected authority, or authenticated held-out prediction export. The bridge
+therefore returns a source-level reference only, never a fit-ready dispatch.
+The historical Priority A host attempt also failed before a broker request:
+`systemd` in `init_t` was denied `{ create }` on the local broker Unix socket
+at `/run/vixana-stage2/local-broker.sock`. A corrected protected host and
+separately authorized qualification are required before this Core attempt.

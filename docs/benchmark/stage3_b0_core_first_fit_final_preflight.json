@@ -1,0 +1,100 @@
+{
+  "bridge_digest": "bd97718a534b45cdb6927e93e293a44138f2dcb363f3bc72c55ad0931946dbaf",
+  "bridge_reference": {
+    "adapter_digest": "38e231a38f72e5fa42bc801c1c2a700ade31ccb21a6f1c41f1d78c96998d3c5b",
+    "authority_contract": "backend.automl.v6.gate6_authority.Gate6ExecutionAuthority",
+    "authorization_contract": "backend.automl.v6.gate6_authority.WorkloadAuthorization",
+    "custody_contract": "tools.release_engineering.stage3_b0_prediction_custody",
+    "integration_status": "SOURCE_LEVEL_CONTRACT_BOUND_PRODUCTION_HANDOFF_PENDING",
+    "loader_import_entrypoint": "tools.release_engineering.stage3_b0_core_runtime_compat.import_openml_scoped",
+    "physical_fit_authority": 0,
+    "production_entrypoint": "backend.automl.v6.v6_mainline.V6MainlineOrchestrator.run_pipeline",
+    "production_handoff_blockers": [
+      "MAINLINE_INJECTS_AUTHORIZATION_AND_COMMITMENT_DIRECTLY_INTO_GATE6_PRIVATE_MAPS",
+      "MAINLINE_DEFAULT_POLICY_4_THREADS_8_GIB_600_SECONDS_EXCEEDS_PROPOSED_CEILINGS",
+      "MAINLINE_WORKER_REQUEST_THREAD_LIMIT_4_EXCEEDS_PROPOSED_2_CORES",
+      "MAINLINE_FIXED_SEED_20260922_NOT_BOUND_TO_APPROVED_ROOT_SEED",
+      "MAINLINE_OUTER_PREDICTION_BLOCK_NONE_NO_AUTHENTIC_CUSTODY_EXPORT",
+      "STAGE2_LOCAL_BROKER_SOCKET_SELINUX_CREATE_DENIAL"
+    ],
+    "receipt_contract": "tools.release_engineering.stage3_benchmark_receipts",
+    "schema": "vixana.stage3.b0-core-execution-bridge/1",
+    "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
+    "task_spec_digest": "30f463aed994836b035746c06068b739eda80426d5c72d17bbfb8c189f7fa654",
+    "worker_contract": "backend.automl.v6.gate6_worker.RealWorkerFitRequest",
+    "worker_entrypoint": "backend.automl.v6.gate6_real_worker_child.execute_real_worker"
+  },
+  "compatibility_evidence_digest": "1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d",
+  "digest": "c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45",
+  "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+  "official_fold": {
+    "content_correspondence_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+    "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
+    "fold": 0,
+    "loader_attestation_digest": "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825",
+    "official_split_artifact_sha256": "71a9403433b9461501ecddd9388889c519d423fbaf33a4f5832484ed8dece7b5",
+    "official_split_digest": "e31270ec6aeeea1f7f0d29aeb3d9f446d2afd93648e3294fb714faf8659b2f83",
+    "repeat": 0,
+    "source_content_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+    "test_count": 100,
+    "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
+    "train_count": 900,
+    "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+  },
+  "physical_fit_authority": 0,
+  "proposed_resource_policy": {
+    "attempts_per_slot": 1,
+    "automatic_retry": false,
+    "cpu_cores": 2,
+    "memory_limit_mb": 4096,
+    "parallelism": "serial",
+    "time_limit_seconds": 300
+  },
+  "proposed_task": {
+    "class_order": [
+      "good",
+      "bad"
+    ],
+    "dataset_id": 31,
+    "dataset_name": "credit-g",
+    "direction": "MAXIMIZE",
+    "fold": 0,
+    "metric": "roc_auc",
+    "positive_class": "bad",
+    "repeat": 0,
+    "source": "OpenML",
+    "task_id": 168757
+  },
+  "protected_host_observed_blocker": {
+    "avc": "systemd init_t denied create on vixana_stage2_broker_t unix_stream_socket",
+    "component": "vixana-stage2-local-broker.socket",
+    "path": "/run/vixana-stage2/local-broker.sock",
+    "source": "artifacts/stage2_corrected_priority_a_preparation/PRIORITY_A_EXECUTION_REPORT.md",
+    "status": "HISTORICAL_BLOCKER_NOT_REQUALIFIED"
+  },
+  "remaining_blockers": [
+    "formal_dataset_admission",
+    "approved_root_seed",
+    "science_approval",
+    "owner_approval",
+    "protected_gate6_authorization",
+    "protected_host_qualification",
+    "protected_runtime_integration_verification",
+    "mainline_gate6_registered_authority_policy_seed_handoff",
+    "mainline_authenticated_outer_prediction_export"
+  ],
+  "root_seed": null,
+  "schema": "vixana.stage3.b0-core-first-fit-final-preflight/1",
+  "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
+  "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
+  "status_matrix": {
+    "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
+    "owner_approval": "OWNER_APPROVAL_PENDING",
+    "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
+    "production_handoff": "RUNTIME_VERIFICATION_PENDING",
+    "protected_host_qualification": "PROTECTED_HOST_QUALIFICATION_PENDING",
+    "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
+    "science_approval": "SCIENCE_APPROVAL_PENDING",
+    "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE"
+  }
+}

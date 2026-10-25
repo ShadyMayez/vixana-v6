@@ -53,3 +53,20 @@ After owner and Science sign the exact packet and Gate 6 registers the matching
 resource/authority records, perform **one protected credit-g fold-0 Core smoke
 attempt** through the existing custody → worker → adapter → held-out prediction
 → independent scorer → receipt path; stop and report the first terminal result.
+
+## Core execution bridge status
+
+- Bridge: `SOURCE_LEVEL_CONTRACT_BOUND_PRODUCTION_HANDOFF_PENDING`.
+- Synthetic path: complete through custody, independent ROC-AUC, and an
+  incomplete development receipt; `physical_fit_authority=0`.
+- Compatibility: scoped OpenML `np.sctypes` overlay verified in the bounded
+  no-network sandbox; protected handoff and genuine-fit verification pending.
+- Remaining decisions: formal dataset admission, approved root seed, Science,
+  owner, protected host qualification, and Gate 6 authorization.
+- Final preflight: `stage3_b0_core_first_fit_final_preflight.json`, digest
+  `c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
+
+Production handoff remains pending because `v6_mainline.py` does not yet bind
+registered Gate 6 authority, the proposed 2-core/4096-MiB/300-second policy,
+approved root seed, and an authenticated outer prediction block. The local
+broker socket's historical SELinux creation denial remains unresolved.
