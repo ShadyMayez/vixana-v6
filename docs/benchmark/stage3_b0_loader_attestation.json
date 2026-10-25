@@ -1,0 +1,970 @@
+{
+  "amlb_compat_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+  "amlb_feature_metadata_status": "NOT_OBSERVED_OFFICIAL_FEATURE_METADATA_ABSENT",
+  "amlb_loader_source_sha256": "04228c4074c91389ad0946706380da88c13cbc1684a26894eb7e8e3c0f5cb0de",
+  "amlb_loader_status": "AMLB_LOADER_OBSERVED",
+  "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+  "correspondence_status": "LOADER_CORRESPONDENCE_VERIFIED",
+  "digest": "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825",
+  "formal_admission_status": "FORMAL_DATASET_ADMISSION_PENDING",
+  "liac_arff_wheel_sha256": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7",
+  "openml_loader_status": "OPENML_LOADER_OBSERVED",
+  "openml_wheel_sha256": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c",
+  "physical_fit_authority": 0,
+  "probe_source_sha256": "ac6c470aa92e907733c490c5f57f8d12aec1e498283b92463da6ea9a4170b16d",
+  "protected_execution_status": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+  "sandbox": {
+    "address_space_bytes": 4000000000,
+    "cpu_seconds": 600,
+    "datasets": "read-only-bind",
+    "host_credentials": "not-mounted",
+    "method": "bubblewrap-unprivileged",
+    "network": "unshared",
+    "open_files": 128,
+    "wall_seconds": 900,
+    "writes": "disposable-work-and-tmp-only"
+  },
+  "schema": "vixana.stage3.b0-loader-attestation/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "source_content_manifest_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+  "source_status": "SOURCE_CONTENT_VERIFIED",
+  "tasks": [
+    {
+      "observation": {
+        "amlb_compat_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+        "amlb_config": {
+          "openml.infer_dtypes": false
+        },
+        "amlb_fold_zero_semantic_rows_sha256": "131ba26db61b8b812baba5ad89fd6ed4c90bdfa6cd31816748d8ad5dec186be7",
+        "amlb_import_mode": "loader-module-without-benchmark-package-init",
+        "amlb_loader_status": "AMLB_LOADER_OBSERVED",
+        "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "arff_version": "2.5.0",
+        "array_feature_numeric_precision_changes": {},
+        "array_projection_status": "REVERSIBLE_CLASSES_FLOAT32_NUMERIC",
+        "array_target_encoding": {
+          "0": "1",
+          "1": "2",
+          "2": "3",
+          "3": "4",
+          "4": "5",
+          "5": "6",
+          "6": "7"
+        },
+        "array_target_numeric_precision_changes": 0,
+        "categorical_indicator": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "column_names": [
+          "Elevation",
+          "Aspect",
+          "Slope",
+          "Horizontal_Distance_To_Hydrology",
+          "Vertical_Distance_To_Hydrology",
+          "Horizontal_Distance_To_Roadways",
+          "Hillshade_9am",
+          "Hillshade_Noon",
+          "Hillshade_3pm",
+          "Horizontal_Distance_To_Fire_Points",
+          "Wilderness_Area1",
+          "Wilderness_Area2",
+          "Wilderness_Area3",
+          "Wilderness_Area4",
+          "Soil_Type1",
+          "Soil_Type2",
+          "Soil_Type3",
+          "Soil_Type4",
+          "Soil_Type5",
+          "Soil_Type6",
+          "Soil_Type7",
+          "Soil_Type8",
+          "Soil_Type9",
+          "Soil_Type10",
+          "Soil_Type11",
+          "Soil_Type12",
+          "Soil_Type13",
+          "Soil_Type14",
+          "Soil_Type15",
+          "Soil_Type16",
+          "Soil_Type17",
+          "Soil_Type18",
+          "Soil_Type19",
+          "Soil_Type20",
+          "Soil_Type21",
+          "Soil_Type22",
+          "Soil_Type23",
+          "Soil_Type24",
+          "Soil_Type25",
+          "Soil_Type26",
+          "Soil_Type27",
+          "Soil_Type28",
+          "Soil_Type29",
+          "Soil_Type30",
+          "Soil_Type31",
+          "Soil_Type32",
+          "Soil_Type33",
+          "Soil_Type34",
+          "Soil_Type35",
+          "Soil_Type36",
+          "Soil_Type37",
+          "Soil_Type38",
+          "Soil_Type39",
+          "Soil_Type40",
+          "class"
+        ],
+        "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+        "correspondence_status": "LOADER_CORRESPONDENCE_VERIFIED",
+        "dataset_id": 1596,
+        "dataset_version": 4,
+        "feature_names": [
+          "Elevation",
+          "Aspect",
+          "Slope",
+          "Horizontal_Distance_To_Hydrology",
+          "Vertical_Distance_To_Hydrology",
+          "Horizontal_Distance_To_Roadways",
+          "Hillshade_9am",
+          "Hillshade_Noon",
+          "Hillshade_3pm",
+          "Horizontal_Distance_To_Fire_Points",
+          "Wilderness_Area1",
+          "Wilderness_Area2",
+          "Wilderness_Area3",
+          "Wilderness_Area4",
+          "Soil_Type1",
+          "Soil_Type2",
+          "Soil_Type3",
+          "Soil_Type4",
+          "Soil_Type5",
+          "Soil_Type6",
+          "Soil_Type7",
+          "Soil_Type8",
+          "Soil_Type9",
+          "Soil_Type10",
+          "Soil_Type11",
+          "Soil_Type12",
+          "Soil_Type13",
+          "Soil_Type14",
+          "Soil_Type15",
+          "Soil_Type16",
+          "Soil_Type17",
+          "Soil_Type18",
+          "Soil_Type19",
+          "Soil_Type20",
+          "Soil_Type21",
+          "Soil_Type22",
+          "Soil_Type23",
+          "Soil_Type24",
+          "Soil_Type25",
+          "Soil_Type26",
+          "Soil_Type27",
+          "Soil_Type28",
+          "Soil_Type29",
+          "Soil_Type30",
+          "Soil_Type31",
+          "Soil_Type32",
+          "Soil_Type33",
+          "Soil_Type34",
+          "Soil_Type35",
+          "Soil_Type36",
+          "Soil_Type37",
+          "Soil_Type38",
+          "Soil_Type39",
+          "Soil_Type40"
+        ],
+        "folds": [
+          {
+            "dataset_to_fold_digest": "27f1f61095d8a12cb6d82073443bdbb210526f1710fbc8640824aded9cb44be1",
+            "fold": 0,
+            "test_count": 58102,
+            "test_rows_digest": "ad34338135812e79404ef869425d81428954b7d0d82fd5a9d329968cbd83248f",
+            "train_count": 522910,
+            "train_rows_digest": "841f769e955a1cc94ff73e498e734e72d1289c5c1f86643e9e5ad85a6e0e0b63"
+          },
+          {
+            "dataset_to_fold_digest": "fddf89c9b4ec340c6c9549d9a946e4d3eab7c15d811fce4e9835e487f3547c37",
+            "fold": 1,
+            "test_count": 58102,
+            "test_rows_digest": "362e68e9238cb772c5c9cd7727b6085ff4826384d2af7f3975a3a8c6a4582ce8",
+            "train_count": 522910,
+            "train_rows_digest": "4df17a0697285a2c4c9605f44108e3760a87939ab5dd4a2cb4bd44c03b6c26a4"
+          },
+          {
+            "dataset_to_fold_digest": "05d5f5a39f863d3033a455ba282b57172ca8f474bfc4562c9e424b65f7d70db6",
+            "fold": 2,
+            "test_count": 58101,
+            "test_rows_digest": "01db60f6ec1f014aaf40e5393dac187dde40b646e0d309f48366c3da07551f35",
+            "train_count": 522911,
+            "train_rows_digest": "a7c0e8f4c01443cc6d6f45b75583fa404ad36714132bddd7491c48ff32745f80"
+          },
+          {
+            "dataset_to_fold_digest": "196920b4ea0c67c1e58109455fb8ec2f4dc32a48063e0a65e08433413370551a",
+            "fold": 3,
+            "test_count": 58101,
+            "test_rows_digest": "dedef8fbf24791752e59c96bde2c3c9e9c241ea7597dfa6835a2ad0736e233b6",
+            "train_count": 522911,
+            "train_rows_digest": "06d93098f4d55f3bba53c90ec0feb067441189db22dd3a29b3945821411371da"
+          },
+          {
+            "dataset_to_fold_digest": "5443d082f4cc0c53d11531a5bb72177216cd24382afef4c8cef1e6413c4feea4",
+            "fold": 4,
+            "test_count": 58101,
+            "test_rows_digest": "a07f4528a906683d6d8dbbeb63c73ea5eacd328d2ffedcc417dd8824a095c478",
+            "train_count": 522911,
+            "train_rows_digest": "db1e0e1978af382dc2c52baea8be7f0b0d4fb1e3820d479f7f4be84e6fce5374"
+          },
+          {
+            "dataset_to_fold_digest": "fa608684f475da0aedcf37eb4d6c5a2fd347952c3d7e4f14a1e942a628ff1cb8",
+            "fold": 5,
+            "test_count": 58101,
+            "test_rows_digest": "72c48d2fb3cfb9b19c1be3a14ed168d607b4d7333e92c14225906aa97ce39bf6",
+            "train_count": 522911,
+            "train_rows_digest": "a99f1c14a21eb7be891e96d8fa699037ffc3a4559f9c71e449967efbb296f568"
+          },
+          {
+            "dataset_to_fold_digest": "63ee08dc69a0ea5921423ee849accbc66e245e6d4bb549927d5ac52e89fa499c",
+            "fold": 6,
+            "test_count": 58101,
+            "test_rows_digest": "be35eb577b5dcb5b9324fbf136e9c7f3888c4ce3e5269d8e6a868d7eda79195c",
+            "train_count": 522911,
+            "train_rows_digest": "dc400cd39bbd08c7fbce7705f15a14d394ef449a9e37025cc628a02cce75caa9"
+          },
+          {
+            "dataset_to_fold_digest": "371d74c84f84e1cad4bc503331952127208866a6bddc4009489191fea783ebaa",
+            "fold": 7,
+            "test_count": 58101,
+            "test_rows_digest": "11fb2447a5a9f78abcd72cace8e150a500563f0964c756f0a8f4e1e091b4cfd8",
+            "train_count": 522911,
+            "train_rows_digest": "18befae21bbd1dd9fe483de51a7d4641c7a9380e8dffe3d91a3d7f377c1434b7"
+          },
+          {
+            "dataset_to_fold_digest": "1c2264ed6f57a51946e1e354b97b7340237ffc1f3a8624360dfad7be968dbb3d",
+            "fold": 8,
+            "test_count": 58101,
+            "test_rows_digest": "a7088326d532e67817c1fe0378844e607d00f7564792498935f82e9f4f7a47c1",
+            "train_count": 522911,
+            "train_rows_digest": "3488be4663528eebd90aa79ce96d1d09c93822842b35830047f2cccd5d826481"
+          },
+          {
+            "dataset_to_fold_digest": "d932ac2401f5a553b5359ae9f13709257ed467e692de883cc753cd2571475669",
+            "fold": 9,
+            "test_count": 58101,
+            "test_rows_digest": "26a760c333dc2619af0237105a69dde07e0d688603a13e76d6e827e452c39c28",
+            "train_count": 522911,
+            "train_rows_digest": "3f3f93c4a2897e5b875ed1f2331d1911042df6fec69ac75ce0364c12ffa69792"
+          }
+        ],
+        "formal_admission_status": "FORMAL_DATASET_ADMISSION_PENDING",
+        "loaded_target_categories": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "numpy_version": "2.3.5",
+        "observed_target_labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "official_split_sha256": "3658598c9b144e6c237a4734c7ffb53dcc3642105f8ea86a0c670614f09c2088",
+        "openml_import_compatibility": "numpy-sctypes-startup-table-only",
+        "openml_loader_status": "OPENML_LOADER_OBSERVED",
+        "openml_version": "0.13.1",
+        "pandas_version": "2.3.3",
+        "physical_fit_authority": 0,
+        "protected_execution_status": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+        "python_version": "3.11.15",
+        "row_count": 581012,
+        "schema": "vixana.stage3.b0-loader-probe/1",
+        "source_digest": "20f2e023cd27c775beecc7c13090d3d332ef62efcc08f88a6974180a1d0cfc33",
+        "source_manifest_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+        "source_sha256": "689d65323b4c24659de6116bb3d6f2250c9c1dfcfe4f348f07688583dea75edf",
+        "source_to_openml_semantic_rows_sha256": "ebf1711da260d3c615b887f024fa0116364f1acf23c6c881a1388279c79605f9",
+        "target": "class",
+        "target_declared_domain": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "task_id": 7593
+      },
+      "probe_digest": "804b96d43b8a3b433cef77f7719df38ffe94776bc4de638f577b8b8391bcdb0a",
+      "slot_reference_digests": [
+        "f64b86751aaa421bb4e04ae02030c7054f7de5151e990be479d68c35ee16e4a9",
+        "74af4653b266b1f5d518e196a3cef75e80f584b0740459f94450240961acf79a",
+        "e3d49291f4b77f77991135f7469faff5685fec2d9faa4ae44f48c029c54412b7",
+        "248943a49138d965587ff87be44a3928920626b067e25e496147ee4f1f2349c6",
+        "ab0685efc9b14d01354b1c9c4290928cb473cd21cf66b0950f76c4607d6022d7",
+        "81d1371d667029ae02ed3e72a5ff649bed58d10d1af2e91334cd6e25dc9a98d2",
+        "a76faf91d1b5bf140885790c152b2ce32c20f041b1dd0a7e459d6f68c5ef0715"
+      ],
+      "task_id": 7593
+    },
+    {
+      "observation": {
+        "amlb_compat_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+        "amlb_config": {
+          "openml.infer_dtypes": false
+        },
+        "amlb_fold_zero_semantic_rows_sha256": "f5923022c189410c174596c0a46917fdd38b89a5537183aac425c6d90e83d6d4",
+        "amlb_import_mode": "loader-module-without-benchmark-package-init",
+        "amlb_loader_status": "AMLB_LOADER_OBSERVED",
+        "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "arff_version": "2.5.0",
+        "array_feature_numeric_precision_changes": {},
+        "array_projection_status": "REVERSIBLE_CLASSES_FLOAT32_NUMERIC",
+        "array_target_encoding": {
+          "0": "good",
+          "1": "bad"
+        },
+        "array_target_numeric_precision_changes": 0,
+        "categorical_indicator": [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "column_names": [
+          "checking_status",
+          "duration",
+          "credit_history",
+          "purpose",
+          "credit_amount",
+          "savings_status",
+          "employment",
+          "installment_commitment",
+          "personal_status",
+          "other_parties",
+          "residence_since",
+          "property_magnitude",
+          "age",
+          "other_payment_plans",
+          "housing",
+          "existing_credits",
+          "job",
+          "num_dependents",
+          "own_telephone",
+          "foreign_worker",
+          "class"
+        ],
+        "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+        "correspondence_status": "LOADER_CORRESPONDENCE_VERIFIED",
+        "dataset_id": 31,
+        "dataset_version": 1,
+        "feature_names": [
+          "checking_status",
+          "duration",
+          "credit_history",
+          "purpose",
+          "credit_amount",
+          "savings_status",
+          "employment",
+          "installment_commitment",
+          "personal_status",
+          "other_parties",
+          "residence_since",
+          "property_magnitude",
+          "age",
+          "other_payment_plans",
+          "housing",
+          "existing_credits",
+          "job",
+          "num_dependents",
+          "own_telephone",
+          "foreign_worker"
+        ],
+        "folds": [
+          {
+            "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
+            "fold": 0,
+            "test_count": 100,
+            "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
+            "train_count": 900,
+            "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+          },
+          {
+            "dataset_to_fold_digest": "1c9a3aaaba2709f92dbe5b1d8d756d3526b3e850249c8668d073f485a322d5fe",
+            "fold": 1,
+            "test_count": 100,
+            "test_rows_digest": "5f4b1f492a8ee56b135e58ca954c02cf9b7f494e94c4958477f21674feca6539",
+            "train_count": 900,
+            "train_rows_digest": "0b8b840c81b166e6281aaaf5686414c03a4c43f9f0511b058f6a945a403019af"
+          },
+          {
+            "dataset_to_fold_digest": "3e998d1fb3673ce831199897533b0252cc6c37b775a845ef258e74f4403e3372",
+            "fold": 2,
+            "test_count": 100,
+            "test_rows_digest": "4313f520c296f2fb47ebdb0caac640e36aa318a1590bd587b3f8f3e956e3ebbb",
+            "train_count": 900,
+            "train_rows_digest": "536285ebac121076a334771d987dcb08bc99dec7a772cf65d072579bc471f385"
+          },
+          {
+            "dataset_to_fold_digest": "dcccc4f0a854e204f87c99815408db95c66a113180cb298074680591c0c116c4",
+            "fold": 3,
+            "test_count": 100,
+            "test_rows_digest": "42742a2a8e4d89314ab849842d0d9ae1c07d07ad8977c3495b764cf9e53cfc02",
+            "train_count": 900,
+            "train_rows_digest": "1998c4741ea057342162411b3110f759987d359b5a7e28613cf57ebebf9fb902"
+          },
+          {
+            "dataset_to_fold_digest": "fbf241f750abc04e1d51615b40c48418add463ad36f0167e5c6ded8a37b4a45e",
+            "fold": 4,
+            "test_count": 100,
+            "test_rows_digest": "a7fa3c0e418f8ccdb77cfcf0e71cce2bf2b9082bc660a5ad84ae06ddeac5d83b",
+            "train_count": 900,
+            "train_rows_digest": "ca59bd10ab3a15e03369fb586dec4fd3a93078f749c2af906f19a23e1bdfa9b3"
+          },
+          {
+            "dataset_to_fold_digest": "8a33928c3b506b0be0e0c95e6fae73c08d4516d2d3a4243a70577840069cb874",
+            "fold": 5,
+            "test_count": 100,
+            "test_rows_digest": "4d33595426a618f6c7f545c317d9e17a887c7b907592032d44914e727c44fb63",
+            "train_count": 900,
+            "train_rows_digest": "e4bccc2c102ea850aea7f3571c69baa9966d78ae070beb26c389bdb72072f343"
+          },
+          {
+            "dataset_to_fold_digest": "0e5f17dfaef77596af47ebb4cbb92dc7c8282caee9645021a6475f1cf9839388",
+            "fold": 6,
+            "test_count": 100,
+            "test_rows_digest": "a3af52d6032afe4494085cb8803881cf14be3fcd1888b6ebe76f1dc6befd5060",
+            "train_count": 900,
+            "train_rows_digest": "fc6b0dd23e01e7ebbf9be5a252e69706e4ea4509485a9c8f05bd4d1aa2f149fe"
+          },
+          {
+            "dataset_to_fold_digest": "520312ccaeb05e90a8f66ae7acd65bcc481eec8bc71c20111dba8cd4dc0c60ed",
+            "fold": 7,
+            "test_count": 100,
+            "test_rows_digest": "6861178233c63d828d7b1e13668cd896e42258f0396130cdd1c093b343f7859b",
+            "train_count": 900,
+            "train_rows_digest": "96e86f3e372f8a5a6bafe8a02df19825f72511b05970c3af7507500afe37e6b5"
+          },
+          {
+            "dataset_to_fold_digest": "e236eced99ef30d6dd99741ee378d8936d6574bcffce7f42165eef5daef9fb78",
+            "fold": 8,
+            "test_count": 100,
+            "test_rows_digest": "2f7cced8da8b398ccbf98ba91685934919ff299180a9b2a5939fa4493136ef33",
+            "train_count": 900,
+            "train_rows_digest": "7b67dad86c38ab99b4803bf4851f80ca012b00fed705b607c78ff66401b1332c"
+          },
+          {
+            "dataset_to_fold_digest": "3101df8346b8b87589d7f32bf646a0de9570e5cd271f552144533fb98f7273db",
+            "fold": 9,
+            "test_count": 100,
+            "test_rows_digest": "5b6dd62490840337fbbb38ba9b8f9b6b3fa2f5454bcf5cd9db707fe70d4d95c0",
+            "train_count": 900,
+            "train_rows_digest": "8645eb8c7b41a16cad322ba2718d6c322768e1f9151a0d42926b44617c209096"
+          }
+        ],
+        "formal_admission_status": "FORMAL_DATASET_ADMISSION_PENDING",
+        "loaded_target_categories": [
+          "good",
+          "bad"
+        ],
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "numpy_version": "2.3.5",
+        "observed_target_labels": [
+          "bad",
+          "good"
+        ],
+        "official_split_sha256": "71a9403433b9461501ecddd9388889c519d423fbaf33a4f5832484ed8dece7b5",
+        "openml_import_compatibility": "numpy-sctypes-startup-table-only",
+        "openml_loader_status": "OPENML_LOADER_OBSERVED",
+        "openml_version": "0.13.1",
+        "pandas_version": "2.3.3",
+        "physical_fit_authority": 0,
+        "protected_execution_status": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+        "python_version": "3.11.15",
+        "row_count": 1000,
+        "schema": "vixana.stage3.b0-loader-probe/1",
+        "source_digest": "5aecd807d6c3afc8c3d8d8adeb006b0acd3404d6b4e61ec9b20ea6829cb2c418",
+        "source_manifest_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+        "source_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+        "source_to_openml_semantic_rows_sha256": "4ed3cdaee2f412fce041f5fe25bb9ba00115d20c6e4b984e688680a51c1091a6",
+        "target": "class",
+        "target_declared_domain": [
+          "good",
+          "bad"
+        ],
+        "task_id": 168757
+      },
+      "probe_digest": "1ac9035b9c968813e1112bcf232a105a5ede4c16bcf2ba40790af16e6761c835",
+      "slot_reference_digests": [
+        "6cccc54c420b547766e9cc52940226125c8fbc8d29bda542ecff66c49beff7de",
+        "843e8416e69df9fb0870fd16164ef309df311d2169f8f56618b9e2150ae24bfb",
+        "9b1fde3fcff8a556278c618e10884f99d91c08946ef02d1366438b7d9a0f6b70",
+        "45a4cb918dca24345427c8a56d10417daeaefac8175990b8de3592b9bc0c1a1e",
+        "31e08807844993f125f3ee5f2270d8d684b90724bd8460ccd9e222ee38395598",
+        "5df8c65ee923457cc4ad441aca110bea5366b79f029e048b540ae6337c3b59f0",
+        "f9e2e2b74efe95f8710d3f032ca7ddd75b0b730f94089cbf19bb1cd21c6e8fb6"
+      ],
+      "task_id": 168757
+    },
+    {
+      "observation": {
+        "amlb_compat_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+        "amlb_config": {
+          "openml.infer_dtypes": false
+        },
+        "amlb_fold_zero_semantic_rows_sha256": "dbe840034077da87724114404a73971652621ddb269fcb395dabfa529e3c2ab6",
+        "amlb_import_mode": "loader-module-without-benchmark-package-init",
+        "amlb_loader_status": "AMLB_LOADER_OBSERVED",
+        "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "arff_version": "2.5.0",
+        "array_feature_numeric_precision_changes": {
+          "latitude": 19743,
+          "longitude": 19813,
+          "median_income": 19279
+        },
+        "array_projection_status": "REVERSIBLE_CLASSES_FLOAT32_NUMERIC",
+        "array_target_encoding": null,
+        "array_target_numeric_precision_changes": 0,
+        "categorical_indicator": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "column_names": [
+          "longitude",
+          "latitude",
+          "housing_median_age",
+          "total_rooms",
+          "total_bedrooms",
+          "population",
+          "households",
+          "median_income",
+          "median_house_value",
+          "ocean_proximity"
+        ],
+        "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+        "correspondence_status": "LOADER_CORRESPONDENCE_VERIFIED",
+        "dataset_id": 43939,
+        "dataset_version": 1,
+        "feature_names": [
+          "longitude",
+          "latitude",
+          "housing_median_age",
+          "total_rooms",
+          "total_bedrooms",
+          "population",
+          "households",
+          "median_income",
+          "ocean_proximity"
+        ],
+        "folds": [
+          {
+            "dataset_to_fold_digest": "9128f4fa10d8c896e1a4e475fb5f4e3a9647371c2f9289624cdc859fd61a3458",
+            "fold": 0,
+            "test_count": 2064,
+            "test_rows_digest": "a3c3e906d514af1b423f62e0f2b6a1450f90bd24b55c9fe0c8882ae6c5187d27",
+            "train_count": 18576,
+            "train_rows_digest": "f4fdc316bf0058aa8911ad3c00c82ea26dbd4649236d920adeb0a1391158c1f9"
+          },
+          {
+            "dataset_to_fold_digest": "73cea9ba14a92a02b0a1032e7bb099853444f100f3181a4c87cd52dce45e6e9c",
+            "fold": 1,
+            "test_count": 2064,
+            "test_rows_digest": "a569794069657a685b4f00592cc7b66761ce3948d0e359dbbfd5a6d37370557a",
+            "train_count": 18576,
+            "train_rows_digest": "ff6168f554098ff850fecab1e107872cf560f2c986df79c728c37893bb864b0e"
+          },
+          {
+            "dataset_to_fold_digest": "c5dd373e027207dc7668929122c311933053b63715e9b327acf2c269e6247f94",
+            "fold": 2,
+            "test_count": 2064,
+            "test_rows_digest": "72ec85b5c85bfe41055f3aaaabf16a0b154accae632ced3285e2c7889b8b36f2",
+            "train_count": 18576,
+            "train_rows_digest": "326f6ef56fea335b13d9d1bdaf9ec93e7869365a23839520ff0556f16123bcaa"
+          },
+          {
+            "dataset_to_fold_digest": "4ea2d2000533c433bd7e0309ecbdf6b91fdd0b6602ac12d4b8bafd8768640b8b",
+            "fold": 3,
+            "test_count": 2064,
+            "test_rows_digest": "206fb58fbf1c76370e342e8f884bf7e39ed6c7fa9953f7b03869610ece019282",
+            "train_count": 18576,
+            "train_rows_digest": "e31962ef0ab19abf7dddb9a367b6232ac0b631f07225d94584a71c335718f896"
+          },
+          {
+            "dataset_to_fold_digest": "7c79630b8677bfc7e51a8d1721b1d1df91cf32e247af32f43bdb279c4f0d6705",
+            "fold": 4,
+            "test_count": 2064,
+            "test_rows_digest": "6be8e6dbf6f2af6c31533e273785be8b2cc72b4b3bff1e9528eafef728d7a97b",
+            "train_count": 18576,
+            "train_rows_digest": "bffd4acfcf5dbd8416c95e13126c8850876fc079058a7bf2a43c6923daac676c"
+          },
+          {
+            "dataset_to_fold_digest": "05c7517f94718a5e92a95768ca98432a6bb50a3c8987a8e87bdd48bb1c2151c5",
+            "fold": 5,
+            "test_count": 2064,
+            "test_rows_digest": "20cf96e45db93f6039050a7a1cdd446e16c272943554921572f5541192062f61",
+            "train_count": 18576,
+            "train_rows_digest": "9421c77a1f8c0e73929c3d72998a3b8a549e18728be14057afc2df36d1c31ab0"
+          },
+          {
+            "dataset_to_fold_digest": "655fd16f28c3d6ba06f878f3f8ea6aedfa4c56262c3ed5ac1f3cbc65b94fe716",
+            "fold": 6,
+            "test_count": 2064,
+            "test_rows_digest": "db493c847948a4bef53570ff5b3a9300488b8028cb3efd93850824739a0bb011",
+            "train_count": 18576,
+            "train_rows_digest": "6308be407709e840057b2b3ec5f1299cdee2c1e024849d0bb24f3d0cf52d8257"
+          },
+          {
+            "dataset_to_fold_digest": "c782182963d2950585fc91bb590ab86cd012a7bacfe68e274321c41081de8d9b",
+            "fold": 7,
+            "test_count": 2064,
+            "test_rows_digest": "3d760cd824fbb33e524ca33001e3ee1d7f8859121ff9ee0fd0c92b230b7d93fa",
+            "train_count": 18576,
+            "train_rows_digest": "9577623a6ead54db5206f2a9dd8db0e050d835fc9f54b6c7cf290180d5f13fe6"
+          },
+          {
+            "dataset_to_fold_digest": "c3bf514599adf4268493dfda6500a363258d6bad994d5d9d7faab87654b28bb9",
+            "fold": 8,
+            "test_count": 2064,
+            "test_rows_digest": "ef72c1488d3834dfefab81bb58df80c52ff6e9bef4f50855007299ef3378ed89",
+            "train_count": 18576,
+            "train_rows_digest": "26fc1153340700b41ddabf872bc964f7f0b82970b63af93e076e4cc05e02c39a"
+          },
+          {
+            "dataset_to_fold_digest": "9c9f523b8a4015abb646c7a15f585d6d832122829f90c598e6ba89092c62ab39",
+            "fold": 9,
+            "test_count": 2064,
+            "test_rows_digest": "903e73fc5642c6e54f73815245b63c1047ded0fb1387092b9b2d2ca3448508fe",
+            "train_count": 18576,
+            "train_rows_digest": "b9eb3a48f68232df50b4259f1abd3321bfdf45270a81e067557f06fb46d2e8f6"
+          }
+        ],
+        "formal_admission_status": "FORMAL_DATASET_ADMISSION_PENDING",
+        "loaded_target_categories": null,
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          207,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "numpy_version": "2.3.5",
+        "observed_target_labels": [],
+        "official_split_sha256": "9f9c96fc2e1c16e4431bd7660aafbf011a791af6caaedead5e7d84f842f048f2",
+        "openml_import_compatibility": "numpy-sctypes-startup-table-only",
+        "openml_loader_status": "OPENML_LOADER_OBSERVED",
+        "openml_version": "0.13.1",
+        "pandas_version": "2.3.3",
+        "physical_fit_authority": 0,
+        "protected_execution_status": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+        "python_version": "3.11.15",
+        "row_count": 20640,
+        "schema": "vixana.stage3.b0-loader-probe/1",
+        "source_digest": "0bdb985bf9095ef6ef18dfeed3847d8b1862c0f1972ce1eabfed81145e4e8f89",
+        "source_manifest_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+        "source_sha256": "c4d895f661384b4030fb560ad031bb82f3e826af3c64907217bb633c0db65386",
+        "source_to_openml_semantic_rows_sha256": "bc58161d63658840bb1ee7338a64e2d82031df20e152e2533ef07c919db53175",
+        "target": "median_house_value",
+        "target_declared_domain": null,
+        "task_id": 362423
+      },
+      "probe_digest": "6ce2a9131b1b6c8fbeb64bb12af22d6629c43e69295139489cf77a7106d797ce",
+      "slot_reference_digests": [
+        "fd4455201e7586109d071998152292c6b85de74af7412387a9ab0c0405a3b748",
+        "1aebe847a59484a8311acb153e384d998bb969fb2e368f0f79f20c5234d0ad19",
+        "c527e26198e99593ee260872fd4f6e8b64f0cdef769ca25abb6191e6395bf64e",
+        "e152185f8007bac553af60327f3b74007bf0315bf42b2a6174a59523ef0bb16a",
+        "356bd7ccbff340b571d7aaf6c395a3a2ab55e49c4ce9ca20858a5f3f47ef79f0",
+        "e42617cd3325fb149185b8e658b797044d28be3465cad113587cd8fd4d8391a7",
+        "8a8643e6737b039323bd5aa310449e3aefec03985b38b69e6de151938abe50da"
+      ],
+      "task_id": 362423
+    }
+  ],
+  "wheel_inputs": [
+    {
+      "filename": "argon2_cffi-25.1.0-py3-none-any.whl",
+      "sha256": "fdc8b074db390fccb6eb4a3604ae7231f219aa669a2652e0f20e16ba513d5741"
+    },
+    {
+      "filename": "argon2_cffi_bindings-26.1.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "27f1821903e2ceadcb88ec2b45ef190897b7682449c772f4d9b53e42c520cf29"
+    },
+    {
+      "filename": "certifi-2026.10.23-py3-none-any.whl",
+      "sha256": "e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1"
+    },
+    {
+      "filename": "cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "34e261f78cb6ceaaa36f42f2613f4380d94d9c759a9c73c769ee6e0247364632"
+    },
+    {
+      "filename": "charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "211d5a3eb6af8f513b8d4ca19a8c1b7accab1b5f0d3175f9826b03c1a920dc1f"
+    },
+    {
+      "filename": "cloudpickle-3.1.2-py3-none-any.whl",
+      "sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a"
+    },
+    {
+      "filename": "idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+    },
+    {
+      "filename": "joblib-1.6.0-py3-none-any.whl",
+      "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
+    },
+    {
+      "filename": "liac_arff-2.5.0-py3-none-any.whl",
+      "sha256": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7"
+    },
+    {
+      "filename": "minio-7.2.20-py3-none-any.whl",
+      "sha256": "eb33dd2fb80e04c3726a76b13241c6be3c4c46f8d81e1d58e757786f6501897e"
+    },
+    {
+      "filename": "numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4"
+    },
+    {
+      "filename": "openml-0.13.1-py3-none-any.whl",
+      "sha256": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c"
+    },
+    {
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+    },
+    {
+      "filename": "pandas-2.3.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b98560e98cb334799c0b07ca7967ac361a47326e9b4e5a7dfb5ab2b1c9d35a1b"
+    },
+    {
+      "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+    },
+    {
+      "filename": "pyarrow-24.0.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "sha256": "14e31a3c9e35f1ab6356c6378f6f72830e6d2d5f1791df3774a7b097d18a6a1e"
+    },
+    {
+      "filename": "pycparser-3.12-py3-none-any.whl",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+    },
+    {
+      "filename": "pycryptodome-4.1.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "f282f3f30725e4889a70543efeaa1ad67f8ca52329aa3b5fa1cd2575dc8c3cfc"
+    },
+    {
+      "filename": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+      "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+    },
+    {
+      "filename": "pytz-2026.5-py2.py3-none-any.whl",
+      "sha256": "e658af3757f9e26a9d25dd2aff38335acd92bc9104f890a894b2c1ba28311b03"
+    },
+    {
+      "filename": "pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b8bb0864c5a28024fac8a632c443c87c5aa6f215c0b126c449ae1a150412f31d"
+    },
+    {
+      "filename": "requests-2.34.2-py3-none-any.whl",
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+    },
+    {
+      "filename": "scikit_learn-1.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "ada8121bcb4dac28d930febc791a69f7cb1673c8495e5eee274190b73a4559c1"
+    },
+    {
+      "filename": "scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4"
+    },
+    {
+      "filename": "six-1.17.0-py2.py3-none-any.whl",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+    },
+    {
+      "filename": "threadpoolctl-3.7.0-py3-none-any.whl",
+      "sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be"
+    },
+    {
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    {
+      "filename": "tzdata-2026.5-py2.py3-none-any.whl",
+      "sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+    },
+    {
+      "filename": "urllib3-2.8.0-py3-none-any.whl",
+      "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+    },
+    {
+      "filename": "xmltodict-1.0.4-py3-none-any.whl",
+      "sha256": "a4a00d300b0e1c59fc2bfccb53d7b2e88c32f200df138a0dd2229f842497026a"
+    }
+  ]
+}
