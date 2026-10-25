@@ -1,0 +1,74 @@
+{
+  "comparators": [
+    {
+      "adapter_source": "backend/automl/v6/v6_mainline.py",
+      "comparator": "VIXANA_CORE",
+      "framework_version": "V6_MAINLINE_CORE_V1",
+      "objective": "roc_auc",
+      "preprocessing": "RAW",
+      "selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING"
+    },
+    {
+      "adapter_source": "frameworks/TunedRandomForest/exec.py",
+      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+      "comparator": "TUNED_RF",
+      "configuration": {
+        "n_estimators": 2000,
+        "n_jobs": 2
+      },
+      "framework_version": "1.8.0",
+      "objective": "roc_auc",
+      "preprocessing": "AMLB_ADAPTER_DECLARED"
+    }
+  ],
+  "dataset_content_access_allowed": false,
+  "digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
+  "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+  "fit_allowed": false,
+  "official_fold": {
+    "content_correspondence_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+    "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
+    "fold": 0,
+    "loader_attestation_digest": "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825",
+    "official_split_artifact_sha256": "71a9403433b9461501ecddd9388889c519d423fbaf33a4f5832484ed8dece7b5",
+    "official_split_digest": "e31270ec6aeeea1f7f0d29aeb3d9f446d2afd93648e3294fb714faf8659b2f83",
+    "repeat": 0,
+    "source_content_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+    "test_count": 100,
+    "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
+    "train_count": 900,
+    "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+  },
+  "physical_fit_authority": 0,
+  "purpose": "ENGINEERING_CAPABILITY_ONLY_NO_SCIENTIFIC_COMPARISON",
+  "resource_policy": {
+    "attempts_per_slot": 1,
+    "automatic_retry": false,
+    "cpu_cores": 2,
+    "memory_limit_mb": 4096,
+    "parallelism": "serial",
+    "time_limit_seconds": 300
+  },
+  "schema": "vixana.stage3.b0-credit-g-engineering-smoke/1",
+  "seed_policy": {
+    "derivation": "SHA256(vixana-b0 || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32",
+    "root_seed": null,
+    "status": "REQUIRES_OWNER_APPROVAL"
+  },
+  "status": "PROPOSED_NOT_APPROVED",
+  "task": {
+    "class_order": [
+      "good",
+      "bad"
+    ],
+    "dataset_id": 31,
+    "dataset_name": "credit-g",
+    "direction": "MAXIMIZE",
+    "fold": 0,
+    "metric": "roc_auc",
+    "positive_class": "bad",
+    "repeat": 0,
+    "source": "OpenML",
+    "task_id": 168757
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "base_preflight_digest": "80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817",
+  "checks": [
+    {
+      "code": "GATE6_AUTHORIZATION",
+      "detail": "no real workload authorization, commitment, or protected-access scope is attached",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "RESOURCE_ENFORCEMENT",
+      "detail": "smoke budget is proposed; no registered Gate 6 policy or worker observation exists",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "ROW_CUSTODY_AND_LEAKAGE",
+      "detail": "official row references are pinned, but formal admission and worker custody are pending",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "PREDICTION_PROVENANCE",
+      "detail": "no genuine held-out predictions or provenance receipt exists",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "FAILURE_RECEIPTS",
+      "detail": "future failure receipt schema exists; no runtime receipt exists",
+      "status": "PASS_CONTRACT_ONLY"
+    },
+    {
+      "code": "NATIVE_HOST_QUALIFICATION",
+      "detail": "Fedora/SELinux qualification remains a separate Stage 2 authorization boundary",
+      "status": "DEFERRED"
+    }
+  ],
+  "digest": "f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8",
+  "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+  "future_path": [
+    {
+      "stage": "approved_b0_plan",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "stage": "admitted_dataset",
+      "status": "FORMAL_DATASET_ADMISSION_PENDING"
+    },
+    {
+      "stage": "protected_execution_authority",
+      "status": "PROTECTED_EXECUTION_NOT_AUTHORIZED"
+    },
+    {
+      "stage": "authorized_worker",
+      "status": "NOT_LAUNCHED"
+    },
+    {
+      "stage": "adapter",
+      "status": "CORE_NO_FIT_BOUNDARY_VERIFIED_TUNED_RF_BLOCKED"
+    },
+    {
+      "stage": "held_out_predictions",
+      "status": "NOT_GENERATED"
+    },
+    {
+      "stage": "independent_scoring",
+      "status": "SYNTHETIC_CONTRACT_ONLY"
+    },
+    {
+      "stage": "verified_receipt",
+      "status": "NO_RUNTIME_RECEIPT"
+    }
+  ],
+  "path_presence": {
+    "approved_b0_plan": true,
+    "authorized_worker": true,
+    "core_adapter": true,
+    "dataset_admission_and_custody": true,
+    "independent_scoring_and_custody": true,
+    "protected_execution_authority": true
+  },
+  "physical_fit_authority": 0,
+  "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+  "schema": "vixana.stage3.b0-protected-execution-preflight/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
+  "status": "BLOCKED_PROTECTED_EXECUTION_NOT_AUTHORIZED",
+  "worker_launch_allowed": false
+}

@@ -146,3 +146,54 @@ Science must review whether ROC-AUC, log loss, and MAE remain the B0 primary obj
 The canonical no-plan protocol draft lives in `tools/release_engineering/stage3_benchmark_protocol.py`. The prior blocked draft digest was `3d880c6c946fef3151a3ebdde5a1558bb97ff0e3c3dd784643619170cd590cb0` with 23 unresolved entries. The new version 2 draft pins the official split evidence; its digest is `ff7c9a20e6d318fa2ebf1115f7c9c68abeaa7861a9c6e3439ec905ccbcfdc6e2` and it has 20 remaining entries. Only the three `official_split:*` entries were removed. The protocol remains `PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS`; this does not authorize a physical fit.
 
 The next prerequisite for a freeze review is an approved metric/objective policy, a Core development-selection eligibility decision, and a source-plus-selected-build compatibility decision for every included comparator. The protocol also still lacks an approved resource budget, seed/hardware parity policy, seven verified comparator version/configuration pairs, statistical and failure-analysis rules, and governance references. Dataset-content correspondence, rights/admission, and later execution authority are separate gates. No fit, score, or scientific acceptance is claimed here.
+
+## First-fit runtime qualification decision record
+
+The selected Core and Tuned RF roots now have bounded import-only evidence. The
+qualification record is
+[`stage3_b0_runtime_qualification.json`](stage3_b0_runtime_qualification.json),
+digest `f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f`.
+It records package versions, runner-closure identities, source/configuration
+bindings, sandbox limits, and the no-fit attestation. Import capability is not
+treated as runtime objective eligibility or fit evidence.
+
+Core's selected packages import and its synthetic ROC-AUC interface check
+passes only after the existing startup-only `np.sctypes` shim is installed.
+Without that shim, OpenML 0.13.1 fails during import under NumPy 2.3.5. Tuned
+RF fails direct import at the same OpenML incompatibility; with the shim it
+fails on AMLB's removed `np.NaN`, and with both compatibility aliases it fails
+on AMLB's private scikit-learn `_check_fit_params` import under scikit-learn
+1.8.0. The pinned AMLB patch remains proposed and unapplied. Science and the
+owner must decide whether to apply a reviewed compatibility patch or pin a
+separately qualified compatible build; no silent substitution is allowed.
+
+The exact engineering smoke proposal is
+[`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
+digest `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
+It binds credit-g task 168757 / dataset 31, official repeat 0 / fold 0, ROC-AUC,
+`bad` as positive class, source order `good,bad`, raw Core preprocessing, the
+declared single-inner-validation Core characteristic, two cores, 4096 MiB, 300
+seconds, serial execution, one attempt, and no automatic retry. The root seed
+is pending approval. The plan is explicitly proposed and fit-disabled.
+
+The no-fit Gate 6 integration trace is
+[`stage3_b0_protected_execution_preflight.json`](stage3_b0_protected_execution_preflight.json),
+digest `717a6f178fb455bec6352c7d1c4525fecf1bd5ad6887f8bd6b6d2314cdda8438`.
+It confirms the source path for admission/custody, authority, worker, Core
+adapter, scoring, and receipts, while retaining blockers for formal admission,
+registered resource policy, protected authorization, prediction provenance,
+runtime receipts, and deferred native host qualification. Physical fit
+authority remains zero.
+
+### Decisions requested from the owner and independent Science reviewer
+
+1. Confirm ROC-AUC, log loss, and MAE as the three proposed primary objectives;
+   confirm `bad` and source-ordered probabilities for credit-g; and decide the
+   Core raw/single-inner-validation policy.
+2. Decide the Tuned RF compatibility path after reviewing the observed
+   `np.sctypes`, `np.NaN`, and `_check_fit_params` failures.
+3. Approve the exact credit-g fold-0 engineering smoke plan, including a root
+   seed, hardware/resource ceiling, one-attempt failure handling, and serial
+   process isolation.
+4. Grant formal rights/admission and a separately scoped protected Gate 6
+   authorization. These decisions are not represented by this record.

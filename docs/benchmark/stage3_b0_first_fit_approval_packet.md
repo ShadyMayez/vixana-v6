@@ -8,6 +8,8 @@ This packet is a concrete review surface for the owner and independent Science
 reviewer. It does not grant dataset admission, protected execution authority,
 or permission to run a fit. The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
+Its current digest is
+`80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817`.
 
 ## 1. Verified evidence and source identity
 
@@ -148,3 +150,45 @@ each included comparator, approved complete-slot and failure/statistical rules,
 paired prediction custody and independent scoring under the selected builds,
 formal admission of every task, and a separate protected authorization for the
 full predeclared slot matrix.
+
+## 10. First-fit runtime qualification closure
+
+The selected Core and Tuned RF distribution roots were installed from the
+previously verified wheel closures into disposable directories and exercised
+inside unprivileged bubblewrap sandboxes. The checks had no network, no host
+home bind, read-only verified source/package binds, disposable `/tmp`, and
+bounded CPU, address space, process, and file-descriptor limits. They imported
+packages and checked synthetic interfaces only; no dataset, worker, fit, or
+prediction was used.
+
+The compact machine-readable records are:
+
+- [runtime qualification](stage3_b0_runtime_qualification.json), digest
+  `f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f`;
+- [exact credit-g smoke plan](stage3_b0_credit_g_engineering_smoke.json), digest
+  `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`;
+- [protected execution preflight](stage3_b0_protected_execution_preflight.json),
+  digest `717a6f178fb455bec6352c7d1c4525fecf1bd5ad6887f8bd6b6d2314cdda8438`.
+
+Core package and native imports pass with the existing startup-only NumPy
+`sctypes` shim, and the synthetic ROC-AUC interface check passes. Direct
+initialization with the selected NumPy 2.3.5 build fails because OpenML 0.13.1
+still accesses removed `np.sctypes`; the shim is not a production compatibility
+change. Tuned RF reaches its AMLB source only with shims, then fails on the
+unapplied `np.NaN` compatibility patch and the selected scikit-learn 1.8.0
+private `_check_fit_params` import. Its runner status therefore remains
+`BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED`. Neither environment is fit-ready.
+
+The first engineering smoke remains exactly one official credit-g fold
+(`task=168757`, `dataset=31`, `repeat=0`, `fold=0`, 900 train rows, 100 held-out
+rows) for Core and Tuned RF, with 2 cores, 4096 MiB, 300 seconds, serial
+processes, one attempt, no automatic retry, raw Core preprocessing, ROC-AUC,
+source class order `good,bad`, and `bad` as the proposed positive class. The
+root seed is intentionally unset pending owner approval. This is an engineering
+proposal and cannot authorize a fit.
+
+The existing Gate 6 path is traced without constructing authority or launching
+the worker. Formal dataset admission, a registered resource policy, real
+workload authorization, protected custody, genuine held-out predictions,
+independent scoring, and runtime receipts remain unresolved. Native Fedora and
+SELinux qualification remains a separate deferred Stage 2 boundary.

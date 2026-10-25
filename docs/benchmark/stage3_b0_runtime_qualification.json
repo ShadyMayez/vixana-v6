@@ -1,0 +1,102 @@
+{
+  "dataset_access": false,
+  "digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+  "environments": [
+    {
+      "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
+      "comparator": "VIXANA_CORE",
+      "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
+      "fit_or_prediction_evidence": "NONE",
+      "framework_versions": {
+        "catboost": "1.2.10",
+        "numpy": "2.3.5",
+        "scikit_learn": "1.8.0"
+      },
+      "native_package_status": "PASS_WITH_STARTUP_SHIM",
+      "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
+      "observed_log_digests": {
+        "direct": "96bc00db9e4399e34d5606f5af12f4b9c758f1217a8de1e7a6b1eec98454334e",
+        "shim": "c86aafbcfadff3d6f802d2c52c017b93c1643e4f40a220b5e84fcefa5764f8d7"
+      },
+      "production_runner_status": "BLOCKED_COMPATIBILITY_SHIM_NOT_PRODUCTION_APPLIED",
+      "runner_closure": {
+        "environment_manifest": "docs/benchmark/stage3_b0_environments/core/manifest.json",
+        "environment_manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
+        "path": "docs/benchmark/stage3_b0_environments/core/runner_closure.json",
+        "sha256": "3029fe7f0b6a56ab92ed39e3fdfb4e38a04b4977173ddd4f3e969ea2de7f83f5"
+      },
+      "shim_import_status": "PASS_IMPORT_ONLY",
+      "target": {
+        "platform": "manylinux_2_28 x86_64",
+        "python": "CPython 3.11.15"
+      }
+    },
+    {
+      "adapter_initialization_status": "BLOCKED_AMLB_COMPATIBILITY_AND_SKLEARN_API",
+      "comparator": "TUNED_RF",
+      "compatibility_shim_status": "BLOCKED_NUMPY_NAN_AND_SKLEARN_PRIVATE_API",
+      "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
+      "fit_or_prediction_evidence": "NONE",
+      "framework_versions": {
+        "liac_arff": "2.5.0",
+        "numpy": "2.4.6",
+        "openml": "0.13.1",
+        "scikit_learn": "1.8.0"
+      },
+      "native_package_status": "PASS_BASE_PACKAGES_WITH_SHIMS",
+      "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
+      "observed_log_digests": {
+        "both": "f7ba07fe0bef03cf1aa14aeefe945cac1990de8061bb9acf999b45585fc50a06",
+        "direct": "806fe295add24f778d6fc73da54e7eba68e6bbbc4ed8fcdeb7d1eb3c7f7a5c6c",
+        "sctypes": "27eb88542a219f38d64af6daf9e907bb7891fc4637b93e84d9085d00dd797711"
+      },
+      "production_runner_status": "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED",
+      "runner_closure": {
+        "environment_manifest": "docs/benchmark/stage3_b0_environments/tuned_rf/manifest.json",
+        "environment_manifest_sha256": "d6a00b052ff284d289f94f04cafded39817747b9dc3d914b375a81cf58c39ea0",
+        "path": "docs/benchmark/stage3_b0_environments/tuned_rf/runner_closure.json",
+        "sha256": "1986a2e290858ed135cfda29eec3f4eec0ce5cc540b990123785fdb0bcbdfb27"
+      },
+      "target": {
+        "platform": "manylinux_2_28 x86_64",
+        "python": "CPython 3.11.15"
+      }
+    }
+  ],
+  "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+  "network_access": false,
+  "no_fit_attestation": {
+    "benchmark_dispatched": false,
+    "dataset_loaded": false,
+    "framework_fit_called": false,
+    "predictions_generated": false,
+    "synthetic_stub_only": true,
+    "worker_launched": false
+  },
+  "physical_fit_authority": 0,
+  "qualification_status": "BLOCKED_RUNTIME_CAPABILITY",
+  "remaining_blockers": [
+    "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
+    "TUNED_RF_SKLEARN_PRIVATE_API_COMPATIBILITY_OR_PIN_DECISION",
+    "PROTECTED_GATE6_AUTHORIZATION_AND_RESOURCE_POLICY",
+    "FORMAL_DATASET_ADMISSION"
+  ],
+  "resource_boundary": {
+    "address_space_bytes": 4294967296,
+    "cpu_seconds": 60,
+    "disposable_tmpfs": true,
+    "host_home_bound": false,
+    "open_file_limit": 128,
+    "process_limit": 64,
+    "readonly_verified_binds": true,
+    "sandbox": "bubblewrap-unprivileged-no-network-disposable-filesystem",
+    "uid": 1000
+  },
+  "schema": "vixana.stage3.b0-runtime-qualification/1",
+  "source_identity": {
+    "amlb_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
+    "compatibility_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+    "runner_readiness_sha256": "86d2c4c47c63819e6a2de607c0a82543d783759fec2767f7056aa570b5691c00"
+  },
+  "worker_launch_allowed": false
+}

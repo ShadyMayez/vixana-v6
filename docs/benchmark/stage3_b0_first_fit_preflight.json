@@ -15,9 +15,10 @@
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime": "NOT_VERIFIED"
+        "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "candidate source mappings exist, but selected runtime capability and objective-flow evidence are not verified"
+      "message": "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified"
     },
     {
       "code": "RESOURCE_SEED_POLICY",
@@ -43,7 +44,7 @@
       "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "5c13f843e21da5f4d6cd0bd1a272fa664bfb4c179af9eda8fb12801393bfd847",
+  "digest": "80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -185,9 +186,10 @@
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime": "NOT_VERIFIED"
+        "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "candidate source mappings exist, but selected runtime capability and objective-flow evidence are not verified",
+      "message": "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified",
       "status": "BLOCKED"
     },
     {
