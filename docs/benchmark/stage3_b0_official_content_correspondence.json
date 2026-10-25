@@ -1,0 +1,1754 @@
+{
+  "correspondence_status": "SOURCE_ROWS_MATCH_OFFICIAL_FOLD_INDICES",
+  "digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+  "formal_admission_status": "NOT_ADMITTED",
+  "physical_fit_authority": 0,
+  "runtime_prediction_custody": "NOT_VERIFIED",
+  "schema": "vixana.stage3.b0-official-content-manifest/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "source_status": "SOURCE_BYTES_VERIFIED",
+  "tasks": [
+    {
+      "correspondence": {
+        "correspondence_status": "SOURCE_ROWS_MATCH_OFFICIAL_FOLD_INDICES",
+        "fold_bindings": [
+          {
+            "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
+            "fold": 0,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
+            "train_count": 900,
+            "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+          },
+          {
+            "dataset_to_fold_digest": "1c9a3aaaba2709f92dbe5b1d8d756d3526b3e850249c8668d073f485a322d5fe",
+            "fold": 1,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "5f4b1f492a8ee56b135e58ca954c02cf9b7f494e94c4958477f21674feca6539",
+            "train_count": 900,
+            "train_rows_digest": "0b8b840c81b166e6281aaaf5686414c03a4c43f9f0511b058f6a945a403019af"
+          },
+          {
+            "dataset_to_fold_digest": "3e998d1fb3673ce831199897533b0252cc6c37b775a845ef258e74f4403e3372",
+            "fold": 2,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "4313f520c296f2fb47ebdb0caac640e36aa318a1590bd587b3f8f3e956e3ebbb",
+            "train_count": 900,
+            "train_rows_digest": "536285ebac121076a334771d987dcb08bc99dec7a772cf65d072579bc471f385"
+          },
+          {
+            "dataset_to_fold_digest": "dcccc4f0a854e204f87c99815408db95c66a113180cb298074680591c0c116c4",
+            "fold": 3,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "42742a2a8e4d89314ab849842d0d9ae1c07d07ad8977c3495b764cf9e53cfc02",
+            "train_count": 900,
+            "train_rows_digest": "1998c4741ea057342162411b3110f759987d359b5a7e28613cf57ebebf9fb902"
+          },
+          {
+            "dataset_to_fold_digest": "fbf241f750abc04e1d51615b40c48418add463ad36f0167e5c6ded8a37b4a45e",
+            "fold": 4,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "a7fa3c0e418f8ccdb77cfcf0e71cce2bf2b9082bc660a5ad84ae06ddeac5d83b",
+            "train_count": 900,
+            "train_rows_digest": "ca59bd10ab3a15e03369fb586dec4fd3a93078f749c2af906f19a23e1bdfa9b3"
+          },
+          {
+            "dataset_to_fold_digest": "8a33928c3b506b0be0e0c95e6fae73c08d4516d2d3a4243a70577840069cb874",
+            "fold": 5,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "4d33595426a618f6c7f545c317d9e17a887c7b907592032d44914e727c44fb63",
+            "train_count": 900,
+            "train_rows_digest": "e4bccc2c102ea850aea7f3571c69baa9966d78ae070beb26c389bdb72072f343"
+          },
+          {
+            "dataset_to_fold_digest": "0e5f17dfaef77596af47ebb4cbb92dc7c8282caee9645021a6475f1cf9839388",
+            "fold": 6,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "a3af52d6032afe4494085cb8803881cf14be3fcd1888b6ebe76f1dc6befd5060",
+            "train_count": 900,
+            "train_rows_digest": "fc6b0dd23e01e7ebbf9be5a252e69706e4ea4509485a9c8f05bd4d1aa2f149fe"
+          },
+          {
+            "dataset_to_fold_digest": "520312ccaeb05e90a8f66ae7acd65bcc481eec8bc71c20111dba8cd4dc0c60ed",
+            "fold": 7,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "6861178233c63d828d7b1e13668cd896e42258f0396130cdd1c093b343f7859b",
+            "train_count": 900,
+            "train_rows_digest": "96e86f3e372f8a5a6bafe8a02df19825f72511b05970c3af7507500afe37e6b5"
+          },
+          {
+            "dataset_to_fold_digest": "e236eced99ef30d6dd99741ee378d8936d6574bcffce7f42165eef5daef9fb78",
+            "fold": 8,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "2f7cced8da8b398ccbf98ba91685934919ff299180a9b2a5939fa4493136ef33",
+            "train_count": 900,
+            "train_rows_digest": "7b67dad86c38ab99b4803bf4851f80ca012b00fed705b607c78ff66401b1332c"
+          },
+          {
+            "dataset_to_fold_digest": "3101df8346b8b87589d7f32bf646a0de9570e5cd271f552144533fb98f7273db",
+            "fold": 9,
+            "repeat": 0,
+            "test_count": 100,
+            "test_rows_digest": "5b6dd62490840337fbbb38ba9b8f9b6b3fa2f5454bcf5cd9db707fe70d4d95c0",
+            "train_count": 900,
+            "train_rows_digest": "8645eb8c7b41a16cad322ba2718d6c322768e1f9151a0d42926b44617c209096"
+          }
+        ],
+        "formal_admission_status": "NOT_ADMITTED",
+        "official_split_artifact_sha256": "71a9403433b9461501ecddd9388889c519d423fbaf33a4f5832484ed8dece7b5",
+        "official_split_digest": "e31270ec6aeeea1f7f0d29aeb3d9f446d2afd93648e3294fb714faf8659b2f83",
+        "physical_fit_authority": 0,
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "runtime_prediction_custody": "NOT_VERIFIED",
+        "schema": "vixana.stage3.b0-official-content-fold-correspondence/1",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_content_digest": "5aecd807d6c3afc8c3d8d8adeb006b0acd3404d6b4e61ec9b20ea6829cb2c418",
+        "source_content_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+        "source_row_count": 1000,
+        "source_row_ids_digest": "cb88c247513aefa5aa24be76cb5df285105ff4041dc4eda601082af9cf3f075f",
+        "source_row_order_sha256": "1b9d75970d5c5dc392b0586467076b69d0c921edacb6716ff875eadf0ecb0aad",
+        "source_schema_digest": "34e4046db730817ce2724ea1ade55696901fc5f1298e88c67a4502fed200eae7",
+        "split_effective_url": "https://www.openml.org/api_splits/get/168757/Task_168757_splits.arff",
+        "split_response_headers": {
+          "Content-Length": "138037",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "split_retrieved_at_utc": "2026-10-25T19:28:09.270710+00:00",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 31,
+          "dataset_name": "credit-g",
+          "dataset_version": 1,
+          "family": "binary_classification",
+          "metric": "roc_auc",
+          "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-168757-official-cv",
+          "target": "class",
+          "task_id": 168757
+        },
+        "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+      },
+      "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+      "slot_bindings": [
+        {
+          "comparator": "VIXANA_CORE",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "6cccc54c420b547766e9cc52940226125c8fbc8d29bda542ecff66c49beff7de",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "045ec7a9a1b597bfbe2f04875cec92a589e8647669b13393bb61f0f32556ace8",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "VIXANA_SEMANTIC",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "843e8416e69df9fb0870fd16164ef309df311d2169f8f56618b9e2150ae24bfb",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "991d08fe69cdab7f17b39f6e847ae11be8da64aa2259e833dc45c5abd01f2cd6",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "TUNED_RF",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "9b1fde3fcff8a556278c618e10884f99d91c08946ef02d1366438b7d9a0f6b70",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "0d2e08876f8bacc2050005bdb1ad6474e5a42835cfd78a7d35f1f0e52530444b",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "AUTOGLUON",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "45a4cb918dca24345427c8a56d10417daeaefac8175990b8de3592b9bc0c1a1e",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "3870406d2c4b6d2e22793931a2a8e64686d701292e565c5a783d90fd82969caf",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "FLAML",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "31e08807844993f125f3ee5f2270d8d684b90724bd8460ccd9e222ee38395598",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "f8742dccb659157273f891403cb9f56394c0b9b98145d4fd55a9d4705b8922a0",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "H2O_AUTOML",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "5df8c65ee923457cc4ad441aca110bea5366b79f029e048b540ae6337c3b59f0",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "39989fe99669c3fedd9f942f4ed2872456e03957b4922e673cf58bce7b70fcd5",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        },
+        {
+          "comparator": "GAMA",
+          "correspondence_digest": "cedea8deae496c9403f3981c889ef29e275463254fba0d8a0ac00381548bf656",
+          "digest": "f9e2e2b74efe95f8710d3f032ca7ddd75b0b730f94089cbf19bb1cd21c6e8fb6",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "473718f1bafe215f389924eb702cfa6e65a847c6a38c3a2b8abf38605195b81c",
+          "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047"
+        }
+      ],
+      "source": {
+        "attributes": [
+          {
+            "name": "checking_status",
+            "nominal_domain": [
+              "<0",
+              "0<=X<200",
+              ">=200",
+              "no checking"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "duration",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "credit_history",
+            "nominal_domain": [
+              "no credits/all paid",
+              "all paid",
+              "existing paid",
+              "delayed previously",
+              "critical/other existing credit"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "purpose",
+            "nominal_domain": [
+              "new car",
+              "used car",
+              "furniture/equipment",
+              "radio/tv",
+              "domestic appliance",
+              "repairs",
+              "education",
+              "vacation",
+              "retraining",
+              "business",
+              "other"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "credit_amount",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "savings_status",
+            "nominal_domain": [
+              "<100",
+              "100<=X<500",
+              "500<=X<1000",
+              ">=1000",
+              "no known savings"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "employment",
+            "nominal_domain": [
+              "unemployed",
+              "<1",
+              "1<=X<4",
+              "4<=X<7",
+              ">=7"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "installment_commitment",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "personal_status",
+            "nominal_domain": [
+              "male div/sep",
+              "female div/dep/mar",
+              "male single",
+              "male mar/wid",
+              "female single"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "other_parties",
+            "nominal_domain": [
+              "none",
+              "co applicant",
+              "guarantor"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "residence_since",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "property_magnitude",
+            "nominal_domain": [
+              "real estate",
+              "life insurance",
+              "car",
+              "no known property"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "age",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "other_payment_plans",
+            "nominal_domain": [
+              "bank",
+              "stores",
+              "none"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "housing",
+            "nominal_domain": [
+              "rent",
+              "own",
+              "for free"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "existing_credits",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "job",
+            "nominal_domain": [
+              "unemp/unskilled non res",
+              "unskilled resident",
+              "skilled",
+              "high qualif/self emp/mgmt"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "num_dependents",
+            "nominal_domain": null,
+            "type": "real"
+          },
+          {
+            "name": "own_telephone",
+            "nominal_domain": [
+              "none",
+              "yes"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "foreign_worker",
+            "nominal_domain": [
+              "yes",
+              "no"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "class",
+            "nominal_domain": [
+              "good",
+              "bad"
+            ],
+            "type": "nominal"
+          }
+        ],
+        "byte_length": 162291,
+        "class_order_status": "DECLARED_ARFF_ORDER_SOURCE_ONLY",
+        "column_ids": [
+          "checking_status",
+          "duration",
+          "credit_history",
+          "purpose",
+          "credit_amount",
+          "savings_status",
+          "employment",
+          "installment_commitment",
+          "personal_status",
+          "other_parties",
+          "residence_since",
+          "property_magnitude",
+          "age",
+          "other_payment_plans",
+          "housing",
+          "existing_credits",
+          "job",
+          "num_dependents",
+          "own_telephone",
+          "foreign_worker",
+          "class"
+        ],
+        "content_md5": "9a475053fed0c26ee95cd4525e50074c",
+        "content_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+        "dataset_license_metadata": "Public",
+        "dataset_metadata_sha256": "0a42592519aeb3f473eac041a5b65c9054d46cf94665c489386dbe3371348f6a",
+        "dataset_metadata_url": "https://www.openml.org/api/v1/json/data/31",
+        "dataset_version": 1,
+        "effective_url": "https://www.openml.org/data/v1/download/31/credit-g.arff",
+        "formal_admission_status": "NOT_ADMITTED",
+        "label_mapping_status": "SOURCE_STRINGS_ONLY_NO_MODEL_ENCODING",
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "missing_marker": "?",
+        "official_md5": "9a475053fed0c26ee95cd4525e50074c",
+        "original_data_row_order_sha256": "1b9d75970d5c5dc392b0586467076b69d0c921edacb6716ff875eadf0ecb0aad",
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "positive_class_status": "NOT_ESTABLISHED",
+        "prediction_custody_status": "NOT_VERIFIED",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "redirects": [
+          {
+            "from": "https://openml.org/data/v1/download/31/credit-g.arff",
+            "status": 301,
+            "to": "https://www.openml.org/data/v1/download/31/credit-g.arff"
+          }
+        ],
+        "relation": "german_credit",
+        "response_headers": {
+          "Content-Length": "162291",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "retrieval_status": "HTTP_200_COMPLETE",
+        "retrieved_at_utc": "2026-10-25T19:27:20.241035+00:00",
+        "rights_status": "ACCESS_TERMS_NOT_VERIFIED_BY_SOURCE_CODE",
+        "row_count": 1000,
+        "row_ids_digest": "cb88c247513aefa5aa24be76cb5df285105ff4041dc4eda601082af9cf3f075f",
+        "schema": "vixana.stage3.b0-openml-source-content/1",
+        "schema_digest": "34e4046db730817ce2724ea1ade55696901fc5f1298e88c67a4502fed200eae7",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_citation": "https://archive.ics.uci.edu/ml/citation_policy.html",
+        "source_content_status": "SOURCE_BYTES_VERIFIED",
+        "source_url": "https://openml.org/data/v1/download/31/credit-g.arff",
+        "target": "class",
+        "target_declared_domain": [
+          "good",
+          "bad"
+        ],
+        "target_index": 20,
+        "target_observed_domain": [
+          "good",
+          "bad"
+        ],
+        "target_type": "nominal",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 31,
+          "dataset_name": "credit-g",
+          "dataset_version": 1,
+          "family": "binary_classification",
+          "metric": "roc_auc",
+          "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-168757-official-cv",
+          "target": "class",
+          "task_id": 168757
+        },
+        "task_digest": "18751fcdf3200ad78d70e925efabc1a3e3b5f494d62c5dfc74e79f9141653047",
+        "task_metadata_sha256": "85d7f40ac2abb0693d6ce7e9c17f142e0f8cacc1a20a76694b3d3623b24b360e",
+        "task_metadata_url": "https://www.openml.org/api/v1/json/task/168757",
+        "upstream_original_url": "https://archive.ics.uci.edu/ml/datasets/statlog+(german+credit+data)"
+      },
+      "source_digest": "5aecd807d6c3afc8c3d8d8adeb006b0acd3404d6b4e61ec9b20ea6829cb2c418",
+      "task_id": 168757
+    },
+    {
+      "correspondence": {
+        "correspondence_status": "SOURCE_ROWS_MATCH_OFFICIAL_FOLD_INDICES",
+        "fold_bindings": [
+          {
+            "dataset_to_fold_digest": "27f1f61095d8a12cb6d82073443bdbb210526f1710fbc8640824aded9cb44be1",
+            "fold": 0,
+            "repeat": 0,
+            "test_count": 58102,
+            "test_rows_digest": "ad34338135812e79404ef869425d81428954b7d0d82fd5a9d329968cbd83248f",
+            "train_count": 522910,
+            "train_rows_digest": "841f769e955a1cc94ff73e498e734e72d1289c5c1f86643e9e5ad85a6e0e0b63"
+          },
+          {
+            "dataset_to_fold_digest": "fddf89c9b4ec340c6c9549d9a946e4d3eab7c15d811fce4e9835e487f3547c37",
+            "fold": 1,
+            "repeat": 0,
+            "test_count": 58102,
+            "test_rows_digest": "362e68e9238cb772c5c9cd7727b6085ff4826384d2af7f3975a3a8c6a4582ce8",
+            "train_count": 522910,
+            "train_rows_digest": "4df17a0697285a2c4c9605f44108e3760a87939ab5dd4a2cb4bd44c03b6c26a4"
+          },
+          {
+            "dataset_to_fold_digest": "05d5f5a39f863d3033a455ba282b57172ca8f474bfc4562c9e424b65f7d70db6",
+            "fold": 2,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "01db60f6ec1f014aaf40e5393dac187dde40b646e0d309f48366c3da07551f35",
+            "train_count": 522911,
+            "train_rows_digest": "a7c0e8f4c01443cc6d6f45b75583fa404ad36714132bddd7491c48ff32745f80"
+          },
+          {
+            "dataset_to_fold_digest": "196920b4ea0c67c1e58109455fb8ec2f4dc32a48063e0a65e08433413370551a",
+            "fold": 3,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "dedef8fbf24791752e59c96bde2c3c9e9c241ea7597dfa6835a2ad0736e233b6",
+            "train_count": 522911,
+            "train_rows_digest": "06d93098f4d55f3bba53c90ec0feb067441189db22dd3a29b3945821411371da"
+          },
+          {
+            "dataset_to_fold_digest": "5443d082f4cc0c53d11531a5bb72177216cd24382afef4c8cef1e6413c4feea4",
+            "fold": 4,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "a07f4528a906683d6d8dbbeb63c73ea5eacd328d2ffedcc417dd8824a095c478",
+            "train_count": 522911,
+            "train_rows_digest": "db1e0e1978af382dc2c52baea8be7f0b0d4fb1e3820d479f7f4be84e6fce5374"
+          },
+          {
+            "dataset_to_fold_digest": "fa608684f475da0aedcf37eb4d6c5a2fd347952c3d7e4f14a1e942a628ff1cb8",
+            "fold": 5,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "72c48d2fb3cfb9b19c1be3a14ed168d607b4d7333e92c14225906aa97ce39bf6",
+            "train_count": 522911,
+            "train_rows_digest": "a99f1c14a21eb7be891e96d8fa699037ffc3a4559f9c71e449967efbb296f568"
+          },
+          {
+            "dataset_to_fold_digest": "63ee08dc69a0ea5921423ee849accbc66e245e6d4bb549927d5ac52e89fa499c",
+            "fold": 6,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "be35eb577b5dcb5b9324fbf136e9c7f3888c4ce3e5269d8e6a868d7eda79195c",
+            "train_count": 522911,
+            "train_rows_digest": "dc400cd39bbd08c7fbce7705f15a14d394ef449a9e37025cc628a02cce75caa9"
+          },
+          {
+            "dataset_to_fold_digest": "371d74c84f84e1cad4bc503331952127208866a6bddc4009489191fea783ebaa",
+            "fold": 7,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "11fb2447a5a9f78abcd72cace8e150a500563f0964c756f0a8f4e1e091b4cfd8",
+            "train_count": 522911,
+            "train_rows_digest": "18befae21bbd1dd9fe483de51a7d4641c7a9380e8dffe3d91a3d7f377c1434b7"
+          },
+          {
+            "dataset_to_fold_digest": "1c2264ed6f57a51946e1e354b97b7340237ffc1f3a8624360dfad7be968dbb3d",
+            "fold": 8,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "a7088326d532e67817c1fe0378844e607d00f7564792498935f82e9f4f7a47c1",
+            "train_count": 522911,
+            "train_rows_digest": "3488be4663528eebd90aa79ce96d1d09c93822842b35830047f2cccd5d826481"
+          },
+          {
+            "dataset_to_fold_digest": "d932ac2401f5a553b5359ae9f13709257ed467e692de883cc753cd2571475669",
+            "fold": 9,
+            "repeat": 0,
+            "test_count": 58101,
+            "test_rows_digest": "26a760c333dc2619af0237105a69dde07e0d688603a13e76d6e827e452c39c28",
+            "train_count": 522911,
+            "train_rows_digest": "3f3f93c4a2897e5b875ed1f2331d1911042df6fec69ac75ce0364c12ffa69792"
+          }
+        ],
+        "formal_admission_status": "NOT_ADMITTED",
+        "official_split_artifact_sha256": "3658598c9b144e6c237a4734c7ffb53dcc3642105f8ea86a0c670614f09c2088",
+        "official_split_digest": "52011cbcb466f07006e07e8d508278edadce4bf13ca988d057aa38e4bc2a3660",
+        "physical_fit_authority": 0,
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "runtime_prediction_custody": "NOT_VERIFIED",
+        "schema": "vixana.stage3.b0-official-content-fold-correspondence/1",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_content_digest": "20f2e023cd27c775beecc7c13090d3d332ef62efcc08f88a6974180a1d0cfc33",
+        "source_content_sha256": "689d65323b4c24659de6116bb3d6f2250c9c1dfcfe4f348f07688583dea75edf",
+        "source_row_count": 581012,
+        "source_row_ids_digest": "58d64464c6e78c20028a23621cfe2dc940d232712cc0193c39db750c9c44b4c4",
+        "source_row_order_sha256": "dd86c1fc44aa42a215b9876ae10bfdf7e5d838b92acd9728346fa2d5ca30046c",
+        "source_schema_digest": "01d2ec92d87ea2decd596d9f777ff636b342c7e0122e1377b7690e0f360c5198",
+        "split_effective_url": "https://www.openml.org/api_splits/get/7593/Task_7593_splits.arff",
+        "split_response_headers": {
+          "Content-Length": "97080066",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "split_retrieved_at_utc": "2026-10-25T19:28:57.222169+00:00",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 1596,
+          "dataset_name": "covertype",
+          "dataset_version": 4,
+          "family": "multiclass_classification",
+          "metric": "log_loss",
+          "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-7593-official-cv",
+          "target": "class",
+          "task_id": 7593
+        },
+        "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+      },
+      "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+      "slot_bindings": [
+        {
+          "comparator": "VIXANA_CORE",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "f64b86751aaa421bb4e04ae02030c7054f7de5151e990be479d68c35ee16e4a9",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "a70b03ba2d35669ee16e6da46adeeb4ffd90959739de0e4f0429083990bc91c6",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "VIXANA_SEMANTIC",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "74af4653b266b1f5d518e196a3cef75e80f584b0740459f94450240961acf79a",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "7bc1ca20b363e42211550da4e3be529d8361852db5f2098300446cc310f61242",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "TUNED_RF",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "e3d49291f4b77f77991135f7469faff5685fec2d9faa4ae44f48c029c54412b7",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "314e46454415e40c4ec90e21994165e3032579184183d32e4e68f628f496b7f2",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "AUTOGLUON",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "248943a49138d965587ff87be44a3928920626b067e25e496147ee4f1f2349c6",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "37fcb2a829e47bebedb2fc4a5cdb8ca1a99607b5e68ee1a3a205577631918f2f",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "FLAML",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "ab0685efc9b14d01354b1c9c4290928cb473cd21cf66b0950f76c4607d6022d7",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "d683871a184a9dca09cecb32bb57637765fa1ed08a254eec33d68a633ba12769",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "H2O_AUTOML",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "81d1371d667029ae02ed3e72a5ff649bed58d10d1af2e91334cd6e25dc9a98d2",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "585a7530e5f53aaed5c32ecef76bcd74689f6f6fda419a20d8e5e4c3aefb933a",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        },
+        {
+          "comparator": "GAMA",
+          "correspondence_digest": "bb39c402a3f92e2386935596935cef6f864da4400ef742e2fa9346eef7241cfe",
+          "digest": "a76faf91d1b5bf140885790c152b2ce32c20f041b1dd0a7e459d6f68c5ef0715",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "e3faa4db945608a6fe458cffca1890e7c834fd507d4e1c91f441bf334e1090ea",
+          "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1"
+        }
+      ],
+      "source": {
+        "attributes": [
+          {
+            "name": "Elevation",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Aspect",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Slope",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Horizontal_Distance_To_Hydrology",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Vertical_Distance_To_Hydrology",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Horizontal_Distance_To_Roadways",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Hillshade_9am",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Hillshade_Noon",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Hillshade_3pm",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Horizontal_Distance_To_Fire_Points",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "Wilderness_Area1",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Wilderness_Area2",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Wilderness_Area3",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Wilderness_Area4",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type1",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type2",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type3",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type4",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type5",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type6",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type7",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type8",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type9",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type10",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type11",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type12",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type13",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type14",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type15",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type16",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type17",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type18",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type19",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type20",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type21",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type22",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type23",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type24",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type25",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type26",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type27",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type28",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type29",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type30",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type31",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type32",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type33",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type34",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type35",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type36",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type37",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type38",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type39",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "Soil_Type40",
+            "nominal_domain": [
+              "0",
+              "1"
+            ],
+            "type": "nominal"
+          },
+          {
+            "name": "class",
+            "nominal_domain": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ],
+            "type": "nominal"
+          }
+        ],
+        "byte_length": 75171052,
+        "class_order_status": "DECLARED_ARFF_ORDER_SOURCE_ONLY",
+        "column_ids": [
+          "Elevation",
+          "Aspect",
+          "Slope",
+          "Horizontal_Distance_To_Hydrology",
+          "Vertical_Distance_To_Hydrology",
+          "Horizontal_Distance_To_Roadways",
+          "Hillshade_9am",
+          "Hillshade_Noon",
+          "Hillshade_3pm",
+          "Horizontal_Distance_To_Fire_Points",
+          "Wilderness_Area1",
+          "Wilderness_Area2",
+          "Wilderness_Area3",
+          "Wilderness_Area4",
+          "Soil_Type1",
+          "Soil_Type2",
+          "Soil_Type3",
+          "Soil_Type4",
+          "Soil_Type5",
+          "Soil_Type6",
+          "Soil_Type7",
+          "Soil_Type8",
+          "Soil_Type9",
+          "Soil_Type10",
+          "Soil_Type11",
+          "Soil_Type12",
+          "Soil_Type13",
+          "Soil_Type14",
+          "Soil_Type15",
+          "Soil_Type16",
+          "Soil_Type17",
+          "Soil_Type18",
+          "Soil_Type19",
+          "Soil_Type20",
+          "Soil_Type21",
+          "Soil_Type22",
+          "Soil_Type23",
+          "Soil_Type24",
+          "Soil_Type25",
+          "Soil_Type26",
+          "Soil_Type27",
+          "Soil_Type28",
+          "Soil_Type29",
+          "Soil_Type30",
+          "Soil_Type31",
+          "Soil_Type32",
+          "Soil_Type33",
+          "Soil_Type34",
+          "Soil_Type35",
+          "Soil_Type36",
+          "Soil_Type37",
+          "Soil_Type38",
+          "Soil_Type39",
+          "Soil_Type40",
+          "class"
+        ],
+        "content_md5": "521cdee1fd153f0b4e912435633e7ff5",
+        "content_sha256": "689d65323b4c24659de6116bb3d6f2250c9c1dfcfe4f348f07688583dea75edf",
+        "dataset_license_metadata": "Public",
+        "dataset_metadata_sha256": "ad626c4d13a55b46cc8da522dc917a62542a30ed3572217e1e779c95219abd04",
+        "dataset_metadata_url": "https://www.openml.org/api/v1/json/data/1596",
+        "dataset_version": 4,
+        "effective_url": "https://www.openml.org/data/v1/download/1601911/covertype.arff",
+        "formal_admission_status": "NOT_ADMITTED",
+        "label_mapping_status": "SOURCE_STRINGS_ONLY_NO_MODEL_ENCODING",
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "missing_marker": "?",
+        "official_md5": "521cdee1fd153f0b4e912435633e7ff5",
+        "original_data_row_order_sha256": "dd86c1fc44aa42a215b9876ae10bfdf7e5d838b92acd9728346fa2d5ca30046c",
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "positive_class_status": "NOT_APPLICABLE",
+        "prediction_custody_status": "NOT_VERIFIED",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "redirects": [
+          {
+            "from": "https://openml.org/data/v1/download/1601911/covertype.arff",
+            "status": 301,
+            "to": "https://www.openml.org/data/v1/download/1601911/covertype.arff"
+          }
+        ],
+        "relation": "covertype",
+        "response_headers": {
+          "Content-Length": "75171052",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "retrieval_status": "HTTP_200_COMPLETE",
+        "retrieved_at_utc": "2026-10-25T19:27:56.413946+00:00",
+        "rights_status": "ACCESS_TERMS_NOT_VERIFIED_BY_SOURCE_CODE",
+        "row_count": 581012,
+        "row_ids_digest": "58d64464c6e78c20028a23621cfe2dc940d232712cc0193c39db750c9c44b4c4",
+        "schema": "vixana.stage3.b0-openml-source-content/1",
+        "schema_digest": "01d2ec92d87ea2decd596d9f777ff636b342c7e0122e1377b7690e0f360c5198",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_citation": null,
+        "source_content_status": "SOURCE_BYTES_VERIFIED",
+        "source_url": "https://openml.org/data/v1/download/1601911/covertype.arff",
+        "target": "class",
+        "target_declared_domain": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "target_index": 54,
+        "target_observed_domain": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "target_type": "nominal",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 1596,
+          "dataset_name": "covertype",
+          "dataset_version": 4,
+          "family": "multiclass_classification",
+          "metric": "log_loss",
+          "rights_label": "OpenML metadata labels the dataset Public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-7593-official-cv",
+          "target": "class",
+          "task_id": 7593
+        },
+        "task_digest": "a26d073b8a123a6f19bb7c32d398b186060b9b32bdf721a56b55403511eca0d1",
+        "task_metadata_sha256": "70f36bdf86a13b97b7c488d654a3e09ec881e1c6751649e86b49cb15fc6a4775",
+        "task_metadata_url": "https://www.openml.org/api/v1/json/task/7593",
+        "upstream_original_url": null
+      },
+      "source_digest": "20f2e023cd27c775beecc7c13090d3d332ef62efcc08f88a6974180a1d0cfc33",
+      "task_id": 7593
+    },
+    {
+      "correspondence": {
+        "correspondence_status": "SOURCE_ROWS_MATCH_OFFICIAL_FOLD_INDICES",
+        "fold_bindings": [
+          {
+            "dataset_to_fold_digest": "9128f4fa10d8c896e1a4e475fb5f4e3a9647371c2f9289624cdc859fd61a3458",
+            "fold": 0,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "a3c3e906d514af1b423f62e0f2b6a1450f90bd24b55c9fe0c8882ae6c5187d27",
+            "train_count": 18576,
+            "train_rows_digest": "f4fdc316bf0058aa8911ad3c00c82ea26dbd4649236d920adeb0a1391158c1f9"
+          },
+          {
+            "dataset_to_fold_digest": "73cea9ba14a92a02b0a1032e7bb099853444f100f3181a4c87cd52dce45e6e9c",
+            "fold": 1,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "a569794069657a685b4f00592cc7b66761ce3948d0e359dbbfd5a6d37370557a",
+            "train_count": 18576,
+            "train_rows_digest": "ff6168f554098ff850fecab1e107872cf560f2c986df79c728c37893bb864b0e"
+          },
+          {
+            "dataset_to_fold_digest": "c5dd373e027207dc7668929122c311933053b63715e9b327acf2c269e6247f94",
+            "fold": 2,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "72ec85b5c85bfe41055f3aaaabf16a0b154accae632ced3285e2c7889b8b36f2",
+            "train_count": 18576,
+            "train_rows_digest": "326f6ef56fea335b13d9d1bdaf9ec93e7869365a23839520ff0556f16123bcaa"
+          },
+          {
+            "dataset_to_fold_digest": "4ea2d2000533c433bd7e0309ecbdf6b91fdd0b6602ac12d4b8bafd8768640b8b",
+            "fold": 3,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "206fb58fbf1c76370e342e8f884bf7e39ed6c7fa9953f7b03869610ece019282",
+            "train_count": 18576,
+            "train_rows_digest": "e31962ef0ab19abf7dddb9a367b6232ac0b631f07225d94584a71c335718f896"
+          },
+          {
+            "dataset_to_fold_digest": "7c79630b8677bfc7e51a8d1721b1d1df91cf32e247af32f43bdb279c4f0d6705",
+            "fold": 4,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "6be8e6dbf6f2af6c31533e273785be8b2cc72b4b3bff1e9528eafef728d7a97b",
+            "train_count": 18576,
+            "train_rows_digest": "bffd4acfcf5dbd8416c95e13126c8850876fc079058a7bf2a43c6923daac676c"
+          },
+          {
+            "dataset_to_fold_digest": "05c7517f94718a5e92a95768ca98432a6bb50a3c8987a8e87bdd48bb1c2151c5",
+            "fold": 5,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "20cf96e45db93f6039050a7a1cdd446e16c272943554921572f5541192062f61",
+            "train_count": 18576,
+            "train_rows_digest": "9421c77a1f8c0e73929c3d72998a3b8a549e18728be14057afc2df36d1c31ab0"
+          },
+          {
+            "dataset_to_fold_digest": "655fd16f28c3d6ba06f878f3f8ea6aedfa4c56262c3ed5ac1f3cbc65b94fe716",
+            "fold": 6,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "db493c847948a4bef53570ff5b3a9300488b8028cb3efd93850824739a0bb011",
+            "train_count": 18576,
+            "train_rows_digest": "6308be407709e840057b2b3ec5f1299cdee2c1e024849d0bb24f3d0cf52d8257"
+          },
+          {
+            "dataset_to_fold_digest": "c782182963d2950585fc91bb590ab86cd012a7bacfe68e274321c41081de8d9b",
+            "fold": 7,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "3d760cd824fbb33e524ca33001e3ee1d7f8859121ff9ee0fd0c92b230b7d93fa",
+            "train_count": 18576,
+            "train_rows_digest": "9577623a6ead54db5206f2a9dd8db0e050d835fc9f54b6c7cf290180d5f13fe6"
+          },
+          {
+            "dataset_to_fold_digest": "c3bf514599adf4268493dfda6500a363258d6bad994d5d9d7faab87654b28bb9",
+            "fold": 8,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "ef72c1488d3834dfefab81bb58df80c52ff6e9bef4f50855007299ef3378ed89",
+            "train_count": 18576,
+            "train_rows_digest": "26fc1153340700b41ddabf872bc964f7f0b82970b63af93e076e4cc05e02c39a"
+          },
+          {
+            "dataset_to_fold_digest": "9c9f523b8a4015abb646c7a15f585d6d832122829f90c598e6ba89092c62ab39",
+            "fold": 9,
+            "repeat": 0,
+            "test_count": 2064,
+            "test_rows_digest": "903e73fc5642c6e54f73815245b63c1047ded0fb1387092b9b2d2ca3448508fe",
+            "train_count": 18576,
+            "train_rows_digest": "b9eb3a48f68232df50b4259f1abd3321bfdf45270a81e067557f06fb46d2e8f6"
+          }
+        ],
+        "formal_admission_status": "NOT_ADMITTED",
+        "official_split_artifact_sha256": "9f9c96fc2e1c16e4431bd7660aafbf011a791af6caaedead5e7d84f842f048f2",
+        "official_split_digest": "327373fa4d62106aa4e5c27a73877ffa0dba860d60c5c9108a8dc8af82020bfa",
+        "physical_fit_authority": 0,
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "runtime_prediction_custody": "NOT_VERIFIED",
+        "schema": "vixana.stage3.b0-official-content-fold-correspondence/1",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_content_digest": "0bdb985bf9095ef6ef18dfeed3847d8b1862c0f1972ce1eabfed81145e4e8f89",
+        "source_content_sha256": "c4d895f661384b4030fb560ad031bb82f3e826af3c64907217bb633c0db65386",
+        "source_row_count": 20640,
+        "source_row_ids_digest": "2d6f434c8611c8b5ba01664211408c1c18ead2e86f22335ba88fab73ea4eb4a2",
+        "source_row_order_sha256": "6709b7997566526ec9094f0e78bb98de220f0a06c9f545fa94f0551255239655",
+        "source_schema_digest": "d27da55d1e7737d1ace84e049ef6df44c15e5d658e8fea68923bd71bd7bbd031",
+        "split_effective_url": "https://www.openml.org/api_splits/get/362423/Task_362423_splits.arff",
+        "split_response_headers": {
+          "Content-Length": "3170807",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "split_retrieved_at_utc": "2026-10-25T19:29:00.371327+00:00",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 43939,
+          "dataset_name": "california_housing",
+          "dataset_version": 1,
+          "family": "regression",
+          "metric": "mean_absolute_error",
+          "rights_label": "OpenML metadata labels the dataset public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-362423-official-cv",
+          "target": "median_house_value",
+          "task_id": 362423
+        },
+        "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+      },
+      "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+      "slot_bindings": [
+        {
+          "comparator": "VIXANA_CORE",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "fd4455201e7586109d071998152292c6b85de74af7412387a9ab0c0405a3b748",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "c0f7b0a0ecca45b343ffb9461b4e1a17c02c8f3679a29b71dff9b555a4ccfd30",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "VIXANA_SEMANTIC",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "1aebe847a59484a8311acb153e384d998bb969fb2e368f0f79f20c5234d0ad19",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "3907fc384f5ee405dd454513223ac57e0851766890284afbff5d8b2dcd4af2d9",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "TUNED_RF",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "c527e26198e99593ee260872fd4f6e8b64f0cdef769ca25abb6191e6395bf64e",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "61e6ae571ff6a37d237c07f78d2943b3d058e51755684746620b3023d345288f",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "AUTOGLUON",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "e152185f8007bac553af60327f3b74007bf0315bf42b2a6174a59523ef0bb16a",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "a50b47431819b03fbf254d4e3a735f311f4249641297769bb42107fc2ad51ed9",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "FLAML",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "356bd7ccbff340b571d7aaf6c395a3a2ab55e49c4ce9ca20858a5f3f47ef79f0",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "e0b486037cba0d4902b0a7cbf6c04767a9c5d8e935303ad82da48fabe4941336",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "H2O_AUTOML",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "e42617cd3325fb149185b8e658b797044d28be3465cad113587cd8fd4d8391a7",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "553c6de17344dca9c7252a0611f3eba691f88af513df753810a8717bc091e29f",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        },
+        {
+          "comparator": "GAMA",
+          "correspondence_digest": "12a7dd620c60b331fb0d35db2c7449dfb5190a9e81fdcc52cf21c1fbd7591a3a",
+          "digest": "8a8643e6737b039323bd5aa310449e3aefec03985b38b69e6de151938abe50da",
+          "formal_admission_status": "NOT_ADMITTED",
+          "physical_fit_authority": 0,
+          "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+          "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+          "schema": "vixana.stage3.b0-content-fold-slot-reference/1",
+          "slot_digest": "3a79ebdbceb3eef10ec605b4f48d56651dc70a06d7f5d885c6fe39e50fe7717f",
+          "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c"
+        }
+      ],
+      "source": {
+        "attributes": [
+          {
+            "name": "longitude",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "latitude",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "housing_median_age",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "total_rooms",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "total_bedrooms",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "population",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "households",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "median_income",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "median_house_value",
+            "nominal_domain": null,
+            "type": "numeric"
+          },
+          {
+            "name": "ocean_proximity",
+            "nominal_domain": [
+              "<1H OCEAN",
+              "INLAND",
+              "ISLAND",
+              "NEAR BAY",
+              "NEAR OCEAN"
+            ],
+            "type": "nominal"
+          }
+        ],
+        "byte_length": 1224343,
+        "class_order_status": "NOT_APPLICABLE",
+        "column_ids": [
+          "longitude",
+          "latitude",
+          "housing_median_age",
+          "total_rooms",
+          "total_bedrooms",
+          "population",
+          "households",
+          "median_income",
+          "median_house_value",
+          "ocean_proximity"
+        ],
+        "content_md5": "38cc9f7060e510f2f9f8072e250c5c35",
+        "content_sha256": "c4d895f661384b4030fb560ad031bb82f3e826af3c64907217bb633c0db65386",
+        "dataset_license_metadata": "public",
+        "dataset_metadata_sha256": "052a47b7b2af4590868110ca747ceb7e2abed197dd43e65f433a659fbf56b373",
+        "dataset_metadata_url": "https://www.openml.org/api/v1/json/data/43939",
+        "dataset_version": 1,
+        "effective_url": "https://www.openml.org/data/v1/download/22102987/california_housing.arff",
+        "formal_admission_status": "NOT_ADMITTED",
+        "label_mapping_status": "SOURCE_STRINGS_ONLY_NO_MODEL_ENCODING",
+        "missing_counts": [
+          0,
+          0,
+          0,
+          0,
+          207,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "missing_marker": "?",
+        "official_md5": "38cc9f7060e510f2f9f8072e250c5c35",
+        "original_data_row_order_sha256": "6709b7997566526ec9094f0e78bb98de220f0a06c9f545fa94f0551255239655",
+        "plan_digest": "a12692956a51f137ef1e4ed29496b27335662065c94bbfc6e45d7173adbd47ed",
+        "positive_class_status": "NOT_APPLICABLE",
+        "prediction_custody_status": "NOT_VERIFIED",
+        "protocol_digest": "23956a3886c39db2e5c8b44c225845e86bc5b7fa468c3f84cfd5f9f8dac0d41f",
+        "redirects": [
+          {
+            "from": "https://openml.org/data/v1/download/22102987/california_housing.arff",
+            "status": 301,
+            "to": "https://www.openml.org/data/v1/download/22102987/california_housing.arff"
+          }
+        ],
+        "relation": "R_data_frame",
+        "response_headers": {
+          "Content-Length": "1224343",
+          "Content-Type": "text/plain;charset=UTF-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "retrieval_status": "HTTP_200_COMPLETE",
+        "retrieved_at_utc": "2026-10-25T19:27:58.432844+00:00",
+        "rights_status": "ACCESS_TERMS_NOT_VERIFIED_BY_SOURCE_CODE",
+        "row_count": 20640,
+        "row_ids_digest": "2d6f434c8611c8b5ba01664211408c1c18ead2e86f22335ba88fab73ea4eb4a2",
+        "schema": "vixana.stage3.b0-openml-source-content/1",
+        "schema_digest": "d27da55d1e7737d1ace84e049ef6df44c15e5d658e8fea68923bd71bd7bbd031",
+        "scientific_execution": "NOT_PERFORMED",
+        "source_citation": null,
+        "source_content_status": "SOURCE_BYTES_VERIFIED",
+        "source_url": "https://openml.org/data/v1/download/22102987/california_housing.arff",
+        "target": "median_house_value",
+        "target_declared_domain": null,
+        "target_index": 8,
+        "target_observed_domain": [],
+        "target_type": "numeric",
+        "task": {
+          "admission_status": "UNADMITTED",
+          "content_sha256": null,
+          "dataset_id": 43939,
+          "dataset_name": "california_housing",
+          "dataset_version": 1,
+          "family": "regression",
+          "metric": "mean_absolute_error",
+          "rights_label": "OpenML metadata labels the dataset public; owner rights review required",
+          "schema": "vixana.stage3.benchmark-task/1",
+          "source": "OpenML",
+          "split_id": "openml-task-362423-official-cv",
+          "target": "median_house_value",
+          "task_id": 362423
+        },
+        "task_digest": "49e9620aee5a9bd6b12f8de42dd81927d721097b064f6763087d84774791850c",
+        "task_metadata_sha256": "cdd1a20e903a367a351fb30ad604d050dfeab291c202b87e5f87b0857dc252f1",
+        "task_metadata_url": "https://www.openml.org/api/v1/json/task/362423",
+        "upstream_original_url": "https://www.kaggle.com/datasets/camnugent/california-housing-prices"
+      },
+      "source_digest": "0bdb985bf9095ef6ef18dfeed3847d8b1862c0f1972ce1eabfed81145e4e8f89",
+      "task_id": 362423
+    }
+  ]
+}
