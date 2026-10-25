@@ -1,0 +1,1735 @@
+{
+  "digest": "234d805e98562693bcbbcb7658de0fa15f8ae0811a4769f1a9b458fe9a75e746",
+  "formal_admission_status": "FORMAL_DATASET_ADMISSION_PENDING",
+  "metadata_source": "OpenML REST data/features/{dataset_id}",
+  "physical_fit_authority": 0,
+  "representation_policy": {
+    "array_conversion": "explicit_secondary_view_only_float32_numeric_and_reversible_target_mapping",
+    "categorical_indicator": "source_nominal_type_preserved",
+    "class_order": "source_ARFF_declared_order",
+    "missing_values": "preserve_as_missing_until_comparator_specific_preprocessing",
+    "nominal_domain_comparison": "set_equality_with_source_order_retained",
+    "recommended_primary": "source_ordered_dataframe",
+    "target_excluded_by_name_and_index": "required"
+  },
+  "retrieval_scope": "PUBLIC_FEATURE_METADATA_ONLY_NO_DATASET_CONTENT",
+  "schema": "vixana.stage3.b0-feature-metadata-evidence/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "tasks": [
+    {
+      "amlb_accessor": {
+        "behavior": "OpenML dataset features are sorted by source index; excluded ignore_attribute and row_id_attribute; nominal values sorted; target identified by target_name; no independent API accessor.",
+        "source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "source_path": "amlb/datasets/openml.py",
+        "status": "SOURCE_OBSERVED_NO_SEPARATE_METADATA_FETCH"
+      },
+      "binding_checks": [
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 0,
+          "name": "Elevation"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 1,
+          "name": "Aspect"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 2,
+          "name": "Slope"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 3,
+          "name": "Horizontal_Distance_To_Hydrology"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 4,
+          "name": "Vertical_Distance_To_Hydrology"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 5,
+          "name": "Horizontal_Distance_To_Roadways"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 6,
+          "name": "Hillshade_9am"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 7,
+          "name": "Hillshade_Noon"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 8,
+          "name": "Hillshade_3pm"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 9,
+          "name": "Horizontal_Distance_To_Fire_Points"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 10,
+          "name": "Wilderness_Area1"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 11,
+          "name": "Wilderness_Area2"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 12,
+          "name": "Wilderness_Area3"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 13,
+          "name": "Wilderness_Area4"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 14,
+          "name": "Soil_Type1"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 15,
+          "name": "Soil_Type2"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 16,
+          "name": "Soil_Type3"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 17,
+          "name": "Soil_Type4"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 18,
+          "name": "Soil_Type5"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 19,
+          "name": "Soil_Type6"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 20,
+          "name": "Soil_Type7"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 21,
+          "name": "Soil_Type8"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 22,
+          "name": "Soil_Type9"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 23,
+          "name": "Soil_Type10"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 24,
+          "name": "Soil_Type11"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 25,
+          "name": "Soil_Type12"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 26,
+          "name": "Soil_Type13"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 27,
+          "name": "Soil_Type14"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 28,
+          "name": "Soil_Type15"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 29,
+          "name": "Soil_Type16"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 30,
+          "name": "Soil_Type17"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 31,
+          "name": "Soil_Type18"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 32,
+          "name": "Soil_Type19"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 33,
+          "name": "Soil_Type20"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 34,
+          "name": "Soil_Type21"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 35,
+          "name": "Soil_Type22"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 36,
+          "name": "Soil_Type23"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 37,
+          "name": "Soil_Type24"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 38,
+          "name": "Soil_Type25"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 39,
+          "name": "Soil_Type26"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 40,
+          "name": "Soil_Type27"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 41,
+          "name": "Soil_Type28"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 42,
+          "name": "Soil_Type29"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 43,
+          "name": "Soil_Type30"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 44,
+          "name": "Soil_Type31"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 45,
+          "name": "Soil_Type32"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 46,
+          "name": "Soil_Type33"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 47,
+          "name": "Soil_Type34"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 48,
+          "name": "Soil_Type35"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 49,
+          "name": "Soil_Type36"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 50,
+          "name": "Soil_Type37"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 51,
+          "name": "Soil_Type38"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 52,
+          "name": "Soil_Type39"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 53,
+          "name": "Soil_Type40"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 54,
+          "name": "class"
+        }
+      ],
+      "binding_status": "VERIFIED_NAMES_ORDER_TYPES_DOMAINS_TARGET_MISSING_AND_EXCLUSION_FLAGS",
+      "dataset_id": 1596,
+      "dataset_name": "covertype",
+      "dataset_version": 4,
+      "domain_order_differences": [],
+      "endpoint": "https://www.openml.org/api/v1/json/data/features/1596",
+      "feature_count": 55,
+      "features": [
+        {
+          "data_type": "numeric",
+          "index": 0,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Elevation",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 1,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Aspect",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 2,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Slope",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 3,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Horizontal_Distance_To_Hydrology",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 4,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Vertical_Distance_To_Hydrology",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 5,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Horizontal_Distance_To_Roadways",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 6,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Hillshade_9am",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 7,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Hillshade_Noon",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 8,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Hillshade_3pm",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 9,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Horizontal_Distance_To_Fire_Points",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 10,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Wilderness_Area1",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 11,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Wilderness_Area2",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 12,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Wilderness_Area3",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 13,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Wilderness_Area4",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 14,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type1",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 15,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type2",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 16,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type3",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 17,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type4",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 18,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type5",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 19,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type6",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 20,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type7",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 21,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type8",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 22,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type9",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 23,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type10",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 24,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type11",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 25,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type12",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 26,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type13",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 27,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type14",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 28,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type15",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 29,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type16",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 30,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type17",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 31,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type18",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 32,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type19",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 33,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type20",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 34,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type21",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 35,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type22",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 36,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type23",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 37,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type24",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 38,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type25",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 39,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type26",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 40,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type27",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 41,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type28",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 42,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type29",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 43,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type30",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 44,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type31",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 45,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type32",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 46,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type33",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 47,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type34",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 48,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type35",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 49,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type36",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 50,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type37",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 51,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type38",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 52,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type39",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 53,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "Soil_Type40",
+          "nominal_values": [
+            "0",
+            "1"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 54,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": true,
+          "name": "class",
+          "nominal_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "number_of_missing_values": 0
+        }
+      ],
+      "http_status": 200,
+      "ignored_features": [],
+      "response_bytes": 9927,
+      "response_sha256": "5b9d80ccfce53f55e44b8892455ba4ef5fb7382b615201bce9139f478a37506b",
+      "row_identifier_features": [],
+      "source_schema_digest": "01d2ec92d87ea2decd596d9f777ff636b342c7e0122e1377b7690e0f360c5198",
+      "source_sha256": "689d65323b4c24659de6116bb3d6f2250c9c1dfcfe4f348f07688583dea75edf",
+      "target": "class",
+      "target_indices": [
+        54
+      ],
+      "target_source_order": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "task_id": 7593
+    },
+    {
+      "amlb_accessor": {
+        "behavior": "OpenML dataset features are sorted by source index; excluded ignore_attribute and row_id_attribute; nominal values sorted; target identified by target_name; no independent API accessor.",
+        "source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "source_path": "amlb/datasets/openml.py",
+        "status": "SOURCE_OBSERVED_NO_SEPARATE_METADATA_FETCH"
+      },
+      "binding_checks": [
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 0,
+          "name": "checking_status"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 1,
+          "name": "duration"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 2,
+          "name": "credit_history"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 3,
+          "name": "purpose"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 4,
+          "name": "credit_amount"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 5,
+          "name": "savings_status"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 6,
+          "name": "employment"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 7,
+          "name": "installment_commitment"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 8,
+          "name": "personal_status"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 9,
+          "name": "other_parties"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 10,
+          "name": "residence_since"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 11,
+          "name": "property_magnitude"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 12,
+          "name": "age"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 13,
+          "name": "other_payment_plans"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 14,
+          "name": "housing"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 15,
+          "name": "existing_credits"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 16,
+          "name": "job"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 17,
+          "name": "num_dependents"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 18,
+          "name": "own_telephone"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 19,
+          "name": "foreign_worker"
+        },
+        {
+          "bound": true,
+          "domain_order_match": false,
+          "index": 20,
+          "name": "class"
+        }
+      ],
+      "binding_status": "VERIFIED_NAMES_ORDER_TYPES_DOMAINS_TARGET_MISSING_AND_EXCLUSION_FLAGS",
+      "dataset_id": 31,
+      "dataset_name": "credit-g",
+      "dataset_version": 1,
+      "domain_order_differences": [
+        "checking_status",
+        "credit_history",
+        "purpose",
+        "savings_status",
+        "employment",
+        "personal_status",
+        "other_parties",
+        "property_magnitude",
+        "other_payment_plans",
+        "housing",
+        "job",
+        "foreign_worker",
+        "class"
+      ],
+      "endpoint": "https://www.openml.org/api/v1/json/data/features/31",
+      "feature_count": 21,
+      "features": [
+        {
+          "data_type": "nominal",
+          "index": 0,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "checking_status",
+          "nominal_values": [
+            "0<=X<200",
+            "<0",
+            ">=200",
+            "no checking"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 1,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "duration",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 2,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "credit_history",
+          "nominal_values": [
+            "all paid",
+            "critical/other existing credit",
+            "delayed previously",
+            "existing paid",
+            "no credits/all paid"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 3,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "purpose",
+          "nominal_values": [
+            "business",
+            "domestic appliance",
+            "education",
+            "furniture/equipment",
+            "new car",
+            "other",
+            "radio/tv",
+            "repairs",
+            "retraining",
+            "used car",
+            "vacation"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 4,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "credit_amount",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 5,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "savings_status",
+          "nominal_values": [
+            "100<=X<500",
+            "500<=X<1000",
+            "<100",
+            ">=1000",
+            "no known savings"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 6,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "employment",
+          "nominal_values": [
+            "1<=X<4",
+            "4<=X<7",
+            "<1",
+            ">=7",
+            "unemployed"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 7,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "installment_commitment",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 8,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "personal_status",
+          "nominal_values": [
+            "female div/dep/mar",
+            "female single",
+            "male div/sep",
+            "male mar/wid",
+            "male single"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 9,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "other_parties",
+          "nominal_values": [
+            "co applicant",
+            "guarantor",
+            "none"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 10,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "residence_since",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 11,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "property_magnitude",
+          "nominal_values": [
+            "car",
+            "life insurance",
+            "no known property",
+            "real estate"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 12,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "age",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 13,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "other_payment_plans",
+          "nominal_values": [
+            "bank",
+            "none",
+            "stores"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 14,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "housing",
+          "nominal_values": [
+            "for free",
+            "own",
+            "rent"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 15,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "existing_credits",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 16,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "job",
+          "nominal_values": [
+            "high qualif/self emp/mgmt",
+            "skilled",
+            "unemp/unskilled non res",
+            "unskilled resident"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 17,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "num_dependents",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 18,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "own_telephone",
+          "nominal_values": [
+            "none",
+            "yes"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 19,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "foreign_worker",
+          "nominal_values": [
+            "no",
+            "yes"
+          ],
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 20,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": true,
+          "name": "class",
+          "nominal_values": [
+            "bad",
+            "good"
+          ],
+          "number_of_missing_values": 0
+        }
+      ],
+      "http_status": 200,
+      "ignored_features": [],
+      "response_bytes": 4333,
+      "response_sha256": "e3a0b4a20bb3cd8c2e9061261a42a8950ee299c76024d823d3df246cc32fa933",
+      "row_identifier_features": [],
+      "source_schema_digest": "34e4046db730817ce2724ea1ade55696901fc5f1298e88c67a4502fed200eae7",
+      "source_sha256": "768be84ef749110d5fcac109a6541f2df190e8c6987e1dc432c0a4f29d0642f5",
+      "target": "class",
+      "target_indices": [
+        20
+      ],
+      "target_source_order": [
+        "good",
+        "bad"
+      ],
+      "task_id": 168757
+    },
+    {
+      "amlb_accessor": {
+        "behavior": "OpenML dataset features are sorted by source index; excluded ignore_attribute and row_id_attribute; nominal values sorted; target identified by target_name; no independent API accessor.",
+        "source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+        "source_path": "amlb/datasets/openml.py",
+        "status": "SOURCE_OBSERVED_NO_SEPARATE_METADATA_FETCH"
+      },
+      "binding_checks": [
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 0,
+          "name": "longitude"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 1,
+          "name": "latitude"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 2,
+          "name": "housing_median_age"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 3,
+          "name": "total_rooms"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 4,
+          "name": "total_bedrooms"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 5,
+          "name": "population"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 6,
+          "name": "households"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 7,
+          "name": "median_income"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 8,
+          "name": "median_house_value"
+        },
+        {
+          "bound": true,
+          "domain_order_match": true,
+          "index": 9,
+          "name": "ocean_proximity"
+        }
+      ],
+      "binding_status": "VERIFIED_NAMES_ORDER_TYPES_DOMAINS_TARGET_MISSING_AND_EXCLUSION_FLAGS",
+      "dataset_id": 43939,
+      "dataset_name": "california_housing",
+      "dataset_version": 1,
+      "domain_order_differences": [],
+      "endpoint": "https://www.openml.org/api/v1/json/data/features/43939",
+      "feature_count": 10,
+      "features": [
+        {
+          "data_type": "numeric",
+          "index": 0,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "longitude",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 1,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "latitude",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 2,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "housing_median_age",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 3,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "total_rooms",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 4,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "total_bedrooms",
+          "nominal_values": null,
+          "number_of_missing_values": 207
+        },
+        {
+          "data_type": "numeric",
+          "index": 5,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "population",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 6,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "households",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 7,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "median_income",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "numeric",
+          "index": 8,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": true,
+          "name": "median_house_value",
+          "nominal_values": null,
+          "number_of_missing_values": 0
+        },
+        {
+          "data_type": "nominal",
+          "index": 9,
+          "is_ignore": false,
+          "is_row_identifier": false,
+          "is_target": false,
+          "name": "ocean_proximity",
+          "nominal_values": [
+            "<1H OCEAN",
+            "INLAND",
+            "ISLAND",
+            "NEAR BAY",
+            "NEAR OCEAN"
+          ],
+          "number_of_missing_values": 0
+        }
+      ],
+      "http_status": 200,
+      "ignored_features": [],
+      "response_bytes": 1680,
+      "response_sha256": "40c5c93d3d94f0aa11329755abf3c0bae0c94bf1619e5aa405c2040ab57eaa8a",
+      "row_identifier_features": [],
+      "source_schema_digest": "d27da55d1e7737d1ace84e049ef6df44c15e5d658e8fea68923bd71bd7bbd031",
+      "source_sha256": "c4d895f661384b4030fb560ad031bb82f3e826af3c64907217bb633c0db65386",
+      "target": "median_house_value",
+      "target_indices": [
+        8
+      ],
+      "target_source_order": null,
+      "task_id": 362423
+    }
+  ]
+}

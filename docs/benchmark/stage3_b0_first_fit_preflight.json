@@ -1,0 +1,242 @@
+{
+  "approval_fields": {
+    "dataset_admission": null,
+    "owner_decision": null,
+    "protected_execution_authority": null,
+    "science_decision": null
+  },
+  "blockers": [
+    {
+      "code": "METRIC_POSITIVE_CLASS",
+      "evidence": "owner_and_science_metric_approval_required",
+      "message": "metric policy and credit-g positive class are recommendations without Science approval"
+    },
+    {
+      "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
+      "evidence": {
+        "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
+        "runtime": "NOT_VERIFIED"
+      },
+      "message": "candidate source mappings exist, but selected runtime capability and objective-flow evidence are not verified"
+    },
+    {
+      "code": "RESOURCE_SEED_POLICY",
+      "evidence": "approval_required",
+      "message": "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval"
+    },
+    {
+      "code": "RIGHTS_FORMAL_ADMISSION",
+      "evidence": "FORMAL_DATASET_ADMISSION_PENDING",
+      "message": "OpenML public labels are source evidence only; formal dataset admission is pending"
+    },
+    {
+      "code": "PROTECTED_EXECUTION_AUTHORITY",
+      "evidence": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+      "message": "protected execution authorization is absent"
+    },
+    {
+      "code": "OWNER_SCIENCE_APPROVALS",
+      "evidence": {
+        "owner": null,
+        "science": null
+      },
+      "message": "no verified owner and independent Science approvals are attached"
+    }
+  ],
+  "digest": "5c13f843e21da5f4d6cd0bd1a272fa664bfb4c179af9eda8fb12801393bfd847",
+  "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+  "physical_fit_authority": 0,
+  "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
+  "readiness_status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
+  "recommendations": {
+    "comparators": {
+      "A": {
+        "AUTOGLUON": "scoped dependency closure and mapping prepared; verify selected build/prediction order",
+        "FLAML": "scoped dependency closure and mapping prepared; verify native/runtime behavior",
+        "TUNED_RF": "scoped dependency closure and mapping prepared; verify selected runtime",
+        "VIXANA_CORE": "source and no-fit adapter prepared; verify protected runtime capability"
+      },
+      "B": {
+        "GAMA": "source-only dependency closure is blocked; isolated build/runtime evidence remains unresolved",
+        "H2O_AUTOML": "source-only Java/native and family-level objective evidence remain unresolved"
+      },
+      "C": {
+        "VIXANA_SEMANTIC": "active primary B0 adapter is not implemented; preserve as shadow work"
+      }
+    },
+    "protocol": {
+      "class_probability_contract": "adapters must emit source-order class labels and probability columns; custody and scorer reject reversal, omission, or unnormalized columns",
+      "core_policy": "raw source-ordered DataFrame is primary; one declared inner validation split for selection; optional preprocessing OOF mode must be selected before B0 and cannot be chosen from outcomes",
+      "optimization_vs_reported_score": "comparator search objective must be metric-aligned; every reported score is independently recomputed from held-out custody predictions",
+      "status": "RECOMMENDATION_UNAPPROVED",
+      "tasks": [
+        {
+          "class_order": [
+            "good",
+            "bad"
+          ],
+          "direction": "MAXIMIZE",
+          "metric": "roc_auc",
+          "positive_class": "bad",
+          "reason": "adverse credit outcome is the positive event; source class order remains good,bad and bad probability is column 1",
+          "task_id": 168757
+        },
+        {
+          "class_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "direction": "MINIMIZE",
+          "metric": "log_loss",
+          "reason": "multiclass log loss uses all seven probabilities in source order",
+          "task_id": 7593
+        },
+        {
+          "direction": "MINIMIZE",
+          "metric": "mean_absolute_error",
+          "reason": "continuous target scored on held-out predictions",
+          "task_id": 362423
+        }
+      ]
+    },
+    "resources": {
+      "engineering_smoke": {
+        "comparators": [
+          "VIXANA_CORE",
+          "TUNED_RF"
+        ],
+        "cpu_cores": 2,
+        "folds": 1,
+        "memory_limit_mb": 4096,
+        "parallelism": "one isolated comparator process at a time",
+        "purpose": "engineering capability only; no scientific comparison",
+        "tasks": 1,
+        "time_limit_seconds_per_fold": 300
+      },
+      "failure_policy": "one attempt, no silent retry; retry only with separately recorded infrastructure authorization; failed/timeout slots remain failures and are never imputed",
+      "pins": "source content, official split artifact, Python/platform, comparator build, adapter revision, configuration, and lock digests are required",
+      "scientific_b0_option": {
+        "accounting": "wall time, CPU seconds, peak RSS, retries, failures, and complete-slot status per slot",
+        "comparators": [
+          "VIXANA_CORE",
+          "TUNED_RF",
+          "FLAML",
+          "AUTOGLUON"
+        ],
+        "cpu_cores": 4,
+        "folds_per_task": 10,
+        "hardware": "same pinned Linux x86_64 host class and isolated environment per comparator",
+        "maximum_slots": 120,
+        "memory_limit_mb": 16384,
+        "parallelism": "serial slots or explicitly budgeted non-overlap",
+        "tasks": 3,
+        "time_limit_seconds_per_fold": 1800,
+        "worst_case_cpu_hours": 240.0
+      },
+      "seed_policy": "derive seed = SHA256('vixana-b0' || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32; root seed must be approved and recorded",
+      "status": "RECOMMENDATION_UNAPPROVED",
+      "stopping": "framework-specific stopping is allowed only when objective, time, memory, and worker limits are recorded; no post-hoc budget extension"
+    },
+    "statistics": {
+      "aggregation": "summarize fold scores within task first; retain per-fold values and aggregate task-level estimates",
+      "completeness": "report every task/comparator/repeat/fold slot, including timeout, failure, invalid output, and missing prediction receipts",
+      "limits": "three tasks cannot establish general superiority, LLM value, or broad AutoML conclusions",
+      "multiple_comparisons": "predeclare a limited primary family and correction or clearly label all exploratory contrasts",
+      "open_science_choices": [
+        "paired bootstrap versus corrected repeated-CV interval",
+        "practical-effect thresholds",
+        "multiplicity correction",
+        "failure sensitivity analysis"
+      ],
+      "pairing": "compare only paired results on identical official outer folds; ten folds are repeated partitions, not ten independent datasets",
+      "primary": "independent ROC-AUC, log-loss, and MAE recomputation from exact held-out prediction custody",
+      "status": "RECOMMENDATION_UNAPPROVED",
+      "uncertainty": "predeclare paired uncertainty intervals and a practical-effect threshold; retain descriptive diagnostics separately from inferential claims"
+    }
+  },
+  "requirements": [
+    {
+      "code": "TASK_SOURCE_SPLIT",
+      "evidence": {
+        "content_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
+        "loader_digest": "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
+      },
+      "message": "exact B0 task registry, source content, and official ten-fold correspondence are pinned",
+      "status": "PASS"
+    },
+    {
+      "code": "FEATURE_METADATA",
+      "evidence": "234d805e98562693bcbbcb7658de0fa15f8ae0811a4769f1a9b458fe9a75e746",
+      "message": "official feature metadata is bound to pinned ARFF names/order/types/domains/missing counts",
+      "status": "PASS"
+    },
+    {
+      "code": "METRIC_POSITIVE_CLASS",
+      "evidence": "owner_and_science_metric_approval_required",
+      "message": "metric policy and credit-g positive class are recommendations without Science approval",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
+      "evidence": {
+        "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
+        "runtime": "NOT_VERIFIED"
+      },
+      "message": "candidate source mappings exist, but selected runtime capability and objective-flow evidence are not verified",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "RESOURCE_SEED_POLICY",
+      "evidence": "approval_required",
+      "message": "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "RIGHTS_FORMAL_ADMISSION",
+      "evidence": "FORMAL_DATASET_ADMISSION_PENDING",
+      "message": "OpenML public labels are source evidence only; formal dataset admission is pending",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "PROTECTED_EXECUTION_AUTHORITY",
+      "evidence": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
+      "message": "protected execution authorization is absent",
+      "status": "BLOCKED"
+    },
+    {
+      "code": "WORKER_BOUNDARY",
+      "evidence": 0,
+      "message": "physical fit authority remains zero and this preflight has no worker launch path",
+      "status": "PASS"
+    },
+    {
+      "code": "PREDICTION_CUSTODY_SCORING",
+      "evidence": "SYNTHETIC_DEVELOPMENT_ONLY",
+      "message": "custody and independent scoring contracts exist but are synthetic/no-fit only",
+      "status": "PASS"
+    },
+    {
+      "code": "FAILURE_RECEIPTS",
+      "evidence": "NO_RUNTIME_RECEIPTS",
+      "message": "failure receipt schema is available for future runtime slots; no runtime receipts exist",
+      "status": "PASS"
+    },
+    {
+      "code": "OWNER_SCIENCE_APPROVALS",
+      "evidence": {
+        "owner": null,
+        "science": null
+      },
+      "message": "no verified owner and independent Science approvals are attached",
+      "status": "BLOCKED"
+    }
+  ],
+  "schema": "vixana.stage3.b0-first-fit-readiness/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "worker_launch_allowed": false
+}
