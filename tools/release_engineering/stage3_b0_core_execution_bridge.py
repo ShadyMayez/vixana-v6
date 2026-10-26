@@ -35,7 +35,7 @@ from tools.release_engineering.stage3_b0_resource_qualification import SOURCE_FI
 
 SCHEMA = "vixana.stage3.b0-core-execution-bridge/1"
 PREFLIGHT_SCHEMA = "vixana.stage3.b0-core-first-fit-final-preflight/1"
-SMOKE_PLAN_DIGEST = "0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab"
+SMOKE_PLAN_DIGEST = "30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905"
 PHYSICAL_FIT_AUTHORITY = 0
 ROOT = Path(__file__).resolve().parents[2]
 COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
@@ -197,8 +197,8 @@ class CoreExecutionBridge:
                                             protected_host_status: str,
                                             resource_policy: Mapping[str, object]) -> dict[str, object]:
         """Check declared prerequisites as source references, never authenticate them."""
-        if root_seed is None or type(root_seed) is not int or root_seed < 0:
-            raise BenchmarkContractError("approved root seed is required before authorized execution")
+        if type(root_seed) is not int or root_seed != self.smoke_plan["seed_policy"]["root_seed"]:
+            raise BenchmarkContractError("root seed must match the owner-selected smoke plan")
         if dataset_status != "FORMALLY_ADMITTED":
             raise BenchmarkContractError("formal dataset admission is required before execution")
         if gate6_authorization_status != "AUTHORIZED":
@@ -213,6 +213,7 @@ class CoreExecutionBridge:
             "bridge_digest": self.digest,
             "input_reference_digest": canonical_digest(verified),
             "root_seed": root_seed,
+            "derived_slot_seed": self.smoke_plan["seed_policy"]["derived_slot_seed"],
             "dataset_status": dataset_status,
             "gate6_authorization_status": gate6_authorization_status,
             "protected_host_status": protected_host_status,
@@ -274,6 +275,7 @@ class CoreExecutionBridge:
 def build_final_preflight(*, bridge: CoreExecutionBridge,
                           compatibility_digest: str) -> dict[str, object]:
     """Produce the single deterministic Core first-fit blocker report."""
+    verify_credit_g_smoke_plan(dict(bridge.smoke_plan))
     _digest(compatibility_digest, "compatibility evidence")
     try:
         compatibility = json.loads(COMPATIBILITY_EVIDENCE.read_text(encoding="utf-8"))
@@ -388,6 +390,16 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         raise BenchmarkContractError("protected B0 path source is unavailable") from exc
     if not sources_match:
         raise BenchmarkContractError("protected B0 path source drifted")
+    reference = bridge.reference()
+    expected_source_sha256 = {
+        path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        for path in _PRODUCTION_HANDOFF_SOURCES
+    }
+    if (type(reference) is not dict
+            or reference.get("smoke_plan_digest") != SMOKE_PLAN_DIGEST
+            or reference.get("production_source_sha256") != expected_source_sha256
+            or bridge.digest != canonical_digest(reference)):
+        raise BenchmarkContractError("Core bridge source identity is stale or invalid")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -396,7 +408,8 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "proposed_task": dict(bridge.smoke_plan["task"]),
         "official_fold": dict(bridge.smoke_plan["official_fold"]),
         "proposed_resource_policy": dict(bridge.smoke_plan["resource_policy"]),
-        "root_seed": None,
+        "root_seed": bridge.smoke_plan["seed_policy"]["root_seed"],
+        "derived_slot_seed": bridge.smoke_plan["seed_policy"]["derived_slot_seed"],
         "bridge_digest": bridge.digest,
         "compatibility_evidence_digest": compatibility_digest,
         "disposable_resource_qualification_digest": resource["digest"],
@@ -421,15 +434,15 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "NOT_REQUIRED_FOR_ENGINEERING_ONLY_SCOPE_REQUIRED_FOR_SCIENTIFIC_CLAIMS",
-            "owner_approval": "SCOPE_APPROVED_ROOT_SEED_AND_RESOURCE_POLICY_PENDING",
+            "owner_approval": "SCOPE_AND_SEED_APPROVED_RESOURCE_POLICY_PENDING",
             "protected_host_qualification": "DIRECT_GATE6_PROTECTED_PATH_UNQUALIFIED",
             "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
         },
         "remaining_blockers": [
-            "formal_dataset_admission", "approved_root_seed_and_registered_resource_policy",
-            "owner_protocol_decision_before_scientific_claims",
+            "formal_dataset_admission", "registered_resource_policy",
             "protected_gate6_authorization", "protected_host_qualification",
             "protected_runtime_integration_verification",
+            "authenticated_real_prediction_truth_custody_and_independent_scoring",
             "protected_process_resource_enforcement_qualification",
             "cross_process_serial_execution_qualification",
             "protected_worker_credential_isolation_qualification",
@@ -443,7 +456,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "source": "docs/benchmark/stage3_b0_protected_path_decision.json",
             "status": "DIRECT_GATE6_HOST_PATH_UNQUALIFIED",
         },
-        "bridge_reference": bridge.reference(),
+        "bridge_reference": reference,
     }
     payload["digest"] = canonical_digest(payload)
     return payload

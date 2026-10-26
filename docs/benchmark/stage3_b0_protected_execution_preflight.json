@@ -1,5 +1,5 @@
 {
-  "base_preflight_digest": "12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017",
+  "base_preflight_digest": "de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a",
   "checks": [
     {
       "code": "GATE6_AUTHORIZATION",
@@ -45,12 +45,12 @@
     "test_source_sha256": "cd6f3522c813208b9942ddecc8660c1f7505b42c879462984b343aecab36767f",
     "unprotected_behavior": "FAIL_CLOSED_WITHOUT_PARENT_MUTATION"
   },
-  "digest": "1803bf41b6249f44fce1211151a0eb30d6e5d106116005e544af0334823addc6",
+  "digest": "3df990e239259945f66dae397bae2c88394461b528d7a3fe8ebb15b7f2c4ef5d",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "future_path": [
     {
       "stage": "approved_b0_plan",
-      "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES"
+      "status": "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES"
     },
     {
       "stage": "admitted_dataset",
@@ -94,7 +94,7 @@
   "runtime_qualification_digest": "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd",
   "schema": "vixana.stage3.b0-protected-execution-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
-  "smoke_plan_digest": "0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab",
+  "smoke_plan_digest": "30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905",
   "status": "BLOCKED_PROTECTED_EXECUTION_NOT_AUTHORIZED",
   "worker_launch_allowed": false
 }

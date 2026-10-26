@@ -15,7 +15,7 @@
     }
   ],
   "dataset_content_access_allowed": false,
-  "digest": "0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab",
+  "digest": "30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "fit_allowed": false,
   "official_fold": {
@@ -46,8 +46,9 @@
     "fit_coordinates_per_slot": 17,
     "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
     "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
-    "root_seed": null,
-    "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+    "root_seed": 42,
+    "root_seed_decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+    "root_seed_status": "OWNER_SELECTED",
     "status": "OWNER_APPROVED_SCOPE_ONLY"
   },
   "physical_fit_authority": 0,
@@ -62,11 +63,14 @@
   },
   "schema": "vixana.stage3.b0-credit-g-engineering-smoke/1",
   "seed_policy": {
-    "derivation": "SHA256(vixana-b0 || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32",
-    "root_seed": null,
-    "status": "REQUIRES_OWNER_APPROVAL"
+    "derivation": "SHA-256 first four digest bytes as unsigned big-endian integer",
+    "derived_slot_seed": 999734655,
+    "encoding": "compact ASCII JSON array [rule, task_id, comparator, repeat, fold, root_seed]",
+    "root_seed": 42,
+    "rule": "vixana-b0/credit-g-slot-seed/1",
+    "status": "OWNER_SELECTED"
   },
-  "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
+  "status": "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES",
   "task": {
     "class_order": [
       "good",

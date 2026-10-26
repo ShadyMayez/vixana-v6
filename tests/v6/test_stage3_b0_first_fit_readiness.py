@@ -89,9 +89,9 @@ class FirstFitReadinessTests(unittest.TestCase):
         self.assertEqual(report["physical_fit_authority"], 0)
         self.assertFalse(report["worker_launch_allowed"])
         self.assertEqual(report["scientific_execution"], "NOT_PERFORMED")
-        self.assertEqual({item["code"] for item in report["blockers"]}, {"COMPARATOR_OBJECTIVE_CAPABILITY", "RESOURCE_SEED_POLICY", "RIGHTS_FORMAL_ADMISSION", "PROTECTED_EXECUTION_AUTHORITY"})
+        self.assertEqual({item["code"] for item in report["blockers"]}, {"COMPARATOR_OBJECTIVE_CAPABILITY", "RESOURCE_SEED_POLICY", "RIGHTS_FORMAL_ADMISSION", "PROTECTED_EXECUTION_AUTHORITY", "PREDICTION_CUSTODY_SCORING"})
         self.assertEqual(report["approval_fields"]["owner_engineering_scope"]["status"], "OWNER_APPROVED_SCOPE_ONLY")
-        self.assertIsNone(report["approval_fields"]["owner_engineering_scope"]["root_seed"])
+        self.assertEqual(report["approval_fields"]["owner_engineering_scope"]["root_seed"], 42)
         self.assertEqual(next(item for item in report["requirements"] if item["code"] == "SCIENCE_PROTOCOL_APPROVAL")["status"], "NOT_REQUIRED_FOR_ENGINEERING_SMOKE")
 
     def test_forged_approvals_and_synthetic_promotion_do_not_clear_preflight(self):
@@ -103,6 +103,15 @@ class FirstFitReadinessTests(unittest.TestCase):
         forged["digest"] = canonical_digest({k: v for k, v in forged.items() if k != "digest"})
         with self.assertRaises(BenchmarkContractError):
             build_first_fit_preflight(feature_metadata=forged)
+
+    def test_returned_approval_mutation_cannot_change_future_preflights(self):
+        report = build_first_fit_preflight()
+        expected_digest = report["digest"]
+        report["approval_fields"]["owner_engineering_scope"]["root_seed"] = 43
+        report["approval_fields"]["owner_engineering_scope"]["fit_coordinates_include"].clear()
+        rebuilt = build_first_fit_preflight()
+        self.assertEqual(rebuilt["digest"], expected_digest)
+        self.assertEqual(rebuilt["approval_fields"]["owner_engineering_scope"]["root_seed"], 42)
 
     def test_recommendations_keep_unresolved_candidates_and_three_task_limits(self):
         rec = comparator_recommendation()

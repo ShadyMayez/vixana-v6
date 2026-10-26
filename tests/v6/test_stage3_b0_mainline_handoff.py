@@ -91,7 +91,7 @@ def _b0_contract(policy: ResourceExecutionPolicy) -> tuple[B0CoreHandoff, Simple
         outer_train_ordered_rows_digest=canonical_digest({"rows": tuple(f"train_{i}" for i in range(900))}),
         outer_evaluation_ordered_rows_digest=canonical_digest({"rows": tuple(f"eval_{i}" for i in range(100))}),
     )
-    root = 42  # Synthetic fixture only; no owner-approved root seed exists.
+    root = 42  # Synthetic fixture; this value also matches the owner-selected smoke seed.
     contract = B0CoreHandoff(
         root_seed=root,
         derived_seed=derive_b0_slot_seed(root, task_id=168757, comparator="VIXANA_CORE", repeat=0, fold=0),

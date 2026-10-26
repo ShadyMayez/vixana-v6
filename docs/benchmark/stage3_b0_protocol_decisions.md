@@ -175,23 +175,27 @@ flow is unverified.
 
 The exact engineering smoke proposal is
 [`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
-digest `0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`.
+digest `30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905`.
 It binds credit-g task 168757 / dataset 31, official repeat 0 / fold 0, ROC-AUC,
 `bad` as positive class, source order `good,bad`, raw Core preprocessing, the
 declared single-inner-validation Core characteristic, two cores, 4096 MiB, 300
-seconds, serial execution, one attempt, and no automatic retry. The root seed
-is pending approval. The plan is explicitly proposed and fit-disabled.
+seconds, serial execution, one attempt, and no automatic retry. The owner
+selected root seed 42, giving derived slot seed 999734655. Scope and seed are
+approved for the engineering smoke; the plan remains fit-disabled.
 
 The no-fit Gate 6 integration trace is
 [`stage3_b0_protected_execution_preflight.json`](stage3_b0_protected_execution_preflight.json),
-digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
+digest `3df990e239259945f66dae397bae2c88394461b528d7a3fe8ebb15b7f2c4ef5d`.
 It confirms the source path for admission/custody, authority, worker, Core
 adapter, scoring, and receipts, while retaining blockers for formal admission,
 registered resource policy, protected authorization, prediction provenance,
 runtime receipts, and deferred native host qualification. Physical fit
 authority remains zero.
 
-### Decisions requested from the owner and independent Science reviewer
+### Historical decisions requested from the owner and independent Science reviewer
+
+The Core-only engineering scope and root seed 42 have since been selected by
+the owner. The broader scientific decisions below remain proposals for review.
 
 1. Confirm ROC-AUC, log loss, and MAE as the three proposed primary objectives;
    confirm `bad` and source-ordered probabilities for credit-g; and decide the

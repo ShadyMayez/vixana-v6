@@ -19,14 +19,14 @@
 
 The metric, class, selection, and comparator recommendations for scientific B0
 remain unapproved. The owner approved this narrower engineering-smoke scope;
-the root seed remains unset, and this decision does not approve scientific
+root seed 42 is recorded, and this decision does not approve scientific
 claims or the full B0 protocol.
 
 ## Required external decisions
 
 1. Independent Science metric, eligibility, class-probability, Core-selection,
    and exclusion review.
-2. Owner root-seed selection before authorization. The Core-only scope is
+2. Owner decision on the 17-fit resource allocation and registration. The Core-only scope is
    approved; proposed resource limits are 2 CPU, 4096 MiB, and 300 seconds per
    complete slot, one attempt, pending registered Gate 6 policy.
 3. Formal rights/admission authority for credit-g before any content access.
@@ -46,7 +46,7 @@ the dataset or authorize Gate 6 execution:
   fit coordinates;
 - 2 CPU cores, 4096 MiB, 300 seconds per comparator/fold;
 - one attempt, no automatic retry;
-- approved root seed recorded before launch;
+- owner-selected root seed 42; derived slot seed 999734655;
 - Core raw preprocessing and single-inner-validation selection;
 - ROC-AUC with `bad` positive and source probability order `good,bad`;
 - independent held-out prediction custody, scorer recomputation, and terminal
@@ -54,15 +54,15 @@ the dataset or authorize Gate 6 execution:
 
 The exact machine-readable plan is
 [`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
-digest `0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`.
+digest `30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905`.
 Approval of this smoke is not approval of the three-task scientific B0 pilot.
 
 ## One next step
 
-After the owner records the seed, data admission is complete,
-the protected host is qualified, and Gate 6 registers matching resource and
-authority records, perform **one protected credit-g fold-0 Core smoke attempt** through the existing custody → worker → adapter → held-out prediction
-→ independent scorer → receipt path; stop and report the first terminal result.
+Implement and verify authenticated real prediction/truth custody, independent
+scoring and terminal receipt integration. After that path, data admission,
+host qualification and matching Gate 6 registrations are complete, the owner
+can separately authorize one protected credit-g fold-0 Core attempt.
 
 ## Core execution bridge status
 
@@ -118,7 +118,7 @@ authority records, perform **one protected credit-g fold-0 Core smoke attempt** 
   historical candidate pin unchanged. The new no-fit source identity is
   [`stage3_b0_core_production_candidate.json`](stage3_b0_core_production_candidate.json);
   it is review-required and does not establish runtime qualification.
-- Remaining decisions: formal dataset admission, approved root seed, Science,
+- Remaining decisions: formal dataset admission, the resource allocation, Science for scientific claims,
   owner, protected host qualification, and Gate 6 authorization. The proposed
   owner-approved authoritative smoke plan contains Core only. Tuned RF remains
   a candidate for later protocols, not this smoke.
@@ -141,7 +141,7 @@ authority records, perform **one protected credit-g fold-0 Core smoke attempt** 
   this one-fold engineering scope and excludes Tuned RF from this smoke. It
   retains Core source identity review, full objective-flow qualification,
   dataset admission, protected-host qualification, Gate 6 registration,
-  held-out custody, and scoring blockers. The seed remains unset.
+  held-out custody, and scoring blockers. Root seed 42 is recorded.
 - Tuned RF remains a candidate for a later protocol. This scope decision does
   not approve scientific B0 or make a comparative-performance claim.
 
@@ -158,17 +158,16 @@ The machine-readable plan records the owner decision at the current digest.
 For clarity, one Core comparator/fold slot runs the registered Core Mainline
 plan of 17 planned fit coordinates (search and locked refit); it is not one
 single estimator fit. The owner accepted this meaning and scope for engineering
-diagnostics only. The root seed
-and concrete resource-policy digest remain pending and are never supplied by
-fallback defaults.
+diagnostics only. The owner selected root seed 42; the concrete resource-policy
+digest remains pending and is never supplied by a fallback default.
 ## Current runtime records
 
 - Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
   `6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd`.
 - First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
-  `12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017`.
+  `de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a`.
 - Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
-  digest `1803bf41b6249f44fce1211151a0eb30d6e5d106116005e544af0334823addc6`.
+  digest `3df990e239259945f66dae397bae2c88394461b528d7a3fe8ebb15b7f2c4ef5d`.
 - The earlier bridge preflight is preserved at digest
   `482746b122642429ebb5006c47eb5faac0bbfc21d2db4b2c9adb79ac690bf25f` as
   historical evidence. Its embedded protected-resource source hash predates
@@ -180,7 +179,7 @@ The current Core production candidate identity is recorded at
 It binds the 25-package Core execution scope and 40-file source closure. Its
 status remains identity-bound and review-required. The locked no-fit probe
 verifies adapter construction and the synthetic scorer kernel, but it does not
-qualify full worker/objective flow or a protected host. The source-level Gate 6 bridge exists, but the proposed resource policy, root
-seed, protected host boundary, rights/admission, Science and owner approvals,
-and genuine registered workload authorization are still unresolved. The local
+qualify full worker/objective flow or a protected host. The source-level Gate 6 bridge exists, but the proposed resource policy,
+protected host boundary, rights/admission, real independent scoring, and
+genuine registered workload authorization are still unresolved. The local
 broker socket's historical SELinux creation denial remains unresolved.

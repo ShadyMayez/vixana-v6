@@ -1,8 +1,8 @@
 {
   "b0_execution_path": "V6MainlineOrchestrator > registered Gate 6 > ScriptedSubprocessCoordinator > CgroupV2Attempt + Gate6SlotReservation > protected worker",
   "bridge_wheel_fixtures": "EIGHT_SKIPS_IGNORED_WHEELS_ABSENT",
-  "digest": "d92378774888547fa1dcfe38af9d56cf4f23abc62d5100ce2a72832164b27d31",
-  "historical_preflight_sha256": "570d7d9fc3b99e732562248d9a2625fcc593e2750a0d3e84a71c3d90f6e81778",
+  "digest": "117733400707d03de1a8d6a5137a39ca50662a4facea9417b3e6666f15d0db0d",
+  "historical_preflight_sha256": "09d07423c2c7ad5137023738c7315fda86be0178fe7f8e1eee75cb883ce34887",
   "historical_source_pins_reusable": false,
   "legacy_mainline_tests": "PASS_11_TESTS_REGISTERED_TEST_HANDOFF_NO_FIT_DOUBLE",
   "physical_fit_authority": 0,
@@ -17,11 +17,10 @@
     "owner_security_approval_and_real_protected_no_fit_host_qualification",
     "production_pids_max_policy_approval",
     "formal_dataset_admission",
-    "approved_root_seed_and_17_fit_budget",
-    "independent_science_review_before_scientific_claims",
-    "owner_root_seed_and_registered_resource_policy",
+    "approved_17_fit_budget_allocation",
+    "registered_resource_policy",
     "genuine_registered_Gate6_workload_authorization",
-    "prediction_custody_and_scoring_authority"
+    "authenticated_real_prediction_truth_custody_and_independent_scoring"
   ],
   "schema": "vixana.stage3.b0-direct-gate6-current-preflight/1",
   "scientific_execution": "NOT_PERFORMED",

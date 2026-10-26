@@ -49,11 +49,10 @@ def build() -> dict[str, object]:
             "owner_security_approval_and_real_protected_no_fit_host_qualification",
             "production_pids_max_policy_approval",
             "formal_dataset_admission",
-            "approved_root_seed_and_17_fit_budget",
-            "independent_science_review_before_scientific_claims",
-            "owner_root_seed_and_registered_resource_policy",
+            "approved_17_fit_budget_allocation",
+            "registered_resource_policy",
             "genuine_registered_Gate6_workload_authorization",
-            "prediction_custody_and_scoring_authority",
+            "authenticated_real_prediction_truth_custody_and_independent_scoring",
         ],
     }
     record["digest"] = canonical_digest(record)

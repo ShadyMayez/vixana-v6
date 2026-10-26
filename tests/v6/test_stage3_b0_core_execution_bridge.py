@@ -5,6 +5,7 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 import numpy as np
@@ -30,6 +31,28 @@ from tests.v6 import test_stage3_b0_prediction_custody as custody_fixture
 ROOT = Path(__file__).resolve().parents[2]
 WHEELS = ROOT / "artifacts/stage3_b0_dependency_closure/wheels"
 CORE_SOURCE = ROOT / "docs/benchmark/stage3_b0_environments/core"
+
+
+def test_reference_checks_selected_seed_without_creating_authority():
+    bridge = SimpleNamespace(
+        smoke_plan=build_credit_g_smoke_plan(), digest="a" * 64,
+        adapter=SimpleNamespace(future_input_reference=lambda refs, task_spec: dict(refs)),
+        task_spec=object(),
+    )
+    kwargs = {
+        "input_reference": {"fixture": "no-fit"}, "dataset_status": "FORMALLY_ADMITTED",
+        "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "READY",
+        "resource_policy": {"cpu_cores": 2, "memory_limit_mb": 4096,
+                            "time_limit_seconds": 300, "parallelism": "serial",
+                            "attempts_per_slot": 1, "automatic_retry": False},
+    }
+    for wrong_seed in (None, 43, True):
+        with unittest.TestCase().assertRaises(BenchmarkContractError):
+            CoreExecutionBridge.prepare_future_authorized_reference(bridge, root_seed=wrong_seed, **kwargs)
+    result = CoreExecutionBridge.prepare_future_authorized_reference(bridge, root_seed=42, **kwargs)
+    assert result["derived_slot_seed"] == 999734655
+    assert result["physical_fit_authority"] == 0
+    assert result["execution_status"] == "SOURCE_IMPLEMENTED_REFERENCE_ONLY_PROTECTED_RUNTIME_PENDING"
 
 
 @unittest.skipUnless(WHEELS.is_dir(), "ignored wheel bytes unavailable")
@@ -89,9 +112,9 @@ class CoreExecutionBridgeTests(unittest.TestCase):
         refs = self.future_input()
         for kwargs in (
             {"root_seed": None, "dataset_status": "FORMALLY_ADMITTED", "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "READY"},
-            {"root_seed": 11, "dataset_status": "PENDING", "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "READY"},
-            {"root_seed": 11, "dataset_status": "FORMALLY_ADMITTED", "gate6_authorization_status": "PENDING", "protected_host_status": "READY"},
-            {"root_seed": 11, "dataset_status": "FORMALLY_ADMITTED", "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "PENDING"},
+            {"root_seed": 42, "dataset_status": "PENDING", "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "READY"},
+            {"root_seed": 42, "dataset_status": "FORMALLY_ADMITTED", "gate6_authorization_status": "PENDING", "protected_host_status": "READY"},
+            {"root_seed": 42, "dataset_status": "FORMALLY_ADMITTED", "gate6_authorization_status": "AUTHORIZED", "protected_host_status": "PENDING"},
         ):
             with self.subTest(kwargs=kwargs), self.assertRaises(BenchmarkContractError):
                 self.bridge.prepare_future_authorized_reference(
@@ -101,13 +124,13 @@ class CoreExecutionBridgeTests(unittest.TestCase):
                     }, **kwargs)
         with self.assertRaises(BenchmarkContractError):
             self.bridge.prepare_future_authorized_reference(
-                input_reference=refs, root_seed=11, dataset_status="FORMALLY_ADMITTED",
+                input_reference=refs, root_seed=42, dataset_status="FORMALLY_ADMITTED",
                 gate6_authorization_status="AUTHORIZED", protected_host_status="READY",
                 resource_policy={"cpu_cores": 2})
 
     def test_future_reference_is_still_reference_only_when_ready(self):
         result = self.bridge.prepare_future_authorized_reference(
-            input_reference=self.future_input(), root_seed=11,
+            input_reference=self.future_input(), root_seed=42,
             dataset_status="FORMALLY_ADMITTED", gate6_authorization_status="AUTHORIZED",
             protected_host_status="READY", resource_policy={
                 "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
@@ -206,11 +229,7 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
         compatibility = json.loads((ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json").read_text())
 
         class BridgeProxy:
-            smoke_plan = {
-                "task": final["proposed_task"],
-                "official_fold": final["official_fold"],
-                "resource_policy": final["proposed_resource_policy"],
-            }
+            smoke_plan = build_credit_g_smoke_plan()
             digest = final["bridge_digest"]
 
             def reference(self):
@@ -218,6 +237,14 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
 
         rebuilt = build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
         self.assertEqual(final, rebuilt)
+        stale = json.loads(json.dumps(final["bridge_reference"]))
+        stale["production_source_sha256"]["backend/automl/v6/gate6_worker.py"] = "0" * 64
+        class StaleBridgeProxy(BridgeProxy):
+            digest = canonical_digest(stale)
+            def reference(self):
+                return stale
+        with self.assertRaisesRegex(BenchmarkContractError, "bridge source identity"):
+            build_final_preflight(bridge=StaleBridgeProxy(), compatibility_digest=compatibility["digest"])
         resource = json.loads((ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json").read_text())
         self.assertEqual(resource["status"], "DISPOSABLE_NO_FIT_PASS")
         self.assertEqual(resource["source_sha256"]["backend/automl/v6/gate6_os_resources.py"],

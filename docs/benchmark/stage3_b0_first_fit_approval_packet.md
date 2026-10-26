@@ -12,7 +12,7 @@ still require independent Science review and a separately approved protocol.
 The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
 Its current digest is
-`12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017`.
+`de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a`.
 
 The Core Mainline handoff contract has now been tightened in source and
 synthetic tests. A current no-fit candidate identity binds the selected
@@ -85,7 +85,7 @@ recommendation, not a post-hoc outcome selection.
 
 The approved first step is one Core-only engineering smoke on one official task
 and fold, with the exact 17 Core fit coordinates recorded. The owner has recorded
-the scope decision; the owner must still select a root seed. This is an engineering capability check, not a
+the scope decision and selected root seed 42. This is an engineering capability check, not a
 scientific comparison against established AutoML systems. The full B0 protocol
 and any scientific interpretation remain subject to independent Science review. After runtime
 qualification and approvals, the complete B0 pilot may use the four A
@@ -100,8 +100,8 @@ Semantic remain explicit later candidates and are not silently deleted.
 - **Owner-approved Core engineering smoke:** credit-g task 168757 / dataset 31,
   repeat 0 / fold 0, one Core slot (17 registered fit coordinates), serial
   execution, one attempt, with proposed limits of 2 CPU, 4096 MiB, and 300
-  seconds per complete slot. The scope is approved; the root seed remains unset
-  and the proposed limits await registration as a Gate 6 resource policy. The result can
+  seconds per complete slot. The scope and root seed 42 are approved; the
+  proposed limits await registration as a Gate 6 resource policy. The result can
   support engineering capability diagnostics only.
 - **Scientific B0 option:** three tasks × ten folds × four A candidates = 120
   slots; 1,800 seconds per fold, 16 GiB, four cores, serial slots or explicitly
@@ -143,8 +143,7 @@ AutoML conclusions.
 4. Resource ceiling, hardware parity, seed, stopping, retry, and failure policy.
 5. Verified runtime capability evidence, including protected worker boundary,
    custody, independent scoring, and failure receipts.
-6. For the approved engineering smoke, the owner must still select a root seed;
-   formal dataset admission, a registered Gate 6 resource policy, protected-host
+6. For the approved engineering smoke, formal dataset admission, a registered Gate 6 resource policy, protected-host
    qualification, and separate workload authorization naming the exact plan,
    task, comparator, fold, environment, budget, and scope remain required.
    Independent Science approval is required before scientific interpretation
@@ -157,7 +156,7 @@ requirements.
 
 | Decision | Required value | Current value |
 |---|---|---|
-| Owner engineering-smoke scope | Owner decision bound to exact scope | `APPROVED_OPTION_B_CORE_ONLY`; seed pending |
+| Owner engineering-smoke scope | Owner decision bound to exact scope | `APPROVED_OPTION_B_CORE_ONLY`; root seed 42 |
 | Owner scientific protocol decision | Signed owner reference bound to scientific packet digest | `PENDING` |
 | Independent Science decision | Required before scientific B0 claims | `PENDING` (not required for engineering-only label) |
 | Dataset rights/admission | Formal admission evidence for all three tasks | `PENDING` |
@@ -167,12 +166,13 @@ requirements.
 
 ## 8. Exact blockers to the first engineering fit
 
-The refreshed deterministic preflight reports four engineering-smoke blockers:
-Core runtime/objective-flow qualification, root seed and registered resource
-policy, formal dataset rights/admission, and protected execution authority.
+The refreshed deterministic preflight reports five engineering-smoke blockers:
+Core runtime/objective-flow qualification, a registered resource policy, formal
+dataset rights/admission, protected execution authority, and authenticated real
+prediction/truth custody with independent scoring.
 Science review is not required for the engineering-only label; it remains
 required before scientific claims or the full B0 protocol. The owner has
-recorded the scope and metric/class contract, while seed/resource registration,
+recorded the scope and metric/class contract, while resource registration,
 full runtime objective-flow qualification, admission, host qualification, and
 Gate 6 workload authorization remain hard gates. Physical fit authority remains
 zero.
@@ -219,11 +219,11 @@ run.
 Current records: runtime qualification digest
 `6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd`;
 first-fit preflight digest
-`12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017`;
+`de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a`;
 protected execution preflight digest
-`1803bf41b6249f44fce1211151a0eb30d6e5d106116005e544af0334823addc6`.
+`3df990e239259945f66dae397bae2c88394461b528d7a3fe8ebb15b7f2c4ef5d`.
 The first-fit smoke-plan digest remains
-`0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`.
+`30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905`.
 
 ## 11. Direct Gate 6 host probe follow-up
 
@@ -250,8 +250,8 @@ The owner-approved engineering smoke is one official credit-g fold
 rows) for Core only, covering all 17 registered Core fit coordinates. The
 proposed envelope is 2 CPU, 4096 MiB, 300 seconds per complete slot, serial
 execution, one attempt, no automatic retry, raw Core preprocessing, ROC-AUC,
-source class order `good,bad`, and `bad` as the positive class. The root seed
-remains unset pending owner selection. Dataset admission, complete
+source class order `good,bad`, and `bad` as the positive class. The owner selected
+root seed 42 (derived slot seed 999734655). Dataset admission, complete
 worker objective-flow qualification, protected-host qualification, registered
 Gate 6 resource policy and workload authority, prediction custody, independent
 scoring, and a terminal receipt remain required before any fit. This lane is
@@ -260,7 +260,7 @@ performance.
 
 The existing Gate 6 path is traced without constructing authority or launching
 the worker. The current authoritative smoke plan now records the owner-approved Core-only
-scope; its digest is `0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`. Formal dataset
+scope; its digest is `30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905`. Formal dataset
 admission, a registered resource policy, real workload authorization, protected
 custody, genuine held-out predictions, independent scoring, and runtime
 receipts remain unresolved. Native Fedora and
@@ -270,7 +270,7 @@ SELinux qualification remains a separate deferred Stage 2 boundary.
 
 The Core-only bridge now binds a complete no-fit source contract and synthetic custody rehearsal.
 The bridge binds the exact credit-g smoke-plan digest
-`0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab3`, the
+`30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905`, the
 Core B0 adapter, `TaskSpec` (`good,bad`, `bad` positive class), the existing
 `V6MainlineOrchestrator.run_pipeline` integration point, the existing Gate 6
 `RealWorkerFitRequest` contract, prediction/truth custody, independent
@@ -304,16 +304,16 @@ non-ready protected host, budget mismatch, wrong class order, and terminal
 success claims for failure/timeout evidence. Synthetic evidence remains
 `SYNTHETIC_DEVELOPMENT_ONLY`, with physical fit authority zero.
 
-The final machine-readable Core preflight is
-`stage3_b0_core_first_fit_final_preflight.json`, digest
-`c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
+The historical Core preflight at this stage had digest
+`c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`;
+the current Core preflight is `stage3_b0_core_first_fit_final_preflight.json`.
 It classifies synthetic contracts as `TECHNICALLY_COMPLETE_WITHIN_SCOPE`, overall status as `BLOCKED_FIRST_FIT_AUTHORIZATION`, and retains
 `RUNTIME_VERIFICATION_PENDING`, `FORMAL_ADMISSION_PENDING`,
 `SCIENCE_APPROVAL_PENDING`, `OWNER_APPROVAL_PENDING`,
 `PROTECTED_HOST_QUALIFICATION_PENDING`, and
 `PHYSICAL_FIT_AUTHORITY_ZERO`.
 
-Source review found a specific production handoff still missing. Mainline
+Historical source review found a production handoff that was subsequently repaired in commit `1a4c258`. At that time Mainline
 currently inserts `WorkloadAuthorization` and `ExecutionCommitment` into Gate 6
 private maps, uses a default 4-thread / 8-GiB / 600-second policy and a
 4-thread worker request, uses fixed seed `20260922`, and returns

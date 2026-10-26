@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from copy import deepcopy
 from pathlib import Path
 import re
 from typing import Mapping
 
 from backend.automl.v6.canonical import canonical_digest
+from backend.automl.v6.stage3_b0_mainline_handoff import B0_SEED_RULE, derive_b0_slot_seed
 from tools.release_engineering.stage3_b0_first_fit_readiness import (
     CONTENT_DIGEST,
     LOADER_DIGEST,
@@ -146,9 +148,9 @@ def build_credit_g_smoke_plan() -> dict[str, object]:
     """Return the exact proposed one-task, one-fold engineering smoke plan."""
     payload: dict[str, object] = {
         "schema": SMOKE_SCHEMA,
-        "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
+        "status": "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES",
         "purpose": "ENGINEERING_CAPABILITY_ONLY_NO_SCIENTIFIC_COMPARISON",
-        "owner_scope_decision": OWNER_ENGINEERING_SMOKE_DECISION,
+        "owner_scope_decision": deepcopy(OWNER_ENGINEERING_SMOKE_DECISION),
         "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         "fit_allowed": False,
         "dataset_content_access_allowed": False,
@@ -193,9 +195,12 @@ def build_credit_g_smoke_plan() -> dict[str, object]:
             "automatic_retry": False,
         },
         "seed_policy": {
-            "root_seed": None,
-            "status": "REQUIRES_OWNER_APPROVAL",
-            "derivation": "SHA256(vixana-b0 || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32",
+            "root_seed": 42,
+            "status": "OWNER_SELECTED",
+            "rule": B0_SEED_RULE,
+            "encoding": "compact ASCII JSON array [rule, task_id, comparator, repeat, fold, root_seed]",
+            "derivation": "SHA-256 first four digest bytes as unsigned big-endian integer",
+            "derived_slot_seed": derive_b0_slot_seed(42, task_id=168757, comparator="VIXANA_CORE", repeat=0, fold=0),
         },
         "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
     }
@@ -211,15 +216,15 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
     if canonical_digest({key: value for key, value in plan.items() if key != "digest"}) != expected["digest"]:
         _fail("credit-g smoke plan differs from the exact proposed identity")
     if (plan.get("physical_fit_authority") != 0 or plan.get("fit_allowed") is not False
-            or plan.get("status") != "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES"):
+            or plan.get("status") != "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES"):
         _fail("smoke plan cannot authorize fitting")
     decision = plan.get("owner_scope_decision")
     if (type(decision) is not dict
             or decision.get("decision") != "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE"
             or decision.get("status") != "OWNER_APPROVED_SCOPE_ONLY"
             or decision.get("fit_authority_granted") is not False
-            or decision.get("root_seed") is not None
-            or decision.get("root_seed_status") != "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION"
+            or decision.get("root_seed") != 42
+            or decision.get("root_seed_status") != "OWNER_SELECTED"
             or decision.get("resource_ceiling_status") != "PROPOSED_PENDING_REGISTERED_GATE6_POLICY"):
         _fail("owner scope decision is stale or overclaims fit approval")
     task = plan.get("task")
@@ -242,8 +247,9 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
                 "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
                 "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
             }
-            or plan["seed_policy"].get("root_seed") is not None):
-        _fail("owner-approved Core-only scope, proposed limits, or pending seed changed")
+            or plan["seed_policy"].get("root_seed") != 42
+            or plan["seed_policy"].get("derived_slot_seed") != derive_b0_slot_seed(42, task_id=168757, comparator="VIXANA_CORE", repeat=0, fold=0)):
+        _fail("owner-approved Core-only scope, proposed limits, or selected seed changed")
     return json.loads(json.dumps(plan, sort_keys=True))
 
 
@@ -522,7 +528,7 @@ def build_protected_execution_preflight() -> dict[str, object]:
             "physical_fit_authority": 0,
         },
         "future_path": [
-            {"stage": "approved_b0_plan", "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES"},
+            {"stage": "approved_b0_plan", "status": "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES"},
             {"stage": "admitted_dataset", "status": "FORMAL_DATASET_ADMISSION_PENDING"},
             {"stage": "protected_execution_authority", "status": "PROTECTED_EXECUTION_NOT_AUTHORIZED"},
             {"stage": "authorized_worker", "status": "NOT_LAUNCHED"},

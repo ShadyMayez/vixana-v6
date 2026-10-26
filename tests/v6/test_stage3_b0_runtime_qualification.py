@@ -169,8 +169,9 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(plan["official_fold"]["test_count"], 100)
         self.assertEqual(plan["resource_policy"]["memory_limit_mb"], 4096)
         self.assertEqual(plan["resource_policy"]["time_limit_seconds"], 300)
-        self.assertIsNone(plan["seed_policy"]["root_seed"])
-        self.assertEqual(plan["status"], "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES")
+        self.assertEqual(plan["seed_policy"]["root_seed"], 42)
+        self.assertEqual(plan["seed_policy"]["derived_slot_seed"], 999734655)
+        self.assertEqual(plan["status"], "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES")
         self.assertEqual(plan["owner_scope_decision"]["decision"], "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE")
         self.assertEqual([row["comparator"] for row in plan["comparators"]], ["VIXANA_CORE"])
         self.assertEqual(plan["comparators"][0]["fit_coordinates_per_slot"], 17)
@@ -178,7 +179,7 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertFalse(plan["fit_allowed"])
 
     def test_smoke_plan_rejects_task_fold_class_and_comparator_substitution(self):
-        attacks = ("task", "fold", "positive_class", "class_order", "comparator")
+        attacks = ("task", "fold", "positive_class", "class_order", "comparator", "root_seed", "derived_seed")
         for attack in attacks:
             with self.subTest(attack=attack):
                 forged = deepcopy(build_credit_g_smoke_plan())
@@ -190,11 +191,25 @@ class RuntimeQualificationTests(unittest.TestCase):
                     forged["task"]["positive_class"] = "good"
                 elif attack == "class_order":
                     forged["task"]["class_order"] = ["bad", "good"]
+                elif attack == "root_seed":
+                    forged["seed_policy"]["root_seed"] = 43
+                elif attack == "derived_seed":
+                    forged["seed_policy"]["derived_slot_seed"] += 1
                 else:
                     forged["comparators"][0]["comparator"] = "FLAML"
                 forged["digest"] = canonical_digest({key: value for key, value in forged.items() if key != "digest"})
                 with self.assertRaises(BenchmarkContractError):
                     verify_credit_g_smoke_plan(forged)
+
+    def test_returned_owner_decision_cannot_mutate_future_plans(self):
+        plan = build_credit_g_smoke_plan()
+        expected_digest = plan["digest"]
+        plan["owner_scope_decision"]["root_seed"] = 43
+        plan["owner_scope_decision"]["fit_coordinates_include"].clear()
+        rebuilt = build_credit_g_smoke_plan()
+        self.assertEqual(rebuilt["digest"], expected_digest)
+        self.assertEqual(rebuilt["owner_scope_decision"]["root_seed"], 42)
+        self.assertEqual(rebuilt["owner_scope_decision"]["fit_coordinates_include"], ["internal_search", "locked_refit"])
 
     def test_runtime_capability_is_explicitly_no_fit(self):
         manifest = build_runtime_qualification_manifest()

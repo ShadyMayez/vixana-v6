@@ -36,8 +36,10 @@ host qualification and execution binding must be demonstrated separately.
 
 ## Policy and seed
 
-The B0 handoff requires the exact proposed 2-core, 4096-MiB, 300-second
-batch ceiling, OS-enforced process-tree memory control, cross-process serial
+The engineering plan proposes a 2-core, 4096-MiB, 300-second batch ceiling.
+The B0 handoff validates the identity of the separately registered policy; it
+does not itself impose those three values. Registration and review must verify
+them against the plan. The handoff requires OS-enforced process-tree memory control, cross-process serial
 Mainline execution, no retry fits, and one planned attempt for each of the 17
 Core V1 coordinates. The approved `ResourceExecutionPolicy` digest is used
 unchanged by Mainline, Gate 6 and the worker; the real request thread count
@@ -56,7 +58,8 @@ over canonical compact ASCII JSON of
 `["vixana-b0/credit-g-slot-seed/1",168757,"VIXANA_CORE",0,0,root_seed]`.
 This is an explicit versioned encoding of the proposed domain-separated
 derivation; the exact rule itself remains subject to Science/owner approval.
-No root seed has been approved. The handoff binds the derived seed to the
+The owner selected root seed 42 for the engineering smoke; its derived slot
+seed is 999734655. The handoff binds the derived seed to the
 official slot, the nested split's inner seed, every planned fit, adapter
 configuration, worker request, finalist configuration and metric evidence.
 Core's static feature-program generation has no random seed. Passing a seed
@@ -110,8 +113,7 @@ production Mainline, Gate 6, worker, export and receipt source.
   `PHYSICAL_FIT_AUTHORITY_ZERO`: there is no empirical outcome.
 
 Formal dataset rights/admission, source-label and positive-class decision,
-raw Core preprocessing and single-inner-partition eligibility, exact seed
-rule/root, 300-second fit allocation, resource enforcement/hardware parity,
+raw Core preprocessing and single-inner-partition eligibility, exact 300-second fit allocation, resource enforcement/hardware parity,
 failure policy, Science review, owner approval, registered Gate 6 authority,
 and broker host qualification remain pending. The first fit, if later
 authorized, is an engineering capability check and cannot support a

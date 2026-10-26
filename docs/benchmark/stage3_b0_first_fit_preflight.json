@@ -15,8 +15,9 @@
       "fit_coordinates_per_slot": 17,
       "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
       "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
-      "root_seed": null,
-      "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+      "root_seed": 42,
+      "root_seed_decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+      "root_seed_status": "OWNER_SELECTED",
       "status": "OWNER_APPROVED_SCOPE_ONLY"
     },
     "owner_protocol_decision": null,
@@ -114,9 +115,9 @@
           "time_limit_seconds": 300
         },
         "registered_gate6_policy": null,
-        "root_seed": null
+        "root_seed": 42
       },
-      "message": "owner approved the proposed 2 CPU / 4096 MiB / 300 second engineering ceiling, but the root seed and exact registered Gate 6 resource-policy digest remain unset"
+      "message": "owner selected root seed 42 and proposed the 2 CPU / 4096 MiB / 300 second ceiling; the exact registered Gate 6 resource-policy digest remains unset"
     },
     {
       "code": "RIGHTS_FORMAL_ADMISSION",
@@ -127,9 +128,14 @@
       "code": "PROTECTED_EXECUTION_AUTHORITY",
       "evidence": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
       "message": "protected execution authorization is absent"
+    },
+    {
+      "code": "PREDICTION_CUSTODY_SCORING",
+      "evidence": "SYNTHETIC_DEVELOPMENT_ONLY",
+      "message": "independent truth custody and scoring accept synthetic evidence only; no authenticated real export-to-score-to-receipt path is qualified"
     }
   ],
-  "digest": "12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017",
+  "digest": "de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -208,9 +214,9 @@
         "parallelism": "serial",
         "purpose": "engineering capability only; no scientific comparison",
         "resource_policy_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
-        "root_seed": null,
-        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
-        "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
+        "root_seed": 42,
+        "root_seed_status": "OWNER_SELECTED",
+        "status": "OWNER_APPROVED_SCOPE_AND_SEED_PENDING_GATES",
         "tasks": 1,
         "time_limit_seconds_per_slot": 300
       },
@@ -234,7 +240,7 @@
         "time_limit_seconds_per_fold": 1800,
         "worst_case_cpu_hours": 240.0
       },
-      "seed_policy": "derive seed = SHA256('vixana-b0' || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32; root seed must be approved and recorded",
+      "seed_policy": "SHA-256 of compact ASCII JSON [vixana-b0/credit-g-slot-seed/1, task_id, comparator, repeat, fold, root_seed]; first four digest bytes interpreted big-endian",
       "status": "RECOMMENDATION_UNAPPROVED",
       "stopping": "framework-specific stopping is allowed only when objective, time, memory, and worker limits are recorded; no post-hoc budget extension"
     },
@@ -287,8 +293,9 @@
         "fit_coordinates_per_slot": 17,
         "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
         "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
-        "root_seed": null,
-        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+        "root_seed": 42,
+        "root_seed_decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+        "root_seed_status": "OWNER_SELECTED",
         "status": "OWNER_APPROVED_SCOPE_ONLY"
       },
       "message": "owner approved ROC-AUC maximize with source order good,bad and bad positive for engineering diagnostics; Science approval remains required for scientific B0 claims",
@@ -385,9 +392,9 @@
           "time_limit_seconds": 300
         },
         "registered_gate6_policy": null,
-        "root_seed": null
+        "root_seed": 42
       },
-      "message": "owner approved the proposed 2 CPU / 4096 MiB / 300 second engineering ceiling, but the root seed and exact registered Gate 6 resource-policy digest remain unset",
+      "message": "owner selected root seed 42 and proposed the 2 CPU / 4096 MiB / 300 second ceiling; the exact registered Gate 6 resource-policy digest remains unset",
       "status": "BLOCKED"
     },
     {
@@ -411,8 +418,8 @@
     {
       "code": "PREDICTION_CUSTODY_SCORING",
       "evidence": "SYNTHETIC_DEVELOPMENT_ONLY",
-      "message": "custody and independent scoring contracts exist but are synthetic/no-fit only",
-      "status": "PASS"
+      "message": "independent truth custody and scoring accept synthetic evidence only; no authenticated real export-to-score-to-receipt path is qualified",
+      "status": "BLOCKED"
     },
     {
       "code": "FAILURE_RECEIPTS",
@@ -436,11 +443,12 @@
         "fit_coordinates_per_slot": 17,
         "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
         "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
-        "root_seed": null,
-        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+        "root_seed": 42,
+        "root_seed_decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+        "root_seed_status": "OWNER_SELECTED",
         "status": "OWNER_APPROVED_SCOPE_ONLY"
       },
-      "message": "owner approved Option B Core-only engineering scope; seed, dataset admission, host qualification, and Gate 6 authority remain separate",
+      "message": "owner approved Option B Core-only engineering scope and selected root seed 42; dataset admission, host qualification, and Gate 6 authority remain separate",
       "status": "PASS"
     },
     {
