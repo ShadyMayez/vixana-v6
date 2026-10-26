@@ -1,0 +1,70 @@
+{
+  "approved_changes": {
+    "constraints": [
+      "SELinux Enforcing",
+      "NoNewPrivileges=yes",
+      "LOCAL_ROOT_POLICY_PEER architecture",
+      "no additional privileged changes"
+    ],
+    "selinux": [
+      "allow init_t vixana_stage2_broker_t:unix_stream_socket create;"
+    ],
+    "systemd_service": [
+      "Delegate=cpu memory pids",
+      "ProtectControlGroups=no",
+      "CapabilityBoundingSet=CAP_SETUID CAP_SETGID",
+      "AmbientCapabilities=CAP_SETUID CAP_SETGID"
+    ]
+  },
+  "authorization": {
+    "excluded": [
+      "model training",
+      "preprocessing fitting",
+      "benchmark execution",
+      "dataset admission",
+      "scientific approvals",
+      "real Gate 6 fitting authorization"
+    ],
+    "physical_fit_authority": 0,
+    "quote": "This is a solo project. I handle the owner and security decisions myself. I approve the proposed Phase B changes. Continue.",
+    "scope": "exact previously documented SELinux and systemd changes and bounded no-fit host qualification",
+    "source": "conversation-attached-owner-authorization"
+  },
+  "digest": "61e8cd9040c000f7392b275dabd02c2d89be4399a3f4de964ca8df05758328e5",
+  "execution": {
+    "broker_activated": false,
+    "note": "The administrator must substitute the exact reviewed SELinux package path and unit source paths, capture pre-change rollback snapshots, and execute only the approved deltas.",
+    "privileged_changes_applied": false,
+    "qualification_started": false,
+    "reason": "Administrator authentication is required and unavailable to Codex; no privileged command was attempted.",
+    "required_owner_commands": [
+      "sudo -v",
+      "sudo semodule -i /path/to/reviewed/vixana_stage2.pp",
+      "sudo install -m 0644 /path/to/reviewed/vixana-stage2-local-broker.service /etc/systemd/system/vixana-stage2-local-broker.service",
+      "sudo systemctl daemon-reload"
+    ]
+  },
+  "host": {
+    "effective_user": "shady",
+    "hostname": "fedora",
+    "kernel": "7.2.10-200.fc44.x86_64",
+    "selinux_mode": "Enforcing",
+    "sudo_noninteractive": "unavailable_password_required",
+    "uid": 1000
+  },
+  "next_gate": "OWNER_ADMINISTRATOR_APPLY_AND_RETURN_PHASE_B_OBSERVATIONS",
+  "observed_current_unit_sha256": {
+    "/etc/systemd/system/vixana-stage2-local-broker.service": "7c00956d4b8b3aede7de83ada0bd039d44d1ab154dfed130efbfe7c3e0951b51",
+    "/etc/systemd/system/vixana-stage2-local-broker.socket": "a7a7e826c3d484ae72cd361f255e89f3faa16d228f89d077ba5fe893ba556f0b"
+  },
+  "recorded_at_utc": "2026-10-26T08:17:16Z",
+  "reviewed_preparation": {
+    "commit": "e88975cccf63a7c646a270b2bc3587babe75c908",
+    "first_fit_preflight_digest": "589e0548350c3500e931380f8d568d66802ade7b0d5d4c20ad8ba6a7e3b3aa2a",
+    "preparation_digest": "ee543554c2bb7c777b4863d636275a60493500f26a615ced8f2b09576068afe7",
+    "source_root": "/home/shady/.codex/worktrees/stage2-local-auth/Vixana-V6-automl",
+    "tree": "53c3f5300ef3fde5269355a667c5b1ff797e1f21"
+  },
+  "schema": "vixana.stage3.b0-protected-host-phase-b-attempt/1",
+  "status": "PHASE_B_BLOCKED_ADMIN_AUTHENTICATION"
+}
