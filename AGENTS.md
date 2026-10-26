@@ -25,5 +25,6 @@ Vixana is a local-first AutoML desktop application. This file is a catalog, not 
 5. Run targeted tests first, then the relevant full test/build gate.
 6. After implementation use `/review`; after UI work use `/imprint`.
 7. End important sessions with `/remember save`.
+8. Work only inside `/home/shady/Vixana-V6-automl`; do not create or modify files in external worktrees or other repositories.
 
 Do not commit or push unless the user explicitly asks. Do not edit the Obsidian memory vault directly.
