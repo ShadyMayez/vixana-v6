@@ -1,12 +1,12 @@
 {
   "b0_execution_path": "V6MainlineOrchestrator > registered Gate 6 > ScriptedSubprocessCoordinator > CgroupV2Attempt + Gate6SlotReservation > protected worker",
   "bridge_wheel_fixtures": "EIGHT_SKIPS_IGNORED_WHEELS_ABSENT",
-  "digest": "137cba41af9e30f2c23a616c03d02fdaedca3d1a6f363e21d645b56134073d20",
+  "digest": "67e6f022b82ab3677db7a10aece036b87b7f179c1f34be77b0cfa8136ba4469d",
   "historical_preflight_sha256": "8f1b15c52ab005a19e63f99adc9afca9dd085e79e4db2c472ee28d80e549e60a",
   "historical_source_pins_reusable": false,
   "legacy_mainline_tests": "EIGHT_FAIL_EARLY_AT_REGISTERED_PRODUCTION_HANDOFF_NO_FIT",
   "physical_fit_authority": 0,
-  "probe_bundle_sha256": "027be0fb26f97b23e9d374d85e94f66373612577190ff9382c6b7bd55fbfadd9",
+  "probe_bundle_sha256": "543dd31a1c007f72b5e358b647179d2f0fe5597f562ae8aec3d80ee2455fced4",
   "probe_only_pids_max": 6,
   "production_pids_max": null,
   "production_pids_policy_status": "SEPARATE_OWNER_AND_SCIENCE_DECISION_REQUIRED",
@@ -24,11 +24,11 @@
   "schema": "vixana.stage3.b0-direct-gate6-current-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
   "source_sha256": {
-    "backend/automl/v6/gate6_os_resources.py": "af01c82fe263c041e3425b762d921e4dcdc04a6e06532512bd89b865d430d2ea",
+    "backend/automl/v6/gate6_os_resources.py": "f6ed1b095ebffe1e6eb4fd3f975b669ec04367790425d145f6f9d7102cf88d51",
     "backend/automl/v6/gate6_resources.py": "ad1037210180224fa1d52956b6a76e4bc7d852378b4e534623742cdea8cff336",
     "backend/automl/v6/gate6_worker.py": "7ab6796823569e897f628431e4d623cd71d3b1d49b482b688cd5637fc7e041da",
     "tools/release_engineering/build_stage3_b0_direct_probe.py": "2656307523700cc039ba4c4dc79febecc65995d947fc56a81c715d2c3b454d53",
-    "tools/release_engineering/stage3_b0_direct_host_probe.py": "9f74bd93aeeda9d5e6fce95b81f1cef920f6e0838e7977d05408b35278cc0013"
+    "tools/release_engineering/stage3_b0_direct_host_probe.py": "8d0a2bd524826bbcf76e20b723abdc9c88e63aad53f42687416b5a5f6ac761df"
   },
   "stage2_broker_is_b0_entrypoint": false,
   "status": "BLOCKED_FIRST_FIT_AUTHORIZATION"

@@ -61,3 +61,12 @@ def test_current_preflight_is_bound_and_blocked() -> None:
     assert saved["physical_fit_authority"] == 0
     assert saved["production_pids_max"] is None
     assert saved["historical_source_pins_reusable"] is False
+
+
+def test_probe_contains_exact_mount_and_negative_cgroup_boundary_checks() -> None:
+    source = (ROOT / "tools/release_engineering/stage3_b0_direct_host_probe.py").read_text()
+    assert "VIXANA_CGROUP_MOUNT" in source
+    assert "/run/vixana-gate6-probe/cgroup" in source
+    assert "cgroup.freeze" in source
+    assert "ancestor or sibling cgroup control was writable" in source
+    assert "allow_mount_root=True" in source

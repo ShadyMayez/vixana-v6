@@ -116,8 +116,10 @@ def _policy() -> ResourceExecutionPolicy:
 
 
 def _parent() -> Path:
-    line = next(line for line in Path("/proc/self/cgroup").read_text().splitlines() if line.startswith("0::"))
-    return Path("/sys/fs/cgroup") / line[3:].lstrip("/")
+    mount = Path(os.environ.get("VIXANA_CGROUP_MOUNT", ""))
+    if mount != Path("/run/vixana-gate6-probe/cgroup"):
+        raise ResourceBoundaryUnavailable("probe is not bound to the exact delegated cgroup subtree")
+    return mount
 
 
 def _drop(uid: int, gid: int) -> None:
@@ -129,7 +131,7 @@ def _drop(uid: int, gid: int) -> None:
 
 
 def _run(mode: str, parent: Path, policy: ResourceExecutionPolicy) -> dict[str, object]:
-    boundary = CgroupV2Attempt(parent, policy, protected=True)
+    boundary = CgroupV2Attempt(parent, policy, protected=True, allow_mount_root=True)
     read_fd, write_fd = os.pipe()
     uid, gid = boundary.worker_identity
     gate = "import os,sys;os.read(int(sys.argv[1]),1);os.execv(sys.argv[2],sys.argv[2:])"
@@ -178,6 +180,8 @@ def main() -> None:
         raise SystemExit("unknown probe operation")
     if Path(__file__).resolve() != ROOT / "probe.py" or os.geteuid() != 0:
         raise SystemExit("refuse noninstalled or nonroot execution")
+    if os.environ.get("VIXANA_CGROUP_MOUNT") != "/run/vixana-gate6-probe/cgroup":
+        raise SystemExit("exact delegated cgroup bind is required")
     for path in (ROOT, LOCK_DIRECTORY):
         st = path.stat()
         if st.st_uid != 0 or st.st_mode & 0o022:
@@ -186,6 +190,17 @@ def main() -> None:
         raise SystemExit("physical fit authority must be zero")
     if Path("/sys/fs/selinux/enforce").read_text().strip() != "1":
         raise SystemExit("SELinux must remain Enforcing")
+    # The systemd namespace must expose only the exact delegated subtree as
+    # writable. The host cgroup mount remains read-only through ProtectControlGroups.
+    for forbidden in (Path("/sys/fs/cgroup/cgroup.freeze"), Path("/sys/fs/cgroup/system.slice")):
+        try:
+            if forbidden.is_dir():
+                (forbidden / "cgroup.freeze").write_text("0")
+            else:
+                forbidden.write_text("0")
+        except (OSError, PermissionError):
+            continue
+        raise ResourceBoundaryUnavailable("ancestor or sibling cgroup control was writable")
     if sys.argv[1:] == ["--watchdog"]:
         print("WHOLE_SLOT_WATCHDOG_SLEEP_NO_FIT", flush=True)
         time.sleep(20)

@@ -233,6 +233,14 @@ def test_protected_boundary_refuses_legacy_unbounded_policy():
         CgroupV2Attempt(_delegated_parent(), _valid_policy(), protected=True)
 
 
+def test_mount_root_delegation_requires_protected_alternate_mount():
+    with pytest.raises(ResourceBoundaryUnavailable, match="mount-root delegation"):
+        CgroupV2Attempt(
+            os_resources._cgroup_mount(), _pids_policy(6),
+            protected=True, allow_mount_root=True,
+        )
+
+
 def test_protected_boundary_refuses_conflicting_ancestor_limit(tmp_path: Path, monkeypatch):
     mount = tmp_path / "cgroup"
     parent = mount / "manager"

@@ -29,7 +29,7 @@ class ResourceBoundaryUnavailable(RuntimeError):
 
 
 def _cgroup_mount() -> Path:
-    return Path("/sys/fs/cgroup")
+    return Path(os.environ.get("VIXANA_CGROUP_MOUNT", "/sys/fs/cgroup"))
 
 
 def _read_number(path: Path) -> int:
@@ -65,15 +65,18 @@ def protected_worker_identity() -> tuple[int, int]:
 class CgroupV2Attempt:
     """Owns one cgroup and fails closed if any required controller is absent."""
 
-    def __init__(self, parent: Path, policy: ResourceExecutionPolicy, *, protected: bool) -> None:
+    def __init__(self, parent: Path, policy: ResourceExecutionPolicy, *, protected: bool,
+                 allow_mount_root: bool = False) -> None:
         if protected and policy.pids_max is None:
             raise ResourceBoundaryUnavailable("protected execution requires a bound pids.max policy")
         if not (_cgroup_mount() / "cgroup.controllers").is_file():
             raise ResourceBoundaryUnavailable("Linux cgroup v2 is unavailable")
         mount = _cgroup_mount().resolve(strict=True)
         resolved = Path(parent).resolve(strict=True)
-        if not resolved.is_relative_to(mount) or resolved == mount:
+        if not resolved.is_relative_to(mount) or (resolved == mount and not allow_mount_root):
             raise ResourceBoundaryUnavailable("cgroup parent is outside cgroup v2")
+        if allow_mount_root and (not protected or resolved != mount or mount == Path("/sys/fs/cgroup")):
+            raise ResourceBoundaryUnavailable("mount-root delegation is restricted to a protected exact subtree")
         if protected and (resolved.stat().st_uid != 0 or resolved.stat().st_mode & 0o022):
             raise ResourceBoundaryUnavailable("real fit requires a protected root-owned cgroup parent")
         if protected and policy.pids_max is not None:
@@ -137,9 +140,15 @@ class CgroupV2Attempt:
                 raise ResourceBoundaryUnavailable("worker retains coordinator privileges")
             self._worker_privileges_verified = True
         _write_control(self.path / "cgroup.procs", str(pid))
-        expected = "/" + str(self.path.relative_to(_cgroup_mount()))
+        relative = "/" + str(self.path.relative_to(_cgroup_mount()))
         observed = Path(f"/proc/{pid}/cgroup").read_text(encoding="ascii").strip()
-        if observed != "0::" + expected:
+        expected = "0::" + relative
+        in_bound_mount = (
+            observed.endswith(relative)
+            if _cgroup_mount() != Path("/sys/fs/cgroup")
+            else observed == expected
+        )
+        if not in_bound_mount:
             raise ResourceBoundaryUnavailable("worker did not enter the authorized cgroup")
         self.require_limits()
 
