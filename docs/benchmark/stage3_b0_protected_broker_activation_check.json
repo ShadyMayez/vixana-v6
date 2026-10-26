@@ -1,0 +1,30 @@
+{
+  "broker_activation": "NOT_ATTEMPTED_INACTIVE_INSTALLED_CONFIG",
+  "cross_process_serialization": "NOT_RUN",
+  "digest": "496e1ccd8e6037fed7e88a485a59646d41e9d5cb49c01e2f887d3eb432557919",
+  "evidence_origin": "owner terminal read-only root command; installed config bytes and hash were not provided",
+  "host_state": "SELINUX_ENFORCING_ORIGINAL_POLICY_AND_UNIT_SETTINGS_RESTORED_UNITS_INACTIVE",
+  "installed_config_path": "/etc/vixana-stage2/broker.json",
+  "installed_config_sha256": null,
+  "next_action": "Separate owner/security review of exact native active broker configuration, activation procedure, and rollback before any protected broker probe",
+  "observed_activation_enabled": false,
+  "observed_command": "sudo timeout -k 2s 10s python3 -c 'import json; print(json.load(open(\"/etc/vixana-stage2/broker.json\"))[\"activation_enabled\"])'",
+  "observed_output": "False",
+  "physical_fit_authority": 0,
+  "process_cleanup": "NOT_RUN",
+  "protected_cgroup_enforcement": "NOT_RUN",
+  "recorded_at_utc": "2026-10-26T12:36:14Z",
+  "schema": "vixana.stage3.b0-protected-broker-activation-check/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "socket_qualification": "PASS_NO_FIT_ROLLED_BACK",
+  "source_contract": {
+    "entrypoint": "tools/release_engineering/stage2_local_broker_entrypoint.py",
+    "failure": "If parsed as a native active deployment, NativeActiveDeploymentConfig._validate rejects activation_enabled=False; installed bytes and any other validation failures were not inspected",
+    "load_call": "run_once calls load_native_active_config(CONFIG_PATH) before broker service construction",
+    "required_activation_enabled": true,
+    "validator": "tools/release_engineering/stage2_deployment.py"
+  },
+  "status": "BLOCKED_INSTALLED_CONFIG_INACTIVE_NO_MUTATION",
+  "whole_slot_watchdog": "NOT_RUN",
+  "worker_identity_isolation": "NOT_RUN"
+}

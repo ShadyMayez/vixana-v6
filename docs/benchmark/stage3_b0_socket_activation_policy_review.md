@@ -1,6 +1,6 @@
 # Stage 3 B0 socket activation SELinux review
 
-Status: **socket-only no-fit qualification passed under the newly approved `sock_file write` grant; protected broker and resource checks remain open**. `PHYSICAL_FIT_AUTHORITY=0` and `SCIENTIFIC_EXECUTION=NOT_PERFORMED`.
+Status: **socket-only no-fit qualification passed under the newly approved `sock_file write` grant; installed broker configuration is inactive, so protected broker and resource checks remain blocked**. `PHYSICAL_FIT_AUTHORITY=0` and `SCIENTIFIC_EXECUTION=NOT_PERFORMED`.
 
 ## Observed evidence
 
@@ -37,6 +37,12 @@ The first owner-run script was edited by the assistant while Bash was reading it
 The owner then hash-verified an immutable script (SHA-256 `45d008cc3a6b901be8b44550a93b688c107074d5278f481273ad8f45d0f0f63c`) and ran it. The installed module listing showed `400 vixana_stage2 pp`; active `sesearch` showed the approved socket rules including `sock_file { create setattr unlink write }`. Systemd created the socket with owner `root`, group `vixana-stage2-read`, mode `0660`, and label `system_u:object_r:vixana_stage2_runtime_t:s0`. The fresh AVC search returned `<no matches>`. The script reported `SOCKET_QUALIFICATION_PASS_NO_FIT` and `ROLLBACK_VERIFIED`; the owner command returned `qualification_rc=0`.
 
 Independent unprivileged readback after the run confirmed SELinux Enforcing, both units inactive, no socket path or temporary drop-ins, the original service capability and cgroup settings, and no active `init_t` socket-file `write` grant. The root-owned backup path reported by the script is `/var/lib/vixana-stage2/phase-b-sock-write-20261026T122112Z`. The broker process, delegated cgroup, worker credentials, serialization, watchdog, and cleanup remain **unqualified** until separate bounded no-fit probes actually pass. Socket success grants no fitting authority.
+
+## Installed broker configuration check
+
+The owner ran a bounded read-only root command against `/etc/vixana-stage2/broker.json`; it printed `False` for `activation_enabled`. The command did not provide the installed file bytes or hash. The broker entrypoint loads this file before constructing the broker service, and the native active deployment validator requires `activation_enabled=True`. The source contract therefore cannot accept the observed flag as an active deployment. The exact validator failure on the installed document was not tested.
+
+No broker activation was attempted after this finding. The protected cgroup, worker identity, serialization, watchdog, and process cleanup probes were not run. The host remained at the restored baseline. [The activation check](stage3_b0_protected_broker_activation_check.json) records the owner observation and its limits; [the first-fit preflight](stage3_b0_core_first_fit_final_preflight.json) names this as the current protected-host blocker. A separate owner/security review of the exact native active configuration, activation procedure, and rollback is needed before protected broker probes. This review must not be conflated with fitting authorization.
 
 SELinux type grants are not path-scoped: these rules would let `init_t` perform the named operations on any object of the corresponding Vixana-specific type. That is the security impact to review. A narrower design would need a distinct socket directory/file type and a separate policy/unit proposal.
 

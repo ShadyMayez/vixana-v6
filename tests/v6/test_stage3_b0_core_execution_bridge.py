@@ -6,12 +6,14 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from backend.automl.v6.canonical import canonical_digest
 from tools.release_engineering.stage3_b0_core_adapter import CoreB0AdapterContract
 from tools.release_engineering.stage3_b0_core_execution_bridge import CoreExecutionBridge, build_final_preflight
+from tools.release_engineering import stage3_b0_core_execution_bridge as bridge_module
 from tools.release_engineering.stage3_b0_core_runtime_compat import (
     compatibility_record, scoped_openml_numpy_compatibility,
 )
@@ -170,9 +172,11 @@ class CoreExecutionBridgeTests(unittest.TestCase):
         self.assertEqual(record["status_matrix"]["protected_host_preparation"],
                          "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED")
         self.assertEqual(record["status_matrix"]["protected_host_qualification"],
-                         "PARTIAL_SOCKET_ONLY_BROKER_PENDING")
+                         "PARTIAL_SOCKET_ONLY_BROKER_CONFIG_INACTIVE")
         self.assertEqual(record["protected_host_observed_blocker"]["status"],
-                         "SOCKET_PASS_PROTECTED_BROKER_UNQUALIFIED")
+                         "INSTALLED_BROKER_CONFIG_INACTIVE")
+        self.assertEqual(record["protected_broker_activation_check_digest"],
+                         json.loads((ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json").read_text())["digest"])
         self.assertEqual(record["protected_host_socket_qualification_digest"],
                          json.loads((ROOT / "docs/benchmark/stage3_b0_protected_host_socket_qualification.json").read_text())["digest"])
         self.assertEqual(record["protected_host_preparation_digest"],
@@ -196,6 +200,41 @@ class CoreExecutionBridgeTests(unittest.TestCase):
         upstream = ROOT / "artifacts/stage3_b0_runtime_qualification_20261025c/core/site" / compatibility["pristine_upstream_source"]
         self.assertEqual(hashlib.sha256(upstream.read_bytes()).hexdigest(),
                          compatibility["pristine_upstream_source_sha256"])
+
+
+class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
+    def test_committed_preflight_stays_blocked_by_observed_inactive_config(self):
+        final = json.loads((ROOT / "docs/benchmark/stage3_b0_core_first_fit_final_preflight.json").read_text())
+        compatibility = json.loads((ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json").read_text())
+
+        class BridgeProxy:
+            smoke_plan = {
+                "task": final["proposed_task"],
+                "official_fold": final["official_fold"],
+                "resource_policy": final["proposed_resource_policy"],
+            }
+            digest = final["bridge_digest"]
+
+            def reference(self):
+                return final["bridge_reference"]
+
+        record = build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
+        self.assertEqual(record, final)
+        self.assertEqual(record["status_matrix"]["protected_runtime"],
+                         "SOCKET_PASS_INSTALLED_BROKER_CONFIG_INACTIVE")
+        self.assertEqual(record["physical_fit_authority"], 0)
+        observed = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json").read_text())
+        self.assertIs(observed["observed_activation_enabled"], False)
+        observed["observed_activation_enabled"] = True
+        observed["digest"] = canonical_digest({k: v for k, v in observed.items() if k != "digest"})
+
+        class TamperedEvidence:
+            def read_text(self, **_kwargs):
+                return json.dumps(observed)
+
+        with patch.object(bridge_module, "PROTECTED_BROKER_ACTIVATION_CHECK", TamperedEvidence()):
+            with self.assertRaises(BenchmarkContractError):
+                build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
 
 
 class CoreCompatibilityTests(unittest.TestCase):

@@ -42,6 +42,7 @@ COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibi
 RESOURCE_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json"
 PROTECTED_HOST_PREPARATION = ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json"
 PROTECTED_HOST_SOCKET_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_protected_host_socket_qualification.json"
+PROTECTED_BROKER_ACTIVATION_CHECK = ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json"
 _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
@@ -326,6 +327,22 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             or socket_qualification["attempts"][-1].get("rollback_verified") is not True
             or socket_qualification.get("qualification", {}).get("broker_socket") != "PASS_NO_FIT_ROLLED_BACK"):
         raise BenchmarkContractError("protected-host socket qualification evidence is invalid")
+    try:
+        broker_activation = json.loads(PROTECTED_BROKER_ACTIVATION_CHECK.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("protected-broker activation check is unavailable") from exc
+    if (type(broker_activation) is not dict
+            or broker_activation.get("digest") != canonical_digest(
+                {k: v for k, v in broker_activation.items() if k != "digest"})
+            or broker_activation.get("status") != "BLOCKED_INSTALLED_CONFIG_INACTIVE_NO_MUTATION"
+            or broker_activation.get("observed_activation_enabled") is not False
+            or broker_activation.get("installed_config_path") != "/etc/vixana-stage2/broker.json"
+            or broker_activation.get("installed_config_sha256") is not None
+            or broker_activation.get("socket_qualification") != "PASS_NO_FIT_ROLLED_BACK"
+            or broker_activation.get("broker_activation") != "NOT_ATTEMPTED_INACTIVE_INSTALLED_CONFIG"
+            or broker_activation.get("physical_fit_authority") != 0
+            or broker_activation.get("scientific_execution") != "NOT_PERFORMED"):
+        raise BenchmarkContractError("protected-broker activation check is invalid")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -340,6 +357,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "disposable_resource_qualification_digest": resource["digest"],
         "protected_host_preparation_digest": host_preparation["digest"],
         "protected_host_socket_qualification_digest": socket_qualification["digest"],
+        "protected_broker_activation_check_digest": broker_activation["digest"],
         "execution_boundary": "DISPOSABLE_SCRIPTED_WORKERS_AND_PROTECTED_SOCKET_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
@@ -347,7 +365,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
             "os_enforcement_source": "SOURCE_IMPLEMENTED",
             "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
-            "protected_runtime": "SOCKET_PASS_BROKER_UNQUALIFIED",
+            "protected_runtime": "SOCKET_PASS_INSTALLED_BROKER_CONFIG_INACTIVE",
             "protected_host_preparation": "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED",
             "host_change_authorization": "OWNER_APPROVED_BOUNDED_NO_FIT_ONLY",
             "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
@@ -357,7 +375,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "SCIENCE_APPROVAL_PENDING",
             "owner_approval": "OWNER_APPROVAL_PENDING",
-            "protected_host_qualification": "PARTIAL_SOCKET_ONLY_BROKER_PENDING",
+            "protected_host_qualification": "PARTIAL_SOCKET_ONLY_BROKER_CONFIG_INACTIVE",
             "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
         },
         "remaining_blockers": [
@@ -371,11 +389,11 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "approved_17_fit_budget_allocation",
         ],
         "protected_host_observed_blocker": {
-            "component": "vixana-stage2-local-broker.socket",
-            "path": "/run/vixana-stage2/local-broker.sock",
+            "component": "vixana-stage2-local-broker.service",
+            "path": "/etc/vixana-stage2/broker.json",
             "avc": None,
-            "source": "docs/benchmark/stage3_b0_protected_host_socket_qualification.json",
-            "status": "SOCKET_PASS_PROTECTED_BROKER_UNQUALIFIED",
+            "source": "docs/benchmark/stage3_b0_protected_broker_activation_check.json",
+            "status": "INSTALLED_BROKER_CONFIG_INACTIVE",
         },
         "bridge_reference": bridge.reference(),
     }
