@@ -1,5 +1,5 @@
 {
-  "bridge_digest": "df7cc7c8c33e29876d894838c7a1c6bf96eacfbd0978855dc3f9be115319cb44",
+  "bridge_digest": "b41e96655d52f94df9e4a49d2826e937ae8376069f7f4564e07e2eb1205408e3",
   "bridge_reference": {
     "adapter_digest": "38e231a38f72e5fa42bc801c1c2a700ade31ccb21a6f1c41f1d78c96998d3c5b",
     "authority_contract": "backend.automl.v6.gate6_authority.Gate6ExecutionAuthority",
@@ -15,20 +15,25 @@
       "AUTHENTIC_WORKER_PREDICTION_AND_RECEIPTS_REQUIRED"
     ],
     "production_source_sha256": {
-      "backend/automl/v6/gate6_authority.py": "591fac424c4775d7e8691181e5431f7d04ab3c88ab1fe3b08656630d8e8876c5",
+      "backend/automl/v6/gate6_authority.py": "8c9c6e26e55e695d6c24d972ad007aef643f9e09ef8b319fa446c2b1f8e16015",
+      "backend/automl/v6/gate6_os_resources.py": "923a67a10ecdc57e0d2248f8a2aa85dda314fe4487ded89e29201927c53e9921",
       "backend/automl/v6/gate6_real_worker_child.py": "6c3f76fa9575fba51bf2d40dc605e39b72cd803955924b9ac5d34cd546d7b1ee",
-      "backend/automl/v6/gate6_worker.py": "2eb77987cb2caa53293ad6215274b8abfb1f43110e442e40a94432b5f5ba61ee",
-      "backend/automl/v6/stage3_b0_mainline_handoff.py": "0f1116cd23177a9a8eeba12fea839c6a85f92bedb73eb157e75e794b5ade4bc1",
-      "backend/automl/v6/v6_mainline.py": "abdb3cda2207c20e602865ee8779d88b3208fabb30cbacfe87fc34e5b7e2f0c8",
-      "backend/automl/v6/v6_mainline_contracts.py": "fa2a437a15d7da43efee22ad120318b5d8a850b52ca59810b92d80a8e3835ec3",
-      "backend/automl/v6/v6_mainline_prediction_export.py": "866444950213f295fa689a05602e746bbaf87ae9686ac21247896668c85f70c9",
+      "backend/automl/v6/gate6_worker.py": "adc77ca675357e98288f841e96f3450efa99109fc4aced914112bef504855d9b",
+      "backend/automl/v6/gate6_worker_child.py": "e37bbff7d5d87443dc789596a82c2dc98415ac3a614d27109e9848d0efc856a2",
+      "backend/automl/v6/stage3_b0_mainline_handoff.py": "4481fda4e16b8f6e2c05bf30e7c73ab246b083c41131da822d38dda8ef2427d1",
+      "backend/automl/v6/v6_mainline.py": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+      "backend/automl/v6/v6_mainline_contracts.py": "c4431ef949ebe2ca8cc748cbfa1b7b989561b38419e9c8c1bcca61701a30aac2",
+      "backend/automl/v6/v6_mainline_prediction_export.py": "7ccf88f58a24763669806d3cc3af64e47f5097a9504cad52c7b77f110d29d8d2",
+      "tools/release_engineering/stage3_b0_resource_qualification.py": "8c78ee9cf689d6c9ab99601cf21f87da5507d32e8a6a4553e6074d23798b8fec",
       "tools/release_engineering/stage3_benchmark_receipts.py": "a23fb62364123bdac44b27c6a817bf7165fe66d42e2d0227ff4b54e05d35f701"
     },
     "receipt_contract": "tools.release_engineering.stage3_benchmark_receipts",
     "runtime_blockers": [
       "STAGE2_LOCAL_BROKER_SOCKET_SELINUX_CREATE_DENIAL",
-      "PROTECTED_PROCESS_RESOURCE_ENFORCEMENT_NOT_QUALIFIED",
-      "CROSS_PROCESS_SERIAL_EXECUTION_NOT_QUALIFIED"
+      "PROTECTED_CGROUP_DELEGATION_NOT_QUALIFIED",
+      "PROTECTED_CROSS_PROCESS_SERIAL_EXECUTION_NOT_QUALIFIED",
+      "PROTECTED_WORKER_CREDENTIAL_DROP_NOT_QUALIFIED",
+      "PROTECTED_WHOLE_SLOT_WATCHDOG_NOT_QUALIFIED"
     ],
     "schema": "vixana.stage3.b0-core-execution-bridge/1",
     "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
@@ -38,8 +43,9 @@
     "worker_entrypoint": "backend.automl.v6.gate6_real_worker_child.execute_real_worker"
   },
   "compatibility_evidence_digest": "1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d",
-  "digest": "6be3559fd94b1ced137327b4c5a0b407e8877d70367ba18fe8c64b0de12757ea",
-  "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+  "digest": "e1c7f33eb0378e3ba130fd3f8331d3ac6262c8eb704bd51b913ef2b27189f2f5",
+  "disposable_resource_qualification_digest": "6006969441b16779c34076280c2c7cfa393a2181b7976149e2e39b4f0539873b",
+  "execution_boundary": "ONLY_DISPOSABLE_SCRIPTED_WORKERS_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "official_fold": {
     "content_correspondence_digest": "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75",
     "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
@@ -94,23 +100,30 @@
     "protected_host_qualification",
     "protected_runtime_integration_verification",
     "protected_process_resource_enforcement_qualification",
-    "cross_process_serial_execution_qualification"
+    "cross_process_serial_execution_qualification",
+    "protected_worker_credential_isolation_qualification",
+    "protected_whole_slot_watchdog_qualification",
+    "approved_17_fit_budget_allocation"
   ],
   "root_seed": null,
   "schema": "vixana.stage3.b0-core-first-fit-final-preflight/1",
   "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
   "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
   "status_matrix": {
+    "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
     "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
+    "os_enforcement_source": "SOURCE_IMPLEMENTED",
     "owner_approval": "OWNER_APPROVAL_PENDING",
     "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
     "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
     "protected_host_qualification": "PROTECTED_HOST_QUALIFICATION_PENDING",
     "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
+    "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
     "real_fit": "REAL_FIT_NOT_PERFORMED",
     "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
     "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
     "science_approval": "SCIENCE_APPROVAL_PENDING",
+    "scientific_benchmark": "SCIENTIFIC_BENCHMARK_NOT_ACCEPTED",
     "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE"
   }
 }

@@ -251,20 +251,29 @@ def _exclusive_mainline_run(method: Any) -> Any:
         if not self._run_lock.acquire(blocking=False):
             raise V6MainlineError("This mainline orchestrator is already running")
         b0_lock_acquired = False
+        slot_reservation = None
         try:
             if kwargs.get("b0_handoff") is not None:
                 b0_lock_acquired = _B0_PROCESS_RUN_LOCK.acquire(blocking=False)
                 if not b0_lock_acquired:
                     raise V6MainlineError("credit-g B0 requires serial Mainline execution")
+                if self._worker_pool is None or type(kwargs.get("execution_commitment")) is not ExecutionCommitment:
+                    raise V6MainlineError("credit-g B0 requires a registered protected execution slot")
+                slot_reservation = self._worker_pool.reserve_serial_slot(kwargs["execution_commitment"])
+                slot_reservation.__enter__()
             return method(self, *args, **kwargs)
         except Exception:
             self._state = V6MainlineState.FAILED
             self._record_event("RUN_FAILED", {"run_id": kwargs.get("run_id")})
             raise
         finally:
-            if b0_lock_acquired:
-                _B0_PROCESS_RUN_LOCK.release()
-            self._run_lock.release()
+            try:
+                if slot_reservation is not None:
+                    slot_reservation.__exit__(None, None, None)
+            finally:
+                if b0_lock_acquired:
+                    _B0_PROCESS_RUN_LOCK.release()
+                self._run_lock.release()
     return run
 
 
@@ -295,6 +304,7 @@ class V6MainlineOrchestrator:
         self._frozen_preprocessing_recipe: Any | None = None
         self._preprocessing_search_result: Any | None = None
         self._locked_refit_worker_result: tuple[WorkerExecutionEvidence, RealWorkerFitRequest, PlannedFit] | None = None
+        self._b0_handoff: B0CoreHandoff | None = None
 
     @property
     def current_state(self) -> V6MainlineState:
@@ -378,6 +388,7 @@ class V6MainlineOrchestrator:
         self._frozen_preprocessing_recipe = None
         self._preprocessing_search_result = None
         self._locked_refit_worker_result = None
+        self._b0_handoff = None
         if self._owns_worker_pool:
             self._worker_pool = None
 
@@ -438,6 +449,13 @@ class V6MainlineOrchestrator:
             validate_b0_planned_fits(authorization.planned_fits, b0_handoff.derived_seed)
             if enable_deterministic_preprocessing_search or preprocessing_program is not None:
                 raise V6MainlineError("credit-g B0 raw preprocessing proposal forbids fitted preprocessing")
+            usable_seconds = policy.batch_wall_seconds - policy.finalization_reserve_seconds
+            if len(authorization.planned_fits) * policy.per_attempt_wall_seconds > usable_seconds:
+                raise V6MainlineError("credit-g B0 cannot fund all 17 attempts inside the complete slot")
+            self._worker_pool.authority.begin_registered_batch(
+                authorization=authorization, commitment=commitment, policy=policy,
+            )
+            self._b0_handoff = b0_handoff
         elif b0_handoff is not None:
             raise V6MainlineError("B0 handoff cannot authorize a different task")
         run_seed = b0_handoff.derived_seed if b0_handoff is not None else 20260922
@@ -1129,6 +1147,10 @@ class V6MainlineOrchestrator:
         # ====================================================================
         # STAGE 12: COMPLETE
         # ====================================================================
+        if b0_handoff is not None:
+            timing = self._worker_pool.authority.get_batch_timing(commitment)
+            if timing is None or time.monotonic() > timing.batch_deadline_monotonic:
+                raise V6MainlineError("credit-g B0 complete-slot deadline expired before finalization")
         outcome_available = (outer_prediction_export is not None if b0_handoff is not None
                              else outer_metric_evidence is not None)
         final_state = (
@@ -1181,6 +1203,14 @@ class V6MainlineOrchestrator:
         """Executes one learner fit/evaluation via dedicated child worker subprocess."""
         if self._worker_pool is None or planned_fit is None:
             raise V6MainlineError("candidate fit requires a registered, enumerated Gate 6 fit")
+        if self._b0_handoff is not None:
+            timing = self._worker_pool.authority.get_batch_timing(commitment)
+            if timing is None or coordinate_name not in commitment.planned_attempt_ids:
+                raise V6MainlineError("credit-g B0 fit lacks complete-slot timing")
+            remaining_fits = len(commitment.planned_attempt_ids) - commitment.planned_attempt_ids.index(coordinate_name)
+            if (time.monotonic() + remaining_fits * self._worker_pool.policy.per_attempt_wall_seconds
+                    > timing.usable_attempt_deadline_monotonic):
+                raise V6MainlineError("credit-g B0 remaining slot cannot reserve every fit and locked refit")
         thread_limit = self._worker_pool.policy.cpu_threads
         if (commitment.resource_execution_policy_digest != self._worker_pool.policy.digest
                 or seed != planned_fit.seed):
@@ -1368,9 +1398,6 @@ class V6MainlineOrchestrator:
                 or block.prediction_kind is not expected_prediction_kind
                 or evidence.resource_observation is None
                 or evidence.resource_observation.configured_threads != thread_limit
-                or (task_spec.task_id == "168757"
-                    and evidence.resource_observation.observed_max_threads is not None
-                    and evidence.resource_observation.observed_max_threads > thread_limit)
                 or evidence.resource_observation.wall_seconds > self._worker_pool.policy.per_attempt_wall_seconds
                 or (evidence.resource_observation.peak_rss_bytes is not None
                     and evidence.resource_observation.peak_rss_bytes > self._worker_pool.policy.memory_threshold_bytes)):

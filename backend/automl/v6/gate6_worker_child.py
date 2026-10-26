@@ -96,6 +96,34 @@ def main() -> int:
     if action == "SLEEP":
         time.sleep(float(request.get("sleep_seconds", 10.0)))
         return 0
+    if action == "NO_FIT_MEMORY_PROBE":
+        amount_mb = int(request.get("allocate_mb", 0))
+        if not 0 < amount_mb <= 128:
+            raise ValueError("no-fit memory probe must be 1 through 128 MiB")
+        allocation = bytearray(amount_mb * 1024 * 1024)
+        for index in range(0, len(allocation), 4096):
+            allocation[index] = 1
+        time.sleep(min(2.0, max(0.0, float(request.get("sleep_seconds", 0.2)))))
+        action = "SUCCESS"
+    if action == "NO_FIT_DESCENDANT_MEMORY_PROBE":
+        amount_mb = int(request.get("allocate_mb", 0))
+        if not 0 < amount_mb <= 128:
+            raise ValueError("no-fit descendant probe must be 1 through 128 MiB")
+        code = ("import sys,time; b=bytearray(int(sys.argv[1])*1024*1024); "
+                "[b.__setitem__(i,1) for i in range(0,len(b),4096)]; time.sleep(1)")
+        descendant = subprocess.Popen([sys.executable, "-c", code, str(amount_mb)])
+        descendant.wait(timeout=2.0)
+        action = "SUCCESS"
+    if action == "NO_FIT_ORPHAN_PROBE":
+        if work_dir is None:
+            raise ValueError("orphan probe requires a work directory")
+        descendant = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(5)"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, close_fds=True,
+        )
+        (work_dir / "descendant_pid.txt").write_text(str(descendant.pid), encoding="ascii")
+        action = "SUCCESS"
     if action == "FIT_FAILED":
         sys.stdout.write(
             json.dumps(

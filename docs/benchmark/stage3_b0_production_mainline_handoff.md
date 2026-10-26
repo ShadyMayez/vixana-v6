@@ -6,8 +6,9 @@ or Science approval, admitted no dataset, created no protected authorization,
 launched no broker or worker, fitted no estimator or preprocessing program,
 and produced no genuine prediction or score. `PHYSICAL_FIT_AUTHORITY=0`.
 The deterministic first-fit preflight is
-[`stage3_b0_core_first_fit_final_preflight.json`](stage3_b0_core_first_fit_final_preflight.json),
-digest `6be3559fd94b1ced137327b4c5a0b407e8877d70367ba18fe8c64b0de12757ea`.
+[`stage3_b0_core_first_fit_final_preflight.json`](stage3_b0_core_first_fit_final_preflight.json);
+its current digest is recorded in that JSON. Subsequent no-fit resource work is
+documented in [`stage3_b0_resource_enforcement_qualification.md`](stage3_b0_resource_enforcement_qualification.md).
 
 ## Gate 6 authority
 
@@ -35,16 +36,20 @@ host qualification and execution binding must be demonstrated separately.
 
 ## Policy and seed
 
-The B0 handoff requires the exact proposed 2-thread, 4096-MiB, 300-second
-batch ceiling, process-tree memory monitoring, serial Mainline execution in
-the current process, no retry fits, and one planned attempt for each of the 17
+The B0 handoff requires the exact proposed 2-core, 4096-MiB, 300-second
+batch ceiling, OS-enforced process-tree memory control, cross-process serial
+Mainline execution, no retry fits, and one planned attempt for each of the 17
 Core V1 coordinates. The approved `ResourceExecutionPolicy` digest is used
 unchanged by Mainline, Gate 6 and the worker; the real request thread count
 equals that policy's thread count. Gate 6 records a `ResourceObservation` for
 each attempt, and Mainline rejects an observation exceeding the approved
-time, memory or B0 thread ceiling. The 300-second total across 17 fits and
-the per-attempt allocation remain an approval decision; no larger default
-is substituted. A request limit is configuration, not host enforcement.
+time or memory ceiling. The batch clock now starts before intake; the 17
+per-attempt ceilings plus finalization reserve must fit within the total, and
+every fit must preserve ceilings for all remaining fits. The 20-second test
+ceiling cannot fund 17 attempts under the 300-second proposal. A 14-second
+uniform allocation is proposed for approval, not approved. Kernel cgroup
+controls and accounting are implemented and exercised only with disposable
+no-fit probes; protected host enforcement remains unqualified.
 
 The B0 slot seed is the first four bytes, interpreted big-endian, of SHA-256
 over canonical compact ASCII JSON of
@@ -94,15 +99,13 @@ production Mainline, Gate 6, worker, export and receipt source.
 - `SOURCE_IMPLEMENTED`: production handoff and worker contracts are changed.
 - `NON_FIT_INTEGRATION_TESTED`: no-fit tests exercise refusal, request
   construction, class mapping and prediction validation.
-- `RESOURCE_CONFIGURATION_VALIDATED`: request and observation checks are
-  present, with no protected host enforcement qualification.
-- `PROTECTED_HOST_UNVERIFIED`: `ScriptedSubprocessCoordinator` currently
-  refuses `OS_ENFORCED` memory mode because that capability is unimplemented;
-  `BEST_EFFORT_LIMIT` samples process-tree RSS and can overshoot. Thread count
-  is configured but the worker currently reports no observed peak thread
-  count; CPU affinity/cgroup enforcement and serial execution across processes
-  have not been qualified. The historical local
-  broker socket SELinux create denial remains unresolved.
+- `SOURCE_IMPLEMENTED`: the worker now requires and verifies cgroup v2 CPU,
+  memory and pids controls, kernel observations and complete tree cleanup.
+- `NON_FIT_CGROUP_V2_EXERCISED`: bounded disposable probes observed OOM,
+  CPU throttling, timeout, task peaks, cleanup and cross-process locking.
+- `PROTECTED_HOST_UNVERIFIED`: the inactive installed broker still has a
+  historical SELinux socket-create denial; its unit has no cgroup delegation.
+  No protected broker or worker has been launched to qualify the new path.
 - `REAL_FIT_NOT_PERFORMED`, `SCIENCE_APPROVAL_PENDING`,
   `PHYSICAL_FIT_AUTHORITY_ZERO`: there is no empirical outcome.
 

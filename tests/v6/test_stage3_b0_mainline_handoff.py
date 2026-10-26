@@ -56,7 +56,7 @@ def _policy(**changes: object) -> ResourceExecutionPolicy:
     base = ResourceExecutionPolicy(
         cpu_threads=2, per_attempt_wall_seconds=20.0, batch_wall_seconds=300.0,
         cancellation_grace_seconds=2.0, memory_threshold_bytes=4096 * 1024**2,
-        memory_mode=MemoryEnforcementMode.BEST_EFFORT_LIMIT,
+        memory_mode=MemoryEnforcementMode.OS_ENFORCED,
         required_memory_scope=MemoryMeasurementScope.PROCESS_TREE,
         max_artifact_bytes=20 * 1024**2, max_cache_bytes=40 * 1024**2,
         finalization_reserve_seconds=30.0,
@@ -143,6 +143,7 @@ def test_credit_g_seed_and_exact_slot_policy_are_explicit():
 @pytest.mark.parametrize("change", [
     {"cpu_threads": 4}, {"memory_threshold_bytes": 8 * 1024**3},
     {"batch_wall_seconds": 600}, {"memory_mode": MemoryEnforcementMode.MEASURE_ONLY},
+    {"memory_mode": MemoryEnforcementMode.BEST_EFFORT_LIMIT},
     {"thread_environment": (("OMP_NUM_THREADS", "4"),)},
 ])
 def test_credit_g_rejects_resource_drift(change):
@@ -225,8 +226,8 @@ def test_private_map_insertion_is_not_durable_registration(tmp_path):
 def test_worker_rejects_unapproved_request_before_process_creation(tmp_path, monkeypatch, request_change):
     policy = _policy()
     authority, auth, commitment = _synthetic_authority(policy, tmp_path / "receipts")
-    # Synthetic private-map injection is intentionally insufficient; request
-    # mismatches must fail even before durable registration is considered.
+    # Synthetic private-map injection is intentionally insufficient. The
+    # OS boundary checks durable authority before any request or process.
     authority._authorizations[auth.digest] = auth
     authority._commitments[commitment.digest] = commitment
     coordinator = ScriptedSubprocessCoordinator(authority=authority, policy=policy)
@@ -251,7 +252,7 @@ def test_worker_rejects_unapproved_request_before_process_creation(tmp_path, mon
     def forbidden_popen(*_args, **_kwargs):
         raise AssertionError("no child process may be created by this test")
     monkeypatch.setattr("backend.automl.v6.gate6_worker.subprocess.Popen", forbidden_popen)
-    with pytest.raises(Gate6AuthorizationError, match="real worker request differs"):
+    with pytest.raises(Gate6AuthorizationError, match="ordered durable registration receipts"):
         coordinator.execute(
             commitment=commitment, planned_action_id=fit.planned_fit_id,
             artifact_path=tmp_path / "model.joblib", work_dir=tmp_path,

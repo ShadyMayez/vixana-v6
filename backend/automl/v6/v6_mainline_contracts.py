@@ -334,6 +334,7 @@ class V6MainlinePredictionExport:
     training_row_ids_digest: str
     evaluation_row_ids_digest: str
     worker_identity: str
+    os_boundary_observation_digest: str | None = None
 
     @property
     def digest(self) -> str:

@@ -1,0 +1,82 @@
+{
+  "digest": "6006969441b16779c34076280c2c7cfa393a2181b7976149e2e39b4f0539873b",
+  "fit_called": false,
+  "host_kernel": "7.2.10-200.fc44.x86_64",
+  "observations": {
+    "cpu": {
+      "cpu_nr_throttled": 10,
+      "exit_code": 0,
+      "memory_peak_bytes": 20819968,
+      "oom_kill_count": 0,
+      "pids_peak": 5,
+      "swap_peak_bytes": 0,
+      "timed_out": false,
+      "tree_empty_after_kill": 1
+    },
+    "descendant_over": {
+      "cpu_nr_throttled": 0,
+      "exit_code": -9,
+      "memory_peak_bytes": 67108864,
+      "oom_kill_count": 3,
+      "pids_peak": 2,
+      "swap_peak_bytes": 0,
+      "timed_out": false,
+      "tree_empty_after_kill": 1
+    },
+    "over": {
+      "cpu_nr_throttled": 0,
+      "exit_code": -9,
+      "memory_peak_bytes": 67108864,
+      "oom_kill_count": 2,
+      "pids_peak": 1,
+      "swap_peak_bytes": 0,
+      "timed_out": false,
+      "tree_empty_after_kill": 1
+    },
+    "threads": {
+      "cpu_nr_throttled": 0,
+      "exit_code": 0,
+      "memory_peak_bytes": 4710400,
+      "oom_kill_count": 0,
+      "pids_peak": 5,
+      "swap_peak_bytes": 0,
+      "timed_out": false,
+      "tree_empty_after_kill": 1
+    },
+    "timeout": {
+      "cpu_nr_throttled": 0,
+      "exit_code": -9,
+      "memory_peak_bytes": 3674112,
+      "oom_kill_count": 0,
+      "pids_peak": 1,
+      "swap_peak_bytes": 0,
+      "timed_out": true,
+      "tree_empty_after_kill": 1
+    },
+    "within": {
+      "cpu_nr_throttled": 0,
+      "exit_code": 0,
+      "memory_peak_bytes": 12201984,
+      "oom_kill_count": 0,
+      "pids_peak": 1,
+      "swap_peak_bytes": 0,
+      "timed_out": false,
+      "tree_empty_after_kill": 1
+    }
+  },
+  "physical_fit_authority": 0,
+  "protected_host_qualified": false,
+  "record_digest": "33689d915d2c0a860ec73ca5e5ed6bd79045cf51619092e6cbc37dadb841be68",
+  "record_path": "artifacts/stage3_b0_os_resource_qualification/record.json",
+  "schema": "vixana.stage3.b0-os-resource-qualification-manifest/1",
+  "scientific_benchmark_accepted": false,
+  "source_sha256": {
+    "backend/automl/v6/gate6_authority.py": "8c9c6e26e55e695d6c24d972ad007aef643f9e09ef8b319fa446c2b1f8e16015",
+    "backend/automl/v6/gate6_os_resources.py": "923a67a10ecdc57e0d2248f8a2aa85dda314fe4487ded89e29201927c53e9921",
+    "backend/automl/v6/gate6_worker.py": "adc77ca675357e98288f841e96f3450efa99109fc4aced914112bef504855d9b",
+    "backend/automl/v6/gate6_worker_child.py": "e37bbff7d5d87443dc789596a82c2dc98415ac3a614d27109e9848d0efc856a2",
+    "backend/automl/v6/v6_mainline.py": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca"
+  },
+  "status": "DISPOSABLE_NO_FIT_PASS",
+  "worker_runtime_qualified": false
+}

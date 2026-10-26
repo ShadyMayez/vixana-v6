@@ -10,7 +10,7 @@ from .canonical import canonical_digest
 from .contracts import EvaluationScope, PredictionBlock, PredictionKind, TaskSpec
 from .gate6_authority import (AttemptOutcome, ExecutionCommitment, Gate6ExecutionAuthority,
                               PlannedFit, WorkloadAuthorization)
-from .gate6_resources import ResourceExecutionPolicy
+from .gate6_resources import MemoryEnforcementMode, ResourceExecutionPolicy
 from .gate6_worker import (RealWorkerFitRequest, WorkerExecutionEvidence,
                            WorkerInputBundle, WorkerPredictionPayload)
 from .v6_mainline_contracts import V6MainlinePredictionExport
@@ -69,9 +69,19 @@ def build_mainline_prediction_export(
             or evidence.resource_observation.wall_seconds > policy.per_attempt_wall_seconds
             or (evidence.resource_observation.peak_rss_bytes is not None
                 and evidence.resource_observation.peak_rss_bytes > policy.memory_threshold_bytes)
-            or (evidence.resource_observation.observed_max_threads is not None
-                and evidence.resource_observation.observed_max_threads > policy.cpu_threads)):
+            ):
         raise ValueError("locked-refit resource evidence differs from authorized policy")
+    if policy.memory_mode is MemoryEnforcementMode.OS_ENFORCED:
+        kernel = evidence.os_boundary_observation
+        if (kernel is None or kernel.get("tree_empty_after_kill") != 1
+                or kernel.get("worker_privileges_dropped") != 1
+                or type(kernel.get("worker_uid")) is not int or kernel["worker_uid"] <= 0
+                or type(kernel.get("worker_gid")) is not int or kernel["worker_gid"] <= 0
+                or kernel.get("memory_max_bytes") != policy.memory_threshold_bytes
+                or kernel.get("swap_peak_bytes") != 0
+                or kernel.get("cpu_quota_us") != policy.cpu_threads * 100000
+                or kernel.get("cpu_period_us") != 100000):
+            raise ValueError("locked-refit OS resource boundary was not verified and closed")
     input_path = Path(request.input_bundle_path)
     if (input_path.is_symlink() or not input_path.is_file()
             or hashlib.sha256(input_path.read_bytes()).hexdigest() != request.input_bundle_digest):
@@ -141,4 +151,6 @@ def build_mainline_prediction_export(
         training_row_ids_digest=canonical_digest({"rows": expected_train_row_ids}),
         evaluation_row_ids_digest=canonical_digest({"rows": expected_row_ids}),
         worker_identity=started.worker_identity,
+        os_boundary_observation_digest=(canonical_digest(evidence.os_boundary_observation)
+                                        if evidence.os_boundary_observation is not None else None),
     )

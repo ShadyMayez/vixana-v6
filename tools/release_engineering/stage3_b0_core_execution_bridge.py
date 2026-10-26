@@ -31,6 +31,7 @@ from tools.release_engineering.stage3_benchmark_readiness import (
 from tools.release_engineering.stage3_b0_runtime_qualification import (
     build_credit_g_smoke_plan, verify_credit_g_smoke_plan,
 )
+from tools.release_engineering.stage3_b0_resource_qualification import SOURCE_FILES as RESOURCE_SOURCE_FILES
 
 SCHEMA = "vixana.stage3.b0-core-execution-bridge/1"
 PREFLIGHT_SCHEMA = "vixana.stage3.b0-core-first-fit-final-preflight/1"
@@ -38,6 +39,7 @@ SMOKE_PLAN_DIGEST = "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760c
 PHYSICAL_FIT_AUTHORITY = 0
 ROOT = Path(__file__).resolve().parents[2]
 COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
+RESOURCE_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json"
 _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
@@ -49,8 +51,11 @@ _PRODUCTION_HANDOFF_SOURCES = (
     "backend/automl/v6/stage3_b0_mainline_handoff.py",
     "backend/automl/v6/gate6_authority.py",
     "backend/automl/v6/gate6_worker.py",
+    "backend/automl/v6/gate6_worker_child.py",
+    "backend/automl/v6/gate6_os_resources.py",
     "backend/automl/v6/gate6_real_worker_child.py",
     "tools/release_engineering/stage3_benchmark_receipts.py",
+    "tools/release_engineering/stage3_b0_resource_qualification.py",
 )
 
 
@@ -133,8 +138,10 @@ class CoreExecutionBridge:
             ],
             "runtime_blockers": [
                 "STAGE2_LOCAL_BROKER_SOCKET_SELINUX_CREATE_DENIAL",
-                "PROTECTED_PROCESS_RESOURCE_ENFORCEMENT_NOT_QUALIFIED",
-                "CROSS_PROCESS_SERIAL_EXECUTION_NOT_QUALIFIED",
+                "PROTECTED_CGROUP_DELEGATION_NOT_QUALIFIED",
+                "PROTECTED_CROSS_PROCESS_SERIAL_EXECUTION_NOT_QUALIFIED",
+                "PROTECTED_WORKER_CREDENTIAL_DROP_NOT_QUALIFIED",
+                "PROTECTED_WHOLE_SLOT_WATCHDOG_NOT_QUALIFIED",
             ],
             "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         }
@@ -266,6 +273,20 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             or compatibility.get("fit_called") is not False
             or compatibility.get("read_only_loader_status") != "CREDIT_G_1000_ROWS_SOURCE_CLASS_ORDER_AND_FOLD_ZERO_VERIFIED"):
         raise BenchmarkContractError("Core compatibility evidence is not the verified no-fit record")
+    try:
+        resource = json.loads(RESOURCE_QUALIFICATION.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("disposable resource qualification is unavailable") from exc
+    if (type(resource) is not dict
+            or resource.get("digest") != canonical_digest({k: v for k, v in resource.items() if k != "digest"})
+            or resource.get("status") != "DISPOSABLE_NO_FIT_PASS"
+            or resource.get("physical_fit_authority") != 0
+            or resource.get("fit_called") is not False
+            or type(resource.get("source_sha256")) is not dict
+            or set(resource["source_sha256"]) != set(RESOURCE_SOURCE_FILES)
+            or any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest
+                   for name, digest in resource["source_sha256"].items())):
+        raise BenchmarkContractError("disposable resource evidence is stale or invalid")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -277,13 +298,18 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "root_seed": None,
         "bridge_digest": bridge.digest,
         "compatibility_evidence_digest": compatibility_digest,
-        "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+        "disposable_resource_qualification_digest": resource["digest"],
+        "execution_boundary": "ONLY_DISPOSABLE_SCRIPTED_WORKERS_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
             "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
+            "os_enforcement_source": "SOURCE_IMPLEMENTED",
+            "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
             "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
+            "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
             "real_fit": "REAL_FIT_NOT_PERFORMED",
+            "scientific_benchmark": "SCIENTIFIC_BENCHMARK_NOT_ACCEPTED",
             "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "SCIENCE_APPROVAL_PENDING",
@@ -297,6 +323,9 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "protected_runtime_integration_verification",
             "protected_process_resource_enforcement_qualification",
             "cross_process_serial_execution_qualification",
+            "protected_worker_credential_isolation_qualification",
+            "protected_whole_slot_watchdog_qualification",
+            "approved_17_fit_budget_allocation",
         ],
         "protected_host_observed_blocker": {
             "component": "vixana-stage2-local-broker.socket",

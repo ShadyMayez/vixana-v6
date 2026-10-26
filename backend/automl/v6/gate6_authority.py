@@ -204,8 +204,11 @@ class BatchTimingRecord:
         if self.schema_version not in (
             "vixana.v6.batch-timing-record/1.0",
             "vixana.v6.batch-timing-record/1.1",
+            "vixana.v6.batch-timing-record/1.2",
         ):
             raise ValueError(f"unsupported batch timing schema version: {self.schema_version}")
+        if self.schema_version == "vixana.v6.batch-timing-record/1.2" and self.runtime_boot_id is None:
+            raise ValueError("intake-start batch timing requires a Linux boot identity")
         if self.runtime_boot_id is not None:
             require_identity(self.runtime_boot_id, "runtime_boot_id")
 
@@ -1144,6 +1147,39 @@ class Gate6ExecutionAuthority:
     ) -> BatchTimingRecord | None:
         digest = commitment if isinstance(commitment, str) else commitment.digest
         return self._batch_timings.get(digest)
+
+    def begin_registered_batch(
+        self, *, authorization: WorkloadAuthorization,
+        commitment: ExecutionCommitment, policy: ResourceExecutionPolicy,
+    ) -> BatchTimingRecord:
+        """Start the complete slot clock before intake or preprocessing work."""
+        self.require_registered_real_handoff(
+            authorization=authorization, commitment=commitment, policy=policy,
+        )
+        if commitment.digest in self._batch_timings:
+            raise Gate6AuthorizationError("registered batch timing already exists")
+        start_mono = self._clock()
+        boot_id = get_current_linux_boot_id()
+        if boot_id is None:
+            raise Gate6AuthorizationError("registered batch requires a Linux boot identity")
+        timing = BatchTimingRecord(
+            commitment_digest=commitment.digest,
+            resource_execution_policy_digest=policy.digest,
+            batch_started_monotonic=start_mono,
+            batch_wall_seconds=policy.batch_wall_seconds,
+            finalization_reserve_seconds=policy.finalization_reserve_seconds,
+            per_attempt_wall_seconds=policy.per_attempt_wall_seconds,
+            batch_deadline_monotonic=start_mono + policy.batch_wall_seconds,
+            usable_attempt_deadline_monotonic=(
+                start_mono + policy.batch_wall_seconds - policy.finalization_reserve_seconds
+            ),
+            runtime_boot_id=boot_id,
+            schema_version="vixana.v6.batch-timing-record/1.2",
+        )
+        self.ledger.append(Gate6ReceiptKind.BATCH_STARTED, timing)
+        self._batch_timings[commitment.digest] = timing
+        self._current_boot_id = boot_id
+        return timing
 
     def batch_stop_for(
         self, commitment: ExecutionCommitment | str
@@ -2147,7 +2183,10 @@ class Gate6ExecutionAuthority:
                     raise ValueError(
                         "invalid first-attempt BATCH_STARTED ordering: BATCH_STARTED after attempt started"
                     )
-                if has_intents:
+                if timing.schema_version == "vixana.v6.batch-timing-record/1.2":
+                    if any(pid in intents for pid in comm.planned_attempt_ids):
+                        raise ValueError("intake-start BATCH_STARTED followed a launch intent")
+                elif has_intents:
                     matching_intents = [
                         pid for pid in comm.planned_attempt_ids if pid in intents
                     ]

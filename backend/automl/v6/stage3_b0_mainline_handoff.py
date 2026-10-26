@@ -139,9 +139,9 @@ class B0CoreHandoff:
                 or policy.batch_wall_seconds != 300
                 or policy.per_attempt_wall_seconds > 300):
             raise ValueError("B0 worker policy differs from proposed ceiling")
-        if (policy.memory_mode is MemoryEnforcementMode.MEASURE_ONLY
+        if (policy.memory_mode is not MemoryEnforcementMode.OS_ENFORCED
                 or policy.required_memory_scope is not MemoryMeasurementScope.PROCESS_TREE):
-            raise ValueError("B0 memory policy requires process-tree limit or enforcement")
+            raise ValueError("B0 requires OS-enforced process-tree memory control")
         controlled = {"OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
                       "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"}
         settings = dict(policy.thread_environment)

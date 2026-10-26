@@ -10,9 +10,11 @@ import subprocess
 import sys
 import threading
 import time
+from contextvars import ContextVar
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
+from functools import wraps
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +50,10 @@ from .gate6_resources import (
     MemoryMeasurementScope,
     ResourceExecutionPolicy,
     ResourceObservation,
+)
+from .gate6_os_resources import (
+    CgroupV2Attempt, Gate6SlotReservation, ResourceBoundaryUnavailable,
+    active_slot_reservation, protected_worker_identity,
 )
 from .gate6_types import (
     DatasetRole,
@@ -1297,6 +1303,84 @@ class WorkerExecutionEvidence:
     prediction_digest: str | None = None
     reload_verification: ReloadVerificationRecord | None = None
     milestones: ChildMilestoneTelemetry | None = None
+    os_boundary_observation: dict[str, int | str] | None = None
+
+
+_ACTIVE_OS_BOUNDARY: ContextVar[CgroupV2Attempt | None] = ContextVar(
+    "gate6_active_os_boundary", default=None,
+)
+_B0_PROTECTED_SLOT_DIRECTORY = Path("/var/lib/vixana-stage2/runs")
+
+
+def _enforced_execution(method: Callable[..., WorkerExecutionEvidence]) -> Callable[..., WorkerExecutionEvidence]:
+    """Hold kernel controls and the slot through every worker return path."""
+    @wraps(method)
+    def run(self: ScriptedSubprocessCoordinator, *args: object, **kwargs: object) -> WorkerExecutionEvidence:
+        if self._policy.memory_mode is not MemoryEnforcementMode.OS_ENFORCED:
+            return method(self, *args, **kwargs)
+        commitment = kwargs.get("commitment")
+        planned_action_id = kwargs.get("planned_action_id")
+        if type(commitment) is not ExecutionCommitment or type(planned_action_id) is not str:
+            raise Gate6AuthorizationError("OS-enforced execution requires an exact commitment and fit")
+        real = not commitment.scripted
+        if real:
+            authorization = self._authority.get_authorization(commitment.authorization_digest)
+            if type(authorization) is not WorkloadAuthorization:
+                raise Gate6AuthorizationError("OS-enforced real execution lacks registered authority")
+            self._authority.require_registered_real_handoff(
+                authorization=authorization, commitment=commitment,
+                policy=self._policy, planned_fit_id=planned_action_id,
+            )
+        if (self._os_cgroup_parent is None
+                or (real and self._slot_reservation_directory != _B0_PROTECTED_SLOT_DIRECTORY)):
+            raise Gate6AuthorizationError("OS memory enforcement is unavailable without explicit resource and slot parents")
+        reservation: Gate6SlotReservation | None = None
+        boundary: CgroupV2Attempt | None = None
+        token = None
+        try:
+            inherited = active_slot_reservation()
+            if inherited is not None:
+                if (inherited.fd < 0 or inherited.commitment_digest != commitment.digest
+                        or inherited.protected != real
+                        or self._slot_reservation_directory is None
+                        or inherited.path.parent != self._slot_reservation_directory.resolve()):
+                    raise Gate6AuthorizationError("active execution slot differs from registered workload")
+            elif self._slot_reservation_directory is not None:
+                reservation = Gate6SlotReservation(
+                    self._slot_reservation_directory,
+                    commitment_digest=commitment.digest, protected=real,
+                )
+                reservation.__enter__()
+            boundary = CgroupV2Attempt(self._os_cgroup_parent, self._policy, protected=real)
+            active_reservation = reservation or inherited
+            if active_reservation is not None:
+                active_reservation.bind_cgroup(boundary.path)
+            token = _ACTIVE_OS_BOUNDARY.set(boundary)
+            result = method(self, *args, **kwargs)
+            closed = boundary.close()
+            boundary = None
+            result = replace(result, os_boundary_observation=closed)
+            with self._lock:
+                self._terminal_evidences[result.started_receipt.attempt_id] = result
+                self._terminal_evidences[result.started_receipt.planned_fit_id] = result
+            return result
+        except ResourceBoundaryUnavailable as exc:
+            raise Gate6AuthorizationError(f"OS resource boundary unavailable: {exc}") from exc
+        finally:
+            if token is not None:
+                _ACTIVE_OS_BOUNDARY.reset(token)
+            try:
+                if boundary is not None and not boundary.is_closed:
+                    boundary.close()
+            except Exception:
+                active_reservation = reservation or active_slot_reservation()
+                if active_reservation is not None:
+                    active_reservation.mark_unsafe()
+                raise
+            finally:
+                if reservation is not None:
+                    reservation.__exit__(None, None, None)
+    return run
 
 
 class ScriptedSubprocessCoordinator:
@@ -1309,6 +1393,8 @@ class ScriptedSubprocessCoordinator:
         policy: ResourceExecutionPolicy,
         clock: Callable[[], float] | None = None,
         cache_measurer: Callable[[Path, Path | None], int] | None = None,
+        os_cgroup_parent: Path | None = None,
+        slot_reservation_directory: Path | None = None,
     ) -> None:
         self._authority = authority
         self._policy = policy
@@ -1317,6 +1403,8 @@ class ScriptedSubprocessCoordinator:
             clock if clock is not None else getattr(authority, "_clock", time.monotonic)
         )
         self._cache_measurer = cache_measurer
+        self._os_cgroup_parent = os_cgroup_parent
+        self._slot_reservation_directory = slot_reservation_directory
         self._lock = threading.RLock()
         self._active_by_attempt_id: dict[str, _ActiveWorkerHandle] = {}
         self._active_by_planned_id: dict[str, _ActiveWorkerHandle] = {}
@@ -1330,6 +1418,27 @@ class ScriptedSubprocessCoordinator:
     @property
     def policy(self) -> ResourceExecutionPolicy:
         return self._policy
+
+    def reserve_serial_slot(self, commitment: ExecutionCommitment) -> Gate6SlotReservation:
+        """Reserve the B0 slot after checking its registered real authority."""
+        if (self._policy.memory_mode is not MemoryEnforcementMode.OS_ENFORCED
+                or self._slot_reservation_directory is None
+                or self._slot_reservation_directory != _B0_PROTECTED_SLOT_DIRECTORY):
+            raise Gate6AuthorizationError("protected serial slot is unavailable")
+        authorization = self._authority.get_authorization(commitment.authorization_digest)
+        if type(authorization) is not WorkloadAuthorization:
+            raise Gate6AuthorizationError("protected serial slot requires registered real authority")
+        self._authority.require_registered_real_handoff(
+            authorization=authorization, commitment=commitment, policy=self._policy,
+        )
+        try:
+            protected_worker_identity()
+        except ResourceBoundaryUnavailable as exc:
+            raise Gate6AuthorizationError(f"protected serial slot is unavailable: {exc}") from exc
+        return Gate6SlotReservation(
+            self._slot_reservation_directory,
+            commitment_digest=commitment.digest, protected=True,
+        )
 
     def close_batch(
         self,
@@ -1477,6 +1586,7 @@ class ScriptedSubprocessCoordinator:
         except Exception:
             return None
 
+    @_enforced_execution
     def execute(
         self,
         *,
@@ -1504,7 +1614,7 @@ class ScriptedSubprocessCoordinator:
                 worker_measurement=True,
                 process_tree_measurement=has_procfs,
                 best_effort_termination=has_procfs,
-                os_enforcement=False,
+                os_enforcement=_ACTIVE_OS_BOUNDARY.get() is not None,
             )
         except RuntimeError as exc:
             raise Gate6AuthorizationError(f"Resource capability refusal: {exc}") from exc
@@ -1732,6 +1842,28 @@ class ScriptedSubprocessCoordinator:
             option_end = launch_argv.index("--")
             launch_argv[option_end:option_end] = extra_bwrap_args
 
+        boundary = _ACTIVE_OS_BOUNDARY.get()
+        slot_reservation = active_slot_reservation()
+        launch_credentials: dict[str, Any] = {}
+        if boundary is not None and boundary.worker_identity is not None:
+            launch_credentials = {
+                "user": boundary.worker_identity[0], "group": boundary.worker_identity[1],
+                "extra_groups": (),
+            }
+        gate_read: int | None = None
+        gate_write: int | None = None
+        if boundary is not None:
+            # Only this tiny launcher runs before the parent installs the
+            # worker PID in the cgroup. It cannot read a fit request.
+            gate_read, gate_write = os.pipe()
+            gate_code = (
+                "import os,sys; fd=int(sys.argv[1]); "
+                "signal=os.read(fd,1); os.close(fd); "
+                "sys.exit(125) if signal != b'x' else None; "
+                "os.execv(sys.argv[2],sys.argv[2:])"
+            )
+            launch_argv = [sys.executable, "-I", "-S", "-c", gate_code,
+                           str(gate_read), *launch_argv]
         process: subprocess.Popen[str] | None = None
         handle: _ActiveWorkerHandle | None = None
         try:
@@ -1743,8 +1875,31 @@ class ScriptedSubprocessCoordinator:
                 text=True,
                 env=environment,
                 start_new_session=True,
+                pass_fds=tuple(fd for fd in (
+                    gate_read,
+                    slot_reservation.fd if slot_reservation is not None and not launch_credentials else None,
+                ) if fd is not None),
+                **launch_credentials,
             )
+            if gate_read is not None:
+                os.close(gate_read)
+                gate_read = None
+            if boundary is not None:
+                try:
+                    boundary.attach_waiting_process(process.pid)
+                    os.write(gate_write, b"x")
+                except Exception:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.communicate(timeout=2.0)
+                    raise
+                finally:
+                    os.close(gate_write)
+                    gate_write = None
         except Exception as popen_exc:
+            if gate_read is not None:
+                os.close(gate_read)
+            if gate_write is not None:
+                os.close(gate_write)
             started = self._authority.start_attempt(
                 commitment=commitment,
                 planned_fit_id=planned_action_id,
@@ -2018,7 +2173,20 @@ class ScriptedSubprocessCoordinator:
                     pass
             peak_rss = handle.peak_tree_rss_bytes if (handle is not None and handle.peak_tree_rss_bytes > 0) else None
             measured_cache = self._safe_measure_cache(designated_work_dir, effective_artifact_path, sealed_input_paths=sealed_input_paths)
-            if exit_code == 3:
+            oom_killed = boundary is not None and boundary.snapshot()["oom_kill_count"] > 0
+            if oom_killed:
+                evidence = self._finish_failure(
+                    started=started,
+                    outcome=AttemptOutcome.RESOURCE_LIMIT_EXCEEDED,
+                    reason_code="CGROUP_MEMORY_OOM_KILLED",
+                    started_at=started_at,
+                    exit_code=exit_code,
+                    peak_rss_bytes=peak_rss,
+                    cache_bytes=measured_cache,
+                    tree_monitored=True,
+                    work_dir=str(designated_work_dir),
+                )
+            elif exit_code == 3:
                 evidence = self._finish_failure(
                     started=started,
                     outcome=AttemptOutcome.INTEGRITY_FAILED,
@@ -2929,7 +3097,17 @@ class ScriptedSubprocessCoordinator:
         complete: bool,
         tree_monitored: bool = False,
     ) -> ResourceObservation:
-        if peak_rss_bytes is None:
+        boundary = _ACTIVE_OS_BOUNDARY.get()
+        cpu_seconds: float | None = None
+        observed_max_threads: int | None = None
+        if boundary is not None:
+            kernel = boundary.snapshot()
+            peak_rss_bytes = int(kernel["memory_peak_bytes"])
+            cpu_seconds = int(kernel["cpu_usage_usec"]) / 1_000_000.0
+            observed_max_threads = int(kernel["pids_peak"])
+            scope = MemoryMeasurementScope.PROCESS_TREE
+            method = "LINUX_CGROUP_V2_CPU_MEMORY_PIDS"
+        elif peak_rss_bytes is None:
             scope = MemoryMeasurementScope.UNAVAILABLE
             method = "LINUX_PROCFS_PROCESS_TREE_RSS" if tree_monitored else "SCRIPTED_CHILD_RUSAGE_SELF"
         elif tree_monitored:
@@ -2942,11 +3120,11 @@ class ScriptedSubprocessCoordinator:
         return ResourceObservation(
             worker_identity=worker_identity,
             wall_seconds=elapsed,
-            cpu_seconds=None,
+            cpu_seconds=cpu_seconds,
             peak_rss_bytes=peak_rss_bytes,
             memory_scope=scope,
             configured_threads=self._policy.cpu_threads,
-            observed_max_threads=None,
+            observed_max_threads=observed_max_threads,
             prediction_latency_seconds=None,
             artifact_bytes=artifact_bytes,
             cache_bytes=cache_bytes,
