@@ -40,6 +40,7 @@ PHYSICAL_FIT_AUTHORITY = 0
 ROOT = Path(__file__).resolve().parents[2]
 COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
 RESOURCE_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json"
+PROTECTED_HOST_PREPARATION = ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json"
 _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
@@ -287,6 +288,18 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             or any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest
                    for name, digest in resource["source_sha256"].items())):
         raise BenchmarkContractError("disposable resource evidence is stale or invalid")
+    try:
+        host_preparation = json.loads(PROTECTED_HOST_PREPARATION.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("protected-host preparation evidence is unavailable") from exc
+    if (type(host_preparation) is not dict
+            or host_preparation.get("digest") != canonical_digest(
+                {k: v for k, v in host_preparation.items() if k != "digest"})
+            or host_preparation.get("status") != "PHASE_A_COMPLETE_OWNER_SECURITY_APPROVAL_PENDING"
+            or host_preparation.get("physical_fit_authority") != 0
+            or host_preparation.get("phase_b_authorized") is not False
+            or host_preparation.get("privileged_changes_applied") is not False):
+        raise BenchmarkContractError("protected-host preparation is stale or claims unauthorized changes")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -299,6 +312,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "bridge_digest": bridge.digest,
         "compatibility_evidence_digest": compatibility_digest,
         "disposable_resource_qualification_digest": resource["digest"],
+        "protected_host_preparation_digest": host_preparation["digest"],
         "execution_boundary": "ONLY_DISPOSABLE_SCRIPTED_WORKERS_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
@@ -307,6 +321,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "os_enforcement_source": "SOURCE_IMPLEMENTED",
             "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
             "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
+            "protected_host_preparation": "PHASE_A_COMPLETE_APPROVAL_PENDING",
             "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
             "real_fit": "REAL_FIT_NOT_PERFORMED",
             "scientific_benchmark": "SCIENTIFIC_BENCHMARK_NOT_ACCEPTED",

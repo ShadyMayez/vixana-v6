@@ -167,6 +167,10 @@ class CoreExecutionBridgeTests(unittest.TestCase):
         self.assertEqual(record["status_matrix"]["synthetic_contract_and_custody"],
                          "TECHNICALLY_COMPLETE_WITHIN_SCOPE")
         self.assertEqual(record["status_matrix"]["physical_fit_authority"], "PHYSICAL_FIT_AUTHORITY_ZERO")
+        self.assertEqual(record["status_matrix"]["protected_host_preparation"],
+                         "PHASE_A_COMPLETE_APPROVAL_PENDING")
+        self.assertEqual(record["protected_host_preparation_digest"],
+                         json.loads((ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json").read_text())["digest"])
         self.assertIn("protected_host_qualification", record["remaining_blockers"])
         self.assertEqual(record["physical_fit_authority"], 0)
         with self.assertRaises(BenchmarkContractError):

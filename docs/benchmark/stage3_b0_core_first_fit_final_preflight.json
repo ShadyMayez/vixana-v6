@@ -43,7 +43,7 @@
     "worker_entrypoint": "backend.automl.v6.gate6_real_worker_child.execute_real_worker"
   },
   "compatibility_evidence_digest": "1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d",
-  "digest": "e1c7f33eb0378e3ba130fd3f8331d3ac6262c8eb704bd51b913ef2b27189f2f5",
+  "digest": "589e0548350c3500e931380f8d568d66802ade7b0d5d4c20ad8ba6a7e3b3aa2a",
   "disposable_resource_qualification_digest": "6006969441b16779c34076280c2c7cfa393a2181b7976149e2e39b4f0539873b",
   "execution_boundary": "ONLY_DISPOSABLE_SCRIPTED_WORKERS_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "official_fold": {
@@ -91,6 +91,7 @@
     "source": "artifacts/stage2_corrected_priority_a_preparation/PRIORITY_A_EXECUTION_REPORT.md",
     "status": "HISTORICAL_BLOCKER_NOT_REQUALIFIED"
   },
+  "protected_host_preparation_digest": "ee543554c2bb7c777b4863d636275a60493500f26a615ced8f2b09576068afe7",
   "remaining_blockers": [
     "formal_dataset_admission",
     "approved_root_seed",
@@ -116,6 +117,7 @@
     "owner_approval": "OWNER_APPROVAL_PENDING",
     "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
     "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
+    "protected_host_preparation": "PHASE_A_COMPLETE_APPROVAL_PENDING",
     "protected_host_qualification": "PROTECTED_HOST_QUALIFICATION_PENDING",
     "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
     "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",

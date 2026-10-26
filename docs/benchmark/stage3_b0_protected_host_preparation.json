@@ -1,0 +1,145 @@
+{
+  "digest": "ee543554c2bb7c777b4863d636275a60493500f26a615ced8f2b09576068afe7",
+  "historical_avc": {
+    "class": "unix_stream_socket",
+    "permission": "create",
+    "scontext": "system_u:system_r:init_t:s0",
+    "source": "artifacts/stage2_corrected_priority_a_preparation/PRIORITY_A_EXECUTION_REPORT.md",
+    "status": "HISTORICAL_NOT_REQUALIFIED",
+    "tcontext": "system_u:system_r:vixana_stage2_broker_t:s0"
+  },
+  "host": {
+    "cgroup_v2": {
+      "controllers_available": [
+        "cpuset",
+        "cpu",
+        "io",
+        "memory",
+        "hugetlb",
+        "pids",
+        "rdma",
+        "misc",
+        "dmem"
+      ],
+      "current_user_parent": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice",
+      "current_user_subtree_includes": [
+        "cpuset",
+        "cpu",
+        "io",
+        "memory",
+        "hugetlb",
+        "pids",
+        "rdma",
+        "misc",
+        "dmem"
+      ],
+      "mount": "/sys/fs/cgroup",
+      "protected_delegation_qualified": false
+    },
+    "kernel": "7.2.10-200.fc44.x86_64",
+    "protected_run_parent": {
+      "observation_error": "Permission denied",
+      "observed_by_unprivileged_probe": false,
+      "path": "/var/lib/vixana-stage2/runs",
+      "required_mode": "0700-or-stricter",
+      "required_owner": "root"
+    },
+    "runtime_directory": {
+      "expected_socket_type": "vixana_stage2_runtime_t",
+      "mode": "0750",
+      "owner": "root:vixana-stage2-read",
+      "path": "/run/vixana-stage2",
+      "selinux_type": "vixana_stage2_runtime_t"
+    },
+    "selinux_mode": "Enforcing",
+    "service_unit": {
+      "active": false,
+      "ambient_capabilities": [],
+      "capability_bounding_set": [],
+      "delegate": "no",
+      "fragment": "/etc/systemd/system/vixana-stage2-local-broker.service",
+      "group": "root",
+      "no_new_privileges": true,
+      "protect_control_groups": true,
+      "selinux_context": "system_u:system_r:vixana_stage2_broker_t:s0",
+      "user": "root"
+    },
+    "socket_unit": {
+      "active": false,
+      "directory_mode": "0750",
+      "enabled": "static",
+      "fragment": "/etc/systemd/system/vixana-stage2-local-broker.socket",
+      "listen": "/run/vixana-stage2/local-broker.sock",
+      "socket_group": "vixana-stage2-read",
+      "socket_mode": "0660",
+      "socket_user": "root"
+    },
+    "worker_identity": {
+      "account": "vixana-stage2-worker",
+      "gid": 61002,
+      "required_supplementary_groups": [],
+      "shell": "/usr/sbin/nologin",
+      "uid": 61002
+    }
+  },
+  "installed_unit_sha256": {
+    "/etc/systemd/system/vixana-stage2-local-broker.service": "7c00956d4b8b3aede7de83ada0bd039d44d1ab154dfed130efbfe7c3e0951b51",
+    "/etc/systemd/system/vixana-stage2-local-broker.socket": "a7a7e826c3d484ae72cd361f255e89f3faa16d228f89d077ba5fe893ba556f0b"
+  },
+  "next_gate": "SEPARATE_EXPLICIT_APPROVAL_FOR_EXACT_PRIVILEGED_DELTAS",
+  "phase_b_authorized": false,
+  "physical_fit_authority": 0,
+  "post_change_checks": [
+    "capture policy and unit identities before reload",
+    "verify socket creation and vixana_stage2_runtime_t label",
+    "verify fresh AVCs are absent or separately explained",
+    "verify delegated cpu memory pids controllers and root ownership",
+    "run bounded no-fit memory swap CPU timeout and descendant probes",
+    "verify worker uid/gid 61002, no supplementary groups, zero capabilities, and NoNewPrivs=1",
+    "verify worker cannot open slot lock or change cgroup controls",
+    "verify cross-process slot exclusion, stale refusal, and whole-slot watchdog",
+    "stop candidate units and preserve evidence"
+  ],
+  "privileged_changes_applied": false,
+  "proposed_changes": {
+    "approval_required": [
+      "owner",
+      "security",
+      "administrator"
+    ],
+    "selinux_rule": "allow init_t vixana_stage2_broker_t:unix_stream_socket create;",
+    "systemd_service": [
+      "Delegate=cpu memory pids",
+      "ProtectControlGroups=no",
+      "CapabilityBoundingSet=CAP_SETUID CAP_SETGID",
+      "AmbientCapabilities=CAP_SETUID CAP_SETGID"
+    ]
+  },
+  "reviewed_source_sha256": {
+    "backend/automl/v6/gate6_os_resources.py": "923a67a10ecdc57e0d2248f8a2aa85dda314fe4487ded89e29201927c53e9921",
+    "deploy/selinux/vixana_stage2.te": "fe0f3245ba3bcae8fcd37f9b8b16272a697dfe8bdc70f45bc91ff16acfe3eb74"
+  },
+  "rollback": [
+    "stop candidate socket and service",
+    "restore saved SELinux module and reload policy",
+    "remove the systemd drop-in and daemon-reload",
+    "restore Delegate=no, ProtectControlGroups=yes, and empty capability sets",
+    "verify inactive units, prior labels, and prior ownership"
+  ],
+  "scheduling_decision": {
+    "decision_owner": "owner_and_science",
+    "option_a": {
+      "consequence": "preserves current plan digest and leaves 32 seconds for intake and inter-fit work; increases engineering-smoke timeout risk",
+      "name": "retain_300_seconds_shorter_allocation",
+      "proposal": "uniform 14-second ceiling for all 17 attempts including locked refit",
+      "status": "UNAPPROVED"
+    },
+    "option_b": {
+      "consequence": "requires a revised resource-policy and handoff digest plus fresh owner and Science approval; improves feasibility margin without changing Core portfolio or selection",
+      "name": "larger_engineering_smoke_budget",
+      "status": "UNAPPROVED"
+    }
+  },
+  "schema": "vixana.stage3.b0-protected-host-preparation/1",
+  "status": "PHASE_A_COMPLETE_OWNER_SECURITY_APPROVAL_PENDING"
+}
