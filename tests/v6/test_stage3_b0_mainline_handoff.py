@@ -41,7 +41,9 @@ from backend.automl.v6.v6_mainline_contracts import (
     CandidateTierTag, RepresentationKind, V6MainlineCandidateEvidence,
     V6MainlinePredictionExport,
 )
-from backend.automl.v6.v6_mainline_prediction_export import build_mainline_prediction_export
+from backend.automl.v6.v6_mainline_prediction_export import (
+    _validate_class_probability_payload, build_mainline_prediction_export,
+)
 from tools.release_engineering.stage3_benchmark_receipts import pending_core_prediction_references
 from tests.v6.test_v6_mainline_core import (
     _build_test_authorization, _build_test_role_assignment, _build_test_split,
@@ -379,6 +381,21 @@ def test_outer_export_requires_bad_as_positive_class():
             _block(), row_ids=("e0", "e1"),
             class_order=("good", "bad"), positive_class="good",
         )
+
+
+def test_multiclass_probability_contract_does_not_require_positive_class():
+    task_spec = replace(
+        _task(), task_type=TaskType.MULTICLASS,
+        metric=MetricSpec("log_loss", MetricDirection.FAVOR_LOWER, "b0_proposal", "Log-Loss"),
+        class_labels=("0", "1", "2"),
+    )
+    payload = WorkerPredictionPayload(
+        evaluation_row_ids=("e0",), prediction_kind=PredictionKind.PROBABILITY,
+        values=((0.2, 0.3, 0.5),), class_order=("0", "1", "2"),
+        task_manifest_digest=_d("task"), split_manifest_digest=_d("split"),
+        execution_commitment_digest=_d("commitment"),
+    )
+    _validate_class_probability_payload(payload, task_spec, positive_class=None)
 
 
 def test_synthetic_worker_result_cannot_be_promoted(tmp_path):

@@ -61,6 +61,9 @@ def test_current_preflight_is_bound_and_blocked() -> None:
     assert saved["physical_fit_authority"] == 0
     assert saved["production_pids_max"] is None
     assert saved["historical_source_pins_reusable"] is False
+    assert saved["protected_host_status"] == "BOUND_MOUNT_RW_DELEGATED_SUBTREE_UNPROVEN_PROBE_FAILED_CLOSED"
+    assert "delegated_cpu_memory_pids_subtree_control_missing" in saved["remaining_blockers"]
+    assert "empirical_bindpaths_boundary_and_delegated_subtree_evidence" in saved["remaining_blockers"]
 
 
 def test_probe_contains_exact_mount_and_negative_cgroup_boundary_checks() -> None:
@@ -70,3 +73,15 @@ def test_probe_contains_exact_mount_and_negative_cgroup_boundary_checks() -> Non
     assert "cgroup.freeze" in source
     assert "ancestor or sibling cgroup control was writable" in source
     assert "allow_mount_root=True" in source
+
+
+def test_packet_blocks_owner_execution_until_mount_semantics_are_proven() -> None:
+    packet = (ROOT / "docs/benchmark/stage3_b0_direct_gate6_host_probe_approval.md").read_text()
+    assert "Mount-semantics review status: UNPROVEN" in packet
+    assert "ProtectControlGroups=yes" in packet
+    assert "BindPaths=/sys/fs/cgroup/system.slice" in packet
+    assert "-p 'ReadWritePaths=/sys/fs/cgroup'" not in packet
+    assert "ProtectControlGroups=private" in packet
+    assert "pids.max" in packet and "memory.max" in packet and "cpu.max" in packet
+    assert "/sys/fs/cgroup/cgroup.freeze" in packet
+    assert "/sys/fs/cgroup/system.slice/cgroup.freeze" in packet

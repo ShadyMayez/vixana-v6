@@ -59,14 +59,26 @@ attempt** through the existing custody → worker → adapter → held-out predi
 - Bridge: `SOURCE_LEVEL_CONTRACT_BOUND_PRODUCTION_HANDOFF_PENDING`.
 - Synthetic path: complete through custody, independent ROC-AUC, and an
   incomplete development receipt; `physical_fit_authority=0`.
-- Compatibility: scoped OpenML `np.sctypes` overlay verified in the bounded
-  no-network sandbox; protected handoff and genuine-fit verification pending.
+- Production path: `V6MainlineOrchestrator.run_pipeline` requires a registered
+  Gate 6 handoff and routes planned fits through
+  `ScriptedSubprocessCoordinator` and the protected worker boundary. Current
+  tests exercise durable test-only registrations with a synthetic no-fit
+  coordinator; they are not evidence of a real fit.
+- Runtime evidence: the five pinned Core/Tuned RF import-only logs are absent.
+  CPython 3.11.15 is installed, but its inspected environment contains only
+  pip/setuptools; the dependency-closed runner environments and log custody
+  artifacts are not present. The five historical observations cannot be
+  regenerated from the available environment.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
-  owner, protected host qualification, and Gate 6 authorization.
+  owner, protected host qualification, and Gate 6 authorization. Tuned RF
+  remains part of the proposed two-comparator engineering smoke, so its
+  missing logs remain a blocker for that exact proposed scope. Its three logs
+  are optional only if owner and Science formally narrow the scope to Core-only;
+  the two missing Core logs remain required for either scope.
 - Final preflight: `stage3_b0_core_first_fit_final_preflight.json`, digest
   `c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
 
-Production handoff remains pending because `v6_mainline.py` does not yet bind
-registered Gate 6 authority, the proposed 2-core/4096-MiB/300-second policy,
-approved root seed, and an authenticated outer prediction block. The local
+The source-level Gate 6 bridge exists, but the proposed resource policy, root
+seed, protected host boundary, rights/admission, Science and owner approvals,
+and genuine registered workload authorization are still unresolved. The local
 broker socket's historical SELinux creation denial remains unresolved.

@@ -7,13 +7,27 @@ from dataclasses import replace
 from pathlib import Path
 
 from .canonical import canonical_digest
-from .contracts import EvaluationScope, PredictionBlock, PredictionKind, TaskSpec
+from .contracts import EvaluationScope, PredictionBlock, PredictionKind, TaskSpec, TaskType
 from .gate6_authority import (AttemptOutcome, ExecutionCommitment, Gate6ExecutionAuthority,
                               PlannedFit, WorkloadAuthorization)
 from .gate6_resources import MemoryEnforcementMode, ResourceExecutionPolicy
 from .gate6_worker import (RealWorkerFitRequest, WorkerExecutionEvidence,
                            WorkerInputBundle, WorkerPredictionPayload)
 from .v6_mainline_contracts import V6MainlinePredictionExport
+
+
+def _validate_class_probability_payload(
+    payload: WorkerPredictionPayload, task_spec: TaskSpec,
+    positive_class: str | None,
+) -> None:
+    if (payload.prediction_kind is not PredictionKind.PROBABILITY
+            or payload.class_order != tuple(str(c) for c in task_spec.class_labels)
+            or (task_spec.task_type is TaskType.BINARY
+                and positive_class not in payload.class_order)):
+        raise ValueError("held-out class order or positive-class mapping differs")
+    for row in payload.values:
+        if any(value < 0 or value > 1 for value in row) or abs(sum(row) - 1) > 1e-6:
+            raise ValueError("held-out probability row is malformed")
 
 
 def build_mainline_prediction_export(
@@ -128,13 +142,7 @@ def build_mainline_prediction_export(
             or not block.is_complete):
         raise ValueError("held-out prediction payload and authenticated block differ")
     if task_spec.class_labels:
-        if (payload.prediction_kind is not PredictionKind.PROBABILITY
-                or payload.class_order != tuple(str(c) for c in task_spec.class_labels)
-                or positive_class not in payload.class_order):
-            raise ValueError("held-out class order or positive-class mapping differs")
-        for row in payload.values:
-            if any(value < 0 or value > 1 for value in row) or abs(sum(row) - 1) > 1e-6:
-                raise ValueError("held-out probability row is malformed")
+        _validate_class_probability_payload(payload, task_spec, positive_class)
     elif payload.prediction_kind is not PredictionKind.SCALAR:
         raise ValueError("regression held-out predictions must be scalar")
     terminal_block = replace(block, evaluation_scope=EvaluationScope.TERMINAL)

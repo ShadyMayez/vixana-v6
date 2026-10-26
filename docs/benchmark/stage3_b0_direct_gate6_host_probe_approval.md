@@ -15,17 +15,50 @@ The Stage 2 broker and its SELinux policy are outside this procedure.
 
 The probe uses **the production `CgroupV2Attempt` and `Gate6SlotReservation` implementations**, copied byte-for-byte into the bundle. Its allowlisted subprocesses are synthetic. It does not invoke `ScriptedSubprocessCoordinator.execute`, because that method's protected real branch requires a genuine registered workload authorization. Successful execution qualifies the resource classes and service setup, not the full production fitting route.
 
-The service receives one bind mount from the exact systemd unit cgroup, for example
-`/sys/fs/cgroup/system.slice/vixana-gate6-probe-no-fit-20261026.service` to
-`/run/vixana-gate6-probe/cgroup`. `ProtectControlGroups=yes` keeps the host cgroup
-mount read-only; no `ReadWritePaths=/sys/fs/cgroup` is used. The probe refuses to
-start unless `VIXANA_CGROUP_MOUNT` names that exact bind destination. It attempts
-ancestor and sibling writes through the host mount and fails closed if either is
-writable. Only the bound unit subtree is used for probe cgroups.
+The intended service boundary is one bind mount from the exact systemd unit cgroup,
+for example `/sys/fs/cgroup/system.slice/vixana-gate6-probe-no-fit-20261026.service`
+to `/run/vixana-gate6-probe/cgroup`, with `ProtectControlGroups=yes` and no
+`ReadWritePaths=/sys/fs/cgroup`. The probe refuses to start unless
+`VIXANA_CGROUP_MOUNT` names that exact bind destination. It attempts ancestor and
+sibling writes through the host mount and fails closed if either is writable. Only
+the bound unit subtree is used for probe cgroups.
+
+**Mount-semantics review status: UNPROVEN — owner execution is blocked.** The
+configuration text and unit properties do not prove that the bind destination is
+writable while the host hierarchy remains read-only. On the review shell, the host
+is Fedora systemd `259.9-1.fc44`, cgroup v2 is mounted at `/sys/fs/cgroup` with
+`rw,nosuid,nodev,noexec,relatime,seclabel,nsdelegate,memory_recursiveprot,
+memory_hugetlb_accounting`, and the root controllers/subtree control include
+`cpuset cpu io memory hugetlb pids rdma misc dmem`. No user systemd bus is
+available, so no transient unit was started and no privileged host state was
+changed. An unprivileged `ausearch` could not open the audit log, so absence of
+fresh AVCs is also unverified. These observations are not evidence that
+`BindPaths` is writable under `ProtectControlGroups=yes`.
+
+Before owner approval, a disposable root transient unit must produce all of the
+following evidence and then be removed: (1) `findmnt` for both the host mount and
+the bind destination, including effective read/write options; (2) the destination
+`cgroup.controllers` and `cgroup.subtree_control`, showing only `cpu`, `memory`,
+and `pids` are delegated; (3) creation of a child cgroup, successful writes and
+readback for `pids.max`, `memory.max`, and `cpu.max`, inspection of
+`pids.current`, `pids.events`, and removal of the child; (4) failed writes to the
+host ancestor (`/sys/fs/cgroup/cgroup.freeze`) and an unrelated sibling
+(`/sys/fs/cgroup/system.slice/cgroup.freeze`), with no successful mutation; (5)
+`getenforce` equal to `Enforcing`, unit status, and an AVC query showing no fresh
+denials; and (6) cleanup proving no child cgroup, process, or transient unit
+remains. The probe's own positive and negative checks are necessary but do not
+replace this mount evidence.
+
+`ProtectControlGroups=private` is an alternative to evaluate only if the bind
+mount fails this evidence test. It is not adopted here: a private cgroup namespace
+could hide or remap the hierarchy, and its exact correspondence to the delegated
+unit subtree must be demonstrated with the same positive and negative checks.
+No additional permission, capability, or mount relaxation is authorized by this
+packet.
 
 ## Exact requested privileged change
 
-Install this verified archive as root-owned, read-only files under `/opt/vixana-gate6-probe/current`; copy the archive to `/var/lib/vixana-gate6-probe/candidate.tar`. Run two transient systemd services with the properties below. No persistent service or Stage 2 unit change is requested. The main transient service needs `CAP_SETUID` and `CAP_SETGID` in bounding and ambient sets solely to create a child with the fixed unprivileged identity. `Delegate=cpu memory pids` delegates the unit subtree; `ProtectControlGroups=yes` and the exact `BindPaths` mount prevent broad cgroup writes. The child must have no capabilities. The unit has `NoNewPrivileges=yes`, private network, strict filesystem protection, and independent systemd runtime bounds. SELinux must remain Enforcing. Any denial stops the procedure; no additional grant is approved here.
+Install this verified archive as root-owned, read-only files under `/opt/vixana-gate6-probe/current`; copy the archive to `/var/lib/vixana-gate6-probe/candidate.tar`. Run two transient systemd services with the properties below only after the mount-semantics evidence above passes. No persistent service or Stage 2 unit change is requested. The main transient service needs `CAP_SETUID` and `CAP_SETGID` in bounding and ambient sets solely to create a child with the fixed unprivileged identity. `Delegate=cpu memory pids` is intended to delegate the unit subtree; the exact `BindPaths` behavior must be proven rather than inferred. The child must have no capabilities. The unit has `NoNewPrivileges=yes`, private network, strict filesystem protection, and independent systemd runtime bounds. SELinux must remain Enforcing. Any denial stops the procedure; no additional grant is approved here.
 
 **Approval required before executing any command below:** owner approval of the exact SHA-256, the two transient unit property sets, these capabilities and delegated cgroup access, installation paths, and rollback. Do not treat prior Stage 2 approval as approval here.
 
