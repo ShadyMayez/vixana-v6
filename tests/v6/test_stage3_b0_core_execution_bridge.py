@@ -168,7 +168,13 @@ class CoreExecutionBridgeTests(unittest.TestCase):
                          "TECHNICALLY_COMPLETE_WITHIN_SCOPE")
         self.assertEqual(record["status_matrix"]["physical_fit_authority"], "PHYSICAL_FIT_AUTHORITY_ZERO")
         self.assertEqual(record["status_matrix"]["protected_host_preparation"],
-                         "PHASE_A_COMPLETE_APPROVAL_PENDING")
+                         "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED")
+        self.assertEqual(record["status_matrix"]["protected_host_qualification"],
+                         "PARTIAL_SOCKET_ONLY_BROKER_PENDING")
+        self.assertEqual(record["protected_host_observed_blocker"]["status"],
+                         "SOCKET_PASS_PROTECTED_BROKER_UNQUALIFIED")
+        self.assertEqual(record["protected_host_socket_qualification_digest"],
+                         json.loads((ROOT / "docs/benchmark/stage3_b0_protected_host_socket_qualification.json").read_text())["digest"])
         self.assertEqual(record["protected_host_preparation_digest"],
                          json.loads((ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json").read_text())["digest"])
         self.assertIn("protected_host_qualification", record["remaining_blockers"])

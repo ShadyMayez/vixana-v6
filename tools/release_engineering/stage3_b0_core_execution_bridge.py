@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
 RESOURCE_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json"
 PROTECTED_HOST_PREPARATION = ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json"
+PROTECTED_HOST_SOCKET_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_protected_host_socket_qualification.json"
 _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
@@ -300,6 +301,31 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             or host_preparation.get("phase_b_authorized") is not False
             or host_preparation.get("privileged_changes_applied") is not False):
         raise BenchmarkContractError("protected-host preparation is stale or claims unauthorized changes")
+    try:
+        socket_qualification = json.loads(
+            PROTECTED_HOST_SOCKET_QUALIFICATION.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("protected-host socket qualification evidence is unavailable") from exc
+    if (type(socket_qualification) is not dict
+            or socket_qualification.get("digest") != canonical_digest(
+                {k: v for k, v in socket_qualification.items() if k != "digest"})
+            or socket_qualification.get("status") != "SOCKET_PASS_PROTECTED_HOST_UNQUALIFIED_BASELINE_RESTORED"
+            or socket_qualification.get("first_fit_preflight") != "BLOCKED_FIRST_FIT_AUTHORIZATION"
+            or type(socket_qualification.get("qualification")) is not dict
+            or type(socket_qualification.get("final_host_state")) is not dict
+            or type(socket_qualification.get("attempts")) is not list
+            or socket_qualification.get("qualification", {}).get("physical_fit_authority") != 0
+            or socket_qualification.get("qualification", {}).get("scientific_execution") != "NOT_PERFORMED"
+            or socket_qualification.get("final_host_state", {}).get("selinux") != "Enforcing"
+            or socket_qualification.get("final_host_state", {}).get("socket") != "inactive"
+            or socket_qualification.get("final_host_state", {}).get("service") != "inactive"
+            or not socket_qualification.get("attempts")
+            or type(socket_qualification["attempts"][-1]) is not dict
+            or socket_qualification["attempts"][-1].get("result") != "SOCKET_QUALIFICATION_PASS_NO_FIT_ROLLBACK_VERIFIED"
+            or socket_qualification["attempts"][-1].get("fresh_avc") is not None
+            or socket_qualification["attempts"][-1].get("rollback_verified") is not True
+            or socket_qualification.get("qualification", {}).get("broker_socket") != "PASS_NO_FIT_ROLLED_BACK"):
+        raise BenchmarkContractError("protected-host socket qualification evidence is invalid")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -313,15 +339,17 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "compatibility_evidence_digest": compatibility_digest,
         "disposable_resource_qualification_digest": resource["digest"],
         "protected_host_preparation_digest": host_preparation["digest"],
-        "execution_boundary": "ONLY_DISPOSABLE_SCRIPTED_WORKERS_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+        "protected_host_socket_qualification_digest": socket_qualification["digest"],
+        "execution_boundary": "DISPOSABLE_SCRIPTED_WORKERS_AND_PROTECTED_SOCKET_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
             "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
             "os_enforcement_source": "SOURCE_IMPLEMENTED",
             "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
-            "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
-            "protected_host_preparation": "PHASE_A_COMPLETE_APPROVAL_PENDING",
+            "protected_runtime": "SOCKET_PASS_BROKER_UNQUALIFIED",
+            "protected_host_preparation": "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED",
+            "host_change_authorization": "OWNER_APPROVED_BOUNDED_NO_FIT_ONLY",
             "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
             "real_fit": "REAL_FIT_NOT_PERFORMED",
             "scientific_benchmark": "SCIENTIFIC_BENCHMARK_NOT_ACCEPTED",
@@ -329,7 +357,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "SCIENCE_APPROVAL_PENDING",
             "owner_approval": "OWNER_APPROVAL_PENDING",
-            "protected_host_qualification": "PROTECTED_HOST_QUALIFICATION_PENDING",
+            "protected_host_qualification": "PARTIAL_SOCKET_ONLY_BROKER_PENDING",
             "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
         },
         "remaining_blockers": [
@@ -345,9 +373,9 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "protected_host_observed_blocker": {
             "component": "vixana-stage2-local-broker.socket",
             "path": "/run/vixana-stage2/local-broker.sock",
-            "avc": "systemd init_t denied create on vixana_stage2_broker_t unix_stream_socket",
-            "source": "artifacts/stage2_corrected_priority_a_preparation/PRIORITY_A_EXECUTION_REPORT.md",
-            "status": "HISTORICAL_BLOCKER_NOT_REQUALIFIED",
+            "avc": None,
+            "source": "docs/benchmark/stage3_b0_protected_host_socket_qualification.json",
+            "status": "SOCKET_PASS_PROTECTED_BROKER_UNQUALIFIED",
         },
         "bridge_reference": bridge.reference(),
     }

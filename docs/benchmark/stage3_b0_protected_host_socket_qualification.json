@@ -1,0 +1,158 @@
+{
+  "attempts": [
+    {
+      "fresh_avc": {
+        "class": "unix_stream_socket",
+        "permission": "setopt",
+        "source": "init_t",
+        "target": "vixana_stage2_broker_t"
+      },
+      "installed_stream_permissions": [
+        "create"
+      ],
+      "result": "SOCKET_START_FAILED",
+      "time_local": "2026-10-26 12:05:39 EEST"
+    },
+    {
+      "fresh_avc": {
+        "class": "unix_stream_socket",
+        "permission": "bind",
+        "source": "init_t",
+        "target": "vixana_stage2_broker_t"
+      },
+      "installed_stream_permissions": [
+        "create",
+        "setopt"
+      ],
+      "result": "SOCKET_START_FAILED",
+      "time_local": "2026-10-26 12:19:47 EEST"
+    },
+    {
+      "fresh_avc": {
+        "class": "dir",
+        "object_name": "local-broker.sock",
+        "permission": "add_name",
+        "source": "init_t",
+        "target": "vixana_stage2_runtime_t"
+      },
+      "installed_stream_permissions": [
+        "bind",
+        "create",
+        "setopt"
+      ],
+      "policy_package_sha256": "5241b62346a3b6e456abf213f004cae37e28ce23b6abe366d3a834e6b003493c",
+      "result": "SOCKET_START_FAILED",
+      "time_local": "2026-10-26 14:46:24 EEST"
+    },
+    {
+      "fresh_avc": {
+        "audit_id": "1793016246.616:4498",
+        "class": "sock_file",
+        "object_name": "local-broker.sock",
+        "permission": "write",
+        "pid": 1,
+        "source": "init_t",
+        "target": "vixana_stage2_runtime_t"
+      },
+      "installed_stream_permissions": [
+        "bind",
+        "create",
+        "listen",
+        "setopt"
+      ],
+      "policy_package_sha256": "94d15a2e5f7d4719b633b227d88a36486b5d082ed9ea1c5414978e769cc48be7",
+      "result": "FRESH_AVC_STOPPED_AND_ROLLED_BACK",
+      "socket_created": true,
+      "socket_metadata": "root:vixana-stage2-read 660 socket system_u:object_r:vixana_stage2_runtime_t:s0",
+      "source_commit": "395bc90eb1b2e68d54bd29e9e92eed7bb96d569f",
+      "time_local": "2026-10-26 15:04:06 EEST"
+    },
+    {
+      "detail": "The assistant edited the script while bash was reading it; the owner run stopped at a parse error after backup, with no socket activation reported and rollback verified.",
+      "owner_log": "artifacts/stage3_b0_phase_b_sock_write_20261026/owner_socket_retry.log",
+      "owner_log_sha256": "6503adf0f29dbb18aca18b1c57ef9932f696715194fc7512c24d5db05f8cb7f8",
+      "result": "OWNER_SCRIPT_STREAMING_PARSE_ERROR_ROLLBACK_VERIFIED",
+      "time_local": "2026-10-26 15:19:19 EEST"
+    },
+    {
+      "fresh_avc": null,
+      "owner_log": "artifacts/stage3_b0_phase_b_sock_write_20261026/owner_socket_retry_frozen.log",
+      "owner_log_sha256": "baab121199ce1d25d7dac37ea327f327cf2c3d9ae4ae04fb4c1b33145c9b6f0b",
+      "policy_package_sha256": "80aadaafb9ec460badf6e92cb720fa4764944613cba7b107b3dff8bc613d3292",
+      "result": "SOCKET_QUALIFICATION_PASS_NO_FIT_ROLLBACK_VERIFIED",
+      "rollback_verified": true,
+      "script_sha256": "45d008cc3a6b901be8b44550a93b688c107074d5278f481273ad8f45d0f0f63c",
+      "socket_created": true,
+      "socket_metadata": "root:vixana-stage2-read 660 socket system_u:object_r:vixana_stage2_runtime_t:s0",
+      "source_commit": "cdbd8ef0e796b96be2cb98c9dcc9af9eeed38aff",
+      "time_local": "2026-10-26 15:21:12 EEST"
+    }
+  ],
+  "digest": "22469b1d2a5a839b55a7cfd71080941cdf2de93b0001402394aedb76b7d05e41",
+  "evidence_origin": "owner terminal transcript and preserved ignored logs, cross-checked with unprivileged host readback after rollback",
+  "final_host_state": {
+    "bind_rule": "absent by sesearch readback after current rollback",
+    "installed_policy": "original module restored from package sha256 6e40e4dc4a3cb135a313412d069643642fc266313d3f084aee38eaa703137964",
+    "selinux": "Enforcing",
+    "service": "inactive",
+    "service_ambient_capabilities": "empty",
+    "service_capability_bounding_set": "empty",
+    "service_delegate": "no",
+    "service_no_new_privileges": "yes",
+    "service_protect_control_groups": "yes",
+    "socket": "inactive",
+    "socket_refuse_manual_start": "yes",
+    "temporary_dropins": "absent by unprivileged readback; latest owner backup /var/lib/vixana-stage2/phase-b-sock-write-20261026T122112Z"
+  },
+  "first_fit_preflight": "BLOCKED_FIRST_FIT_AUTHORIZATION",
+  "next_security_decision": {
+    "observed_permission": null,
+    "review_note": "The socket check passed with no fresh AVC. Protected broker and resource qualification remain unperformed.",
+    "status": "BROKER_QUALIFICATION_PENDING"
+  },
+  "owner_authorizations": [
+    {
+      "scope": "original Phase B create rule, four service settings, bounded no-fit host qualification",
+      "source": "owner conversation approval"
+    },
+    {
+      "scope": "socket-only RefuseManualStart=no qualification override",
+      "source": "owner conversation authorization and execution"
+    },
+    {
+      "scope": "exact unix_stream_socket setopt permission",
+      "source": "owner conversation authorization"
+    },
+    {
+      "scope": "exact unix_stream_socket bind permission",
+      "source": "owner conversation authorization"
+    },
+    {
+      "scope": "exact init_t runtime dir add_name/remove_name, runtime sock_file create/setattr/unlink, and broker unix_stream_socket listen rules for bounded no-fit qualification",
+      "source": "owner conversation authorization"
+    },
+    {
+      "scope": "exact init_t to vixana_stage2_runtime_t:sock_file write permission for bounded no-fit qualification",
+      "source": "owner conversation authorization tied to audit 1793016246.616:4498"
+    }
+  ],
+  "qualification": {
+    "broker_socket": "PASS_NO_FIT_ROLLED_BACK",
+    "cross_process_serialization": "NOT_RUN",
+    "physical_fit_authority": 0,
+    "protected_cgroup_enforcement": "NOT_RUN",
+    "scientific_execution": "NOT_PERFORMED",
+    "whole_slot_watchdog": "NOT_RUN",
+    "worker_identity_isolation": "NOT_RUN"
+  },
+  "recorded_at_utc": "2026-10-26T12:25:25Z",
+  "schema": "vixana.stage3.b0-protected-host-socket-qualification/1",
+  "source_candidate": {
+    "path": "deploy/selinux/vixana_stage2.te",
+    "policy_package_sha256": "80aadaafb9ec460badf6e92cb720fa4764944613cba7b107b3dff8bc613d3292",
+    "source_commit": "cdbd8ef0e796b96be2cb98c9dcc9af9eeed38aff",
+    "source_sha256": "996f9bc89f447a14d01397277eb44444af485b3e8bb5a9be452f25ebde19a33e",
+    "status": "COMMITTED_REBUILT_SOCKET_TESTED_AND_ROLLED_BACK"
+  },
+  "status": "SOCKET_PASS_PROTECTED_HOST_UNQUALIFIED_BASELINE_RESTORED"
+}
