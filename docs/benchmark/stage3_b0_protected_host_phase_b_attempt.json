@@ -30,13 +30,13 @@
     "scope": "exact previously documented SELinux and systemd changes and bounded no-fit host qualification",
     "source": "conversation-attached-owner-authorization"
   },
-  "digest": "686b7b2854d36888996a7615ded19cc325a668b4923144693bb2270aee51f9e2",
+  "digest": "88937c1ece0ed23d65e74849d499721110ef4dd031f6e8a5974e3a092a2afd66",
   "execution": {
     "broker_activated": false,
     "note": "The administrator must substitute the exact reviewed SELinux package path and unit source paths, capture pre-change rollback snapshots, and execute only the approved deltas.",
     "privileged_changes_applied": true,
     "qualification_started": false,
-    "reason": "Approved systemd delta applied and verified; SELinux qualification blocked because the approved socket-create rule is absent from reviewed source.",
+    "reason": "SELinux policy installed and verified; socket activation returned systemd refusal code 4 because RefuseManualStart=yes.",
     "required_owner_commands": [
       "sudo -v",
       "sudo semodule -i /path/to/reviewed/vixana_stage2.pp",
@@ -53,7 +53,7 @@
     "sudo_noninteractive": "unavailable_password_required",
     "uid": 1000
   },
-  "next_gate": "REVIEW_AND_APPROVE_SELINUX_SOURCE_PACKAGE_THEN_PROTECTED_NO_FIT_QUALIFICATION",
+  "next_gate": "OWNER_APPROVAL_FOR_AUTHORIZED_DEPENDENCY_ACTIVATION_PATH_OR_UNIT_GUARD_REVIEW",
   "observed_current_unit_sha256": {
     "/etc/systemd/system/vixana-stage2-local-broker.service": "7c00956d4b8b3aede7de83ada0bd039d44d1ab154dfed130efbfe7c3e0951b51",
     "/etc/systemd/system/vixana-stage2-local-broker.socket": "a7a7e826c3d484ae72cd361f255e89f3faa16d228f89d077ba5fe893ba556f0b"
@@ -78,12 +78,23 @@
     "tree": "53c3f5300ef3fde5269355a667c5b1ff797e1f21"
   },
   "schema": "vixana.stage3.b0-protected-host-phase-b-attempt/1",
-  "status": "PHASE_B_BLOCKED_SELINUX_SOURCE_DISCREPANCY",
+  "status": "PHASE_B_BLOCKED_BROKER_ACTIVATION_GUARD",
   "verification": {
+    "activation_guard": "RefuseManualStart=yes",
+    "approved_rule_present_in_reviewed_source": true,
     "approved_selinux_rule_present_in_reviewed_source": false,
+    "broker_service_active": false,
+    "broker_socket_active": false,
+    "broker_socket_start_rc": 4,
+    "broker_socket_start_result": "REFUSED_REFUSE_MANUAL_START",
+    "compiled_policy_package_sha256": "507f48a3e489c74407773b7d050138e86a358c095a18fe28c6cbbef6cc6e4ade",
+    "installed_module": "vixana_stage2",
     "installed_module_identity": "UNAVAILABLE_UNPRIVILEGED_SEMODULE_OUTPUT_DID_NOT_IDENTIFY_VIXANA_MODULE",
+    "installed_module_version": "400",
     "material_discrepancy": "The approved init_t unix_stream_socket create rule is absent from the committed reviewed SELinux source; stop before policy installation pending source/package re-review.",
+    "new_blocker": "The approved socket unit refuses manual activation and no authorized dependency activation path is configured.",
     "offline_compiled_existing_source_package_sha256": "6e40e4dc4a3cb135a313412d069643642fc266313d3f084aee38eaa703137964",
-    "reviewed_source_path": "deploy/selinux/vixana_stage2.te"
+    "reviewed_source_path": "deploy/selinux/vixana_stage2.te",
+    "sesearch_approved_rule": "allow init_t vixana_stage2_broker_t:unix_stream_socket create;"
   }
 }

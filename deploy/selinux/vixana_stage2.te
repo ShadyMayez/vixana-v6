@@ -83,3 +83,4 @@ allow vixana_stage2_worker_t vixana_stage2_worker_output_t:file { create getattr
 # terminal verification.  SELinux grants bytes, not scientific acceptance.
 allow vixana_stage2_broker_t vixana_stage2_worker_output_t:dir { getattr open read search };
 allow vixana_stage2_broker_t vixana_stage2_worker_output_t:file { getattr open read };
+allow init_t vixana_stage2_broker_t:unix_stream_socket create;
