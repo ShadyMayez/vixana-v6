@@ -30,7 +30,7 @@
     "scope": "exact previously documented SELinux and systemd changes and bounded no-fit host qualification",
     "source": "conversation-attached-owner-authorization"
   },
-  "digest": "61e8cd9040c000f7392b275dabd02c2d89be4399a3f4de964ca8df05758328e5",
+  "digest": "4739580bc0f64db2d1a0586e2a0c0706c75021e6da9671df38616446ce25e8e7",
   "execution": {
     "broker_activated": false,
     "note": "The administrator must substitute the exact reviewed SELinux package path and unit source paths, capture pre-change rollback snapshots, and execute only the approved deltas.",
@@ -66,5 +66,12 @@
     "tree": "53c3f5300ef3fde5269355a667c5b1ff797e1f21"
   },
   "schema": "vixana.stage3.b0-protected-host-phase-b-attempt/1",
-  "status": "PHASE_B_BLOCKED_ADMIN_AUTHENTICATION"
+  "status": "PHASE_B_BLOCKED_ADMIN_AUTHENTICATION",
+  "verification": {
+    "approved_selinux_rule_present_in_reviewed_source": false,
+    "installed_module_identity": "UNAVAILABLE_UNPRIVILEGED_SEMODULE_OUTPUT_DID_NOT_IDENTIFY_VIXANA_MODULE",
+    "material_discrepancy": "The approved init_t unix_stream_socket create rule is absent from the committed reviewed SELinux source; stop before policy installation pending source/package re-review.",
+    "offline_compiled_existing_source_package_sha256": "6e40e4dc4a3cb135a313412d069643642fc266313d3f084aee38eaa703137964",
+    "reviewed_source_path": "deploy/selinux/vixana_stage2.te"
+  }
 }
