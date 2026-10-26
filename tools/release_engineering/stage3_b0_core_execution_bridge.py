@@ -42,6 +42,16 @@ _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
 }
+_PRODUCTION_HANDOFF_SOURCES = (
+    "backend/automl/v6/v6_mainline.py",
+    "backend/automl/v6/v6_mainline_contracts.py",
+    "backend/automl/v6/v6_mainline_prediction_export.py",
+    "backend/automl/v6/stage3_b0_mainline_handoff.py",
+    "backend/automl/v6/gate6_authority.py",
+    "backend/automl/v6/gate6_worker.py",
+    "backend/automl/v6/gate6_real_worker_child.py",
+    "tools/release_engineering/stage3_benchmark_receipts.py",
+)
 
 
 def _sha(value: object) -> str:
@@ -110,14 +120,21 @@ class CoreExecutionBridge:
             "authorization_contract": "backend.automl.v6.gate6_authority.WorkloadAuthorization",
             "custody_contract": "tools.release_engineering.stage3_b0_prediction_custody",
             "receipt_contract": "tools.release_engineering.stage3_benchmark_receipts",
-            "integration_status": "SOURCE_LEVEL_CONTRACT_BOUND_PRODUCTION_HANDOFF_PENDING",
-            "production_handoff_blockers": [
-                "MAINLINE_INJECTS_AUTHORIZATION_AND_COMMITMENT_DIRECTLY_INTO_GATE6_PRIVATE_MAPS",
-                "MAINLINE_DEFAULT_POLICY_4_THREADS_8_GIB_600_SECONDS_EXCEEDS_PROPOSED_CEILINGS",
-                "MAINLINE_WORKER_REQUEST_THREAD_LIMIT_4_EXCEEDS_PROPOSED_2_CORES",
-                "MAINLINE_FIXED_SEED_20260922_NOT_BOUND_TO_APPROVED_ROOT_SEED",
-                "MAINLINE_OUTER_PREDICTION_BLOCK_NONE_NO_AUTHENTIC_CUSTODY_EXPORT",
+            "unscored_receipt_reference": "tools.release_engineering.stage3_benchmark_receipts.pending_core_prediction_references",
+            "integration_status": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
+            "production_source_sha256": {
+                path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+                for path in _PRODUCTION_HANDOFF_SOURCES
+            },
+            "production_handoff_requirements": [
+                "EXTERNAL_DURABLE_GATE6_REGISTRATION_REQUIRED",
+                "EXACT_AUTHORIZED_POLICY_AND_SEED_LINEAGE_REQUIRED",
+                "AUTHENTIC_WORKER_PREDICTION_AND_RECEIPTS_REQUIRED",
+            ],
+            "runtime_blockers": [
                 "STAGE2_LOCAL_BROKER_SOCKET_SELINUX_CREATE_DENIAL",
+                "PROTECTED_PROCESS_RESOURCE_ENFORCEMENT_NOT_QUALIFIED",
+                "CROSS_PROCESS_SERIAL_EXECUTION_NOT_QUALIFIED",
             ],
             "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         }
@@ -180,7 +197,7 @@ class CoreExecutionBridge:
             "gate6_authorization_status": gate6_authorization_status,
             "protected_host_status": protected_host_status,
             "resource_policy": dict(resource_policy),
-            "execution_status": "SOURCE_LEVEL_REFERENCE_PROTECTED_HANDOFF_PENDING",
+            "execution_status": "SOURCE_IMPLEMENTED_REFERENCE_ONLY_PROTECTED_RUNTIME_PENDING",
             "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         }
 
@@ -263,7 +280,10 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
-            "production_handoff": "RUNTIME_VERIFICATION_PENDING",
+            "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
+            "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
+            "protected_runtime": "PROTECTED_HOST_UNVERIFIED",
+            "real_fit": "REAL_FIT_NOT_PERFORMED",
             "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "SCIENCE_APPROVAL_PENDING",
@@ -275,8 +295,8 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "formal_dataset_admission", "approved_root_seed", "science_approval",
             "owner_approval", "protected_gate6_authorization", "protected_host_qualification",
             "protected_runtime_integration_verification",
-            "mainline_gate6_registered_authority_policy_seed_handoff",
-            "mainline_authenticated_outer_prediction_export",
+            "protected_process_resource_enforcement_qualification",
+            "cross_process_serial_execution_qualification",
         ],
         "protected_host_observed_blocker": {
             "component": "vixana-stage2-local-broker.socket",

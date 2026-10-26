@@ -69,9 +69,17 @@ def _source_reference(comparator: str) -> tuple[str | None, str | None]:
         path, digest = _AMLB_SOURCES[comparator]
         return (f"https://raw.githubusercontent.com/openml/automlbenchmark/{AMLB_TAG}/{path}", digest)
     if comparator == "VIXANA_CORE":
-        path = Path(__file__).resolve().parents[2] / "backend/automl/v6/v6_mainline.py"
-        if hashlib.sha256(path.read_bytes()).hexdigest() != _CORE_SOURCE_SHA256:
-            raise BenchmarkContractError("Core V1 source changed; objective mapping needs review")
+        # This binding describes the frozen comparator candidate snapshot. The
+        # current production Mainline is versioned separately by the B0 handoff
+        # preflight; changing its source must not rewrite historical evidence.
+        snapshot = (Path(__file__).resolve().parents[2]
+                    / "docs/benchmark/stage3_b0_environments/core/manifest.json")
+        try:
+            historical = json.loads(snapshot.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise BenchmarkContractError("frozen Core source snapshot is unavailable") from exc
+        if historical.get("adapter_source_sha256") != _CORE_SOURCE_SHA256:
+            raise BenchmarkContractError("frozen Core V1 source changed")
         return ("backend/automl/v6/v6_mainline.py", _CORE_SOURCE_SHA256)
     return (None, None)
 

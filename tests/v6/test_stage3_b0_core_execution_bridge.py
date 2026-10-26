@@ -113,7 +113,7 @@ class CoreExecutionBridgeTests(unittest.TestCase):
                 "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
                 "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
             })
-        self.assertEqual(result["execution_status"], "SOURCE_LEVEL_REFERENCE_PROTECTED_HANDOFF_PENDING")
+        self.assertEqual(result["execution_status"], "SOURCE_IMPLEMENTED_REFERENCE_ONLY_PROTECTED_RUNTIME_PENDING")
         self.assertEqual(result["physical_fit_authority"], 0)
         self.assertEqual(self.bridge.reference()["production_entrypoint"],
                          "backend.automl.v6.v6_mainline.V6MainlineOrchestrator.run_pipeline")

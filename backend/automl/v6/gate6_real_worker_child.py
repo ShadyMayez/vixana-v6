@@ -27,6 +27,7 @@ from .gate6_worker import (
     ReloadVerificationRecord,
     WorkerInputBundle,
     WorkerPredictionPayload,
+    align_probability_columns,
 )
 
 
@@ -507,10 +508,16 @@ def execute_real_worker(
         emit(resp)
         return 0
 
-    if tuple(class_order) != tuple(request.expected_class_order):
-        sys.stderr.write(
-            f"Class order mismatch: expected {request.expected_class_order}, got {class_order}\n"
-        )
+    try:
+        if request.expected_prediction_kind is PredictionKind.PROBABILITY:
+            predictions = align_probability_columns(
+                predictions, tuple(class_order), tuple(request.expected_class_order),
+            )
+            class_order = tuple(request.expected_class_order)
+        elif tuple(class_order) != tuple(request.expected_class_order):
+            raise ValueError("scalar prediction class domain differs")
+    except ValueError as exc:
+        sys.stderr.write(f"Class order mismatch: {exc}\n")
         telemetry = ChildMilestoneTelemetry(
             child_start_monotonic=child_start_monotonic,
             request_validated_monotonic=request_validated_monotonic,
@@ -632,6 +639,11 @@ def execute_real_worker(
         reload_predictions, reload_class_order = adapter.predict(
             reloaded_estimator, bundle.eval_features
         )
+        if request.expected_prediction_kind is PredictionKind.PROBABILITY:
+            reload_predictions = align_probability_columns(
+                reload_predictions, tuple(reload_class_order), tuple(request.expected_class_order),
+            )
+            reload_class_order = tuple(request.expected_class_order)
         reload_predict_end_monotonic = time.monotonic()
     except Exception as exc:
         sys.stderr.write(f"Reload predict failed: {exc}\n")

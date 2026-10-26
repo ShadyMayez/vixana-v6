@@ -18,6 +18,7 @@ import re
 from typing import Mapping, Sequence
 
 from backend.automl.v6.canonical import CanonicalizationError, canonical_bytes
+from backend.automl.v6.v6_mainline_contracts import V6MainlinePredictionExport
 from tools.release_engineering.stage3_benchmark_readiness import (
     BenchmarkContractError, DryRunComparisonSlot,
 )
@@ -173,3 +174,26 @@ def validate_receipt_set(
     if require_complete and seen != set(by_digest):
         raise BenchmarkContractError("comparison matrix has missing result receipts")
     return tuple(result)
+
+
+def pending_core_prediction_references(export: V6MainlinePredictionExport) -> dict[str, str | None]:
+    """Map an unscored Core export to v1/v2 evidence slots, without qualifying it.
+
+    A real caller still must authenticate the Gate 6 ledger, official dataset,
+    independent truth custody, recomputed metric and resource enforcement.
+    Missing fields deliberately make a SUCCESS receipt invalid.
+    """
+    if type(export) is not V6MainlinePredictionExport or export.planned_fit_id != "finalist_refit_eval":
+        raise BenchmarkContractError("locked Core prediction export required")
+    for value in (export.authorization_digest, export.finished_receipt_digest,
+                  export.digest, export.resource_observation_digest):
+        _sha(value, "Core export evidence reference")
+    return {
+        "authorization": export.authorization_digest,
+        "dataset_admission": None,
+        "split_manifest": None,
+        "execution": export.finished_receipt_digest,
+        "predictions": export.digest,
+        "metric_recomputation": None,
+        "resource_accounting": export.resource_observation_digest,
+    }

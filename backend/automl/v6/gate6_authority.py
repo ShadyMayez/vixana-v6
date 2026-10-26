@@ -1043,6 +1043,99 @@ class Gate6ExecutionAuthority:
         """Read an accepted authorization without exposing mutable registry state."""
         return self._authorizations.get(authorization_digest)
 
+    def require_registered_real_handoff(
+        self, *, authorization: WorkloadAuthorization,
+        commitment: ExecutionCommitment, policy: ResourceExecutionPolicy,
+        planned_fit_id: str | None = None,
+    ) -> None:
+        """Consume, but never create, a durably registered real-fit handoff.
+
+        The durable receipt check also rejects a caller that only writes the
+        private in-memory maps. This is an integrity check, not an independent
+        owner approval or a protected-host attestation.
+        """
+        if (type(authorization) is not WorkloadAuthorization
+                or type(commitment) is not ExecutionCommitment
+                or type(policy) is not ResourceExecutionPolicy
+                or commitment.scripted
+                or not authorization.user_authorized
+                or commitment.authorization_digest != authorization.digest
+                or commitment.experiment_specification_digest != authorization.experiment_specification_digest
+                or commitment.protected_access is not authorization.protected_access
+                or commitment.resource_execution_policy_digest != policy.digest
+                or authorization.resource_execution_policy_digest != policy.digest
+                or commitment.planned_attempt_ids != tuple(f.planned_fit_id for f in authorization.planned_fits)):
+            raise Gate6AuthorizationError("real-fit handoff identities differ")
+        if (self._authorizations.get(authorization.digest) != authorization
+                or self._commitments.get(commitment.digest) != commitment
+                or self._policies.get(policy.digest) != policy):
+            raise Gate6AuthorizationError("real-fit handoff is not registered")
+        directory = self.ledger.directory
+        if directory is None:
+            raise Gate6AuthorizationError("real-fit handoff requires a durable receipt ledger")
+        try:
+            durable = Gate6ReceiptLedger.load(directory)
+        except (OSError, ValueError) as exc:
+            raise Gate6AuthorizationError("durable Gate 6 receipts could not be verified") from exc
+        if tuple(durable.receipts) != tuple(self.ledger.receipts):
+            raise Gate6AuthorizationError("durable and in-memory Gate 6 receipts differ")
+        accepted = [r.sequence for r in durable.receipts
+                    if r.kind is Gate6ReceiptKind.AUTHORIZATION_ACCEPTED
+                    and r.payload_digest == authorization.digest]
+        committed = [r.sequence for r in durable.receipts
+                     if r.kind is Gate6ReceiptKind.EXECUTION_COMMITTED
+                     and r.payload_digest == commitment.digest]
+        if len(accepted) != 1 or len(committed) != 1 or accepted[0] >= committed[0]:
+            raise Gate6AuthorizationError("real-fit handoff lacks ordered durable registration receipts")
+        allowed, reason = self.can_continue_commitment(commitment)
+        if not allowed:
+            raise Gate6AuthorizationError(f"real-fit commitment cannot continue: {reason}")
+        checked = ((planned_fit_id,) if planned_fit_id is not None
+                   else tuple(fit.planned_fit_id for fit in authorization.planned_fits))
+        if planned_fit_id is not None and planned_fit_id not in commitment.planned_attempt_ids:
+            raise Gate6AuthorizationError("real-fit attempt is outside the registered commitment")
+        if any(not self.is_attempt_available(fit_id) for fit_id in checked):
+            raise Gate6AuthorizationError("real-fit attempt is consumed, ambiguous, expired, or replayed")
+
+    def require_durable_completed_attempt(
+        self, *, authorization: WorkloadAuthorization,
+        commitment: ExecutionCommitment, started: FitAttemptReceipt,
+        finished: FitAttemptReceipt,
+    ) -> None:
+        """Verify result receipts against the accepted durable Gate 6 ledger."""
+        if (self._authorizations.get(authorization.digest) != authorization
+                or self._commitments.get(commitment.digest) != commitment
+                or commitment.authorization_digest != authorization.digest
+                or self.ledger.directory is None):
+            raise Gate6AuthorizationError("completed attempt lacks registered durable authority")
+        try:
+            durable = Gate6ReceiptLedger.load(self.ledger.directory)
+        except (OSError, ValueError) as exc:
+            raise Gate6AuthorizationError("completed attempt durable ledger is invalid") from exc
+        if tuple(durable.receipts) != tuple(self.ledger.receipts):
+            raise Gate6AuthorizationError("completed attempt ledger state differs")
+        pairs = (
+            (Gate6ReceiptKind.AUTHORIZATION_ACCEPTED, authorization.digest),
+            (Gate6ReceiptKind.EXECUTION_COMMITTED, commitment.digest),
+            (Gate6ReceiptKind.FIT_ATTEMPT_STARTED, started.digest),
+            (Gate6ReceiptKind.FIT_ATTEMPT_FINISHED, finished.digest),
+        )
+        positions = []
+        for kind, digest in pairs:
+            matches = [r.sequence for r in durable.receipts
+                       if r.kind is kind and r.payload_digest == digest]
+            if len(matches) != 1:
+                raise Gate6AuthorizationError("completed attempt receipt is absent or duplicated")
+            positions.append(matches[0])
+        if (positions != sorted(positions) or len(set(positions)) != len(positions)
+                or started.commitment_digest != commitment.digest
+                or finished.commitment_digest != commitment.digest
+                or started.planned_fit_id != finished.planned_fit_id
+                or started.attempt_id != finished.attempt_id
+                or started.planned_fit_id not in commitment.planned_attempt_ids
+                or finished.outcome is not AttemptOutcome.COMPLETED):
+            raise Gate6AuthorizationError("completed attempt receipt lineage differs")
+
     def get_commitments(self) -> tuple[ExecutionCommitment, ...]:
         return tuple(self._commitments.values())
 

@@ -175,10 +175,14 @@ class V6MainlineCandidateEvidence:
         if self.metric_evidence_digest is not None:
             require_digest(self.metric_evidence_digest, "metric_evidence_digest")
         if self.is_valid:
-            if self.metric_value is None or not math.isfinite(self.metric_value):
-                raise ValueError("a valid candidate requires a finite metric_value")
-            if not self.prediction_evidence_digest or not self.metric_evidence_digest:
-                raise ValueError("a valid candidate requires prediction and metric evidence digests")
+            if self.candidate_id == "finalist_refit_eval" and self.metric_value is None:
+                if not self.prediction_evidence_digest or self.metric_evidence_digest is not None:
+                    raise ValueError("an unscored locked refit requires prediction custody only")
+            else:
+                if self.metric_value is None or not math.isfinite(self.metric_value):
+                    raise ValueError("a valid candidate requires a finite metric_value")
+                if not self.prediction_evidence_digest or not self.metric_evidence_digest:
+                    raise ValueError("a valid candidate requires prediction and metric evidence digests")
         if not self.tier_tags:
             raise ValueError("candidate must declare at least one tier tag (B0, B1, B2)")
 
@@ -304,3 +308,33 @@ class V6MainlineRunResult:
     loop_round_count: int = 0
     degraded_reasons: tuple[str, ...] = ()
     preprocessing_search_result: Any | None = None
+    outer_prediction_export: V6MainlinePredictionExport | None = None
+    independent_metric_pending: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class V6MainlinePredictionExport:
+    """Worker-verified locked-refit prediction custody without truth or score."""
+
+    block: PredictionBlock
+    task_id: str
+    comparator: str
+    metric_id: str
+    positive_class: str | None
+    finalist_id: str
+    planned_fit_id: str
+    authorization_digest: str
+    commitment_digest: str
+    started_receipt_digest: str
+    finished_receipt_digest: str
+    resource_observation_digest: str
+    prediction_artifact_sha256: str
+    model_artifact_sha256: str
+    input_bundle_sha256: str
+    training_row_ids_digest: str
+    evaluation_row_ids_digest: str
+    worker_identity: str
+
+    @property
+    def digest(self) -> str:
+        return canonical_digest(self)

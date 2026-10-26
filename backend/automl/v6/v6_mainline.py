@@ -36,16 +36,14 @@ import numpy as np
 from sklearn.metrics import log_loss, mean_absolute_error, roc_auc_score, root_mean_squared_error
 
 from .canonical import canonical_digest, to_primitive
+from .authorization import ExecutionAuthorization, ExecutionGuard, WorkloadKind
 from .contracts import (
     CONTRACT_SCHEMA_VERSION,
-    EvaluationScope,
     FeatureValueType,
-    FitLineage,
     MetricDirection,
     MetricSpec,
     PredictionBlock,
     PredictionKind,
-    ProvenanceOrigin,
     TaskSpec,
     TaskType,
 )
@@ -57,19 +55,12 @@ from .feature_programs import (
 )
 from .gate6_authority import (
     ExecutionCommitment,
+    Gate6AuthorizationError,
     Gate6ExecutionAuthority,
-    Gate6ReceiptKind,
-    Gate6ReceiptLedger,
     PlannedFit,
     WorkloadAuthorization,
 )
 from .gate6_custody import DatasetRole, DatasetRoleAssignment, DevelopmentNestedSplitManifest
-from .gate6_resources import (
-    MemoryEnforcementMode,
-    MemoryMeasurementScope,
-    ResourceExecutionPolicy,
-    ResourceObservation,
-)
 from .gate6_statistics import Gate6MetricEvidence
 from .gate6_worker import (
     AttemptOutcome,
@@ -77,10 +68,14 @@ from .gate6_worker import (
     ScriptedSubprocessCoordinator,
     WorkerExecutionMode,
     WorkerInputBundle,
-    WorkerPredictionPayload,
+    WorkerExecutionEvidence,
 )
+from .gate6_types import ExperimentSpecification, ProtectedAccess
+from .stage3_b0_mainline_handoff import (
+    B0CoreHandoff, validate_b0_planned_fits, validate_b0_probability_block,
+)
+from .v6_mainline_prediction_export import build_mainline_prediction_export
 
-Gate6WorkerPool = ScriptedSubprocessCoordinator
 from .learner_adapters import (
     CatBoostLearnerAdapter,
     ExtraTreesLearnerAdapter,
@@ -102,6 +97,7 @@ from .v6_mainline_contracts import (
     V6MainlineCandidateEvidence,
     V6MainlineFinalist,
     V6MainlineRunResult,
+    V6MainlinePredictionExport,
     V6MainlineState,
     V6ShiftMetadata,
 )
@@ -111,6 +107,10 @@ from .v6_mainline_selection import (
     rank_candidates,
     select_finalist_candidate,
 )
+
+
+Gate6WorkerPool = ScriptedSubprocessCoordinator
+_B0_PROCESS_RUN_LOCK = threading.Lock()
 
 
 class V6MainlineError(Exception):
@@ -250,13 +250,20 @@ def _exclusive_mainline_run(method: Any) -> Any:
     def run(self: Any, *args: Any, **kwargs: Any) -> Any:
         if not self._run_lock.acquire(blocking=False):
             raise V6MainlineError("This mainline orchestrator is already running")
+        b0_lock_acquired = False
         try:
+            if kwargs.get("b0_handoff") is not None:
+                b0_lock_acquired = _B0_PROCESS_RUN_LOCK.acquire(blocking=False)
+                if not b0_lock_acquired:
+                    raise V6MainlineError("credit-g B0 requires serial Mainline execution")
             return method(self, *args, **kwargs)
         except Exception:
             self._state = V6MainlineState.FAILED
             self._record_event("RUN_FAILED", {"run_id": kwargs.get("run_id")})
             raise
         finally:
+            if b0_lock_acquired:
+                _B0_PROCESS_RUN_LOCK.release()
             self._run_lock.release()
     return run
 
@@ -287,6 +294,7 @@ class V6MainlineOrchestrator:
         self._locked_preprocessing_pipeline: Any | None = None
         self._frozen_preprocessing_recipe: Any | None = None
         self._preprocessing_search_result: Any | None = None
+        self._locked_refit_worker_result: tuple[WorkerExecutionEvidence, RealWorkerFitRequest, PlannedFit] | None = None
 
     @property
     def current_state(self) -> V6MainlineState:
@@ -307,10 +315,7 @@ class V6MainlineOrchestrator:
     @property
     def worker_pool(self) -> ScriptedSubprocessCoordinator:
         if self._worker_pool is None:
-            auth_authority = Gate6ExecutionAuthority()
-            auth_policy = ResourceExecutionPolicy.default_policy()
-            auth_authority.register_resource_policy(auth_policy)
-            self._worker_pool = ScriptedSubprocessCoordinator(authority=auth_authority, policy=auth_policy)
+            raise V6MainlineError("Mainline requires an externally registered Gate 6 worker pool")
         return self._worker_pool
 
     @property
@@ -349,6 +354,10 @@ class V6MainlineOrchestrator:
         split_manifest: DevelopmentNestedSplitManifest,
         role_assignment: DatasetRoleAssignment,
         authorization: WorkloadAuthorization,
+        execution_commitment: ExecutionCommitment | None = None,
+        experiment_specification: ExperimentSpecification | None = None,
+        base_authorization: ExecutionAuthorization | None = None,
+        b0_handoff: B0CoreHandoff | None = None,
         source_identity: str,
         features: Mapping[str, Sequence[Any]],
         targets: Sequence[Any],
@@ -368,8 +377,70 @@ class V6MainlineOrchestrator:
         self._locked_preprocessing_pipeline = None
         self._frozen_preprocessing_recipe = None
         self._preprocessing_search_result = None
+        self._locked_refit_worker_result = None
         if self._owns_worker_pool:
             self._worker_pool = None
+
+        # No preprocessing fit, output directory, or worker input can precede
+        # this registered-authority check. An in-memory fixture is insufficient.
+        if (self._worker_pool is None
+                or type(self._worker_pool) is not ScriptedSubprocessCoordinator
+                or type(self._worker_pool.authority) is not Gate6ExecutionAuthority
+                or type(task_spec) is not TaskSpec
+                or type(split_manifest) is not DevelopmentNestedSplitManifest
+                or type(role_assignment) is not DatasetRoleAssignment
+                or type(authorization) is not WorkloadAuthorization
+                or type(execution_commitment) is not ExecutionCommitment
+                or type(experiment_specification) is not ExperimentSpecification
+                or type(base_authorization) is not ExecutionAuthorization):
+            raise V6MainlineError("registered production Gate 6 handoff is required")
+        commitment = execution_commitment
+        policy = self._worker_pool.policy
+        if (experiment_specification.digest != authorization.experiment_specification_digest
+                or experiment_specification.digest != commitment.experiment_specification_digest
+                or experiment_specification.resource_policy_digest != policy.digest
+                or source_identity not in experiment_specification.architecture_identities
+                or f"openml_task_{getattr(split_manifest, 'openml_task_id', -1)}" not in experiment_specification.task_manifest_ids
+                or split_manifest.split_id not in experiment_specification.split_manifest_ids
+                or any(fit.task_manifest_digest != split_manifest.task_manifest_digest
+                       or fit.split_manifest_digest != split_manifest.digest
+                       for fit in authorization.planned_fits)):
+            raise V6MainlineError("Gate 6 experiment, source, task, split or policy identity differs")
+        decision = ExecutionGuard().require(
+            WorkloadKind.REAL_FIT, base_authorization, run_id=run_id,
+            scope_digest=experiment_specification.digest,
+        )
+        if commitment.base_authorization_decision_id != decision.decision_id:
+            raise V6MainlineError("base authorization decision differs from registered commitment")
+        self._worker_pool.authority.require_registered_real_handoff(
+            authorization=authorization, commitment=commitment, policy=policy,
+        )
+        if split_manifest.openml_task_id == 168757:
+            if b0_handoff is None or type(b0_handoff) is not B0CoreHandoff:
+                raise V6MainlineError("credit-g B0 requires explicit approved seed and resource handoff")
+            b0_handoff.validate(task_spec=task_spec, split=split_manifest, policy=policy)
+            b0_handoff.require_current(
+                now_unix_ms=int(time.time() * 1000),
+                minimum_remaining_ms=int(policy.batch_wall_seconds * 1000),
+            )
+            declared = dict(experiment_specification.policy_identities)
+            if (declared.get("b0_seed_approval") != b0_handoff.seed_approval_digest
+                    or declared.get("b0_resource_approval") != b0_handoff.resource_approval_digest
+                    or declared.get("b0_positive_class_approval") != b0_handoff.positive_class_approval_digest
+                    or declared.get("b0_handoff") != b0_handoff.digest
+                    or declared.get("b0_dataset_admission") != b0_handoff.dataset_admission_digest
+                    or declared.get("b0_official_split") != b0_handoff.official_split_digest
+                    or declared.get("worker") != "gate6_real_worker_child/1.0"
+                    or authorization.network_allowed
+                    or authorization.live_ollama_capability_digest is not None
+                    or authorization.protected_access is ProtectedAccess.NONE):
+                raise V6MainlineError("B0 approvals, worker, protected scope or seed lineage differ")
+            validate_b0_planned_fits(authorization.planned_fits, b0_handoff.derived_seed)
+            if enable_deterministic_preprocessing_search or preprocessing_program is not None:
+                raise V6MainlineError("credit-g B0 raw preprocessing proposal forbids fitted preprocessing")
+        elif b0_handoff is not None:
+            raise V6MainlineError("B0 handoff cannot authorize a different task")
+        run_seed = b0_handoff.derived_seed if b0_handoff is not None else 20260922
 
         # ====================================================================
         # STAGE 1: INTAKE
@@ -381,6 +452,8 @@ class V6MainlineOrchestrator:
         if role_assignment.role is not DatasetRole.DEVELOPMENT:
             self._state = V6MainlineState.FAILED
             raise V6MainlineError(f"Mainline requires DEVELOPMENT dataset role, got {role_assignment.role}")
+        if role_assignment.digest != split_manifest.dataset_role_assignment_digest:
+            raise V6MainlineError("dataset role assignment differs from authorized split")
 
         # Metric mapping verification
         validate_metric_mapping(task_spec.task_type, task_spec.metric.metric_id, task_spec.metric.direction)
@@ -421,6 +494,11 @@ class V6MainlineOrchestrator:
         inner_val_feat, inner_val_y = get_sub_data(inner_val_ids)
         outer_train_feat, outer_train_y = get_sub_data(outer_train_ids)
         outer_eval_feat, outer_eval_y = get_sub_data(outer_eval_ids)
+        if b0_handoff is not None:
+            if any(label is not None for label in outer_eval_y):
+                raise V6MainlineError("B0 held-out truth must remain with the independent custodian")
+            if any(str(label) not in b0_handoff.class_order for label in outer_train_y):
+                raise V6MainlineError("B0 training labels differ from admitted source class order")
 
         # ====================================================================
         # STAGE 2: PROFILE & DETERMINISTIC LEAKAGE AUDIT
@@ -550,75 +628,14 @@ class V6MainlineOrchestrator:
         # worker artifacts separate instead of deleting prior evidence.
         run_work_dir = Path(tempfile.mkdtemp(prefix="mainline_", dir=run_work_dir))
 
-        ledger_dir = run_work_dir / "authority_receipts"
-        ledger_dir.mkdir(parents=True, exist_ok=True)
-
-        if self._worker_pool is None:
-            ledger = Gate6ReceiptLedger(receipt_directory=ledger_dir)
-            auth_authority = Gate6ExecutionAuthority(ledger=ledger)
-            auth_policy = ResourceExecutionPolicy.default_policy()
-            auth_authority.register_resource_policy(auth_policy)
-            self._worker_pool = ScriptedSubprocessCoordinator(authority=auth_authority, policy=auth_policy)
-        else:
-            if self._worker_pool.authority.ledger.directory is None:
-                self._worker_pool.authority.ledger = Gate6ReceiptLedger(receipt_directory=ledger_dir)
-            self._worker_pool.authority.register_resource_policy(self._worker_pool.policy)
-
-        # Seal real ExecutionCommitment from WorkloadAuthorization
-        auth_attempt_ids = [f.planned_fit_id for f in authorization.planned_fits]
-        linear_raw_coord = (
-            "raw_ridge_regression_eval"
-            if task_spec.task_type is TaskType.REGRESSION
-            else "raw_logistic_regression_eval"
-        )
-        linear_trans_coord = (
-            "trans_ridge_regression_eval"
-            if task_spec.task_type is TaskType.REGRESSION
-            else "trans_logistic_regression_eval"
-        )
-        closed_form_coordinates = (
-            linear_raw_coord,
-            "raw_hist_gradient_boosting_eval",
-            "raw_extra_trees_eval",
-            "raw_catboost_eval",
-            "feature_anchor_search_0",
-            "feature_anchor_search_1",
-            "feature_anchor_search_2",
-            "feature_anchor_search_3",
-            "feature_anchor_search_4",
-            "feature_anchor_search_5",
-            "feature_anchor_search_6",
-            "feature_anchor_search_7",
-            linear_trans_coord,
-            "trans_hist_gradient_boosting_eval",
-            "trans_extra_trees_eval",
-            "trans_catboost_eval",
-            "finalist_refit_eval",
-        )
-        for cid in closed_form_coordinates:
-            if cid not in auth_attempt_ids:
-                auth_attempt_ids.append(cid)
-        planned_attempt_ids = tuple(auth_attempt_ids)
-        commitment = ExecutionCommitment(
-            commitment_id=f"commitment_{run_id}_{auth_id}",
-            experiment_specification_digest=authorization.experiment_specification_digest,
-            authorization_digest=authorization.digest,
-            planned_attempt_ids=planned_attempt_ids,
-            resource_execution_policy_digest=self._worker_pool.policy.digest,
-            protected_access=authorization.protected_access,
-            base_authorization_decision_id="decision_workload_authorized",
-            scripted=False,
-        )
-        self._worker_pool.authority._commitments[commitment.digest] = commitment
-        self._worker_pool.authority._authorizations[authorization.digest] = authorization
-        if self._worker_pool.authority.ledger is not None:
-            self._worker_pool.authority.ledger.append(Gate6ReceiptKind.AUTHORIZATION_ACCEPTED, authorization)
-            self._worker_pool.authority.ledger.append(Gate6ReceiptKind.EXECUTION_COMMITTED, commitment)
+        ledger_dir = self._worker_pool.authority.ledger.directory
+        if ledger_dir is None:
+            raise V6MainlineError("durable Gate 6 registration receipts disappeared")
 
         self._record_event("COMMITMENT_SEALED", {
             "commitment_id": commitment.commitment_id,
             "commitment_digest": commitment.digest,
-            "planned_attempt_count": len(planned_attempt_ids),
+            "planned_attempt_count": len(commitment.planned_attempt_ids),
         })
 
         planned_fits_by_id = {f.planned_fit_id: f for f in authorization.planned_fits}
@@ -659,7 +676,7 @@ class V6MainlineOrchestrator:
                 preprocessing_program,
                 inner_fit_feat,
                 resource_policy=self._worker_pool.policy if self._worker_pool else None,
-                seed=getattr(commitment, "seed", 20260922),
+                seed=run_seed,
                 training_partition_digest=split_manifest.digest,
                 split_identity=split_manifest.digest,
                 fold_identity="inner_fit",
@@ -686,7 +703,7 @@ class V6MainlineOrchestrator:
                 metric_name=task_spec.metric.metric_id,
                 metric_direction=task_spec.metric.direction,
                 class_order=task_spec.class_labels or None,
-                seed=getattr(commitment, "seed", 20260922),
+                seed=run_seed,
                 resource_policy=self._worker_pool.policy if self._worker_pool else None,
             )
             self._preprocessing_search_result = search_res
@@ -699,7 +716,7 @@ class V6MainlineOrchestrator:
                     active_program,
                     inner_fit_feat,
                     resource_policy=self._worker_pool.policy if self._worker_pool else None,
-                    seed=getattr(commitment, "seed", 20260922),
+                    seed=run_seed,
                     training_partition_digest=split_manifest.digest,
                     split_identity=split_manifest.digest,
                     fold_identity="inner_fit",
@@ -752,6 +769,7 @@ class V6MainlineOrchestrator:
                 commitment=commitment,
                 planned_fit=planned_fits_by_id.get(coord_name),
                 run_work_dir=run_work_dir,
+                seed=run_seed,
             )
             raw_candidates.append(cand)
             self._logical_fits += 1
@@ -808,11 +826,14 @@ class V6MainlineOrchestrator:
                     commitment=commitment,
                     planned_fit=planned_fits_by_id.get(coord_name),
                     run_work_dir=run_work_dir,
+                    seed=run_seed,
                 )
                 self._logical_fits += 1
                 anchor_search_candidates.append(cand)
                 if cand.is_valid and cand.metric_value is not None:
                     evaluated_feature_candidates.append((cand.metric_value, prog, cand))
+            except (V6MainlineError, Gate6AuthorizationError, PermissionError):
+                raise
             except Exception as exc:
                 self._record_event("FEATURE_CANDIDATE_FAILED", {"program_id": prog.program_id, "error": str(exc)})
 
@@ -897,6 +918,7 @@ class V6MainlineOrchestrator:
                     commitment=commitment,
                     planned_fit=planned_fits_by_id.get(coord_name),
                     run_work_dir=run_work_dir,
+                    seed=run_seed,
                 )
                 transformed_candidates.append(cand)
                 self._logical_fits += 1
@@ -913,7 +935,7 @@ class V6MainlineOrchestrator:
             candidate_evidence=winner,
             learner_id=winner.learner_id,
             representation_id=winner.representation_id,
-            configuration={"learner_id": winner.learner_id, "seed": 20260922},
+            configuration={"learner_id": winner.learner_id, "seed": run_seed},
             metric_policy=task_spec.metric,
             split_digest=split_manifest.digest,
             source_identity=source_identity,
@@ -936,7 +958,7 @@ class V6MainlineOrchestrator:
                 preprocessing_program,
                 outer_train_feat,
                 resource_policy=self._worker_pool.policy if self._worker_pool else None,
-                seed=getattr(commitment, "seed", 20260922),
+                seed=run_seed,
                 training_partition_digest=split_manifest.digest,
                 split_identity=split_manifest.digest,
                 fold_identity="outer_train",
@@ -988,17 +1010,43 @@ class V6MainlineOrchestrator:
             commitment=commitment,
             planned_fit=planned_fits_by_id.get("finalist_refit_eval"),
             run_work_dir=run_work_dir,
+            seed=run_seed,
+            score_eval=b0_handoff is None,
         )
         self._logical_fits += 1
         if not refit_candidate.is_valid:
             degraded_reasons.append(f"LOCKED_REFIT_FAILED: {refit_candidate.failure_reason}")
+
+        outer_prediction_export: V6MainlinePredictionExport | None = None
+        if refit_candidate.is_valid:
+            if self._locked_refit_worker_result is None:
+                raise V6MainlineError("locked refit returned no authenticated worker prediction evidence")
+            worker_evidence, worker_request, refit_planned_fit = self._locked_refit_worker_result
+            outer_prediction_export = build_mainline_prediction_export(
+                authority=self._worker_pool.authority,
+                evidence=worker_evidence, request=worker_request,
+                planned_fit=refit_planned_fit, task_spec=task_spec,
+                expected_train_row_ids=tuple(outer_train_ids),
+                expected_row_ids=tuple(outer_eval_ids), finalist_id=finalist.finalist_id,
+                policy=policy,
+                authorization=authorization, commitment=commitment,
+                comparator=b0_handoff.comparator if b0_handoff is not None else "V6_MAINLINE_CORE_V1",
+                positive_class=(b0_handoff.positive_class if b0_handoff is not None
+                                else (str(task_spec.class_labels[1]) if len(task_spec.class_labels) == 2 else None)),
+            )
+            if b0_handoff is not None:
+                validate_b0_probability_block(
+                    outer_prediction_export.block, row_ids=tuple(outer_eval_ids),
+                    class_order=b0_handoff.class_order,
+                    positive_class=b0_handoff.positive_class,
+                )
 
         # ====================================================================
         # STAGE 10: EVALUATED (Touchless Outer Evaluation)
         # ====================================================================
         self._state = V6MainlineState.EVALUATED
         outer_metric_evidence: Gate6MetricEvidence | None = None
-        if refit_candidate.is_valid and refit_candidate.metric_value is not None:
+        if b0_handoff is None and refit_candidate.is_valid and refit_candidate.metric_value is not None:
             outer_metric_evidence = Gate6MetricEvidence(
                 metric_evidence_id=f"ev_outer_{run_id}",
                 task_version_id=task_spec.task_id,
@@ -1008,13 +1056,14 @@ class V6MainlineOrchestrator:
                 dataset_role=DatasetRole.DEVELOPMENT,
                 arm_id="V6_MAINLINE_CORE_V1",
                 execution_receipt_digest=refit_candidate.digest,
-                prediction_block_digest=refit_candidate.prediction_evidence_digest or ("0" * 64),
+                prediction_block_digest=(outer_prediction_export.block.digest
+                                         if outer_prediction_export is not None else ("0" * 64)),
                 target_block_digest=canonical_digest(list(outer_eval_y)),
                 metric_spec_digest=task_spec.metric.digest,
                 metric_id=task_spec.metric.metric_id,
                 metric_direction=task_spec.metric.direction,
                 repetition_index=0,
-                seed=20260922,
+                seed=run_seed,
                 metric_value=refit_candidate.metric_value,
             )
 
@@ -1050,6 +1099,7 @@ class V6MainlineOrchestrator:
                 "target_distribution": target_dist,
                 "profile_row_count": len(outer_train_ids),
                 "receipt_directory": str(ledger_dir),
+                "independent_metric_pending": b0_handoff is not None,
             },
         )
         if task_spec.task_type is TaskType.REGRESSION:
@@ -1079,8 +1129,10 @@ class V6MainlineOrchestrator:
         # ====================================================================
         # STAGE 12: COMPLETE
         # ====================================================================
+        outcome_available = (outer_prediction_export is not None if b0_handoff is not None
+                             else outer_metric_evidence is not None)
         final_state = (
-            V6MainlineState.FAILED if outer_metric_evidence is None
+            V6MainlineState.FAILED if not outcome_available
             else V6MainlineState.DEGRADED if degraded_reasons else V6MainlineState.COMPLETE
         )
         self._state = final_state
@@ -1090,7 +1142,8 @@ class V6MainlineOrchestrator:
             state=final_state,
             finalist=finalist,
             outer_metric_evidence=outer_metric_evidence,
-            outer_prediction_block=None,
+            outer_prediction_block=outer_prediction_export.block if outer_prediction_export is not None else None,
+            outer_prediction_export=outer_prediction_export,
             decision_provenance=provenance,
             logical_fit_count=self._logical_fits,
             agent_request_count=0,
@@ -1098,6 +1151,7 @@ class V6MainlineOrchestrator:
             loop_round_count=0,
             degraded_reasons=tuple(degraded_reasons),
             preprocessing_search_result=self._preprocessing_search_result,
+            independent_metric_pending=b0_handoff is not None,
         )
 
     def _execute_candidate_fit(
@@ -1121,13 +1175,27 @@ class V6MainlineOrchestrator:
         commitment: ExecutionCommitment,
         planned_fit: PlannedFit | None,
         run_work_dir: Path,
-        seed: int = 20260922,
+        seed: int,
+        score_eval: bool = True,
     ) -> V6MainlineCandidateEvidence:
         """Executes one learner fit/evaluation via dedicated child worker subprocess."""
+        if self._worker_pool is None or planned_fit is None:
+            raise V6MainlineError("candidate fit requires a registered, enumerated Gate 6 fit")
+        thread_limit = self._worker_pool.policy.cpu_threads
+        if (commitment.resource_execution_policy_digest != self._worker_pool.policy.digest
+                or seed != planned_fit.seed):
+            raise V6MainlineError("candidate seed or worker policy differs from authorized fit")
         adapter_cls = resolve_learner_adapter(learner_id)
-        temp_adapter = adapter_cls(seed=seed, thread_limit=4, task_type=task_spec.task_type)
+        temp_adapter = adapter_cls(seed=seed, thread_limit=thread_limit, task_type=task_spec.task_type)
         config_digest = temp_adapter.configuration_digest
         estimator_cfg = temp_adapter.configuration
+        if (planned_fit.planned_fit_id != coordinate_name
+                or planned_fit.learner_id != learner_id
+                or planned_fit.adapter_contract_digest != config_digest
+                or planned_fit.estimator_configuration_digest != canonical_digest(estimator_cfg)
+                or planned_fit.task_manifest_digest != split_manifest.task_manifest_digest
+                or planned_fit.split_manifest_digest != split_manifest.digest):
+            raise V6MainlineError("candidate worker identity or configuration differs from approved planned fit")
 
         attempt_work_dir = (run_work_dir / f"attempt_{coordinate_name}").resolve()
         attempt_work_dir.mkdir(parents=True, exist_ok=True)
@@ -1135,7 +1203,7 @@ class V6MainlineOrchestrator:
         train_targets = (
             tuple(float(y) for y in train_y)
             if task_spec.task_type is TaskType.REGRESSION
-            else tuple(int(y) for y in train_y)
+            else tuple(str(y) if isinstance(y, str) else int(y) for y in train_y)
         )
         bundle = WorkerInputBundle(
             bundle_id=f"bundle_{coordinate_name}",
@@ -1177,7 +1245,7 @@ class V6MainlineOrchestrator:
             task_manifest_digest=split_manifest.task_manifest_digest,
             split_manifest_digest=split_manifest.digest,
             seed=seed,
-            thread_limit=4,
+            thread_limit=thread_limit,
             input_bundle_path=str(bundle_path),
             input_bundle_digest=bundle_digest,
             output_artifact_path=str(output_artifact_path),
@@ -1189,18 +1257,6 @@ class V6MainlineOrchestrator:
             work_dir=str(attempt_work_dir),
         )
 
-        effective_planned_fit = planned_fit
-        if effective_planned_fit is None:
-            effective_planned_fit = PlannedFit(
-                planned_fit_id=coordinate_name,
-                learner_id=learner_id,
-                adapter_contract_digest=config_digest,
-                task_manifest_digest=split_manifest.task_manifest_digest,
-                split_manifest_digest=split_manifest.digest,
-                estimator_configuration_digest=canonical_digest(estimator_cfg),
-                seed=seed,
-            )
-
         t_wall_start = time.perf_counter()
         t_cpu_start = time.process_time()
 
@@ -1211,7 +1267,7 @@ class V6MainlineOrchestrator:
             work_dir=attempt_work_dir,
             mode=WorkerExecutionMode.REAL_FIT,
             real_request=real_req,
-            planned_fit=effective_planned_fit,
+            planned_fit=planned_fit,
         )
 
         t_wall_end = time.perf_counter()
@@ -1303,13 +1359,45 @@ class V6MainlineOrchestrator:
                 failure_reason=f"WORKER_EXECUTION_FAILED:{evidence.reason_code}",
             )
 
+        block = evidence.prediction_block
+        if (not evidence.fit_called or block is None or evidence.prediction_digest is None
+                or evidence.prediction_path != str(prediction_output_path)
+                or hashlib.sha256(prediction_output_path.read_bytes()).hexdigest() != evidence.prediction_digest
+                or block.row_ids != tuple(eval_row_ids)
+                or block.class_order != expected_class_order
+                or block.prediction_kind is not expected_prediction_kind
+                or evidence.resource_observation is None
+                or evidence.resource_observation.configured_threads != thread_limit
+                or (task_spec.task_id == "168757"
+                    and evidence.resource_observation.observed_max_threads is not None
+                    and evidence.resource_observation.observed_max_threads > thread_limit)
+                or evidence.resource_observation.wall_seconds > self._worker_pool.policy.per_attempt_wall_seconds
+                or (evidence.resource_observation.peak_rss_bytes is not None
+                    and evidence.resource_observation.peak_rss_bytes > self._worker_pool.policy.memory_threshold_bytes)):
+            raise V6MainlineError("completed worker evidence differs from authorized request or resource policy")
         self._child_worker_fits += 1
+        pred_values = block.values
+        class_order = block.class_order
+        if coordinate_name == "finalist_refit_eval":
+            self._locked_refit_worker_result = (evidence, real_req, planned_fit)
 
-        worker_payload = WorkerPredictionPayload.from_file(prediction_output_path)
-        if worker_payload.evaluation_row_ids != tuple(eval_row_ids):
-            raise V6MainlineError("worker prediction rows do not match the requested evaluation rows")
-        pred_values = worker_payload.values
-        class_order = worker_payload.class_order
+        if not score_eval:
+            if coordinate_name != "finalist_refit_eval":
+                raise V6MainlineError("only the locked B0 refit may export unscored predictions")
+            return V6MainlineCandidateEvidence(
+                candidate_id=coordinate_name, learner_id=learner_id,
+                learner_config_digest=config_digest, representation_id=representation_id,
+                representation_kind=representation_kind,
+                feature_program_digest=feature_program_digest, split_digest=split_manifest.digest,
+                execution_identity=f"exec_{coordinate_name}",
+                prediction_evidence_digest=evidence.prediction_digest,
+                metric_evidence_digest=None, metric_id=task_spec.metric.metric_id,
+                metric_direction=task_spec.metric.direction, metric_value=None,
+                cpu_seconds=float(t_cpu_end - t_cpu_start),
+                wall_seconds=float(t_wall_end - t_wall_start),
+                peak_rss_bytes=evidence.resource_observation.peak_rss_bytes,
+                is_valid=True, tier_tags=tier_tags, failure_reason=None,
+            )
 
         # Score predictions
         classes = class_order if class_order else task_spec.class_labels
@@ -1327,11 +1415,7 @@ class V6MainlineOrchestrator:
             class_order=classes,
         )
 
-        pred_digest = canonical_digest({
-            "coordinate": coordinate_name,
-            "values_hash": canonical_digest(list(pred_values)),
-            "eval_rows": canonical_digest(list(eval_row_ids)),
-        })
+        pred_digest = evidence.prediction_digest
         metric_digest = canonical_digest({
             "metric_id": task_spec.metric.metric_id,
             "score": score,

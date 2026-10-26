@@ -37,6 +37,7 @@ from .gate6_authority import (
     Gate6ExecutionAuthority,
     LinuxPhysicalWorkerIdentity,
     PlannedFit,
+    WorkloadAuthorization,
     WorkerReconciliationClassification,
     WorkerReconciliationObservation,
     WorkerReconciliationStatus,
@@ -807,7 +808,7 @@ class WorkerInputBundle:
     dataset_role: DatasetRole
     train_row_ids: tuple[str, ...]
     train_features: tuple[tuple[float, ...], ...]
-    train_targets: tuple[int, ...]
+    train_targets: tuple[int | str | float, ...]
     eval_row_ids: tuple[str, ...]
     eval_features: tuple[tuple[float, ...], ...]
     feature_names: tuple[str, ...]
@@ -826,6 +827,11 @@ class WorkerInputBundle:
             raise ValueError("train_row_ids and train_features length mismatch")
         if len(self.train_row_ids) != len(self.train_targets):
             raise ValueError("train_row_ids and train_targets length mismatch")
+        if self.task_type is not TaskType.REGRESSION and any(
+            type(value) not in (int, str) or (type(value) is str and not value)
+            for value in self.train_targets
+        ):
+            raise ValueError("classification targets must be nonempty source labels or integers")
         if len(self.eval_row_ids) != len(self.eval_features):
             raise ValueError("eval_row_ids and eval_features length mismatch")
         width = len(self.feature_names)
@@ -872,7 +878,9 @@ class WorkerInputBundle:
         if task_type is TaskType.REGRESSION:
             train_targets = tuple(float(y) for y in data["train_targets"])
         else:
-            train_targets = tuple(int(y) for y in data["train_targets"])
+            train_targets = tuple(
+                y if type(y) is str else int(y) for y in data["train_targets"]
+            )
         return cls(
             bundle_id=str(data["bundle_id"]),
             dataset_role=DatasetRole(data["dataset_role"]),
@@ -940,6 +948,13 @@ class WorkerPredictionPayload:
     @classmethod
     def from_file(cls, path: Path) -> WorkerPredictionPayload:
         data = json.loads(path.read_text(encoding="utf-8"))
+        required = {
+            "evaluation_row_ids", "prediction_kind", "values", "class_order",
+            "task_manifest_digest", "split_manifest_digest",
+            "execution_commitment_digest", "schema_version",
+        }
+        if type(data) is not dict or set(data) != required:
+            raise ValueError("worker prediction artifact requires exact fields and no labels")
         return cls(
             evaluation_row_ids=tuple(str(x) for x in data["evaluation_row_ids"]),
             prediction_kind=PredictionKind(data["prediction_kind"]),
@@ -950,6 +965,22 @@ class WorkerPredictionPayload:
             execution_commitment_digest=str(data["execution_commitment_digest"]),
             schema_version=str(data.get("schema_version", "vixana.v6.worker-prediction-payload/1.0")),
         )
+
+
+def align_probability_columns(
+    values: tuple[tuple[float, ...], ...],
+    native_class_order: tuple[str, ...],
+    source_class_order: tuple[str, ...],
+) -> tuple[tuple[float, ...], ...]:
+    """Map estimator-native probability columns to authenticated source order."""
+    if (not source_class_order or len(set(source_class_order)) != len(source_class_order)
+            or len(native_class_order) != len(source_class_order)
+            or set(native_class_order) != set(source_class_order)):
+        raise ValueError("native class domain differs from requested source class domain")
+    indices = tuple(native_class_order.index(label) for label in source_class_order)
+    if any(len(row) != len(native_class_order) for row in values):
+        raise ValueError("native probability width differs from native class order")
+    return tuple(tuple(row[index] for index in indices) for row in values)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1547,6 +1578,26 @@ class ScriptedSubprocessCoordinator:
                 real_req_obj = RealWorkerFitRequest.from_dict(req_dict)
             else:
                 raise Gate6AuthorizationError("Invalid real_request type")
+            registered_authorization = self._authority.get_authorization(commitment.authorization_digest)
+            if (type(registered_authorization) is not WorkloadAuthorization
+                    or planned_fit is None
+                    or planned_fit not in registered_authorization.planned_fits
+                    or planned_fit.planned_fit_id != planned_action_id
+                    or real_req_obj.planned_fit_id != planned_action_id
+                    or real_req_obj.execution_commitment_digest != commitment.digest
+                    or real_req_obj.learner_id != planned_fit.learner_id
+                    or real_req_obj.adapter_contract_digest != planned_fit.adapter_contract_digest
+                    or real_req_obj.estimator_configuration_digest != planned_fit.estimator_configuration_digest
+                    or real_req_obj.task_manifest_digest != planned_fit.task_manifest_digest
+                    or real_req_obj.split_manifest_digest != planned_fit.split_manifest_digest
+                    or real_req_obj.seed != planned_fit.seed
+                    or real_req_obj.thread_limit != self._policy.cpu_threads
+                    or commitment.resource_execution_policy_digest != self._policy.digest):
+                raise Gate6AuthorizationError("real worker request differs from registered fit or resource policy")
+            self._authority.require_registered_real_handoff(
+                authorization=registered_authorization, commitment=commitment,
+                policy=self._policy, planned_fit_id=planned_action_id,
+            )
             request_payload = req_dict
 
         launch_argv = [sys.executable, "-m", worker_module]
