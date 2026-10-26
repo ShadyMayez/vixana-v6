@@ -5,7 +5,7 @@
     "runtime_objective_flow": "SYNTHETIC_SCORER_KERNEL_VERIFIED_FULL_WORKER_FLOW_UNVERIFIED"
   },
   "candidate_id": "VIXANA_CORE_STAGE3_B0_MAINLINE_CURRENT",
-  "digest": "7b8a746cebcd8e8daabd0cb95eaafecc26eaaa379f9ace49c5bc12e11a8da60e",
+  "digest": "8ead6775a39eef1f658b14e1d7ecba797a0c7cbf559c01bc0ae53ece7a81dc55",
   "environment": {
     "lock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300",
     "manifest_sha256": "9f0268d571e545243c67fd0bb6f33e3b69c23aa37462683a91e8d9c609168426",
@@ -82,6 +82,7 @@
     "backend/automl/v6/v6_mainline_prediction_export.py": "21ca510f49133c06170ab4f951cf5a8d296d51a89195f0f76b57205c12333b18",
     "backend/automl/v6/v6_mainline_selection.py": "e79095383e6e7274a52cd5c00bf65caaf6c73aabbe33f6ff1b5e50a34de61d90",
     "backend/automl/v6/worker_reconstruction.py": "95f5bc421732b624673fd24f8c4872f9a218bf1fff1bce646842bf776174b449",
+    "tools/release_engineering/stage3_b0_authenticated_custody.py": "10512a3a797235a05f0fe009c93f6100c7d72d251a99540ba71f2f4d3449c4d0",
     "tools/release_engineering/stage3_b0_comparator_configs.py": "064dd87bd66d0cc776d2449da0017b8844d3de4ba865c5ff0406f26178a08555",
     "tools/release_engineering/stage3_b0_core_adapter.py": "048cf5fe1ed7409c0bb73c2ef7fa51943123045a118f842696a9bbc839208e80",
     "tools/release_engineering/stage3_b0_prediction_custody.py": "d9f45d26d32c19d355a762f237ee9d0be648190c99acdaf1dcb5156b3e61e52c",

@@ -1,8 +1,8 @@
 {
   "b0_execution_path": "V6MainlineOrchestrator > registered Gate 6 > ScriptedSubprocessCoordinator > CgroupV2Attempt + Gate6SlotReservation > protected worker",
   "bridge_wheel_fixtures": "EIGHT_SKIPS_IGNORED_WHEELS_ABSENT",
-  "digest": "117733400707d03de1a8d6a5137a39ca50662a4facea9417b3e6666f15d0db0d",
-  "historical_preflight_sha256": "09d07423c2c7ad5137023738c7315fda86be0178fe7f8e1eee75cb883ce34887",
+  "digest": "e93842a97c56a1617260abc6ec9aa6fd3a645a7773aab9c98fce79d7987d1e35",
+  "historical_preflight_sha256": "69227213fd440ca051692541d370da0077af5aa8188e5f3f12019dd515815ebb",
   "historical_source_pins_reusable": false,
   "legacy_mainline_tests": "PASS_11_TESTS_REGISTERED_TEST_HANDOFF_NO_FIT_DOUBLE",
   "physical_fit_authority": 0,

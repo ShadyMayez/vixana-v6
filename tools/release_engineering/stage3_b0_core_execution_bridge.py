@@ -67,6 +67,7 @@ _PRODUCTION_HANDOFF_SOURCES = (
     "backend/automl/v6/gate6_worker_child.py",
     "backend/automl/v6/gate6_os_resources.py",
     "backend/automl/v6/gate6_real_worker_child.py",
+    "tools/release_engineering/stage3_b0_authenticated_custody.py",
     "tools/release_engineering/stage3_benchmark_receipts.py",
     "tools/release_engineering/stage3_b0_resource_qualification.py",
 )
@@ -136,9 +137,10 @@ class CoreExecutionBridge:
             "worker_contract": "backend.automl.v6.gate6_worker.RealWorkerFitRequest",
             "authority_contract": "backend.automl.v6.gate6_authority.Gate6ExecutionAuthority",
             "authorization_contract": "backend.automl.v6.gate6_authority.WorkloadAuthorization",
-            "custody_contract": "tools.release_engineering.stage3_b0_prediction_custody",
+            "custody_contract": "tools.release_engineering.stage3_b0_authenticated_custody",
             "receipt_contract": "tools.release_engineering.stage3_benchmark_receipts",
             "unscored_receipt_reference": "tools.release_engineering.stage3_benchmark_receipts.pending_core_prediction_references",
+            "independent_score_reference": "tools.release_engineering.stage3_b0_authenticated_custody.build_core_execution_receipt",
             "integration_status": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
             "production_source_sha256": {
                 path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()

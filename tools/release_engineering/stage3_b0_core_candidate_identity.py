@@ -47,6 +47,7 @@ SOURCE_CLOSURE = (
     "backend/automl/v6/worker_reconstruction.py",
     "tools/release_engineering/stage3_b0_core_adapter.py",
     "tools/release_engineering/stage3_b0_prediction_custody.py",
+    "tools/release_engineering/stage3_b0_authenticated_custody.py",
     "tools/release_engineering/stage3_b0_comparator_configs.py",
     "tools/release_engineering/stage3_benchmark_dataset_evidence.py",
     "tools/release_engineering/stage3_benchmark_objectives.py",

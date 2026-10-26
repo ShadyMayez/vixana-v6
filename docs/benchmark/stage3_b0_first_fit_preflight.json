@@ -99,7 +99,7 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd",
+        "runtime_qualification_digest": "739882ac3beef6874e1f19a33e0cbf7cbc015ab865987295320496ebb4019ccc",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
       "message": "the current Mainline and four Core adapter constructors run without data or fit under the separately locked 25-package Core execution scope, and its roc_auc scoring kernel matches an independent sklearn reference on a synthetic good,bad class-order fixture. The 44-package comparator runner remains a narrower closure and misses rfc8785. Full worker objective flow and genuine prediction export are still unverified, and current Mainline source differs from the frozen candidate pin. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure."
@@ -131,11 +131,11 @@
     },
     {
       "code": "PREDICTION_CUSTODY_SCORING",
-      "evidence": "SYNTHETIC_DEVELOPMENT_ONLY",
-      "message": "independent truth custody and scoring accept synthetic evidence only; no authenticated real export-to-score-to-receipt path is qualified"
+      "evidence": "REAL_CUSTODY_AND_RUNTIME_EVIDENCE_PENDING",
+      "message": "the authenticated export-to-independent-score receipt path is implemented, but no real custodian artifact or runtime execution evidence exists; synthetic rehearsal remains non-promotable"
     }
   ],
-  "digest": "de617953fc2ebf06b9c34f001de4616da3dff51d5a5c8db451cb7cbe1670366a",
+  "digest": "fcb14482de6693233eeba348a53f44d304e747160d631ba76111f81bb0d09bb1",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -375,7 +375,7 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd",
+        "runtime_qualification_digest": "739882ac3beef6874e1f19a33e0cbf7cbc015ab865987295320496ebb4019ccc",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
       "message": "the current Mainline and four Core adapter constructors run without data or fit under the separately locked 25-package Core execution scope, and its roc_auc scoring kernel matches an independent sklearn reference on a synthetic good,bad class-order fixture. The 44-package comparator runner remains a narrower closure and misses rfc8785. Full worker objective flow and genuine prediction export are still unverified, and current Mainline source differs from the frozen candidate pin. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure.",
@@ -417,8 +417,8 @@
     },
     {
       "code": "PREDICTION_CUSTODY_SCORING",
-      "evidence": "SYNTHETIC_DEVELOPMENT_ONLY",
-      "message": "independent truth custody and scoring accept synthetic evidence only; no authenticated real export-to-score-to-receipt path is qualified",
+      "evidence": "REAL_CUSTODY_AND_RUNTIME_EVIDENCE_PENDING",
+      "message": "the authenticated export-to-independent-score receipt path is implemented, but no real custodian artifact or runtime execution evidence exists; synthetic rehearsal remains non-promotable",
       "status": "BLOCKED"
     },
     {

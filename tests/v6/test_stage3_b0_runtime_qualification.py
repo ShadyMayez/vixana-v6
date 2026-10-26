@@ -80,7 +80,7 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(record["evidence"]["physical_fit_authority"], 0)
         self.assertFalse(record["evidence"]["fit_called"])
         self.assertEqual(record["environment"]["package_count"], 25)
-        self.assertEqual(len(record["source_closure_sha256"]), 40)
+        self.assertEqual(len(record["source_closure_sha256"]), 41)
 
     def test_fresh_runner_import_custody_rejects_missing_and_changed_logs(self):
         with tempfile.TemporaryDirectory() as temporary:

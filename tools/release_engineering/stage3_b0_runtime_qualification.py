@@ -502,7 +502,7 @@ def build_protected_execution_preflight() -> dict[str, object]:
         "protected_execution_authority": "backend/automl/v6/gate6_authority.py",
         "authorized_worker": "backend/automl/v6/gate6_worker.py",
         "core_adapter": "tools/release_engineering/stage3_b0_core_adapter.py",
-        "independent_scoring_and_custody": "tools/release_engineering/stage3_b0_prediction_custody.py",
+        "independent_scoring_and_custody": "tools/release_engineering/stage3_b0_authenticated_custody.py",
         "protected_resource_boundary": "backend/automl/v6/gate6_os_resources.py",
     }
     path_status = {name: (ROOT / relative).is_file() for name, relative in paths.items()}
@@ -534,7 +534,7 @@ def build_protected_execution_preflight() -> dict[str, object]:
             {"stage": "authorized_worker", "status": "NOT_LAUNCHED"},
             {"stage": "adapter", "status": "CORE_NO_FIT_BOUNDARY_VERIFIED_TUNED_RF_BLOCKED"},
             {"stage": "held_out_predictions", "status": "NOT_GENERATED"},
-            {"stage": "independent_scoring", "status": "SYNTHETIC_CONTRACT_ONLY"},
+            {"stage": "independent_scoring", "status": "AUTHENTICATED_INTERFACE_RUNTIME_EVIDENCE_PENDING"},
             {"stage": "verified_receipt", "status": "NO_RUNTIME_RECEIPT"},
         ],
         "checks": [

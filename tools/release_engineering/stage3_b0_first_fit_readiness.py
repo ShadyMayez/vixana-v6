@@ -27,7 +27,7 @@ RUNTIME_QUALIFICATION_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_runtime_qualif
 LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
-RUNTIME_QUALIFICATION_DIGEST = "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd"
+RUNTIME_QUALIFICATION_DIGEST = "739882ac3beef6874e1f19a33e0cbf7cbc015ab865987295320496ebb4019ccc"
 OWNER_ENGINEERING_SMOKE_DECISION = {
     "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
     "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
@@ -315,7 +315,7 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
         _requirement("RIGHTS_FORMAL_ADMISSION", "BLOCKED", "OpenML public labels are source evidence only; formal dataset admission is pending", "FORMAL_DATASET_ADMISSION_PENDING"),
         _requirement("PROTECTED_EXECUTION_AUTHORITY", "BLOCKED", "protected execution authorization is absent", "PROTECTED_EXECUTION_NOT_AUTHORIZED"),
         _requirement("WORKER_BOUNDARY", "PASS", "physical fit authority remains zero and this preflight has no worker launch path", 0),
-        _requirement("PREDICTION_CUSTODY_SCORING", "BLOCKED", "independent truth custody and scoring accept synthetic evidence only; no authenticated real export-to-score-to-receipt path is qualified", "SYNTHETIC_DEVELOPMENT_ONLY"),
+        _requirement("PREDICTION_CUSTODY_SCORING", "BLOCKED", "the authenticated export-to-independent-score receipt path is implemented, but no real custodian artifact or runtime execution evidence exists; synthetic rehearsal remains non-promotable", "REAL_CUSTODY_AND_RUNTIME_EVIDENCE_PENDING"),
         _requirement("FAILURE_RECEIPTS", "PASS", "failure receipt schema is available for future runtime slots; no runtime receipts exist", "NO_RUNTIME_RECEIPTS"),
         _requirement("OWNER_ENGINEERING_SCOPE", "PASS", "owner approved Option B Core-only engineering scope and selected root seed 42; dataset admission, host qualification, and Gate 6 authority remain separate", deepcopy(OWNER_ENGINEERING_SMOKE_DECISION)),
         _requirement("SCIENCE_PROTOCOL_APPROVAL", "NOT_REQUIRED_FOR_ENGINEERING_SMOKE", "independent Science review is not a prerequisite for this owner-approved engineering-only smoke; it remains required before scientific interpretation or the full B0 protocol", {"science": approvals.get("science"), "scope_decision_does_not_grant_science_approval": True}),

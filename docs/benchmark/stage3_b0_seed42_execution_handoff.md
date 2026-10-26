@@ -19,14 +19,16 @@ truth is masked at Mainline intake. The result is pending external validation.
 Feature yield and valid candidates are conditional, so registration of 17 fits
 alone does not establish that all 17 will run or succeed.
 
-The current real export cannot become a validated benchmark result through the
-existing B0 custody module: that module accepts synthetic contexts only.
-Authenticated held-out truth custody, real independent ROC-AUC recomputation,
-and the verified terminal receipt integration remain engineering work. The
-`pending_core_prediction_references` helper deliberately leaves admission,
-split and metric evidence absent. Full worker-to-objective behavior and
-protected execution have not been demonstrated. No fit or genuine prediction
-was performed in preparing this handoff.
+The existing synthetic B0 custody module remains development-only. The new
+`stage3_b0_authenticated_custody` path now binds a terminal
+`V6MainlinePredictionExport` to separately supplied held-out truth, recomputes
+ROC-AUC independently, validates replay and row substitution, and binds a
+terminal receipt. Synthetic fixtures can exercise the complete chain but are
+explicitly non-promotable. A real receipt still requires admitted dataset and
+split claims, the registered worker identity, and genuine Gate 6 runtime
+evidence. The `pending_core_prediction_references` helper deliberately leaves
+those fields absent until then. No fit or genuine prediction was performed in
+preparing this handoff.
 
 The final preflight builder now checks the entire plan and every current
 production source hash in its bridge reference. Six stale hashes were found in
@@ -63,9 +65,10 @@ reference method. This does not requalify the adapter, environment or host.
    owner authorization. `ExecutionCommitment` binds that authorization, exact
    attempt IDs, policy, protected access and base authorization decision.
    Durable Gate 6 registration receipts must exist before Mainline intake.
-5. The independent prediction and truth custody, scorer, resource accounting,
-   and terminal success/failure receipt path must be implemented and verified.
-   Only then can the owner separately authorize one named protected attempt.
+5. The new prediction and truth custody, scorer, resource accounting, and
+   terminal success/failure receipt path must be exercised with real custody
+   and runtime evidence. Only then can the owner separately authorize one
+   named protected attempt.
    A timeout or failure remains a terminal outcome, without an automatic retry.
 
 These requirements do not authorize data access, host changes, a worker, or a
