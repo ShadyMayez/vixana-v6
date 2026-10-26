@@ -1,0 +1,33 @@
+{
+  "b0_execution_entrypoint": "backend.automl.v6.v6_mainline.V6MainlineOrchestrator.run_pipeline",
+  "b0_protected_cgroup": "backend.automl.v6.gate6_os_resources.CgroupV2Attempt",
+  "b0_serial_slot": "backend.automl.v6.gate6_os_resources.Gate6SlotReservation",
+  "b0_source_calls_stage2_local_broker": false,
+  "b0_worker_coordinator": "backend.automl.v6.gate6_worker.ScriptedSubprocessCoordinator",
+  "digest": "89373da3defcb69d3acb9ebfe39caed25181541751f7743b0ee938fb0cb64e79",
+  "evidence_origin": "checked-in source inspection plus owner-reported read-only installed configuration metadata",
+  "installed_stage2_config_activation_enabled": false,
+  "installed_stage2_config_schema": "vixana.stage2.native-fedora-deployment/1",
+  "installed_stage2_config_sha256": "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab",
+  "one_field_activation_toggle_valid": false,
+  "one_field_toggle_reason": "The native active parser requires a distinct schema, inactive-byte binding, PARK_FROZEN_FOLD operation, local service/socket identities, three fold digests, and a recomputed activation digest; the actual inactive bytes were not available for a validated proposal",
+  "physical_fit_authority": 0,
+  "production_pids_max": "NOT_SET_BY_CGROUP_V2_ATTEMPT",
+  "protected_gate6_manager": "NOT_INSTALLED_OR_QUALIFIED_BY_THIS_EVIDENCE",
+  "protected_host_qualification": "NOT_RUN",
+  "schema": "vixana.stage3.b0-protected-path-decision/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "source_sha256": {
+    "backend/automl/v6/gate6_os_resources.py": "923a67a10ecdc57e0d2248f8a2aa85dda314fe4487ded89e29201927c53e9921",
+    "backend/automl/v6/gate6_worker.py": "adc77ca675357e98288f841e96f3450efa99109fc4aced914112bef504855d9b",
+    "backend/automl/v6/v6_mainline.py": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+    "tools/release_engineering/stage2_broker_adapter.py": "04f10ee09d780035ae7ab8bda8c471819bd34182bb5915245851302180c3a4ce",
+    "tools/release_engineering/stage2_deployment.py": "a84580a73a3d95eafb39e543e08276a6ad23af85f45e329f3a1e5a558e9514dc",
+    "tools/release_engineering/stage2_local_broker_entrypoint.py": "198800092771f98c5e6bdcef504df87134f9af626335c9b30848f86de360782c",
+    "tools/release_engineering/stage2_native_fedora.py": "02f9ff80e66d06e17bcdb01db39a3789fabcd23765ac4d02db0ef89ad7dfbd05"
+  },
+  "stage2_broker_dispatch": "INERT_RECORD_ONLY",
+  "stage2_broker_launches_worker": false,
+  "stage2_broker_operation": "PARK_FROZEN_FOLD",
+  "status": "DIRECT_GATE6_PATH_UNQUALIFIED_STAGE2_BROKER_NOT_B0_ENTRYPOINT"
+}

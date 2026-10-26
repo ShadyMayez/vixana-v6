@@ -172,9 +172,9 @@ class CoreExecutionBridgeTests(unittest.TestCase):
         self.assertEqual(record["status_matrix"]["protected_host_preparation"],
                          "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED")
         self.assertEqual(record["status_matrix"]["protected_host_qualification"],
-                         "PARTIAL_SOCKET_ONLY_BROKER_CONFIG_INACTIVE")
+                         "DIRECT_GATE6_PROTECTED_PATH_UNQUALIFIED")
         self.assertEqual(record["protected_host_observed_blocker"]["status"],
-                         "INSTALLED_BROKER_CONFIG_INACTIVE")
+                         "DIRECT_GATE6_HOST_PATH_UNQUALIFIED")
         self.assertEqual(record["protected_broker_activation_check_digest"],
                          json.loads((ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json").read_text())["digest"])
         self.assertEqual(record["protected_host_socket_qualification_digest"],
@@ -221,10 +221,31 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
         record = build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
         self.assertEqual(record, final)
         self.assertEqual(record["status_matrix"]["protected_runtime"],
-                         "SOCKET_PASS_INSTALLED_BROKER_CONFIG_INACTIVE")
+                         "STAGE2_SOCKET_PASS_DIRECT_GATE6_UNQUALIFIED")
         self.assertEqual(record["physical_fit_authority"], 0)
         observed = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json").read_text())
         self.assertIs(observed["observed_activation_enabled"], False)
+        self.assertEqual(observed["installed_config_schema"], "vixana.stage2.native-fedora-deployment/1")
+        self.assertEqual(observed["installed_config_sha256"],
+                         "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab")
+        route = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_path_decision.json").read_text())
+        self.assertEqual(record["protected_path_decision_digest"], route["digest"])
+        self.assertFalse(route["one_field_activation_toggle_valid"])
+        self.assertFalse(route["stage2_broker_launches_worker"])
+        self.assertFalse(route["b0_source_calls_stage2_local_broker"])
+        self.assertEqual(route["production_pids_max"], "NOT_SET_BY_CGROUP_V2_ATTEMPT")
+        claimed_broker_route = dict(route)
+        claimed_broker_route["b0_source_calls_stage2_local_broker"] = True
+        claimed_broker_route["digest"] = canonical_digest(
+            {k: v for k, v in claimed_broker_route.items() if k != "digest"})
+
+        class ClaimedBrokerEvidence:
+            def read_text(self, **_kwargs):
+                return json.dumps(claimed_broker_route)
+
+        with patch.object(bridge_module, "PROTECTED_PATH_DECISION", ClaimedBrokerEvidence()):
+            with self.assertRaises(BenchmarkContractError):
+                build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
         observed["observed_activation_enabled"] = True
         observed["digest"] = canonical_digest({k: v for k, v in observed.items() if k != "digest"})
 

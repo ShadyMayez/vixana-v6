@@ -1,12 +1,16 @@
 {
   "broker_activation": "NOT_ATTEMPTED_INACTIVE_INSTALLED_CONFIG",
   "cross_process_serialization": "NOT_RUN",
-  "digest": "496e1ccd8e6037fed7e88a485a59646d41e9d5cb49c01e2f887d3eb432557919",
-  "evidence_origin": "owner terminal read-only root command; installed config bytes and hash were not provided",
+  "digest": "6d5c7b7a3c286d048106f7f245a17d07bd674e83b2154d17996e67ac2047bbf0",
+  "evidence_origin": "owner terminal bounded read-only root commands; selected non-secret fields, metadata, and full-file hash were reported, but installed bytes were not copied",
   "host_state": "SELINUX_ENFORCING_ORIGINAL_POLICY_AND_UNIT_SETTINGS_RESTORED_UNITS_INACTIVE",
   "installed_config_path": "/etc/vixana-stage2/broker.json",
-  "installed_config_sha256": null,
-  "next_action": "Separate owner/security review of exact native active broker configuration, activation procedure, and rollback before any protected broker probe",
+  "installed_config_schema": "vixana.stage2.native-fedora-deployment/1",
+  "installed_config_sha256": "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab",
+  "installed_config_uid_gid_mode": "0:0:0600",
+  "installed_service_name": "vixana-stage2-broker.service",
+  "installed_socket_path": "/run/vixana-stage2/broker.sock",
+  "next_action": "Treat Stage 2 broker activation as a separate decision; qualify the direct Gate 6 B0 path independently",
   "observed_activation_enabled": false,
   "observed_command": "sudo timeout -k 2s 10s python3 -c 'import json; print(json.load(open(\"/etc/vixana-stage2/broker.json\"))[\"activation_enabled\"])'",
   "observed_output": "False",
@@ -19,12 +23,12 @@
   "socket_qualification": "PASS_NO_FIT_ROLLED_BACK",
   "source_contract": {
     "entrypoint": "tools/release_engineering/stage2_local_broker_entrypoint.py",
-    "failure": "If parsed as a native active deployment, NativeActiveDeploymentConfig._validate rejects activation_enabled=False; installed bytes and any other validation failures were not inspected",
+    "failure": "The installed inactive schema is not the distinct native active schema; changing only activation_enabled cannot satisfy NativeActiveDeploymentConfig.from_bytes. Full installed bytes and other validation conditions were not inspected",
     "load_call": "run_once calls load_native_active_config(CONFIG_PATH) before broker service construction",
     "required_activation_enabled": true,
     "validator": "tools/release_engineering/stage2_deployment.py"
   },
-  "status": "BLOCKED_INSTALLED_CONFIG_INACTIVE_NO_MUTATION",
+  "status": "STAGE2_INACTIVE_CONFIG_OBSERVED_NO_MUTATION",
   "whole_slot_watchdog": "NOT_RUN",
   "worker_identity_isolation": "NOT_RUN"
 }

@@ -43,6 +43,16 @@ RESOURCE_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_os_resource_qualificat
 PROTECTED_HOST_PREPARATION = ROOT / "docs/benchmark/stage3_b0_protected_host_preparation.json"
 PROTECTED_HOST_SOCKET_QUALIFICATION = ROOT / "docs/benchmark/stage3_b0_protected_host_socket_qualification.json"
 PROTECTED_BROKER_ACTIVATION_CHECK = ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json"
+PROTECTED_PATH_DECISION = ROOT / "docs/benchmark/stage3_b0_protected_path_decision.json"
+PROTECTED_PATH_SOURCE_FILES = frozenset({
+    "backend/automl/v6/v6_mainline.py",
+    "backend/automl/v6/gate6_worker.py",
+    "backend/automl/v6/gate6_os_resources.py",
+    "tools/release_engineering/stage2_local_broker_entrypoint.py",
+    "tools/release_engineering/stage2_broker_adapter.py",
+    "tools/release_engineering/stage2_deployment.py",
+    "tools/release_engineering/stage2_native_fedora.py",
+})
 _REQUIRED_BUDGET = {
     "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
     "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
@@ -334,15 +344,50 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
     if (type(broker_activation) is not dict
             or broker_activation.get("digest") != canonical_digest(
                 {k: v for k, v in broker_activation.items() if k != "digest"})
-            or broker_activation.get("status") != "BLOCKED_INSTALLED_CONFIG_INACTIVE_NO_MUTATION"
+            or broker_activation.get("status") != "STAGE2_INACTIVE_CONFIG_OBSERVED_NO_MUTATION"
             or broker_activation.get("observed_activation_enabled") is not False
             or broker_activation.get("installed_config_path") != "/etc/vixana-stage2/broker.json"
-            or broker_activation.get("installed_config_sha256") is not None
+            or broker_activation.get("installed_config_sha256") != "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab"
+            or broker_activation.get("installed_config_schema") != "vixana.stage2.native-fedora-deployment/1"
+            or broker_activation.get("installed_config_uid_gid_mode") != "0:0:0600"
             or broker_activation.get("socket_qualification") != "PASS_NO_FIT_ROLLED_BACK"
             or broker_activation.get("broker_activation") != "NOT_ATTEMPTED_INACTIVE_INSTALLED_CONFIG"
             or broker_activation.get("physical_fit_authority") != 0
             or broker_activation.get("scientific_execution") != "NOT_PERFORMED"):
         raise BenchmarkContractError("protected-broker activation check is invalid")
+    try:
+        protected_path = json.loads(PROTECTED_PATH_DECISION.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BenchmarkContractError("protected B0 path evidence is unavailable") from exc
+    sources = protected_path.get("source_sha256") if type(protected_path) is dict else None
+    if (type(protected_path) is not dict
+            or protected_path.get("digest") != canonical_digest(
+                {k: v for k, v in protected_path.items() if k != "digest"})
+            or protected_path.get("schema") != "vixana.stage3.b0-protected-path-decision/1"
+            or protected_path.get("status") != "DIRECT_GATE6_PATH_UNQUALIFIED_STAGE2_BROKER_NOT_B0_ENTRYPOINT"
+            or protected_path.get("installed_stage2_config_sha256") != broker_activation["installed_config_sha256"]
+            or protected_path.get("installed_stage2_config_schema") != broker_activation["installed_config_schema"]
+            or protected_path.get("installed_stage2_config_activation_enabled") is not False
+            or protected_path.get("one_field_activation_toggle_valid") is not False
+            or protected_path.get("stage2_broker_operation") != "PARK_FROZEN_FOLD"
+            or protected_path.get("stage2_broker_dispatch") != "INERT_RECORD_ONLY"
+            or protected_path.get("stage2_broker_launches_worker") is not False
+            or protected_path.get("b0_execution_entrypoint") != "backend.automl.v6.v6_mainline.V6MainlineOrchestrator.run_pipeline"
+            or protected_path.get("b0_worker_coordinator") != "backend.automl.v6.gate6_worker.ScriptedSubprocessCoordinator"
+            or protected_path.get("b0_source_calls_stage2_local_broker") is not False
+            or protected_path.get("protected_host_qualification") != "NOT_RUN"
+            or protected_path.get("production_pids_max") != "NOT_SET_BY_CGROUP_V2_ATTEMPT"
+            or protected_path.get("physical_fit_authority") != 0
+            or protected_path.get("scientific_execution") != "NOT_PERFORMED"
+            or type(sources) is not dict or set(sources) != PROTECTED_PATH_SOURCE_FILES):
+        raise BenchmarkContractError("protected B0 path evidence is stale or invalid")
+    try:
+        sources_match = all(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+                            for path, digest in sources.items())
+    except OSError as exc:
+        raise BenchmarkContractError("protected B0 path source is unavailable") from exc
+    if not sources_match:
+        raise BenchmarkContractError("protected B0 path source drifted")
     payload: dict[str, object] = {
         "schema": PREFLIGHT_SCHEMA,
         "status": "BLOCKED_FIRST_FIT_AUTHORIZATION",
@@ -358,14 +403,16 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
         "protected_host_preparation_digest": host_preparation["digest"],
         "protected_host_socket_qualification_digest": socket_qualification["digest"],
         "protected_broker_activation_check_digest": broker_activation["digest"],
-        "execution_boundary": "DISPOSABLE_SCRIPTED_WORKERS_AND_PROTECTED_SOCKET_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+        "protected_path_decision_digest": protected_path["digest"],
+        "execution_boundary": "DISPOSABLE_SCRIPTED_WORKERS_AND_STAGE2_PROTECTED_SOCKET_ONLY_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
+        "bridge_reference_runtime_blockers_status": "HISTORICAL_SUPERSEDED_BY_PROTECTED_PATH_DECISION",
         "status_matrix": {
             "synthetic_contract_and_custody": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "production_handoff": "SOURCE_IMPLEMENTED_NON_FIT_INTEGRATION_TESTED",
             "resource_configuration": "RESOURCE_CONFIGURATION_VALIDATED",
             "os_enforcement_source": "SOURCE_IMPLEMENTED",
             "disposable_resource_enforcement": "NON_FIT_CGROUP_V2_EXERCISED",
-            "protected_runtime": "SOCKET_PASS_INSTALLED_BROKER_CONFIG_INACTIVE",
+            "protected_runtime": "STAGE2_SOCKET_PASS_DIRECT_GATE6_UNQUALIFIED",
             "protected_host_preparation": "PHASE_A_RECORD_HISTORICAL_PHASE_B_APPROVED",
             "host_change_authorization": "OWNER_APPROVED_BOUNDED_NO_FIT_ONLY",
             "protected_worker_runtime": "WORKER_RUNTIME_UNQUALIFIED",
@@ -375,7 +422,7 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
             "science_approval": "SCIENCE_APPROVAL_PENDING",
             "owner_approval": "OWNER_APPROVAL_PENDING",
-            "protected_host_qualification": "PARTIAL_SOCKET_ONLY_BROKER_CONFIG_INACTIVE",
+            "protected_host_qualification": "DIRECT_GATE6_PROTECTED_PATH_UNQUALIFIED",
             "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
         },
         "remaining_blockers": [
@@ -389,11 +436,11 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "approved_17_fit_budget_allocation",
         ],
         "protected_host_observed_blocker": {
-            "component": "vixana-stage2-local-broker.service",
-            "path": "/etc/vixana-stage2/broker.json",
+            "component": "Gate6 protected worker coordinator",
+            "path": "backend/automl/v6/gate6_worker.py",
             "avc": None,
-            "source": "docs/benchmark/stage3_b0_protected_broker_activation_check.json",
-            "status": "INSTALLED_BROKER_CONFIG_INACTIVE",
+            "source": "docs/benchmark/stage3_b0_protected_path_decision.json",
+            "status": "DIRECT_GATE6_HOST_PATH_UNQUALIFIED",
         },
         "bridge_reference": bridge.reference(),
     }

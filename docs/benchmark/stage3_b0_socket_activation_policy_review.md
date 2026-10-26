@@ -1,6 +1,6 @@
 # Stage 3 B0 socket activation SELinux review
 
-Status: **socket-only no-fit qualification passed under the newly approved `sock_file write` grant; installed broker configuration is inactive, so protected broker and resource checks remain blocked**. `PHYSICAL_FIT_AUTHORITY=0` and `SCIENTIFIC_EXECUTION=NOT_PERFORMED`.
+Status: **Stage 2 socket-only no-fit qualification passed under the approved `sock_file write` grant. The direct Stage 3 B0 Gate 6 protected path remains unqualified.** `PHYSICAL_FIT_AUTHORITY=0` and `SCIENTIFIC_EXECUTION=NOT_PERFORMED`.
 
 ## Observed evidence
 
@@ -40,9 +40,9 @@ Independent unprivileged readback after the run confirmed SELinux Enforcing, bot
 
 ## Installed broker configuration check
 
-The owner ran a bounded read-only root command against `/etc/vixana-stage2/broker.json`; it printed `False` for `activation_enabled`. The command did not provide the installed file bytes or hash. The broker entrypoint loads this file before constructing the broker service, and the native active deployment validator requires `activation_enabled=True`. The source contract therefore cannot accept the observed flag as an active deployment. The exact validator failure on the installed document was not tested.
+The owner ran bounded read-only root commands against `/etc/vixana-stage2/broker.json`. The file is root-owned, mode `0600`, SHA-256 `c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab`, with `activation_enabled=False` and inactive schema `vixana.stage2.native-fedora-deployment/1`. The local broker entrypoint requires a distinct native active schema. Changing only the Boolean would fail its parser. The installed bytes were not copied, so other validation conditions remain untested.
 
-No broker activation was attempted after this finding. The protected cgroup, worker identity, serialization, watchdog, and process cleanup probes were not run. The host remained at the restored baseline. [The activation check](stage3_b0_protected_broker_activation_check.json) records the owner observation and its limits; [the first-fit preflight](stage3_b0_core_first_fit_final_preflight.json) names this as the current protected-host blocker. A separate owner/security review of the exact native active configuration, activation procedure, and rollback is needed before protected broker probes. This review must not be conflated with fitting authorization.
+No broker activation was attempted after this finding. The protected cgroup, worker identity, serialization, watchdog, and process cleanup probes were not run. The host remained at the restored baseline. [The activation check](stage3_b0_protected_broker_activation_check.json) records the owner observation and its limits. Subsequent [path analysis](stage3_b0_protected_path_decision.json) found that the Stage 2 local broker is an inert `PARK_FROZEN_FOLD` adapter and is not called by the B0 Mainline/Gate 6 worker path. The [first-fit preflight](stage3_b0_core_first_fit_final_preflight.json) now identifies the direct protected Gate 6 path as unqualified. Activating the Stage 2 broker is a separate decision and grants no fitting authority.
 
 SELinux type grants are not path-scoped: these rules would let `init_t` perform the named operations on any object of the corresponding Vixana-specific type. That is the security impact to review. A narrower design would need a distinct socket directory/file type and a separate policy/unit proposal.
 
