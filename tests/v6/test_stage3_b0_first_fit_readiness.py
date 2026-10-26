@@ -89,11 +89,14 @@ class FirstFitReadinessTests(unittest.TestCase):
         self.assertEqual(report["physical_fit_authority"], 0)
         self.assertFalse(report["worker_launch_allowed"])
         self.assertEqual(report["scientific_execution"], "NOT_PERFORMED")
-        self.assertEqual({item["code"] for item in report["blockers"]}, {"METRIC_POSITIVE_CLASS", "COMPARATOR_OBJECTIVE_CAPABILITY", "RESOURCE_SEED_POLICY", "RIGHTS_FORMAL_ADMISSION", "PROTECTED_EXECUTION_AUTHORITY", "OWNER_SCIENCE_APPROVALS"})
+        self.assertEqual({item["code"] for item in report["blockers"]}, {"COMPARATOR_OBJECTIVE_CAPABILITY", "RESOURCE_SEED_POLICY", "RIGHTS_FORMAL_ADMISSION", "PROTECTED_EXECUTION_AUTHORITY"})
+        self.assertEqual(report["approval_fields"]["owner_engineering_scope"]["status"], "OWNER_APPROVED_SCOPE_ONLY")
+        self.assertIsNone(report["approval_fields"]["owner_engineering_scope"]["root_seed"])
+        self.assertEqual(next(item for item in report["requirements"] if item["code"] == "SCIENCE_PROTOCOL_APPROVAL")["status"], "NOT_REQUIRED_FOR_ENGINEERING_SMOKE")
 
     def test_forged_approvals_and_synthetic_promotion_do_not_clear_preflight(self):
         report = build_first_fit_preflight(approvals={"owner": "synthetic-signature", "science": "forged-science"})
-        self.assertIn("OWNER_SCIENCE_APPROVALS", {item["code"] for item in report["blockers"]})
+        self.assertEqual(report["approval_fields"]["owner_engineering_scope"]["decision"], "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE")
         forged = deepcopy(self.metadata)
         forged["physical_fit_authority"] = 1
         forged["formal_admission_status"] = "ADMITTED"

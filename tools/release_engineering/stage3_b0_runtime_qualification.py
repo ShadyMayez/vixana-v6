@@ -18,6 +18,7 @@ from backend.automl.v6.canonical import canonical_digest
 from tools.release_engineering.stage3_b0_first_fit_readiness import (
     CONTENT_DIGEST,
     LOADER_DIGEST,
+    OWNER_ENGINEERING_SMOKE_DECISION,
     build_first_fit_preflight,
 )
 from tools.release_engineering.stage3_b0_candidate_import_probe import (
@@ -145,8 +146,9 @@ def build_credit_g_smoke_plan() -> dict[str, object]:
     """Return the exact proposed one-task, one-fold engineering smoke plan."""
     payload: dict[str, object] = {
         "schema": SMOKE_SCHEMA,
-        "status": "PROPOSED_NOT_APPROVED",
+        "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
         "purpose": "ENGINEERING_CAPABILITY_ONLY_NO_SCIENTIFIC_COMPARISON",
+        "owner_scope_decision": OWNER_ENGINEERING_SMOKE_DECISION,
         "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         "fit_allowed": False,
         "dataset_content_access_allowed": False,
@@ -176,17 +178,10 @@ def build_credit_g_smoke_plan() -> dict[str, object]:
                 "framework_version": "V6_MAINLINE_CORE_V1",
                 "adapter_source": "backend/automl/v6/v6_mainline.py",
                 "objective": "roc_auc",
-                "preprocessing": "RAW",
+                "preprocessing": "RAW_SOURCE_ORDERED_DATAFRAME",
                 "selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING",
-            },
-            {
-                "comparator": "TUNED_RF",
-                "framework_version": "1.8.0",
-                "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
-                "adapter_source": "frameworks/TunedRandomForest/exec.py",
-                "objective": "roc_auc",
-                "preprocessing": "AMLB_ADAPTER_DECLARED",
-                "configuration": {"n_estimators": 2000, "n_jobs": 2},
+                "fit_coordinates_per_slot": 17,
+                "fit_coordinates_include": ["internal_search", "locked_refit"],
             },
         ],
         "resource_policy": {
@@ -215,14 +210,40 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
     verify_record_digest(plan, label="credit-g smoke plan")
     if canonical_digest({key: value for key, value in plan.items() if key != "digest"}) != expected["digest"]:
         _fail("credit-g smoke plan differs from the exact proposed identity")
-    if plan.get("physical_fit_authority") != 0 or plan.get("fit_allowed") is not False or plan.get("status") != "PROPOSED_NOT_APPROVED":
+    if (plan.get("physical_fit_authority") != 0 or plan.get("fit_allowed") is not False
+            or plan.get("status") != "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES"):
         _fail("smoke plan cannot authorize fitting")
+    decision = plan.get("owner_scope_decision")
+    if (type(decision) is not dict
+            or decision.get("decision") != "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE"
+            or decision.get("status") != "OWNER_APPROVED_SCOPE_ONLY"
+            or decision.get("fit_authority_granted") is not False
+            or decision.get("root_seed") is not None
+            or decision.get("root_seed_status") != "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION"
+            or decision.get("resource_ceiling_status") != "PROPOSED_PENDING_REGISTERED_GATE6_POLICY"):
+        _fail("owner scope decision is stale or overclaims fit approval")
     task = plan.get("task")
     fold = plan.get("official_fold")
     if not isinstance(task, dict) or task.get("task_id") != 168757 or task.get("dataset_id") != 31 or task.get("positive_class") != "bad" or task.get("class_order") != ["good", "bad"]:
         _fail("smoke plan task or positive-class identity mismatch")
     if not isinstance(fold, dict) or fold.get("repeat") != 0 or fold.get("fold") != 0 or fold.get("test_count") != 100 or fold.get("train_count") != 900:
         _fail("smoke plan official fold mismatch")
+    if (plan.get("comparators") != [{
+            "comparator": "VIXANA_CORE",
+            "framework_version": "V6_MAINLINE_CORE_V1",
+            "adapter_source": "backend/automl/v6/v6_mainline.py",
+            "objective": "roc_auc",
+            "preprocessing": "RAW_SOURCE_ORDERED_DATAFRAME",
+            "selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING",
+            "fit_coordinates_per_slot": 17,
+            "fit_coordinates_include": ["internal_search", "locked_refit"],
+        }]
+            or plan["resource_policy"] != {
+                "cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300,
+                "parallelism": "serial", "attempts_per_slot": 1, "automatic_retry": False,
+            }
+            or plan["seed_policy"].get("root_seed") is not None):
+        _fail("owner-approved Core-only scope, proposed limits, or pending seed changed")
     return json.loads(json.dumps(plan, sort_keys=True))
 
 
@@ -501,7 +522,7 @@ def build_protected_execution_preflight() -> dict[str, object]:
             "physical_fit_authority": 0,
         },
         "future_path": [
-            {"stage": "approved_b0_plan", "status": "PROPOSED_NOT_APPROVED"},
+            {"stage": "approved_b0_plan", "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES"},
             {"stage": "admitted_dataset", "status": "FORMAL_DATASET_ADMISSION_PENDING"},
             {"stage": "protected_execution_authority", "status": "PROTECTED_EXECUTION_NOT_AUTHORIZED"},
             {"stage": "authorized_worker", "status": "NOT_LAUNCHED"},

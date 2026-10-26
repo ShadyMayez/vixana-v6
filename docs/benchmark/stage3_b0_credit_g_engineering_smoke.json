@@ -3,26 +3,19 @@
     {
       "adapter_source": "backend/automl/v6/v6_mainline.py",
       "comparator": "VIXANA_CORE",
+      "fit_coordinates_include": [
+        "internal_search",
+        "locked_refit"
+      ],
+      "fit_coordinates_per_slot": 17,
       "framework_version": "V6_MAINLINE_CORE_V1",
       "objective": "roc_auc",
-      "preprocessing": "RAW",
+      "preprocessing": "RAW_SOURCE_ORDERED_DATAFRAME",
       "selection": "SINGLE_INNER_SEARCH_VALIDATION_METRIC_RANKING"
-    },
-    {
-      "adapter_source": "frameworks/TunedRandomForest/exec.py",
-      "adapter_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
-      "comparator": "TUNED_RF",
-      "configuration": {
-        "n_estimators": 2000,
-        "n_jobs": 2
-      },
-      "framework_version": "1.8.0",
-      "objective": "roc_auc",
-      "preprocessing": "AMLB_ADAPTER_DECLARED"
     }
   ],
   "dataset_content_access_allowed": false,
-  "digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",
+  "digest": "0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "fit_allowed": false,
   "official_fold": {
@@ -38,6 +31,24 @@
     "test_rows_digest": "756638e72ccda978d323e0bfe8a3d32bec92871b9ac42147133b92fff2ae6982",
     "train_count": 900,
     "train_rows_digest": "86b1265e6055dfa2ff35cd4faa9073776215e1876e6d767155d76f4c3f8177b0"
+  },
+  "owner_scope_decision": {
+    "comparator": "VIXANA_CORE",
+    "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
+    "decision_date": "2026-10-26",
+    "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+    "execution": "serial_one_attempt_no_automatic_retry_no_post_hoc_extension",
+    "fit_authority_granted": false,
+    "fit_coordinates_include": [
+      "internal_search",
+      "locked_refit"
+    ],
+    "fit_coordinates_per_slot": 17,
+    "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
+    "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+    "root_seed": null,
+    "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+    "status": "OWNER_APPROVED_SCOPE_ONLY"
   },
   "physical_fit_authority": 0,
   "purpose": "ENGINEERING_CAPABILITY_ONLY_NO_SCIENTIFIC_COMPARISON",
@@ -55,7 +66,7 @@
     "root_seed": null,
     "status": "REQUIRES_OWNER_APPROVAL"
   },
-  "status": "PROPOSED_NOT_APPROVED",
+  "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
   "task": {
     "class_order": [
       "good",

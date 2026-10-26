@@ -35,7 +35,7 @@ from tools.release_engineering.stage3_b0_resource_qualification import SOURCE_FI
 
 SCHEMA = "vixana.stage3.b0-core-execution-bridge/1"
 PREFLIGHT_SCHEMA = "vixana.stage3.b0-core-first-fit-final-preflight/1"
-SMOKE_PLAN_DIGEST = "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3"
+SMOKE_PLAN_DIGEST = "0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab"
 PHYSICAL_FIT_AUTHORITY = 0
 ROOT = Path(__file__).resolve().parents[2]
 COMPATIBILITY_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json"
@@ -420,14 +420,15 @@ def build_final_preflight(*, bridge: CoreExecutionBridge,
             "scientific_benchmark": "SCIENTIFIC_BENCHMARK_NOT_ACCEPTED",
             "runtime_compatibility": "TECHNICALLY_COMPLETE_WITHIN_SCOPE",
             "formal_dataset_admission": "FORMAL_ADMISSION_PENDING",
-            "science_approval": "SCIENCE_APPROVAL_PENDING",
-            "owner_approval": "OWNER_APPROVAL_PENDING",
+            "science_approval": "NOT_REQUIRED_FOR_ENGINEERING_ONLY_SCOPE_REQUIRED_FOR_SCIENTIFIC_CLAIMS",
+            "owner_approval": "SCOPE_APPROVED_ROOT_SEED_AND_RESOURCE_POLICY_PENDING",
             "protected_host_qualification": "DIRECT_GATE6_PROTECTED_PATH_UNQUALIFIED",
             "physical_fit_authority": "PHYSICAL_FIT_AUTHORITY_ZERO",
         },
         "remaining_blockers": [
-            "formal_dataset_admission", "approved_root_seed", "science_approval",
-            "owner_approval", "protected_gate6_authorization", "protected_host_qualification",
+            "formal_dataset_admission", "approved_root_seed_and_registered_resource_policy",
+            "owner_protocol_decision_before_scientific_claims",
+            "protected_gate6_authorization", "protected_host_qualification",
             "protected_runtime_integration_verification",
             "protected_process_resource_enforcement_qualification",
             "cross_process_serial_execution_qualification",

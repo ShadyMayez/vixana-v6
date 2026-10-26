@@ -1,6 +1,6 @@
 # VIXANA V6 Stage 3 B0 — First-Fit Decision Sheet
 
-**State:** proposed and blocked; `PHYSICAL_FIT_AUTHORITY = 0`.
+**State:** engineering-smoke scope approved; authorization gates remain blocked; `PHYSICAL_FIT_AUTHORITY = 0`.
 
 ## Proposed scientific decisions
 
@@ -13,22 +13,22 @@
   before B0.
 - Semantic is excluded from the initial primary B0.
 - Proposed engineering smoke: Core only, one credit-g fold, covering the 17
-  registered Core fit coordinates. The owner may approve this bounded
+  registered Core fit coordinates. The owner approved this bounded
   engineering scope without making a scientific claim; the full B0 pilot and
   scientific interpretation still require independent Science review.
 
-The metric, class, selection, and comparator recommendations above concern the
-scientific B0 protocol and remain unapproved. The owner may record the narrower
-engineering-smoke scope as an owner decision; that designation does not approve
-scientific claims or the full B0 protocol.
+The metric, class, selection, and comparator recommendations for scientific B0
+remain unapproved. The owner approved this narrower engineering-smoke scope;
+the root seed remains unset, and this decision does not approve scientific
+claims or the full B0 protocol.
 
 ## Required external decisions
 
 1. Independent Science metric, eligibility, class-probability, Core-selection,
    and exclusion review.
-2. Owner decision on the exact Core-only engineering-smoke scope and root seed;
-   proposed resource limits are 2 CPU, 4096 MiB, and 300 seconds per complete
-   slot, one attempt.
+2. Owner root-seed selection before authorization. The Core-only scope is
+   approved; proposed resource limits are 2 CPU, 4096 MiB, and 300 seconds per
+   complete slot, one attempt, pending registered Gate 6 policy.
 3. Formal rights/admission authority for credit-g before any content access.
 4. Registered Gate 6 resource policy and protected execution authority for the
    named task, comparator, fold, and budget.
@@ -38,8 +38,8 @@ scientific claims or the full B0 protocol.
 
 ## Exact engineering-smoke request
 
-Owner decision requested for this proposed engineering-only envelope. This
-decision alone does not admit the dataset or authorize Gate 6 execution:
+The owner approved this engineering-only scope. This decision does not admit
+the dataset or authorize Gate 6 execution:
 
 - task 168757 / dataset 31 (`credit-g`), official repeat 0 / fold 0;
 - VIXANA Core only, one isolated slot; the slot comprises 17 registered Core
@@ -54,12 +54,12 @@ decision alone does not admit the dataset or authorize Gate 6 execution:
 
 The exact machine-readable plan is
 [`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
-digest `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
+digest `0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`.
 Approval of this smoke is not approval of the three-task scientific B0 pilot.
 
 ## One next step
 
-After the owner records the exact scope and seed, data admission is complete,
+After the owner records the seed, data admission is complete,
 the protected host is qualified, and Gate 6 registers matching resource and
 authority records, perform **one protected credit-g fold-0 Core smoke attempt** through the existing custody → worker → adapter → held-out prediction
 → independent scorer → receipt path; stop and report the first terminal result.
@@ -120,10 +120,8 @@ authority records, perform **one protected credit-g fold-0 Core smoke attempt** 
   it is review-required and does not establish runtime qualification.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
   owner, protected host qualification, and Gate 6 authorization. The proposed
-  authoritative smoke plan still includes both comparators. The owner should
-  decide whether to adopt the Core-only engineering-smoke proposal, then update
-  the plan through its controlled change process. Do not silently remove Tuned
-  RF from the plan.
+  owner-approved authoritative smoke plan contains Core only. Tuned RF remains
+  a candidate for later protocols, not this smoke.
 - Host boundary follow-up: the owner-provided disposable probe record reports
   a writable bind destination with a read-only host cgroup mount, but fails
   closed because `cpu` was absent from `cgroup.subtree_control`. Child-cgroup
@@ -139,37 +137,28 @@ authority records, perform **one protected credit-g fold-0 Core smoke attempt** 
 
 ## First-fit route decision
 
-- **Option A — Core plus Tuned RF:** retains the currently proposed smoke
-  scope. It retains Core source identity review, package-scope binding and
-  objective-flow qualification, protected-host qualification, admission,
-  Gate 6 registration, and Owner/Science decisions, plus Tuned RF's eager pip
-  bootstrap and compatibility qualification.
-- **Option B — Core only:** could remove Tuned RF bootstrap work and shorten
-  the engineering smoke, but only if Owner and independent Science explicitly
-  approve the narrowed comparator scope. It retains all Core, host, admission,
-  authorization, custody, and scoring blockers. Mainline imports under the
-  existing `core_execution` scope, but the current candidate source identity
-  and objective flow remain unqualified.
-- **Recommendation:** ask Owner and Science to decide whether B is an approved
-  engineering-smoke scope while Core's full production closure and source
-  identity are prepared. Do not rewrite the machine-readable plan or drop
-  Tuned RF before that decision. Neither route authorizes scientific B0.
+- **Owner-approved Option B — Core only:** the machine-readable plan now binds
+  this one-fold engineering scope and excludes Tuned RF from this smoke. It
+  retains Core source identity review, full objective-flow qualification,
+  dataset admission, protected-host qualification, Gate 6 registration,
+  held-out custody, and scoring blockers. The seed remains unset.
+- Tuned RF remains a candidate for a later protocol. This scope decision does
+  not approve scientific B0 or make a comparative-performance claim.
 
-## Option B scope delta — proposed, not approved
+## Option B scope delta — owner-approved engineering-only scope
 
 The exact review delta is recorded in
 [`stage3_b0_option_b_core_only_scope_delta.md`](stage3_b0_option_b_core_only_scope_delta.md).
-It proposes removing only the Tuned RF comparator slot while retaining
+The owner approved removing the Tuned RF comparator slot for this engineering
+smoke while retaining
 credit-g task 168757 / dataset 31, official repeat 0 / fold 0, ROC-AUC
 maximize, source class order `good,bad`, and proposed positive class `bad`.
-The machine-readable plan remains unchanged at digest
-`629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d` and still
-contains both comparators.
+The machine-readable plan records the owner decision at the current digest.
 
 For clarity, one Core comparator/fold slot runs the registered Core Mainline
 plan of 17 planned fit coordinates (search and locked refit); it is not one
-single estimator fit. Owner and independent Science must approve this meaning
-and the narrowed comparator scope before a new plan is issued. The root seed
+single estimator fit. The owner accepted this meaning and scope for engineering
+diagnostics only. The root seed
 and concrete resource-policy digest remain pending and are never supplied by
 fallback defaults.
 ## Current runtime records
@@ -177,9 +166,9 @@ fallback defaults.
 - Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
   `6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd`.
 - First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
-  `06263454206c0b933803442bdbbdeb1b8071e546fece53960c34ed2f25f9a863`.
+  `12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017`.
 - Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
-  digest `5375f9ac4344bdb31d9096e594237bda0ff6bdfbd33fad01f9ae7c0f75918f2a`.
+  digest `1803bf41b6249f44fce1211151a0eb30d6e5d106116005e544af0334823addc6`.
 - The earlier bridge preflight is preserved at digest
   `482746b122642429ebb5006c47eb5faac0bbfc21d2db4b2c9adb79ac690bf25f` as
   historical evidence. Its embedded protected-resource source hash predates

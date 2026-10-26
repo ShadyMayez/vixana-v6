@@ -175,7 +175,7 @@ flow is unverified.
 
 The exact engineering smoke proposal is
 [`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
-digest `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
+digest `0fa9ad3daa05b57ec25c6b09bbad3b7edef70fc8f727165148ed7c8c1bd419ab`.
 It binds credit-g task 168757 / dataset 31, official repeat 0 / fold 0, ROC-AUC,
 `bad` as positive class, source order `good,bad`, raw Core preprocessing, the
 declared single-inner-validation Core characteristic, two cores, 4096 MiB, 300

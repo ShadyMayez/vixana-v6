@@ -201,7 +201,7 @@ class CoreExecutionBridgeTests(unittest.TestCase):
 
 
 class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
-    def test_historical_preflight_refuses_reuse_after_resource_source_change(self):
+    def test_current_preflight_binds_refreshed_resource_qualification(self):
         final = json.loads((ROOT / "docs/benchmark/stage3_b0_core_first_fit_final_preflight.json").read_text())
         compatibility = json.loads((ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json").read_text())
 
@@ -216,8 +216,12 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
             def reference(self):
                 return final["bridge_reference"]
 
-        with self.assertRaisesRegex(BenchmarkContractError, "disposable resource evidence is stale"):
-            build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
+        rebuilt = build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
+        self.assertEqual(final, rebuilt)
+        resource = json.loads((ROOT / "docs/benchmark/stage3_b0_os_resource_qualification.json").read_text())
+        self.assertEqual(resource["status"], "DISPOSABLE_NO_FIT_PASS")
+        self.assertEqual(resource["source_sha256"]["backend/automl/v6/gate6_os_resources.py"],
+                         hashlib.sha256((ROOT / "backend/automl/v6/gate6_os_resources.py").read_bytes()).hexdigest())
         self.assertEqual(final["status"], "BLOCKED_FIRST_FIT_AUTHORIZATION")
         self.assertEqual(final["status_matrix"]["protected_runtime"],
                          "STAGE2_SOCKET_PASS_DIRECT_GATE6_UNQUALIFIED")
@@ -228,7 +232,7 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
         self.assertEqual(observed["installed_config_sha256"],
                          "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab")
         route = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_path_decision.json").read_text())
-        self.assertNotEqual(final["protected_path_decision_digest"], route["digest"])
+        self.assertEqual(final["protected_path_decision_digest"], route["digest"])
         self.assertEqual(
             route["source_sha256"]["backend/automl/v6/gate6_os_resources.py"],
             hashlib.sha256((ROOT / "backend/automl/v6/gate6_os_resources.py").read_bytes()).hexdigest(),
@@ -237,8 +241,7 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
         self.assertFalse(route["stage2_broker_launches_worker"])
         self.assertFalse(route["b0_source_calls_stage2_local_broker"])
         self.assertEqual(route["production_pids_max"], "NOT_SET_BY_CGROUP_V2_ATTEMPT")
-        # Source-pinned old evidence remains preserved, but cannot be promoted
-        # across the pids.max implementation change.
+        # Current no-fit preflight is bound to the refreshed source-pinned route.
 
 
 class CoreCompatibilityTests(unittest.TestCase):

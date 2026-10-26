@@ -170,6 +170,11 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(plan["resource_policy"]["memory_limit_mb"], 4096)
         self.assertEqual(plan["resource_policy"]["time_limit_seconds"], 300)
         self.assertIsNone(plan["seed_policy"]["root_seed"])
+        self.assertEqual(plan["status"], "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES")
+        self.assertEqual(plan["owner_scope_decision"]["decision"], "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE")
+        self.assertEqual([row["comparator"] for row in plan["comparators"]], ["VIXANA_CORE"])
+        self.assertEqual(plan["comparators"][0]["fit_coordinates_per_slot"], 17)
+        self.assertFalse(plan["owner_scope_decision"]["fit_authority_granted"])
         self.assertFalse(plan["fit_allowed"])
 
     def test_smoke_plan_rejects_task_fold_class_and_comparator_substitution(self):
@@ -186,7 +191,7 @@ class RuntimeQualificationTests(unittest.TestCase):
                 elif attack == "class_order":
                     forged["task"]["class_order"] = ["bad", "good"]
                 else:
-                    forged["comparators"][1]["comparator"] = "FLAML"
+                    forged["comparators"][0]["comparator"] = "FLAML"
                 forged["digest"] = canonical_digest({key: value for key, value in forged.items() if key != "digest"})
                 with self.assertRaises(BenchmarkContractError):
                     verify_credit_g_smoke_plan(forged)

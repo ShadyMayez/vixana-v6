@@ -1,16 +1,29 @@
 {
   "approval_fields": {
     "dataset_admission": null,
-    "owner_decision": null,
+    "owner_engineering_scope": {
+      "comparator": "VIXANA_CORE",
+      "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
+      "decision_date": "2026-10-26",
+      "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+      "execution": "serial_one_attempt_no_automatic_retry_no_post_hoc_extension",
+      "fit_authority_granted": false,
+      "fit_coordinates_include": [
+        "internal_search",
+        "locked_refit"
+      ],
+      "fit_coordinates_per_slot": 17,
+      "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
+      "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+      "root_seed": null,
+      "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+      "status": "OWNER_APPROVED_SCOPE_ONLY"
+    },
+    "owner_protocol_decision": null,
     "protected_execution_authority": null,
     "science_decision": null
   },
   "blockers": [
-    {
-      "code": "METRIC_POSITIVE_CLASS",
-      "evidence": "owner_and_science_metric_approval_required",
-      "message": "metric policy and credit-g positive class are recommendations without Science approval"
-    },
     {
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
@@ -92,8 +105,18 @@
     },
     {
       "code": "RESOURCE_SEED_POLICY",
-      "evidence": "approval_required",
-      "message": "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval"
+      "evidence": {
+        "approved_proposal": {
+          "attempts_per_slot": 1,
+          "automatic_retry": false,
+          "cpu_cores": 2,
+          "memory_limit_mb": 4096,
+          "time_limit_seconds": 300
+        },
+        "registered_gate6_policy": null,
+        "root_seed": null
+      },
+      "message": "owner approved the proposed 2 CPU / 4096 MiB / 300 second engineering ceiling, but the root seed and exact registered Gate 6 resource-policy digest remain unset"
     },
     {
       "code": "RIGHTS_FORMAL_ADMISSION",
@@ -104,17 +127,9 @@
       "code": "PROTECTED_EXECUTION_AUTHORITY",
       "evidence": "PROTECTED_EXECUTION_NOT_AUTHORIZED",
       "message": "protected execution authorization is absent"
-    },
-    {
-      "code": "OWNER_SCIENCE_APPROVALS",
-      "evidence": {
-        "owner": null,
-        "science": null
-      },
-      "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "06263454206c0b933803442bdbbdeb1b8071e546fece53960c34ed2f25f9a863",
+  "digest": "12b86d3f78cb7e273abbc77c68be06600d5d4d557657eca218dc0ba637702017",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -177,17 +192,27 @@
     },
     "resources": {
       "engineering_smoke": {
+        "attempts_per_slot": 1,
+        "automatic_retry": false,
         "comparators": [
-          "VIXANA_CORE",
-          "TUNED_RF"
+          "VIXANA_CORE"
         ],
         "cpu_cores": 2,
+        "fit_coordinates_include": [
+          "internal_search",
+          "locked_refit"
+        ],
+        "fit_coordinates_per_slot": 17,
         "folds": 1,
         "memory_limit_mb": 4096,
-        "parallelism": "one isolated comparator process at a time",
+        "parallelism": "serial",
         "purpose": "engineering capability only; no scientific comparison",
+        "resource_policy_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+        "root_seed": null,
+        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+        "status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES",
         "tasks": 1,
-        "time_limit_seconds_per_fold": 300
+        "time_limit_seconds_per_slot": 300
       },
       "failure_policy": "one attempt, no silent retry; retry only with separately recorded infrastructure authorization; failed/timeout slots remain failures and are never imputed",
       "pins": "source content, official split artifact, Python/platform, comparator build, adapter revision, configuration, and lock digests are required",
@@ -248,9 +273,26 @@
     },
     {
       "code": "METRIC_POSITIVE_CLASS",
-      "evidence": "owner_and_science_metric_approval_required",
-      "message": "metric policy and credit-g positive class are recommendations without Science approval",
-      "status": "BLOCKED"
+      "evidence": {
+        "comparator": "VIXANA_CORE",
+        "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
+        "decision_date": "2026-10-26",
+        "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+        "execution": "serial_one_attempt_no_automatic_retry_no_post_hoc_extension",
+        "fit_authority_granted": false,
+        "fit_coordinates_include": [
+          "internal_search",
+          "locked_refit"
+        ],
+        "fit_coordinates_per_slot": 17,
+        "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
+        "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+        "root_seed": null,
+        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+        "status": "OWNER_APPROVED_SCOPE_ONLY"
+      },
+      "message": "owner approved ROC-AUC maximize with source order good,bad and bad positive for engineering diagnostics; Science approval remains required for scientific B0 claims",
+      "status": "PASS_ENGINEERING_SCOPE_ONLY"
     },
     {
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
@@ -334,8 +376,18 @@
     },
     {
       "code": "RESOURCE_SEED_POLICY",
-      "evidence": "approval_required",
-      "message": "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval",
+      "evidence": {
+        "approved_proposal": {
+          "attempts_per_slot": 1,
+          "automatic_retry": false,
+          "cpu_cores": 2,
+          "memory_limit_mb": 4096,
+          "time_limit_seconds": 300
+        },
+        "registered_gate6_policy": null,
+        "root_seed": null
+      },
+      "message": "owner approved the proposed 2 CPU / 4096 MiB / 300 second engineering ceiling, but the root seed and exact registered Gate 6 resource-policy digest remain unset",
       "status": "BLOCKED"
     },
     {
@@ -369,13 +421,36 @@
       "status": "PASS"
     },
     {
-      "code": "OWNER_SCIENCE_APPROVALS",
+      "code": "OWNER_ENGINEERING_SCOPE",
       "evidence": {
-        "owner": null,
-        "science": null
+        "comparator": "VIXANA_CORE",
+        "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
+        "decision_date": "2026-10-26",
+        "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+        "execution": "serial_one_attempt_no_automatic_retry_no_post_hoc_extension",
+        "fit_authority_granted": false,
+        "fit_coordinates_include": [
+          "internal_search",
+          "locked_refit"
+        ],
+        "fit_coordinates_per_slot": 17,
+        "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
+        "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+        "root_seed": null,
+        "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+        "status": "OWNER_APPROVED_SCOPE_ONLY"
       },
-      "message": "no verified owner and independent Science approvals are attached",
-      "status": "BLOCKED"
+      "message": "owner approved Option B Core-only engineering scope; seed, dataset admission, host qualification, and Gate 6 authority remain separate",
+      "status": "PASS"
+    },
+    {
+      "code": "SCIENCE_PROTOCOL_APPROVAL",
+      "evidence": {
+        "science": null,
+        "scope_decision_does_not_grant_science_approval": true
+      },
+      "message": "independent Science review is not a prerequisite for this owner-approved engineering-only smoke; it remains required before scientific interpretation or the full B0 protocol",
+      "status": "NOT_REQUIRED_FOR_ENGINEERING_SMOKE"
     }
   ],
   "schema": "vixana.stage3.b0-first-fit-readiness/1",

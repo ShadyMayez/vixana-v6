@@ -27,6 +27,21 @@ LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a82
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
 RUNTIME_QUALIFICATION_DIGEST = "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd"
+OWNER_ENGINEERING_SMOKE_DECISION = {
+    "decision": "APPROVE_OPTION_B_CORE_ONLY_ENGINEERING_SMOKE",
+    "decision_source": "OWNER_DECISION_IN_CODEX_USER_MESSAGE",
+    "decision_date": "2026-10-26",
+    "status": "OWNER_APPROVED_SCOPE_ONLY",
+    "comparator": "VIXANA_CORE",
+    "fit_coordinates_per_slot": 17,
+    "fit_coordinates_include": ["internal_search", "locked_refit"],
+    "execution": "serial_one_attempt_no_automatic_retry_no_post_hoc_extension",
+    "interpretation": "ENGINEERING_ONLY_NO_SCIENTIFIC_OR_COMPARATIVE_CLAIM",
+    "root_seed": None,
+    "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION",
+    "resource_ceiling_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY",
+    "fit_authority_granted": False,
+}
 TASKS = {
     168757: {"dataset_id": 31, "name": "credit-g", "metric": "roc_auc", "direction": "MAXIMIZE"},
     7593: {"dataset_id": 1596, "name": "covertype", "metric": "log_loss", "direction": "MINIMIZE"},
@@ -188,7 +203,7 @@ def protocol_recommendation() -> dict:
 def resource_policy_recommendation() -> dict:
     return {
         "status": "RECOMMENDATION_UNAPPROVED",
-        "engineering_smoke": {"tasks": 1, "folds": 1, "comparators": ["VIXANA_CORE", "TUNED_RF"], "time_limit_seconds_per_fold": 300, "memory_limit_mb": 4096, "cpu_cores": 2, "parallelism": "one isolated comparator process at a time", "purpose": "engineering capability only; no scientific comparison"},
+        "engineering_smoke": {"status": "OWNER_APPROVED_SCOPE_PENDING_SEED_AND_GATES", "tasks": 1, "folds": 1, "comparators": ["VIXANA_CORE"], "fit_coordinates_per_slot": 17, "fit_coordinates_include": ["internal_search", "locked_refit"], "time_limit_seconds_per_slot": 300, "memory_limit_mb": 4096, "cpu_cores": 2, "attempts_per_slot": 1, "automatic_retry": False, "parallelism": "serial", "root_seed": None, "root_seed_status": "OWNER_SELECTION_REQUIRED_BEFORE_AUTHORIZATION", "resource_policy_status": "PROPOSED_PENDING_REGISTERED_GATE6_POLICY", "purpose": "engineering capability only; no scientific comparison"},
         "scientific_b0_option": {"tasks": 3, "folds_per_task": 10, "comparators": ["VIXANA_CORE", "TUNED_RF", "FLAML", "AUTOGLUON"], "time_limit_seconds_per_fold": 1800, "memory_limit_mb": 16384, "cpu_cores": 4, "parallelism": "serial slots or explicitly budgeted non-overlap", "maximum_slots": 120, "worst_case_cpu_hours": 240.0, "accounting": "wall time, CPU seconds, peak RSS, retries, failures, and complete-slot status per slot", "hardware": "same pinned Linux x86_64 host class and isolated environment per comparator"},
         "seed_policy": "derive seed = SHA256('vixana-b0' || task_id || comparator || repeat || fold || approved_root_seed) reduced to uint32; root seed must be approved and recorded",
         "stopping": "framework-specific stopping is allowed only when objective, time, memory, and worker limits are recorded; no post-hoc budget extension",
@@ -292,15 +307,16 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
     requirements = [
         _requirement("TASK_SOURCE_SPLIT", "PASS", "exact B0 task registry, source content, and official ten-fold correspondence are pinned", {"content_digest": CONTENT_DIGEST, "loader_digest": LOADER_DIGEST}),
         _requirement("FEATURE_METADATA", "PASS", "official feature metadata is bound to pinned ARFF names/order/types/domains/missing counts", metadata["digest"]),
-        _requirement("METRIC_POSITIVE_CLASS", "BLOCKED", "metric policy and credit-g positive class are recommendations without Science approval", "owner_and_science_metric_approval_required"),
+        _requirement("METRIC_POSITIVE_CLASS", "PASS_ENGINEERING_SCOPE_ONLY", "owner approved ROC-AUC maximize with source order good,bad and bad positive for engineering diagnostics; Science approval remains required for scientific B0 claims", OWNER_ENGINEERING_SMOKE_DECISION),
         _requirement("COMPARATOR_OBJECTIVE_CAPABILITY", "BLOCKED", runtime_message, {"candidate_manifest_digest": CANDIDATE_MANIFEST_DIGEST, "runtime_qualification_digest": runtime["digest"], "runtime_status": runtime["qualification_status"], "candidate_library_import_evidence": candidate_imports, "fresh_runner_import_evidence": runner_imports, "candidate_adapter_source_evidence": adapter_sources}),
-        _requirement("RESOURCE_SEED_POLICY", "BLOCKED", "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval", "approval_required"),
+        _requirement("RESOURCE_SEED_POLICY", "BLOCKED", "owner approved the proposed 2 CPU / 4096 MiB / 300 second engineering ceiling, but the root seed and exact registered Gate 6 resource-policy digest remain unset", {"approved_proposal": {"cpu_cores": 2, "memory_limit_mb": 4096, "time_limit_seconds": 300, "attempts_per_slot": 1, "automatic_retry": False}, "root_seed": None, "registered_gate6_policy": None}),
         _requirement("RIGHTS_FORMAL_ADMISSION", "BLOCKED", "OpenML public labels are source evidence only; formal dataset admission is pending", "FORMAL_DATASET_ADMISSION_PENDING"),
         _requirement("PROTECTED_EXECUTION_AUTHORITY", "BLOCKED", "protected execution authorization is absent", "PROTECTED_EXECUTION_NOT_AUTHORIZED"),
         _requirement("WORKER_BOUNDARY", "PASS", "physical fit authority remains zero and this preflight has no worker launch path", 0),
         _requirement("PREDICTION_CUSTODY_SCORING", "PASS", "custody and independent scoring contracts exist but are synthetic/no-fit only", "SYNTHETIC_DEVELOPMENT_ONLY"),
         _requirement("FAILURE_RECEIPTS", "PASS", "failure receipt schema is available for future runtime slots; no runtime receipts exist", "NO_RUNTIME_RECEIPTS"),
-        _requirement("OWNER_SCIENCE_APPROVALS", "BLOCKED", "no verified owner and independent Science approvals are attached", {"owner": approvals.get("owner"), "science": approvals.get("science")}),
+        _requirement("OWNER_ENGINEERING_SCOPE", "PASS", "owner approved Option B Core-only engineering scope; seed, dataset admission, host qualification, and Gate 6 authority remain separate", OWNER_ENGINEERING_SMOKE_DECISION),
+        _requirement("SCIENCE_PROTOCOL_APPROVAL", "NOT_REQUIRED_FOR_ENGINEERING_SMOKE", "independent Science review is not a prerequisite for this owner-approved engineering-only smoke; it remains required before scientific interpretation or the full B0 protocol", {"science": approvals.get("science"), "scope_decision_does_not_grant_science_approval": True}),
     ]
     blockers = [item for item in requirements if item["status"] == "BLOCKED"]
     report = {
@@ -313,7 +329,7 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
         "requirements": requirements,
         "blockers": [{"code": item["code"], "message": item["message"], "evidence": item["evidence"]} for item in blockers],
         "recommendations": {"protocol": protocol_recommendation(), "comparators": comparator_recommendation(), "resources": resource_policy_recommendation(), "statistics": statistical_policy_recommendation()},
-        "approval_fields": {"owner_decision": None, "science_decision": None, "dataset_admission": None, "protected_execution_authority": None},
+        "approval_fields": {"owner_engineering_scope": OWNER_ENGINEERING_SMOKE_DECISION, "owner_protocol_decision": None, "science_decision": None, "dataset_admission": None, "protected_execution_authority": None},
         "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
     }
     report["digest"] = canonical_digest(report)
