@@ -24,21 +24,45 @@
     "status": "VERIFIED"
   },
   "core_mainline_import_evidence": {
-    "digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
+    "adapter_configuration_digests": [
+      "286ab03846f9b32c4089a639d0c865838e046e80accde430de979fb6bde3913d",
+      "dc9cb98242074d74c3c70f12d1ec430bc45251d3419ca0e5db4fac589edeb327",
+      "08dfe1004c3735aa6fc4b792ba1190efc812637559b9b3b58f4e632b1a2ff559",
+      "8b50630014fabc63db7bd6412d626f9e534f6fcdec1e9dbfb6e8aee9532df663"
+    ],
+    "adapter_ids": [
+      "logistic_regression",
+      "hist_gradient_boosting",
+      "extra_trees",
+      "catboost"
+    ],
+    "digest": "ef821ea0a6b3a69ffc3c9bcaebf9a0ceb8d9cd42e1f5a8aafa512d9915a4fb45",
     "mainline_source_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
     "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
     "source_pin_status": "SOURCE_DRIFT_REQUIRES_REVIEW",
-    "status": "VERIFIED_IMPORT_ONLY"
+    "status": "VERIFIED_CORE_ADAPTER_SCORER_NO_FIT",
+    "synthetic_objective_check": {
+      "class_order": [
+        "good",
+        "bad"
+      ],
+      "direction": "MAXIMIZE",
+      "independent_kernel_reference_score": 1.0,
+      "mainline_synthetic_score": 1.0,
+      "metric": "roc_auc",
+      "positive_class": "bad",
+      "reversed_column_synthetic_score": 0.0
+    }
   },
   "core_production_candidate_identity": {
-    "digest": "183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3",
+    "digest": "7b8a746cebcd8e8daabd0cb95eaafecc26eaaa379f9ace49c5bc12e11a8da60e",
     "environment_scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
     "execution_qualification": "NOT_ESTABLISHED_BY_IMPORT_ONLY_EVIDENCE",
     "source_closure_count": 40,
     "status": "IDENTITY_BOUND_REVIEW_REQUIRED_NOT_QUALIFIED"
   },
   "dataset_access": false,
-  "digest": "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd",
+  "digest": "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd",
   "environments": [
     {
       "adapter_initialization_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_ADAPTER_OBJECTIVE_UNVERIFIED",
@@ -102,7 +126,7 @@
       }
     }
   ],
-  "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+  "evidence_classification": "LOCKED_ADAPTER_CONSTRUCTION_AND_SYNTHETIC_SCORER_NO_FIT",
   "fresh_runner_import_evidence": {
     "changed": [],
     "digest": "56408be620bb3820223e76a80c3f95d1c13a71e39264d16a315acb3332fd46a8",

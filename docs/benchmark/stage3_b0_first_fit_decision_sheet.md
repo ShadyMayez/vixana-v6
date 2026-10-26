@@ -12,16 +12,23 @@
   validation selector. Any alternative preprocessing mode must be selected
   before B0.
 - Semantic is excluded from the initial primary B0.
-- Core and Tuned RF receive the first engineering smoke; the full Core/Tuned
-  RF/FLAML/AutoGluon B0 pilot follows separate qualification.
+- Proposed engineering smoke: Core only, one credit-g fold, covering the 17
+  registered Core fit coordinates. The owner may approve this bounded
+  engineering scope without making a scientific claim; the full B0 pilot and
+  scientific interpretation still require independent Science review.
 
-These are recommendations for independent Science review, not approvals.
+The metric, class, selection, and comparator recommendations above concern the
+scientific B0 protocol and remain unapproved. The owner may record the narrower
+engineering-smoke scope as an owner decision; that designation does not approve
+scientific claims or the full B0 protocol.
 
 ## Required external decisions
 
 1. Independent Science metric, eligibility, class-probability, Core-selection,
    and exclusion review.
-2. Owner approval of the exact credit-g fold-0 smoke packet and the root seed.
+2. Owner decision on the exact Core-only engineering-smoke scope and root seed;
+   proposed resource limits are 2 CPU, 4096 MiB, and 300 seconds per complete
+   slot, one attempt.
 3. Formal rights/admission authority for credit-g before any content access.
 4. Registered Gate 6 resource policy and protected execution authority for the
    named task, comparator, fold, and budget.
@@ -31,10 +38,12 @@ These are recommendations for independent Science review, not approvals.
 
 ## Exact engineering-smoke request
 
-Approve only this proposed envelope, after the decisions above are recorded:
+Owner decision requested for this proposed engineering-only envelope. This
+decision alone does not admit the dataset or authorize Gate 6 execution:
 
 - task 168757 / dataset 31 (`credit-g`), official repeat 0 / fold 0;
-- VIXANA Core and Tuned RF, one isolated comparator process at a time;
+- VIXANA Core only, one isolated slot; the slot comprises 17 registered Core
+  fit coordinates;
 - 2 CPU cores, 4096 MiB, 300 seconds per comparator/fold;
 - one attempt, no automatic retry;
 - approved root seed recorded before launch;
@@ -50,9 +59,9 @@ Approval of this smoke is not approval of the three-task scientific B0 pilot.
 
 ## One next step
 
-After owner and Science sign the exact packet and Gate 6 registers the matching
-resource/authority records, perform **one protected credit-g fold-0 Core smoke
-attempt** through the existing custody → worker → adapter → held-out prediction
+After the owner records the exact scope and seed, data admission is complete,
+the protected host is qualified, and Gate 6 registers matching resource and
+authority records, perform **one protected credit-g fold-0 Core smoke attempt** through the existing custody → worker → adapter → held-out prediction
 → independent scorer → receipt path; stop and report the first terminal result.
 
 ## Core execution bridge status
@@ -94,8 +103,11 @@ attempt** through the existing custody → worker → adapter → held-out predi
   [`stage3_b0_tuned_rf_no_pip_bootstrap.patch`](stage3_b0_tuned_rf_no_pip_bootstrap.patch),
   SHA-256 `88ae2f0e032886553813eea9d23ff99c23fcb83bf3d93eec1845d07429383b37`;
   it is not applied to the source snapshot and does not qualify Tuned RF.
-  No objective flow, successful adapter initialization, data access,
-  prediction, worker, or fit was attempted.
+  Under the locked 25-package Core execution scope, all four actual Core
+  adapter constructors initialize with explicit seed/thread inputs and no fit;
+  the Mainline ROC-AUC kernel matches a direct sklearn reference on a synthetic
+  `good,bad` fixture. Full worker-to-objective flow, benchmark data access,
+  benchmark prediction, worker launch, and fit remain unverified.
 - Source identity: frozen candidate snapshot commit
   `88614807c1b4deda62b6d312170715924f0bbc6f` contains the pinned source hash
   exactly. The current Core adapter hash is
@@ -108,9 +120,10 @@ attempt** through the existing custody → worker → adapter → held-out predi
   it is review-required and does not establish runtime qualification.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
   owner, protected host qualification, and Gate 6 authorization. The proposed
-  smoke still includes both comparators; owner and Science must decide whether
-  that scope remains appropriate given the missing Tuned RF `pip` bootstrap
-  dependency. Do not silently remove Tuned RF from the plan.
+  authoritative smoke plan still includes both comparators. The owner should
+  decide whether to adopt the Core-only engineering-smoke proposal, then update
+  the plan through its controlled change process. Do not silently remove Tuned
+  RF from the plan.
 - Host boundary follow-up: the owner-provided disposable probe record reports
   a writable bind destination with a read-only host cgroup mount, but fails
   closed because `cpu` was absent from `cgroup.subtree_control`. Child-cgroup
@@ -162,11 +175,11 @@ fallback defaults.
 ## Current runtime records
 
 - Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
-  `be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd`.
+  `6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd`.
 - First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
-  `e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`.
+  `06263454206c0b933803442bdbbdeb1b8071e546fece53960c34ed2f25f9a863`.
 - Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
-  digest `18393e35deafaf288514424f968a9edd76e30fa87227e162302e7184d5e3e82e`.
+  digest `5375f9ac4344bdb31d9096e594237bda0ff6bdfbd33fad01f9ae7c0f75918f2a`.
 - The earlier bridge preflight is preserved at digest
   `482746b122642429ebb5006c47eb5faac0bbfc21d2db4b2c9adb79ac690bf25f` as
   historical evidence. Its embedded protected-resource source hash predates
@@ -174,10 +187,11 @@ fallback defaults.
 
 The current Core production candidate identity is recorded at
 `stage3_b0_core_production_candidate.json` with digest
-`183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3`.
+`7b8a746cebcd8e8daabd0cb95eaafecc26eaaa379f9ace49c5bc12e11a8da60e`.
 It binds the 25-package Core execution scope and 40-file source closure. Its
-status remains identity-bound and review-required; import-only evidence does
-not qualify adapter/objective execution or a protected host. The source-level Gate 6 bridge exists, but the proposed resource policy, root
+status remains identity-bound and review-required. The locked no-fit probe
+verifies adapter construction and the synthetic scorer kernel, but it does not
+qualify full worker/objective flow or a protected host. The source-level Gate 6 bridge exists, but the proposed resource policy, root
 seed, protected host boundary, rights/admission, Science and owner approvals,
 and genuine registered workload authorization are still unresolved. The local
 broker socket's historical SELinux creation denial remains unresolved.

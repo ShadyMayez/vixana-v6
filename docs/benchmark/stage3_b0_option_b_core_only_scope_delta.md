@@ -1,12 +1,14 @@
 # Stage 3 B0 engineering smoke — Option B scope delta
 
-**Decision status:** `PROPOSED_PENDING_OWNER_AND_INDEPENDENT_SCIENCE_APPROVAL`
+**Decision status:** `PROPOSED_PENDING_AUDITABLE_OWNER_DECISION`
 **Fit authority:** `PHYSICAL_FIT_AUTHORITY=0`
 **Execution status:** `NOT_PERFORMED`
 
 This is a review delta, not an authorization or an edit to the current
-machine-readable smoke plan. The current plan remains Option A, Core plus Tuned
-RF, digest
+machine-readable smoke plan. A solo owner may decide the bounded engineering
+scope; that does not constitute scientific validation, dataset admission, or
+Gate 6 authority. Independent Science review remains required before scientific
+claims or full B0. The current plan remains Option A, Core plus Tuned RF, digest
 `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
 
 ## Proposed delta
@@ -19,14 +21,14 @@ RF, digest
 | Primary metric | ROC-AUC, maximize | unchanged |
 | Class contract | source order `good,bad`; proposed positive class `bad` | unchanged |
 | Root seed | pending Owner approval | pending Owner approval |
-| Resource policy | proposed 2 cores, 4096 MiB, 300 seconds; approval pending | remains a proposal; bind the exact Owner/Science-approved Gate 6 policy digest |
+| Resource policy | proposed 2 CPU, 4096 MiB, 300 seconds; owner decision pending | remains a proposal; bind the exact registered Gate 6 policy digest |
 | Retry/stopping | one attempt, no automatic retry proposed | unchanged unless explicitly reapproved |
 
 One Core comparator/fold slot follows Core Mainline's 17 registered fit
 coordinates, including internal search and locked refit. This proposal is not a
-single estimator fit. Owner and Science must explicitly accept that workload
-meaning; otherwise the Core algorithm/plan must be separately revised and
-reviewed before authorization.
+single estimator fit. The owner must explicitly accept that workload meaning;
+otherwise the Core algorithm/plan must be separately revised and reviewed
+before authorization.
 
 ## Effect of narrowing
 
@@ -34,14 +36,17 @@ Option B removes the Tuned RF slot and therefore removes its current eager
 `pip` bootstrap and NumPy compatibility qualification from this first smoke.
 It does not resolve Core source-candidate review, Core adapter objective-flow
 qualification, exact dependency/source closure review, formal dataset rights
-and admission, Science and Owner decisions, approved root seed or resource
+and admission, an auditable Owner scope decision, approved root seed or resource
 policy, protected-host qualification, registered Gate 6 workload authority,
 held-out prediction custody, independent scoring, or a complete terminal
 receipt. No current gate becomes ready merely by selecting Option B.
 
 The current Core candidate identity binds the source closure and separate
-25-package `core_execution` lock for review. Its observed Mainline import is
-startup-only and does not qualify adapter initialization or objective flow.
+25-package `core_execution` lock for review. The locked no-fit observation now
+verifies Mainline import, construction of four Core adapters with explicit seed
+and thread limits, and the ROC-AUC scorer kernel against a synthetic sklearn
+reference. It does not qualify full worker objective flow, genuine predictions,
+or the protected host.
 The frozen historical source pin and current Option A plan remain unchanged.
 
 ## Decisions to record
@@ -55,5 +60,6 @@ The frozen historical source pin and current Option A plan remain unchanged.
 4. Gate 6 Owner/Security: qualify the protected host and register/authorize the
    exact workload only after all preceding evidence and decisions exist.
 
-Until those decisions are recorded, do not mutate the authoritative plan,
-create a real `B0CoreHandoff`, launch a worker, or claim an engineering result.
+Until owner decision, admission, host qualification, and Gate 6 authorization
+are recorded, do not mutate the authoritative plan, create a real
+`B0CoreHandoff`, launch a worker, or claim an engineering result.

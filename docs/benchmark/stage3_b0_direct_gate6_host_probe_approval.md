@@ -6,7 +6,7 @@ The Stage 2 broker and its SELinux policy are outside this procedure.
 ## Frozen payload and limits
 
 - Bundle: `artifacts/stage3_b0_direct_gate6_probe_20261026/vixana_gate6_no_fit_probe.tar`
-- SHA-256: `543dd31a1c007f72b5e358b647179d2f0fe5597f562ae8aec3d80ee2455fced4`
+- SHA-256: `333324c2307360333be84a8a019bce270cb3b6c9f94370384e900f9378b9da55`
 - Source closure and each source hash: `manifest.json` inside the bundle. The bundle contains only the inert probe, exact production `gate6_os_resources`, `gate6_resources`, `gate6_types`, `canonical` sources, empty package initializers, and `rfc8785` 0.1.4 source and license.
 - Interpreter: host `/usr/bin/python3` 3.14.x with `-I -S`; vendored dependency, no user site or `PYTHONPATH`.
 - Probe-only policy: one CPU, 64 MiB memory, zero swap, `memory.oom.group=1`, **`pids.max=6`**, five-second per-check maximum and forty-second internal whole-probe deadline. These values do not approve a production B0 workload limit.
@@ -20,10 +20,11 @@ for example `/sys/fs/cgroup/system.slice/vixana-gate6-probe-no-fit-20261026.serv
 to `/run/vixana-gate6-probe/cgroup`, with `ProtectControlGroups=yes` and no
 `ReadWritePaths=/sys/fs/cgroup`. The probe refuses to start unless
 `VIXANA_CGROUP_MOUNT` names that exact bind destination. It attempts ancestor and
-sibling writes through the host mount and fails closed if either is writable. Only
-the bound unit subtree is used for probe cgroups.
+sibling writes through the host mount, including `/sys/fs/cgroup/cgroup.freeze` and
+`/sys/fs/cgroup/system.slice/cgroup.freeze`, and fails closed if either is writable.
+Only the bound unit subtree is used for probe cgroups.
 
-**Mount-semantics review status: PARTIAL OBSERVATION; QUALIFICATION BLOCKED.**
+**Mount-semantics review status: UNPROVEN; PARTIAL OBSERVATION ONLY; QUALIFICATION BLOCKED.**
 The owner-provided follow-up record
 [`stage3_b0_direct_gate6_mount_semantics_evidence_20261026.md`](stage3_b0_direct_gate6_mount_semantics_evidence_20261026.md)
 reports that a disposable transient unit observed the bind destination as `rw`
@@ -77,7 +78,7 @@ Run from `/home/shady/Vixana-V6-automl`. Stop on any error. Do not paste secrets
 set -euo pipefail
 cd /home/shady/Vixana-V6-automl
 PKG="$PWD/artifacts/stage3_b0_direct_gate6_probe_20261026/vixana_gate6_no_fit_probe.tar"
-EXPECTED=543dd31a1c007f72b5e358b647179d2f0fe5597f562ae8aec3d80ee2455fced4
+EXPECTED=333324c2307360333be84a8a019bce270cb3b6c9f94370384e900f9378b9da55
 test "$(sha256sum "$PKG" | cut -d' ' -f1)" = "$EXPECTED"
 sudo test ! -e /opt/vixana-gate6-probe
 sudo test ! -L /opt/vixana-gate6-probe

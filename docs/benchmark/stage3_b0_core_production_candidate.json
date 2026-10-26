@@ -2,10 +2,10 @@
   "adapter_contract": {
     "per_fit_identity_source": "registered WorkloadAuthorization.planned_fits",
     "registry_source": "backend/automl/v6/learner_adapters.py",
-    "runtime_objective_flow": "UNVERIFIED"
+    "runtime_objective_flow": "SYNTHETIC_SCORER_KERNEL_VERIFIED_FULL_WORKER_FLOW_UNVERIFIED"
   },
   "candidate_id": "VIXANA_CORE_STAGE3_B0_MAINLINE_CURRENT",
-  "digest": "183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3",
+  "digest": "7b8a746cebcd8e8daabd0cb95eaafecc26eaaa379f9ace49c5bc12e11a8da60e",
   "environment": {
     "lock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300",
     "manifest_sha256": "9f0268d571e545243c67fd0bb6f33e3b69c23aa37462683a91e8d9c609168426",
@@ -23,7 +23,7 @@
   "evidence": {
     "dataset_content_access": false,
     "fit_called": false,
-    "mainline_import_observation_digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
+    "mainline_import_observation_digest": "ef821ea0a6b3a69ffc3c9bcaebf9a0ceb8d9cd42e1f5a8aafa512d9915a4fb45",
     "physical_fit_authority": 0,
     "prediction_generated": false,
     "worker_launched": false

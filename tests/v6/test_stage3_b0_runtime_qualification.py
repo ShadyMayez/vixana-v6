@@ -44,7 +44,15 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(manifest["candidate_adapter_source_evidence"]["VIXANA_CORE"]["status"], "SOURCE_CHANGED")
         self.assertEqual(manifest["candidate_adapter_source_evidence"]["TUNED_RF"]["status"], "MATCH")
         self.assertEqual(manifest["fresh_runner_import_evidence"]["status"], "VERIFIED")
-        self.assertEqual(manifest["core_mainline_import_evidence"]["status"], "VERIFIED_IMPORT_ONLY")
+        self.assertEqual(manifest["core_mainline_import_evidence"]["status"], "VERIFIED_CORE_ADAPTER_SCORER_NO_FIT")
+        self.assertEqual(
+            manifest["core_mainline_import_evidence"]["adapter_ids"],
+            ["logistic_regression", "hist_gradient_boosting", "extra_trees", "catboost"],
+        )
+        self.assertEqual(
+            manifest["core_mainline_import_evidence"]["synthetic_objective_check"]["positive_class"],
+            "bad",
+        )
         self.assertEqual(
             manifest["core_production_candidate_identity"]["status"],
             "IDENTITY_BOUND_REVIEW_REQUIRED_NOT_QUALIFIED",

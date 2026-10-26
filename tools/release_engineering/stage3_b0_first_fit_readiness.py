@@ -26,7 +26,7 @@ RUNTIME_QUALIFICATION_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_runtime_qualif
 LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
-RUNTIME_QUALIFICATION_DIGEST = "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd"
+RUNTIME_QUALIFICATION_DIGEST = "6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd"
 TASKS = {
     168757: {"dataset_id": 31, "name": "credit-g", "metric": "roc_auc", "direction": "MAXIMIZE"},
     7593: {"dataset_id": 1596, "name": "covertype", "metric": "log_loss", "direction": "MINIMIZE"},
@@ -160,7 +160,7 @@ def verify_runtime_qualification_reference() -> dict:
                 "BLOCKED_RUNTIME_CAPABILITY",
                 "BLOCKED_RUNTIME_EVIDENCE_MISSING",
             }
-            or evidence.get("evidence_classification") != "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION"
+            or evidence.get("evidence_classification") != "LOCKED_ADAPTER_CONSTRUCTION_AND_SYNTHETIC_SCORER_NO_FIT"
             or evidence.get("physical_fit_authority") != 0
             or evidence.get("worker_launch_allowed") is not False):
         _fail("runtime qualification reference is stale or overclaims capability")
@@ -272,10 +272,11 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
             and isinstance(runner_imports, dict)
             and runner_imports.get("status") == "VERIFIED"):
         runtime_message = (
-            "the current Mainline imports successfully without data or fit under the separately locked 25-package Core "
-            "execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production "
-            "import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, "
-            "and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim "
+            "the current Mainline and four Core adapter constructors run without data or fit under the separately locked "
+            "25-package Core execution scope, and its roc_auc scoring kernel matches an independent sklearn reference on a "
+            "synthetic good,bad class-order fixture. The 44-package comparator runner remains a narrower closure and misses "
+            "rfc8785. Full worker objective flow and genuine prediction export are still unverified, and current Mainline "
+            "source differs from the frozen candidate pin. OpenML loader compatibility is separate: its scoped NumPy shim "
             "succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB "
             "pip import, absent from its exact 32-package closure."
         )

@@ -252,7 +252,7 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
     payload: dict[str, object] = {
         "schema": SCHEMA,
         "qualification_status": qualification_status,
-        "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+        "evidence_classification": "LOCKED_ADAPTER_CONSTRUCTION_AND_SYNTHETIC_SCORER_NO_FIT",
         "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         "worker_launch_allowed": False,
         "network_access": False,
@@ -409,7 +409,7 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
         _fail("runtime qualification manifest differs from observed evidence")
     if manifest.get("physical_fit_authority") != 0 or manifest.get("worker_launch_allowed") is not False:
         _fail("runtime capability evidence cannot grant fit authority")
-    if manifest.get("evidence_classification") != "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION":
+    if manifest.get("evidence_classification") != "LOCKED_ADAPTER_CONSTRUCTION_AND_SYNTHETIC_SCORER_NO_FIT":
         _fail("runtime evidence is not explicitly capability-only")
     no_fit = manifest.get("no_fit_attestation")
     if not isinstance(no_fit, dict) or any(no_fit.get(key) is not False for key in ("framework_fit_called", "dataset_loaded", "worker_launched", "predictions_generated", "benchmark_dispatched")) or no_fit.get("synthetic_stub_only") is not True:
@@ -432,8 +432,8 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
     if runner_import_evidence["status"] == "INVALID_CUSTODY_ARTIFACTS":
         _fail("fresh runner import evidence has invalid custody")
     if (manifest.get("core_mainline_import_evidence") != core_mainline_import_evidence
-            or core_mainline_import_evidence.get("status") != "VERIFIED_IMPORT_ONLY"):
-        _fail("Core Mainline import-only evidence differs from current custody")
+            or core_mainline_import_evidence.get("status") != "VERIFIED_CORE_ADAPTER_SCORER_NO_FIT"):
+        _fail("Core no-fit adapter/scorer evidence differs from current custody")
     core_candidate_identity = inspect_core_candidate_identity()
     expected_candidate_evidence = {
         "status": core_candidate_identity["status"],

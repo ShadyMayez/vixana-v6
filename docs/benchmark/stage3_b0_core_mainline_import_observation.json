@@ -1,19 +1,19 @@
 {
   "dataset_content_access": false,
-  "digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
-  "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+  "digest": "ef821ea0a6b3a69ffc3c9bcaebf9a0ceb8d9cd42e1f5a8aafa512d9915a4fb45",
+  "evidence_classification": "ADAPTER_CONSTRUCTION_AND_SYNTHETIC_SCORER_NO_FIT_NO_BENCHMARK_PREDICTION",
   "fit_called": false,
   "frozen_candidate_source_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
   "mainline_source_path": "backend/automl/v6/v6_mainline.py",
   "mainline_source_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
   "network_access": "BLOCKED_BY_UNSHARED_NAMESPACE",
   "observation_log": "artifacts/stage3_b0_runtime_qualification_20261026/logs/core_execution_mainline.log",
-  "observation_log_sha256": "7bdfb12f317c8e2dd7e843aaf60115840810fd0a7f01b5c814785c8db6e2a1d2",
+  "observation_log_sha256": "0422c32bf4ea42abcf8363f759c34529199d99848d22b27706488f3e42d2c070",
   "physical_fit_authority": 0,
   "prediction_generated": false,
   "probe_source_path": "tools/release_engineering/stage3_b0_core_mainline_import_probe.py",
-  "probe_source_sha256": "6bbb0067a35d55c744ea55a801831ad0213ec63407be3509e421445b54c1f200",
-  "schema": "vixana.stage3.b0-core-mainline-import-only/1",
+  "probe_source_sha256": "d66959c29d63e0ddb8018185e552fa32cbfb68a0f15334fa6148b8985c274216",
+  "schema": "vixana.stage3.b0-core-mainline-no-fit-runtime/1",
   "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
   "scope_lock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300",
   "scope_manifest_sha256": "9f0268d571e545243c67fd0bb6f33e3b69c23aa37462683a91e8d9c609168426",
@@ -24,6 +24,6 @@
     "python": "3.11.15"
   },
   "source_pin_status": "SOURCE_DRIFT_REQUIRES_REVIEW",
-  "status": "MAINLINE_IMPORT_PASS_NO_DATA_NO_FIT_SOURCE_PIN_REVIEW_REQUIRED",
+  "status": "CORE_ADAPTER_AND_SCORER_PASS_SYNTHETIC_NO_FIT_SOURCE_REVIEW_REQUIRED",
   "worker_launched": false
 }

@@ -63,8 +63,8 @@ def _sha256(path: Path) -> str:
 def build_candidate_identity() -> dict[str, object]:
     """Create a repeatable source/environment identity, never an approval."""
     import_evidence = import_probe.inspect_observation()
-    if import_evidence.get("status") != "VERIFIED_IMPORT_ONLY":
-        raise BenchmarkContractError("fresh no-fit Core Mainline import evidence is required")
+    if import_evidence.get("status") != "VERIFIED_CORE_ADAPTER_SCORER_NO_FIT":
+        raise BenchmarkContractError("fresh no-fit Core adapter/scorer evidence is required")
     manifest_path = SCOPE / "manifest.json"
     lock_path = SCOPE / "pylock.toml"
     requirements_path = SCOPE / "requirements.in"
@@ -95,7 +95,7 @@ def build_candidate_identity() -> dict[str, object]:
         "adapter_contract": {
             "registry_source": "backend/automl/v6/learner_adapters.py",
             "per_fit_identity_source": "registered WorkloadAuthorization.planned_fits",
-            "runtime_objective_flow": "UNVERIFIED",
+            "runtime_objective_flow": "SYNTHETIC_SCORER_KERNEL_VERIFIED_FULL_WORKER_FLOW_UNVERIFIED",
         },
         "resource_policy": {
             "source": "backend/automl/v6/gate6_resources.py",

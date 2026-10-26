@@ -4,23 +4,32 @@
 **Physical fit authority:** `0`
 **Scientific execution:** `NOT_PERFORMED`
 
-This packet is a concrete review surface for the owner and independent Science
-reviewer. It does not grant dataset admission, protected execution authority,
-or permission to run a fit. The machine-readable preflight is
+This packet separates an owner-approved, one-fold **engineering smoke** from
+scientific validation. The owner may decide the bounded engineering scope alone,
+but that decision does not establish scientific validity, dataset rights,
+protected execution authority, or permission to run a fit. Scientific B0 claims
+still require independent Science review and a separately approved protocol.
+The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
 Its current digest is
-`e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`.
+`06263454206c0b933803442bdbbdeb1b8071e546fece53960c34ed2f25f9a863`.
 
 The Core Mainline handoff contract has now been tightened in source and
 synthetic tests. A current no-fit candidate identity binds the selected
 25-package Core execution environment and its production source closure:
 [`stage3_b0_core_production_candidate.json`](stage3_b0_core_production_candidate.json),
-digest `183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3`.
-This is an identity record, not runtime qualification. The authoritative plan
+digest `7b8a746cebcd8e8daabd0cb95eaafecc26eaaa379f9ace49c5bc12e11a8da60e`.
+The locked no-fit probe now instantiates the four actual Core learner adapters
+and checks Mainline's ROC-AUC kernel against a direct sklearn reference using
+synthetic class-ordered values. This verifies construction and score-kernel
+behavior; it does not verify a model fit, genuine prediction, or full worker
+objective flow. The authoritative plan
 still contains Core and Tuned RF; the proposed Core-only scope is separately
 documented in
 [`stage3_b0_option_b_core_only_scope_delta.md`](stage3_b0_option_b_core_only_scope_delta.md)
-and requires explicit Owner and independent Science approval.
+and requires an auditable Owner scope decision. Independent Science review is
+required before scientific claims or the full B0 protocol, not to label a
+strictly bounded result as an engineering smoke.
 
 ## 1. Verified evidence and source identity
 
@@ -75,9 +84,11 @@ recommendation, not a post-hoc outcome selection.
 | B — additional evidence required | GAMA | Source-only dependency closure is blocked; isolated build and runtime evidence remain unresolved. |
 | C — exclude initial primary pilot | VIXANA Semantic | Active deterministic B0 adapter is not implemented; preserve the shadow path for later controlled expansion. |
 
-The first step is a separately authorized engineering smoke gate, such as one
-task and one fold for Core and Tuned RF. It is an engineering capability check,
-not a scientific comparison against established AutoML systems. After runtime
+The proposed first step is one Core-only engineering smoke on one official task
+and fold, with the exact 17 Core fit coordinates recorded. The owner must record
+the scope decision and seed; this is an engineering capability check, not a
+scientific comparison against established AutoML systems. The full B0 protocol
+and any scientific interpretation remain subject to independent Science review. After runtime
 qualification and approvals, the complete B0 pilot may use the four A
 candidates across all three tasks and ten official outer folds. H2O, GAMA, and
 Semantic remain explicit later candidates and are not silently deleted.
@@ -87,9 +98,12 @@ Semantic remain explicit later candidates and are not silently deleted.
 - **Core:** raw source-ordered DataFrame as primary; one declared inner
   validation partition for selection; optional preprocessing search mode must
   be selected before B0 and cannot be chosen after outcomes.
-- **Engineering smoke option:** one task, one fold, Core plus Tuned RF, 300
-  seconds per fold, 4 GiB, two cores, serial isolated processes. This produces
-  diagnostic capability evidence only.
+- **Proposed Core engineering smoke:** credit-g task 168757 / dataset 31,
+  repeat 0 / fold 0, one Core slot (17 registered fit coordinates), serial
+  execution, one attempt, with proposed limits of 2 CPU, 4096 MiB, and 300
+  seconds per complete slot. These limits and the root seed remain pending the
+  owner’s recorded decision and registered resource policy. The result can
+  support engineering capability diagnostics only.
 - **Scientific B0 option:** three tasks × ten folds × four A candidates = 120
   slots; 1,800 seconds per fold, 16 GiB, four cores, serial slots or explicitly
   budgeted non-overlap; worst-case 240 CPU-hours before overhead. The owner and
@@ -130,8 +144,12 @@ AutoML conclusions.
 4. Resource ceiling, hardware parity, seed, stopping, retry, and failure policy.
 5. Verified runtime capability evidence, including protected worker boundary,
    custody, independent scoring, and failure receipts.
-6. A separate protected execution authorization naming the exact approved plan,
-   task, comparator, fold envelope, environment, budget, and authority scope.
+6. For the proposed engineering smoke, an owner decision naming exactly one
+   Core slot and its 17-coordinate meaning, approved root seed, and resource
+   ceiling; then formal dataset admission and a separate Gate 6 authorization
+   naming the exact plan, task, comparator, fold, environment, budget, and scope.
+   Independent Science approval is required before scientific interpretation
+   or the full B0 pilot.
 
 No synthetic fixture, local signature, or draft approval field can satisfy these
 requirements.
@@ -141,7 +159,7 @@ requirements.
 | Decision | Required value | Current value |
 |---|---|---|
 | Owner protocol decision | Signed owner reference bound to packet digest | `PENDING` |
-| Independent Science decision | Signed Science reference bound to packet digest | `PENDING` |
+| Independent Science decision | Required for scientific B0 claims; signed reference bound to packet digest | `PENDING` (not a prerequisite to label a strictly bounded result engineering-only) |
 | Dataset rights/admission | Formal admission evidence for all three tasks | `PENDING` |
 | Runtime capability | Selected-build evidence for each included comparator | `PENDING` |
 | Protected execution authority | Separate authority scoped to the exact first fit | `PENDING` |
@@ -149,10 +167,14 @@ requirements.
 
 ## 8. Exact blockers to the first engineering fit
 
-The deterministic preflight reports six blockers: metric/positive-class
-approval; selected comparator runtime and objective capability; resource and
-seed policy; formal rights/admission; protected execution authority; and owner
-plus independent Science approvals. Physical fit authority remains zero.
+The deterministic first-fit preflight reflects the existing broader scientific
+B0 protocol and reports six blockers, including independent Science approval.
+That is not a decision that Science must sign an engineering-smoke label. For
+the proposed Core-only engineering lane, the owner must record scope, metric/class
+contract, seed, and resource decisions; formal rights/admission, full runtime
+objective-flow qualification, protected-host qualification, and real Gate 6
+workload authorization remain hard gates. Current evidence does not satisfy
+those conditions. Physical fit authority remains zero.
 
 ## 9. Exact blockers to the full B0 pilot
 
@@ -187,15 +209,16 @@ It is not injected into production Mainline. Tuned RF's pinned AMLB source
 eagerly imports `pip`, which is absent from the exact 32-package closure, even
 though the pinned source has no `pip_install()` callers. The proposed
 fail-closed no-pip patch is review-only and has not been applied; Tuned RF
-adapter initialization and objective flow are unverified. No dataset content,
-worker, fit, prediction, or scientific objective was accessed or run.
+full worker objective flow remains unverified. No benchmark dataset content,
+worker, fit, model-generated prediction, or benchmark score was accessed or
+run.
 
 Current records: runtime qualification digest
-`be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd`;
+`6cedecf83ac0001b17f8b1de95edd4e80fa7bbc84f10c6eaa8b2dfb5c2b8f1bd`;
 first-fit preflight digest
-`e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`;
+`06263454206c0b933803442bdbbdeb1b8071e546fece53960c34ed2f25f9a863`;
 protected execution preflight digest
-`18393e35deafaf288514424f968a9edd76e30fa87227e162302e7184d5e3e82e`.
+`5375f9ac4344bdb31d9096e594237bda0ff6bdfbd33fad01f9ae7c0f75918f2a`.
 The first-fit smoke-plan digest remains
 `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
 
@@ -219,18 +242,26 @@ Historical notes state that Core imports only with a startup-only NumPy
 patch and private scikit-learn API dependency. Those claims are not currently
 log-custodied, and neither environment is fit-ready.
 
-The first engineering smoke remains exactly one official credit-g fold
+The proposed engineering smoke is one official credit-g fold
 (`task=168757`, `dataset=31`, `repeat=0`, `fold=0`, 900 train rows, 100 held-out
-rows) for Core and Tuned RF, with 2 cores, 4096 MiB, 300 seconds, serial
-processes, one attempt, no automatic retry, raw Core preprocessing, ROC-AUC,
-source class order `good,bad`, and `bad` as the proposed positive class. The
-root seed is intentionally unset pending owner approval. This is an engineering
-proposal and cannot authorize a fit.
+rows) for Core only, covering all 17 registered Core fit coordinates. The
+proposed envelope is 2 CPU, 4096 MiB, 300 seconds per complete slot, serial
+execution, one attempt, no automatic retry, raw Core preprocessing, ROC-AUC,
+source class order `good,bad`, and `bad` as the positive class. The root seed
+remains unset pending an auditable owner decision. Dataset admission, complete
+worker objective-flow qualification, protected-host qualification, registered
+Gate 6 resource policy and workload authority, prediction custody, independent
+scoring, and a terminal receipt remain required before any fit. This lane is
+engineering-only and cannot establish scientific validity or comparative
+performance.
 
 The existing Gate 6 path is traced without constructing authority or launching
-the worker. Formal dataset admission, a registered resource policy, real
-workload authorization, protected custody, genuine held-out predictions,
-independent scoring, and runtime receipts remain unresolved. Native Fedora and
+the worker. The current authoritative smoke plan still names Core plus Tuned
+RF. Apply the Core-only scope through its plan-change process after the owner
+records the decision; this proposal does not alter that plan. Formal dataset
+admission, a registered resource policy, real workload authorization, protected
+custody, genuine held-out predictions, independent scoring, and runtime
+receipts remain unresolved. Native Fedora and
 SELinux qualification remains a separate deferred Stage 2 boundary.
 
 ## 12. Core first-fit execution-path completion
