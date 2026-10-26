@@ -19,6 +19,13 @@
     "protected_host_qualification": "PENDING",
     "registered_resource_policy_digest": null
   },
+  "bounded_verification": {
+    "plan_digest": "14865e222d4ecae7e6c698c1ea8ea2b882065585742e30be402129bbdd0324b4",
+    "procedure_schema": "vixana.stage3.b0-credit-g-admission-verification-plan/1",
+    "retrieval_authorization_required": true,
+    "retrieval_command_template": "curl --fail --location --proto '=https' --tlsv1.2 --output <authorized-local-path> https://www.openml.org/data/v1/download/31/credit-g.arff",
+    "status": "NOT_AUTHORIZED_FOR_RETRIEVAL"
+  },
   "dataset_identity": {
     "dataset_id": 31,
     "dataset_name": "credit-g",
@@ -39,7 +46,7 @@
   "decision": null,
   "decision_authority": "OWNER_OR_DESIGNATED_RIGHTS_AUTHORITY_REQUIRED",
   "decision_date": null,
-  "digest": "19c611bbc6c9658ccd4c8934e099c1f7ad61cd0e5b900feff75c9c835520d39b",
+  "digest": "45d9968fbb3f182285c76025f65704edcdcc08be753e5e728410c5a5dade54e8",
   "evidence_classification": {
     "assumptions": "none used to grant admission",
     "facts": "metadata and license page observations recorded above",

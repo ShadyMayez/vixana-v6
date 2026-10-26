@@ -15,6 +15,9 @@ from backend.automl.v6.canonical import canonical_digest
 from tools.release_engineering.stage3_b0_runtime_qualification import (
     build_credit_g_smoke_plan, verify_credit_g_smoke_plan,
 )
+from tools.release_engineering.stage3_b0_credit_g_admission_verify import (
+    build_bounded_retrieval_plan,
+)
 from tools.release_engineering.stage3_benchmark_dataset_evidence import (
     DATASET_SCHEMA, NOT_ADMITTED, DatasetAdmissionEvidence,
 )
@@ -84,6 +87,7 @@ def _not_admitted_contract(task, plan: dict[str, object]) -> DatasetAdmissionEvi
 
 def build_credit_g_admission_review() -> dict[str, object]:
     plan = verify_credit_g_smoke_plan(build_credit_g_smoke_plan())
+    verification_plan = build_bounded_retrieval_plan()
     task = _task()
     official = pinned_official_splits()[168757]
     dataset = _not_admitted_contract(task, plan)
@@ -161,6 +165,13 @@ def build_credit_g_admission_review() -> dict[str, object]:
             "protected_host_qualification": "PENDING",
             "fit_authority_granted": False,
         },
+        "bounded_verification": {
+            "status": verification_plan["status"],
+            "plan_digest": verification_plan["digest"],
+            "retrieval_authorization_required": verification_plan["retrieval_authorization_required"],
+            "procedure_schema": verification_plan["schema"],
+            "retrieval_command_template": verification_plan["procedure"]["retrieval_command_template"],
+        },
         "evidence_classification": {
             "facts": "metadata and license page observations recorded above",
             "assumptions": "none used to grant admission",
@@ -205,7 +216,12 @@ def render_markdown(packet: dict[str, object]) -> str:
                    "", "## Source evidence", ""])
     for source in packet["source_evidence"]:
         lines.append(f"- `{source['id']}`: {source['url']} (retrieved {source['retrieved_on']}; SHA-256 `{source['sha256']}`; {source['scope']})")
-    lines.extend(["", "No ARFF, Parquet, split, row, or label content was acquired for this packet.", ""])
+    verification = packet["bounded_verification"]
+    lines.extend(["", "## Bounded admission verification", "",
+                  f"Procedure `{verification['procedure_schema']}`; plan digest `{verification['plan_digest']}`; status `{verification['status']}`; explicit owner retrieval authorization is required.",
+                  f"Command template (do not run before authorization): `{verification['retrieval_command_template']}`.",
+                  "The procedure checks the exact OpenML dataset/task identity, pinned feature schema, positional row identity, and official fold correspondence. It emits hashes, counts, and statuses only and leaves the admission contract NOT_ADMITTED.",
+                  "", "No ARFF, Parquet, split, row, or label content was acquired for this packet.", ""])
     return "\n".join(lines)
 
 
