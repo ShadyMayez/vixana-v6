@@ -66,6 +66,8 @@ class CgroupV2Attempt:
     """Owns one cgroup and fails closed if any required controller is absent."""
 
     def __init__(self, parent: Path, policy: ResourceExecutionPolicy, *, protected: bool) -> None:
+        if protected and policy.pids_max is None:
+            raise ResourceBoundaryUnavailable("protected execution requires a bound pids.max policy")
         if not (_cgroup_mount() / "cgroup.controllers").is_file():
             raise ResourceBoundaryUnavailable("Linux cgroup v2 is unavailable")
         mount = _cgroup_mount().resolve(strict=True)
@@ -74,6 +76,13 @@ class CgroupV2Attempt:
             raise ResourceBoundaryUnavailable("cgroup parent is outside cgroup v2")
         if protected and (resolved.stat().st_uid != 0 or resolved.stat().st_mode & 0o022):
             raise ResourceBoundaryUnavailable("real fit requires a protected root-owned cgroup parent")
+        if protected and policy.pids_max is not None:
+            ancestor = resolved
+            while ancestor != mount:
+                inherited = (ancestor / "pids.max").read_text(encoding="ascii").strip()
+                if inherited != "max" and int(inherited) < policy.pids_max:
+                    raise ResourceBoundaryUnavailable("ancestor pids.max conflicts with authorized policy")
+                ancestor = ancestor.parent
         self.worker_identity = protected_worker_identity() if protected else None
         self._worker_privileges_verified = False
         enabled = set((resolved / "cgroup.subtree_control").read_text(encoding="ascii").split())
@@ -90,6 +99,8 @@ class CgroupV2Attempt:
             _write_control(self.path / "memory.max", str(policy.memory_threshold_bytes))
             _write_control(self.path / "memory.swap.max", "0")
             _write_control(self.path / "memory.oom.group", "1")
+            if policy.pids_max is not None:
+                _write_control(self.path / "pids.max", str(policy.pids_max))
             period = 100000
             quota = policy.cpu_threads * period
             _write_control(self.path / "cpu.max", f"{quota} {period}")
@@ -107,7 +118,9 @@ class CgroupV2Attempt:
         if (cpu != [str(self.policy.cpu_threads * 100000), "100000"]
                 or _read_number(self.path / "memory.max") != self.policy.memory_threshold_bytes
                 or _read_number(self.path / "memory.swap.max") != 0
-                or _read_number(self.path / "memory.oom.group") != 1):
+                or _read_number(self.path / "memory.oom.group") != 1
+                or (self.policy.pids_max is not None
+                    and _read_number(self.path / "pids.max") != self.policy.pids_max)):
             raise ResourceBoundaryUnavailable("kernel resource limits differ from authorized policy")
 
     def attach_waiting_process(self, pid: int) -> None:
@@ -134,6 +147,7 @@ class CgroupV2Attempt:
         self.require_limits()
         cpu_stat = dict(line.split() for line in (self.path / "cpu.stat").read_text(encoding="ascii").splitlines())
         memory_events = dict(line.split() for line in (self.path / "memory.events").read_text(encoding="ascii").splitlines())
+        pids_events = dict(line.split() for line in (self.path / "pids.events").read_text(encoding="ascii").splitlines())
         observed = {
             "cpu_quota_us": self.policy.cpu_threads * 100000,
             "cpu_period_us": 100000,
@@ -143,7 +157,11 @@ class CgroupV2Attempt:
             "cpu_usage_usec": int(cpu_stat["usage_usec"]),
             "cpu_nr_throttled": int(cpu_stat.get("nr_throttled", "0")),
             "oom_kill_count": int(memory_events.get("oom_kill", "0")),
+            "oom_group_kill_count": int(memory_events.get("oom_group_kill", "0")),
             "pids_peak": _read_number(self.path / "pids.peak"),
+            "pids_current": _read_number(self.path / "pids.current"),
+            "pids_max": self.policy.pids_max if self.policy.pids_max is not None else (self.path / "pids.max").read_text(encoding="ascii").strip(),
+            "pids_events_max": int(pids_events["max"]),
             "cgroup_path": str(self.path),
         }
         if self.worker_identity is not None:

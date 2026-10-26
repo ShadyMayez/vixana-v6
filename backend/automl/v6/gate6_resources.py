@@ -41,6 +41,7 @@ class ResourceExecutionPolicy:
     thread_environment: tuple[tuple[str, str], ...]
     max_input_materialization_bytes: int | None = None
     max_control_bundle_bytes: int | None = None
+    pids_max: int | None = None
     policy_version: str = "1.0.0"
     schema_version: str = "vixana.v6.resource-execution-policy/1.0"
 
@@ -77,16 +78,26 @@ class ResourceExecutionPolicy:
             raise ValueError("input materialization ceiling must be a positive signed 64-bit integer")
         if self.max_control_bundle_bytes is not None and self.max_control_bundle_bytes != 32 * 1024 * 1024:
             raise ValueError("control bundle ceiling must match the worker structured input limit")
+        if self.pids_max is not None and (type(self.pids_max) is not int or not 1 <= self.pids_max <= 2**31 - 1):
+            raise ValueError("pids.max must be a positive bounded integer")
         if self.schema_version == "vixana.v6.resource-execution-policy/1.0":
             if (self.policy_version != "1.0.0"
                     or self.max_input_materialization_bytes is not None
-                    or self.max_control_bundle_bytes is not None):
+                    or self.max_control_bundle_bytes is not None
+                    or self.pids_max is not None):
                 raise ValueError("legacy resource policy cannot bind input materialization")
         elif self.schema_version == "vixana.v6.resource-execution-policy/2.0":
             if (self.policy_version != "2.0.0"
                     or self.max_input_materialization_bytes is None
-                    or self.max_control_bundle_bytes is None):
+                    or self.max_control_bundle_bytes is None
+                    or self.pids_max is not None):
                 raise ValueError("versioned input materialization ceiling required")
+        elif self.schema_version == "vixana.v6.resource-execution-policy/3.0":
+            if (self.policy_version != "3.0.0"
+                    or self.max_input_materialization_bytes is None
+                    or self.max_control_bundle_bytes is None
+                    or self.pids_max is None):
+                raise ValueError("versioned process-count and input ceilings required")
         else:
             raise ValueError("unknown resource policy schema")
         names = [name for name, _value in self.thread_environment]
@@ -124,6 +135,8 @@ class ResourceExecutionPolicy:
     @property
     def digest(self) -> str:
         payload = asdict(self)
+        if self.schema_version != "vixana.v6.resource-execution-policy/3.0":
+            payload.pop("pids_max")
         if self.schema_version == "vixana.v6.resource-execution-policy/1.0":
             payload.pop("max_input_materialization_bytes")
             payload.pop("max_control_bundle_bytes")

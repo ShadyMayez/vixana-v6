@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import json
+from dataclasses import replace
 from pathlib import Path
 import signal
 import subprocess
@@ -58,6 +59,20 @@ def _coordinator(tmp_path: Path, *, memory_mb: int = 128,
         os_cgroup_parent=_delegated_parent(), slot_reservation_directory=tmp_path,
     )
     return coordinator, commitment
+
+
+def _pids_policy(limit: int):
+    return replace(
+        _valid_policy(
+            memory_mode=MemoryEnforcementMode.OS_ENFORCED,
+            required_memory_scope=MemoryMeasurementScope.PROCESS_TREE,
+        ),
+        pids_max=limit,
+        max_input_materialization_bytes=1024 * 1024,
+        max_control_bundle_bytes=32 * 1024 * 1024,
+        policy_version="3.0.0",
+        schema_version="vixana.v6.resource-execution-policy/3.0",
+    )
 
 
 def _run_gated_no_fit(boundary: CgroupV2Attempt, code: str) -> tuple[int, str, dict[str, int | str]]:
@@ -208,12 +223,86 @@ def test_os_enforced_no_fit_timeout_and_orphan_cleanup(tmp_path: Path):
 
 def test_real_fit_refuses_unprotected_cgroup_parent():
     parent = _delegated_parent()
-    policy = _valid_policy(
-        memory_mode=MemoryEnforcementMode.OS_ENFORCED,
-        required_memory_scope=MemoryMeasurementScope.PROCESS_TREE,
-    )
+    policy = _pids_policy(8)
     with pytest.raises(ResourceBoundaryUnavailable, match="protected root-owned"):
         CgroupV2Attempt(parent, policy, protected=True)
+
+
+def test_protected_boundary_refuses_legacy_unbounded_policy():
+    with pytest.raises(ResourceBoundaryUnavailable, match="bound pids.max"):
+        CgroupV2Attempt(_delegated_parent(), _valid_policy(), protected=True)
+
+
+def test_protected_boundary_refuses_conflicting_ancestor_limit(tmp_path: Path, monkeypatch):
+    mount = tmp_path / "cgroup"
+    parent = mount / "manager"
+    parent.mkdir(parents=True)
+    (mount / "cgroup.controllers").write_text("cpu memory pids")
+    (parent / "pids.max").write_text("2")
+    monkeypatch.setattr(os_resources, "_cgroup_mount", lambda: mount)
+    original_stat = Path.stat
+
+    def root_owned_parent(path, *args, **kwargs):
+        if path == parent:
+            return SimpleNamespace(st_uid=0, st_mode=0o700)
+        return original_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", root_owned_parent)
+    with pytest.raises(ResourceBoundaryUnavailable, match="ancestor pids.max conflicts"):
+        CgroupV2Attempt(parent, _pids_policy(3), protected=True)
+
+
+def test_pids_limit_counts_descendants_and_records_denial():
+    boundary = CgroupV2Attempt(_delegated_parent(), _pids_policy(3), protected=False)
+    code = (
+        "import subprocess,sys,time; ps=[]; blocked=False; "
+        "exec('for i in range(5):\\n try:\\n  ps.append(subprocess.Popen([sys.executable,\"-c\",\"import time;time.sleep(0.5)\"]))\\n except OSError:\\n  blocked=True;break'); "
+        "print('BLOCKED' if blocked else 'UNBOUNDED',flush=True); "
+        "[p.wait(timeout=2) for p in ps]"
+    )
+    exit_code, output, observation = _run_gated_no_fit(boundary, code)
+    assert exit_code == 0, output
+    assert "BLOCKED" in output
+    assert observation["pids_max"] == 3
+    assert 1 < int(observation["pids_peak"]) <= 3
+    assert int(observation["pids_events_max"]) >= 1
+    assert int(observation["pids_current"]) >= 0
+
+
+def test_pids_limit_tampering_is_refused_and_cleaned():
+    boundary = CgroupV2Attempt(_delegated_parent(), _pids_policy(4), protected=False)
+    try:
+        (boundary.path / "pids.max").write_text("5")
+        with pytest.raises(ResourceBoundaryUnavailable, match="differ"):
+            boundary.require_limits()
+        with pytest.raises(ResourceBoundaryUnavailable, match="changed before cleanup"):
+            boundary.close()
+        assert boundary.is_closed and not boundary.path.exists()
+    finally:
+        if not boundary.is_closed:
+            boundary.close()
+
+
+def test_scripted_terminal_classifies_pids_limit_violation(tmp_path: Path):
+    policy = _pids_policy(1)
+    _, commitment, authority, _ = _setup_coordinator(
+        planned_actions=("no_fit_probe",), policy=policy,
+    )
+    coordinator = ScriptedSubprocessCoordinator(
+        authority=authority, policy=policy, os_cgroup_parent=_delegated_parent(),
+        slot_reservation_directory=tmp_path,
+    )
+    evidence = coordinator.execute(
+        commitment=commitment, planned_action_id="no_fit_probe",
+        action="SPAWN_DESCENDANT", artifact_path=tmp_path / "never.bin", work_dir=tmp_path,
+    )
+    assert evidence.outcome is AttemptOutcome.RESOURCE_LIMIT_EXCEEDED
+    assert evidence.reason_code == "CGROUP_PIDS_MAX_EXCEEDED"
+    assert evidence.fit_called is False
+    assert evidence.os_boundary_observation is not None
+    assert evidence.os_boundary_observation["pids_max"] == 1
+    assert int(evidence.os_boundary_observation["pids_events_max"]) >= 1
+    assert evidence.os_boundary_observation["tree_empty_after_kill"] == 1
 
 
 def test_protected_worker_requires_separate_unprivileged_identity(monkeypatch):

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
@@ -80,6 +80,27 @@ def _valid_observation(
         measurement_method=measurement_method,
         complete=complete,
     )
+
+
+def test_process_count_limit_requires_versioned_positive_bound() -> None:
+    legacy = _valid_policy()
+    legacy_digest = legacy.digest
+    with pytest.raises(ValueError, match="legacy resource policy"):
+        replace(legacy, pids_max=6)
+    with pytest.raises(ValueError, match="pids.max"):
+        replace(legacy, pids_max=0)
+    with pytest.raises(ValueError, match="pids.max"):
+        replace(legacy, pids_max=True)
+    policy = replace(
+        legacy, max_input_materialization_bytes=1024,
+        max_control_bundle_bytes=32 * 1024 * 1024,
+        pids_max=6, policy_version="3.0.0",
+        schema_version="vixana.v6.resource-execution-policy/3.0",
+    )
+    assert policy.digest != legacy_digest
+    assert replace(policy, pids_max=7).digest != policy.digest
+    with pytest.raises(ValueError, match="process-count"):
+        replace(policy, pids_max=None)
 
 
 # ---------------------------------------------------------------------------

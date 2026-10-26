@@ -2165,6 +2165,24 @@ class ScriptedSubprocessCoordinator:
             return evidence
 
         elapsed = max(0.0, self._clock() - started_at)
+        pids_limited = boundary is not None and int(boundary.snapshot()["pids_events_max"]) > 0
+        if pids_limited:
+            if effective_artifact_path.is_file() or os.path.islink(effective_artifact_path):
+                try:
+                    effective_artifact_path.unlink()
+                except Exception:
+                    pass
+            evidence = self._finish_failure(
+                started=started,
+                outcome=AttemptOutcome.RESOURCE_LIMIT_EXCEEDED,
+                reason_code="CGROUP_PIDS_MAX_EXCEEDED",
+                started_at=started_at,
+                exit_code=exit_code,
+                tree_monitored=True,
+                work_dir=str(designated_work_dir),
+            )
+            self._record_terminal(handle, evidence)
+            return evidence
         if exit_code != 0:
             if effective_artifact_path.is_file() or os.path.islink(effective_artifact_path):
                 try:

@@ -6,14 +6,12 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import patch
 
 import numpy as np
 
 from backend.automl.v6.canonical import canonical_digest
 from tools.release_engineering.stage3_b0_core_adapter import CoreB0AdapterContract
 from tools.release_engineering.stage3_b0_core_execution_bridge import CoreExecutionBridge, build_final_preflight
-from tools.release_engineering import stage3_b0_core_execution_bridge as bridge_module
 from tools.release_engineering.stage3_b0_core_runtime_compat import (
     compatibility_record, scoped_openml_numpy_compatibility,
 )
@@ -203,7 +201,7 @@ class CoreExecutionBridgeTests(unittest.TestCase):
 
 
 class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
-    def test_committed_preflight_stays_blocked_by_observed_inactive_config(self):
+    def test_historical_preflight_refuses_reuse_after_resource_source_change(self):
         final = json.loads((ROOT / "docs/benchmark/stage3_b0_core_first_fit_final_preflight.json").read_text())
         compatibility = json.loads((ROOT / "docs/benchmark/stage3_b0_core_runtime_compatibility.json").read_text())
 
@@ -218,44 +216,25 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
             def reference(self):
                 return final["bridge_reference"]
 
-        record = build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
-        self.assertEqual(record, final)
-        self.assertEqual(record["status_matrix"]["protected_runtime"],
+        with self.assertRaisesRegex(BenchmarkContractError, "disposable resource evidence is stale"):
+            build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
+        self.assertEqual(final["status"], "BLOCKED_FIRST_FIT_AUTHORIZATION")
+        self.assertEqual(final["status_matrix"]["protected_runtime"],
                          "STAGE2_SOCKET_PASS_DIRECT_GATE6_UNQUALIFIED")
-        self.assertEqual(record["physical_fit_authority"], 0)
+        self.assertEqual(final["physical_fit_authority"], 0)
         observed = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_broker_activation_check.json").read_text())
         self.assertIs(observed["observed_activation_enabled"], False)
         self.assertEqual(observed["installed_config_schema"], "vixana.stage2.native-fedora-deployment/1")
         self.assertEqual(observed["installed_config_sha256"],
                          "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab")
         route = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_path_decision.json").read_text())
-        self.assertEqual(record["protected_path_decision_digest"], route["digest"])
+        self.assertEqual(final["protected_path_decision_digest"], route["digest"])
         self.assertFalse(route["one_field_activation_toggle_valid"])
         self.assertFalse(route["stage2_broker_launches_worker"])
         self.assertFalse(route["b0_source_calls_stage2_local_broker"])
         self.assertEqual(route["production_pids_max"], "NOT_SET_BY_CGROUP_V2_ATTEMPT")
-        claimed_broker_route = dict(route)
-        claimed_broker_route["b0_source_calls_stage2_local_broker"] = True
-        claimed_broker_route["digest"] = canonical_digest(
-            {k: v for k, v in claimed_broker_route.items() if k != "digest"})
-
-        class ClaimedBrokerEvidence:
-            def read_text(self, **_kwargs):
-                return json.dumps(claimed_broker_route)
-
-        with patch.object(bridge_module, "PROTECTED_PATH_DECISION", ClaimedBrokerEvidence()):
-            with self.assertRaises(BenchmarkContractError):
-                build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
-        observed["observed_activation_enabled"] = True
-        observed["digest"] = canonical_digest({k: v for k, v in observed.items() if k != "digest"})
-
-        class TamperedEvidence:
-            def read_text(self, **_kwargs):
-                return json.dumps(observed)
-
-        with patch.object(bridge_module, "PROTECTED_BROKER_ACTIVATION_CHECK", TamperedEvidence()):
-            with self.assertRaises(BenchmarkContractError):
-                build_final_preflight(bridge=BridgeProxy(), compatibility_digest=compatibility["digest"])
+        # Source-pinned old evidence remains preserved, but cannot be promoted
+        # across the pids.max implementation change.
 
 
 class CoreCompatibilityTests(unittest.TestCase):
