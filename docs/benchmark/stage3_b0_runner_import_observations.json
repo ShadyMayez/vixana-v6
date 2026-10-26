@@ -1,0 +1,102 @@
+{
+  "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+  "evidence_classification": "FRESH_IMPORT_ONLY_NO_DATA_NO_FIT",
+  "no_fit_attestation": {
+    "dataset_content_access": false,
+    "fit_called": false,
+    "prediction_generated": false,
+    "worker_launched": false
+  },
+  "observations": {
+    "core_direct": {
+      "comparator": "VIXANA_CORE",
+      "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+      "exception_type": "AttributeError",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/logs/core_direct.log",
+      "log_sha256": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+      "mode": "core_direct",
+      "outcome": "IMPORT_FAILED",
+      "probe_process_exit_status": 0,
+      "status": "OBSERVED_IMPORT_BLOCKER"
+    },
+    "core_shim": {
+      "comparator": "VIXANA_CORE",
+      "exception_message": null,
+      "exception_type": null,
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/logs/core_shim.log",
+      "log_sha256": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
+      "mode": "core_shim",
+      "outcome": "IMPORTS_SUCCEEDED",
+      "probe_process_exit_status": 0,
+      "status": "OBSERVED_IMPORT_PASS"
+    },
+    "tuned_both": {
+      "comparator": "TUNED_RF",
+      "exception_message": "No module named 'pip'",
+      "exception_type": "ModuleNotFoundError",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/logs/tuned_both.log",
+      "log_sha256": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+      "mode": "tuned_both",
+      "outcome": "IMPORT_FAILED",
+      "probe_process_exit_status": 0,
+      "status": "OBSERVED_IMPORT_BLOCKER"
+    },
+    "tuned_direct": {
+      "comparator": "TUNED_RF",
+      "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+      "exception_type": "AttributeError",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/logs/tuned_direct.log",
+      "log_sha256": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+      "mode": "tuned_direct",
+      "outcome": "IMPORT_FAILED",
+      "probe_process_exit_status": 0,
+      "status": "OBSERVED_IMPORT_BLOCKER"
+    },
+    "tuned_sctypes": {
+      "comparator": "TUNED_RF",
+      "exception_message": "No module named 'pip'",
+      "exception_type": "ModuleNotFoundError",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/logs/tuned_sctypes.log",
+      "log_sha256": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53",
+      "mode": "tuned_sctypes",
+      "outcome": "IMPORT_FAILED",
+      "probe_process_exit_status": 0,
+      "status": "OBSERVED_IMPORT_BLOCKER"
+    }
+  },
+  "physical_fit_authority": 0,
+  "schema": "vixana.stage3.b0-runner-import-observations/1",
+  "source_identities": {
+    "amlb_source_archive_sha256": "10b22ae5976a1bb46867d5971e56b31e6606b20d079b4f63eb580f39c536e55a",
+    "amlb_source_commit": "73823c55d8674761aab25520a75cbeea065ca124",
+    "runner_identities": {
+      "TUNED_RF": {
+        "adapter_source_path": "frameworks/TunedRandomForest/exec.py",
+        "adapter_source_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+        "environment_reconstruction": "closure_package_inventory_hash_pinned_plus_two_exact_reproducible_source_wheels",
+        "hash_pinned_inventory_sha256": "d99c2ebd82caea64d0c3337a90d11a71edfebd54fd94958dac36507d5e4c567f",
+        "manifest_sha256": "d6a00b052ff284d289f94f04cafded39817747b9dc3d914b375a81cf58c39ea0",
+        "package_count": 32,
+        "runner_closure_sha256": "1986a2e290858ed135cfda29eec3f4eec0ce5cc540b990123785fdb0bcbdfb27",
+        "runner_pylock_sha256": "044c5f36e923a281388cf6247103bfce610f11f7d0b8b05e8ac474b398ccebb3"
+      },
+      "VIXANA_CORE": {
+        "adapter_source_path": "backend/automl/v6/v6_mainline.py",
+        "adapter_source_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+        "environment_reconstruction": "closure_package_inventory_hash_pinned_plus_two_exact_reproducible_source_wheels",
+        "hash_pinned_inventory_sha256": "e3d9bb7a9328eedd9d8784f0181deca383ecf99b8343a0be741635d542d0e978",
+        "manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
+        "package_count": 44,
+        "runner_closure_sha256": "3029fe7f0b6a56ab92ed39e3fdfb4e38a04b4977173ddd4f3e969ea2de7f83f5",
+        "runner_pylock_sha256": "d081ffe6bd59fe3c34c32c809c3847a08f52bc75f8aed760810cf2cf5ed34789"
+      }
+    },
+    "source_build_digest": "52cc8b808a3b6c6b908e65069467ad54f73e5d32f6abe5c62866db8e30c23c30",
+    "source_built_wheel_sha256": {
+      "build_run5/liac_arff-2.5.0-py3-none-any.whl": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7",
+      "build_run5/openml-0.13.1-py3-none-any.whl": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c",
+      "build_run6/liac_arff-2.5.0-py3-none-any.whl": "b728693ab72a387448d5fb2fc1a4f34e6d613cef7822bbb08d791308917b96a7",
+      "build_run6/openml-0.13.1-py3-none-any.whl": "1fa91e59b2665130f24fe8adc0fbd074bed53d2f002eec8c3b7d5620e493eb4c"
+    }
+  }
+}

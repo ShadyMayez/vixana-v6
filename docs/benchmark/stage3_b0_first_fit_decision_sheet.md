@@ -25,8 +25,9 @@ These are recommendations for independent Science review, not approvals.
 3. Formal rights/admission authority for credit-g before any content access.
 4. Registered Gate 6 resource policy and protected execution authority for the
    named task, comparator, fold, and budget.
-5. Tuned RF compatibility decision after the observed NumPy and scikit-learn
-   import failures; no unreviewed patch or version substitution.
+5. Tuned RF bootstrap and compatibility decision after the fresh import probes
+   stop because the pinned runner closure does not contain `pip`; no unreviewed
+   dependency or compatibility change.
 
 ## Exact engineering-smoke request
 
@@ -64,19 +65,51 @@ attempt** through the existing custody → worker → adapter → held-out predi
   `ScriptedSubprocessCoordinator` and the protected worker boundary. Current
   tests exercise durable test-only registrations with a synthetic no-fit
   coordinator; they are not evidence of a real fit.
-- Runtime evidence: the five pinned Core/Tuned RF import-only logs are absent.
-  CPython 3.11.15 is installed, but its inspected environment contains only
-  pip/setuptools; the dependency-closed runner environments and log custody
-  artifacts are not present. The five historical observations cannot be
-  regenerated from the available environment.
+- Runtime evidence: the five historical logs from 20261025c/20261025d remain
+  absent. Fresh replacements were generated on 2026-10-26 in
+  `artifacts/stage3_b0_runtime_qualification_20261026/logs/`; report digest
+  `83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699`.
+  All five imports ran with a no-network bubblewrap namespace against CPython
+  3.11.15. The 44-package Core and 32-package Tuned RF runner closures match
+  their pinned package versions; OpenML 0.13.1 and liac-arff 2.5.0 were rebuilt
+  twice from their pinned source archives and both wheel hashes matched the
+  source-build record. The pinned pylocks and manifests were not changed.
+- Fresh outcomes: Core direct OpenML import fails at removed `np.sctypes`; the
+  existing scoped Core shim imports OpenML 0.13.1 and restores NumPy state.
+  Tuned RF direct import also fails at `np.sctypes`. Its `sctypes` and
+  `sctypes` plus `np.NaN` probes both stop earlier than the historical claims:
+  AMLB import requires `pip`, which is absent from the pinned 32-package
+  runner closure. The tested Tuned RF adapter itself was restored byte-for-byte
+  from AMLB commit `73823c55d8674761aab25520a75cbeea065ca124` and matches its
+  manifest hash. No objective flow, adapter initialization, data access,
+  prediction, worker, or fit was attempted.
+- Source identity: the current Core adapter hash is
+  `6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca`, while
+  its candidate manifest pins `3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d`.
+  That Core candidate must be reconciled and requalified before runtime claims
+  apply to the current source.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
-  owner, protected host qualification, and Gate 6 authorization. Tuned RF
-  remains part of the proposed two-comparator engineering smoke, so its
-  missing logs remain a blocker for that exact proposed scope. Its three logs
-  are optional only if owner and Science formally narrow the scope to Core-only;
-  the two missing Core logs remain required for either scope.
+  owner, protected host qualification, and Gate 6 authorization. The proposed
+  smoke still includes both comparators; owner and Science must decide whether
+  that scope remains appropriate given the missing Tuned RF `pip` bootstrap
+  dependency. Do not silently remove Tuned RF from the plan.
+- Host boundary follow-up: the owner-provided disposable probe record reports
+  a writable bind destination with a read-only host cgroup mount, but fails
+  closed because `cpu` was absent from `cgroup.subtree_control`. Child-cgroup
+  controls and ancestor/sibling write rejection were not reached; raw host logs
+  are not in custody. Owner/security must resolve delegation and authorize any
+  revised probe before protected execution can be qualified.
 - Final preflight: `stage3_b0_core_first_fit_final_preflight.json`, digest
   `c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
+
+## Current runtime records
+
+- Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
+  `a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d`.
+- First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
+  `3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f`.
+- Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
+  digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
 
 The source-level Gate 6 bridge exists, but the proposed resource policy, root
 seed, protected host boundary, rights/admission, Science and owner approvals,

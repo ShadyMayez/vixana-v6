@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
+from pathlib import Path
+import shutil
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from backend.automl.v6.canonical import canonical_digest
 from tools.release_engineering.stage3_benchmark_readiness import BenchmarkContractError
@@ -11,14 +16,119 @@ from tools.release_engineering.stage3_b0_runtime_qualification import (
     build_protected_execution_preflight,
     build_runtime_qualification_manifest,
     inspect_runtime_log_artifacts,
+    inspect_historical_runtime_log_artifacts,
     verify_credit_g_smoke_plan,
     verify_protected_execution_preflight,
     verify_runtime_log_artifacts,
     verify_runtime_qualification_manifest,
 )
+from tools.release_engineering import stage3_b0_candidate_import_probe as candidate_probe
+from tools.release_engineering import stage3_b0_runner_import_probe as runner_probe
 
 
 class RuntimeQualificationTests(unittest.TestCase):
+    def test_candidate_library_imports_are_separate_from_runner_qualification(self):
+        evidence = candidate_probe.load_candidate_import_observations()
+        self.assertEqual(candidate_probe.inspect_candidate_import_observations()["status"], "VERIFIED")
+        self.assertEqual(evidence["physical_fit_authority"], 0)
+        self.assertEqual(
+            evidence["purpose"],
+            "CANDIDATE_MODEL_LIBRARY_IMPORTS_ONLY_NOT_AMLB_RUNNER_QUALIFICATION",
+        )
+        self.assertEqual(evidence["observations"]["VIXANA_CORE"]["status"], "PASS_IMPORT_ONLY")
+        self.assertEqual(evidence["observations"]["TUNED_RF"]["status"], "PASS_IMPORT_ONLY")
+        manifest = build_runtime_qualification_manifest()
+        self.assertEqual(manifest["qualification_status"], "BLOCKED_RUNTIME_CAPABILITY")
+        self.assertEqual(manifest["candidate_library_import_evidence"]["status"], "VERIFIED")
+        self.assertEqual(manifest["candidate_adapter_source_evidence"]["VIXANA_CORE"]["status"], "SOURCE_CHANGED")
+        self.assertEqual(manifest["candidate_adapter_source_evidence"]["TUNED_RF"]["status"], "MATCH")
+        self.assertEqual(manifest["fresh_runner_import_evidence"]["status"], "VERIFIED")
+        self.assertEqual(manifest["historical_runtime_log_evidence"]["status"], "MISSING_HISTORICAL_ARTIFACTS")
+
+    def test_fresh_runner_imports_record_exact_blockers_without_fit(self):
+        evidence = runner_probe.inspect_runner_import_observations()
+        self.assertEqual(evidence["status"], "VERIFIED")
+        self.assertEqual(set(evidence["log_digests"]), set(runner_probe.LOGS))
+        self.assertEqual(evidence["outcomes"]["core_shim"]["outcome"], "IMPORTS_SUCCEEDED")
+        self.assertEqual(evidence["outcomes"]["tuned_sctypes"]["exception_message"], "No module named 'pip'")
+        self.assertEqual(evidence["outcomes"]["tuned_both"]["exception_message"], "No module named 'pip'")
+
+    def test_fresh_runner_import_custody_rejects_missing_and_changed_logs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report = root / "docs/benchmark/stage3_b0_runner_import_observations.json"
+            report.parent.mkdir(parents=True)
+            shutil.copyfile(runner_probe.ROOT / "docs/benchmark/stage3_b0_runner_import_observations.json", report)
+            out = root / runner_probe.OUTPUT_DIR
+            out.mkdir(parents=True)
+            for key in runner_probe.LOGS:
+                source = runner_probe.ROOT / runner_probe.OUTPUT_DIR / f"{key}.log"
+                shutil.copyfile(source, out / f"{key}.log")
+            missing_path = out / "tuned_both.log"
+            missing_path.unlink()
+            with patch.object(runner_probe, "ROOT", root):
+                status = runner_probe.inspect_runner_import_observations(repo_root=root)
+                self.assertEqual(status["status"], "MISSING_CUSTODY_ARTIFACTS")
+                self.assertEqual(status["missing"], ["tuned_both"])
+                missing_path.write_text("altered\n")
+                status = runner_probe.inspect_runner_import_observations(repo_root=root)
+                self.assertEqual(status["status"], "INVALID_CUSTODY_ARTIFACTS")
+                self.assertEqual(status["changed"], ["tuned_both"])
+
+    def _candidate_evidence_fixture(self, root: Path):
+        evidence_path = Path("docs/benchmark/stage3_b0_candidate_library_import_observations.json")
+        (root / evidence_path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(candidate_probe.ROOT / evidence_path, root / evidence_path)
+        for directory in ("core", "tuned_rf"):
+            source = candidate_probe.ROOT / "docs/benchmark/stage3_b0_environments" / directory
+            target = root / "docs/benchmark/stage3_b0_environments" / directory
+            target.mkdir(parents=True, exist_ok=True)
+            for name in ("manifest.json", "pylock.toml"):
+                shutil.copyfile(source / name, target / name)
+        output = root / candidate_probe.OBSERVATION_DIR
+        output.mkdir(parents=True, exist_ok=True)
+        for directory in ("core", "tuned_rf"):
+            shutil.copyfile(
+                candidate_probe.ROOT / candidate_probe.OBSERVATION_DIR / f"{directory}.jsonl",
+                output / f"{directory}.jsonl",
+            )
+        return json.loads((root / evidence_path).read_text())
+
+    def test_candidate_import_custody_rejects_missing_or_altered_logs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._candidate_evidence_fixture(root)
+            tuned_log = root / candidate_probe.OBSERVATION_DIR / "tuned_rf.jsonl"
+            tuned_log.unlink()
+            with patch.object(candidate_probe, "ROOT", root):
+                status = candidate_probe.inspect_candidate_import_observations(repo_root=root)
+                self.assertEqual(status["status"], "MISSING_CUSTODY_ARTIFACTS")
+                self.assertEqual(status["missing"], ["TUNED_RF"])
+                tuned_log.write_text("altered\n")
+                status = candidate_probe.inspect_candidate_import_observations(repo_root=root)
+                self.assertEqual(status["status"], "INVALID_CUSTODY_ARTIFACTS")
+                self.assertEqual(status["changed"], ["TUNED_RF"])
+
+    def test_candidate_import_custody_rejects_wrong_identity_and_lock(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            evidence = self._candidate_evidence_fixture(root)
+            evidence["observations"]["VIXANA_CORE"]["observed"]["comparator"] = "TUNED_RF"
+            evidence["digest"] = canonical_digest({k: v for k, v in evidence.items() if k != "digest"})
+            path = root / "docs/benchmark/stage3_b0_candidate_library_import_observations.json"
+            path.write_text(json.dumps(evidence))
+            with patch.object(candidate_probe, "ROOT", root):
+                with self.assertRaises(BenchmarkContractError):
+                    candidate_probe.verify_candidate_import_observations(evidence, repo_root=root)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            evidence = self._candidate_evidence_fixture(root)
+            lock = root / "docs/benchmark/stage3_b0_environments/core/pylock.toml"
+            lock.write_text(lock.read_text() + "\n# changed\n")
+            with patch.object(candidate_probe, "ROOT", root):
+                with self.assertRaises(BenchmarkContractError):
+                    candidate_probe.verify_candidate_import_observations(evidence, repo_root=root)
+
     def test_smoke_plan_binds_exact_credit_g_fold_zero_and_budget(self):
         plan = build_credit_g_smoke_plan()
         verify_credit_g_smoke_plan(plan)
@@ -55,12 +165,12 @@ class RuntimeQualificationTests(unittest.TestCase):
     def test_runtime_capability_is_explicitly_no_fit(self):
         manifest = build_runtime_qualification_manifest()
         verify_runtime_qualification_manifest(manifest)
-        self.assertEqual(manifest["qualification_status"], "BLOCKED_RUNTIME_EVIDENCE_MISSING")
+        self.assertEqual(manifest["qualification_status"], "BLOCKED_RUNTIME_CAPABILITY")
         self.assertEqual(manifest["physical_fit_authority"], 0)
         self.assertFalse(manifest["worker_launch_allowed"])
         self.assertEqual(len(manifest["environments"]), 2)
         self.assertEqual(manifest["environments"][0]["shim_import_status"], "PASS_IMPORT_ONLY")
-        self.assertEqual(manifest["environments"][1]["production_runner_status"], "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED")
+        self.assertEqual(manifest["environments"][1]["production_runner_status"], "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_AND_COMPATIBILITY_PATCH_NOT_APPLIED")
         self.assertEqual(manifest["no_fit_attestation"]["predictions_generated"], False)
 
     def test_runtime_manifest_rejects_fit_or_synthetic_evidence_promotion(self):
@@ -118,12 +228,12 @@ class RuntimeQualificationTests(unittest.TestCase):
     def test_import_only_log_hashes_are_custodied(self):
         status = verify_runtime_log_artifacts()
         self.assertEqual(status, inspect_runtime_log_artifacts())
-        self.assertEqual(status["status"], "MISSING_CUSTODY_ARTIFACTS")
-        self.assertEqual(
-            status["missing"],
-            ["core_direct", "core_shim", "tuned_both", "tuned_direct", "tuned_sctypes"],
-        )
+        self.assertEqual(status["status"], "VERIFIED")
+        self.assertEqual(status["missing"], [])
         self.assertEqual(status["changed"], [])
+        historical = inspect_historical_runtime_log_artifacts()
+        self.assertEqual(historical["status"], "MISSING_HISTORICAL_ARTIFACTS")
+        self.assertEqual(historical["missing"], ["core_direct", "core_shim", "tuned_both", "tuned_direct", "tuned_sctypes"])
 
 
 if __name__ == "__main__":

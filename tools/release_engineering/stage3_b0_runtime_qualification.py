@@ -20,6 +20,12 @@ from tools.release_engineering.stage3_b0_first_fit_readiness import (
     LOADER_DIGEST,
     build_first_fit_preflight,
 )
+from tools.release_engineering.stage3_b0_candidate_import_probe import (
+    inspect_candidate_import_observations,
+)
+from tools.release_engineering.stage3_b0_runner_import_probe import (
+    inspect_runner_import_observations,
+)
 from tools.release_engineering.stage3_benchmark_readiness import BenchmarkContractError
 
 
@@ -45,19 +51,30 @@ RUNNER_CLOSURES = {
     },
 }
 
-LOG_DIGESTS = {
+HISTORICAL_LOG_DIGESTS = {
     "core_direct": "96bc00db9e4399e34d5606f5af12f4b9c758f1217a8de1e7a6b1eec98454334e",
     "core_shim": "c86aafbcfadff3d6f802d2c52c017b93c1643e4f40a220b5e84fcefa5764f8d7",
     "tuned_direct": "806fe295add24f778d6fc73da54e7eba68e6bbbc4ed8fcdeb7d1eb3c7f7a5c6c",
     "tuned_sctypes": "27eb88542a219f38d64af6daf9e907bb7891fc4637b93e84d9085d00dd797711",
     "tuned_both": "f7ba07fe0bef03cf1aa14aeefe945cac1990de8061bb9acf999b45585fc50a06",
 }
-LOG_PATHS = {
+HISTORICAL_LOG_PATHS = {
     "core_direct": "artifacts/stage3_b0_runtime_qualification_20261025c/logs/core_direct.log",
     "core_shim": "artifacts/stage3_b0_runtime_qualification_20261025c/logs/core_shim.log",
     "tuned_direct": "artifacts/stage3_b0_runtime_qualification_20261025d/logs/tuned_direct.log",
     "tuned_sctypes": "artifacts/stage3_b0_runtime_qualification_20261025d/logs/tuned_sctypes.log",
     "tuned_both": "artifacts/stage3_b0_runtime_qualification_20261025d/logs/tuned_both.log",
+}
+LOG_DIGESTS = {
+    "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+    "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
+    "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+    "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53",
+    "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+}
+LOG_PATHS = {
+    key: f"artifacts/stage3_b0_runtime_qualification_20261026/logs/{key}.log"
+    for key in LOG_DIGESTS
 }
 
 _CREDIT_G_FOLD = {
@@ -97,6 +114,24 @@ def _verify_file_identity(relative_path: str, expected: str) -> None:
     path = ROOT / relative_path
     if not path.is_file() or _sha256(path) != expected:
         _fail(f"qualification source identity changed: {relative_path}")
+
+
+def inspect_candidate_adapter_sources() -> dict[str, object]:
+    """Compare candidate adapter pins with the source files in this checkout."""
+    result: dict[str, object] = {}
+    for comparator, directory in (("VIXANA_CORE", "core"), ("TUNED_RF", "tuned_rf")):
+        manifest = json.loads((ROOT / f"docs/benchmark/stage3_b0_environments/{directory}/manifest.json").read_text())
+        relative_path = manifest["adapter_source_path"]
+        path = ROOT / relative_path
+        observed = _sha256(path) if path.is_file() else None
+        expected = manifest["adapter_source_sha256"]
+        result[comparator] = {
+            "path": relative_path,
+            "expected_sha256": expected,
+            "observed_sha256": observed,
+            "status": "MATCH" if observed == expected else ("MISSING" if observed is None else "SOURCE_CHANGED"),
+        }
+    return result
 
 
 def build_credit_g_smoke_plan() -> dict[str, object]:
@@ -187,6 +222,10 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
 def build_runtime_qualification_manifest() -> dict[str, object]:
     """Build the selected-build capability record from observed no-fit logs."""
     log_evidence = inspect_runtime_log_artifacts()
+    historical_log_evidence = inspect_historical_runtime_log_artifacts()
+    runner_import_evidence = inspect_runner_import_observations()
+    candidate_import_evidence = inspect_candidate_import_observations()
+    adapter_source_evidence = inspect_candidate_adapter_sources()
     observed_log_digests = (
         dict(LOG_DIGESTS)
         if log_evidence["status"] == "VERIFIED"
@@ -222,6 +261,10 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
             "amlb_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
         },
         "runtime_log_evidence": log_evidence,
+        "historical_runtime_log_evidence": historical_log_evidence,
+        "fresh_runner_import_evidence": runner_import_evidence,
+        "candidate_library_import_evidence": candidate_import_evidence,
+        "candidate_adapter_source_evidence": adapter_source_evidence,
         "environments": [
             {
                 "comparator": "VIXANA_CORE",
@@ -233,7 +276,7 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
                 "native_package_status": "PASS_WITH_STARTUP_SHIM",
                 "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
                 "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
-                "production_runner_status": "BLOCKED_COMPATIBILITY_SHIM_NOT_PRODUCTION_APPLIED",
+                "production_runner_status": "BLOCKED_SCOPED_SHIM_NOT_PRODUCTION_APPLIED_AND_SOURCE_PIN_STALE",
                 "observed_log_digests": (
                     {"direct": observed_log_digests["core_direct"],
                      "shim": observed_log_digests["core_shim"]}
@@ -247,11 +290,11 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
                 "target": {"python": "CPython 3.11.15", "platform": "manylinux_2_28 x86_64"},
                 "framework_versions": {"numpy": "2.4.6", "scikit_learn": "1.8.0", "openml": "0.13.1", "liac_arff": "2.5.0"},
                 "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
-                "compatibility_shim_status": "BLOCKED_NUMPY_NAN_AND_SKLEARN_PRIVATE_API",
+                "compatibility_shim_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_FROM_PINNED_CLOSURE",
                 "native_package_status": "PASS_BASE_PACKAGES_WITH_SHIMS",
-                "adapter_initialization_status": "BLOCKED_AMLB_COMPATIBILITY_AND_SKLEARN_API",
+                "adapter_initialization_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_FROM_PINNED_CLOSURE",
                 "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
-                "production_runner_status": "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED",
+                "production_runner_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_AND_COMPATIBILITY_PATCH_NOT_APPLIED",
                 "observed_log_digests": (
                     {"direct": observed_log_digests["tuned_direct"],
                      "sctypes": observed_log_digests["tuned_sctypes"],
@@ -271,7 +314,8 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
         },
         "remaining_blockers": [
             "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
-            "TUNED_RF_SKLEARN_PRIVATE_API_COMPATIBILITY_OR_PIN_DECISION",
+            "TUNED_RF_RUNNER_BOOTSTRAP_PIP_DEPENDENCY_PIN_AND_COMPATIBILITY_DECISION",
+            "CORE_ADAPTER_SOURCE_PIN_RECONCILIATION",
             "PROTECTED_GATE6_AUTHORIZATION_AND_RESOURCE_POLICY",
             "FORMAL_DATASET_ADMISSION",
         ],
@@ -281,13 +325,7 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
 
 
 def inspect_runtime_log_artifacts() -> dict[str, object]:
-    """Report log custody without turning absent ignored artifacts into claims.
-
-    Runtime logs are deliberately kept outside Git.  A missing log therefore
-    means the import-only observation is unavailable, not that the observation
-    passed.  A changed log remains an integrity error because it contradicts
-    the historical digest pinned by this contract.
-    """
+    """Report custody for the freshly regenerated no-data import observations."""
     missing: list[str] = []
     changed: list[str] = []
     for key, relative_path in LOG_PATHS.items():
@@ -307,6 +345,22 @@ def inspect_runtime_log_artifacts() -> dict[str, object]:
         "missing": sorted(missing),
         "changed": sorted(changed),
     }
+
+
+def inspect_historical_runtime_log_artifacts() -> dict[str, object]:
+    """Keep the unavailable earlier-session logs distinct from fresh evidence."""
+    missing: list[str] = []
+    changed: list[str] = []
+    for key, relative_path in HISTORICAL_LOG_PATHS.items():
+        path = ROOT / relative_path
+        if not path.is_file():
+            missing.append(key)
+        elif _sha256(path) != HISTORICAL_LOG_DIGESTS[key]:
+            changed.append(key)
+    status = "INVALID_CUSTODY_ARTIFACTS" if changed else (
+        "MISSING_HISTORICAL_ARTIFACTS" if missing else "VERIFIED_HISTORICAL_ARTIFACTS"
+    )
+    return {"status": status, "missing": sorted(missing), "changed": sorted(changed)}
 
 
 def verify_runtime_log_artifacts() -> dict[str, object]:
@@ -345,6 +399,19 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
     log_evidence = verify_runtime_log_artifacts()
     if manifest.get("runtime_log_evidence") != log_evidence:
         _fail("runtime log custody status differs from observed evidence")
+    if manifest.get("historical_runtime_log_evidence") != inspect_historical_runtime_log_artifacts():
+        _fail("historical runtime log custody status differs from observed evidence")
+    runner_import_evidence = inspect_runner_import_observations()
+    if manifest.get("fresh_runner_import_evidence") != runner_import_evidence:
+        _fail("fresh runner import evidence differs from current custody")
+    if runner_import_evidence["status"] == "INVALID_CUSTODY_ARTIFACTS":
+        _fail("fresh runner import evidence has invalid custody")
+    candidate_import_evidence = inspect_candidate_import_observations()
+    if manifest.get("candidate_library_import_evidence") != candidate_import_evidence:
+        _fail("candidate library import evidence differs from current custody")
+    adapter_source_evidence = inspect_candidate_adapter_sources()
+    if manifest.get("candidate_adapter_source_evidence") != adapter_source_evidence:
+        _fail("candidate adapter source evidence differs from current checkout")
     expected_status = (
         "BLOCKED_RUNTIME_EVIDENCE_MISSING"
         if log_evidence["status"] == "MISSING_CUSTODY_ARTIFACTS"

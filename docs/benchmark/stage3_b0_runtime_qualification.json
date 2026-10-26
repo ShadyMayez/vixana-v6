@@ -1,6 +1,30 @@
 {
+  "candidate_adapter_source_evidence": {
+    "TUNED_RF": {
+      "expected_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+      "observed_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+      "path": "frameworks/TunedRandomForest/exec.py",
+      "status": "MATCH"
+    },
+    "VIXANA_CORE": {
+      "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+      "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+      "path": "backend/automl/v6/v6_mainline.py",
+      "status": "SOURCE_CHANGED"
+    }
+  },
+  "candidate_library_import_evidence": {
+    "changed": [],
+    "digest": "712f1bf21e21ba7a193ef58059d782b89bd6767ba712fa6aa668e665ce3af616",
+    "log_digests": {
+      "TUNED_RF": "179d6e8a23a3e42790caa8b3a04c16cfa748d30b8d9b838f54428bfbd4613945",
+      "VIXANA_CORE": "bf4f3f5abea788292d56d9a4a9f35009fd7772e0c99b6c21ec5a3f94ee9cd899"
+    },
+    "missing": [],
+    "status": "VERIFIED"
+  },
   "dataset_access": false,
-  "digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
+  "digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
   "environments": [
     {
       "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
@@ -14,8 +38,11 @@
       },
       "native_package_status": "PASS_WITH_STARTUP_SHIM",
       "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
-      "observed_log_digests": {},
-      "production_runner_status": "BLOCKED_COMPATIBILITY_SHIM_NOT_PRODUCTION_APPLIED",
+      "observed_log_digests": {
+        "direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+        "shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67"
+      },
+      "production_runner_status": "BLOCKED_SCOPED_SHIM_NOT_PRODUCTION_APPLIED_AND_SOURCE_PIN_STALE",
       "runner_closure": {
         "environment_manifest": "docs/benchmark/stage3_b0_environments/core/manifest.json",
         "environment_manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
@@ -29,9 +56,9 @@
       }
     },
     {
-      "adapter_initialization_status": "BLOCKED_AMLB_COMPATIBILITY_AND_SKLEARN_API",
+      "adapter_initialization_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_FROM_PINNED_CLOSURE",
       "comparator": "TUNED_RF",
-      "compatibility_shim_status": "BLOCKED_NUMPY_NAN_AND_SKLEARN_PRIVATE_API",
+      "compatibility_shim_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_FROM_PINNED_CLOSURE",
       "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
       "fit_or_prediction_evidence": "NONE",
       "framework_versions": {
@@ -42,8 +69,12 @@
       },
       "native_package_status": "PASS_BASE_PACKAGES_WITH_SHIMS",
       "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
-      "observed_log_digests": {},
-      "production_runner_status": "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED",
+      "observed_log_digests": {
+        "both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+        "direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+        "sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+      },
+      "production_runner_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_AND_COMPATIBILITY_PATCH_NOT_APPLIED",
       "runner_closure": {
         "environment_manifest": "docs/benchmark/stage3_b0_environments/tuned_rf/manifest.json",
         "environment_manifest_sha256": "d6a00b052ff284d289f94f04cafded39817747b9dc3d914b375a81cf58c39ea0",
@@ -57,6 +88,57 @@
     }
   ],
   "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+  "fresh_runner_import_evidence": {
+    "changed": [],
+    "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+    "log_digests": {
+      "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+      "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
+      "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+      "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+      "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+    },
+    "missing": [],
+    "outcomes": {
+      "core_direct": {
+        "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+        "exception_type": "AttributeError",
+        "outcome": "IMPORT_FAILED"
+      },
+      "core_shim": {
+        "exception_message": null,
+        "exception_type": null,
+        "outcome": "IMPORTS_SUCCEEDED"
+      },
+      "tuned_both": {
+        "exception_message": "No module named 'pip'",
+        "exception_type": "ModuleNotFoundError",
+        "outcome": "IMPORT_FAILED"
+      },
+      "tuned_direct": {
+        "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+        "exception_type": "AttributeError",
+        "outcome": "IMPORT_FAILED"
+      },
+      "tuned_sctypes": {
+        "exception_message": "No module named 'pip'",
+        "exception_type": "ModuleNotFoundError",
+        "outcome": "IMPORT_FAILED"
+      }
+    },
+    "status": "VERIFIED"
+  },
+  "historical_runtime_log_evidence": {
+    "changed": [],
+    "missing": [
+      "core_direct",
+      "core_shim",
+      "tuned_both",
+      "tuned_direct",
+      "tuned_sctypes"
+    ],
+    "status": "MISSING_HISTORICAL_ARTIFACTS"
+  },
   "network_access": false,
   "no_fit_attestation": {
     "benchmark_dispatched": false,
@@ -67,10 +149,11 @@
     "worker_launched": false
   },
   "physical_fit_authority": 0,
-  "qualification_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING",
+  "qualification_status": "BLOCKED_RUNTIME_CAPABILITY",
   "remaining_blockers": [
     "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
-    "TUNED_RF_SKLEARN_PRIVATE_API_COMPATIBILITY_OR_PIN_DECISION",
+    "TUNED_RF_RUNNER_BOOTSTRAP_PIP_DEPENDENCY_PIN_AND_COMPATIBILITY_DECISION",
+    "CORE_ADAPTER_SOURCE_PIN_RECONCILIATION",
     "PROTECTED_GATE6_AUTHORIZATION_AND_RESOURCE_POLICY",
     "FORMAL_DATASET_ADMISSION"
   ],
@@ -87,14 +170,8 @@
   },
   "runtime_log_evidence": {
     "changed": [],
-    "missing": [
-      "core_direct",
-      "core_shim",
-      "tuned_both",
-      "tuned_direct",
-      "tuned_sctypes"
-    ],
-    "status": "MISSING_CUSTODY_ARTIFACTS"
+    "missing": [],
+    "status": "VERIFIED"
   },
   "schema": "vixana.stage3.b0-runtime-qualification/1",
   "source_identity": {

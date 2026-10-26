@@ -9,7 +9,7 @@ reviewer. It does not grant dataset admission, protected execution authority,
 or permission to run a fit. The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
 Its current digest is
-`80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817`.
+`3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f`.
 
 ## 1. Verified evidence and source identity
 
@@ -153,21 +153,48 @@ full predeclared slot matrix.
 
 ## 10. First-fit runtime qualification closure
 
-The historical handoff describes selected Core and Tuned RF distribution roots
-installed from verified wheel closures and exercised inside unprivileged
-bubblewrap sandboxes. The current checkout is missing the five ignored runtime
-logs that would custody those observations, so the qualification record keeps
-the capability gate blocked and does not treat the historical import claims as
-current evidence. No dataset, worker, fit, or prediction is authorized here.
+The five historical logs remain absent from this checkout. Fresh import-only
+replacement observations were generated on 2026-10-26 from the pinned CPython
+3.11.15 runner closures, with network isolation. The two source-built runner
+wheels were independently rebuilt twice and matched their recorded hashes;
+the pylocks and package versions were left unchanged. The fresh results are
+custodied in [runner import observations](stage3_b0_runner_import_observations.json),
+digest `83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699`.
+
+Core direct OpenML import fails on removed `np.sctypes`, while the existing
+scoped shim imports OpenML 0.13.1 and restores NumPy state. Tuned RF direct
+OpenML import fails on `np.sctypes`; both Tuned RF shim probes stop at
+`ModuleNotFoundError: pip`, because `pip` is absent from the exact pinned
+32-package runner closure. Adapter initialization and objective flow were not
+reached. The Tuned RF adapter source was restored from its manifest-pinned AMLB
+commit and its SHA-256 matches. The current Core adapter source differs from
+its candidate manifest hash, so Core runtime qualification does not bind to the
+current adapter. No dataset, worker, fit, prediction, or scientific objective
+was accessed or run in this milestone.
 
 The compact machine-readable records are:
 
 - [runtime qualification](stage3_b0_runtime_qualification.json), digest
-  `28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e`;
+  `a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d`;
 - [exact credit-g smoke plan](stage3_b0_credit_g_engineering_smoke.json), digest
   `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`;
 - [protected execution preflight](stage3_b0_protected_execution_preflight.json),
-  digest `37ac69b75a829896a1725170022be2edd0ebc06189d842b18a7b0c29b53362f9`.
+  digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
+
+## 11. Direct Gate 6 host probe follow-up
+
+The owner-provided disposable mount-semantics record reports that the bind
+destination was writable while the host cgroup mount was read-only, but the
+transient unit exited at the delegated-controller check because
+`cgroup.subtree_control` was empty. It did not reach child-cgroup or
+ancestor/sibling-write checks. The raw execution log is absent, so this remains
+reported host evidence, not independently revalidated qualification. Do not
+retry with changed permissions or unit properties under the prior authorization;
+owner/security review must resolve the delegation failure and authorize any
+revised bounded probe. Details are recorded in
+[`stage3_b0_direct_gate6_host_probe_approval.md`](stage3_b0_direct_gate6_host_probe_approval.md)
+and the owner-provided
+[`mount-semantics observation`](stage3_b0_direct_gate6_mount_semantics_evidence_20261026.md).
 
 Historical notes state that Core imports only with a startup-only NumPy
 `sctypes` shim and that Tuned RF remains blocked by its unapplied compatibility
@@ -213,7 +240,10 @@ existing pinned credit-g source and official split without fitting: 1,000 rows,
 source class order `good,bad`, 900/100 fold-zero membership, exact semantic
 row hashes, and restored NumPy state. The read-only loader log SHA-256 is
 `32edbcb5ec2ac09cee99b369326c815bf38bcb8f8532fc4a55a929df95b44357`.
-Production loader operation and fitting remain unverified.
+Production loader operation and fitting remain unverified. The historical
+loader log, selected runtime site, and its data-reading observations are absent
+from this checkout; this milestone did not access dataset contents or treat
+that historical loader record as freshly revalidated.
 
 The deterministic synthetic rehearsal traversed plan identity, adapter,
 no-fit worker interface, held-out prediction and truth custody, independent

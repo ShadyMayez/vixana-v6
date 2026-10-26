@@ -1,0 +1,100 @@
+{
+  "digest": "712f1bf21e21ba7a193ef58059d782b89bd6767ba712fa6aa668e665ce3af616",
+  "observations": {
+    "TUNED_RF": {
+      "lock_sha256": "38c379f36fc777b3990bad11d0073373516f29af1d8815aae5cec35c60dba43b",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/candidate_imports/tuned_rf.jsonl",
+      "log_sha256": "179d6e8a23a3e42790caa8b3a04c16cfa748d30b8d9b838f54428bfbd4613945",
+      "manifest_sha256": "d6a00b052ff284d289f94f04cafded39817747b9dc3d914b375a81cf58c39ea0",
+      "observed": {
+        "comparator": "TUNED_RF",
+        "dataset_content_access": false,
+        "exit_status": 0,
+        "fit_called": false,
+        "imports": [
+          "numpy",
+          "sklearn",
+          "pandas",
+          "psutil",
+          "pyarrow"
+        ],
+        "installed_package_versions": {
+          "cloudpickle": "3.1.2",
+          "joblib": "1.6.0",
+          "numpy": "2.4.6",
+          "pandas": "3.1.0",
+          "psutil": "7.2.2",
+          "pyarrow": "26.0.0",
+          "python-dateutil": "3.0.0",
+          "scikit-learn": "1.8.0",
+          "scipy": "1.17.1",
+          "six": "1.17.0",
+          "threadpoolctl": "3.7.0",
+          "tzdata": "2026.5"
+        },
+        "lock_sha256": "38c379f36fc777b3990bad11d0073373516f29af1d8815aae5cec35c60dba43b",
+        "manifest_sha256": "d6a00b052ff284d289f94f04cafded39817747b9dc3d914b375a81cf58c39ea0",
+        "network_access": "BLOCKED_BY_UNSHARED_NAMESPACE",
+        "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+        "prediction_generated": false,
+        "python_implementation": "CPython",
+        "python_version": "3.11.15",
+        "worker_launched": false
+      },
+      "status": "PASS_IMPORT_ONLY"
+    },
+    "VIXANA_CORE": {
+      "lock_sha256": "bdaf657a4e34b62dced05ca94cd6d903fd720adef9daba85b854cf456f86a734",
+      "log_path": "artifacts/stage3_b0_runtime_qualification_20261026/candidate_imports/core.jsonl",
+      "log_sha256": "bf4f3f5abea788292d56d9a4a9f35009fd7772e0c99b6c21ec5a3f94ee9cd899",
+      "manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
+      "observed": {
+        "comparator": "VIXANA_CORE",
+        "dataset_content_access": false,
+        "exit_status": 0,
+        "fit_called": false,
+        "imports": [
+          "numpy",
+          "sklearn",
+          "catboost"
+        ],
+        "installed_package_versions": {
+          "catboost": "1.2.10",
+          "cloudpickle": "3.1.2",
+          "contourpy": "1.3.3",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "graphviz": "0.21",
+          "joblib": "1.6.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "narwhals": "2.27.1",
+          "numpy": "2.3.5",
+          "packaging": "26.3",
+          "pandas": "3.1.0",
+          "pillow": "13.0.0",
+          "plotly": "7.1.0",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "3.0.0",
+          "scikit-learn": "1.8.0",
+          "scipy": "1.17.1",
+          "six": "1.17.0",
+          "threadpoolctl": "3.7.0",
+          "tzdata": "2026.5"
+        },
+        "lock_sha256": "bdaf657a4e34b62dced05ca94cd6d903fd720adef9daba85b854cf456f86a734",
+        "manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
+        "network_access": "BLOCKED_BY_UNSHARED_NAMESPACE",
+        "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+        "prediction_generated": false,
+        "python_implementation": "CPython",
+        "python_version": "3.11.15",
+        "worker_launched": false
+      },
+      "status": "PASS_IMPORT_ONLY"
+    }
+  },
+  "physical_fit_authority": 0,
+  "purpose": "CANDIDATE_MODEL_LIBRARY_IMPORTS_ONLY_NOT_AMLB_RUNNER_QUALIFICATION",
+  "schema": "vixana.stage3.b0-candidate-library-import-observations/1"
+}

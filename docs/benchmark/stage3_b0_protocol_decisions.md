@@ -149,26 +149,29 @@ The next prerequisite for a freeze review is an approved metric/objective policy
 
 ## First-fit runtime qualification decision record
 
-The selected Core and Tuned RF roots have a blocked import-only qualification
-record. Five ignored runtime log custody artifacts referenced by the historical
-handoff are absent from this checkout, so no current import observation is
-treated as verified. The qualification record is
+The five historical Core/Tuned RF logs referenced by the earlier handoff are
+still absent. Five fresh replacements were generated from the pinned CPython
+3.11.15 runner closures and verified against their source, closure, and lock
+identities. They are recorded in
+[`stage3_b0_runner_import_observations.json`](stage3_b0_runner_import_observations.json),
+digest `83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699`.
+The qualification record is
 [`stage3_b0_runtime_qualification.json`](stage3_b0_runtime_qualification.json),
-digest `28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e`.
-It records package versions, runner-closure identities, source/configuration
-bindings, sandbox limits, the missing-custody status, and the no-fit boundary.
-Import capability is not treated as runtime objective eligibility or fit
+digest `a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d`.
+It records package versions, runner-closure and source identities, sandbox
+limits, historical-log status, current import outcomes, and the no-fit
+boundary. Import capability is not runtime objective eligibility or fit
 evidence.
 
-Core's selected packages import and its synthetic ROC-AUC interface check
-passes only after the existing startup-only `np.sctypes` shim is installed.
-Without that shim, OpenML 0.13.1 fails during import under NumPy 2.3.5. Tuned
-RF fails direct import at the same OpenML incompatibility; with the shim it
-fails on AMLB's removed `np.NaN`, and with both compatibility aliases it fails
-on AMLB's private scikit-learn `_check_fit_params` import under scikit-learn
-1.8.0. The pinned AMLB patch remains proposed and unapplied. Science and the
-owner must decide whether to apply a reviewed compatibility patch or pin a
-separately qualified compatible build; no silent substitution is allowed.
+Core direct OpenML import still fails at removed `np.sctypes`; the existing
+scoped shim imports OpenML 0.13.1 and restores NumPy state. Tuned RF direct
+import reaches the same `np.sctypes` failure. Its `sctypes` and `sctypes` plus
+`np.NaN` probes both stop earlier than prior observations because AMLB import
+requires `pip`, which the pinned 32-package runner closure omits. No package
+was added to make those probes pass. The Tuned RF adapter source now matches
+its pinned AMLB commit. Core's current adapter source hash differs from its
+candidate manifest pin. The production patch remains unapplied and objective
+flow is unverified.
 
 The exact engineering smoke proposal is
 [`stage3_b0_credit_g_engineering_smoke.json`](stage3_b0_credit_g_engineering_smoke.json),
@@ -181,7 +184,7 @@ is pending approval. The plan is explicitly proposed and fit-disabled.
 
 The no-fit Gate 6 integration trace is
 [`stage3_b0_protected_execution_preflight.json`](stage3_b0_protected_execution_preflight.json),
-digest `37ac69b75a829896a1725170022be2edd0ebc06189d842b18a7b0c29b53362f9`.
+digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
 It confirms the source path for admission/custody, authority, worker, Core
 adapter, scoring, and receipts, while retaining blockers for formal admission,
 registered resource policy, protected authorization, prediction provenance,
@@ -193,8 +196,10 @@ authority remains zero.
 1. Confirm ROC-AUC, log loss, and MAE as the three proposed primary objectives;
    confirm `bad` and source-ordered probabilities for credit-g; and decide the
    Core raw/single-inner-validation policy.
-2. Decide the Tuned RF compatibility path after reviewing the observed
-   `np.sctypes`, `np.NaN`, and `_check_fit_params` failures.
+2. Decide whether the proposed two-comparator smoke remains in scope given the
+   missing Tuned RF `pip` bootstrap dependency, and review a separately pinned
+   runner-bootstrap/compatibility decision. Do not infer the historical
+   `np.NaN` or `_check_fit_params` failures from this run.
 3. Approve the exact credit-g fold-0 engineering smoke plan, including a root
    seed, hardware/resource ceiling, one-attempt failure handling, and serial
    process isolation.

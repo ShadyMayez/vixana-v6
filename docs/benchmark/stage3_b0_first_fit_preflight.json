@@ -14,11 +14,75 @@
     {
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
+        "candidate_adapter_source_evidence": {
+          "TUNED_RF": {
+            "expected_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+            "observed_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+            "path": "frameworks/TunedRandomForest/exec.py",
+            "status": "MATCH"
+          },
+          "VIXANA_CORE": {
+            "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+            "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+            "path": "backend/automl/v6/v6_mainline.py",
+            "status": "SOURCE_CHANGED"
+          }
+        },
+        "candidate_library_import_evidence": {
+          "changed": [],
+          "digest": "712f1bf21e21ba7a193ef58059d782b89bd6767ba712fa6aa668e665ce3af616",
+          "log_digests": {
+            "TUNED_RF": "179d6e8a23a3e42790caa8b3a04c16cfa748d30b8d9b838f54428bfbd4613945",
+            "VIXANA_CORE": "bf4f3f5abea788292d56d9a4a9f35009fd7772e0c99b6c21ec5a3f94ee9cd899"
+          },
+          "missing": [],
+          "status": "VERIFIED"
+        },
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime_qualification_digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
-        "runtime_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING"
+        "fresh_runner_import_evidence": {
+          "changed": [],
+          "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+          "log_digests": {
+            "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+            "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
+            "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+            "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+            "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+          },
+          "missing": [],
+          "outcomes": {
+            "core_direct": {
+              "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+              "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "core_shim": {
+              "exception_message": null,
+              "exception_type": null,
+              "outcome": "IMPORTS_SUCCEEDED"
+            },
+            "tuned_both": {
+              "exception_message": "No module named 'pip'",
+              "exception_type": "ModuleNotFoundError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "tuned_direct": {
+              "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+              "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "tuned_sctypes": {
+              "exception_message": "No module named 'pip'",
+              "exception_type": "ModuleNotFoundError",
+              "outcome": "IMPORT_FAILED"
+            }
+          },
+          "status": "VERIFIED"
+        },
+        "runtime_qualification_digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "runtime qualification is blocked because the five import-only log custody artifacts are missing; production runner initialization and objective-flow evidence are not verified"
+      "message": "fresh no-data imports verify the Core scoped OpenML shim, but direct OpenML import still fails on NumPy sctypes; the Tuned RF compatibility probes stop at missing pip in the exact locked runner closure, so adapter and objective initialization remain untested; the Core adapter also differs from its candidate source pin"
     },
     {
       "code": "RESOURCE_SEED_POLICY",
@@ -44,7 +108,7 @@
       "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "38f8a69852c2528761d9f6bdba8cc1209fd9ab2e894d85844c1c2173ba6c2bed",
+  "digest": "3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -185,11 +249,75 @@
     {
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
+        "candidate_adapter_source_evidence": {
+          "TUNED_RF": {
+            "expected_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+            "observed_sha256": "af90e23dc3a3b3c4241fb7ff97e41fd9c4560e88af6791c13673ceb03571b3d6",
+            "path": "frameworks/TunedRandomForest/exec.py",
+            "status": "MATCH"
+          },
+          "VIXANA_CORE": {
+            "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+            "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+            "path": "backend/automl/v6/v6_mainline.py",
+            "status": "SOURCE_CHANGED"
+          }
+        },
+        "candidate_library_import_evidence": {
+          "changed": [],
+          "digest": "712f1bf21e21ba7a193ef58059d782b89bd6767ba712fa6aa668e665ce3af616",
+          "log_digests": {
+            "TUNED_RF": "179d6e8a23a3e42790caa8b3a04c16cfa748d30b8d9b838f54428bfbd4613945",
+            "VIXANA_CORE": "bf4f3f5abea788292d56d9a4a9f35009fd7772e0c99b6c21ec5a3f94ee9cd899"
+          },
+          "missing": [],
+          "status": "VERIFIED"
+        },
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime_qualification_digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
-        "runtime_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING"
+        "fresh_runner_import_evidence": {
+          "changed": [],
+          "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+          "log_digests": {
+            "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+            "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
+            "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+            "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
+            "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+          },
+          "missing": [],
+          "outcomes": {
+            "core_direct": {
+              "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+              "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "core_shim": {
+              "exception_message": null,
+              "exception_type": null,
+              "outcome": "IMPORTS_SUCCEEDED"
+            },
+            "tuned_both": {
+              "exception_message": "No module named 'pip'",
+              "exception_type": "ModuleNotFoundError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "tuned_direct": {
+              "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
+              "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "tuned_sctypes": {
+              "exception_message": "No module named 'pip'",
+              "exception_type": "ModuleNotFoundError",
+              "outcome": "IMPORT_FAILED"
+            }
+          },
+          "status": "VERIFIED"
+        },
+        "runtime_qualification_digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "runtime qualification is blocked because the five import-only log custody artifacts are missing; production runner initialization and objective-flow evidence are not verified",
+      "message": "fresh no-data imports verify the Core scoped OpenML shim, but direct OpenML import still fails on NumPy sctypes; the Tuned RF compatibility probes stop at missing pip in the exact locked runner closure, so adapter and objective initialization remain untested; the Core adapter also differs from its candidate source pin",
       "status": "BLOCKED"
     },
     {

@@ -1,5 +1,27 @@
 # Stage 3 B0 AMLB runner dependency completion
 
+## Current runtime follow-up — 2026-10-26
+
+The original note below records the no-install state on 2026-10-24. Since then,
+both pinned Core and Tuned RF runner package closures were materialized in
+fresh CPython 3.11.15 environments using the exact per-package wheel hashes in
+the runner closure records. OpenML 0.13.1 and liac-arff 2.5.0 were rebuilt in
+two network-isolated runs; both wheel hashes match the recorded source-build
+manifest. Fresh no-data imports and exact hashes are recorded in
+[`stage3_b0_runner_import_observations.json`](stage3_b0_runner_import_observations.json).
+
+The Core scoped OpenML import passes after the existing NumPy compatibility
+shim, while direct import fails at `np.sctypes`. Tuned RF direct import fails
+at the same attribute. Its shimmed AMLB imports stop with `ModuleNotFoundError:
+pip`: `pip` is absent from the exact 32-package runner closure. No dependency
+was added or substituted. The five earlier logs remain absent; new logs are
+stored separately under
+`artifacts/stage3_b0_runtime_qualification_20261026/logs/`. Runtime objective,
+adapter execution, dataset access, prediction, and fitting remain unverified
+or unperformed. The current Core adapter source is also different from its
+candidate manifest pin; the Tuned RF adapter source was restored from the exact
+pinned AMLB commit and matches its SHA-256.
+
 Status on 2026-10-24: **four Python distribution graphs closed as candidate compatibility profiles; AMLB runtime and Science unverified**. Physical fit authority remains zero. The baseline commit was `4056d63840d4f1f4c44922a4b8aac061f2a468de` (tree `89391e373a8f8ab8156785adeff981e7ff204f3d`), with a clean worktree. This evidence does not admit dataset rows, install a comparator environment, or authorize an AMLB execution.
 
 ## Source and build provenance

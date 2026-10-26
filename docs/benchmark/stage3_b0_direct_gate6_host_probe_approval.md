@@ -23,31 +23,38 @@ to `/run/vixana-gate6-probe/cgroup`, with `ProtectControlGroups=yes` and no
 sibling writes through the host mount and fails closed if either is writable. Only
 the bound unit subtree is used for probe cgroups.
 
-**Mount-semantics review status: UNPROVEN — owner execution is blocked.** The
-configuration text and unit properties do not prove that the bind destination is
-writable while the host hierarchy remains read-only. On the review shell, the host
-is Fedora systemd `259.9-1.fc44`, cgroup v2 is mounted at `/sys/fs/cgroup` with
-`rw,nosuid,nodev,noexec,relatime,seclabel,nsdelegate,memory_recursiveprot,
-memory_hugetlb_accounting`, and the root controllers/subtree control include
-`cpuset cpu io memory hugetlb pids rdma misc dmem`. No user systemd bus is
-available, so no transient unit was started and no privileged host state was
-changed. An unprivileged `ausearch` could not open the audit log, so absence of
-fresh AVCs is also unverified. These observations are not evidence that
-`BindPaths` is writable under `ProtectControlGroups=yes`.
+**Mount-semantics review status: PARTIAL OBSERVATION; QUALIFICATION BLOCKED.**
+The owner-provided follow-up record
+[`stage3_b0_direct_gate6_mount_semantics_evidence_20261026.md`](stage3_b0_direct_gate6_mount_semantics_evidence_20261026.md)
+reports that a disposable transient unit observed the bind destination as `rw`
+while `/sys/fs/cgroup` was `ro`, with SELinux Enforcing and no matching AVCs.
+The probe then exited with status 20 at `MISSING_DELEGATED_CONTROLLER=cpu`:
+`cgroup.controllers` listed controllers, but `cgroup.subtree_control` was empty.
+It did not reach child-cgroup creation/readback or ancestor/sibling write
+rejection checks. The report also records transient-unit and child-cgroup
+cleanup. The raw execution log is not present in the artifact directory, so
+these are owner-reported observations rather than independently revalidated
+host evidence. They do not qualify the protected boundary or execution path.
 
-Before owner approval, a disposable root transient unit must produce all of the
-following evidence and then be removed: (1) `findmnt` for both the host mount and
-the bind destination, including effective read/write options; (2) the destination
-`cgroup.controllers` and `cgroup.subtree_control`, showing only `cpu`, `memory`,
-and `pids` are delegated; (3) creation of a child cgroup, successful writes and
-readback for `pids.max`, `memory.max`, and `cpu.max`, inspection of
-`pids.current`, `pids.events`, and removal of the child; (4) failed writes to the
-host ancestor (`/sys/fs/cgroup/cgroup.freeze`) and an unrelated sibling
-(`/sys/fs/cgroup/system.slice/cgroup.freeze`), with no successful mutation; (5)
-`getenforce` equal to `Enforcing`, unit status, and an AVC query showing no fresh
-denials; and (6) cleanup proving no child cgroup, process, or transient unit
-remains. The probe's own positive and negative checks are necessary but do not
-replace this mount evidence.
+The bind destination's reported writable semantics close the specific earlier
+uncertainty about `BindPaths`, but controller delegation remains a concrete
+fail-closed blocker. Do not retry with altered unit properties or extra
+permissions under the prior authorization. Owner/security review must decide
+whether to revise the delegation design and issue new authorization naming the
+exact changed properties before another host probe.
+
+Before any further host execution, owner/security review must first resolve the
+failed `cpu` delegation and issue new authorization naming any revised unit
+properties. A bounded requalification must retain the evidence already reported
+and establish: (1) custody of raw `findmnt` output for the host and bind mounts;
+(2) `cpu`, `memory`, and `pids` in the destination `cgroup.subtree_control`;
+(3) successful child creation, writes/readback for `pids.max`, `memory.max`,
+and `cpu.max`, inspection of `pids.current` and `pids.events`, and child removal;
+(4) failed ancestor and sibling writes with no successful mutation; (5)
+`getenforce=Enforcing`, unit status, and an AVC query showing no fresh denials;
+and (6) cleanup proving no child cgroup, process, or transient unit remains.
+The probe's own positive and negative checks are necessary but do not replace
+this mount evidence.
 
 `ProtectControlGroups=private` is an alternative to evaluate only if the bind
 mount fails this evidence test. It is not adopted here: a private cgroup namespace
