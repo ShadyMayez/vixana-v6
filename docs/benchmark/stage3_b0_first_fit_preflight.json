@@ -15,10 +15,10 @@
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
-        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
+        "runtime_qualification_digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
+        "runtime_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING"
       },
-      "message": "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified"
+      "message": "runtime qualification is blocked because the five import-only log custody artifacts are missing; production runner initialization and objective-flow evidence are not verified"
     },
     {
       "code": "RESOURCE_SEED_POLICY",
@@ -44,7 +44,7 @@
       "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817",
+  "digest": "38f8a69852c2528761d9f6bdba8cc1209fd9ab2e894d85844c1c2173ba6c2bed",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -186,10 +186,10 @@
       "code": "COMPARATOR_OBJECTIVE_CAPABILITY",
       "evidence": {
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
-        "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
-        "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
+        "runtime_qualification_digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
+        "runtime_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING"
       },
-      "message": "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified",
+      "message": "runtime qualification is blocked because the five import-only log custody artifacts are missing; production runner initialization and objective-flow evidence are not verified",
       "status": "BLOCKED"
     },
     {

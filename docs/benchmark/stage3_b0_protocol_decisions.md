@@ -149,13 +149,16 @@ The next prerequisite for a freeze review is an approved metric/objective policy
 
 ## First-fit runtime qualification decision record
 
-The selected Core and Tuned RF roots now have bounded import-only evidence. The
-qualification record is
+The selected Core and Tuned RF roots have a blocked import-only qualification
+record. Five ignored runtime log custody artifacts referenced by the historical
+handoff are absent from this checkout, so no current import observation is
+treated as verified. The qualification record is
 [`stage3_b0_runtime_qualification.json`](stage3_b0_runtime_qualification.json),
-digest `f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f`.
+digest `28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e`.
 It records package versions, runner-closure identities, source/configuration
-bindings, sandbox limits, and the no-fit attestation. Import capability is not
-treated as runtime objective eligibility or fit evidence.
+bindings, sandbox limits, the missing-custody status, and the no-fit boundary.
+Import capability is not treated as runtime objective eligibility or fit
+evidence.
 
 Core's selected packages import and its synthetic ROC-AUC interface check
 passes only after the existing startup-only `np.sctypes` shim is installed.
@@ -178,7 +181,7 @@ is pending approval. The plan is explicitly proposed and fit-disabled.
 
 The no-fit Gate 6 integration trace is
 [`stage3_b0_protected_execution_preflight.json`](stage3_b0_protected_execution_preflight.json),
-digest `f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8`.
+digest `37ac69b75a829896a1725170022be2edd0ebc06189d842b18a7b0c29b53362f9`.
 It confirms the source path for admission/custody, authority, worker, Core
 adapter, scoring, and receipts, while retaining blockers for formal admission,
 registered resource policy, protected authorization, prediction provenance,

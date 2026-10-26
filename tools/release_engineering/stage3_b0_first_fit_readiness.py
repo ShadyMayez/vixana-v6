@@ -26,7 +26,7 @@ RUNTIME_QUALIFICATION_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_runtime_qualif
 LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
-RUNTIME_QUALIFICATION_DIGEST = "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f"
+RUNTIME_QUALIFICATION_DIGEST = "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e"
 TASKS = {
     168757: {"dataset_id": 31, "name": "credit-g", "metric": "roc_auc", "direction": "MAXIMIZE"},
     7593: {"dataset_id": 1596, "name": "covertype", "metric": "log_loss", "direction": "MINIMIZE"},
@@ -156,7 +156,10 @@ def verify_runtime_qualification_reference() -> dict:
     if (evidence.get("schema") != "vixana.stage3.b0-runtime-qualification/1"
             or evidence.get("digest") != RUNTIME_QUALIFICATION_DIGEST
             or canonical_digest(_without_digest(evidence)) != RUNTIME_QUALIFICATION_DIGEST
-            or evidence.get("qualification_status") != "BLOCKED_RUNTIME_CAPABILITY"
+            or evidence.get("qualification_status") not in {
+                "BLOCKED_RUNTIME_CAPABILITY",
+                "BLOCKED_RUNTIME_EVIDENCE_MISSING",
+            }
             or evidence.get("evidence_classification") != "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION"
             or evidence.get("physical_fit_authority") != 0
             or evidence.get("worker_launch_allowed") is not False):
@@ -262,11 +265,16 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
         _fail("preflight feature metadata is not the verified pinned record")
     metadata = verified_metadata
     approvals = dict(approvals or {})
+    runtime_message = (
+        "runtime qualification is blocked because the five import-only log custody artifacts are missing; production runner initialization and objective-flow evidence are not verified"
+        if runtime["qualification_status"] == "BLOCKED_RUNTIME_EVIDENCE_MISSING"
+        else "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified"
+    )
     requirements = [
         _requirement("TASK_SOURCE_SPLIT", "PASS", "exact B0 task registry, source content, and official ten-fold correspondence are pinned", {"content_digest": CONTENT_DIGEST, "loader_digest": LOADER_DIGEST}),
         _requirement("FEATURE_METADATA", "PASS", "official feature metadata is bound to pinned ARFF names/order/types/domains/missing counts", metadata["digest"]),
         _requirement("METRIC_POSITIVE_CLASS", "BLOCKED", "metric policy and credit-g positive class are recommendations without Science approval", "owner_and_science_metric_approval_required"),
-        _requirement("COMPARATOR_OBJECTIVE_CAPABILITY", "BLOCKED", "import-only capability evidence exists, but production runner initialization and objective-flow evidence are not verified", {"candidate_manifest_digest": CANDIDATE_MANIFEST_DIGEST, "runtime_qualification_digest": runtime["digest"], "runtime_status": runtime["qualification_status"]}),
+        _requirement("COMPARATOR_OBJECTIVE_CAPABILITY", "BLOCKED", runtime_message, {"candidate_manifest_digest": CANDIDATE_MANIFEST_DIGEST, "runtime_qualification_digest": runtime["digest"], "runtime_status": runtime["qualification_status"]}),
         _requirement("RESOURCE_SEED_POLICY", "BLOCKED", "resource ceiling, hardware parity, seed derivation, and stopping policy require owner/Science approval", "approval_required"),
         _requirement("RIGHTS_FORMAL_ADMISSION", "BLOCKED", "OpenML public labels are source evidence only; formal dataset admission is pending", "FORMAL_DATASET_ADMISSION_PENDING"),
         _requirement("PROTECTED_EXECUTION_AUTHORITY", "BLOCKED", "protected execution authorization is absent", "PROTECTED_EXECUTION_NOT_AUTHORIZED"),

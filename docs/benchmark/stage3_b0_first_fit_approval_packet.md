@@ -153,31 +153,26 @@ full predeclared slot matrix.
 
 ## 10. First-fit runtime qualification closure
 
-The selected Core and Tuned RF distribution roots were installed from the
-previously verified wheel closures into disposable directories and exercised
-inside unprivileged bubblewrap sandboxes. The checks had no network, no host
-home bind, read-only verified source/package binds, disposable `/tmp`, and
-bounded CPU, address space, process, and file-descriptor limits. They imported
-packages and checked synthetic interfaces only; no dataset, worker, fit, or
-prediction was used.
+The historical handoff describes selected Core and Tuned RF distribution roots
+installed from verified wheel closures and exercised inside unprivileged
+bubblewrap sandboxes. The current checkout is missing the five ignored runtime
+logs that would custody those observations, so the qualification record keeps
+the capability gate blocked and does not treat the historical import claims as
+current evidence. No dataset, worker, fit, or prediction is authorized here.
 
 The compact machine-readable records are:
 
 - [runtime qualification](stage3_b0_runtime_qualification.json), digest
-  `f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f`;
+  `28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e`;
 - [exact credit-g smoke plan](stage3_b0_credit_g_engineering_smoke.json), digest
   `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`;
 - [protected execution preflight](stage3_b0_protected_execution_preflight.json),
-  digest `f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8`.
+  digest `37ac69b75a829896a1725170022be2edd0ebc06189d842b18a7b0c29b53362f9`.
 
-Core package and native imports pass with the existing startup-only NumPy
-`sctypes` shim, and the synthetic ROC-AUC interface check passes. Direct
-initialization with the selected NumPy 2.3.5 build fails because OpenML 0.13.1
-still accesses removed `np.sctypes`; the shim is not a production compatibility
-change. Tuned RF reaches its AMLB source only with shims, then fails on the
-unapplied `np.NaN` compatibility patch and the selected scikit-learn 1.8.0
-private `_check_fit_params` import. Its runner status therefore remains
-`BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED`. Neither environment is fit-ready.
+Historical notes state that Core imports only with a startup-only NumPy
+`sctypes` shim and that Tuned RF remains blocked by its unapplied compatibility
+patch and private scikit-learn API dependency. Those claims are not currently
+log-custodied, and neither environment is fit-ready.
 
 The first engineering smoke remains exactly one official credit-g fold
 (`task=168757`, `dataset=31`, `repeat=0`, `fold=0`, 900 train rows, 100 held-out

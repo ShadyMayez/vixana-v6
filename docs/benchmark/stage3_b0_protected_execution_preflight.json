@@ -1,5 +1,5 @@
 {
-  "base_preflight_digest": "80dc423c7c2c4366c734b5ff1142f4d6b2174f54fc7b55e9c44ec697b1318817",
+  "base_preflight_digest": "38f8a69852c2528761d9f6bdba8cc1209fd9ab2e894d85844c1c2173ba6c2bed",
   "checks": [
     {
       "code": "GATE6_AUTHORIZATION",
@@ -32,7 +32,7 @@
       "status": "DEFERRED"
     }
   ],
-  "digest": "f880a1fd1420b46231125d1e8c4019b3554fb59b50174f73ee82552f141aa8c8",
+  "digest": "37ac69b75a829896a1725170022be2edd0ebc06189d842b18a7b0c29b53362f9",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "future_path": [
     {
@@ -77,7 +77,7 @@
     "protected_execution_authority": true
   },
   "physical_fit_authority": 0,
-  "runtime_qualification_digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+  "runtime_qualification_digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
   "schema": "vixana.stage3.b0-protected-execution-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
   "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",

@@ -1,6 +1,6 @@
 {
   "dataset_access": false,
-  "digest": "f7991e5f0c2e84554c699ad456c81b5c6cd37750c3b39873f206600a77fd938f",
+  "digest": "28fab427dd561fbeab2d0c7218c7a553e64c7fea14fd7f244b6f7eef1db3bb2e",
   "environments": [
     {
       "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
@@ -14,10 +14,7 @@
       },
       "native_package_status": "PASS_WITH_STARTUP_SHIM",
       "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
-      "observed_log_digests": {
-        "direct": "96bc00db9e4399e34d5606f5af12f4b9c758f1217a8de1e7a6b1eec98454334e",
-        "shim": "c86aafbcfadff3d6f802d2c52c017b93c1643e4f40a220b5e84fcefa5764f8d7"
-      },
+      "observed_log_digests": {},
       "production_runner_status": "BLOCKED_COMPATIBILITY_SHIM_NOT_PRODUCTION_APPLIED",
       "runner_closure": {
         "environment_manifest": "docs/benchmark/stage3_b0_environments/core/manifest.json",
@@ -45,11 +42,7 @@
       },
       "native_package_status": "PASS_BASE_PACKAGES_WITH_SHIMS",
       "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
-      "observed_log_digests": {
-        "both": "f7ba07fe0bef03cf1aa14aeefe945cac1990de8061bb9acf999b45585fc50a06",
-        "direct": "806fe295add24f778d6fc73da54e7eba68e6bbbc4ed8fcdeb7d1eb3c7f7a5c6c",
-        "sctypes": "27eb88542a219f38d64af6daf9e907bb7891fc4637b93e84d9085d00dd797711"
-      },
+      "observed_log_digests": {},
       "production_runner_status": "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED",
       "runner_closure": {
         "environment_manifest": "docs/benchmark/stage3_b0_environments/tuned_rf/manifest.json",
@@ -74,7 +67,7 @@
     "worker_launched": false
   },
   "physical_fit_authority": 0,
-  "qualification_status": "BLOCKED_RUNTIME_CAPABILITY",
+  "qualification_status": "BLOCKED_RUNTIME_EVIDENCE_MISSING",
   "remaining_blockers": [
     "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
     "TUNED_RF_SKLEARN_PRIVATE_API_COMPATIBILITY_OR_PIN_DECISION",
@@ -91,6 +84,17 @@
     "readonly_verified_binds": true,
     "sandbox": "bubblewrap-unprivileged-no-network-disposable-filesystem",
     "uid": 1000
+  },
+  "runtime_log_evidence": {
+    "changed": [],
+    "missing": [
+      "core_direct",
+      "core_shim",
+      "tuned_both",
+      "tuned_direct",
+      "tuned_sctypes"
+    ],
+    "status": "MISSING_CUSTODY_ARTIFACTS"
   },
   "schema": "vixana.stage3.b0-runtime-qualification/1",
   "source_identity": {

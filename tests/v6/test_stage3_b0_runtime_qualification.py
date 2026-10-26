@@ -10,6 +10,7 @@ from tools.release_engineering.stage3_b0_runtime_qualification import (
     build_credit_g_smoke_plan,
     build_protected_execution_preflight,
     build_runtime_qualification_manifest,
+    inspect_runtime_log_artifacts,
     verify_credit_g_smoke_plan,
     verify_protected_execution_preflight,
     verify_runtime_log_artifacts,
@@ -54,7 +55,7 @@ class RuntimeQualificationTests(unittest.TestCase):
     def test_runtime_capability_is_explicitly_no_fit(self):
         manifest = build_runtime_qualification_manifest()
         verify_runtime_qualification_manifest(manifest)
-        self.assertEqual(manifest["qualification_status"], "BLOCKED_RUNTIME_CAPABILITY")
+        self.assertEqual(manifest["qualification_status"], "BLOCKED_RUNTIME_EVIDENCE_MISSING")
         self.assertEqual(manifest["physical_fit_authority"], 0)
         self.assertFalse(manifest["worker_launch_allowed"])
         self.assertEqual(len(manifest["environments"]), 2)
@@ -115,7 +116,14 @@ class RuntimeQualificationTests(unittest.TestCase):
             verify_protected_execution_preflight(forged)
 
     def test_import_only_log_hashes_are_custodied(self):
-        verify_runtime_log_artifacts()
+        status = verify_runtime_log_artifacts()
+        self.assertEqual(status, inspect_runtime_log_artifacts())
+        self.assertEqual(status["status"], "MISSING_CUSTODY_ARTIFACTS")
+        self.assertEqual(
+            status["missing"],
+            ["core_direct", "core_shim", "tuned_both", "tuned_direct", "tuned_sctypes"],
+        )
+        self.assertEqual(status["changed"], [])
 
 
 if __name__ == "__main__":

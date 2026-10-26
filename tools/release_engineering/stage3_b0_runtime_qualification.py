@@ -186,9 +186,20 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
 
 def build_runtime_qualification_manifest() -> dict[str, object]:
     """Build the selected-build capability record from observed no-fit logs."""
+    log_evidence = inspect_runtime_log_artifacts()
+    observed_log_digests = (
+        dict(LOG_DIGESTS)
+        if log_evidence["status"] == "VERIFIED"
+        else {}
+    )
+    qualification_status = (
+        "BLOCKED_RUNTIME_EVIDENCE_MISSING"
+        if log_evidence["status"] == "MISSING_CUSTODY_ARTIFACTS"
+        else "BLOCKED_RUNTIME_CAPABILITY"
+    )
     payload: dict[str, object] = {
         "schema": SCHEMA,
-        "qualification_status": "BLOCKED_RUNTIME_CAPABILITY",
+        "qualification_status": qualification_status,
         "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
         "physical_fit_authority": PHYSICAL_FIT_AUTHORITY,
         "worker_launch_allowed": False,
@@ -210,6 +221,7 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
             "compatibility_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
             "amlb_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
         },
+        "runtime_log_evidence": log_evidence,
         "environments": [
             {
                 "comparator": "VIXANA_CORE",
@@ -222,7 +234,11 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
                 "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
                 "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
                 "production_runner_status": "BLOCKED_COMPATIBILITY_SHIM_NOT_PRODUCTION_APPLIED",
-                "observed_log_digests": {"direct": LOG_DIGESTS["core_direct"], "shim": LOG_DIGESTS["core_shim"]},
+                "observed_log_digests": (
+                    {"direct": observed_log_digests["core_direct"],
+                     "shim": observed_log_digests["core_shim"]}
+                    if observed_log_digests else {}
+                ),
                 "fit_or_prediction_evidence": "NONE",
             },
             {
@@ -236,7 +252,12 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
                 "adapter_initialization_status": "BLOCKED_AMLB_COMPATIBILITY_AND_SKLEARN_API",
                 "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
                 "production_runner_status": "BLOCKED_COMPATIBILITY_PATCH_NOT_APPLIED",
-                "observed_log_digests": {"direct": LOG_DIGESTS["tuned_direct"], "sctypes": LOG_DIGESTS["tuned_sctypes"], "both": LOG_DIGESTS["tuned_both"]},
+                "observed_log_digests": (
+                    {"direct": observed_log_digests["tuned_direct"],
+                     "sctypes": observed_log_digests["tuned_sctypes"],
+                     "both": observed_log_digests["tuned_both"]}
+                    if observed_log_digests else {}
+                ),
                 "fit_or_prediction_evidence": "NONE",
             },
         ],
@@ -259,11 +280,46 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
     return payload
 
 
-def verify_runtime_log_artifacts() -> None:
+def inspect_runtime_log_artifacts() -> dict[str, object]:
+    """Report log custody without turning absent ignored artifacts into claims.
+
+    Runtime logs are deliberately kept outside Git.  A missing log therefore
+    means the import-only observation is unavailable, not that the observation
+    passed.  A changed log remains an integrity error because it contradicts
+    the historical digest pinned by this contract.
+    """
+    missing: list[str] = []
+    changed: list[str] = []
     for key, relative_path in LOG_PATHS.items():
         path = ROOT / relative_path
-        if not path.is_file() or _sha256(path) != LOG_DIGESTS[key]:
-            _fail(f"runtime qualification log missing or changed: {key}")
+        if not path.is_file():
+            missing.append(key)
+        elif _sha256(path) != LOG_DIGESTS[key]:
+            changed.append(key)
+    if changed:
+        status = "INVALID_CUSTODY_ARTIFACTS"
+    elif missing:
+        status = "MISSING_CUSTODY_ARTIFACTS"
+    else:
+        status = "VERIFIED"
+    return {
+        "status": status,
+        "missing": sorted(missing),
+        "changed": sorted(changed),
+    }
+
+
+def verify_runtime_log_artifacts() -> dict[str, object]:
+    """Verify runtime log custody and return an explicit evidence status.
+
+    Missing ignored logs are an evidence blocker and are represented in the
+    manifest.  Changed logs still fail closed because their historical claims
+    cannot be trusted.
+    """
+    status = inspect_runtime_log_artifacts()
+    if status["changed"]:
+        _fail("runtime qualification logs changed: " + ", ".join(status["changed"]))
+    return status
 
 
 def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dict[str, object]:
@@ -286,7 +342,20 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
         row = next((item for item in manifest.get("environments", []) if isinstance(item, dict) and item.get("comparator") == comparator), None)
         if row is None or row.get("runner_closure") != identity or row.get("fit_or_prediction_evidence") != "NONE":
             _fail(f"runtime environment identity mismatch: {comparator}")
-    verify_runtime_log_artifacts()
+    log_evidence = verify_runtime_log_artifacts()
+    if manifest.get("runtime_log_evidence") != log_evidence:
+        _fail("runtime log custody status differs from observed evidence")
+    expected_status = (
+        "BLOCKED_RUNTIME_EVIDENCE_MISSING"
+        if log_evidence["status"] == "MISSING_CUSTODY_ARTIFACTS"
+        else "BLOCKED_RUNTIME_CAPABILITY"
+    )
+    if manifest.get("qualification_status") != expected_status:
+        _fail("runtime qualification status does not reflect log custody")
+    if log_evidence["status"] != "VERIFIED":
+        for environment in manifest.get("environments", []):
+            if isinstance(environment, dict) and environment.get("observed_log_digests"):
+                _fail("missing runtime logs cannot retain observed log digests")
     return json.loads(json.dumps(manifest, sort_keys=True))
 
 
@@ -354,5 +423,6 @@ __all__ = [
     "LOG_DIGESTS", "LOG_PATHS", "PROTECTED_SCHEMA", "RUNNER_CLOSURES", "SCHEMA", "SMOKE_SCHEMA",
     "build_credit_g_smoke_plan", "build_protected_execution_preflight", "build_runtime_qualification_manifest",
     "verify_credit_g_smoke_plan", "verify_protected_execution_preflight", "verify_record_digest",
-    "verify_runtime_log_artifacts", "verify_runtime_qualification_manifest",
+    "inspect_runtime_log_artifacts", "verify_runtime_log_artifacts",
+    "verify_runtime_qualification_manifest",
 ]
