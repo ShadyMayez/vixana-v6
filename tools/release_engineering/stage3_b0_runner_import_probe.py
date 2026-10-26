@@ -1,4 +1,4 @@
-"""Regenerate five no-data import observations from pinned B0 runner inputs.
+"""Regenerate no-data import observations from pinned B0 runner inputs.
 
 The probes run only imports in unprivileged, network-isolated processes. They
 never load benchmark data or invoke fit, predict, worker, or scoring APIs.
@@ -43,6 +43,7 @@ RUNNERS = {
     },
 }
 LOGS = {
+    "core_production": ("VIXANA_CORE", "core_production"),
     "core_direct": ("VIXANA_CORE", "core_direct"),
     "core_shim": ("VIXANA_CORE", "core_shim"),
     "tuned_direct": ("TUNED_RF", "tuned_direct"),
@@ -50,6 +51,7 @@ LOGS = {
     "tuned_both": ("TUNED_RF", "tuned_both"),
 }
 EXPECTED = {
+    "core_production": ("IMPORT_FAILED", "ModuleNotFoundError", "rfc8785"),
     "core_direct": ("IMPORT_FAILED", "AttributeError", "np.sctypes"),
     "core_shim": ("IMPORTS_SUCCEEDED", None, None),
     "tuned_direct": ("IMPORT_FAILED", "AttributeError", "np.sctypes"),
@@ -162,8 +164,15 @@ result["candidate_adapter_source_sha256"]=hashlib.sha256(adapter_path.read_bytes
 result["candidate_adapter_source_matches_manifest"]=result["candidate_adapter_source_sha256"]==manifest["adapter_source_sha256"]
 try:
  import numpy as np
- if mode in ("core_shim","tuned_sctypes","tuned_both"):
-  if mode=="core_shim":
+ if mode in ("core_production","core_shim","tuned_sctypes","tuned_both"):
+  if mode=="core_production":
+   sys.path.insert(0,str(root))
+   from backend.automl.v6.v6_mainline import V6MainlineOrchestrator
+   result["production_mainline_imported"]=V6MainlineOrchestrator.__name__=="V6MainlineOrchestrator"
+   result["openml_imported_by_production_mainline"]=any(name=="openml" or name.startswith("openml.") for name in sys.modules)
+   if not result["production_mainline_imported"] or result["openml_imported_by_production_mainline"]:
+    raise RuntimeError("production Mainline import did not meet the OpenML-free startup contract")
+  elif mode=="core_shim":
    stub=types.ModuleType("tools.release_engineering.stage3_benchmark_readiness")
    class BenchmarkContractError(Exception): pass
    stub.BenchmarkContractError=BenchmarkContractError
@@ -188,7 +197,7 @@ try:
    if mode=="tuned_both":
     sys.path.insert(0,str(source/"frameworks/TunedRandomForest"))
     import custom_validate
-  if mode=="core_shim": pass
+  if mode in ("core_production","core_shim"): pass
  else:
   import openml
  result["openml_version"]=importlib.metadata.version("openml")
@@ -198,6 +207,9 @@ except BaseException as exc:
  result["exception_type"]=type(exc).__name__
  result["exception_message"]=str(exc)
  result["traceback"]=traceback.format_exc()
+ if mode=="core_production":
+  result["production_mainline_imported"]=False
+  result["openml_imported_by_production_mainline"]=any(name=="openml" or name.startswith("openml.") for name in sys.modules)
 print(json.dumps(result,sort_keys=True,separators=(",",":")))
 '''
 
@@ -310,8 +322,16 @@ def inspect_runner_import_observations(*, repo_root: Path = ROOT) -> dict[str, o
             continue
         comparator, mode = LOGS[key]
         expected_outcome, expected_type, expected_fragment = EXPECTED[key]
+        production_contract_failed = (
+            key == "core_production"
+            and (log.get("production_mainline_imported") is not False
+                 or log.get("openml_imported_by_production_mainline") is not False
+                 or log.get("exception_type") != "ModuleNotFoundError"
+                 or "rfc8785" not in log.get("exception_message", ""))
+        )
         if (log.get("comparator") != comparator or log.get("mode") != mode
                 or log.get("outcome") != expected_outcome
+                or production_contract_failed
                 or (expected_type and log.get("exception_type") != expected_type)
                 or (expected_fragment and expected_fragment not in log.get("exception_message", ""))
                 or log.get("network_access") != "BLOCKED_BY_UNSHARED_NAMESPACE"

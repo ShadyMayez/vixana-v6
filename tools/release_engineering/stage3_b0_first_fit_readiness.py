@@ -26,7 +26,7 @@ RUNTIME_QUALIFICATION_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_runtime_qualif
 LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
-RUNTIME_QUALIFICATION_DIGEST = "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d"
+RUNTIME_QUALIFICATION_DIGEST = "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4"
 TASKS = {
     168757: {"dataset_id": 31, "name": "credit-g", "metric": "roc_auc", "direction": "MAXIMIZE"},
     7593: {"dataset_id": 1596, "name": "covertype", "metric": "log_loss", "direction": "MINIMIZE"},
@@ -272,13 +272,16 @@ def build_first_fit_preflight(*, feature_metadata: dict | None = None, approvals
             and isinstance(runner_imports, dict)
             and runner_imports.get("status") == "VERIFIED"):
         runtime_message = (
-            "fresh no-data imports verify the Core scoped OpenML shim, but direct OpenML import still fails on NumPy sctypes; "
-            "the Tuned RF compatibility probes stop at missing pip in the exact locked runner closure, so adapter and objective "
-            "initialization remain untested; the Core adapter also differs from its candidate source pin"
+            "the current Mainline imports successfully without data or fit under the separately locked 25-package Core "
+            "execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production "
+            "import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, "
+            "and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim "
+            "succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB "
+            "pip import, absent from its exact 32-package closure."
         )
     elif runtime["qualification_status"] == "BLOCKED_RUNTIME_EVIDENCE_MISSING":
         runtime_message = (
-            "runtime qualification is blocked because the five import-only log custody artifacts are missing; "
+            "runtime qualification is blocked because import-only log custody artifacts are missing; "
             "production runner initialization and objective-flow evidence are not verified"
         )
     else:

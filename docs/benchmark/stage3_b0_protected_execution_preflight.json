@@ -1,5 +1,5 @@
 {
-  "base_preflight_digest": "3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f",
+  "base_preflight_digest": "37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281",
   "checks": [
     {
       "code": "GATE6_AUTHORIZATION",
@@ -8,7 +8,7 @@
     },
     {
       "code": "RESOURCE_ENFORCEMENT",
-      "detail": "smoke budget is proposed; no registered Gate 6 policy or worker observation exists",
+      "detail": "protected controller enablement is implemented and synthetically tested; no host delegation/readback qualification, registered Gate 6 policy, or worker observation exists",
       "status": "BLOCKED"
     },
     {
@@ -32,7 +32,20 @@
       "status": "DEFERRED"
     }
   ],
-  "digest": "26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139",
+  "delegated_controller_contract": {
+    "evidence_status": "SYNTHETIC_CONTRACT_TESTED_HOST_UNQUALIFIED",
+    "host_qualified": false,
+    "physical_fit_authority": 0,
+    "protected_enablement": [
+      "cpu",
+      "memory",
+      "pids"
+    ],
+    "source_sha256": "f58f2f96574deb56db52a9414fd0fa899d535a9e54438ecdd31a91750925c2af",
+    "test_source_sha256": "cd6f3522c813208b9942ddecc8660c1f7505b42c879462984b343aecab36767f",
+    "unprotected_behavior": "FAIL_CLOSED_WITHOUT_PARENT_MUTATION"
+  },
+  "digest": "efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "future_path": [
     {
@@ -74,10 +87,11 @@
     "core_adapter": true,
     "dataset_admission_and_custody": true,
     "independent_scoring_and_custody": true,
-    "protected_execution_authority": true
+    "protected_execution_authority": true,
+    "protected_resource_boundary": true
   },
   "physical_fit_authority": 0,
-  "runtime_qualification_digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+  "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
   "schema": "vixana.stage3.b0-protected-execution-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
   "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",

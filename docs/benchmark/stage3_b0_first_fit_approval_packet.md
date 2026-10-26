@@ -9,7 +9,7 @@ reviewer. It does not grant dataset admission, protected execution authority,
 or permission to run a fit. The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
 Its current digest is
-`3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f`.
+`37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`.
 
 ## 1. Verified evidence and source identity
 
@@ -151,35 +151,42 @@ paired prediction custody and independent scoring under the selected builds,
 formal admission of every task, and a separate protected authorization for the
 full predeclared slot matrix.
 
-## 10. First-fit runtime qualification closure
+## 10. Current first-fit runtime qualification
 
-The five historical logs remain absent from this checkout. Fresh import-only
-replacement observations were generated on 2026-10-26 from the pinned CPython
-3.11.15 runner closures, with network isolation. The two source-built runner
-wheels were independently rebuilt twice and matched their recorded hashes;
-the pylocks and package versions were left unchanged. The fresh results are
-custodied in [runner import observations](stage3_b0_runner_import_observations.json),
-digest `83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699`.
+The five historical logs remain absent from this checkout. Six fresh
+import-only observations were custodied on 2026-10-26 under no-network
+bubblewrap processes. Both source-built OpenML/liac-arff runner wheels were
+rebuilt twice with matching recorded hashes; the pylocks and package versions
+remain unchanged. The current [runner import observations](stage3_b0_runner_import_observations.json)
+have digest `56408be620bb3820223e76a80c3f95d1c13a71e39264d16a315acb3332fd46a8`.
 
-Core direct OpenML import fails on removed `np.sctypes`, while the existing
-scoped shim imports OpenML 0.13.1 and restores NumPy state. Tuned RF direct
-OpenML import fails on `np.sctypes`; both Tuned RF shim probes stop at
-`ModuleNotFoundError: pip`, because `pip` is absent from the exact pinned
-32-package runner closure. Adapter initialization and objective flow were not
-reached. The Tuned RF adapter source was restored from its manifest-pinned AMLB
-commit and its SHA-256 matches. The current Core adapter source differs from
-its candidate manifest hash, so Core runtime qualification does not bind to the
-current adapter. No dataset, worker, fit, prediction, or scientific objective
-was accessed or run in this milestone.
+The current `V6MainlineOrchestrator` imports successfully without OpenML under
+the separate, exact 25-package `core_execution` lock. This is module-startup
+evidence only. The 44-package comparator runner is a narrower, distinct scope
+and fails at missing `rfc8785`; the two scopes have not been silently merged.
+The Mainline source hash differs from the frozen Core candidate pin because
+committed production Gate 6 handoff and custody changes evolved after that
+snapshot. Preserve the historical pin and review a new candidate identity; see
+[Core source identity reconciliation](stage3_b0_core_source_identity_review.md)
+and the [Core Mainline import observation](stage3_b0_core_mainline_import_observation.json).
 
-The compact machine-readable records are:
+The separate OpenML loader diagnostic still fails direct import on removed
+`np.sctypes`; its scoped compatibility shim imports and restores NumPy state.
+It is not injected into production Mainline. Tuned RF's pinned AMLB source
+eagerly imports `pip`, which is absent from the exact 32-package closure, even
+though the pinned source has no `pip_install()` callers. The proposed
+fail-closed no-pip patch is review-only and has not been applied; Tuned RF
+adapter initialization and objective flow are unverified. No dataset content,
+worker, fit, prediction, or scientific objective was accessed or run.
 
-- [runtime qualification](stage3_b0_runtime_qualification.json), digest
-  `a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d`;
-- [exact credit-g smoke plan](stage3_b0_credit_g_engineering_smoke.json), digest
-  `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`;
-- [protected execution preflight](stage3_b0_protected_execution_preflight.json),
-  digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
+Current records: runtime qualification digest
+`39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4`;
+first-fit preflight digest
+`37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`;
+protected execution preflight digest
+`efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0`.
+The first-fit smoke-plan digest remains
+`629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
 
 ## 11. Direct Gate 6 host probe follow-up
 
@@ -215,7 +222,7 @@ workload authorization, protected custody, genuine held-out predictions,
 independent scoring, and runtime receipts remain unresolved. Native Fedora and
 SELinux qualification remains a separate deferred Stage 2 boundary.
 
-## 11. Core first-fit execution-path completion
+## 12. Core first-fit execution-path completion
 
 The Core-only bridge now binds a complete no-fit source contract and synthetic custody rehearsal.
 The bridge binds the exact credit-g smoke-plan digest

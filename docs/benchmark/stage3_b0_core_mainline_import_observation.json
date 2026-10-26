@@ -1,0 +1,29 @@
+{
+  "dataset_content_access": false,
+  "digest": "3e53ca8686e922b78aca8a708eea6d1672b7a143139bf47b6b18b5bdfba50baf",
+  "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
+  "fit_called": false,
+  "frozen_candidate_source_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
+  "mainline_source_path": "backend/automl/v6/v6_mainline.py",
+  "mainline_source_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+  "network_access": "BLOCKED_BY_UNSHARED_NAMESPACE",
+  "observation_log": "artifacts/stage3_b0_runtime_qualification_20261026/logs/core_execution_mainline.log",
+  "observation_log_sha256": "7bdfb12f317c8e2dd7e843aaf60115840810fd0a7f01b5c814785c8db6e2a1d2",
+  "physical_fit_authority": 0,
+  "prediction_generated": false,
+  "probe_source_path": "tools/release_engineering/stage3_b0_core_mainline_import_probe.py",
+  "probe_source_sha256": "6bbb0067a35d55c744ea55a801831ad0213ec63407be3509e421445b54c1f200",
+  "schema": "vixana.stage3.b0-core-mainline-import-only/1",
+  "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
+  "scope_lock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300",
+  "scope_manifest_sha256": "9f0268d571e545243c67fd0bb6f33e3b69c23aa37462683a91e8d9c609168426",
+  "scope_package_count": 25,
+  "scope_target": {
+    "implementation": "CPython",
+    "platform": "manylinux_2_28_x86_64",
+    "python": "3.11.15"
+  },
+  "source_pin_status": "SOURCE_DRIFT_REQUIRES_REVIEW",
+  "status": "MAINLINE_IMPORT_PASS_NO_DATA_NO_FIT_SOURCE_PIN_REVIEW_REQUIRED",
+  "worker_launched": false
+}

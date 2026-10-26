@@ -43,12 +43,20 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(manifest["candidate_adapter_source_evidence"]["VIXANA_CORE"]["status"], "SOURCE_CHANGED")
         self.assertEqual(manifest["candidate_adapter_source_evidence"]["TUNED_RF"]["status"], "MATCH")
         self.assertEqual(manifest["fresh_runner_import_evidence"]["status"], "VERIFIED")
+        self.assertEqual(manifest["core_mainline_import_evidence"]["status"], "VERIFIED_IMPORT_ONLY")
+        self.assertEqual(manifest["environments"][0]["production_runner_status"],
+                         "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_SOURCE_PIN_DRIFT")
         self.assertEqual(manifest["historical_runtime_log_evidence"]["status"], "MISSING_HISTORICAL_ARTIFACTS")
 
     def test_fresh_runner_imports_record_exact_blockers_without_fit(self):
         evidence = runner_probe.inspect_runner_import_observations()
         self.assertEqual(evidence["status"], "VERIFIED")
         self.assertEqual(set(evidence["log_digests"]), set(runner_probe.LOGS))
+        self.assertEqual(evidence["outcomes"]["core_production"]["outcome"], "IMPORT_FAILED")
+        production_log = json.loads((runner_probe.ROOT / runner_probe.OUTPUT_DIR / "core_production.log").read_text())
+        self.assertFalse(production_log["production_mainline_imported"])
+        self.assertFalse(production_log["openml_imported_by_production_mainline"])
+        self.assertIn("rfc8785", evidence["outcomes"]["core_production"]["exception_message"])
         self.assertEqual(evidence["outcomes"]["core_shim"]["outcome"], "IMPORTS_SUCCEEDED")
         self.assertEqual(evidence["outcomes"]["tuned_sctypes"]["exception_message"], "No module named 'pip'")
         self.assertEqual(evidence["outcomes"]["tuned_both"]["exception_message"], "No module named 'pip'")
@@ -169,7 +177,10 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(manifest["physical_fit_authority"], 0)
         self.assertFalse(manifest["worker_launch_allowed"])
         self.assertEqual(len(manifest["environments"]), 2)
-        self.assertEqual(manifest["environments"][0]["shim_import_status"], "PASS_IMPORT_ONLY")
+        self.assertEqual(
+            manifest["environments"][0]["shim_import_status"],
+            "OPENML_LOADER_PASS_IMPORT_ONLY_SCOPED_STATE_RESTORED",
+        )
         self.assertEqual(manifest["environments"][1]["production_runner_status"], "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_AND_COMPATIBILITY_PATCH_NOT_APPLIED")
         self.assertEqual(manifest["no_fit_attestation"]["predictions_generated"], False)
 

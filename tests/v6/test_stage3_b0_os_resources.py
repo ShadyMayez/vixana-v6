@@ -75,6 +75,49 @@ def _pids_policy(limit: int):
     )
 
 
+def test_delegated_controller_enablement_is_scoped_and_read_back(tmp_path: Path, monkeypatch):
+    parent = tmp_path / "delegated"
+    parent.mkdir()
+    (parent / "cgroup.controllers").write_text("cpu memory pids cpuset")
+    (parent / "cgroup.subtree_control").write_text("memory")
+    requested = []
+
+    def emulate_kernel_write(path: Path, value: str) -> None:
+        requested.append((path, value))
+        enabled = set(path.read_text().split())
+        enabled.update(token[1:] for token in value.split() if token.startswith("+"))
+        path.write_text(" ".join(sorted(enabled)))
+
+    monkeypatch.setattr(os_resources, "_write_control", emulate_kernel_write)
+    enabled = os_resources._ensure_delegated_controllers(parent, enable_missing=True)
+    assert enabled == frozenset({"cpu", "memory", "pids"})
+    assert requested == [(parent / "cgroup.subtree_control", "+cpu +pids")]
+
+
+def test_delegated_controller_enablement_fails_closed_without_authority_or_availability(
+    tmp_path: Path, monkeypatch,
+):
+    parent = tmp_path / "delegated"
+    parent.mkdir()
+    (parent / "cgroup.controllers").write_text("cpu memory pids")
+    (parent / "cgroup.subtree_control").write_text("")
+    with pytest.raises(ResourceBoundaryUnavailable, match="available but not enabled"):
+        os_resources._ensure_delegated_controllers(parent, enable_missing=False)
+
+    (parent / "cgroup.controllers").write_text("cpu memory")
+    with pytest.raises(ResourceBoundaryUnavailable, match="not available"):
+        os_resources._ensure_delegated_controllers(parent, enable_missing=True)
+
+    (parent / "cgroup.controllers").write_text("cpu memory pids")
+
+    def reject_kernel_write(_path: Path, _value: str) -> None:
+        raise PermissionError("synthetic delegated write rejection")
+
+    monkeypatch.setattr(os_resources, "_write_control", reject_kernel_write)
+    with pytest.raises(ResourceBoundaryUnavailable, match="empty manager parent"):
+        os_resources._ensure_delegated_controllers(parent, enable_missing=True)
+
+
 def _run_gated_no_fit(boundary: CgroupV2Attempt, code: str) -> tuple[int, str, dict[str, int | str]]:
     read_fd, write_fd = os.pipe()
     gate = ("import os,sys; fd=int(sys.argv[1]); os.read(fd,1); os.close(fd); "

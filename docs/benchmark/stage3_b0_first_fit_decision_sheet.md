@@ -25,9 +25,9 @@ These are recommendations for independent Science review, not approvals.
 3. Formal rights/admission authority for credit-g before any content access.
 4. Registered Gate 6 resource policy and protected execution authority for the
    named task, comparator, fold, and budget.
-5. Tuned RF bootstrap and compatibility decision after the fresh import probes
-   stop because the pinned runner closure does not contain `pip`; no unreviewed
-   dependency or compatibility change.
+5. Reconcile the current Core source with the frozen candidate identity;
+   complete a pinned production import closure; review Tuned RF bootstrap
+   changes separately and keep runtime package installation disabled.
 
 ## Exact engineering-smoke request
 
@@ -68,26 +68,43 @@ attempt** through the existing custody → worker → adapter → held-out predi
 - Runtime evidence: the five historical logs from 20261025c/20261025d remain
   absent. Fresh replacements were generated on 2026-10-26 in
   `artifacts/stage3_b0_runtime_qualification_20261026/logs/`; report digest
-  `83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699`.
-  All five imports ran with a no-network bubblewrap namespace against CPython
+  is recorded in `stage3_b0_runner_import_observations.json`. Six import probes
+  ran with a no-network bubblewrap namespace against CPython
   3.11.15. The 44-package Core and 32-package Tuned RF runner closures match
   their pinned package versions; OpenML 0.13.1 and liac-arff 2.5.0 were rebuilt
   twice from their pinned source archives and both wheel hashes matched the
   source-build record. The pinned pylocks and manifests were not changed.
-- Fresh outcomes: Core direct OpenML import fails at removed `np.sctypes`; the
-  existing scoped Core shim imports OpenML 0.13.1 and restores NumPy state.
+- Fresh outcomes: Mainline imports successfully in a no-network bubblewrap
+  process under the existing 25-package `core_execution` lock, with no OpenML
+  import, data access, fit, prediction, or worker. The separate 44-package
+  comparator runner remains too narrow for Mainline: its import probe stops
+  at missing `rfc8785`. Bind the correct full scope into a newly reviewed Core
+  source candidate before runtime claims or execution. The OpenML loader
+  diagnostic separately fails direct import at removed `np.sctypes`; its
+  scoped compatibility importer succeeds and restores NumPy state. See
+  [`stage3_b0_core_mainline_import_observation.json`](stage3_b0_core_mainline_import_observation.json).
   Tuned RF direct import also fails at `np.sctypes`. Its `sctypes` and
   `sctypes` plus `np.NaN` probes both stop earlier than the historical claims:
   AMLB import requires `pip`, which is absent from the pinned 32-package
   runner closure. The tested Tuned RF adapter itself was restored byte-for-byte
   from AMLB commit `73823c55d8674761aab25520a75cbeea065ca124` and matches its
-  manifest hash. No objective flow, adapter initialization, data access,
+  manifest hash. AMLB's pinned `amlb/utils/modules.py` eagerly imports pip
+  although `pip_install()` has no callers in the pinned source tree. The
+  exact fail-closed proposal is
+  [`stage3_b0_tuned_rf_no_pip_bootstrap.patch`](stage3_b0_tuned_rf_no_pip_bootstrap.patch),
+  SHA-256 `88ae2f0e032886553813eea9d23ff99c23fcb83bf3d93eec1845d07429383b37`;
+  it is not applied to the source snapshot and does not qualify Tuned RF.
+  No objective flow, successful adapter initialization, data access,
   prediction, worker, or fit was attempted.
-- Source identity: the current Core adapter hash is
+- Source identity: frozen candidate snapshot commit
+  `88614807c1b4deda62b6d312170715924f0bbc6f` contains the pinned source hash
+  exactly. The current Core adapter hash is
   `6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca`, while
   its candidate manifest pins `3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d`.
-  That Core candidate must be reconciled and requalified before runtime claims
-  apply to the current source.
+  The drift follows committed production Gate 6 handoff and protected-worker
+  changes; it is intentional evolution, not accidental corruption. Keep the
+  historical candidate pin unchanged. Review and approve a new candidate
+  identity before making runtime claims about current Mainline.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
   owner, protected host qualification, and Gate 6 authorization. The proposed
   smoke still includes both comparators; owner and Science must decide whether
@@ -99,17 +116,42 @@ attempt** through the existing custody → worker → adapter → held-out predi
   controls and ancestor/sibling write rejection were not reached; raw host logs
   are not in custody. Owner/security must resolve delegation and authorize any
   revised probe before protected execution can be qualified.
-- Final preflight: `stage3_b0_core_first_fit_final_preflight.json`, digest
-  `c2fbf3fc81f49a6be5307f0c44fc62d2886b43fa75458ad4ed07628ab1692c45`.
+- Gate 6 software update: the protected boundary now enables only available,
+  missing `cpu`, `memory`, and `pids` controllers in the exact protected
+  delegated parent and requires readback. Unprotected construction performs
+  no parent write. Temporary-file regression tests pass; this does not emulate
+  kernel cgroup behavior or qualify the host. Owner/security review packet:
+  [`stage3_b0_gate6_delegated_controller_review.md`](stage3_b0_gate6_delegated_controller_review.md).
 
+## First-fit route decision
+
+- **Option A — Core plus Tuned RF:** retains the currently proposed smoke
+  scope. It retains Core source identity review, package-scope binding and
+  objective-flow qualification, protected-host qualification, admission,
+  Gate 6 registration, and Owner/Science decisions, plus Tuned RF's eager pip
+  bootstrap and compatibility qualification.
+- **Option B — Core only:** could remove Tuned RF bootstrap work and shorten
+  the engineering smoke, but only if Owner and independent Science explicitly
+  approve the narrowed comparator scope. It retains all Core, host, admission,
+  authorization, custody, and scoring blockers. Mainline imports under the
+  existing `core_execution` scope, but the current candidate source identity
+  and objective flow remain unqualified.
+- **Recommendation:** ask Owner and Science to decide whether B is an approved
+  engineering-smoke scope while Core's full production closure and source
+  identity are prepared. Do not rewrite the machine-readable plan or drop
+  Tuned RF before that decision. Neither route authorizes scientific B0.
 ## Current runtime records
 
 - Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
-  `a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d`.
+  `39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4`.
 - First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
-  `3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f`.
+  `37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`.
 - Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
-  digest `26287cbc2a060a7db66717a97b78f7c3a4ba86bddd32eddea4d16b7c98128139`.
+  digest `efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0`.
+- The earlier bridge preflight is preserved at digest
+  `482746b122642429ebb5006c47eb5faac0bbfc21d2db4b2c9adb79ac690bf25f` as
+  historical evidence. Its embedded protected-resource source hash predates
+  the controller fix; it is not the active current preflight.
 
 The source-level Gate 6 bridge exists, but the proposed resource policy, root
 seed, protected host boundary, rights/admission, Science and owner approvals,

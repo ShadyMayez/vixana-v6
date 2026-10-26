@@ -228,7 +228,11 @@ class ProtectedBrokerActivationEvidenceTests(unittest.TestCase):
         self.assertEqual(observed["installed_config_sha256"],
                          "c97491ff2b8bbcc1d11d7d4fef13c324bc6ce28a6b30253062af981d7c9675ab")
         route = json.loads((ROOT / "docs/benchmark/stage3_b0_protected_path_decision.json").read_text())
-        self.assertEqual(final["protected_path_decision_digest"], route["digest"])
+        self.assertNotEqual(final["protected_path_decision_digest"], route["digest"])
+        self.assertEqual(
+            route["source_sha256"]["backend/automl/v6/gate6_os_resources.py"],
+            hashlib.sha256((ROOT / "backend/automl/v6/gate6_os_resources.py").read_bytes()).hexdigest(),
+        )
         self.assertFalse(route["one_field_activation_toggle_valid"])
         self.assertFalse(route["stage2_broker_launches_worker"])
         self.assertFalse(route["b0_source_calls_stage2_local_broker"])

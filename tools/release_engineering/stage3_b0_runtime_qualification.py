@@ -26,6 +26,9 @@ from tools.release_engineering.stage3_b0_candidate_import_probe import (
 from tools.release_engineering.stage3_b0_runner_import_probe import (
     inspect_runner_import_observations,
 )
+from tools.release_engineering.stage3_b0_core_mainline_import_probe import (
+    inspect_observation as inspect_core_mainline_import_observation,
+)
 from tools.release_engineering.stage3_benchmark_readiness import BenchmarkContractError
 
 
@@ -66,11 +69,12 @@ HISTORICAL_LOG_PATHS = {
     "tuned_both": "artifacts/stage3_b0_runtime_qualification_20261025d/logs/tuned_both.log",
 }
 LOG_DIGESTS = {
-    "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+    "core_production": "af6e95f56494e0219e366ed23229d667c321f769f18de581dc4591c172fb8a3f",
+    "core_direct": "5e750a54ead00b633b9b442ae99c8a4c1b7a1eccb60e59ccac4d029c854d43f1",
     "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
-    "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
-    "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53",
-    "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
+    "tuned_direct": "425b05d16dc674af97f92af3afa1ed7c5bbacdeb975f427370f0868c8ba72bcf",
+    "tuned_sctypes": "1cebdf829cb61ad06f257e01d34a71d5f7dfb2de5964b262d6e3e88490d6c13d",
+    "tuned_both": "0cada8b6b65e7b1872434b344073b8a9c91d80de12f6fb3a1801cd29a88c0664",
 }
 LOG_PATHS = {
     key: f"artifacts/stage3_b0_runtime_qualification_20261026/logs/{key}.log"
@@ -221,9 +225,14 @@ def verify_credit_g_smoke_plan(plan: Mapping[str, object]) -> dict[str, object]:
 
 def build_runtime_qualification_manifest() -> dict[str, object]:
     """Build the selected-build capability record from observed no-fit logs."""
+    tuned_bootstrap_patch = ROOT / "docs/benchmark/stage3_b0_tuned_rf_no_pip_bootstrap.patch"
+    if (not tuned_bootstrap_patch.is_file()
+            or _sha256(tuned_bootstrap_patch) != "88ae2f0e032886553813eea9d23ff99c23fcb83bf3d93eec1845d07429383b37"):
+        _fail("Tuned RF no-pip review patch is missing or changed")
     log_evidence = inspect_runtime_log_artifacts()
     historical_log_evidence = inspect_historical_runtime_log_artifacts()
     runner_import_evidence = inspect_runner_import_observations()
+    core_mainline_import_evidence = inspect_core_mainline_import_observation()
     candidate_import_evidence = inspect_candidate_import_observations()
     adapter_source_evidence = inspect_candidate_adapter_sources()
     observed_log_digests = (
@@ -258,11 +267,14 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
         "source_identity": {
             "runner_readiness_sha256": "86d2c4c47c63819e6a2de607c0a82543d783759fec2767f7056aa570b5691c00",
             "compatibility_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
+            "tuned_rf_no_pip_bootstrap_review_patch_sha256": "88ae2f0e032886553813eea9d23ff99c23fcb83bf3d93eec1845d07429383b37",
+            "tuned_rf_no_pip_bootstrap_patch_status": "REVIEW_PROPOSAL_NOT_APPLIED",
             "amlb_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
         },
         "runtime_log_evidence": log_evidence,
         "historical_runtime_log_evidence": historical_log_evidence,
         "fresh_runner_import_evidence": runner_import_evidence,
+        "core_mainline_import_evidence": core_mainline_import_evidence,
         "candidate_library_import_evidence": candidate_import_evidence,
         "candidate_adapter_source_evidence": adapter_source_evidence,
         "environments": [
@@ -271,15 +283,16 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
                 "runner_closure": RUNNER_CLOSURES["VIXANA_CORE"],
                 "target": {"python": "CPython 3.11.15", "platform": "manylinux_2_28 x86_64"},
                 "framework_versions": {"numpy": "2.3.5", "scikit_learn": "1.8.0", "catboost": "1.2.10"},
-                "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
-                "shim_import_status": "PASS_IMPORT_ONLY",
-                "native_package_status": "PASS_WITH_STARTUP_SHIM",
-                "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
+                "direct_import_status": "OPENML_LOADER_BLOCKED_NUMPY_SCTYPES_REMOVED",
+                "shim_import_status": "OPENML_LOADER_PASS_IMPORT_ONLY_SCOPED_STATE_RESTORED",
+                "native_package_status": "PASS_MODELING_LIBRARY_IMPORT_ONLY",
+                "adapter_initialization_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_ADAPTER_OBJECTIVE_UNVERIFIED",
                 "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
-                "production_runner_status": "BLOCKED_SCOPED_SHIM_NOT_PRODUCTION_APPLIED_AND_SOURCE_PIN_STALE",
+                "production_runner_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_SOURCE_PIN_DRIFT",
                 "observed_log_digests": (
                     {"direct": observed_log_digests["core_direct"],
-                     "shim": observed_log_digests["core_shim"]}
+                     "shim": observed_log_digests["core_shim"],
+                     "production_mainline": observed_log_digests["core_production"]}
                     if observed_log_digests else {}
                 ),
                 "fit_or_prediction_evidence": "NONE",
@@ -313,10 +326,10 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
             "synthetic_stub_only": True,
         },
         "remaining_blockers": [
-            "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
-            "TUNED_RF_RUNNER_BOOTSTRAP_PIP_DEPENDENCY_PIN_AND_COMPATIBILITY_DECISION",
+            "CORE_SOURCE_PIN_REVIEW_AND_OBJECTIVE_FLOW_REQUALIFICATION",
+            "TUNED_RF_EAGER_PIP_BOOTSTRAP_PATCH_REQUIRES_REVIEW_AND_IMPORT_REQUALIFICATION",
             "CORE_ADAPTER_SOURCE_PIN_RECONCILIATION",
-            "PROTECTED_GATE6_AUTHORIZATION_AND_RESOURCE_POLICY",
+            "PROTECTED_GATE6_AUTHORIZATION_RESOURCE_POLICY_AND_HOST_QUALIFICATION",
             "FORMAL_DATASET_ADMISSION",
         ],
     }
@@ -402,10 +415,14 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
     if manifest.get("historical_runtime_log_evidence") != inspect_historical_runtime_log_artifacts():
         _fail("historical runtime log custody status differs from observed evidence")
     runner_import_evidence = inspect_runner_import_observations()
+    core_mainline_import_evidence = inspect_core_mainline_import_observation()
     if manifest.get("fresh_runner_import_evidence") != runner_import_evidence:
         _fail("fresh runner import evidence differs from current custody")
     if runner_import_evidence["status"] == "INVALID_CUSTODY_ARTIFACTS":
         _fail("fresh runner import evidence has invalid custody")
+    if (manifest.get("core_mainline_import_evidence") != core_mainline_import_evidence
+            or core_mainline_import_evidence.get("status") != "VERIFIED_IMPORT_ONLY"):
+        _fail("Core Mainline import-only evidence differs from current custody")
     candidate_import_evidence = inspect_candidate_import_observations()
     if manifest.get("candidate_library_import_evidence") != candidate_import_evidence:
         _fail("candidate library import evidence differs from current custody")
@@ -438,8 +455,11 @@ def build_protected_execution_preflight() -> dict[str, object]:
         "authorized_worker": "backend/automl/v6/gate6_worker.py",
         "core_adapter": "tools/release_engineering/stage3_b0_core_adapter.py",
         "independent_scoring_and_custody": "tools/release_engineering/stage3_b0_prediction_custody.py",
+        "protected_resource_boundary": "backend/automl/v6/gate6_os_resources.py",
     }
     path_status = {name: (ROOT / relative).is_file() for name, relative in paths.items()}
+    resource_source = ROOT / paths["protected_resource_boundary"]
+    resource_tests = ROOT / "tests/v6/test_stage3_b0_os_resources.py"
     payload: dict[str, object] = {
         "schema": PROTECTED_SCHEMA,
         "status": "BLOCKED_PROTECTED_EXECUTION_NOT_AUTHORIZED",
@@ -450,6 +470,15 @@ def build_protected_execution_preflight() -> dict[str, object]:
         "runtime_qualification_digest": runtime["digest"],
         "base_preflight_digest": base["digest"],
         "path_presence": path_status,
+        "delegated_controller_contract": {
+            "source_sha256": _sha256(resource_source),
+            "test_source_sha256": _sha256(resource_tests),
+            "protected_enablement": ["cpu", "memory", "pids"],
+            "unprotected_behavior": "FAIL_CLOSED_WITHOUT_PARENT_MUTATION",
+            "evidence_status": "SYNTHETIC_CONTRACT_TESTED_HOST_UNQUALIFIED",
+            "host_qualified": False,
+            "physical_fit_authority": 0,
+        },
         "future_path": [
             {"stage": "approved_b0_plan", "status": "PROPOSED_NOT_APPROVED"},
             {"stage": "admitted_dataset", "status": "FORMAL_DATASET_ADMISSION_PENDING"},
@@ -462,7 +491,7 @@ def build_protected_execution_preflight() -> dict[str, object]:
         ],
         "checks": [
             {"code": "GATE6_AUTHORIZATION", "status": "BLOCKED", "detail": "no real workload authorization, commitment, or protected-access scope is attached"},
-            {"code": "RESOURCE_ENFORCEMENT", "status": "BLOCKED", "detail": "smoke budget is proposed; no registered Gate 6 policy or worker observation exists"},
+            {"code": "RESOURCE_ENFORCEMENT", "status": "BLOCKED", "detail": "protected controller enablement is implemented and synthetically tested; no host delegation/readback qualification, registered Gate 6 policy, or worker observation exists"},
             {"code": "ROW_CUSTODY_AND_LEAKAGE", "status": "BLOCKED", "detail": "official row references are pinned, but formal admission and worker custody are pending"},
             {"code": "PREDICTION_PROVENANCE", "status": "BLOCKED", "detail": "no genuine held-out predictions or provenance receipt exists"},
             {"code": "FAILURE_RECEIPTS", "status": "PASS_CONTRACT_ONLY", "detail": "future failure receipt schema exists; no runtime receipt exists"},

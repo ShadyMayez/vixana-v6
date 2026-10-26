@@ -40,6 +40,62 @@ def _write_control(path: Path, value: str) -> None:
     path.write_text(value, encoding="ascii")
 
 
+_REQUIRED_CGROUP_CONTROLLERS = frozenset({"cpu", "memory", "pids"})
+
+
+def _ensure_delegated_controllers(parent: Path, *, enable_missing: bool) -> frozenset[str]:
+    """Require the resource controllers and enable them only in a protected subtree.
+
+    systemd's ``Delegate=`` makes the selected controllers available in the
+    unit, but the delegatee must enable them through ``cgroup.subtree_control``
+    before creating child cgroups. The caller must be outside ``parent`` (for
+    systemd services, use ``DelegateSubgroup=``) so cgroup v2's no-internal-
+    process rule permits enabling domain controllers.
+    """
+    try:
+        available = frozenset((parent / "cgroup.controllers").read_text(encoding="ascii").split())
+        control_path = parent / "cgroup.subtree_control"
+        enabled = frozenset(control_path.read_text(encoding="ascii").split())
+    except OSError as exc:
+        raise ResourceBoundaryUnavailable("delegated cgroup controller files are unavailable") from exc
+    unavailable = _REQUIRED_CGROUP_CONTROLLERS - available
+    if unavailable:
+        raise ResourceBoundaryUnavailable(
+            "required cgroup controllers are not available in the delegated subtree: "
+            + ", ".join(sorted(unavailable))
+        )
+    missing = _REQUIRED_CGROUP_CONTROLLERS - enabled
+    if not missing:
+        return enabled
+    if not enable_missing:
+        raise ResourceBoundaryUnavailable(
+            "required cgroup controllers are available but not enabled in the delegated subtree"
+        )
+    request = " ".join(f"+{name}" for name in sorted(missing))
+    try:
+        _write_control(control_path, request)
+    except OSError as exc:
+        # Multiple managers may race to enable the same controllers. Accept the
+        # race only if the kernel readback proves every required controller is
+        # now enabled; all other failures remain closed.
+        try:
+            enabled = frozenset(control_path.read_text(encoding="ascii").split())
+        except OSError:
+            enabled = frozenset()
+        if not _REQUIRED_CGROUP_CONTROLLERS.issubset(enabled):
+            raise ResourceBoundaryUnavailable(
+                "cannot enable required controllers in the delegated subtree; "
+                "verify an empty manager parent and systemd DelegateSubgroup"
+            ) from exc
+    try:
+        enabled = frozenset(control_path.read_text(encoding="ascii").split())
+    except OSError as exc:
+        raise ResourceBoundaryUnavailable("delegated controller readback is unavailable") from exc
+    if not _REQUIRED_CGROUP_CONTROLLERS.issubset(enabled):
+        raise ResourceBoundaryUnavailable("delegated controller enablement did not read back")
+    return enabled
+
+
 def _process_status(pid: int | str) -> dict[str, str]:
     return dict(line.split(":", 1) for line in Path(f"/proc/{pid}/status").read_text().splitlines())
 
@@ -88,9 +144,7 @@ class CgroupV2Attempt:
                 ancestor = ancestor.parent
         self.worker_identity = protected_worker_identity() if protected else None
         self._worker_privileges_verified = False
-        enabled = set((resolved / "cgroup.subtree_control").read_text(encoding="ascii").split())
-        if not {"cpu", "memory", "pids"}.issubset(enabled):
-            raise ResourceBoundaryUnavailable("cpu, memory and pids controllers are not delegated")
+        _ensure_delegated_controllers(resolved, enable_missing=protected)
         self.parent = resolved
         self.policy = policy
         self.path = resolved / ("vixana-gate6-" + uuid.uuid4().hex)

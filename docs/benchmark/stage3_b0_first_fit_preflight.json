@@ -41,19 +41,25 @@
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
         "fresh_runner_import_evidence": {
           "changed": [],
-          "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+          "digest": "56408be620bb3820223e76a80c3f95d1c13a71e39264d16a315acb3332fd46a8",
           "log_digests": {
-            "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+            "core_direct": "5e750a54ead00b633b9b442ae99c8a4c1b7a1eccb60e59ccac4d029c854d43f1",
+            "core_production": "af6e95f56494e0219e366ed23229d667c321f769f18de581dc4591c172fb8a3f",
             "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
-            "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
-            "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
-            "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+            "tuned_both": "0cada8b6b65e7b1872434b344073b8a9c91d80de12f6fb3a1801cd29a88c0664",
+            "tuned_direct": "425b05d16dc674af97f92af3afa1ed7c5bbacdeb975f427370f0868c8ba72bcf",
+            "tuned_sctypes": "1cebdf829cb61ad06f257e01d34a71d5f7dfb2de5964b262d6e3e88490d6c13d"
           },
           "missing": [],
           "outcomes": {
             "core_direct": {
               "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
               "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "core_production": {
+              "exception_message": "No module named 'rfc8785'",
+              "exception_type": "ModuleNotFoundError",
               "outcome": "IMPORT_FAILED"
             },
             "core_shim": {
@@ -79,10 +85,10 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+        "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "fresh no-data imports verify the Core scoped OpenML shim, but direct OpenML import still fails on NumPy sctypes; the Tuned RF compatibility probes stop at missing pip in the exact locked runner closure, so adapter and objective initialization remain untested; the Core adapter also differs from its candidate source pin"
+      "message": "the current Mainline imports successfully without data or fit under the separately locked 25-package Core execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure."
     },
     {
       "code": "RESOURCE_SEED_POLICY",
@@ -108,7 +114,7 @@
       "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "3a90dfec47a0aa88f43b93c3f1fb9b78576205091b1be86787f3ed7351a6b56f",
+  "digest": "37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -276,19 +282,25 @@
         "candidate_manifest_digest": "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23",
         "fresh_runner_import_evidence": {
           "changed": [],
-          "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+          "digest": "56408be620bb3820223e76a80c3f95d1c13a71e39264d16a315acb3332fd46a8",
           "log_digests": {
-            "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+            "core_direct": "5e750a54ead00b633b9b442ae99c8a4c1b7a1eccb60e59ccac4d029c854d43f1",
+            "core_production": "af6e95f56494e0219e366ed23229d667c321f769f18de581dc4591c172fb8a3f",
             "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
-            "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
-            "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
-            "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+            "tuned_both": "0cada8b6b65e7b1872434b344073b8a9c91d80de12f6fb3a1801cd29a88c0664",
+            "tuned_direct": "425b05d16dc674af97f92af3afa1ed7c5bbacdeb975f427370f0868c8ba72bcf",
+            "tuned_sctypes": "1cebdf829cb61ad06f257e01d34a71d5f7dfb2de5964b262d6e3e88490d6c13d"
           },
           "missing": [],
           "outcomes": {
             "core_direct": {
               "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
               "exception_type": "AttributeError",
+              "outcome": "IMPORT_FAILED"
+            },
+            "core_production": {
+              "exception_message": "No module named 'rfc8785'",
+              "exception_type": "ModuleNotFoundError",
               "outcome": "IMPORT_FAILED"
             },
             "core_shim": {
@@ -314,10 +326,10 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+        "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
-      "message": "fresh no-data imports verify the Core scoped OpenML shim, but direct OpenML import still fails on NumPy sctypes; the Tuned RF compatibility probes stop at missing pip in the exact locked runner closure, so adapter and objective initialization remain untested; the Core adapter also differs from its candidate source pin",
+      "message": "the current Mainline imports successfully without data or fit under the separately locked 25-package Core execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure.",
       "status": "BLOCKED"
     },
     {

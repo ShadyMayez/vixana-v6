@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from sklearn.metrics import roc_auc_score
 
 from backend.automl.v6.canonical import canonical_digest
 from backend.automl.v6.contracts import (
@@ -318,6 +319,20 @@ def test_actual_candidate_request_uses_policy_seed_and_source_labels_without_dis
 ])
 def test_worker_probability_columns_map_native_bad_good_to_good_bad(native, expected):
     assert align_probability_columns(native, ("bad", "good"), ("good", "bad")) == expected
+
+
+def test_credit_g_synthetic_auc_uses_declared_bad_column_without_fitting():
+    class_order = ("good", "bad")
+    positive_class = "bad"
+    native = ((0.2, 0.8), (0.8, 0.2), (0.4, 0.6), (0.4, 0.6))
+    aligned = align_probability_columns(native, ("bad", "good"), class_order)
+    positive_column = class_order.index(positive_class)
+
+    score = roc_auc_score((0, 1, 0, 1), [row[positive_column] for row in aligned])
+    reversed_column_score = roc_auc_score((0, 1, 0, 1), [row[0] for row in aligned])
+
+    assert score == pytest.approx(0.875)
+    assert reversed_column_score == pytest.approx(0.125)
 
 
 def test_worker_rejects_wrong_class_domain():

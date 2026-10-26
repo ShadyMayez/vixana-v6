@@ -1,7 +1,7 @@
 {
   "b0_execution_path": "V6MainlineOrchestrator > registered Gate 6 > ScriptedSubprocessCoordinator > CgroupV2Attempt + Gate6SlotReservation > protected worker",
   "bridge_wheel_fixtures": "EIGHT_SKIPS_IGNORED_WHEELS_ABSENT",
-  "digest": "0a1d803f96c53f04f81ebc090aba95dbf19f2f7cda1f81b0d03139b2f27aff8a",
+  "digest": "4496f383d34eb389f16f2d437e92c83500a6ad9aa1bd94aff35324fdcdc867c0",
   "historical_preflight_sha256": "8f1b15c52ab005a19e63f99adc9afca9dd085e79e4db2c472ee28d80e549e60a",
   "historical_source_pins_reusable": false,
   "legacy_mainline_tests": "PASS_11_TESTS_REGISTERED_TEST_HANDOFF_NO_FIT_DOUBLE",
@@ -26,7 +26,7 @@
   "schema": "vixana.stage3.b0-direct-gate6-current-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
   "source_sha256": {
-    "backend/automl/v6/gate6_os_resources.py": "f6ed1b095ebffe1e6eb4fd3f975b669ec04367790425d145f6f9d7102cf88d51",
+    "backend/automl/v6/gate6_os_resources.py": "f58f2f96574deb56db52a9414fd0fa899d535a9e54438ecdd31a91750925c2af",
     "backend/automl/v6/gate6_resources.py": "ad1037210180224fa1d52956b6a76e4bc7d852378b4e534623742cdea8cff336",
     "backend/automl/v6/gate6_worker.py": "7ab6796823569e897f628431e4d623cd71d3b1d49b482b688cd5637fc7e041da",
     "tools/release_engineering/build_stage3_b0_direct_probe.py": "2656307523700cc039ba4c4dc79febecc65995d947fc56a81c715d2c3b454d53",

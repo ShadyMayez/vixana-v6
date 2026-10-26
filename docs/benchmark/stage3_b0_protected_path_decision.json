@@ -4,7 +4,7 @@
   "b0_serial_slot": "backend.automl.v6.gate6_os_resources.Gate6SlotReservation",
   "b0_source_calls_stage2_local_broker": false,
   "b0_worker_coordinator": "backend.automl.v6.gate6_worker.ScriptedSubprocessCoordinator",
-  "digest": "89373da3defcb69d3acb9ebfe39caed25181541751f7743b0ee938fb0cb64e79",
+  "digest": "174e2ae5bb9f6137cfc2c1340e9bceaa876d7e7d16bdae82adf284797a3dee76",
   "evidence_origin": "checked-in source inspection plus owner-reported read-only installed configuration metadata",
   "installed_stage2_config_activation_enabled": false,
   "installed_stage2_config_schema": "vixana.stage2.native-fedora-deployment/1",
@@ -18,7 +18,7 @@
   "schema": "vixana.stage3.b0-protected-path-decision/1",
   "scientific_execution": "NOT_PERFORMED",
   "source_sha256": {
-    "backend/automl/v6/gate6_os_resources.py": "923a67a10ecdc57e0d2248f8a2aa85dda314fe4487ded89e29201927c53e9921",
+    "backend/automl/v6/gate6_os_resources.py": "f58f2f96574deb56db52a9414fd0fa899d535a9e54438ecdd31a91750925c2af",
     "backend/automl/v6/gate6_worker.py": "adc77ca675357e98288f841e96f3450efa99109fc4aced914112bef504855d9b",
     "backend/automl/v6/v6_mainline.py": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
     "tools/release_engineering/stage2_broker_adapter.py": "04f10ee09d780035ae7ab8bda8c471819bd34182bb5915245851302180c3a4ce",

@@ -23,33 +23,41 @@
     "missing": [],
     "status": "VERIFIED"
   },
+  "core_mainline_import_evidence": {
+    "digest": "3e53ca8686e922b78aca8a708eea6d1672b7a143139bf47b6b18b5bdfba50baf",
+    "mainline_source_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+    "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
+    "source_pin_status": "SOURCE_DRIFT_REQUIRES_REVIEW",
+    "status": "VERIFIED_IMPORT_ONLY"
+  },
   "dataset_access": false,
-  "digest": "a773d8dd3d685dce2e2413d58c2f7f147f96064afcd3a01a5462755678e13d3d",
+  "digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
   "environments": [
     {
-      "adapter_initialization_status": "SOURCE_NO_FIT_CONTRACT_ONLY",
+      "adapter_initialization_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_ADAPTER_OBJECTIVE_UNVERIFIED",
       "comparator": "VIXANA_CORE",
-      "direct_import_status": "BLOCKED_NUMPY_SCTYPES_REMOVED",
+      "direct_import_status": "OPENML_LOADER_BLOCKED_NUMPY_SCTYPES_REMOVED",
       "fit_or_prediction_evidence": "NONE",
       "framework_versions": {
         "catboost": "1.2.10",
         "numpy": "2.3.5",
         "scikit_learn": "1.8.0"
       },
-      "native_package_status": "PASS_WITH_STARTUP_SHIM",
+      "native_package_status": "PASS_MODELING_LIBRARY_IMPORT_ONLY",
       "objective_interface_status": "PASS_SYNTHETIC_ROC_AUC_ONLY",
       "observed_log_digests": {
-        "direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+        "direct": "5e750a54ead00b633b9b442ae99c8a4c1b7a1eccb60e59ccac4d029c854d43f1",
+        "production_mainline": "af6e95f56494e0219e366ed23229d667c321f769f18de581dc4591c172fb8a3f",
         "shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67"
       },
-      "production_runner_status": "BLOCKED_SCOPED_SHIM_NOT_PRODUCTION_APPLIED_AND_SOURCE_PIN_STALE",
+      "production_runner_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_SOURCE_PIN_DRIFT",
       "runner_closure": {
         "environment_manifest": "docs/benchmark/stage3_b0_environments/core/manifest.json",
         "environment_manifest_sha256": "cfc25b8566ea795c908ecf4e171dd0d9e804c3f48af47d724642cab86d73d74d",
         "path": "docs/benchmark/stage3_b0_environments/core/runner_closure.json",
         "sha256": "3029fe7f0b6a56ab92ed39e3fdfb4e38a04b4977173ddd4f3e969ea2de7f83f5"
       },
-      "shim_import_status": "PASS_IMPORT_ONLY",
+      "shim_import_status": "OPENML_LOADER_PASS_IMPORT_ONLY_SCOPED_STATE_RESTORED",
       "target": {
         "platform": "manylinux_2_28 x86_64",
         "python": "CPython 3.11.15"
@@ -70,9 +78,9 @@
       "native_package_status": "PASS_BASE_PACKAGES_WITH_SHIMS",
       "objective_interface_status": "NOT_REACHED_ADAPTER_IMPORT_BLOCKED",
       "observed_log_digests": {
-        "both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
-        "direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
-        "sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+        "both": "0cada8b6b65e7b1872434b344073b8a9c91d80de12f6fb3a1801cd29a88c0664",
+        "direct": "425b05d16dc674af97f92af3afa1ed7c5bbacdeb975f427370f0868c8ba72bcf",
+        "sctypes": "1cebdf829cb61ad06f257e01d34a71d5f7dfb2de5964b262d6e3e88490d6c13d"
       },
       "production_runner_status": "BLOCKED_RUNNER_BOOTSTRAP_PIP_MISSING_AND_COMPATIBILITY_PATCH_NOT_APPLIED",
       "runner_closure": {
@@ -90,19 +98,25 @@
   "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
   "fresh_runner_import_evidence": {
     "changed": [],
-    "digest": "83ce13cc6ebbc0eafd28470cc53550417b044c082d2130ff5d4f36b0a66f7699",
+    "digest": "56408be620bb3820223e76a80c3f95d1c13a71e39264d16a315acb3332fd46a8",
     "log_digests": {
-      "core_direct": "2c15bccc12a2de7a55ca62194ff7d2e3c595f80179af9460462795e679ccada7",
+      "core_direct": "5e750a54ead00b633b9b442ae99c8a4c1b7a1eccb60e59ccac4d029c854d43f1",
+      "core_production": "af6e95f56494e0219e366ed23229d667c321f769f18de581dc4591c172fb8a3f",
       "core_shim": "15858a45b4fcbbfaacbbff832756d66f5d5281d9000721c994be4b3816eadc67",
-      "tuned_both": "3690eb055ba3adeedf1e3d59ea1b937bf4057c78421fbab98c0eb011c3d2de5c",
-      "tuned_direct": "ce367f7a573c1a6c1c1f94c2db3a8e0325cfbab606060492424fe944ac9ac0ef",
-      "tuned_sctypes": "c8fcf6d207ddaecf9041ac7d26e51cfb2210f7c6633a83c8e23c9a7a16f03e53"
+      "tuned_both": "0cada8b6b65e7b1872434b344073b8a9c91d80de12f6fb3a1801cd29a88c0664",
+      "tuned_direct": "425b05d16dc674af97f92af3afa1ed7c5bbacdeb975f427370f0868c8ba72bcf",
+      "tuned_sctypes": "1cebdf829cb61ad06f257e01d34a71d5f7dfb2de5964b262d6e3e88490d6c13d"
     },
     "missing": [],
     "outcomes": {
       "core_direct": {
         "exception_message": "`np.sctypes` was removed in the NumPy 2.0 release. Access dtypes explicitly instead.",
         "exception_type": "AttributeError",
+        "outcome": "IMPORT_FAILED"
+      },
+      "core_production": {
+        "exception_message": "No module named 'rfc8785'",
+        "exception_type": "ModuleNotFoundError",
         "outcome": "IMPORT_FAILED"
       },
       "core_shim": {
@@ -151,10 +165,10 @@
   "physical_fit_authority": 0,
   "qualification_status": "BLOCKED_RUNTIME_CAPABILITY",
   "remaining_blockers": [
-    "PRODUCTION_COMPATIBILITY_PATCH_REVIEW_AND_APPLICATION",
-    "TUNED_RF_RUNNER_BOOTSTRAP_PIP_DEPENDENCY_PIN_AND_COMPATIBILITY_DECISION",
+    "CORE_SOURCE_PIN_REVIEW_AND_OBJECTIVE_FLOW_REQUALIFICATION",
+    "TUNED_RF_EAGER_PIP_BOOTSTRAP_PATCH_REQUIRES_REVIEW_AND_IMPORT_REQUALIFICATION",
     "CORE_ADAPTER_SOURCE_PIN_RECONCILIATION",
-    "PROTECTED_GATE6_AUTHORIZATION_AND_RESOURCE_POLICY",
+    "PROTECTED_GATE6_AUTHORIZATION_RESOURCE_POLICY_AND_HOST_QUALIFICATION",
     "FORMAL_DATASET_ADMISSION"
   ],
   "resource_boundary": {
@@ -177,7 +191,9 @@
   "source_identity": {
     "amlb_source_revision": "73823c55d8674761aab25520a75cbeea065ca124",
     "compatibility_patch_sha256": "6afc0acf0042c02cddb5740c9dbc09d130aa5db0514c7b4bb6b2ef8741eff9c9",
-    "runner_readiness_sha256": "86d2c4c47c63819e6a2de607c0a82543d783759fec2767f7056aa570b5691c00"
+    "runner_readiness_sha256": "86d2c4c47c63819e6a2de607c0a82543d783759fec2767f7056aa570b5691c00",
+    "tuned_rf_no_pip_bootstrap_patch_status": "REVIEW_PROPOSAL_NOT_APPLIED",
+    "tuned_rf_no_pip_bootstrap_review_patch_sha256": "88ae2f0e032886553813eea9d23ff99c23fcb83bf3d93eec1845d07429383b37"
   },
   "worker_launch_allowed": false
 }
