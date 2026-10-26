@@ -30,6 +30,13 @@ evidence. The `pending_core_prediction_references` helper deliberately leaves
 those fields absent until then. No fit or genuine prediction was performed in
 preparing this handoff.
 
+The metadata-only admission review is recorded in
+`docs/benchmark/stage3_b0_credit_g_admission_packet.md` with JSON identity
+`19c611bbc6c9658ccd4c8934e099c1f7ad61cd0e5b900feff75c9c835520d39b`. Its
+contract remains `NOT_ADMITTED`: UCI records CC BY 4.0 while the exact OpenML
+dataset record says `Public`, so the authority decision and content admission
+hashes are intentionally absent.
+
 The final preflight builder now checks the entire plan and every current
 production source hash in its bridge reference. Six stale hashes were found in
 the previously saved reference; its historical adapter and task identities

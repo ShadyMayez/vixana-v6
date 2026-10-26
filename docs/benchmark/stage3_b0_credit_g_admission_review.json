@@ -1,0 +1,110 @@
+{
+  "admission_contract": {
+    "content_accessed": false,
+    "content_sha256": null,
+    "digest": "0402f8b8a5208d5060ec3a934ca2de62263386842698f50c67683f34b8759921",
+    "required_before_admission": [
+      "verified content snapshot hash",
+      "verified schema and row identity hash",
+      "rights/license decision reference",
+      "named admission authority reference"
+    ],
+    "row_ids_digest": null,
+    "schema_digest": null,
+    "status": "NOT_ADMITTED"
+  },
+  "authorization_boundary": {
+    "fit_authority_granted": false,
+    "gate6_authorization_digest": null,
+    "protected_host_qualification": "PENDING",
+    "registered_resource_policy_digest": null
+  },
+  "dataset_identity": {
+    "dataset_id": 31,
+    "dataset_name": "credit-g",
+    "dataset_version": 1,
+    "source": "OpenML",
+    "source_class_order": [
+      "good",
+      "bad"
+    ],
+    "source_metadata_claims": {
+      "columns": 21,
+      "format": "ARFF",
+      "rows": 1000
+    },
+    "target": "class",
+    "task_id": 168757
+  },
+  "decision": null,
+  "decision_authority": "OWNER_OR_DESIGNATED_RIGHTS_AUTHORITY_REQUIRED",
+  "decision_date": null,
+  "digest": "19c611bbc6c9658ccd4c8934e099c1f7ad61cd0e5b900feff75c9c835520d39b",
+  "evidence_classification": {
+    "assumptions": "none used to grant admission",
+    "facts": "metadata and license page observations recorded above",
+    "unresolved": "rights interpretation, authority decision, content admission, resource registration, and protected execution"
+  },
+  "experiment_binding": {
+    "comparator": "VIXANA_CORE",
+    "dataset_to_fold_digest": "3edf822ac5779b0c38d042fc5635925ce168bc16d25b38490b7292024d6b1d07",
+    "derived_slot_seed": 999734655,
+    "direction": "MAXIMIZE",
+    "evaluation_contract": "source order good,bad; positive probability column 1; outer truth held by independent custody",
+    "fold": 0,
+    "metric": "roc_auc",
+    "official_split_digest": "e31270ec6aeeea1f7f0d29aeb3d9f446d2afd93648e3294fb714faf8659b2f83",
+    "official_split_id": "openml-task-168757-official-cv",
+    "plan_digest": "30552c61ea0094dcd88cfc6b8b02bb8eb8cb9d22cb313d7a0570b12e7fa36905",
+    "planned_fit_coordinates": 17,
+    "positive_class": "bad",
+    "repeat": 0,
+    "root_seed": 42
+  },
+  "physical_fit_authority": 0,
+  "rights_review": {
+    "permitted_use_assessment": "UCI page supports sharing and adaptation under CC BY 4.0, subject to attribution; exact OpenML distribution rights still require an authority decision because its record says Public.",
+    "redistribution_assessment": "Not approved by this packet. Resolve whether the exact OpenML distribution may be redistributed or only accessed for the bounded run.",
+    "required_attribution": [
+      "Hans Hofmann, Statlog (German Credit Data), UCI Machine Learning Repository, DOI 10.24432/C5NC77.",
+      "OpenML dataset 31 and OpenML platform citation where the OpenML distribution or metadata is used."
+    ],
+    "unresolved_questions": [
+      "Does the owner accept the UCI CC BY 4.0 terms as the governing rights basis for the OpenML dataset-31 distribution?",
+      "Is the proposed local snapshot and protected-worker use compatible with any upstream terms or citation requirements not represented in OpenML metadata?",
+      "Who is the named admission authority, and what durable decision reference will be recorded?"
+    ],
+    "verified_facts": [
+      "The UCI metadata page identifies Statlog (German Credit Data), credits Hans Hofmann, and gives DOI 10.24432/C5NC77.",
+      "The UCI metadata page states that the dataset is licensed under Creative Commons Attribution 4.0 International and permits sharing/adaptation with appropriate credit.",
+      "The OpenML dataset-31 metadata record identifies source UCI, reports licence Public, and links its citation and original-data URLs.",
+      "OpenML terms describe CC-BY treatment for OpenML empirical data and metadata and say individual datasets may have their own citation requests."
+    ]
+  },
+  "schema": "vixana.stage3.b0-credit-g-admission-review/1",
+  "scientific_execution": "NOT_PERFORMED",
+  "source_evidence": [
+    {
+      "id": "openml_dataset_31_metadata",
+      "retrieved_on": "2026-10-26",
+      "scope": "metadata_only",
+      "sha256": "0a42592519aeb3f473eac041a5b65c9054d46cf94665c489386dbe3371348f6a",
+      "url": "https://www.openml.org/api/v1/json/data/31"
+    },
+    {
+      "id": "openml_terms",
+      "retrieved_on": "2026-10-26",
+      "scope": "platform_terms_and_attribution_guidance",
+      "sha256": "817a0c03f545f6cbbe5064ba506a848cefb5fc94cfd4f336d0b3162c94590b0b",
+      "url": "https://www.openml.org/terms"
+    },
+    {
+      "id": "uci_statlog_german_credit_metadata",
+      "retrieved_on": "2026-10-26",
+      "scope": "metadata_and_license_page_only",
+      "sha256": "0d5823cc10f16e2146b6f45b55148ea02176aa71be20e172964985602bed8011",
+      "url": "https://archive.ics.uci.edu/dataset/144/statlog%2Bgerman%2Bcredit%2Bdata"
+    }
+  ],
+  "status": "FORMAL_ADMISSION_REVIEW_REQUIRED"
+}

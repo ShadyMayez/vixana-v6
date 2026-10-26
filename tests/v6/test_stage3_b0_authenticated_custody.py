@@ -38,14 +38,15 @@ class AuthenticatedCustodyTests(unittest.TestCase):
         cls.slot = next(s for s in build_safe_b0_comparison_matrix(plan)
                         if s.task.task_id == 168757 and s.comparator == "VIXANA_CORE")
 
-    def export(self, worker="gate6_real_worker_child/1.0"):
+    def export(self, worker="gate6_real_worker_child/1.0", values=None):
         rows = ("outer-0", "outer-1", "outer-2", "outer-3")
+        values = values or ((.1, .9), (.9, .1), (.2, .8), (.8, .2))
         lineage = FitLineage(_sha("train"), _sha("pre"), _sha("fit"),
                              dataset_digest=_sha("dataset"), task_digest=_sha("task"),
                              random_seed=42, provenance_origin=ProvenanceOrigin.DETERMINISTIC)
         block = PredictionBlock(
             block_id="terminal-block", row_ids=rows,
-            values=((.1, .9), (.9, .1), (.2, .8), (.8, .2)),
+            values=values,
             class_order=("good", "bad"), completeness_mask=(True,) * 4,
             evaluation_scope=EvaluationScope.TERMINAL, fit_lineage=lineage,
             prediction_kind=PredictionKind.PROBABILITY, partition_id="outer",
@@ -96,6 +97,10 @@ class AuthenticatedCustodyTests(unittest.TestCase):
             "labels": ["bad", "good", "bad", "good"], "class_order": ["good", "bad"],
             "positive_class": "bad", "dataset_admission_digest": dataset_digest or _sha("dataset-admission"),
             "split_manifest_digest": split_digest or _sha("split-manifest"),
+            "official_split_digest": split_digest or _sha("split-manifest"),
+            "repeat": 0, "fold": 0,
+            "registered_authorization_digest": export.authorization_digest,
+            "registered_experiment_digest": export.commitment_digest,
             "custody_authority_digest": _sha("custody-authority"),
             "custody_receipt_digest": _sha("custody-receipt"),
             "provenance": SYNTHETIC_TRUTH_PROVENANCE if synthetic else REAL_TRUTH_PROVENANCE,
@@ -151,6 +156,41 @@ class AuthenticatedCustodyTests(unittest.TestCase):
         self.assertIsNone(record["score"])
         self.assertIsNone(record["evidence"]["predictions"])
         self.assertEqual(receipt.evidence_status, "EXECUTION_CLAIM_UNVERIFIED")
+
+    def test_invalid_provenance_split_and_class_order_are_rejected(self):
+        export = self.export()
+        invalid = self.truth(export).primitive()
+        invalid["provenance"] = "SIGNED_BY_UNKNOWN"
+        with self.assertRaisesRegex(BenchmarkContractError, "provenance"):
+            IndependentTruthCustody(invalid, export)
+        wrong_class = self.truth(export).primitive()
+        wrong_class["class_order"] = ["bad", "good"]
+        with self.assertRaisesRegex(BenchmarkContractError, "class order"):
+            IndependentTruthCustody(wrong_class, export)
+        dataset, split = self.dataset_split(real=True)
+        real_truth = self.truth(export, synthetic=False,
+                                dataset_digest=dataset.digest, split_digest=_sha("other-split"))
+        score = IndependentCoreScore(export, real_truth, self.slot)
+        with self.assertRaisesRegex(BenchmarkContractError, "detached"):
+            build_core_execution_receipt(score, real_truth, export, self.slot, dataset, split)
+
+    def test_invalid_probability_missing_custody_and_incomplete_receipt_are_rejected(self):
+        invalid_export = self.export(values=((.1, 1.2), (.9, .1), (.2, .8), (.8, .2)))
+        with self.assertRaisesRegex(BenchmarkContractError, "probabilities"):
+            IndependentCoreScore(invalid_export, self.truth(invalid_export), self.slot)
+        unnormalized = self.export(values=((.3, .3), (.9, .1), (.2, .8), (.8, .2)))
+        with self.assertRaisesRegex(BenchmarkContractError, "normalized"):
+            IndependentCoreScore(unnormalized, self.truth(unnormalized), self.slot)
+        missing_auth = self.truth(self.export()).primitive()
+        missing_auth["custody_authority_digest"] = None
+        with self.assertRaisesRegex(BenchmarkContractError, "custody_authority_digest"):
+            IndependentTruthCustody(missing_auth, self.export())
+        export = self.export()
+        score = IndependentCoreScore(export, self.truth(export), self.slot)
+        receipt = build_synthetic_terminal_receipt(score, self.truth(export), export, self.slot)
+        receipt.pop("score_digest")
+        with self.assertRaisesRegex(BenchmarkContractError, "exact fields"):
+            validate_synthetic_terminal_receipt(receipt, score, self.truth(export), export, self.slot)
 
     def test_row_substitution_and_worker_identity_are_rejected(self):
         export = self.export(worker="test-fixture-worker/1")

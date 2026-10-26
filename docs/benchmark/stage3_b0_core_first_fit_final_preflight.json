@@ -1,5 +1,5 @@
 {
-  "bridge_digest": "71ed54afa63406a9e51392a3487f7ed07c4a2156311702042f18fff026d78721",
+  "bridge_digest": "fcc8743ee125418654d6c7eb9efcceec812cdbc89b7b59e36714d3a3a85f7c4d",
   "bridge_reference": {
     "adapter_digest": "38e231a38f72e5fa42bc801c1c2a700ade31ccb21a6f1c41f1d78c96998d3c5b",
     "authority_contract": "backend.automl.v6.gate6_authority.Gate6ExecutionAuthority",
@@ -25,7 +25,7 @@
       "backend/automl/v6/v6_mainline.py": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
       "backend/automl/v6/v6_mainline_contracts.py": "8f44809aeb18bf89bff6c5834f1b81bb2b157a2423cc2d78e345e88c53610f86",
       "backend/automl/v6/v6_mainline_prediction_export.py": "21ca510f49133c06170ab4f951cf5a8d296d51a89195f0f76b57205c12333b18",
-      "tools/release_engineering/stage3_b0_authenticated_custody.py": "10512a3a797235a05f0fe009c93f6100c7d72d251a99540ba71f2f4d3449c4d0",
+      "tools/release_engineering/stage3_b0_authenticated_custody.py": "7138c4de6595150ed7b104df6257a310f454da61404c6936645772df59dfa992",
       "tools/release_engineering/stage3_b0_resource_qualification.py": "8c78ee9cf689d6c9ab99601cf21f87da5507d32e8a6a4553e6074d23798b8fec",
       "tools/release_engineering/stage3_benchmark_receipts.py": "a23fb62364123bdac44b27c6a817bf7165fe66d42e2d0227ff4b54e05d35f701"
     },
@@ -47,7 +47,7 @@
   "bridge_reference_runtime_blockers_status": "HISTORICAL_SUPERSEDED_BY_PROTECTED_PATH_DECISION",
   "compatibility_evidence_digest": "1cf7894fcfdfb72f1f3abc32d36ae456ab0463f65d2923abb23c97dac78a798d",
   "derived_slot_seed": 999734655,
-  "digest": "900e28127c4ff269b9e34220182edbb1bb200b2c8d73002a073e177b79cc91eb",
+  "digest": "38b2bca1d154c97fd40445edd33e1a07498189d41ec1354ba42f8123ba01e17f",
   "disposable_resource_qualification_digest": "7a2a23df79a4b2c48df756e4bc9b416b6522cf25c86a0dc051e561ce17da4ab4",
   "execution_boundary": "DISPOSABLE_SCRIPTED_WORKERS_AND_STAGE2_PROTECTED_SOCKET_ONLY_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "official_fold": {

@@ -90,7 +90,9 @@ class IndependentTruthCustody:
         fields = {
             "schema", "export_digest", "task_id", "metric", "row_ids", "row_ids_digest",
             "labels", "class_order", "positive_class", "dataset_admission_digest",
-            "split_manifest_digest", "custody_authority_digest", "custody_receipt_digest",
+            "split_manifest_digest", "official_split_digest", "repeat", "fold",
+            "registered_authorization_digest", "registered_experiment_digest",
+            "custody_authority_digest", "custody_receipt_digest",
             "provenance", "verification_status", "physical_fit_authority",
         }
         if set(payload) != fields:
@@ -100,6 +102,16 @@ class IndependentTruthCustody:
             raise BenchmarkContractError("truth custody is detached from prediction export")
         if record["task_id"] != export.task_id or record["metric"] != export.metric_id:
             raise BenchmarkContractError("truth custody task or metric mismatch")
+        if (type(record["repeat"]) is not int or record["repeat"] != 0
+                or type(record["fold"]) is not int or record["fold"] != 0):
+            raise BenchmarkContractError("truth custody repeat or fold mismatch")
+        for name in ("official_split_digest", "registered_authorization_digest",
+                     "registered_experiment_digest"):
+            _sha(record[name], name)
+        if (record["registered_authorization_digest"] != export.authorization_digest
+                or record["registered_experiment_digest"] != export.commitment_digest
+                or record["official_split_digest"] != record["split_manifest_digest"]):
+            raise BenchmarkContractError("truth custody registered experiment or split identity mismatch")
         ids = record["row_ids"]
         if (type(ids) is not list or not ids or any(type(item) is not str or not item for item in ids)
                 or len(ids) != len(set(ids)) or tuple(ids) != export.block.row_ids):
@@ -150,6 +162,9 @@ class IndependentCoreScore:
         if (export.task_id != str(slot.task.task_id) or export.metric_id != slot.task.metric
                 or export.comparator != slot.comparator or export.positive_class != "bad"):
             raise BenchmarkContractError("prediction export is not the declared Core credit-g contract")
+        for name in ("authorization_digest", "commitment_digest", "started_receipt_digest",
+                     "finished_receipt_digest", "resource_observation_digest"):
+            _sha(getattr(export, name), name)
         block = export.block
         if (block.evaluation_scope is not EvaluationScope.TERMINAL
                 or block.prediction_kind is not PredictionKind.PROBABILITY
@@ -159,6 +174,9 @@ class IndependentCoreScore:
         values = [row[1] for row in block.values]
         if any(value < 0 or value > 1 for value in values):
             raise BenchmarkContractError("positive-class probabilities outside [0,1]")
+        if any(not math.isclose(math.fsum(row), 1.0, rel_tol=0.0, abs_tol=1e-12)
+               for row in block.values):
+            raise BenchmarkContractError("probabilities are not normalized")
         score = _roc_auc(truth.primitive()["labels"], values, "bad")
         record = {
             "schema": SCORE_SCHEMA, "export_digest": export.digest,
