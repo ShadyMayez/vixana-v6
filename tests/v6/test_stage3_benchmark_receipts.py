@@ -155,6 +155,17 @@ class Stage3BenchmarkReceiptTests(unittest.TestCase):
         raw["evidence"]["predictions"] = "invalid"
         self.assert_rejected(raw)
 
+    def test_success_receipt_requires_prediction_custody_and_every_other_reference(self):
+        raw = self.payload()
+        raw["provenance"] = EXECUTION_CLAIM
+        raw["evidence"] = {key: "a" * 64 for key in EVIDENCE_KEYS}
+        ValidatedBenchmarkResultReceipt(raw, self.slot)
+        for missing in EVIDENCE_KEYS:
+            with self.subTest(missing=missing):
+                candidate = deepcopy(raw)
+                candidate["evidence"][missing] = None
+                self.assert_rejected(candidate)
+
     def test_duplicate_conflict_unknown_and_incomplete_matrix_rejected(self):
         raw = self.payload()
         self.assertEqual(len(validate_receipt_set([raw], self.slots)), 1)

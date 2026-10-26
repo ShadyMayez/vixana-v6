@@ -24,6 +24,7 @@ from tools.release_engineering.stage3_b0_runtime_qualification import (
 )
 from tools.release_engineering import stage3_b0_candidate_import_probe as candidate_probe
 from tools.release_engineering import stage3_b0_runner_import_probe as runner_probe
+from tools.release_engineering import stage3_b0_core_candidate_identity as core_candidate_identity
 
 
 class RuntimeQualificationTests(unittest.TestCase):
@@ -44,6 +45,10 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(manifest["candidate_adapter_source_evidence"]["TUNED_RF"]["status"], "MATCH")
         self.assertEqual(manifest["fresh_runner_import_evidence"]["status"], "VERIFIED")
         self.assertEqual(manifest["core_mainline_import_evidence"]["status"], "VERIFIED_IMPORT_ONLY")
+        self.assertEqual(
+            manifest["core_production_candidate_identity"]["status"],
+            "IDENTITY_BOUND_REVIEW_REQUIRED_NOT_QUALIFIED",
+        )
         self.assertEqual(manifest["environments"][0]["production_runner_status"],
                          "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_SOURCE_PIN_DRIFT")
         self.assertEqual(manifest["historical_runtime_log_evidence"]["status"], "MISSING_HISTORICAL_ARTIFACTS")
@@ -60,6 +65,14 @@ class RuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(evidence["outcomes"]["core_shim"]["outcome"], "IMPORTS_SUCCEEDED")
         self.assertEqual(evidence["outcomes"]["tuned_sctypes"]["exception_message"], "No module named 'pip'")
         self.assertEqual(evidence["outcomes"]["tuned_both"]["exception_message"], "No module named 'pip'")
+
+    def test_core_candidate_identity_binds_current_source_and_locked_scope_without_qualification(self):
+        record = core_candidate_identity.inspect_candidate_identity()
+        self.assertEqual(record["execution_qualification"], "NOT_ESTABLISHED_BY_IMPORT_ONLY_EVIDENCE")
+        self.assertEqual(record["evidence"]["physical_fit_authority"], 0)
+        self.assertFalse(record["evidence"]["fit_called"])
+        self.assertEqual(record["environment"]["package_count"], 25)
+        self.assertEqual(len(record["source_closure_sha256"]), 40)
 
     def test_fresh_runner_import_custody_rejects_missing_and_changed_logs(self):
         with tempfile.TemporaryDirectory() as temporary:

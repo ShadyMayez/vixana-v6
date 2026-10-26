@@ -9,7 +9,18 @@ reviewer. It does not grant dataset admission, protected execution authority,
 or permission to run a fit. The machine-readable preflight is
 [`stage3_b0_first_fit_preflight.json`](stage3_b0_first_fit_preflight.json).
 Its current digest is
-`37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`.
+`e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`.
+
+The Core Mainline handoff contract has now been tightened in source and
+synthetic tests. A current no-fit candidate identity binds the selected
+25-package Core execution environment and its production source closure:
+[`stage3_b0_core_production_candidate.json`](stage3_b0_core_production_candidate.json),
+digest `183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3`.
+This is an identity record, not runtime qualification. The authoritative plan
+still contains Core and Tuned RF; the proposed Core-only scope is separately
+documented in
+[`stage3_b0_option_b_core_only_scope_delta.md`](stage3_b0_option_b_core_only_scope_delta.md)
+and requires explicit Owner and independent Science approval.
 
 ## 1. Verified evidence and source identity
 
@@ -180,11 +191,11 @@ adapter initialization and objective flow are unverified. No dataset content,
 worker, fit, prediction, or scientific objective was accessed or run.
 
 Current records: runtime qualification digest
-`39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4`;
+`be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd`;
 first-fit preflight digest
-`37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`;
+`e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`;
 protected execution preflight digest
-`efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0`.
+`18393e35deafaf288514424f968a9edd76e30fa87227e162302e7184d5e3e82e`.
 The first-fit smoke-plan digest remains
 `629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d`.
 

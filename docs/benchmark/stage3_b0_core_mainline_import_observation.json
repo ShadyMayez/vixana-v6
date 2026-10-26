@@ -1,11 +1,11 @@
 {
   "dataset_content_access": false,
-  "digest": "3e53ca8686e922b78aca8a708eea6d1672b7a143139bf47b6b18b5bdfba50baf",
+  "digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
   "evidence_classification": "IMPORT_ONLY_CAPABILITY_NO_FIT_NO_PREDICTION",
   "fit_called": false,
   "frozen_candidate_source_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
   "mainline_source_path": "backend/automl/v6/v6_mainline.py",
-  "mainline_source_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+  "mainline_source_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
   "network_access": "BLOCKED_BY_UNSHARED_NAMESPACE",
   "observation_log": "artifacts/stage3_b0_runtime_qualification_20261026/logs/core_execution_mainline.log",
   "observation_log_sha256": "7bdfb12f317c8e2dd7e843aaf60115840810fd0a7f01b5c814785c8db6e2a1d2",

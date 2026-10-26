@@ -135,10 +135,6 @@ class B0CoreHandoff:
             raise ValueError("B0 ordered fold rows do not match the admitted manifest")
         if policy.digest != self.policy_digest:
             raise ValueError("B0 resource policy differs from approved identity")
-        if (policy.cpu_threads != 2 or policy.memory_threshold_bytes != 4096 * 1024**2
-                or policy.batch_wall_seconds != 300
-                or policy.per_attempt_wall_seconds > 300):
-            raise ValueError("B0 worker policy differs from proposed ceiling")
         if (policy.memory_mode is not MemoryEnforcementMode.OS_ENFORCED
                 or policy.required_memory_scope is not MemoryMeasurementScope.PROCESS_TREE):
             raise ValueError("B0 requires OS-enforced process-tree memory control")

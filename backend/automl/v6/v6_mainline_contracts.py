@@ -35,6 +35,7 @@ class V6MainlineState(str, Enum):
     LOCKED_REFIT = "LOCKED_REFIT"
     EVALUATED = "EVALUATED"
     REPORT_FROZEN = "REPORT_FROZEN"
+    PENDING_EXTERNAL_VALIDATION = "PENDING_EXTERNAL_VALIDATION"
     COMPLETE = "COMPLETE"
     DEGRADED = "DEGRADED"
     FAILED = "FAILED"
@@ -310,6 +311,20 @@ class V6MainlineRunResult:
     preprocessing_search_result: Any | None = None
     outer_prediction_export: V6MainlinePredictionExport | None = None
     independent_metric_pending: bool = False
+
+    def __post_init__(self) -> None:
+        if self.status != self.state.value:
+            raise ValueError("Mainline status must match its lifecycle state")
+        if self.independent_metric_pending and self.state is V6MainlineState.COMPLETE:
+            raise ValueError("Mainline cannot claim completion while independent validation is pending")
+        if self.state is V6MainlineState.PENDING_EXTERNAL_VALIDATION:
+            if (not self.independent_metric_pending
+                    or self.outer_prediction_export is None
+                    or self.outer_prediction_block is not self.outer_prediction_export.block):
+                raise ValueError("pending external validation requires the exact held-out prediction export")
+        if (self.independent_metric_pending and self.state is V6MainlineState.DEGRADED
+                and self.outer_prediction_export is None):
+            raise ValueError("degraded B0 output cannot claim a pending export without held-out predictions")
 
 
 @dataclass(frozen=True, slots=True)

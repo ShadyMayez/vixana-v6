@@ -23,7 +23,7 @@
           },
           "VIXANA_CORE": {
             "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
-            "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+            "observed_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
             "path": "backend/automl/v6/v6_mainline.py",
             "status": "SOURCE_CHANGED"
           }
@@ -85,7 +85,7 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
+        "runtime_qualification_digest": "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
       "message": "the current Mainline imports successfully without data or fit under the separately locked 25-package Core execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure."
@@ -114,7 +114,7 @@
       "message": "no verified owner and independent Science approvals are attached"
     }
   ],
-  "digest": "37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281",
+  "digest": "e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "physical_fit_authority": 0,
   "protocol_status": "PROTOCOL_BLOCKED_BY_EXACT_UNRESOLVED_DECISIONS",
@@ -264,7 +264,7 @@
           },
           "VIXANA_CORE": {
             "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
-            "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+            "observed_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
             "path": "backend/automl/v6/v6_mainline.py",
             "status": "SOURCE_CHANGED"
           }
@@ -326,7 +326,7 @@
           },
           "status": "VERIFIED"
         },
-        "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
+        "runtime_qualification_digest": "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd",
         "runtime_status": "BLOCKED_RUNTIME_CAPABILITY"
       },
       "message": "the current Mainline imports successfully without data or fit under the separately locked 25-package Core execution scope; the 44-package comparator runner remains a narrower closure and misses rfc8785. The production import is only a module-startup observation: the current Mainline source differs from the frozen candidate pin, and adapter objective flow is not verified. OpenML loader compatibility is separate: its scoped NumPy shim succeeds and restores state while direct import fails on np.sctypes. Tuned RF shim probes stop at eager AMLB pip import, absent from its exact 32-package closure.",

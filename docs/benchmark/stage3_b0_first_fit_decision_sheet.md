@@ -99,12 +99,13 @@ attempt** through the existing custody → worker → adapter → held-out predi
 - Source identity: frozen candidate snapshot commit
   `88614807c1b4deda62b6d312170715924f0bbc6f` contains the pinned source hash
   exactly. The current Core adapter hash is
-  `6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca`, while
+  `ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef`, while
   its candidate manifest pins `3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d`.
   The drift follows committed production Gate 6 handoff and protected-worker
   changes; it is intentional evolution, not accidental corruption. Keep the
-  historical candidate pin unchanged. Review and approve a new candidate
-  identity before making runtime claims about current Mainline.
+  historical candidate pin unchanged. The new no-fit source identity is
+  [`stage3_b0_core_production_candidate.json`](stage3_b0_core_production_candidate.json);
+  it is review-required and does not establish runtime qualification.
 - Remaining decisions: formal dataset admission, approved root seed, Science,
   owner, protected host qualification, and Gate 6 authorization. The proposed
   smoke still includes both comparators; owner and Science must decide whether
@@ -140,20 +141,43 @@ attempt** through the existing custody → worker → adapter → held-out predi
   engineering-smoke scope while Core's full production closure and source
   identity are prepared. Do not rewrite the machine-readable plan or drop
   Tuned RF before that decision. Neither route authorizes scientific B0.
+
+## Option B scope delta — proposed, not approved
+
+The exact review delta is recorded in
+[`stage3_b0_option_b_core_only_scope_delta.md`](stage3_b0_option_b_core_only_scope_delta.md).
+It proposes removing only the Tuned RF comparator slot while retaining
+credit-g task 168757 / dataset 31, official repeat 0 / fold 0, ROC-AUC
+maximize, source class order `good,bad`, and proposed positive class `bad`.
+The machine-readable plan remains unchanged at digest
+`629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d` and still
+contains both comparators.
+
+For clarity, one Core comparator/fold slot runs the registered Core Mainline
+plan of 17 planned fit coordinates (search and locked refit); it is not one
+single estimator fit. Owner and independent Science must approve this meaning
+and the narrowed comparator scope before a new plan is issued. The root seed
+and concrete resource-policy digest remain pending and are never supplied by
+fallback defaults.
 ## Current runtime records
 
 - Runtime qualification: `stage3_b0_runtime_qualification.json`, digest
-  `39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4`.
+  `be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd`.
 - First-fit preflight: `stage3_b0_first_fit_preflight.json`, digest
-  `37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281`.
+  `e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f`.
 - Protected execution preflight: `stage3_b0_protected_execution_preflight.json`,
-  digest `efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0`.
+  digest `18393e35deafaf288514424f968a9edd76e30fa87227e162302e7184d5e3e82e`.
 - The earlier bridge preflight is preserved at digest
   `482746b122642429ebb5006c47eb5faac0bbfc21d2db4b2c9adb79ac690bf25f` as
   historical evidence. Its embedded protected-resource source hash predates
   the controller fix; it is not the active current preflight.
 
-The source-level Gate 6 bridge exists, but the proposed resource policy, root
+The current Core production candidate identity is recorded at
+`stage3_b0_core_production_candidate.json` with digest
+`183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3`.
+It binds the 25-package Core execution scope and 40-file source closure. Its
+status remains identity-bound and review-required; import-only evidence does
+not qualify adapter/objective execution or a protected host. The source-level Gate 6 bridge exists, but the proposed resource policy, root
 seed, protected host boundary, rights/admission, Science and owner approvals,
 and genuine registered workload authorization are still unresolved. The local
 broker socket's historical SELinux creation denial remains unresolved.

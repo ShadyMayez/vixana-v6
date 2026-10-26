@@ -8,7 +8,7 @@
     },
     "VIXANA_CORE": {
       "expected_sha256": "3db6b6911060655b20fb222ed70c4bc672eb7a904b14f81cdcc464041370455d",
-      "observed_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+      "observed_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
       "path": "backend/automl/v6/v6_mainline.py",
       "status": "SOURCE_CHANGED"
     }
@@ -24,14 +24,21 @@
     "status": "VERIFIED"
   },
   "core_mainline_import_evidence": {
-    "digest": "3e53ca8686e922b78aca8a708eea6d1672b7a143139bf47b6b18b5bdfba50baf",
-    "mainline_source_sha256": "6212c05f4a37895c09eb07fb9ce00b0947e76c605733b47952acc0d50abd54ca",
+    "digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
+    "mainline_source_sha256": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
     "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
     "source_pin_status": "SOURCE_DRIFT_REQUIRES_REVIEW",
     "status": "VERIFIED_IMPORT_ONLY"
   },
+  "core_production_candidate_identity": {
+    "digest": "183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3",
+    "environment_scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
+    "execution_qualification": "NOT_ESTABLISHED_BY_IMPORT_ONLY_EVIDENCE",
+    "source_closure_count": 40,
+    "status": "IDENTITY_BOUND_REVIEW_REQUIRED_NOT_QUALIFIED"
+  },
   "dataset_access": false,
-  "digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
+  "digest": "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd",
   "environments": [
     {
       "adapter_initialization_status": "MAINLINE_IMPORT_PASS_CORE_EXECUTION_SCOPE_ADAPTER_OBJECTIVE_UNVERIFIED",

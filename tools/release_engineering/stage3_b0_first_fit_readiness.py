@@ -26,7 +26,7 @@ RUNTIME_QUALIFICATION_EVIDENCE = ROOT / "docs/benchmark/stage3_b0_runtime_qualif
 LOADER_DIGEST = "43c147b5c1211771d3c84294ec52949e5f5a78e7c28057bc8913e4859c04a825"
 CONTENT_DIGEST = "58207315157aecd7a29bec4c41773180d39ec5a115cac6ab9188e437f11c0f75"
 CANDIDATE_MANIFEST_DIGEST = "42f5cb7d180f1a9698427d369d9f88160cbdfc0595fa54361cf37f2baba74e23"
-RUNTIME_QUALIFICATION_DIGEST = "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4"
+RUNTIME_QUALIFICATION_DIGEST = "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd"
 TASKS = {
     168757: {"dataset_id": 31, "name": "credit-g", "metric": "roc_auc", "direction": "MAXIMIZE"},
     7593: {"dataset_id": 1596, "name": "covertype", "metric": "log_loss", "direction": "MINIMIZE"},

@@ -1,5 +1,5 @@
 {
-  "base_preflight_digest": "37eeda5ead3b001a02c632f5126aae4c251b64ac1f6c710c32dfdde57c3c3281",
+  "base_preflight_digest": "e79c5683194dee09bddbec8dacafdeaabef4b2646d6244b1d69661a6cb5e703f",
   "checks": [
     {
       "code": "GATE6_AUTHORIZATION",
@@ -45,7 +45,7 @@
     "test_source_sha256": "cd6f3522c813208b9942ddecc8660c1f7505b42c879462984b343aecab36767f",
     "unprotected_behavior": "FAIL_CLOSED_WITHOUT_PARENT_MUTATION"
   },
-  "digest": "efb3a4a071eddd24e5f880244ecab952d09cb96ea3fdddc3c7c5e622bf55fdc0",
+  "digest": "18393e35deafaf288514424f968a9edd76e30fa87227e162302e7184d5e3e82e",
   "execution_boundary": "NO_WORKER_NO_FIT_NO_PREDICTION_NO_DATASET_CONTENT_DOWNLOAD",
   "future_path": [
     {
@@ -91,7 +91,7 @@
     "protected_resource_boundary": true
   },
   "physical_fit_authority": 0,
-  "runtime_qualification_digest": "39b13cc70f4d5ac1b73a89e2264214dc9a2ec04f0f5754ad8b0b53882acce5b4",
+  "runtime_qualification_digest": "be0841e9e3af9303ffe1b3741cb01574aa78290e326a84b6ae1a974fdc11fbbd",
   "schema": "vixana.stage3.b0-protected-execution-preflight/1",
   "scientific_execution": "NOT_PERFORMED",
   "smoke_plan_digest": "629137085a56c148ed3e3eb165dca6fe5d2f8893c8c433edc0efbd8760cad5d3",

@@ -1,0 +1,96 @@
+{
+  "adapter_contract": {
+    "per_fit_identity_source": "registered WorkloadAuthorization.planned_fits",
+    "registry_source": "backend/automl/v6/learner_adapters.py",
+    "runtime_objective_flow": "UNVERIFIED"
+  },
+  "candidate_id": "VIXANA_CORE_STAGE3_B0_MAINLINE_CURRENT",
+  "digest": "183d010df9166bd5dbe36396c27e6f9b3fc699d731c3e83577f1ec1dfdd597a3",
+  "environment": {
+    "lock_sha256": "138d597dff2f37ca4912ebd5ac22fd2af78cdde30f7ce27332b057e8f9c8b300",
+    "manifest_sha256": "9f0268d571e545243c67fd0bb6f33e3b69c23aa37462683a91e8d9c609168426",
+    "package_count": 25,
+    "qualification": "MAINLINE_IMPORT_ONLY_ADAPTER_OBJECTIVE_UNVERIFIED",
+    "requirements_sha256": "0e97bf0ef8a78250a67bdf0c31c8fc6a534755c54cad878ac8b387f832571b82",
+    "scope": "core_execution",
+    "scope_digest": "280563154b7526d44c8f9750cb10e90baf634395aabfde0396cd9940323113bf",
+    "target": {
+      "implementation": "CPython",
+      "platform": "manylinux_2_28_x86_64",
+      "python": "3.11.15"
+    }
+  },
+  "evidence": {
+    "dataset_content_access": false,
+    "fit_called": false,
+    "mainline_import_observation_digest": "a19aa6d5fbd0302755a5cc55812bfe1db6ecb2747ae7d328e4f3809d088ff1d2",
+    "physical_fit_authority": 0,
+    "prediction_generated": false,
+    "worker_launched": false
+  },
+  "execution_qualification": "NOT_ESTABLISHED_BY_IMPORT_ONLY_EVIDENCE",
+  "gate6_registration": {
+    "durable_ordered_receipts_required": true,
+    "implicit_registration": false,
+    "mainline_consumption_method": "Gate6ExecutionAuthority.require_registered_real_handoff",
+    "registration_method": "Gate6ExecutionAuthority.register_execution_commitment"
+  },
+  "historical_candidate_pin": "PRESERVED_NOT_REWRITTEN",
+  "prediction_export": {
+    "result_contract_source": "backend/automl/v6/v6_mainline_contracts.py",
+    "source": "backend/automl/v6/v6_mainline_prediction_export.py",
+    "successful_mainline_state": "PENDING_EXTERNAL_VALIDATION",
+    "terminal_benchmark_success": "REQUIRES_CUSTODY_SCORING_AND_COMPLETE_RECEIPT"
+  },
+  "resource_policy": {
+    "approval_status": "PENDING_OWNER_AND_SCIENCE_DECISION",
+    "approved_policy_digest": null,
+    "binding": "EXACT_REGISTERED_GATE6_POLICY_DIGEST_REQUIRED",
+    "source": "backend/automl/v6/gate6_resources.py"
+  },
+  "schema": "vixana.stage3.b0-core-production-candidate/1",
+  "source_closure_sha256": {
+    "backend/automl/v6/authorization.py": "934e3d61fb1806fe1b343cacab23af10fbef4bda752957d73dae6a572fe3855d",
+    "backend/automl/v6/canonical.py": "b6577800894e1188f888b2f4af2cfde8e0584ae55689f2df6b394a8703d72325",
+    "backend/automl/v6/contracts.py": "260397b35d9be7ff3347e3b3b5674feaa678122e538cdb941bd863e0606f9755",
+    "backend/automl/v6/feature_programs.py": "6039378507a9506b61d64f79862d21405469a8c81d9d1f71e80af55b0b1304a1",
+    "backend/automl/v6/feature_views.py": "34dc1e6b88be8578548921bab2c5a0150babd28c9624f3fabf655769003b425a",
+    "backend/automl/v6/gate4_policies.py": "9b097f04528601f4bdb34ecebf587f2ed40d2a7a302436ef7e11eb38ddfe1a20",
+    "backend/automl/v6/gate4_types.py": "6148596f8bc8e24b97e68d209f8004b214ccb5dbeda9a550d71d2b186c3c16b0",
+    "backend/automl/v6/gate6_authority.py": "8c9c6e26e55e695d6c24d972ad007aef643f9e09ef8b319fa446c2b1f8e16015",
+    "backend/automl/v6/gate6_custody.py": "fbd7bac4b9c776aee982f719dfe00956262e08321bf98cbb01127d9e4f4f9310",
+    "backend/automl/v6/gate6_datasets.py": "b03f34f94f6dbce093fccaaea4b2159705f6c58e4971961dd9f54d23edbc9c79",
+    "backend/automl/v6/gate6_os_resources.py": "f58f2f96574deb56db52a9414fd0fa899d535a9e54438ecdd31a91750925c2af",
+    "backend/automl/v6/gate6_real_worker_child.py": "6c3f76fa9575fba51bf2d40dc605e39b72cd803955924b9ac5d34cd546d7b1ee",
+    "backend/automl/v6/gate6_resources.py": "ad1037210180224fa1d52956b6a76e4bc7d852378b4e534623742cdea8cff336",
+    "backend/automl/v6/gate6_statistics.py": "5b2f80724348baea9629118e704c570ac9a5a2ae5a4ef89dfc9a47fa12ac1232",
+    "backend/automl/v6/gate6_tier_c.py": "80457d6b6de107c07507a6122d1ab02f14a9371c34f90bcfafdd119d7cece4c3",
+    "backend/automl/v6/gate6_types.py": "eb17cc5338d79a89930d6bbf2229b2fae353cdab80ed9fc8ce3925724b12ec6d",
+    "backend/automl/v6/gate6_worker.py": "7ab6796823569e897f628431e4d623cd71d3b1d49b482b688cd5637fc7e041da",
+    "backend/automl/v6/gate6_worker_child.py": "e37bbff7d5d87443dc789596a82c2dc98415ac3a614d27109e9848d0efc856a2",
+    "backend/automl/v6/learner_adapters.py": "88e94e8f3e91bd9618a7958534a0a9f1215bf917cc7f57d2ebcd284724ea520b",
+    "backend/automl/v6/lineage.py": "a70e6d9063653b355bd3b952049df821f7696ed418547793655aebcdfb109869",
+    "backend/automl/v6/manifest.py": "01fee12ebff5d86772e56302bdc4d192b65fbdae928e6ccabd2d13bfcde71a1c",
+    "backend/automl/v6/metric_registry.py": "63e56880efe009514f07c9bc3c823ac0c5c082581b629504ee7de9c22e8702c5",
+    "backend/automl/v6/physical_fit_provenance.py": "a65d4ca5f027aea85313c80e52da297700b57eed5db80454084dbcc3f027e5ec",
+    "backend/automl/v6/preregistration.py": "2c245a31166ceb9e77ac5c15f191847f94766f1b6505eddb7de25a5c0f5c4de5",
+    "backend/automl/v6/sealed_artifact.py": "e132c1185f7192b7a271422d1475961f6e07aec37f7fa9397db1f30f8277b8ea",
+    "backend/automl/v6/stage3_b0_mainline_handoff.py": "57aada83ab24253b21e7f43af4b1e63d32aed80d43ccaefcad790562c2243f3d",
+    "backend/automl/v6/v6_deterministic_feature_search.py": "a29d5af5699e2e94a93e532ca7bc8dbefc7fe60bf39925eba10e4487417c9bfb",
+    "backend/automl/v6/v6_mainline.py": "ae64f990d7df57802ed48eb32df6f5813b28f08c71a3b9b85c6f501bd771d1ef",
+    "backend/automl/v6/v6_mainline_contracts.py": "8f44809aeb18bf89bff6c5834f1b81bb2b157a2423cc2d78e345e88c53610f86",
+    "backend/automl/v6/v6_mainline_prediction_export.py": "21ca510f49133c06170ab4f951cf5a8d296d51a89195f0f76b57205c12333b18",
+    "backend/automl/v6/v6_mainline_selection.py": "e79095383e6e7274a52cd5c00bf65caaf6c73aabbe33f6ff1b5e50a34de61d90",
+    "backend/automl/v6/worker_reconstruction.py": "95f5bc421732b624673fd24f8c4872f9a218bf1fff1bce646842bf776174b449",
+    "tools/release_engineering/stage3_b0_comparator_configs.py": "064dd87bd66d0cc776d2449da0017b8844d3de4ba865c5ff0406f26178a08555",
+    "tools/release_engineering/stage3_b0_core_adapter.py": "048cf5fe1ed7409c0bb73c2ef7fa51943123045a118f842696a9bbc839208e80",
+    "tools/release_engineering/stage3_b0_prediction_custody.py": "d9f45d26d32c19d355a762f237ee9d0be648190c99acdaf1dcb5156b3e61e52c",
+    "tools/release_engineering/stage3_benchmark_dataset_evidence.py": "c8c7c761d3be44c3820d696bc16c5113fe25348f6bd2032ed0838938b40d4b55",
+    "tools/release_engineering/stage3_benchmark_objectives.py": "1af05b08c21668178ec47b1596a7ac1d0258eccdaa0fd11d49b5ece0e67a4f6e",
+    "tools/release_engineering/stage3_benchmark_protocol.py": "662b5f3a6c578f6dfa0d7bc1c71118d283eb2a745625af6fbe8639633ee28654",
+    "tools/release_engineering/stage3_benchmark_readiness.py": "e586afd805e23872fcc5413dfe0af5ad924e9dbdcddfca677fdb5a6676510ae6",
+    "tools/release_engineering/stage3_benchmark_receipts.py": "a23fb62364123bdac44b27c6a817bf7165fe66d42e2d0227ff4b54e05d35f701"
+  },
+  "source_review": "REQUIRED_BEFORE_RUNTIME_OR_OBJECTIVE_CLAIMS",
+  "status": "IDENTITY_BOUND_REVIEW_REQUIRED_NOT_QUALIFIED"
+}

@@ -37,10 +37,12 @@ from backend.automl.v6.stage3_b0_mainline_handoff import (
     B0CoreHandoff, B0_PLANNED_FIT_IDS, derive_b0_slot_seed,
     validate_b0_planned_fits, validate_b0_probability_block,
 )
-from backend.automl.v6.v6_mainline import V6MainlineError, V6MainlineOrchestrator
+from backend.automl.v6.v6_mainline import (
+    V6MainlineError, V6MainlineOrchestrator, _resolve_authorized_run_seed,
+)
 from backend.automl.v6.v6_mainline_contracts import (
     CandidateTierTag, RepresentationKind, V6MainlineCandidateEvidence,
-    V6MainlinePredictionExport,
+    V6MainlinePredictionExport, V6MainlineRunResult, V6MainlineState,
 )
 from backend.automl.v6.v6_mainline_prediction_export import (
     _validate_class_probability_payload, build_mainline_prediction_export,
@@ -143,6 +145,15 @@ def test_credit_g_seed_and_exact_slot_policy_are_explicit():
     assert handoff.positive_class == "bad"
 
 
+def test_b0_handoff_uses_registered_policy_identity_not_proposed_smoke_defaults():
+    policy = _policy(
+        cpu_threads=3, memory_threshold_bytes=6 * 1024**3,
+        batch_wall_seconds=700.0,
+    )
+    handoff, slot = _b0_contract(policy)
+    handoff.validate(task_spec=_task(), split=slot, policy=policy)
+
+
 @pytest.mark.parametrize("change", [
     {"cpu_threads": 4}, {"memory_threshold_bytes": 8 * 1024**3},
     {"batch_wall_seconds": 600}, {"memory_mode": MemoryEnforcementMode.MEASURE_ONLY},
@@ -179,6 +190,54 @@ def test_missing_root_or_wrong_derived_seed_is_rejected():
         replace(handoff, derived_seed=handoff.derived_seed + 1)
     with pytest.raises(ValueError, match="expired"):
         handoff.require_current(now_unix_ms=handoff.expires_at_unix_ms)
+
+
+def test_mainline_seed_comes_from_b0_lineage_or_registered_fit_plan(tmp_path):
+    policy = _policy()
+    handoff, _slot = _b0_contract(policy)
+    assert _resolve_authorized_run_seed(SimpleNamespace(planned_fits=()), handoff) == handoff.derived_seed
+
+    authority, auth, _commitment = _synthetic_authority(policy, tmp_path)
+    assert _resolve_authorized_run_seed(auth, None) == auth.planned_fits[0].seed
+    mixed = replace(auth, planned_fits=(auth.planned_fits[0], replace(
+        auth.planned_fits[0], planned_fit_id="second", seed=auth.planned_fits[0].seed + 1)))
+    with pytest.raises(V6MainlineError, match="explicit seed"):
+        _resolve_authorized_run_seed(mixed, None)
+
+
+def test_b0_mainline_cannot_report_complete_while_external_validation_is_pending():
+    export = V6MainlinePredictionExport(
+        block=_block(), task_id="168757", comparator="VIXANA_CORE", metric_id="roc_auc",
+        positive_class="bad", finalist_id="synthetic_no_fit",
+        planned_fit_id="finalist_refit_eval", authorization_digest=_d("auth"),
+        commitment_digest=_d("commitment"), started_receipt_digest=_d("start"),
+        finished_receipt_digest=_d("finish"), resource_observation_digest=_d("resource"),
+        prediction_artifact_sha256=_d("prediction"), model_artifact_sha256=_d("model"),
+        input_bundle_sha256=_d("bundle"), training_row_ids_digest=_d("train"),
+        evaluation_row_ids_digest=_d("eval"), worker_identity="synthetic_no_fit",
+    )
+    with pytest.raises(ValueError, match="cannot claim completion"):
+        V6MainlineRunResult(
+            status=V6MainlineState.COMPLETE.value, state=V6MainlineState.COMPLETE,
+            finalist=None, outer_metric_evidence=None, outer_prediction_block=export.block,
+            decision_provenance=None, logical_fit_count=0, outer_prediction_export=export,
+            independent_metric_pending=True,
+        )
+    pending = V6MainlineRunResult(
+        status=V6MainlineState.PENDING_EXTERNAL_VALIDATION.value,
+        state=V6MainlineState.PENDING_EXTERNAL_VALIDATION,
+        finalist=None, outer_metric_evidence=None, outer_prediction_block=export.block,
+        decision_provenance=None, logical_fit_count=0, outer_prediction_export=export,
+        independent_metric_pending=True,
+    )
+    assert pending.state is V6MainlineState.PENDING_EXTERNAL_VALIDATION
+    with pytest.raises(ValueError, match="exact held-out prediction export"):
+        V6MainlineRunResult(
+            status=V6MainlineState.PENDING_EXTERNAL_VALIDATION.value,
+            state=V6MainlineState.PENDING_EXTERNAL_VALIDATION,
+            finalist=None, outer_metric_evidence=None, outer_prediction_block=None,
+            decision_provenance=None, logical_fit_count=0, independent_metric_pending=True,
+        )
 
 
 def test_b0_has_one_authorized_attempt_per_coordinate_and_no_retry():

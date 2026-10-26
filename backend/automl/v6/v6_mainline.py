@@ -277,6 +277,19 @@ def _exclusive_mainline_run(method: Any) -> Any:
     return run
 
 
+def _resolve_authorized_run_seed(
+    authorization: WorkloadAuthorization,
+    b0_handoff: B0CoreHandoff | None,
+) -> int:
+    """Use only a B0-derived seed or one unambiguous registered fit seed."""
+    if b0_handoff is not None:
+        return b0_handoff.derived_seed
+    seeds = {fit.seed for fit in authorization.planned_fits}
+    if len(seeds) != 1:
+        raise V6MainlineError("pipeline requires one explicit seed bound by every registered planned fit")
+    return next(iter(seeds))
+
+
 class V6MainlineOrchestrator:
     """Primary production entry point for V6 Mainline Core V1.
 
@@ -458,7 +471,7 @@ class V6MainlineOrchestrator:
             self._b0_handoff = b0_handoff
         elif b0_handoff is not None:
             raise V6MainlineError("B0 handoff cannot authorize a different task")
-        run_seed = b0_handoff.derived_seed if b0_handoff is not None else 20260922
+        run_seed = _resolve_authorized_run_seed(authorization, b0_handoff)
 
         # ====================================================================
         # STAGE 1: INTAKE
@@ -1145,7 +1158,7 @@ class V6MainlineOrchestrator:
                 raise V6MainlineError("Authority batch finalization failed") from exc
 
         # ====================================================================
-        # STAGE 12: COMPLETE
+        # STAGE 12: external validation handoff or terminal failure
         # ====================================================================
         if b0_handoff is not None:
             timing = self._worker_pool.authority.get_batch_timing(commitment)
@@ -1153,10 +1166,14 @@ class V6MainlineOrchestrator:
                 raise V6MainlineError("credit-g B0 complete-slot deadline expired before finalization")
         outcome_available = (outer_prediction_export is not None if b0_handoff is not None
                              else outer_metric_evidence is not None)
-        final_state = (
-            V6MainlineState.FAILED if not outcome_available
-            else V6MainlineState.DEGRADED if degraded_reasons else V6MainlineState.COMPLETE
-        )
+        if not outcome_available:
+            final_state = V6MainlineState.FAILED
+        elif degraded_reasons:
+            final_state = V6MainlineState.DEGRADED
+        elif b0_handoff is not None:
+            final_state = V6MainlineState.PENDING_EXTERNAL_VALIDATION
+        else:
+            final_state = V6MainlineState.COMPLETE
         self._state = final_state
 
         return V6MainlineRunResult(

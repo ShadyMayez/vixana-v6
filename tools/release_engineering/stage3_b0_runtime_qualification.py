@@ -29,6 +29,9 @@ from tools.release_engineering.stage3_b0_runner_import_probe import (
 from tools.release_engineering.stage3_b0_core_mainline_import_probe import (
     inspect_observation as inspect_core_mainline_import_observation,
 )
+from tools.release_engineering.stage3_b0_core_candidate_identity import (
+    inspect_candidate_identity as inspect_core_candidate_identity,
+)
 from tools.release_engineering.stage3_benchmark_readiness import BenchmarkContractError
 
 
@@ -233,6 +236,7 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
     historical_log_evidence = inspect_historical_runtime_log_artifacts()
     runner_import_evidence = inspect_runner_import_observations()
     core_mainline_import_evidence = inspect_core_mainline_import_observation()
+    core_candidate_identity = inspect_core_candidate_identity()
     candidate_import_evidence = inspect_candidate_import_observations()
     adapter_source_evidence = inspect_candidate_adapter_sources()
     observed_log_digests = (
@@ -275,6 +279,13 @@ def build_runtime_qualification_manifest() -> dict[str, object]:
         "historical_runtime_log_evidence": historical_log_evidence,
         "fresh_runner_import_evidence": runner_import_evidence,
         "core_mainline_import_evidence": core_mainline_import_evidence,
+        "core_production_candidate_identity": {
+            "status": core_candidate_identity["status"],
+            "digest": core_candidate_identity["digest"],
+            "source_closure_count": len(core_candidate_identity["source_closure_sha256"]),
+            "environment_scope_digest": core_candidate_identity["environment"]["scope_digest"],
+            "execution_qualification": core_candidate_identity["execution_qualification"],
+        },
         "candidate_library_import_evidence": candidate_import_evidence,
         "candidate_adapter_source_evidence": adapter_source_evidence,
         "environments": [
@@ -423,6 +434,16 @@ def verify_runtime_qualification_manifest(manifest: Mapping[str, object]) -> dic
     if (manifest.get("core_mainline_import_evidence") != core_mainline_import_evidence
             or core_mainline_import_evidence.get("status") != "VERIFIED_IMPORT_ONLY"):
         _fail("Core Mainline import-only evidence differs from current custody")
+    core_candidate_identity = inspect_core_candidate_identity()
+    expected_candidate_evidence = {
+        "status": core_candidate_identity["status"],
+        "digest": core_candidate_identity["digest"],
+        "source_closure_count": len(core_candidate_identity["source_closure_sha256"]),
+        "environment_scope_digest": core_candidate_identity["environment"]["scope_digest"],
+        "execution_qualification": core_candidate_identity["execution_qualification"],
+    }
+    if manifest.get("core_production_candidate_identity") != expected_candidate_evidence:
+        _fail("Core candidate identity differs from its source and environment closure")
     candidate_import_evidence = inspect_candidate_import_observations()
     if manifest.get("candidate_library_import_evidence") != candidate_import_evidence:
         _fail("candidate library import evidence differs from current custody")
