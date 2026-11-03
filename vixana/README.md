@@ -14,8 +14,8 @@ React 18 + Vite + TypeScript web app for Vixana, laid out like a cloud ML studio
 | `/jupyterlab` | JupyterLab space: run/stop, embedded JupyterLab (`?path=` opens a file) | `/studio/jupyter*`, `/jupyter/` proxy |
 | `/data` | CSV preview, column types, start an experiment | — |
 | `/automl`, `/jobs` | AutoML experiments / all jobs | `GET /studio/jobs` |
-| `/automl/create` | 4-step wizard: data, target, training method + budget, review | `POST /run` (Gate 5) |
-| `/automl/:runId` | Job: overview/log, leaderboard, metrics, outputs, predict, profile | `GET /studio/jobs/{id}`, `/download/...` |
+| `/automl/create` | 4-step wizard: data, target, training method + budget + systems to compare, review | `POST /run` (Gate 5), `GET /studio/systems` |
+| `/automl/:runId` | Job: overview/log, comparison, leaderboard, metrics, outputs, predict, profile | `GET /studio/jobs/{id}`, `/download/...` |
 | `/models`, `/models/:id` | Registry and model detail with batch prediction | `/studio/models`, `/registry/models/...` |
 | `/deployments` | Batch predictions with any registered model | `/registry/models/{id}/batch-predict` |
 

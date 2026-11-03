@@ -33,7 +33,6 @@ memory.md
 
 # Scratch batch-run output (regenerable, not source)
 docs/aip/results/cohort_batch/
-frontend/node_modules/
 vixana/node_modules/
 backend/runs/
 backend/temp_sim_run/
@@ -69,8 +68,7 @@ outputs/
 reports/
 artifacts/
 
-# Frontend generated builds
-frontend/dist/
+# Studio generated builds
 vixana/dist/
 dist/
 build/

@@ -1,4 +1,5 @@
-"""Core V5.7 in the app: the fit/predict copy is the frozen algorithm, and the model saves, loads and predicts."""
+"""Core V5.7.1 in the app: the fit/predict copy is the frozen V5.7 algorithm, the V5.7.1 small-data guard matches
+the reference runner, and the model saves, loads and predicts."""
 
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ def test_frozen_sources_match_the_freeze_record():
         digest = hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
         assert digest == freeze["source_sha256"][rel], rel
     assert app.frozen_routes() == freeze["config"]["core_v5_7"]
+    assert app.small_data_guard() == (400, 1.0)  # core_v5_7_1_freeze.json, whose V5.7 options are V5.7's
 
 
 def _table(n: int, task: str, seed: int = 0) -> tuple[dict, list, dict, list[str]]:
@@ -119,3 +121,45 @@ def test_task_inference():
     assert app.infer_task_type(pd.Series([0, 1, 2] * 10)) == "MULTICLASS"
     with pytest.raises(ValueError):
         app.infer_task_type(pd.Series(["a", "b"]), "regression")
+
+
+def _iris_like(n: int, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    y = rng.choice(["setosa", "versicolor", "virginica"], n, p=[0.5, 0.3, 0.2])
+    shift = pd.Series(y).map({"setosa": 0.0, "versicolor": 1.5, "virginica": 3.0}).to_numpy()
+    return pd.DataFrame({"a": rng.normal(size=n) + shift, "b": rng.normal(size=n) - shift, "target": y})
+
+
+class _Captured(Exception):
+    pass
+
+
+@pytest.mark.parametrize("rows,small", [(60, True), (400, False)])
+def test_small_data_guard_switches_calibration_off_below_400_rows(monkeypatch, rows, small):
+    seen = {}
+
+    def capture(*, config, **_kw):
+        seen["config"] = config
+        raise _Captured
+
+    monkeypatch.setattr("backend.automl.v6.app_core_v5_7.fit_retained", capture)
+    model = app.VixanaCoreV57Model()
+    with pytest.raises(_Captured):
+        model.fit(_iris_like(rows), "target", budget_seconds=30)
+    assert seen["config"].calibrate is (not small) and seen["config"].member_temperature is False
+    assert model.route.startswith("v5_7_1:small(n=60,prior=1):" if small else "v5_7_1:v5_7:")
+
+
+def test_small_classification_probabilities_shrink_towards_the_class_prior():
+    """Reference ``run_vixana_core_v5_7_1``: p = (n p + s pi) / (n + s), pi = training class frequencies."""
+    df = _iris_like(60)
+    model = app.VixanaCoreV57Model().fit(df, "target", budget_seconds=30, threads=2)
+    assert model.fit_report.temperature is None
+    n = len(df)
+    pi = df["target"].value_counts(normalize=True).reindex(model.class_order).to_numpy()
+    from backend.automl.v6.research_core_v2 import _frame
+    frame, _ = _frame(model.prep.transform(app._column_dict(df.head(8), model.feature_names)), model.categories)
+    core = np.asarray(model.core.predict(frame), dtype=float)
+    np.testing.assert_allclose(model.predict_proba(df.head(8)), (n * core + pi) / (n + 1))
+    assert np.all(model.predict_proba(df.head(8)) >= pi / (n + 1) - 1e-12)  # never a near-zero probability
+    assert model.summary()["small_data_guard"]["train_rows"] == n

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
-import { api, type Capabilities } from "../lib/api";
+import { api, type Capabilities, type SystemInfo } from "../lib/api";
 import { ARCHITECTURES, inferColumnType, parseCsv } from "../lib/format";
 import { useSession } from "../lib/session";
 import { PageHead } from "../components/Shell";
@@ -41,11 +41,14 @@ export function CreateExperiment() {
   const [minutes, setMinutes] = useState(5);
   const [goal, setGoal] = useState(0.9);
   const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [systems, setSystems] = useState<SystemInfo[]>([]);
+  const [compare, setCompare] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.capabilities().then(setCaps).catch(() => setCaps(null));
+    api.systems().then((r) => setSystems(r.systems)).catch(() => setSystems([]));
   }, []);
   useEffect(() => {
     if (stagedDataset) stageDataset(null);
@@ -91,6 +94,7 @@ export function CreateExperiment() {
       form.append("architecture_mode", architecture);
       if (problem !== "auto") form.append("task_type", problem);
       if (testFile) form.append("final_test_file", testFile);
+      if (architecture === "core_v5_7" && compare.length) form.append("compare_systems", compare.join(","));
       const started = await api.startRun(form);
       await api.nameJob(started.run_id, name).catch(() => undefined);
       navigate(`/automl/${encodeURIComponent(started.run_id)}`);
@@ -190,11 +194,14 @@ export function CreateExperiment() {
                   </label>
                 );
               })}
+              {architecture === "core_v5_7" && (
+                <CompareSystems systems={systems} selected={compare} onChange={setCompare} minutes={minutes} />
+              )}
               <div className="grid-2" style={{ marginTop: 10 }}>
                 <div className="field">
                   <label htmlFor="minutes">Maximum runtime (minutes)</label>
                   <input id="minutes" className="input" type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.max(1, Number(e.target.value) || 1))} />
-                  <span className="hint">Core V5.7 plans its search to fit this budget (frozen soft limit 1.2×; 1 minute minimum).</span>
+                  <span className="hint">Core V5.7.1 plans its search to fit this budget (frozen soft limit 1.2×; 1 minute minimum).</span>
                 </div>
                 {architecture !== "core_v5_7" && (
                   <div className="field">
@@ -215,12 +222,15 @@ export function CreateExperiment() {
                 <dt>Target</dt><dd className="mono">{target}</dd>
                 <dt>Problem type</dt><dd>{PROBLEM_TYPES.find((p) => p.value === problem)?.label}</dd>
                 <dt>Training method</dt><dd>{ARCHITECTURES[architecture]?.label ?? architecture}</dd>
-                <dt>Maximum runtime</dt><dd>{minutes} min</dd>
+                <dt>Maximum runtime</dt><dd>{minutes} min{architecture === "core_v5_7" && compare.length > 0 && ` per system · about ${minutes * (compare.length + 1)} min in total`}</dd>
+                {architecture === "core_v5_7" && (
+                  <><dt>Compare with</dt><dd>{compare.length ? compare.map((c) => systems.find((s) => s.system === c)?.label ?? c).join(", ") : "None (Vixana only)"}</dd></>
+                )}
                 <dt>Outputs</dt><dd>Model, leaderboard, metrics and a setup notebook in the job folder</dd>
               </dl>
               {architecture === "core_v5_7" && (
                 <div className="notice" style={{ marginTop: 14 }}>
-                  Core V5.7 is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
+                  Core V5.7.1 is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
                 </div>
               )}
             </>
@@ -239,5 +249,48 @@ export function CreateExperiment() {
         </section>
       </div>
     </>
+  );
+}
+
+export function CompareSystems({ systems, selected, onChange, minutes }: {
+  systems: SystemInfo[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+  minutes: number;
+}) {
+  const others = systems.filter((s) => !s.vixana);
+  const installed = others.filter((s) => s.installed).map((s) => s.system);
+  const allOn = installed.length > 0 && installed.every((s) => selected.includes(s));
+  const toggle = (name: string) => onChange(selected.includes(name) ? selected.filter((s) => s !== name) : [...selected, name]);
+  return (
+    <div className="panel" style={{ background: "var(--bg)", marginTop: 6 }}>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <h3 style={{ margin: 0 }}>Compare with other AutoML systems</h3>
+        <span className="spacer" />
+        <button type="button" className="btn" onClick={() => onChange(allOn ? [] : installed)} disabled={!installed.length}>
+          {allOn ? "Clear all" : "Select all"}
+        </button>
+      </div>
+      <p className="muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+        Vixana Core V5.7.1 always runs. Every selected system trains on the same 80% of the rows with the same budget
+        and CPU threads, and all are scored on the same held-out 20%. They run one after another
+        {selected.length > 0 && <> (about {minutes * (selected.length + 1)} min in total)</>}.
+      </p>
+      <div className="grid-3">
+        <label className="choice selected" style={{ cursor: "default" }}>
+          <input type="checkbox" checked disabled />
+          <span><strong>Vixana Core V5.7.1</strong><br /><span className="muted" style={{ fontSize: 12.5 }}>always included</span></span>
+        </label>
+        {others.map((s) => (
+          <label key={s.system} className={`choice${selected.includes(s.system) ? " selected" : ""}`} style={{ opacity: s.installed ? 1 : 0.55 }}>
+            <input type="checkbox" aria-label={s.label} disabled={!s.installed} checked={selected.includes(s.system)} onChange={() => toggle(s.system)} />
+            <span>
+              <strong>{s.label}</strong><br />
+              <span className="muted" style={{ fontSize: 12.5 }}>{s.installed ? s.license : "not installed on this machine"}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }

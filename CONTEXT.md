@@ -8,7 +8,7 @@ One job: keep the source tree navigable while separating durable source from gen
 - `vixana/` — Vixana Studio, the React/Vite web app (JupyterLab space, AutoML jobs, models, predictions).
 - `tests/` — canonical automated test suite and fixtures.
 - `scripts/` — operator, benchmark, diagnostic, and retained experiment scripts.
-- `config/`, `vixana_skills/`, `.agents/` — stable factory configuration and agent skills.
+- `.agents/` — agent skills. Old skill packs, audit tests and the bootstrap script are in `docs/legacy/root-material/`.
 - `docs/` — current contracts, evidence, architecture, and historical material.
 - `map/` — ICM system map for cold-start orientation and change-impact lookup.
 

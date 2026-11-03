@@ -1,13 +1,13 @@
 import { Fragment, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, FileCode2, NotebookPen, Square } from "lucide-react";
-import { api, downloadUrl, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
+import { api, downloadUrl, type Comparison, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
 import { usePoll } from "../lib/usePoll";
 import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBetter, when } from "../lib/format";
 import { PageHead, StatusBadge } from "../components/Shell";
 import { PredictPanel } from "../components/PredictPanel";
 
-const TABS = ["Overview", "Model leaderboard", "Metrics", "Outputs", "Predict", "Job profile"] as const;
+const TABS = ["Overview", "Comparison", "Model leaderboard", "Metrics", "Outputs", "Predict", "Job profile"] as const;
 type Tab = (typeof TABS)[number];
 
 export function JobDetail() {
@@ -33,17 +33,18 @@ export function JobDetail() {
         actions={
           <>
             <StatusBadge status={job.status} />
-            {running && <button className="btn danger" title="Marks the job stopped. Core V5.7 finishes its current fit in the background, then discards the result." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
+            {running && <button className="btn danger" title="Marks the job stopped. Core V5.7.1 finishes its current fit in the background, then discards the result." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
             {job.notebook_path && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
           </>
         }
       />
       <div className="tabs" role="tablist">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t !== "Comparison" || job.compare_systems.length > 0 || job.comparison).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>{t}</button>
         ))}
       </div>
       {tab === "Overview" && <Overview job={job} />}
+      {tab === "Comparison" && (job.comparison ? <ComparisonTable comparison={job.comparison} /> : <Pending job={job} what="The comparison" />)}
       {tab === "Model leaderboard" && (core ? <Leaderboard rows={core.leaderboard} metric={core.metric_id} /> : <Pending job={job} what="The leaderboard" />)}
       {tab === "Metrics" && <Metrics job={job} />}
       {tab === "Outputs" && <Outputs job={job} />}
@@ -248,6 +249,83 @@ function Profile({ job }: { job: Job }) {
           <ul style={{ marginBottom: 0 }}>{core.notes.map((n, i) => <li key={i} className="muted">{n}</li>)}</ul>
         </div>
       )}
+    </div>
+  );
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  PENDING: "waiting", RUNNING: "running", COMPLETED: "completed", FAILED: "failed", UNAVAILABLE: "not installed", SKIPPED: "skipped",
+};
+
+export function ComparisonTable({ comparison }: { comparison: Comparison }) {
+  const metric = comparison.metric_id;
+  const extra = ["accuracy", "balanced_accuracy", "f1", "f1_macro", "log_loss", "roc_auc", "rmse", "r2"].filter(
+    (k) => k !== metric && comparison.results.some((r) => r.metrics[k] != null),
+  );
+  const active = comparison.results.filter((r) => r.status === "PENDING" || r.status === "RUNNING").length;
+  const finished = active === 0;
+  // The ranking is final only when every system has finished; before that, keep the run order.
+  const rows = finished ? [...comparison.results].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)) : comparison.results;
+  const scores = rows.map((r) => r.primary).filter((v): v is number => v != null && Number.isFinite(v));
+  const best = scores.length ? (comparison.higher_is_better ? Math.max(...scores) : Math.min(...scores)) : null;
+  const worst = scores.length ? (comparison.higher_is_better ? Math.min(...scores) : Math.max(...scores)) : null;
+  const barWidth = (v: number | null) => {
+    if (v == null || best == null || worst == null || best === worst) return v == null ? 0 : 80;
+    return Math.round(20 + 60 * (1 - Math.abs(best - v) / Math.abs(best - worst)));
+  };
+  return (
+    <div className="stack">
+      <div className="notice">{comparison.protocol}. {METRIC_LABELS[metric] ?? metric}: {comparison.higher_is_better ? "higher" : "lower"} is better.</div>
+      {!finished && (
+        <div className="notice">
+          {comparison.results.length - active} of {comparison.results.length} systems finished. The ranking and the best
+          system are shown when all of them are done.
+        </div>
+      )}
+      {comparison.holdout_rows < 200 && (
+        <div className="notice">
+          Only {comparison.holdout_rows} held-out rows: small differences between systems are likely noise. Use more data or a
+          longer budget for a reliable ranking.
+        </div>
+      )}
+      <div className="panel flush">
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th className="num">Rank</th>
+                <th>System</th>
+                <th className="num">Held-out {METRIC_LABELS[metric] ?? metric} {comparison.higher_is_better ? "↑" : "↓"}</th>
+                {extra.map((k) => <th key={k} className="num">{METRIC_LABELS[k] ?? k}</th>)}
+                <th className="num">Train time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.system} className={r.system === "core_v5_7" ? "best" : ""}>
+                  <td className="num">{finished ? (r.rank ?? "—") : "—"}</td>
+                  <td><strong>{r.label}</strong>{finished && r.rank === 1 && <span className="badge ok" style={{ marginLeft: 8 }}>Best</span>}</td>
+                  <td className="num">
+                    <div className="bar-cell">
+                      {r.primary != null && <span className="bar" style={{ width: `${barWidth(r.primary)}px`, background: r.system === "core_v5_7" ? "var(--automl)" : "var(--accent)" }} />}
+                      {fmt(r.primary)}
+                    </div>
+                  </td>
+                  {extra.map((k) => <td key={k} className="num">{fmt(r.metrics[k])}</td>)}
+                  <td className="num">{duration(r.seconds)}</td>
+                  <td>
+                    <span className={`badge ${r.status === "COMPLETED" ? "ok" : r.status === "RUNNING" || r.status === "PENDING" ? "run" : r.status === "FAILED" ? "bad" : ""}`}>
+                      <span className="dot" />{STATUS_LABEL[r.status] ?? r.status}
+                    </span>
+                    {r.error && <div className="faint" style={{ fontSize: 12, marginTop: 4, maxWidth: 320 }}>{r.error}</div>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

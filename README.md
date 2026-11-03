@@ -63,11 +63,16 @@ cd vixana && npm install && npm run dev
 
 Open **http://localhost:5173**. Vite proxies `/api` to the backend and `/jupyter/` to the JupyterLab space.
 
-AutoML experiments default to **Vixana Core V5.7** (`core_v5_7`, RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED), admitted
+AutoML experiments default to **Vixana Core V5.7.1** (V5.7 plus a small-data guard for classification under 400 rows) (`core_v5_7`, RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED), admitted
 through Gate 5 like every architecture; V5 stays selectable as a fallback. A finished job writes to
 `backend/outputs/<run_id>/`: `model/vixana_core_v5_7_model.pkl`, `model_bundle/deployable.joblib` (registry),
 `leaderboard.json/.csv`, `metrics.json` and `vixana_core_v5_7_setup.ipynb` (the setup Vixana used, the results,
-and code to load the model or reproduce the run). TabICL needs its checkpoint at
+and code to load the model or reproduce the run). **Compare with other AutoML systems:** in the wizard's Training method step, tick AutoGluon 1.6.3, H2O AutoML,
+FLAML, LightAutoML and mljar (or "Select all"). Every system trains on the same 80% of the rows with the same
+budget and CPU threads and is scored on the same held-out 20%; the job's Comparison tab ranks them and
+`comparison.json/.csv` keep the results. Each comparator runs with its frozen benchmark options in its own Python
+environment under `VIXANA_COMPARATOR_VENVS` (default `artifacts/venvs/<autogluon163|h2o|flaml270|lightautoml|mljar>`;
+H2O also needs Java). The comparator list is bound into the Gate 5 admission. TabICL needs its checkpoint at
 `artifacts/models/tabicl/tabicl-classifier-v2-20260212.ckpt`; without it the run continues without TabICL.
 
 Checks:

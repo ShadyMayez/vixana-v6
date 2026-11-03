@@ -1,9 +1,9 @@
 export const ARCHITECTURES: Record<string, { label: string; short: string; description: string }> = {
   core_v5_7: {
-    label: "Vixana Core V5.7",
-    short: "Core V5.7",
+    label: "Vixana Core V5.7.1",
+    short: "Core V5.7.1",
     description:
-      "Stacked ensemble of boosted trees, neural nets, k-NN and TabICL with the frozen V5.7 settings. Ranked first against AutoGluon 1.6.3 on unseen benchmarks (CPU, research only).",
+      "Stacked ensemble of boosted trees, neural nets, k-NN and TabICL with the frozen V5.7 settings plus the V5.7.1 small-data guard. Ranked first against AutoGluon 1.6.3 on unseen benchmarks (CPU, research only).",
   },
   v5_pipeline: {
     label: "V5 persistent loop (fallback)",

@@ -87,7 +87,33 @@ export type JobSummary = {
   live: boolean;
 };
 
+export type SystemInfo = { system: string; label: string; installed: boolean; license: string; vixana: boolean };
+
+export type ComparisonRow = {
+  system: string;
+  label: string;
+  status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "UNAVAILABLE" | "SKIPPED";
+  metrics: Record<string, number>;
+  primary: number | null;
+  seconds: number | null;
+  error: string;
+  rank: number | null;
+};
+
+export type Comparison = {
+  task_type: string;
+  metric_id: string;
+  higher_is_better: boolean;
+  protocol: string;
+  train_rows: number;
+  holdout_rows: number;
+  budget_seconds: number;
+  results: ComparisonRow[];
+};
+
 export type JobDetail = JobSummary & {
+  comparison: Comparison | null;
+  compare_systems: string[];
   messages: string[];
   core_v5_7: CoreSummary | null;
   metrics: Record<string, number>;
@@ -160,6 +186,7 @@ export const api = {
     form.append("file", file);
     return request<BatchPrediction>(`/registry/models/${encodeURIComponent(modelId)}/batch-predict`, { method: "POST", body: form });
   },
+  systems: () => request<{ systems: SystemInfo[] }>("/studio/systems"),
   jupyter: () => request<JupyterStatus>("/studio/jupyter"),
   startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
   stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),

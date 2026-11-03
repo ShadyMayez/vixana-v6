@@ -87,8 +87,75 @@ describe("AutoML views", () => {
     };
     render(<MemoryRouter><JobsTable jobs={[job]} empty="none" /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "churn-test" })).toHaveAttribute("href", "/automl/run_1");
-    expect(screen.getByText("Core V5.7")).toBeInTheDocument();
+    expect(screen.getByText("Core V5.7.1")).toBeInTheDocument();
     expect(screen.getByText("Binary classification")).toBeInTheDocument();
     expect(screen.getByText("4m 50s")).toBeInTheDocument();
+  });
+});
+
+describe("AutoML comparison", () => {
+  it("select all picks every installed comparator and skips missing ones", async () => {
+    const { CompareSystems } = await import("./pages/CreateExperiment");
+    const onChange = vi.fn();
+    render(
+      <CompareSystems
+        minutes={5}
+        selected={[]}
+        onChange={onChange}
+        systems={[
+          { system: "core_v5_7", label: "Vixana Core V5.7.1", installed: true, license: "Vixana", vixana: true },
+          { system: "autogluon163", label: "AutoGluon 1.6.3", installed: true, license: "Apache-2.0", vixana: false },
+          { system: "h2o", label: "H2O AutoML 3.46", installed: false, license: "Apache-2.0", vixana: false },
+          { system: "flaml270", label: "FLAML 2.7.0", installed: true, license: "MIT", vixana: false },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText("H2O AutoML 3.46")).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(onChange).toHaveBeenCalledWith(["autogluon163", "flaml270"]);
+  });
+
+  it("ranks systems by the held-out metric and marks the best", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(
+      <ComparisonTable
+        comparison={{
+          task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
+          train_rows: 142, holdout_rows: 36, budget_seconds: 60,
+          results: [
+            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "COMPLETED", metrics: { log_loss: 0.12, accuracy: 0.97 }, primary: 0.12, seconds: 70, error: "", rank: 2 },
+            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { log_loss: 0.05, accuracy: 1 }, primary: 0.05, seconds: 55, error: "", rank: 1 },
+            { system: "h2o", label: "H2O AutoML 3.46", status: "FAILED", metrics: {}, primary: null, seconds: 3, error: "java missing", rank: null },
+          ],
+        }}
+      />,
+    );
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Vixana Core V5.7.1");
+    expect(rows[0]).toHaveTextContent("Best");
+    expect(rows[1]).toHaveTextContent("AutoGluon 1.6.3");
+    expect(rows[2]).toHaveTextContent("java missing");
+  });
+});
+
+describe("AutoML comparison while running", () => {
+  it("shows no rank or best badge until every system has finished", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(
+      <ComparisonTable
+        comparison={{
+          task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
+          train_rows: 40, holdout_rows: 10, budget_seconds: 300,
+          results: [
+            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { log_loss: 1.85 }, primary: 1.85, seconds: 86, error: "", rank: 1 },
+            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "RUNNING", metrics: {}, primary: null, seconds: null, error: "", rank: null },
+            { system: "h2o", label: "H2O AutoML 3.46", status: "PENDING", metrics: {}, primary: null, seconds: null, error: "", rank: null },
+          ],
+        }}
+      />,
+    );
+    expect(screen.queryByText("Best")).not.toBeInTheDocument();
+    expect(screen.getByText(/1 of 3 systems finished/)).toBeInTheDocument();
+    expect(screen.getAllByRole("row")[1]).not.toHaveTextContent(/^1/);
   });
 });

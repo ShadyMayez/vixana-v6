@@ -1,12 +1,16 @@
-"""RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED: Vixana Core V5.7 for the app (``core_v5_7`` architecture).
+"""RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED: Vixana Core V5.7.1 for the app (``core_v5_7`` architecture).
 
-Same steps as the benchmark runner ``run_vixana_core_v5_7`` (handoff ``tools/research/systems.py``) with the
-frozen options (``docs/research/amlb_unseen_options.json`` key ``vixana_core_v5_7``; ``core_v5_7_freeze.json``):
+Same steps as the benchmark runner ``run_vixana_core_v5_7_1`` (handoff ``tools/research/systems.py``) with the
+frozen options (``docs/research/amlb_unseen_options.json`` key ``vixana_core_v5_7``; ``core_v5_7_freeze.json``;
+the V5.7.1 guard in ``core_v5_7_1_freeze.json``):
 
 1. V5.6 table preparation (``PrepV56``) with the frozen prep options (text off for regression), fitted on the
    training rows; its seconds come out of the core budget (at least half the budget is kept).
 2. Regression: Core V5.7. Binary / multiclass: Core V5.5.1. Both through ``app_core_v5_7.fit_retained``, which
    keeps the fitted models so the result can be saved, loaded and used to predict new rows.
+3. V5.7.1 small-data guard: classification with fewer than ``small_rows`` (400) training rows runs with
+   ``calibrate=False`` and ``member_temperature=False``, and its probabilities are shrunk towards the training
+   class frequencies ``pi`` with ``small_prior`` (1) pseudo-rows: p = (n p + s pi) / (n + s). Otherwise V5.7.
 
 Objective per task, as frozen: ROC AUC (binary; minority class positive), log loss (multiclass), MAE (regression).
 No GPU, no TabPFN; TabICLv2 (BSD-3-Clause) from a local checkpoint only.
@@ -25,11 +29,12 @@ import numpy as np
 import pandas as pd
 
 EXECUTION_CLASS = "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
-SYSTEM_NAME = "VIXANA Core V5.7"
+SYSTEM_NAME = "Vixana Core V5.7.1"
 ARCHITECTURE = "core_v5_7"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OPTIONS_FILE = REPO_ROOT / "docs" / "research" / "amlb_unseen_options.json"
 FREEZE_FILE = REPO_ROOT / "docs" / "research" / "core_v5_7_freeze.json"
+FREEZE_FILE_V5_7_1 = REPO_ROOT / "docs" / "research" / "core_v5_7_1_freeze.json"
 OPTIONS_KEY = "vixana_core_v5_7"
 METRIC_BY_TASK = {"BINARY": "roc_auc", "MULTICLASS": "log_loss", "REGRESSION": "mae"}
 DEFAULT_SEED = 42
@@ -43,6 +48,14 @@ def frozen_routes() -> dict[str, Any]:
     if routes != frozen:
         raise RuntimeError("V5.7 options differ from the freeze record")
     return routes
+
+
+def small_data_guard() -> tuple[int, float]:
+    """``(small_rows, small_prior)`` from the V5.7.1 freeze record, whose V5.7 options must match V5.7's."""
+    options = json.loads(FREEZE_FILE_V5_7_1.read_text(encoding="utf-8"))["options"]
+    if options["core_v5_7"] != frozen_routes():
+        raise RuntimeError("V5.7.1 options differ from the V5.7 freeze record")
+    return int(options["small_rows"]), float(options["small_prior"])
 
 
 def _portfolio(portfolio_file: str, lodo: bool) -> tuple[dict, ...]:
@@ -114,7 +127,7 @@ def _class_labels(target: pd.Series) -> pd.Series:
 
 
 class VixanaCoreV57Model:
-    """Fitted V5.7 model: ``predict`` / ``predict_proba`` on raw frames with the training columns."""
+    """Fitted V5.7.1 model: ``predict`` / ``predict_proba`` on raw frames with the training columns."""
 
     execution_class = EXECUTION_CLASS
 
@@ -138,6 +151,9 @@ class VixanaCoreV57Model:
         self.route = ""
         self.oof_metrics: dict[str, float] = {}
         self.icl_checkpoint_available = False
+        self.prior: list[float] | None = None  # V5.7.1: training class frequencies when the guard applies
+        self.prior_rows = 0.0                  # n / (n + s) mixes the core's probabilities with ``prior``
+        self.prior_weight = 0.0
 
     # ---------------------------------------------------------------- fit
     def fit(self, df: pd.DataFrame, target_col: str, *, task_hint: str | None = None,
@@ -169,6 +185,8 @@ class VixanaCoreV57Model:
             else:
                 self.class_order = sorted(counts.index)
             targets = labels.tolist()
+        small_rows, small_prior = small_data_guard()
+        small = not regression and len(df) < small_rows
         features = [c for c in df.columns if c != target_col]
         if not features:
             raise ValueError("the dataset needs at least one feature column")
@@ -195,11 +213,16 @@ class VixanaCoreV57Model:
         else:
             Config, self.route = V551.CoreV551Config, "v5_7:classification:v5_5_1"
             opts = routes.get("classification", {})
+            if small:
+                opts = {**opts, "calibrate": False, "member_temperature": False}
+                self.route = f"v5_7_1:small(n={len(df)},prior={small_prior:g}):" + self.route
             self.icl_checkpoint_available = Path(V551._icl_model_path()).is_file()
             if opts.get("icl") and not self.icl_checkpoint_available:
                 say("TabICL checkpoint not found; the run continues without TabICL (differs from the frozen V5.7)")
+        if not small:
+            self.route = "v5_7_1:" + self.route
         config = Config(**_core_options(opts, inner_budget))
-        say(f"Training {self.route} with the frozen V5.7 settings ({self.metric_id})")
+        say(f"Training {self.route} with the frozen V5.7.1 settings ({self.metric_id})")
         hint = n_eval_hint if n_eval_hint is not None else max(1, round(len(df) / 9))
         self.core, self.fit_report, self.categories = fit_retained(
             config=config, task_type=self.task_type, metric_id=self.metric_id, class_order=self.class_order,
@@ -207,7 +230,13 @@ class VixanaCoreV57Model:
             train_targets=targets, n_eval_hint=hint)
         self.fit_seconds = time.perf_counter() - start
         if self.core is None:
-            raise RuntimeError("Core V5.7 finished with no completed candidate")
+            raise RuntimeError("Core V5.7.1 finished with no completed candidate")
+        self.prior, self.prior_rows, self.prior_weight = None, 0.0, 0.0
+        if small and small_prior > 0:
+            index = {c: i for i, c in enumerate(self.class_order)}
+            y = np.asarray([index[t] for t in targets], dtype=int)
+            self.prior = (np.bincount(y, minlength=len(self.class_order)) / len(y)).tolist()
+            self.prior_rows, self.prior_weight = float(len(y)), small_prior
         self.oof_metrics = self._oof_metrics(np.asarray(targets, dtype=object))
         return self
 
@@ -229,7 +258,15 @@ class VixanaCoreV57Model:
         from .v6.research_core_v2 import _frame
         prepared = self.prep.transform(_column_dict(df.reset_index(drop=True), self.feature_names))
         frame, _ = _frame(prepared, self.categories)
-        return np.asarray(self.core.predict(frame), dtype=float)
+        return self._shrink(np.asarray(self.core.predict(frame), dtype=float))
+
+    def _shrink(self, p: np.ndarray) -> np.ndarray:
+        """V5.7.1: p = (n p + s pi) / (n + s) when the small-data guard applied; unchanged otherwise."""
+        prior = self.__dict__.get("prior")  # models saved before V5.7.1 have no prior
+        if prior is None or p.ndim != 2 or p.shape[1] != len(prior):
+            return p
+        n, s = self.prior_rows, self.prior_weight
+        return (n * p + s * np.asarray(prior)) / (n + s)
 
     def predict_proba(self, df: pd.DataFrame) -> np.ndarray:
         if self.task_type == "REGRESSION":
@@ -246,7 +283,7 @@ class VixanaCoreV57Model:
     def _oof_metrics(self, targets: np.ndarray) -> dict[str, float]:
         report = self.fit_report
         rows = np.asarray(report.oof_rows, dtype=int)
-        pred = np.asarray(report.oof_predictions, dtype=float)
+        pred = self._shrink(np.asarray(report.oof_predictions, dtype=float))
         return compute_task_metrics(self.task_type, self.class_order, self.positive_class, targets[rows], pred)
 
     def leaderboard(self) -> list[dict[str, Any]]:
@@ -298,8 +335,12 @@ class VixanaCoreV57Model:
             "threads": self.threads,
             "prep_report": self.prep_report,
             "icl_checkpoint_available": self.icl_checkpoint_available,
+            "small_data_guard": None if self.prior is None else {
+                "train_rows": int(self.prior_rows), "prior_rows": self.prior_weight,
+                "class_prior": dict(zip(self.class_order, self.prior)), "calibrate": False,
+                "member_temperature": False},
             "notes": list(report.notes),
-            "freeze_record": str(FREEZE_FILE.relative_to(REPO_ROOT)),
+            "freeze_record": str(FREEZE_FILE_V5_7_1.relative_to(REPO_ROOT)),
         }
 
     def save(self, path: str | Path) -> Path:
@@ -316,7 +357,7 @@ class VixanaCoreV57Model:
         import joblib
         model = joblib.load(path)
         if not isinstance(model, VixanaCoreV57Model):
-            raise TypeError("not a Core V5.7 model file")
+            raise TypeError("not a Core V5.7.1 model file")
         return model
 
 

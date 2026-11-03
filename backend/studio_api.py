@@ -236,6 +236,8 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
             "architecture_contract": (state or {}).get("architecture_contract"),
             "registry_model_id": (state or {}).get("registry_model_id") or (core or {}).get("registry_model_id"),
             "files": files,
+            "comparison": (state or {}).get("comparison") or _read_json(run_dir / "comparison.json") or None,
+            "compare_systems": list((state or {}).get("compare_systems") or []),
             "notebook_path": f"{run_id}/vixana_core_v5_7_setup.ipynb" if (run_dir / "vixana_core_v5_7_setup.ipynb").exists() else None,
         }
 
@@ -250,6 +252,11 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         run_dir.mkdir(parents=True, exist_ok=True)
         (run_dir / JOB_LABEL_FILE).write_text(json.dumps({"name": name}), encoding="utf-8")
         return {"run_id": run_id, "name": name}
+
+    @router.get("/systems")
+    def list_systems() -> dict[str, Any]:
+        from .automl.comparison.run import available_systems
+        return {"systems": available_systems()}
 
     @router.get("/models")
     async def list_models() -> dict[str, Any]:
