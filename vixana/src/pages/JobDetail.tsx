@@ -1,0 +1,253 @@
+import { Fragment, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Download, FileCode2, NotebookPen, Square } from "lucide-react";
+import { api, downloadUrl, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
+import { usePoll } from "../lib/usePoll";
+import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBetter, when } from "../lib/format";
+import { PageHead, StatusBadge } from "../components/Shell";
+import { PredictPanel } from "../components/PredictPanel";
+
+const TABS = ["Overview", "Model leaderboard", "Metrics", "Outputs", "Predict", "Job profile"] as const;
+type Tab = (typeof TABS)[number];
+
+export function JobDetail() {
+  const { runId = "" } = useParams();
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [pollActive, setPollActive] = useState(true);
+  const { data: job, error } = usePoll(async () => {
+    const next = await api.job(runId);
+    if (!["running", "queued"].includes(next.status)) setPollActive(false);
+    return next;
+  }, 2500, pollActive);
+
+  if (error && !job) return <div className="notice error">Could not load job {runId}: {error}</div>;
+  if (!job) return <div className="panel empty">Loading job…</div>;
+  const core = job.core_v5_7;
+  const running = ["running", "queued"].includes(job.status);
+
+  return (
+    <>
+      <PageHead
+        title={job.name}
+        subtitle={<><span className="mono">{job.run_id}</span> · {ARCHITECTURES[job.architecture]?.label ?? job.architecture}</>}
+        actions={
+          <>
+            <StatusBadge status={job.status} />
+            {running && <button className="btn danger" title="Marks the job stopped. Core V5.7 finishes its current fit in the background, then discards the result." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
+            {job.notebook_path && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
+          </>
+        }
+      />
+      <div className="tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>{t}</button>
+        ))}
+      </div>
+      {tab === "Overview" && <Overview job={job} />}
+      {tab === "Model leaderboard" && (core ? <Leaderboard rows={core.leaderboard} metric={core.metric_id} /> : <Pending job={job} what="The leaderboard" />)}
+      {tab === "Metrics" && <Metrics job={job} />}
+      {tab === "Outputs" && <Outputs job={job} />}
+      {tab === "Predict" && (job.registry_model_id ? <PredictPanel modelId={job.registry_model_id} /> : <Pending job={job} what="Prediction" />)}
+      {tab === "Job profile" && <Profile job={job} />}
+    </>
+  );
+}
+
+function Pending({ job, what }: { job: Job; what: string }) {
+  return <div className="panel empty">{["running", "queued"].includes(job.status) ? `${what} appears when the job completes.` : `${what} is not available for this job.`}</div>;
+}
+
+function Overview({ job }: { job: Job }) {
+  const core = job.core_v5_7;
+  const best = core?.leaderboard.find((r) => r.ensemble_weight > 0);
+  return (
+    <div className="stack">
+      {job.error && <div className="notice error">{job.error}</div>}
+      <div className="grid-3">
+        <div className="stat"><div className="label">Objective ({METRIC_LABELS[core?.metric_id ?? job.metric] ?? (job.metric || "—")})</div><div className="value">{core ? fmt(core.oof_metrics[core.metric_id] ?? core.ensemble_selection_score) : job.status === "completed" ? fmt(job.score) : "—"}</div><div className="faint" style={{ fontSize: 12 }}>out-of-fold, final ensemble</div></div>
+        <div className="stat"><div className="label">Problem type</div><div className="value" style={{ fontSize: 17 }}>{TASK_LABELS[core?.task_type ?? job.task_type] ?? "Detecting…"}</div><div className="faint" style={{ fontSize: 12 }}>target <span className="mono">{job.target}</span></div></div>
+        <div className="stat"><div className="label">Duration</div><div className="value">{duration(core?.fit_seconds ?? job.elapsed_seconds)}</div><div className="faint" style={{ fontSize: 12 }}>budget {job.budget_minutes ?? "—"} min</div></div>
+      </div>
+      {core && (
+        <div className="panel">
+          <h2>Best model</h2>
+          <p style={{ margin: 0 }}>
+            Weighted ensemble of {Object.keys(core.ensemble_weights).length} member(s)
+            {best && <> — largest member <strong>{best.model}</strong> ({fmt(best.ensemble_weight, 2)})</>}. Route <code>{core.route}</code>.
+          </p>
+        </div>
+      )}
+      <div className="panel">
+        <h2>Activity</h2>
+        <div className="log" aria-live="polite">{job.messages.length ? job.messages.join("\n") : "Waiting for the first update…"}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Leaderboard({ rows, metric }: { rows: LeaderboardRow[]; metric: string }) {
+  const completed = rows.filter((r) => r.status === "COMPLETED");
+  const skipped = rows.filter((r) => r.status !== "COMPLETED");
+  const maxWeight = Math.max(0.0001, ...completed.map((r) => r.ensemble_weight));
+  return (
+    <div className="stack">
+      <div className="panel flush">
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th className="num">CV {METRIC_LABELS[metric] ?? metric} {higherIsBetter(metric) ? "↑" : "↓"}</th>
+                <th className="num">Ensemble weight</th>
+                <th>Final model</th>
+                <th className="num">CV passes</th>
+                <th className="num">Train time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {completed.map((r, i) => (
+                <tr key={r.model} className={i === 0 ? "best" : ""}>
+                  <td className="mono">{r.model}{i === 0 && <span className="badge ok" style={{ marginLeft: 8 }}>Top weight</span>}</td>
+                  <td className="num">{fmt(r.cv_score)}</td>
+                  <td className="num">
+                    <div className="bar-cell">
+                      <span className="bar" style={{ width: `${Math.round((60 * r.ensemble_weight) / maxWeight)}px`, opacity: r.ensemble_weight ? 1 : 0.15 }} />
+                      {fmt(r.ensemble_weight, 2)}
+                    </div>
+                  </td>
+                  <td>{r.final_mode ?? "—"}</td>
+                  <td className="num">{r.cv_repeats || "—"}</td>
+                  <td className="num">{duration(r.seconds)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {skipped.length > 0 && (
+        <details className="panel">
+          <summary className="muted" style={{ cursor: "pointer" }}>{skipped.length} candidate(s) skipped or failed</summary>
+          <ul style={{ margin: "10px 0 0", paddingLeft: 18 }}>
+            {skipped.map((r) => <li key={r.model}><span className="mono">{r.model}</span> <span className="faint">— {r.note || r.status}</span></li>)}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function MetricTable({ title, values, note }: { title: string; values: Record<string, number>; note: string }) {
+  const keys = Object.keys(values);
+  return (
+    <div className="panel">
+      <h2>{title}</h2>
+      <p className="muted" style={{ marginTop: -4 }}>{note}</p>
+      {keys.length ? (
+        <table className="table">
+          <tbody>{keys.map((k) => <tr key={k}><td>{METRIC_LABELS[k] ?? k}</td><td className="num">{fmt(values[k])}</td></tr>)}</tbody>
+        </table>
+      ) : <div className="muted">No values.</div>}
+    </div>
+  );
+}
+
+function Metrics({ job }: { job: Job }) {
+  const core = job.core_v5_7;
+  if (!core && !Object.keys(job.metrics ?? {}).length) return <Pending job={job} what="Metrics" />;
+  return (
+    <div className="grid-2">
+      <MetricTable title="Development (out-of-fold)" values={core?.oof_metrics ?? job.metrics} note="Cross-validated predictions of the final ensemble on rows it did not train on." />
+      {core?.test_metrics && Object.keys(core.test_metrics).length > 0 ? (
+        <MetricTable title="Test file" values={core.test_metrics} note="Scored once on the test CSV supplied with the experiment." />
+      ) : (
+        <div className="panel"><h2>Test file</h2><p className="muted">No test file was supplied. Add one when you create an experiment to get untouched test scores.</p></div>
+      )}
+    </div>
+  );
+}
+
+function Outputs({ job }: { job: Job }) {
+  const keyFiles = [
+    { file: "model/vixana_core_v5_7_model.pkl", label: "Model", hint: "VixanaCoreV57Model.load(path)" },
+    { file: "vixana_core_v5_7_setup.ipynb", label: "Setup notebook", hint: "Settings, results and reproduction code" },
+    { file: "leaderboard.csv", label: "Leaderboard", hint: "All candidates" },
+    { file: "metrics.json", label: "Metrics", hint: "Out-of-fold and test" },
+    { file: "model_bundle/deployable.joblib", label: "Deployable bundle", hint: "Registry format" },
+  ].filter((f) => job.files.includes(f.file));
+  return (
+    <div className="stack">
+      {keyFiles.length > 0 && (
+        <div className="grid-3">
+          {keyFiles.map((f) => (
+            <div key={f.file} className="panel">
+              <h3><FileCode2 size={14} style={{ verticalAlign: -2 }} /> {f.label}</h3>
+              <div className="faint mono" style={{ fontSize: 12, marginBottom: 10 }}>{f.file}</div>
+              <div className="row">
+                <a className="btn" href={downloadUrl(job.run_id, f.file)} download><Download size={14} /> Download</a>
+                {f.file.endsWith(".ipynb") && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(`${job.run_id}/${f.file}`)}`}>Open in JupyterLab</Link>}
+              </div>
+              <div className="faint" style={{ fontSize: 12, marginTop: 8 }}>{f.hint}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="panel flush">
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>All files in the job folder</th><th /></tr></thead>
+            <tbody>
+              {job.files.length ? job.files.map((f) => (
+                <tr key={f}><td className="mono">{f}</td><td style={{ textAlign: "right" }}><a href={downloadUrl(job.run_id, f)} download>Download</a></td></tr>
+              )) : <tr><td className="muted">No files yet.</td><td /></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Profile({ job }: { job: Job }) {
+  const core = job.core_v5_7;
+  const contract = job.architecture_contract as Record<string, string> | null;
+  return (
+    <div className="grid-2">
+      <div className="panel">
+        <h2>Job settings</h2>
+        <dl className="kv">
+          <dt>Job ID</dt><dd className="mono">{job.run_id}</dd>
+          <dt>Dataset</dt><dd>{job.dataset || "—"}</dd>
+          <dt>Target</dt><dd className="mono">{job.target}</dd>
+          <dt>Created</dt><dd>{when(job.started_at)}</dd>
+          <dt>Time budget</dt><dd>{job.budget_minutes ?? "—"} min</dd>
+          {core && <><dt>Seed / threads</dt><dd>{core.seed} / {core.threads} CPU</dd></>}
+          {core && <><dt>Core identity</dt><dd className="mono">{core.core_identity}</dd></>}
+          {core && <><dt>Execution class</dt><dd className="mono">{core.execution_class}</dd></>}
+          {core?.positive_class && <><dt>Positive class</dt><dd className="mono">{core.positive_class}</dd></>}
+        </dl>
+      </div>
+      <div className="panel">
+        <h2>Gate 5 admission</h2>
+        {contract ? (
+          <dl className="kv">
+            <dt>Requested</dt><dd className="mono">{contract.requested}</dd>
+            <dt>Admitted</dt><dd className="mono">{contract.admitted}</dd>
+            <dt>Executed</dt><dd className="mono">{contract.executed ?? "—"}</dd>
+            <dt>Decision</dt><dd>{contract.admission_decision}</dd>
+            <dt>Adapter</dt><dd className="mono">{contract.adapter_identity}</dd>
+            <dt>Receipt</dt><dd className="mono" style={{ fontSize: 11.5 }}>{contract.admission_receipt_identity}</dd>
+          </dl>
+        ) : <p className="muted">Admission details are kept only while the backend runs this job.</p>}
+      </div>
+      {core && (
+        <div className="panel" style={{ gridColumn: "1 / -1" }}>
+          <h2>Data preparation and notes</h2>
+          <dl className="kv">
+            {Object.entries(core.prep_report).map(([k, v]) => <Fragment key={k}><dt>{k.replace(/_/g, " ")}</dt><dd className="mono">{v.length ? v.join(", ") : "—"}</dd></Fragment>)}
+          </dl>
+          <ul style={{ marginBottom: 0 }}>{core.notes.map((n, i) => <li key={i} className="muted">{n}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  );
+}

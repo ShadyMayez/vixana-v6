@@ -1,11 +1,23 @@
+# Vixana Studio
 
-  # vixana
+React 18 + Vite + TypeScript web app for Vixana, laid out like a cloud ML studio:
 
-  This is a code bundle for vixana. The original project is available at https://www.figma.com/design/M4nXWIaxLR1NlKvVyXd5tx/vixana.
+- **Top bar** — brand, breadcrumbs, research badge, notifications, user menu (sign out).
+- **Navigation pane** — Applications grid (JupyterLab, AutoML, Data) and workflows: Home, Running instances,
+  Data, AutoML, Jobs, Models, Deployments. Collapsible.
+- **Content pane** — the current page.
 
-  ## Running the code
+| Route | Page | Backend |
+|---|---|---|
+| `/login` | Sign in / create account | `POST /auth/signin`, `/auth/signup` |
+| `/` | Home: Overview (app cards, solutions, workflows) and Getting started | — |
+| `/jupyterlab` | JupyterLab space: run/stop, embedded JupyterLab (`?path=` opens a file) | `/studio/jupyter*`, `/jupyter/` proxy |
+| `/data` | CSV preview, column types, start an experiment | — |
+| `/automl`, `/jobs` | AutoML experiments / all jobs | `GET /studio/jobs` |
+| `/automl/create` | 4-step wizard: data, target, training method + budget, review | `POST /run` (Gate 5) |
+| `/automl/:runId` | Job: overview/log, leaderboard, metrics, outputs, predict, profile | `GET /studio/jobs/{id}`, `/download/...` |
+| `/models`, `/models/:id` | Registry and model detail with batch prediction | `/studio/models`, `/registry/models/...` |
+| `/deployments` | Batch predictions with any registered model | `/registry/models/{id}/batch-predict` |
 
-  Run `npm i` to install the dependencies.
-
-  Run `npm run dev` to start the development server.
-  
+Source: `src/App.tsx` (routes), `src/components/Shell.tsx` (layout), `src/pages/*`, `src/lib/api.ts` (client),
+`src/styles.css` (tokens and components). Tests: `src/studio.test.tsx` (`npm test`).

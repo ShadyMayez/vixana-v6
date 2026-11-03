@@ -234,8 +234,9 @@ class MigrationPolicy(VersionedPolicy):
         "v4_pipeline",
         "v5_pipeline",
         "v6_pipeline",
+        "core_v5_7",
     )
-    policy_version: str = "1.0.0"
+    policy_version: str = "1.1.0"
 
     def __post_init__(self) -> None:
         if len(set(self.known_architectures)) != len(self.known_architectures):

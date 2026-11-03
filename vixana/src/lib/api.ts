@@ -1,0 +1,177 @@
+// Backend client. In development Vite proxies /api to the FastAPI backend (see vite.config.ts).
+export const API = (import.meta.env.VITE_VIXANA_API as string | undefined) ?? "/api";
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API}${path}`, init);
+  const text = await response.text();
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = text;
+  }
+  if (!response.ok) {
+    const detail =
+      body && typeof body === "object"
+        ? (body as Record<string, unknown>).detail ?? (body as Record<string, unknown>).diagnostic
+        : body;
+    throw new ApiError(typeof detail === "string" ? detail : `Request failed (${response.status})`, response.status);
+  }
+  return body as T;
+}
+
+const json = (method: string, data: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(data),
+});
+
+export type User = { id: string; email: string; display_name: string };
+
+export type LeaderboardRow = {
+  model: string;
+  status: string;
+  cv_score: number | null;
+  ensemble_weight: number;
+  final_mode: string | null;
+  cv_repeats: number;
+  seconds: number;
+  note: string;
+};
+
+export type CoreSummary = {
+  system: string;
+  core_identity: string;
+  route: string;
+  task_type: "BINARY" | "MULTICLASS" | "REGRESSION";
+  metric_id: "roc_auc" | "log_loss" | "mae";
+  class_order: string[];
+  positive_class: string | null;
+  ensemble_selection_score: number | null;
+  ensemble_weights: Record<string, number>;
+  oof_metrics: Record<string, number>;
+  test_metrics?: Record<string, number>;
+  budget_seconds: number;
+  fit_seconds: number;
+  prep_seconds: number;
+  seed: number;
+  threads: number;
+  prep_report: Record<string, string[]>;
+  notes: string[];
+  execution_class: string;
+  leaderboard: LeaderboardRow[];
+  registry_model_id?: string;
+};
+
+export type JobSummary = {
+  run_id: string;
+  name: string;
+  status: string;
+  stage: string;
+  architecture: string;
+  target: string;
+  dataset: string;
+  task_type: string;
+  metric: string;
+  score: number | null;
+  budget_minutes: number | null;
+  started_at: number | null;
+  elapsed_seconds: number | null;
+  error: string | null;
+  live: boolean;
+};
+
+export type JobDetail = JobSummary & {
+  messages: string[];
+  core_v5_7: CoreSummary | null;
+  metrics: Record<string, number>;
+  architecture_contract: Record<string, unknown> | null;
+  registry_model_id: string | null;
+  files: string[];
+  notebook_path: string | null;
+};
+
+export type JupyterStatus = {
+  app: string;
+  space: string;
+  installed: boolean;
+  status: "InService" | "Pending" | "Stopped";
+  base_url: string;
+  token: string;
+  root_dir: string;
+  started_at: number | null;
+};
+
+export type ArchitectureCapability = {
+  architecture: string;
+  selectable: boolean;
+  supported_task_types: string[];
+};
+
+export type Capabilities = {
+  default_architecture: string;
+  selectable_architectures: string[];
+  architectures: ArchitectureCapability[];
+};
+
+export type RegisteredModel = {
+  model_id: string;
+  run_id: string;
+  version: number;
+  status: string;
+  created_at: string;
+  target_col: string;
+  task_type: string;
+  model_name: string;
+  metric_name: string;
+  metric_value: number;
+  metrics: Record<string, number>;
+  notes: string;
+};
+
+export type BatchPrediction = {
+  model_id: string;
+  row_count: number;
+  prediction_output_path: string;
+  preview: Record<string, unknown>[];
+  drift_report: { status: string; missing_columns: string[]; extra_columns: string[] };
+};
+
+export const api = {
+  signIn: (email: string, password: string) => request<User>("/auth/signin", json("POST", { email, password })),
+  signUp: (email: string, password: string, display_name: string) =>
+    request<User>("/auth/signup", json("POST", { email, password, display_name })),
+  capabilities: () => request<Capabilities>("/architecture/capabilities"),
+  jobs: () => request<{ jobs: JobSummary[] }>("/studio/jobs"),
+  job: (runId: string) => request<JobDetail>(`/studio/jobs/${encodeURIComponent(runId)}`),
+  nameJob: (runId: string, name: string) => request(`/studio/jobs/${encodeURIComponent(runId)}/name`, json("POST", { name })),
+  stopJob: (runId: string) => request(`/run/${encodeURIComponent(runId)}/stop`, { method: "POST" }),
+  startRun: (form: FormData) => request<{ run_id: string; architecture_mode: string }>("/run", { method: "POST", body: form }),
+  models: () => request<{ models: RegisteredModel[] }>("/studio/models"),
+  model: (modelId: string) => request<RegisteredModel>(`/registry/models/${encodeURIComponent(modelId)}`),
+  batchPredict: (modelId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<BatchPrediction>(`/registry/models/${encodeURIComponent(modelId)}/batch-predict`, { method: "POST", body: form });
+  },
+  jupyter: () => request<JupyterStatus>("/studio/jupyter"),
+  startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
+  stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),
+};
+
+export const downloadUrl = (runId: string, file: string) =>
+  `${API}/download/${encodeURIComponent(runId)}/${file.split("/").map(encodeURIComponent).join("/")}`;
+
+export const predictionUrl = (outputPath: string) =>
+  `${API}/studio/predictions/${encodeURIComponent(outputPath.split(/[\\/]/).pop() ?? "")}`;
+
+export const jupyterUrl = (status: JupyterStatus, path?: string) => {
+  const base = `${status.base_url.replace(/\/$/, "")}/lab${path ? `/tree/${path.split("/").map(encodeURIComponent).join("/")}` : ""}`;
+  return `${base}?token=${encodeURIComponent(status.token)}`;
+};

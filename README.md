@@ -45,44 +45,36 @@ npm run test:backend
 
 Note: the current workspace machine exposes `Python 3.14.4`, and at least `ydata-profiling` in the requested stack is not currently installable on that interpreter. Use Python 3.11-3.13 for backend setup.
 
-## Frontend
+## Vixana Studio (web app)
 
-The main UI (Figma / workspace, login, SwarmBrain) lives in **`vixana/`**, not the older scaffold in `frontend/`.
-
-```bash
-cd vixana
-npm install
-npm run dev
-```
-
-Open **http://localhost:5173** (Vite default). The legacy minimal UI in `frontend/` is only kept as an early scaffold; use `npm run dev:scaffold` if you still need it.
-
-Canonical frontend checks:
+The app is **Vixana Studio** in `vixana/`: a SageMaker-Studio-style workspace with sign-in, a Home launcher,
+a JupyterLab space (open-source JupyterLab 4, embedded), AutoML experiments, jobs, a model registry and batch
+predictions. The old `frontend/` scaffold and the Electron desktop shell were removed on 2026-11-03.
 
 ```bash
-cd vixana
-npm test
-npm run build
+python3 -m venv --system-site-packages backend/.venv-jupyter
+backend/.venv-jupyter/bin/pip install "jupyterlab==4.4.*" ipykernel
+python3 -m uvicorn backend.main:app --port 8765
 ```
-
-From the repo root:
 
 ```bash
-npm run test:frontend
-npm run build:frontend
+cd vixana && npm install && npm run dev
 ```
 
-From the repo root, `npm run dev` starts **vixana** + the backend together.
+Open **http://localhost:5173**. Vite proxies `/api` to the backend and `/jupyter/` to the JupyterLab space.
 
-For Electron:
+AutoML experiments default to **Vixana Core V5.7** (`core_v5_7`, RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED), admitted
+through Gate 5 like every architecture; V5 stays selectable as a fallback. A finished job writes to
+`backend/outputs/<run_id>/`: `model/vixana_core_v5_7_model.pkl`, `model_bundle/deployable.joblib` (registry),
+`leaderboard.json/.csv`, `metrics.json` and `vixana_core_v5_7_setup.ipynb` (the setup Vixana used, the results,
+and code to load the model or reproduce the run). TabICL needs its checkpoint at
+`artifacts/models/tabicl/tabicl-classifier-v2-20260212.ckpt`; without it the run continues without TabICL.
+
+Checks:
 
 ```bash
-cd ..
-npm install
-npm run electron
+cd vixana && npm test && npm run build
 ```
-
-On Linux, `npm run electron` builds the modern `vixana/` UI and launches it as a local desktop window. To point Electron at an already-running Vite server while designing, use `VIXANA_UI_URL=http://127.0.0.1:5173 npm run electron`.
 
 ## Output artifacts
 

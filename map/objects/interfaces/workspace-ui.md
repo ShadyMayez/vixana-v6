@@ -2,41 +2,37 @@
 type: object
 universe: live
 status: verified
-verified: 2026-09-17
+verified: 2026-11-03
 branch: main
 ---
 
-# Workspace UI — `vixana/`
+# Workspace UI — Vixana Studio in `vixana/`
 
-The canonical Vixana user interface is the React/Vite application under `vixana/`.
+The Vixana user interface is Vixana Studio, a React/Vite web app laid out like a cloud ML studio.
 
 ## Why this shape
 
-The workspace separates routing, session context, backend adapters, polling hooks, domain panels, and reusable UI primitives while remaining buildable as a Vite application and embeddable by Electron.
+One browser workspace holds the JupyterLab space, AutoML jobs, the model registry and predictions, so the
+backend stays the single runtime boundary and JupyterLab is served through the same origin.
 
 ## Shape
 
-- React mounts `AppRouter` in `vixana/src/main.tsx:3-8`.
-- Browser/file routing and workspace routes live in `vixana/src/app/router/AppRouter.tsx:24-49`.
-- Backend requests use the configured or proxied base from `vixana/src/app/lib/utils.ts:16-18`.
+- Routes live in `vixana/src/App.tsx`; the top bar and navigation pane in `vixana/src/components/Shell.tsx`.
+- Backend calls go through `vixana/src/lib/api.ts` (`/api` → backend, `/jupyter/` → JupyterLab; `vixana/vite.config.ts`).
+- AutoML runs start with `POST /run` (Gate 5); job pages read `/studio/jobs/{id}` from `backend/studio_api.py`.
 
 ## Connected to
 
-- Consumes the backend service's auth, run, status, results, artifacts, and proposal endpoints.
-- Built and tested through scripts in `vixana/package.json` and the root `package.json`.
-- Hosted in development by Vite and in desktop mode by the Electron scaffold.
+- Consumes the backend's auth, `/run`, `/studio/*`, registry and download endpoints.
+- Embeds the local JupyterLab space started by `backend/studio_api.py`.
 
 ## If you change this
 
-- Hits: component and hook tests, Vite build, route behavior, and backend payload adapters.
-- Does not hit: V5 training algorithms when API contracts remain stable.
-
-## Surfaces
-
-Written by frontend developers; used by local desktop/web users and UI tests.
+- Hits: `vixana/src/studio.test.tsx`, Vite build, `/studio/*` payload shapes.
+- Does not hit: Core V5.7 training internals when the job payload stays stable.
 
 ## See
 
-- `vixana/src/main.tsx:3`
-- `vixana/src/app/router/AppRouter.tsx:24`
-- `vixana/src/app/lib/utils.ts:16`
+- `vixana/src/App.tsx`
+- `vixana/src/components/Shell.tsx`
+- `backend/studio_api.py`

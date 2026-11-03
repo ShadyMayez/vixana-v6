@@ -1,59 +1,19 @@
-import { defineConfig } from 'vitest/config'
-import path from 'path'
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
+const backend = process.env.VIXANA_BACKEND_URL ?? "http://127.0.0.1:8765";
+const jupyter = process.env.VIXANA_JUPYTER_URL ?? "http://127.0.0.1:8890";
 
-function figmaAssetResolver() {
-  return {
-    name: 'figma-asset-resolver',
-    resolveId(id) {
-      if (id.startsWith('figma:asset/')) {
-        const filename = id.replace('figma:asset/', '')
-        return path.resolve(__dirname, 'src/assets', filename)
-      }
-    },
-  }
-}
+// /api/* goes to the FastAPI backend; /jupyter/* (HTTP and kernel websockets) to the local JupyterLab space,
+// so JupyterLab is served from the Studio's own origin and can be embedded.
+const proxy = {
+  "/api": { target: backend, changeOrigin: true, rewrite: (path: string) => path.replace(/^\/api/, "") },
+  "^/jupyter/": { target: jupyter, ws: true },
+};
 
 export default defineConfig({
-  // Electron loads the production UI through file://, so assets must resolve
-  // relative to dist/index.html instead of from a web-server root.
-  base: './',
-  plugins: [
-    figmaAssetResolver(),
-    // The React and Tailwind plugins are both required for Make, even if
-    // Tailwind is not being actively used – do not remove them
-    react(),
-    tailwindcss(),
-  ],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    strictPort: true,
-    watch: {
-      usePolling: true,
-      interval: 1000,
-    },
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8765',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-    },
-  },
-  resolve: {
-    alias: {
-      // Alias @ to the src directory
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-
-  // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
-  assetsInclude: ['**/*.svg', '**/*.csv'],
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
-  },
-})
+  plugins: [react()],
+  server: { port: 5173, proxy },
+  preview: { port: 4173, proxy },
+  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], globals: true },
+});

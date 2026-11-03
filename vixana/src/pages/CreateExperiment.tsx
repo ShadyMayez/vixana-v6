@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Check } from "lucide-react";
+import { api, type Capabilities } from "../lib/api";
+import { ARCHITECTURES, inferColumnType, parseCsv } from "../lib/format";
+import { useSession } from "../lib/session";
+import { PageHead } from "../components/Shell";
+import { DatasetPicker } from "../components/DatasetPicker";
+
+const STEPS = ["Experiment and data details", "Target and features", "Training method", "Review and create"];
+const PROBLEM_TYPES = [
+  { value: "auto", label: "Auto", hint: "Detect from the target column" },
+  { value: "classification", label: "Classification", hint: "Binary or multiclass" },
+  { value: "regression", label: "Regression", hint: "Numeric target" },
+];
+
+type Preview = { header: string[]; rows: string[][]; rowCount: number };
+
+const TARGET_NAMES = ["target", "label", "class", "y", "outcome"];
+
+function guessTarget(header: string[]): string {
+  return header.find((h) => TARGET_NAMES.includes(h.trim().toLowerCase())) ?? header[header.length - 1] ?? "";
+}
+
+async function readPreview(file: File): Promise<Preview> {
+  const head = await file.slice(0, 512 * 1024).text();
+  return parseCsv(head, 200);
+}
+
+export function CreateExperiment() {
+  const navigate = useNavigate();
+  const { stagedDataset, stageDataset } = useSession();
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState(`automl-${new Date().toISOString().slice(0, 10)}`);
+  const [file, setFile] = useState<File | null>(stagedDataset);
+  const [testFile, setTestFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [target, setTarget] = useState("");
+  const [problem, setProblem] = useState("auto");
+  const [architecture, setArchitecture] = useState("core_v5_7");
+  const [minutes, setMinutes] = useState(5);
+  const [goal, setGoal] = useState(0.9);
+  const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.capabilities().then(setCaps).catch(() => setCaps(null));
+  }, []);
+  useEffect(() => {
+    if (stagedDataset) stageDataset(null);
+  }, [stagedDataset, stageDataset]);
+  useEffect(() => {
+    if (!file) {
+      setPreview(null);
+      return;
+    }
+    readPreview(file).then((p) => {
+      setPreview(p);
+      setTarget((t) => (t && p.header.includes(t) ? t : guessTarget(p.header)));
+    });
+  }, [file]);
+
+  const columnTypes = useMemo(() => {
+    if (!preview) return {} as Record<string, string>;
+    return Object.fromEntries(preview.header.map((h, i) => [h, inferColumnType(preview.rows.map((r) => r[i] ?? ""))]));
+  }, [preview]);
+
+  const methods = useMemo(() => {
+    const listed = caps?.architectures ?? [
+      { architecture: "core_v5_7", selectable: true, supported_task_types: ["auto", "classification", "regression"] },
+      { architecture: "v5_pipeline", selectable: true, supported_task_types: [] },
+    ];
+    const order = ["core_v5_7", "v5_pipeline", "v4_pipeline", "v6_pipeline"];
+    return [...listed].sort((a, b) => order.indexOf(a.architecture) - order.indexOf(b.architecture));
+  }, [caps]);
+
+  const nameOk = /^[A-Za-z0-9-]{1,63}$/.test(name);
+  const canNext = [nameOk && !!file, !!target, minutes >= 1, true][step];
+
+  const create = async () => {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("target_col", target);
+      form.append("goal_metric", String(goal));
+      form.append("max_minutes", String(minutes));
+      form.append("architecture_mode", architecture);
+      if (problem !== "auto") form.append("task_type", problem);
+      if (testFile) form.append("final_test_file", testFile);
+      const started = await api.startRun(form);
+      await api.nameJob(started.run_id, name).catch(() => undefined);
+      navigate(`/automl/${encodeURIComponent(started.run_id)}`);
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : String(exc));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <PageHead title="Create an AutoML experiment" subtitle="Vixana trains, tunes and ensembles models on your table within the time budget." />
+      <div className="wizard">
+        <nav className="panel steps" aria-label="Steps">
+          {STEPS.map((label, i) => (
+            <div key={label} className={`step${i === step ? " active" : ""}${i < step ? " done" : ""}`}>
+              <span className="num">{i < step ? <Check size={12} /> : i + 1}</span>
+              {label}
+            </div>
+          ))}
+        </nav>
+        <section className="panel">
+          {step === 0 && (
+            <>
+              <h2>Experiment and data details</h2>
+              <div className="field">
+                <label htmlFor="exp-name">Experiment name</label>
+                <input id="exp-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
+                <span className="hint">Up to 63 letters, digits and hyphens.{!nameOk && name && " This name is not valid."}</span>
+              </div>
+              <div className="field">
+                <label>Input data</label>
+                <DatasetPicker file={file} onFile={setFile} />
+                {preview && <span className="hint">{preview.rowCount.toLocaleString()} rows · {preview.header.length} columns (from the first 512 KB)</span>}
+              </div>
+              <div className="field">
+                <label>Test data (optional)</label>
+                <DatasetPicker file={testFile} onFile={setTestFile} label="Optional CSV with the same columns, scored once after training" />
+              </div>
+            </>
+          )}
+          {step === 1 && preview && (
+            <>
+              <h2>Target and features</h2>
+              <div className="field">
+                <label htmlFor="target">Target</label>
+                <select id="target" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
+                  {preview.header.map((h) => <option key={h} value={h}>{h}</option>)}
+                </select>
+                <span className="hint">The column the model learns to predict. All other columns are features.</span>
+              </div>
+              <div className="field">
+                <label>Machine learning problem type</label>
+                <div className="grid-3">
+                  {PROBLEM_TYPES.map((p) => (
+                    <label key={p.value} className={`choice${problem === p.value ? " selected" : ""}`}>
+                      <input type="radio" name="problem" checked={problem === p.value} onChange={() => setProblem(p.value)} />
+                      <span><strong>{p.label}</strong><br /><span className="muted" style={{ fontSize: 12.5 }}>{p.hint}</span></span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="panel flush">
+                <div className="table-wrap" style={{ maxHeight: 320 }}>
+                  <table className="table">
+                    <thead><tr><th>Column</th><th>Detected type</th><th>Sample values</th><th>Role</th></tr></thead>
+                    <tbody>
+                      {preview.header.map((h, i) => (
+                        <tr key={h} className={h === target ? "best" : ""}>
+                          <td className="mono">{h}</td>
+                          <td>{columnTypes[h]}</td>
+                          <td className="muted">{preview.rows.slice(0, 3).map((r) => r[i]).join(", ")}</td>
+                          <td>{h === target ? <span className="badge run">Target</span> : "Feature"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <h2>Training method</h2>
+              {methods.map((m) => {
+                const info = ARCHITECTURES[m.architecture] ?? { label: m.architecture, description: "" };
+                return (
+                  <label key={m.architecture} className={`choice${architecture === m.architecture ? " selected" : ""}`} style={{ opacity: m.selectable ? 1 : 0.55 }}>
+                    <input type="radio" name="method" disabled={!m.selectable} checked={architecture === m.architecture} onChange={() => setArchitecture(m.architecture)} />
+                    <span>
+                      <strong>{info.label}</strong>
+                      {m.architecture === "core_v5_7" && <span className="badge ok" style={{ marginLeft: 8 }}>Recommended</span>}
+                      {!m.selectable && <span className="badge" style={{ marginLeft: 8 }}>Unavailable</span>}
+                      <br />
+                      <span className="muted" style={{ fontSize: 13 }}>{info.description}</span>
+                    </span>
+                  </label>
+                );
+              })}
+              <div className="grid-2" style={{ marginTop: 10 }}>
+                <div className="field">
+                  <label htmlFor="minutes">Maximum runtime (minutes)</label>
+                  <input id="minutes" className="input" type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.max(1, Number(e.target.value) || 1))} />
+                  <span className="hint">Core V5.7 plans its search to fit this budget (frozen soft limit 1.2×; 1 minute minimum).</span>
+                </div>
+                {architecture !== "core_v5_7" && (
+                  <div className="field">
+                    <label htmlFor="goal">Target score (V5/V4 only)</label>
+                    <input id="goal" className="input" type="number" step={0.01} min={0} max={1} value={goal} onChange={(e) => setGoal(Number(e.target.value))} />
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <h2>Review and create</h2>
+              <dl className="kv">
+                <dt>Experiment name</dt><dd>{name}</dd>
+                <dt>Input data</dt><dd>{file?.name} {preview && <span className="faint">({preview.rowCount.toLocaleString()} rows)</span>}</dd>
+                <dt>Test data</dt><dd>{testFile?.name ?? "None"}</dd>
+                <dt>Target</dt><dd className="mono">{target}</dd>
+                <dt>Problem type</dt><dd>{PROBLEM_TYPES.find((p) => p.value === problem)?.label}</dd>
+                <dt>Training method</dt><dd>{ARCHITECTURES[architecture]?.label ?? architecture}</dd>
+                <dt>Maximum runtime</dt><dd>{minutes} min</dd>
+                <dt>Outputs</dt><dd>Model, leaderboard, metrics and a setup notebook in the job folder</dd>
+              </dl>
+              {architecture === "core_v5_7" && (
+                <div className="notice" style={{ marginTop: 14 }}>
+                  Core V5.7 is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
+                </div>
+              )}
+            </>
+          )}
+          {error && <div className="notice error" role="alert" style={{ marginTop: 14 }}>{error}</div>}
+          <div className="row" style={{ marginTop: 18 }}>
+            {step > 0 && <button className="btn" onClick={() => setStep(step - 1)} disabled={busy}>Previous</button>}
+            <span className="spacer" />
+            <button className="btn" onClick={() => navigate("/automl")} disabled={busy}>Cancel</button>
+            {step < STEPS.length - 1 ? (
+              <button className="btn primary" onClick={() => setStep(step + 1)} disabled={!canNext}>Next: {STEPS[step + 1]}</button>
+            ) : (
+              <button className="btn primary" onClick={create} disabled={busy || !file}>{busy ? "Creating…" : "Create experiment"}</button>
+            )}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
