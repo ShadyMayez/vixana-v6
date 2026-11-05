@@ -8,7 +8,7 @@ listed here, it does not hold main work.
 | What | Where | In Git? |
 |---|---|---|
 | Repo, main branch | `~/Vixana-V6-automl` | yes |
-| ML research: engine research cores, harness, docs, pre-registrations | worktree `~/Vixana-V6-automl/.claude/worktrees/vixana-v6-ml-handoff-8698ec`, branch `claude/vixana-v6-ml-handoff-8698ec` | **no**: 292 untracked files (backend/automl/v6/research_*, tools/research, docs/research, tests/vixana_engine) |
+| ML research: engine research cores, harness, docs, pre-registrations | worktree `~/Vixana-V6-automl/.claude/worktrees/vixana-v6-ml-handoff-8698ec`, branch `claude/vixana-v6-ml-handoff-8698ec` | yes: commit 4863698 on 11-05 (293 files; not pushed) |
 | Benchmark datasets | `dataset_benchmarks/` in the worktree, mirrored in `~/Vixana-V6-automl/dataset_benchmarks` (hard links, no extra space) | metadata only; `*/data/` ignored |
 | Run receipts (final evaluation running) | worktree `artifacts/research_runs/` | no (ignored) |
 | Python environments | worktree `artifacts/venvs/` | no (ignored) |
@@ -33,6 +33,4 @@ listed here, it does not hold main work.
 
 ## Risk to close
 
-All research sources exist only as untracked files in one worktree, plus the external backup. Committing them to
-the branch needs the owner's explicit go-ahead (repo rule: no commits unless asked). Until then, a dated backup goes
-to the external SSD after every important change.
+The research is committed (4863698) but not pushed, so it exists only on this laptop and in the external backup. Pushing needs the owner's go-ahead.
