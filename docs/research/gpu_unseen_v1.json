@@ -1,0 +1,1781 @@
+{
+ "schema": "vixana.research.gpu-unseen/1",
+ "label": "gpu_unseen_v1",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-03T07:07+0200",
+ "source": {
+  "334": "Grinsztajn categorical classification",
+  "335": "Grinsztajn categorical regression",
+  "336": "Grinsztajn numerical regression",
+  "337": "Grinsztajn numerical classification",
+  "379": "TabZilla hard",
+  "218": "AutoML Benchmark (2019)",
+  "270": "AutoML Benchmark more classification",
+  "14": "OpenML100"
+ },
+ "rule": {
+  "rows": [
+   500,
+   200000
+  ],
+  "max_features": 1000,
+  "max_cells": 20000000,
+  "max_classes": 30,
+  "min_class": 15,
+  "unseen": "not in corpus_v1, dev_v1, B0, corpus_fe_v1, beyondarena_v1, amlb_unseen_v1 or the G1 development checks, by OpenML data id and normalised name; first occurrence of a name only",
+  "split": "seeded 10-fold (stratified for classification), seed 20261103, folds 0-2",
+  "metrics": "binary ROC AUC (minority class positive), multiclass log loss, regression MAE"
+ },
+ "tasks": [
+  {
+   "did": 44157,
+   "name": "eye_movements",
+   "version": 8,
+   "target": "label",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44157/dataset_44157.pq",
+   "n": 7608,
+   "p": 23,
+   "k": 2,
+   "minority": 3804,
+   "suite": 334,
+   "suite_name": "Grinsztajn categorical classification",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 45035,
+   "name": "albert",
+   "version": 2,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/45035/dataset_45035.pq",
+   "n": 58252,
+   "p": 31,
+   "k": 2,
+   "minority": 29126,
+   "suite": 334,
+   "suite_name": "Grinsztajn categorical classification",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 45038,
+   "name": "road-safety",
+   "version": 7,
+   "target": "SexofDriver",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/45038/dataset_45038.pq",
+   "n": 111762,
+   "p": 32,
+   "k": 2,
+   "minority": 55881,
+   "suite": 334,
+   "suite_name": "Grinsztajn categorical classification",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 45039,
+   "name": "compas-two-years",
+   "version": 5,
+   "target": "twoyearrecid",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/45039/dataset_45039.pq",
+   "n": 4966,
+   "p": 11,
+   "k": 2,
+   "minority": 2483,
+   "suite": 334,
+   "suite_name": "Grinsztajn categorical classification",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 44055,
+   "name": "analcatdata_supreme",
+   "version": 4,
+   "target": "Log_exposure",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44055/dataset_44055.pq",
+   "n": 4052,
+   "p": 7,
+   "k": 0,
+   "minority": 0,
+   "suite": 335,
+   "suite_name": "Grinsztajn categorical regression",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 44056,
+   "name": "visualizing_soil",
+   "version": 4,
+   "target": "track",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44056/dataset_44056.pq",
+   "n": 8641,
+   "p": 4,
+   "k": 0,
+   "minority": 0,
+   "suite": 335,
+   "suite_name": "Grinsztajn categorical regression",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 45043,
+   "name": "seattlecrime6",
+   "version": 3,
+   "target": "ReportedTime",
+   "licence": "CC0",
+   "parquet_url": "https://data.openml.org/datasets/0004/45043/dataset_45043.pq",
+   "n": 52031,
+   "p": 4,
+   "k": 0,
+   "minority": 0,
+   "suite": 335,
+   "suite_name": "Grinsztajn categorical regression",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 44137,
+   "name": "Ailerons",
+   "version": 6,
+   "target": "goal",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44137/dataset_44137.pq",
+   "n": 13750,
+   "p": 33,
+   "k": 0,
+   "minority": 0,
+   "suite": 336,
+   "suite_name": "Grinsztajn numerical regression",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 44145,
+   "name": "sulfur",
+   "version": 4,
+   "target": "y1",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44145/dataset_44145.pq",
+   "n": 10081,
+   "p": 6,
+   "k": 0,
+   "minority": 0,
+   "suite": 336,
+   "suite_name": "Grinsztajn numerical regression",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 44125,
+   "name": "MagicTelescope",
+   "version": 7,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/44125/dataset_44125.pq",
+   "n": 13376,
+   "p": 10,
+   "k": 2,
+   "minority": 6688,
+   "suite": 337,
+   "suite_name": "Grinsztajn numerical classification",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 470,
+   "name": "profb",
+   "version": 1,
+   "target": "Home/Away",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0470/dataset_470.pq",
+   "n": 672,
+   "p": 9,
+   "k": 2,
+   "minority": 224,
+   "suite": 379,
+   "suite_name": "TabZilla hard",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 334,
+   "name": "monks-problems-2",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0334/dataset_334.pq",
+   "n": 601,
+   "p": 6,
+   "k": 2,
+   "minority": 206,
+   "suite": 379,
+   "suite_name": "TabZilla hard",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 23512,
+   "name": "higgs",
+   "version": 2,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0002/23512/dataset_23512.pq",
+   "n": 98050,
+   "p": 28,
+   "k": 2,
+   "minority": 46223,
+   "suite": 379,
+   "suite_name": "TabZilla hard",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 40536,
+   "name": "SpeedDating",
+   "version": 1,
+   "target": "match",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/40536/dataset_40536.pq",
+   "n": 8378,
+   "p": 120,
+   "k": 2,
+   "minority": 1380,
+   "suite": 379,
+   "suite_name": "TabZilla hard",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 24,
+   "name": "mushroom",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0024/dataset_24.pq",
+   "n": 8124,
+   "p": 22,
+   "k": 2,
+   "minority": 3916,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 60,
+   "name": "waveform-5000",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0060/dataset_60.pq",
+   "n": 5000,
+   "p": 40,
+   "k": 3,
+   "minority": 1653,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 312,
+   "name": "scene",
+   "version": 1,
+   "target": "Urban",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0312/dataset_312.pq",
+   "n": 2407,
+   "p": 299,
+   "k": 2,
+   "minority": 431,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 333,
+   "name": "monks-problems-1",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0333/dataset_333.pq",
+   "n": 556,
+   "p": 6,
+   "k": 2,
+   "minority": 278,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 335,
+   "name": "monks-problems-3",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0335/dataset_335.pq",
+   "n": 554,
+   "p": 6,
+   "k": 2,
+   "minority": 266,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 377,
+   "name": "synthetic_control",
+   "version": 1,
+   "target": "class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0377/dataset_377.pq",
+   "n": 600,
+   "p": 60,
+   "k": 6,
+   "minority": 100,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 451,
+   "name": "irish",
+   "version": 1,
+   "target": "Leaving_Certificate",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/0451/dataset_451.pq",
+   "n": 500,
+   "p": 5,
+   "k": 2,
+   "minority": 222,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1036,
+   "name": "sylva_agnostic",
+   "version": 1,
+   "target": "label",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1036/dataset_1036.pq",
+   "n": 14395,
+   "p": 216,
+   "k": 2,
+   "minority": 886,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1046,
+   "name": "mozilla4",
+   "version": 1,
+   "target": "state",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1046/dataset_1046.pq",
+   "n": 15545,
+   "p": 5,
+   "k": 2,
+   "minority": 5108,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1114,
+   "name": "KDDCup09_upselling",
+   "version": 1,
+   "target": "UPSELLING",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1114/dataset_1114.pq",
+   "n": 50000,
+   "p": 230,
+   "k": 2,
+   "minority": 3682,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1479,
+   "name": "hill-valley",
+   "version": 1,
+   "target": "Class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1479/dataset_1479.pq",
+   "n": 1212,
+   "p": 100,
+   "k": 2,
+   "minority": 606,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1471,
+   "name": "eeg-eye-state",
+   "version": 1,
+   "target": "Class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1471/dataset_1471.pq",
+   "n": 14980,
+   "p": 14,
+   "k": 2,
+   "minority": 6723,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 1476,
+   "name": "gas-drift",
+   "version": 1,
+   "target": "Class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0000/1476/dataset_1476.pq",
+   "n": 13910,
+   "p": 128,
+   "k": 6,
+   "minority": 1641,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 23380,
+   "name": "cjs",
+   "version": 3,
+   "target": "TR",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0002/23380/dataset_23380.pq",
+   "n": 2796,
+   "p": 34,
+   "k": 6,
+   "minority": 274,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "did": 40496,
+   "name": "LED-display-domain-7digit",
+   "version": 1,
+   "target": "Class",
+   "licence": "Public",
+   "parquet_url": "https://data.openml.org/datasets/0004/40496/dataset_40496.pq",
+   "n": 500,
+   "p": 7,
+   "k": 10,
+   "minority": 37,
+   "suite": 14,
+   "suite_name": "OpenML100",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "did": 44156,
+   "name": "electricity",
+   "suite": 334,
+   "reason": "used: name"
+  },
+  {
+   "did": 44159,
+   "name": "covertype",
+   "suite": 334,
+   "reason": "size rule"
+  },
+  {
+   "did": 45036,
+   "name": "default-of-credit-card-clients",
+   "suite": 334,
+   "reason": "used: name"
+  },
+  {
+   "did": 44059,
+   "name": "diamonds",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44061,
+   "name": "Mercedes_Benz_Greener_Manufacturing",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44062,
+   "name": "Brazilian_houses",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44063,
+   "name": "Bike_Sharing_Demand",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44065,
+   "name": "nyc-taxi-green-dec-2016",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 44066,
+   "name": "house_sales",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44068,
+   "name": "particulate-matter-ukair-2017",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 44069,
+   "name": "SGEMM_GPU_kernel_performance",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 45041,
+   "name": "topo_2_1",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 45042,
+   "name": "abalone",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 45045,
+   "name": "delays_zurich_transport",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 45046,
+   "name": "Allstate_Claims_Severity",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 45047,
+   "name": "Airlines_DepDelay_1M",
+   "suite": 335,
+   "reason": "size rule"
+  },
+  {
+   "did": 45048,
+   "name": "medical_charges",
+   "suite": 335,
+   "reason": "used: name"
+  },
+  {
+   "did": 44132,
+   "name": "cpu_act",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44133,
+   "name": "pol",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44134,
+   "name": "elevators",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44136,
+   "name": "wine_quality",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44138,
+   "name": "houses",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44139,
+   "name": "house_16H",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44140,
+   "name": "diamonds",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44141,
+   "name": "Brazilian_houses",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44142,
+   "name": "Bike_Sharing_Demand",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44143,
+   "name": "nyc-taxi-green-dec-2016",
+   "suite": 336,
+   "reason": "size rule"
+  },
+  {
+   "did": 44144,
+   "name": "house_sales",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44146,
+   "name": "medical_charges",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44147,
+   "name": "MiamiHousing2016",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 44148,
+   "name": "superconduct",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 45032,
+   "name": "yprop_4_1",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 45033,
+   "name": "abalone",
+   "suite": 336,
+   "reason": "used: name"
+  },
+  {
+   "did": 45034,
+   "name": "delays_zurich_transport",
+   "suite": 336,
+   "reason": "size rule"
+  },
+  {
+   "did": 44089,
+   "name": "credit",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44120,
+   "name": "electricity",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44121,
+   "name": "covertype",
+   "suite": 337,
+   "reason": "size rule"
+  },
+  {
+   "did": 44122,
+   "name": "pol",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44123,
+   "name": "house_16H",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44126,
+   "name": "bank-marketing",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44128,
+   "name": "MiniBooNE",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 44129,
+   "name": "Higgs",
+   "suite": 337,
+   "reason": "size rule"
+  },
+  {
+   "did": 44130,
+   "name": "eye_movements",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45022,
+   "name": "Diabetes130US",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45021,
+   "name": "jannis",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45020,
+   "name": "default-of-credit-card-clients",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45019,
+   "name": "Bioresponse",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45028,
+   "name": "california",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 45026,
+   "name": "heloc",
+   "suite": 337,
+   "reason": "used: name"
+  },
+  {
+   "did": 7,
+   "name": "audiology",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 10,
+   "name": "lymph",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 11,
+   "name": "balance-scale",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 14,
+   "name": "mfeat-fourier",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 22,
+   "name": "mfeat-zernike",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 25,
+   "name": "colic",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 29,
+   "name": "credit-approval",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 31,
+   "name": "credit-g",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 46,
+   "name": "splice",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 51,
+   "name": "heart-h",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 54,
+   "name": "vehicle",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 151,
+   "name": "electricity",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 846,
+   "name": "elevators",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 934,
+   "name": "socmob",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 1043,
+   "name": "ada_agnostic",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 1067,
+   "name": "kc1",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1567,
+   "name": "poker-hand",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 4134,
+   "name": "Bioresponse",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1489,
+   "name": "phoneme",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1493,
+   "name": "one-hundred-plants-texture",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 1494,
+   "name": "qsar-biodeg",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1486,
+   "name": "nomao",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1459,
+   "name": "artificial-characters",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 4538,
+   "name": "GesturePhaseSegmentationProcessed",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40981,
+   "name": "Australian",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41027,
+   "name": "jungle_chess_2pcs_raw_endgame_complete",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41150,
+   "name": "MiniBooNE",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41159,
+   "name": "guillermo",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 41143,
+   "name": "jasmine",
+   "suite": 379,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1169,
+   "name": "airlines",
+   "suite": 379,
+   "reason": "size rule"
+  },
+  {
+   "did": 41147,
+   "name": "albert",
+   "suite": 379,
+   "reason": "used: name"
+  },
+  {
+   "did": 3,
+   "name": "kr-vs-kp",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1111,
+   "name": "KDDCup09_appetency",
+   "suite": 218,
+   "reason": "used: name"
+  },
+  {
+   "did": 1590,
+   "name": "adult",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1596,
+   "name": "covertype",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1464,
+   "name": "blood-transfusion-service-center",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1461,
+   "name": "bank-marketing",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 4135,
+   "name": "Amazon_employee_access",
+   "suite": 218,
+   "reason": "used: name"
+  },
+  {
+   "did": 40668,
+   "name": "connect-4",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40685,
+   "name": "shuttle",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40975,
+   "name": "car",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40984,
+   "name": "segment",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40996,
+   "name": "Fashion-MNIST",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 23517,
+   "name": "numerai28.6",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41169,
+   "name": "helena",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41168,
+   "name": "jannis",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41166,
+   "name": "volkert",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41165,
+   "name": "robert",
+   "suite": 218,
+   "reason": "size rule"
+  },
+  {
+   "did": 41161,
+   "name": "riccardo",
+   "suite": 218,
+   "reason": "used: name"
+  },
+  {
+   "did": 41138,
+   "name": "APSFailure",
+   "suite": 218,
+   "reason": "used: name"
+  },
+  {
+   "did": 41142,
+   "name": "christine",
+   "suite": 218,
+   "reason": "size rule"
+  },
+  {
+   "did": 41163,
+   "name": "dilbert",
+   "suite": 218,
+   "reason": "size rule"
+  },
+  {
+   "did": 41164,
+   "name": "fabert",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41146,
+   "name": "sylvine",
+   "suite": 218,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41167,
+   "name": "dionis",
+   "suite": 218,
+   "reason": "size rule"
+  },
+  {
+   "did": 181,
+   "name": "yeast",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1457,
+   "name": "amazon-commerce-reviews",
+   "suite": 270,
+   "reason": "size rule"
+  },
+  {
+   "did": 40983,
+   "name": "wilt",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40982,
+   "name": "steel-plates-fault",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41158,
+   "name": "gina",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1487,
+   "name": "ozone-level-8hr",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41144,
+   "name": "madeline",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41145,
+   "name": "philippine",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41156,
+   "name": "ada",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41157,
+   "name": "arcene",
+   "suite": 270,
+   "reason": "size rule"
+  },
+  {
+   "did": 4541,
+   "name": "Diabetes130US",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 1515,
+   "name": "micro-mass",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 188,
+   "name": "eucalyptus",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1049,
+   "name": "pc4",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 23,
+   "name": "cmc",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40670,
+   "name": "dna",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40978,
+   "name": "Internet-Advertisements",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40701,
+   "name": "churn",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1475,
+   "name": "first-order-theorem-proving",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40498,
+   "name": "wine-quality-white",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 40900,
+   "name": "Satellite",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 41162,
+   "name": "kick",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 42733,
+   "name": "Click_prediction_small",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 42734,
+   "name": "okcupid-stem",
+   "suite": 270,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 42732,
+   "name": "sf-police-incidents",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 42746,
+   "name": "KDDCup99",
+   "suite": 270,
+   "reason": "size rule"
+  },
+  {
+   "did": 42742,
+   "name": "porto-seguro",
+   "suite": 270,
+   "reason": "size rule"
+  },
+  {
+   "did": 42769,
+   "name": "Higgs",
+   "suite": 270,
+   "reason": "used: name"
+  },
+  {
+   "did": 43072,
+   "name": "KDDCup09-Upselling",
+   "suite": 270,
+   "reason": "size rule"
+  },
+  {
+   "did": 6,
+   "name": "letter",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 15,
+   "name": "breast-w",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 16,
+   "name": "mfeat-karhunen",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 18,
+   "name": "mfeat-morphological",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 20,
+   "name": "mfeat-pixel",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 21,
+   "name": "car",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 28,
+   "name": "optdigits",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 32,
+   "name": "pendigits",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 36,
+   "name": "segment",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 37,
+   "name": "diabetes",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 42,
+   "name": "soybean",
+   "suite": 14,
+   "reason": "class rule"
+  },
+  {
+   "did": 44,
+   "name": "spambase",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 50,
+   "name": "tic-tac-toe",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 182,
+   "name": "satimage",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 38,
+   "name": "sick",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 307,
+   "name": "vowel",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 300,
+   "name": "isolet",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 375,
+   "name": "JapaneseVowels",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 458,
+   "name": "analcatdata_authorship",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 469,
+   "name": "analcatdata_dmft",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 478,
+   "name": "collins",
+   "suite": 14,
+   "reason": "class rule"
+  },
+  {
+   "did": 554,
+   "name": "mnist_784",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1038,
+   "name": "gina_agnostic",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1050,
+   "name": "pc3",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1053,
+   "name": "jm1",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1063,
+   "name": "kc2",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1068,
+   "name": "pc1",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1112,
+   "name": "KDDCup09_churn",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1120,
+   "name": "MagicTelescope",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1570,
+   "name": "wilt",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1510,
+   "name": "wdbc",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1491,
+   "name": "one-hundred-plants-margin",
+   "suite": 14,
+   "reason": "class rule"
+  },
+  {
+   "did": 1492,
+   "name": "one-hundred-plants-shape",
+   "suite": 14,
+   "reason": "class rule"
+  },
+  {
+   "did": 1497,
+   "name": "wall-robot-navigation",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1501,
+   "name": "semeion",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1504,
+   "name": "steel-plates-fault",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1505,
+   "name": "tamilnadu-electricity",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1480,
+   "name": "ilpd",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1485,
+   "name": "madelon",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1466,
+   "name": "cardiotocography",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1467,
+   "name": "climate-model-simulation-crashes",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 1462,
+   "name": "banknote-authentication",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 6332,
+   "name": "cylinder-bands",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1478,
+   "name": "har",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 1176,
+   "name": null,
+   "suite": 14,
+   "reason": "no metadata: HTTP Error 412: Precondition Failed"
+  },
+  {
+   "did": 4550,
+   "name": "MiceProtein",
+   "suite": 14,
+   "reason": "used: name"
+  },
+  {
+   "did": 23381,
+   "name": "dresses-sales",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40499,
+   "name": "texture",
+   "suite": 14,
+   "reason": "used: OpenML id"
+  },
+  {
+   "did": 40509,
+   "name": "Australian",
+   "suite": 14,
+   "reason": "used: name"
+  }
+ ]
+}

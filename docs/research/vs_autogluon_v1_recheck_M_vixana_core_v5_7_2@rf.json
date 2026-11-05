@@ -1,0 +1,32 @@
+{
+ "stage": "M",
+ "new": "vixana_core_v5_7_2@rf",
+ "old": "vixana_core_v5_7_1",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 46720,
+   "name": "OSMI_Mental_Health_in_Tech_Survey",
+   "metric": "log_loss",
+   "vixana_core_v5_7_2@rf": 0.9375239279817968,
+   "vixana_core_v5_7_1": 0.9336155664164058,
+   "autogluon163": 0.9259922509552228,
+   "new_vs_ref": -0.012453319144602345,
+   "old_vs_ref": -0.008232590989092016,
+   "new_vs_old": -0.004186264353317252
+  },
+  {
+   "did": 43180,
+   "name": "IEEE80211aa-GATS",
+   "metric": "mae",
+   "vixana_core_v5_7_2@rf": 0.015434070488301125,
+   "vixana_core_v5_7_1": 0.013196661357291278,
+   "autogluon163": 0.012634469522974178,
+   "new_vs_ref": -0.22158436966714173,
+   "old_vs_ref": -0.04449667105491255,
+   "new_vs_old": -0.16954357397173467
+  }
+ ]
+}

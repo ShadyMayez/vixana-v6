@@ -1,0 +1,90 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "identity": "VIXANA_CORE_V5_7_3 (V5.7.1 + CPU TabICL out-of-fold below 1,000 rows)",
+ "frozen": "2026-11-04T10:45+0200",
+ "change": "run_vixana_core_v5_7_3: classification below icl_oof_rows=1000 runs the G1 classification core with CpuIclLane (TabICLv2 OOF on the core's CV folds, icl_share 0.3); otherwise V5.7.1 unchanged.",
+ "why": "Stage S loss review cause T5; re-check seeds +10.52% vs AutoGluon best (post-hoc), heart-c still lost. Owner approved Stage L with V5.7.3 on 2026-11-04.",
+ "options_key": "vixana_core_v5_7_3",
+ "options": {
+  "core_v5_7": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   },
+   "prep_regression": {
+    "text": false
+   }
+  },
+  "small_rows": 400,
+  "small_prior": 1,
+  "icl_oof_rows": 1000,
+  "icl_share": 0.3
+ },
+ "sources_sha256": {
+  "tools/research/systems.py": "a7e2c095ca07d8c4c57fca74033d60eedfeb9f4d3386fae1a9544f4b658c0a09",
+  "tools/research/vs_ag.py": "2e6dd5be21d4d0ba91763851c9b417efc56c6c446c14a61d757df6897cb279aa",
+  "tools/research/run_fold.py": "6e37c885b892704cab8360b444cb705cf51fe970aab05374f84e8db491f16528",
+  "backend/automl/v6/research_core_g1_classification.py": "c33923100663dd1ee8cd2ac60970e2f3ea92464c95d66cc10cbdbcf60bc7f775",
+  "backend/automl/v6/research_core_g1_regression.py": "bdf04714bc973a67f3a984577a2b45843a966807c5f98660a0ab66d2861aa250",
+  "backend/automl/v6/research_gpu_lane.py": "145dc9e2ee6846e84a1447da8bd16ad9183cd82602cd9f1c0b22435bef39d325",
+  "backend/automl/v6/research_cpu_icl_lane.py": "196cb37d255408078e4fc0609e67e4a5bc030ac3872ff427a4e05365ac85b812",
+  "backend/automl/v6/research_core_v5_7.py": "e7e833e95e939808e3bc94f48125c53206433e009493a32b80ba9a2737f9a95c",
+  "backend/automl/v6/research_core_v5_5_1.py": "bc09df596a11d03c19d04c2be1c1e82f83727aa01b7f6650b2f3dc2451a26989",
+  "tools/research/vs_ag_losses.py": "f15eda35712f1e55eedd01ab494813ad47ad043b0773a8511e37322754b9740f"
+ }
+}

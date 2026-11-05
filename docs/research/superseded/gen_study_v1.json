@@ -1,0 +1,1514 @@
+[
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 16.231456852406918
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 16.900456902380753
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 15.832021461161442
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 16.523533875256458
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 16.429705840969028
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 17.314943004195516
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 224.53717675693431
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 226.02726365726855
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 226.02726365726855
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 226.07023733253348
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 230.1860542380573
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 232.94538367836785
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 232.94538367836785
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 232.77848735873587
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 225.97547254713314
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 227.81590785078507
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 227.81590785078507
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 227.63687029702967
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 0.19308635138893393
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 0.2037007363568364
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 0.2037007363568364
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 0.18763705717701
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 0.1881626327565431
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 0.20388003524805126
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 0.20388003524805126
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 0.18475441232517056
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 0.184304194419931
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 0.19609481472025994
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 0.19609481472025997
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 0.18247851169884557
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 0.09225241311816988
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 0.09061444709195474
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 0.08314833085029381
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 0.08032422675051257
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 0.07829746874045745
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 0.07823900392375889
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 16195.93581768572
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 15049.59836009528
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 14482.198041555017
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 14439.101435198061
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 16955.36703688137
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 15859.37726979209
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 15.274638362127645
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 15.488690618762478
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 15.610671547371547
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 15.864305305305303
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 15.798834205945317
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 16.024348348348347
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 1.0107272748887712
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 0.9605782325239147
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 1.0142870302169964
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 0.9667620874727108
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 1.0182007332142597
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 0.9725766988005003
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 2.3827285360458514
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 2.354221563260341
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 2.4098393524799953
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 2.372333576753385
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 2.4019743021782047
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 2.3603921649170854
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 14971.5873342269
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 15086.280156943023
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 15895.932672661696
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 16168.410487888092
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 16187.425069956744
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 16250.215126366122
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 27.94437938397036
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 25.683223552894212
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 29.652799142032872
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 26.83934934934935
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 25.23967270525874
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 22.478248248248246
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 0.9452155592661908
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 0.9456286351461903
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 0.9492526637726914
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 0.9478714483030781
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 0.9528707307885484
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "metric": "roc_auc",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 0.9504235577957955
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 13.323585147060111
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 13.21677192982456
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 14.031079849221356
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 13.842810715854196
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 13.999249757910292
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 13.783227931488803
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 2.5878035245655986
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 2.3502617328519078
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 2.568049275066592
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 2.283984704317982
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 2.4726196168507157
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 2.2742767904506174
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 1.2530813864612949
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 0.6857660290726788
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 1.4750180092347156
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 0.7349328717528967
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 1.1529575718231275
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "metric": "log_loss",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 0.7180167496212562
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 1.1678482979728275
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 1.1711398550724663
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 1.1711398550724663
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 1.1558748792270572
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 1.2913583219531406
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 1.2565263285024173
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 1.2565263285024173
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 1.2265084541062812
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 1.257618426239622
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 1.2417236714975814
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 1.2417236714975814
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 1.213646135265697
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 6.570917874396135
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 6.627101449275363
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 6.627101449275363
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 6.615072463768115
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 6.150335576259487
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 7.37695652173913
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 7.37695652173913
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 7.058333333333332
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 7.177540372670804
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 7.688333333333333
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 7.688333333333333
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 7.610652173913044
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 0,
+  "arm": "extra_trees:without",
+  "score": 0.5104008320665654
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 0,
+  "arm": "lightgbm:without",
+  "score": 0.4954396351708137
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 0,
+  "arm": "extra_trees:with",
+  "score": 0.5160562845027602
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 0,
+  "arm": "lightgbm:with",
+  "score": 0.5055447292926291
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 1,
+  "arm": "extra_trees:without",
+  "score": 0.5151687231158025
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 1,
+  "arm": "lightgbm:without",
+  "score": 0.5140765693371219
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 1,
+  "arm": "extra_trees:with",
+  "score": 0.5061479186220433
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 1,
+  "arm": "lightgbm:with",
+  "score": 0.5011150111501115
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 2,
+  "arm": "extra_trees:without",
+  "score": 0.4919528787124605
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 2,
+  "arm": "lightgbm:without",
+  "score": 0.47641790105445037
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 2,
+  "arm": "extra_trees:with",
+  "score": 0.5036895750730906
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "metric": "roc_auc",
+  "study": "t10",
+  "fold": 2,
+  "arm": "lightgbm:with",
+  "score": 0.49072421230897745
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 0.32025514210554096
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 0.23082594284522173
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 0.23082594284522165
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 0.2371500083437598
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 0.3021974881855197
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 0.19875212899186165
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 0.19875212899186157
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 0.19985186599874863
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 0.3057531685501579
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 0.2035127739511588
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 0.2035127739511588
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 0.20344966395324487
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 13685.831611828811
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 13004.879952617863
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 13004.879952617863
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 12915.611815920398
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 12146.73548870636
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 11599.580023707918
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 11599.580023707918
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 11604.454374110952
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 10749.276644531874
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 10438.1918018018
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 10438.1918018018
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 10280.603364153627
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "core",
+  "score": 48026.78753854365
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 0,
+  "arm": "defaults",
+  "score": 60832.26617339313
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te",
+  "score": 60832.26617339313
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 0,
+  "arm": "te+codes",
+  "score": 50463.39088191329
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "core",
+  "score": 48298.492051529545
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 1,
+  "arm": "defaults",
+  "score": 59348.707795216746
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te",
+  "score": 59348.707795216746
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 1,
+  "arm": "te+codes",
+  "score": 52124.10401345291
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "core",
+  "score": 53997.09620885852
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "t11",
+  "fold": 2,
+  "arm": "defaults",
+  "score": 62378.90284394506
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te",
+  "score": 62378.90284394506
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "metric": "mae",
+  "study": "codes",
+  "fold": 2,
+  "arm": "te+codes",
+  "score": 54438.30129588014
+ }
+]

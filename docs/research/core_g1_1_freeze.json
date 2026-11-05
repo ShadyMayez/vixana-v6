@@ -1,0 +1,88 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "identity": "VIXANA_G1_1 (G1 Kumo + V5.7.1 small-data guard)",
+ "frozen": "2026-11-03T18:30+0200",
+ "change": "run_vixana_g1_1: classification with fewer than 400 training rows runs G1 with calibrate=False and member_temperature=False, then p = (n p + pi) / (n + 1); otherwise G1 (core_g1_freeze.json) unchanged.",
+ "why": "V5.7.1's guard (small_dev_v1, core_v5_7_1_freeze.json) applied to G1 before vs_autogluon_v1, whose stage S has tasks under 400 training rows.",
+ "options_key": "vixana_g1_1",
+ "options": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo"
+    ]
+   }
+  },
+  "small_rows": 400,
+  "small_prior": 1.0
+ },
+ "sources_sha256": {
+  "tools/research/systems.py": "1f11ce02f0440e9d75ddc3e7a43bda4a7e6a6f65aac365682690a04320bca730",
+  "tools/research/vs_ag.py": "dd604e46c9be55f18860852b74b1ad5c6218a10509487ecfbe36936a83ead0ef",
+  "backend/automl/v6/research_core_g1_classification.py": "c33923100663dd1ee8cd2ac60970e2f3ea92464c95d66cc10cbdbcf60bc7f775",
+  "backend/automl/v6/research_core_g1_regression.py": "bdf04714bc973a67f3a984577a2b45843a966807c5f98660a0ab66d2861aa250",
+  "backend/automl/v6/research_gpu_lane.py": "145dc9e2ee6846e84a1447da8bd16ad9183cd82602cd9f1c0b22435bef39d325"
+ }
+}

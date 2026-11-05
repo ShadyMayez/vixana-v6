@@ -1,0 +1,74 @@
+[
+ {
+  "did": 9000461,
+  "name": "Drug Reviews (Druglib.com)",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000911,
+  "name": "Recipe Reviews and User Feedback",
+  "group": "binary",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000432,
+  "name": "News Popularity in Multiple Social Media Platforms",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000359,
+  "name": "News Aggregator",
+  "group": "multiclass",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000228,
+  "name": "SMS Spam Collection",
+  "group": "binary",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000331,
+  "name": "Sentiment Labelled Sentences",
+  "group": "binary",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000275,
+  "name": "Bike Sharing (hourly)",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000560,
+  "name": "Seoul Bike Sharing Demand",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000492,
+  "name": "Metro Interstate Traffic Volume",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000374,
+  "name": "Appliances Energy Prediction",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000360,
+  "name": "Air Quality",
+  "group": "regression",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ },
+ {
+  "did": 9000357,
+  "name": "Occupancy Detection",
+  "group": "binary",
+  "source": "UCI (see docs/research/corpus_fe_v1.json for the download URLs)"
+ }
+]

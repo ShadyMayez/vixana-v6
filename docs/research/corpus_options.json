@@ -1,0 +1,583 @@
+{
+ "_design": {
+  "corpus_v1": "Options for corpus_v1 runs (V5.2 development). vixana_core_v5_1@frozen = core_v5_1_freeze.json config.",
+  "v5_2_stage1": "@a = V5.1 frozen + A (surrogate loss); @b = V5.1 frozen + B (learned portfolio, leave-one-dataset-out on design data)",
+  "v5_2_amendment1": "A rejected (zero-inflated targets); A' = surrogate-loss variants as extra candidates, selection decides",
+  "v5_2_stage2": "A' and B retained; stage 2 tests C and F each on B (prereg: best stage-1 result)",
+  "v5_2_final": "C and F rejected; F' = HGB-only >255-level target encoding; final check B+A'(+F')",
+  "confirmation": "vixana_core_v5_2@frozen = core_v5_2_freeze.json (final portfolio, no LODO); autogluon = amended B0 configuration; flaml default",
+  "v5_3": "V5.3 = frozen V5.2 + S (stacking) + T (focus) + K (k-NN); judged only vs AutoGluon on the 26 datasets V5.2 lost (v5_3_preregistration.md)"
+ },
+ "framework_budget": 120,
+ "vixana_core_v5_1@frozen": {
+  "core_v5_1": {
+   "schedule": "fair_share_capped",
+   "extra_seeds": 2,
+   "log_target": true,
+   "repeat_cv": true
+  }
+ },
+ "vixana_core_v5_2@a": {
+  "core_v5_2": {
+   "surrogate_loss": true
+  }
+ },
+ "vixana_core_v5_2@b": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": true
+  }
+ },
+ "vixana_core_v5_2@a2": {
+  "core_v5_2": {
+   "surrogate_candidates": true
+  }
+ },
+ "vixana_core_v5_2@b_c": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": true,
+   "small_data_cv_repeats": 3
+  }
+ },
+ "vixana_core_v5_2@b_f": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": true,
+   "feature_prep": true
+  }
+ },
+ "vixana_core_v5_2@b_a2": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": true,
+   "surrogate_candidates": true
+  }
+ },
+ "vixana_core_v5_2@final": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": true,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true
+  }
+ },
+ "vixana_core_v5_2@frozen": {
+  "core_v5_2": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true
+  }
+ },
+ "autogluon": {
+  "ag_dynamic_stacking": false
+ },
+ "vixana_core_v5_3@full": {
+  "core_v5_3": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true
+  }
+ },
+ "vixana_core_v5_3@max": {
+  "core_v5_3": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true
+  }
+ },
+ "vixana_core_v5_3@max2": {
+  "core_v5_3": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true
+  }
+ },
+ "vixana_core_v5_3@max3": {
+  "core_v5_3": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "multiclass_focus": true,
+   "member_temperature": true
+  }
+ },
+ "vixana_core_v5_3@max4": {
+  "core_v5_3": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "neural_members": 1
+  }
+ },
+ "vixana_core_v5_4@a": {
+  "core_v5_4": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "l2": true,
+   "lgb_xt": true
+  }
+ },
+ "vixana_core_v5_4@b": {
+  "core_v5_4": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "l2": true,
+   "lgb_xt": true,
+   "bag_only": true,
+   "repeat_cv": false,
+   "l1_fraction": 0.6,
+   "l2_end": 0.97,
+   "screen_fraction": 0.15
+  }
+ },
+ "vixana_core_v5_4@c": {
+  "core_v5_4": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "l2": true,
+   "lgb_xt": true,
+   "bag_only": true,
+   "repeat_cv": false,
+   "l1_fraction": 0.6,
+   "l2_end": 0.97,
+   "screen_fraction": 0.15,
+   "neural_priority": 0.3
+  }
+ },
+ "vixana_core_v5_4@d": {
+  "core_v5_4": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": false,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "l2": true,
+   "lgb_xt": true,
+   "bag_only": true,
+   "repeat_cv": false,
+   "l1_fraction": 0.6,
+   "l2_end": 0.97,
+   "screen_fraction": 0.15,
+   "neural_priority": 0.3
+  }
+ },
+ "vixana_core_v5_4@e": {
+  "core_v5_4": {
+   "portfolio_file": "docs/research/v5_2_portfolio.json",
+   "lodo": false,
+   "surrogate_candidates": true,
+   "hgb_target_encoding": true,
+   "stack": true,
+   "focus": true,
+   "knn": true,
+   "xgboost": true,
+   "neural": true,
+   "deep_bag": true,
+   "soft_budget_factor": 1.2,
+   "screen": true,
+   "focus_cv_max_rows": 30000,
+   "neural_bag_only": true,
+   "stack_lightgbm_min_rows": 5000,
+   "screen_surrogates": true,
+   "l2": true,
+   "lgb_xt": true,
+   "bag_only": true,
+   "repeat_cv": false,
+   "l1_fraction": 0.6,
+   "l2_end": 0.97,
+   "screen_fraction": 0.15,
+   "neural_priority": 0.5
+  }
+ },
+ "vixana_core_v5_5": {
+  "core_v5_5": {
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   }
+  }
+ },
+ "vixana_core_v5_5_1": {
+  "core_v5_5_1": {
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   }
+  }
+ },
+ "vixana_core_v5_6": {
+  "core_v5_6": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "missing_flags": true,
+    "te_levels": 50,
+    "tabprep": true,
+    "device": "cuda"
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true,
+    "missing_flags": true,
+    "te_levels": 50,
+    "tabprep": true,
+    "device": "cuda",
+    "icl_estimators": 4
+   }
+  }
+ },
+ "autogluon163": {
+  "ag_dynamic_stacking": false
+ },
+ "vixana_core_v5_7": {
+  "core_v5_7": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   },
+   "prep_regression": {
+    "text": false
+   }
+  }
+ },
+ "vixana_core_v5_7@noprep": {
+  "core_v5_7": {
+   "prep": {
+    "text": false,
+    "dates": false,
+    "clean": false
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   }
+  }
+ }
+}

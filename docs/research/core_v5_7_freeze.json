@@ -1,0 +1,179 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "name": "VIXANA Core V5.7",
+ "identity": "table preparation (research_prep_v5_6 with V5.7 options) + V6_CORE_V5_7_REGRESSION_RESEARCH_CANDIDATE/1 (regression) + V6_CORE_V5_5_1_RESEARCH_CANDIDATE/1 (classification)",
+ "frozen_on": "2026-11-02T09:11+02:00",
+ "system": "vixana_core_v5_7",
+ "options_key": "vixana_core_v5_7 (docs/research/corpus_options.json; copied unchanged into amlb_unseen_options.json and beyondarena_rerun_options.json)",
+ "config": {
+  "core_v5_7": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   },
+   "prep_regression": {
+    "text": false
+   }
+  }
+ },
+ "routing": {
+  "all tasks": "PrepV56(prep, plus prep_regression for regression); preparation seconds come out of the core budget (at least half the budget is kept)",
+  "REGRESSION": "research_core_v5_7 = the V5.3 @max2 code V5.5.1 runs + snap_lattice (MAE, lattice-valued target, kept only if out-of-fold MAE improves)",
+  "BINARY/MULTICLASS": "research_core_v5_5_1 with the V5.5.1 classification config, unchanged"
+ },
+ "pretrained_model": {
+  "name": "TabICLv2 classifier",
+  "package": "tabicl 2.2.0",
+  "source": "huggingface jingang/TabICL",
+  "file": "tabicl-classifier-v2-20260212.ckpt",
+  "license": "BSD-3-Clause (code and checkpoint)",
+  "sha256": "bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0",
+  "use": "CPU only, local file, no network; owner approval 2026-11-01",
+  "excluded": "TabPFN (owner rule)"
+ },
+ "gpu": "none (CPU only); TabPFN not used",
+ "source_sha256": {
+  "backend/automl/v6/research_core_v5_7.py": "e7e833e95e939808e3bc94f48125c53206433e009493a32b80ba9a2737f9a95c",
+  "backend/automl/v6/research_prep_v5_6.py": "61eee64fe8afed9e39eccb77f04c2b4a61a6a25f8d0f72fbd0b63b41bc890cdd",
+  "backend/automl/v6/research_core_v5_5_1.py": "bc09df596a11d03c19d04c2be1c1e82f83727aa01b7f6650b2f3dc2451a26989",
+  "backend/automl/v6/research_core_v5_4.py": "9f1d400ae31bbc60dd8cf7fec95b4b4ff9160ebb75a7981d451e4e989c086941",
+  "backend/automl/v6/research_core_v5_3.py": "5efb7f8e41749dfea5fb9ada081f1da9dd2aa769db38828843a24570d0f0a48d",
+  "backend/automl/v6/research_core_v5_2.py": "441fa1802518327a5257d3911701ddd4642502382086601a7af3003b5cb4509a",
+  "backend/automl/v6/research_core_v5_1.py": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+  "backend/automl/v6/research_core_v5.py": "4049011235cb3ba293341afa2f7b2a67c370ed5e5e08f9a9797038d638faf26b",
+  "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+  "backend/automl/v6/research_core_v2.py": "811c27f4531a0a9f94bd84305fb1cebb8631ba5be6f816abd77468d64e821051",
+  "tools/research/systems.py": "a4fc85421e32badb3ee8a41a17073b1cef6c659ee3d392871b01cd059ed4d726",
+  "tools/research/run_fold.py": "d925377c6ca1de3bc0da582cd57aa35169384457e13976fb90ca1cadbebe5980",
+  "tools/research/dev_suite.py": "69b89779278c04cea0be044f1fc14f40deacd3b2d122819c63d4c377f316b79e",
+  "tools/research/portfolio.py": "caa9d07fb8f355c94e5f683e1b65675a7ff1c930d90c6d4c1fee80d16c8d4a84",
+  "docs/research/v5_2_portfolio.json": "d6f7ee4520a93d0ff90fb17dd7e111ee1af59265a560232b0a5bee9703acb8f2",
+  "docs/research/corpus_options.json": "35f3fe379f7ac80f83278fb52c8aac5eb310d158edcd406686d8fdbea6c8e0a0"
+ },
+ "library_versions": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.8.0",
+  "pandas": "2.3.3",
+  "catboost": "1.2.10",
+  "lightgbm": "4.6.0",
+  "xgboost": "3.3.0",
+  "torch": "2.13.0+cpu",
+  "tabicl": "2.2.0",
+  "python": "3.14.8",
+  "autogluon.tabular (comparator)": "1.4.0"
+ },
+ "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+ "git_head": "143bd56d867a2c8335bab45229f84887202c62e8 (sources above are uncommitted; the sha256 values identify them)",
+ "resources": "benchmarks: 300 s framework budget, 2 CPUs, 4 GiB, no network; soft limit 1.2 x budget as V5.5.1",
+ "changes_from_v5_5_1": [
+  "Dates: date/datetime strings become calendar features (V5.6 prep D), fast inferred-format parsing",
+  "Text (classification only): word + character TF-IDF -> SVD components and out-of-fold linear scores, fit on at most 10,000 rows, 3 folds; character n-grams 3-5 only up to 20,000 rows",
+  "Cleaning: numbers stored as text become numbers (digit strings with <= 10 levels stay categories; fixes the 40668 bug), constant / ID / duplicate columns dropped",
+  "Regression: snap_lattice (round MAE predictions to the target's lattice when out-of-fold MAE improves)"
+ ],
+ "development_evidence": {
+  "data": "corpus_fe_v1 (12 UCI tables with dates or text), 120 s, 3 folds; seen development data",
+  "v5_7_vs_autogluon163": "won 9 / lost 3, median +15.3%, Wilcoxon p = 0.027. CAVEAT: the shared adapter gives AutoGluon text and date columns as pandas categories, so AutoGluon's own text/date features were not used; the text-table wins are inflated.",
+  "ablation_prep_off (vixana_core_v5_7@noprep = V5.5.1 + snap_lattice)": {
+   "Drug Reviews (regression, text)": {
+    "v5_7": 0.9259,
+    "v5_7_no_prep": 0.8878,
+    "autogluon163": 0.9047
+   },
+   "News Popularity (regression, dates+text)": {
+    "v5_7": 114.49,
+    "v5_7_no_prep": 114.29,
+    "autogluon163": 140.54
+   },
+   "Bike Sharing hourly (regression, dates)": {
+    "v5_7": 21.007,
+    "v5_7_no_prep": 21.043,
+    "autogluon163": 20.18
+   },
+   "Seoul Bike (regression, dates)": {
+    "v5_7": 97.3,
+    "v5_7_no_prep": 103.83,
+    "autogluon163": 86.0
+   },
+   "Metro Traffic (regression, dates)": {
+    "v5_7": 156.9,
+    "v5_7_no_prep": 1326.2,
+    "autogluon163": 1605.3
+   },
+   "Appliances Energy (regression, dates)": {
+    "v5_7": 30.38,
+    "v5_7_no_prep": 32.04,
+    "autogluon163": 34.58
+   },
+   "Air Quality (regression, dates)": {
+    "v5_7": 0.1624,
+    "v5_7_no_prep": 0.1788,
+    "autogluon163": 0.175
+   }
+  },
+  "decision": "dates and cleaning kept for every task (+0.2% to +88% on the 5 date tables); text preparation kept for classification (4 text classification tables, AUC 0.83-0.997 / log loss 0.20), switched off for regression (Drug Reviews -4.3%, News Popularity -0.2%). The final regression combination (dates on, text off) was not run as a whole on News Popularity.",
+  "snap_lattice": "check on stored V5.5 test predictions (information only): red_wine +15.6%, naval +24.6%, abalone +1.7%, no loss on any lattice target; Drug Reviews (ratings 1-10) out-of-fold MAE 0.988 -> 0.959"
+ },
+ "limitations": [
+  "Development on 12 date/text tables + earlier corpus_v1 regression evidence; 120 s dev budget vs 300 s benchmarks",
+  "Text in regression is not used (one negative, one neutral dev result)",
+  "Digit-string ID columns with > 10 levels are treated as numbers"
+ ],
+ "next": "amlb_unseen_v1 (31 unseen AMLB tasks, V5.7 vs AutoGluon 1.6.3) and beyondarena_v1_rerun (labelled: run after the V5.5.1 results were seen)"
+}

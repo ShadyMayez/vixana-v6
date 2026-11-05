@@ -1,0 +1,70 @@
+copy_audit_v2 (two-tier check, reviewer rulings 11-04), 2026-11-04 20:38
+seen tables with cached data: 317 ; seen names: 373
+reserve tasks audited: 14 (1036, 1114, 335 removed by ruling)
+gen_v1    46131 gbsg                                     REVIEW: shares 2 named columns with 46149; shares 2 named columns with 46163; shares 2 named columns with 46164; shares 2 named columns with 46168
+gen_v1    46726 climate_change_impact_on_agriculture_202 REVIEW: same row count as 44973; same row count as 46911
+gen_v1    46663 bookprice_prediction                     REVIEW: similar name 'aepriceprediction' (vs_autogluon_v1.json); same creator/source as 46654; same creator/source as 46656; same creator/source as 46661
+gen_v1    46266 mabbob_ela_as_2d_regression_Differential COPY: shares 45 named columns with 46265 (98% of the smaller set)
+gen_v1    41938 MIP-2016-PAR10-regression                COPY: shares 145 named columns with 43071 (99% of the smaller set); similar name 'mip2016regression' (used())
+gen_v1    46731 temperature_emissions_environmental_tren REVIEW: same row count as 31; same row count as 1547; same row count as 43097; same row count as 46168
+gen_v1      564 fried                                    REVIEW: same row count as 215; same creator/source as 574; same creator/source as 44137
+gen_v1      503 wind                                     clean
+gen_v1    47284 AmesHousing_Analitica_Kag                REVIEW: shares 11 named columns with 42563
+gen_v1    46168 grace                                    REVIEW: same row count as 31; same row count as 1547; same row count as 43097; shares 2 named columns with 46131
+gen_v1      981 kdd_internet_usage                       REVIEW: shares 2 named columns with 329; shares 4 named columns with 46481
+gen_v1    46946 NHANES_age                               REVIEW: same creator/source as 46905; same creator/source as 46906; same creator/source as 46907; same creator/source as 46908
+gen_v1    46747 IoT_Agriculture_2024                     clean
+gen_v1    42530 Midwest_Survey                           clean
+gen_v1    46735 sustainable_development_report_zero_hung clean
+gen_v1    43359 Nintendo3DS-Games                        clean
+gen_v1    43607 WMO-Hurricane-Survival-Dataset           clean
+gen_v1    41022 Short_Track_Speed_Skating                clean
+gen_v1    43462 Riga-real-estate-dataset                 clean
+gen_v1    47247 basildon-house-prices-2025               COPY: shares 7 named columns with 47248 (100% of the smaller set)
+gen_v1    42164 dating_profile                           COPY: shares 20 named columns with 42734 (100% of the smaller set); shares 2 named columns with 676; shares 2 named columns with 40704; shares 4 named columns with 46164
+gen_v1    42495 delays_zurich_transport                  clean
+gen_v1    46748 coffee_distribution_across_94_counties   clean
+gen_v1    47345 fliarbi-layoffs-2019-2026                clean
+gen_v1    46758 PostPartum_Depression                    REVIEW: same row count as 44957
+gen_v1    46613 infrared_thermography_temperature        clean
+gen_v2    46526 Loan_Approval_Status_Classification      clean
+gen_v2      993 kdd_ipums_la_97-small                    REVIEW: shares 2 named columns with 40704; shares 4 named columns with 44967
+gen_v2    40646 GAMETES_Epistasis_2-Way_20atts_0.1H_EDM- clean
+gen_v2      679 rmftsa_sleepdata                         REVIEW: same creator/source as 676
+gen_v2      373 UNIX_user_data                           clean
+gen_v2    46676 WBCAtt                                   clean
+gen_v2    46481 Financial-Risk-Assessment                REVIEW: same row count as 201; shares 2 named columns with 329; shares 2 named columns with 676; shares 4 named columns with 981
+gen_v2      454 analcatdata_halloffame                   REVIEW: same creator/source as 458; same creator/source as 469; same creator/source as 44055
+gen_v2    47151 aztrees3                                 clean
+gen_v2    40704 Titanic                                  REVIEW: shares 2 named columns with 38; shares 2 named columns with 49; shares 2 named columns with 993; shares 2 named columns with 1590
+gen_xl     1509 walking-activity                         clean
+gen_xl    41708 FOREX_eurchf-minute-Close                clean
+gen_xl    42333 SoilHydroDB                              clean
+gen_xl    42876 WorkersCompensation                      REVIEW: same row count as 43429; same row count as 46654
+gen_xl    45081 Tallo                                    REVIEW: shares 2 named columns with 44965
+gen_xl    46337 Conso_RTE                                clean
+gen_xl    43439 Medical-Appointment-No-Shows             clean
+reserve   45035 albert                                   REVIEW: similar name 'fabert' (gpu_unseen excluded as used); same creator/source as 41143; same creator/source as 41144; same creator/source as 41145
+reserve   45038 road-safety                              REVIEW: shares 2 named columns with 44965
+reserve   45039 compas-two-years                         REVIEW: shares 2 named columns with 40704
+reserve   45043 seattlecrime6                            clean
+reserve   44145 sulfur                                   REVIEW: shares 2 named columns with 44975
+reserve   44125 MagicTelescope                           clean
+reserve     470 profb                                    clean
+reserve   23512 higgs                                    clean
+reserve      24 mushroom                                 clean
+reserve      60 waveform-5000                            REVIEW: same row count as 40701; same row count as 46372
+reserve     312 scene                                    clean
+reserve    1046 mozilla4                                 clean
+reserve    1479 hill-valley                              clean
+reserve   23380 cjs                                      clean
+XL        42252 Asteroid_Dataset                         REVIEW: shares 6 named columns with 1442
+XL        46654 jigsaw_unintended_bias100K               REVIEW: same row count as 42876; same row count as 43429; same creator/source as 46656; same creator/source as 46661
+XL        42680 RelevantImagesDatasetTEST                clean
+XL        45563 Dota2-Games-Results-Data-Set             clean
+XL        46684 HolisticBias                             clean
+XL        47171 Uber_Ride_Analytics                      REVIEW: same row count as 46929
+XL         1483 ldpa                                     clean
+XL        43429 CERN-Electron-Collision-Data             REVIEW: same row count as 42876; same row count as 46654
+XL        46697 opensubtitles_inferred                   clean
+XL        43090 30mlday                                  clean

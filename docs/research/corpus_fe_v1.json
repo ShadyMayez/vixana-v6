@@ -1,0 +1,234 @@
+{
+ "schema": "vixana.research.corpus-fe/1",
+ "label": "corpus_fe_v1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "rule": {
+  "source": "UCI Machine Learning Repository, CC BY 4.0 (commercial use allowed with attribution)",
+  "include": "public tables with at least one real date/datetime or free-text column, 500-200,000 rows after the row rule, a clear prediction target",
+  "excluded": {
+   "multimodal AutoML benchmark (Shi et al. 2021)": "CC BY-NC-SA (non-commercial)",
+   "Kaggle-hosted sets": "per-dataset terms, login-gated"
+  },
+  "metrics": {
+   "binary": "roc_auc",
+   "multiclass": "log_loss",
+   "regression": "mae"
+  },
+  "folds": 3,
+  "fixed": "2026-11-01, before any model was run on these data"
+ },
+ "datasets": [
+  {
+   "key": "fe_461",
+   "uci": 461,
+   "name": "Drug Reviews (Druglib.com)",
+   "file": "461/data.csv",
+   "kind": [
+    "text"
+   ],
+   "group": "regression",
+   "target": "rating",
+   "drop": [],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/461/data.csv",
+   "sha256": "b6943024ab63b0c9e5b7de77903e76f8004be8722ccde98e22bb454d050a253a"
+  },
+  {
+   "key": "fe_911",
+   "uci": 911,
+   "name": "Recipe Reviews and User Feedback",
+   "file": "911/data.csv",
+   "kind": [
+    "text"
+   ],
+   "group": "binary",
+   "target": "stars == 5 (positive) vs any other value",
+   "drop": [],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/911/data.csv",
+   "sha256": "8b180edb3bb23b19e23fbba5a27fc36782d5dedfab3c55b45709f1ad9754e555"
+  },
+  {
+   "key": "fe_432",
+   "uci": 432,
+   "name": "News Popularity in Multiple Social Media Platforms",
+   "file": "432/unz/Data/News_Final.csv",
+   "kind": [
+    "text",
+    "date"
+   ],
+   "group": "regression",
+   "target": "Facebook",
+   "drop": [
+    "GooglePlus",
+    "LinkedIn"
+   ],
+   "rows_rule": "rows with Facebook >= 0 (-1 = not measured)",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/432/news+popularity+in+multiple+social+media+platforms.zip",
+   "sha256": "5b8a7a10c8942a611da33d0fd4df7cb100f9f1b47d49a73fd13b142624f66f81"
+  },
+  {
+   "key": "fe_359",
+   "uci": 359,
+   "name": "News Aggregator",
+   "file": "359/unz/newsCorpora.csv",
+   "kind": [
+    "text",
+    "date"
+   ],
+   "group": "multiclass",
+   "target": "CATEGORY",
+   "drop": [
+    "STORY (news-story cluster id, groups pages of the same event)"
+   ],
+   "columns": [
+    "ID",
+    "TITLE",
+    "URL",
+    "PUBLISHER",
+    "CATEGORY",
+    "STORY",
+    "HOSTNAME",
+    "TIMESTAMP"
+   ],
+   "rows_rule": "stratified random sample of 50,000 rows, seed 20261101",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/359/news+aggregator.zip",
+   "sha256": "1f5f08691f0ce576cb0b5cfdbcb8c55e0ec14dda8f3e07933da72c500338845a"
+  },
+  {
+   "key": "fe_228",
+   "uci": 228,
+   "name": "SMS Spam Collection",
+   "file": "228/unz/SMSSpamCollection",
+   "kind": [
+    "text"
+   ],
+   "group": "binary",
+   "target": "spam vs ham",
+   "drop": [],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+   "sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+  },
+  {
+   "key": "fe_331",
+   "uci": 331,
+   "name": "Sentiment Labelled Sentences",
+   "file": "331/unz/sentiment labelled sentences/*_labelled.txt",
+   "kind": [
+    "text"
+   ],
+   "group": "binary",
+   "target": "label",
+   "drop": [],
+   "rows_rule": "the three files stacked, plus a source column",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
+   "sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343"
+  },
+  {
+   "key": "fe_275",
+   "uci": 275,
+   "name": "Bike Sharing (hourly)",
+   "file": "275/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "regression",
+   "target": "cnt",
+   "drop": [
+    "casual",
+    "registered (cnt = casual + registered)"
+   ],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/275/data.csv",
+   "sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f"
+  },
+  {
+   "key": "fe_560",
+   "uci": 560,
+   "name": "Seoul Bike Sharing Demand",
+   "file": "560/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "regression",
+   "target": "Rented Bike Count",
+   "drop": [],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/560/data.csv",
+   "sha256": "e392e3be042e7c0e58b48329a777206acb7f3400da95ee7cf405da5eb99d283e"
+  },
+  {
+   "key": "fe_492",
+   "uci": 492,
+   "name": "Metro Interstate Traffic Volume",
+   "file": "492/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "regression",
+   "target": "traffic_volume",
+   "drop": [],
+   "rows_rule": "all",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/492/data.csv",
+   "sha256": "749c90d720360a4215bb15345526073c079ba4cc95e3fa558796d083f85fce9e"
+  },
+  {
+   "key": "fe_374",
+   "uci": 374,
+   "name": "Appliances Energy Prediction",
+   "file": "374/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "regression",
+   "target": "Appliances",
+   "drop": [],
+   "rows_rule": "all (rv1, rv2 are random columns by design and stay)",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/374/data.csv",
+   "sha256": "df49e914acd72504f1109bd9fdb4a6970cb0effc8c7e977c92f95295af350e24"
+  },
+  {
+   "key": "fe_360",
+   "uci": 360,
+   "name": "Air Quality",
+   "file": "360/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "regression",
+   "target": "CO(GT)",
+   "drop": [],
+   "rows_rule": "rows whose target is -200 (missing marker) dropped; -200 elsewhere becomes missing",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/360/data.csv",
+   "sha256": "4c42e4729e876dfdecf3bfb0ed658f2bdfb2b3007da496440d303260a97733e5"
+  },
+  {
+   "key": "fe_357",
+   "uci": 357,
+   "name": "Occupancy Detection",
+   "file": "357/data.csv",
+   "kind": [
+    "date"
+   ],
+   "group": "binary",
+   "target": "Occupancy",
+   "drop": [],
+   "rows_rule": "rows that are repeated headers or non-numeric dropped; numeric columns cast",
+   "licence": "CC BY 4.0 (UCI Machine Learning Repository page, checked 2026-11-01)",
+   "download": "https://archive.ics.uci.edu/static/public/357/data.csv",
+   "sha256": "3648f2aa7026c24b1fcf69f463a696898a37949046aabf2db4e263e2769b9530"
+  }
+ ]
+}

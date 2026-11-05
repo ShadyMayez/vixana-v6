@@ -1,0 +1,241 @@
+{
+ "schema": "vixana.research.generality-set/1",
+ "label": "gen_v2",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-04T20:12+0200",
+ "seed": 20261106,
+ "quota": {
+  "binary": 5,
+  "multiclass": 5
+ },
+ "got": {
+  "binary": 5,
+  "multiclass": 5
+ },
+ "rule": {
+  "rows": [
+   1000,
+   60000
+  ],
+  "features": [
+   2,
+   200
+  ],
+  "max_cells": 5000000,
+  "max_scan": 600,
+  "groups": [
+   "binary",
+   "multiclass"
+  ],
+  "metric": "log_loss",
+  "min_class_rows_at": [
+   250,
+   8
+  ]
+ },
+ "pool": {
+  "listed": 7096,
+  "eligible_families": 42,
+  "scanned": 25,
+  "rejected": 9
+ },
+ "tasks": [
+  {
+   "did": 46526,
+   "name": "Loan_Approval_Status_Classification",
+   "n": 45000,
+   "p": 23,
+   "k": 2,
+   "group": "binary",
+   "metric": "log_loss",
+   "target": "loan_status",
+   "traits": [
+    "binary"
+   ],
+   "counted_for": [
+    "binary"
+   ]
+  },
+  {
+   "did": 993,
+   "name": "kdd_ipums_la_97-small",
+   "n": 7019,
+   "p": 60,
+   "k": 2,
+   "group": "binary",
+   "metric": "log_loss",
+   "target": "binaryClass",
+   "traits": [
+    "binary"
+   ],
+   "counted_for": [
+    "binary"
+   ]
+  },
+  {
+   "did": 40646,
+   "name": "GAMETES_Epistasis_2-Way_20atts_0.1H_EDM-1_1",
+   "n": 1600,
+   "p": 20,
+   "k": 2,
+   "group": "binary",
+   "metric": "log_loss",
+   "target": "class",
+   "traits": [
+    "binary"
+   ],
+   "counted_for": [
+    "binary"
+   ]
+  },
+  {
+   "did": 679,
+   "name": "rmftsa_sleepdata",
+   "n": 1024,
+   "p": 2,
+   "k": 4,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "sleep_state",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 373,
+   "name": "UNIX_user_data",
+   "n": 9100,
+   "p": 2,
+   "k": 9,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "user",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46676,
+   "name": "WBCAtt",
+   "n": 10298,
+   "p": 11,
+   "k": 5,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "label",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46481,
+   "name": "Financial-Risk-Assessment",
+   "n": 15000,
+   "p": 19,
+   "k": 3,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "risk_rating",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 454,
+   "name": "analcatdata_halloffame",
+   "n": 1340,
+   "p": 16,
+   "k": 3,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Hall_of_Fame",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ],
+   "replacement": true
+  },
+  {
+   "did": 47151,
+   "name": "aztrees3",
+   "n": 5956,
+   "p": 21,
+   "k": 2,
+   "group": "binary",
+   "metric": "log_loss",
+   "target": "y",
+   "traits": [
+    "binary"
+   ],
+   "counted_for": [
+    "binary"
+   ],
+   "replacement": true
+  },
+  {
+   "did": 40704,
+   "name": "Titanic",
+   "n": 2201,
+   "p": 3,
+   "k": 2,
+   "group": "binary",
+   "metric": "log_loss",
+   "target": "class",
+   "traits": [
+    "binary"
+   ],
+   "counted_for": [
+    "binary"
+   ],
+   "replacement": true
+  }
+ ],
+ "replacements": [
+  {
+   "written": "2026-11-04T20:29+0200",
+   "removed": [
+    {
+     "did": 45748,
+     "name": "StudentsPerformance"
+    },
+    {
+     "did": 1507,
+     "name": "twonorm"
+    },
+    {
+     "did": 40997,
+     "name": "jungle_chess_2pcs_endgame_panther_lion"
+    }
+   ],
+   "why": "copies of seen data under the family rule (reviewer ruling 11-04): 45748 = Stage M 43097; 40997 in corpus 41027's Jungle Chess family; 1507 same shape and target as Stage M 1496 (mechanical)",
+   "added": [
+    454,
+    47151,
+    40704
+   ],
+   "scanned_from": 25,
+   "scanned": 10,
+   "unfilled": {},
+   "skips": [
+    "skip 350 webdata_wXa: no single target or no parquet",
+    "skip 378 ipums_la_99-small: a class has too few rows in the 250-row cut",
+    "skip 46528 EDA-Home-Mortgage-NY-Sampled: copy: same creator/source as 46479 and 100% of its named columns",
+    "skip 1056 mc1: copy: same creator/source as 1049 and 97% of its named columns"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2342 @@
+{
+ "schema": "vixana.research.vs-autogluon/1",
+ "label": "vs_autogluon_v1",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-03T18:29+0200",
+ "seed": 20261104,
+ "strata": {
+  "S": [
+   100,
+   1000
+  ],
+  "M": [
+   1000,
+   10000
+  ],
+  "L": [
+   10000,
+   100000
+  ],
+  "XL": [
+   100000,
+   500000
+  ]
+ },
+ "draw": {
+  "S": {
+   "binary": 8,
+   "multiclass": 6,
+   "regression": 6
+  },
+  "M": {
+   "binary": 8,
+   "multiclass": 6,
+   "regression": 6
+  },
+  "L": {
+   "binary": 8,
+   "multiclass": 6,
+   "regression": 6
+  },
+  "XL": {
+   "binary": 4,
+   "multiclass": 3,
+   "regression": 3
+  }
+ },
+ "rule": {
+  "max_features": 500,
+  "max_cells": 20000000,
+  "max_classes": 30,
+  "min_class": 20
+ },
+ "pool": {
+  "listed": 7095,
+  "eligible_families": 839,
+  "excluded": {
+   "used": 1997,
+   "size": 2478,
+   "classes": 175,
+   "family duplicate": 1487,
+   "subsample or test": 119
+  }
+ },
+ "tasks": [
+  {
+   "did": 25,
+   "name": "colic",
+   "version": 1,
+   "n": 368,
+   "p": 26,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 1927,
+   "symbolic": 20,
+   "target": "surgical_lesion",
+   "parquet_url": "https://data.openml.org/datasets/0000/0025/dataset_25.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1442,
+   "name": "MegaWatt1",
+   "version": 1,
+   "n": 253,
+   "p": 37,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "def",
+   "parquet_url": "https://data.openml.org/datasets/0000/1442/dataset_1442.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 463,
+   "name": "backache",
+   "version": 1,
+   "n": 180,
+   "p": 31,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 27,
+   "target": "col_33",
+   "parquet_url": "https://data.openml.org/datasets/0000/0463/dataset_463.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 49,
+   "name": "heart-c",
+   "version": 1,
+   "n": 303,
+   "p": 13,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 7,
+   "symbolic": 8,
+   "target": "num",
+   "parquet_url": "https://data.openml.org/datasets/0000/0049/dataset_49.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1121,
+   "name": "badges2",
+   "version": 1,
+   "n": 294,
+   "p": 10,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 4,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1121/dataset_1121.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 987,
+   "name": "collins",
+   "version": 2,
+   "n": 500,
+   "p": 22,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 3,
+   "target": "binaryClass",
+   "parquet_url": "https://data.openml.org/datasets/0000/0987/dataset_987.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1061,
+   "name": "ar4",
+   "version": 1,
+   "n": 107,
+   "p": 29,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "defects",
+   "parquet_url": "https://data.openml.org/datasets/0000/1061/dataset_1061.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 40705,
+   "name": "tokyo1",
+   "version": 1,
+   "n": 959,
+   "p": 44,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 3,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0004/40705/dataset_40705.pq",
+   "licence": "public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 4153,
+   "name": "Smartphone-Based_Recognition_of_Human_Activities",
+   "version": 1,
+   "n": 180,
+   "p": 67,
+   "k": 6,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 2,
+   "target": "Activity",
+   "parquet_url": "https://data.openml.org/datasets/0000/4153/dataset_4153.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 35,
+   "name": "dermatology",
+   "version": 1,
+   "n": 366,
+   "p": 34,
+   "k": 6,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 8,
+   "symbolic": 34,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/0035/dataset_35.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 329,
+   "name": "hayes-roth",
+   "version": 1,
+   "n": 160,
+   "p": 4,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/0329/dataset_329.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1508,
+   "name": "user-knowledge",
+   "version": 1,
+   "n": 403,
+   "p": 5,
+   "k": 5,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1508/dataset_1508.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46981,
+   "name": "regensburg_pediatric_appendicitis",
+   "version": 3,
+   "n": 780,
+   "p": 55,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 13909,
+   "symbolic": 1,
+   "target": "Management",
+   "parquet_url": "https://data.openml.org/datasets/0004/46981/dataset_46981.pq",
+   "licence": "UCI and ETH Zurich",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1499,
+   "name": "seeds",
+   "version": 1,
+   "n": 210,
+   "p": 7,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1499/dataset_1499.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 47063,
+   "name": "LimeSoda_B.204_dataset",
+   "version": 1,
+   "n": 204,
+   "p": 18,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "SOC_target",
+   "parquet_url": "https://data.openml.org/datasets/0004/47063/dataset_47063.pq",
+   "licence": "CC-BY-SA-4.0",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 230,
+   "name": "machine_cpu",
+   "version": 1,
+   "n": 209,
+   "p": 6,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/0230/dataset_230.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46163,
+   "name": "mgus",
+   "version": 1,
+   "n": 176,
+   "p": 8,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "time",
+   "parquet_url": "https://data.openml.org/datasets/0004/46163/dataset_46163.pq",
+   "licence": "Publicly available",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 434,
+   "name": "benzo32",
+   "version": 1,
+   "n": 195,
+   "p": 32,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "oz33",
+   "parquet_url": "https://data.openml.org/datasets/0000/0434/dataset_434.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 676,
+   "name": "disclosure_x_tampered",
+   "version": 1,
+   "n": 662,
+   "p": 3,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "Income",
+   "parquet_url": "https://data.openml.org/datasets/0000/0676/dataset_676.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 505,
+   "name": "tecator",
+   "version": 1,
+   "n": 240,
+   "p": 124,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "fat",
+   "parquet_url": "https://data.openml.org/datasets/0000/0505/dataset_505.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1496,
+   "name": "ringnorm",
+   "version": 1,
+   "n": 7400,
+   "p": 20,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1496/dataset_1496.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 40706,
+   "name": "parity5_plus_5",
+   "version": 1,
+   "n": 1124,
+   "p": 10,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 11,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0004/40706/dataset_40706.pq",
+   "licence": "public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 40910,
+   "name": "Speech",
+   "version": 1,
+   "n": 3686,
+   "p": 400,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Target",
+   "parquet_url": "https://data.openml.org/datasets/0004/40910/dataset_40910.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46951,
+   "name": "Pumpkin_Seeds",
+   "version": 1,
+   "n": 2500,
+   "p": 12,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "SeedType",
+   "parquet_url": "https://data.openml.org/datasets/0004/46951/dataset_46951.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 40680,
+   "name": "mofn-3-7-10",
+   "version": 1,
+   "n": 1324,
+   "p": 10,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 11,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0004/40680/dataset_40680.pq",
+   "licence": "public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1547,
+   "name": "autoUniv-au1-1000",
+   "version": 1,
+   "n": 1000,
+   "p": 20,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1547/dataset_1547.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1460,
+   "name": "banana",
+   "version": 1,
+   "n": 5300,
+   "p": 2,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1460/dataset_1460.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 43097,
+   "name": "students_scores",
+   "version": 1,
+   "n": 1000,
+   "p": 7,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "gender",
+   "parquet_url": "https://data.openml.org/datasets/0004/43097/dataset_43097.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 40677,
+   "name": "led24",
+   "version": 1,
+   "n": 3200,
+   "p": 24,
+   "k": 10,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 25,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0004/40677/dataset_40677.pq",
+   "licence": "public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46372,
+   "name": "Multiclass_Classification_for_Corporate_Credit_Ratings",
+   "version": 1,
+   "n": 5000,
+   "p": 7,
+   "k": 10,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "rating",
+   "parquet_url": "https://data.openml.org/datasets/0004/46372/dataset_46372.pq",
+   "licence": "CC BY 4.0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46944,
+   "name": "Mobile_Price",
+   "version": 1,
+   "n": 2000,
+   "p": 20,
+   "k": 4,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 7,
+   "target": "price_range",
+   "parquet_url": "https://data.openml.org/datasets/0004/46944/dataset_46944.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 45968,
+   "name": "BraidFlowSessionLevel",
+   "version": 1,
+   "n": 2364,
+   "p": 123,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 6,
+   "target": "flow_state",
+   "parquet_url": "https://data.openml.org/datasets/0004/45968/dataset_45968.pq",
+   "licence": "CC-BY-SA",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 41082,
+   "name": "USPS",
+   "version": 2,
+   "n": 9298,
+   "p": 256,
+   "k": 10,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "int0",
+   "parquet_url": "https://data.openml.org/datasets/0004/41082/dataset_41082.pq",
+   "licence": "CC0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46720,
+   "name": "OSMI_Mental_Health_in_Tech_Survey",
+   "version": 1,
+   "n": 1433,
+   "p": 62,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 21961,
+   "symbolic": 0,
+   "target": "remote_work",
+   "parquet_url": "https://data.openml.org/datasets/0004/46720/dataset_46720.pq",
+   "licence": "Open Sourcing Mental Illness, LTD (Owner)",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46265,
+   "name": "mabbob_ela_as_2d_regression_DiagonalCMA",
+   "version": 1,
+   "n": 1120,
+   "p": 45,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "DiagonalCMA",
+   "parquet_url": "https://data.openml.org/datasets/0004/46265/dataset_46265.pq",
+   "licence": "CC-BY",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 405,
+   "name": "mtp",
+   "version": 1,
+   "n": 4450,
+   "p": 202,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "oz203",
+   "parquet_url": "https://data.openml.org/datasets/0000/0405/dataset_405.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 227,
+   "name": "cpu_small",
+   "version": 1,
+   "n": 8192,
+   "p": 12,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "usr",
+   "parquet_url": "https://data.openml.org/datasets/0000/0227/dataset_227.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 558,
+   "name": "bank32nh",
+   "version": 1,
+   "n": 8192,
+   "p": 32,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "rej",
+   "parquet_url": "https://data.openml.org/datasets/0000/0558/dataset_558.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46149,
+   "name": "dataFTR",
+   "version": 1,
+   "n": 2206,
+   "p": 3,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "time",
+   "parquet_url": "https://data.openml.org/datasets/0004/46149/dataset_46149.pq",
+   "licence": "Publicly available",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 43180,
+   "name": "IEEE80211aa-GATS",
+   "version": 1,
+   "n": 4046,
+   "p": 33,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "gd_downlink_multicast",
+   "parquet_url": "https://data.openml.org/datasets/0004/43180/dataset_43180.pq",
+   "licence": "Attribution-NonCommercial-ShareAlike",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46682,
+   "name": "CodeXGLUE",
+   "version": 1,
+   "n": 27318,
+   "p": 5,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "target",
+   "parquet_url": "https://data.openml.org/datasets/0004/46682/dataset_46682.pq",
+   "licence": "Nanyang Technological University",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1040,
+   "name": "sylva_prior",
+   "version": 1,
+   "n": 14395,
+   "p": 108,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "label",
+   "parquet_url": "https://data.openml.org/datasets/0000/1040/dataset_1040.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 42738,
+   "name": "open_payments",
+   "version": 3,
+   "n": 73558,
+   "p": 5,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 83182,
+   "symbolic": 1,
+   "target": "status",
+   "parquet_url": "https://data.openml.org/datasets/0004/42738/dataset_42738.pq",
+   "licence": "Public Domain (CC0)",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 45037,
+   "name": "BitcoinHeist_Ransomware",
+   "version": 2,
+   "n": 24780,
+   "p": 7,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "label",
+   "parquet_url": "https://data.openml.org/datasets/0004/45037/dataset_45037.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 310,
+   "name": "mammography",
+   "version": 1,
+   "n": 11183,
+   "p": 6,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/0310/dataset_310.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 44224,
+   "name": "MembershipWoes",
+   "version": 1,
+   "n": 10362,
+   "p": 14,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 12224,
+   "symbolic": 0,
+   "target": "MEMBERSHIP_STATUS",
+   "parquet_url": "https://data.openml.org/datasets/0004/44224/dataset_44224.pq",
+   "licence": "Unknown",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 42493,
+   "name": "airlines",
+   "version": 3,
+   "n": 26969,
+   "p": 7,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 6,
+   "target": "Delay",
+   "parquet_url": "https://data.openml.org/datasets/0004/42493/dataset_42493.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 959,
+   "name": "nursery",
+   "version": 2,
+   "n": 12960,
+   "p": 8,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 9,
+   "target": "binaryClass",
+   "parquet_url": "https://data.openml.org/datasets/0000/0959/dataset_959.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46479,
+   "name": "EDA-Home-Mortgage-NY-2",
+   "version": 1,
+   "n": 87930,
+   "p": 29,
+   "k": 6,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 98703,
+   "symbolic": 1,
+   "target": "action_taken",
+   "parquet_url": "https://data.openml.org/datasets/0004/46479/dataset_46479.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46745,
+   "name": "Advanced_IoT_Dataset",
+   "version": 1,
+   "n": 30000,
+   "p": 13,
+   "k": 6,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0004/46745/dataset_46745.pq",
+   "licence": "Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46507,
+   "name": "Interest_Rate",
+   "version": 1,
+   "n": 32862,
+   "p": 12,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 24111,
+   "symbolic": 1,
+   "target": "Interest_Rate",
+   "parquet_url": "https://data.openml.org/datasets/0004/46507/dataset_46507.pq",
+   "licence": "CC BY 4.0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 45548,
+   "name": "Otto-Group-Product-Classification-Challenge",
+   "version": 1,
+   "n": 61878,
+   "p": 93,
+   "k": 9,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "target",
+   "parquet_url": "https://data.openml.org/datasets/0004/45548/dataset_45548.pq",
+   "licence": "Unknown",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 45714,
+   "name": "PriceRunner",
+   "version": 3,
+   "n": 35300,
+   "p": 5,
+   "k": 10,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 2,
+   "target": "category_label",
+   "parquet_url": "https://data.openml.org/datasets/0004/45714/dataset_45714.pq",
+   "licence": "BSD",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46760,
+   "name": "Indicators_of_Anxiety_or_Depression",
+   "version": 1,
+   "n": 16092,
+   "p": 13,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 8358,
+   "symbolic": 0,
+   "target": "Indicator",
+   "parquet_url": "https://data.openml.org/datasets/0004/46760/dataset_46760.pq",
+   "licence": "Kaggle CC0: Public Domain",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46724,
+   "name": "cybersecurity_attacks",
+   "version": 1,
+   "n": 40000,
+   "p": 24,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 99929,
+   "symbolic": 0,
+   "target": "Anomaly_Scores",
+   "parquet_url": "https://data.openml.org/datasets/0004/46724/dataset_46724.pq",
+   "licence": "Kaggle",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46656,
+   "name": "ae_price_prediction",
+   "version": 1,
+   "n": 22662,
+   "p": 13,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 20765,
+   "symbolic": 0,
+   "target": "price",
+   "parquet_url": "https://data.openml.org/datasets/0004/46656/dataset_46656.pq",
+   "licence": "Kaggle",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46661,
+   "name": "jc_penney_products",
+   "version": 1,
+   "n": 10860,
+   "p": 5,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 10355,
+   "symbolic": 0,
+   "target": "sale_price",
+   "parquet_url": "https://data.openml.org/datasets/0004/46661/dataset_46661.pq",
+   "licence": "JCPenney and Kaggle",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 215,
+   "name": "2dplanes",
+   "version": 1,
+   "n": 40768,
+   "p": 10,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "y",
+   "parquet_url": "https://data.openml.org/datasets/0000/0215/dataset_215.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 47248,
+   "name": "essex-house-prices-2025",
+   "version": 1,
+   "n": 21559,
+   "p": 7,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 4,
+   "target": "price_gbp",
+   "parquet_url": "https://data.openml.org/datasets/0004/47248/dataset_47248.pq",
+   "licence": "CC BY",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46164,
+   "name": "nafld1",
+   "version": 1,
+   "n": 12588,
+   "p": 6,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "time",
+   "parquet_url": "https://data.openml.org/datasets/0004/46164/dataset_46164.pq",
+   "licence": "Publicly available",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 42252,
+   "name": "Asteroid_Dataset",
+   "version": 1,
+   "n": 126131,
+   "p": 33,
+   "k": 2,
+   "group": "binary",
+   "stratum": "XL",
+   "metric": "roc_auc",
+   "missing": 99,
+   "symbolic": 2,
+   "target": "pha",
+   "parquet_url": "https://data.openml.org/datasets/0004/42252/dataset_42252.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46654,
+   "name": "jigsaw_unintended_bias100K",
+   "version": 1,
+   "n": 100000,
+   "p": 44,
+   "k": 2,
+   "group": "binary",
+   "stratum": "XL",
+   "metric": "roc_auc",
+   "missing": 1902953,
+   "symbolic": 1,
+   "target": "target",
+   "parquet_url": "https://data.openml.org/datasets/0004/46654/dataset_46654.pq",
+   "licence": "Kaggle",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 42680,
+   "name": "RelevantImagesDatasetTEST",
+   "version": 1,
+   "n": 134731,
+   "p": 30,
+   "k": 2,
+   "group": "binary",
+   "stratum": "XL",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 4,
+   "target": "relevantImg",
+   "parquet_url": "https://data.openml.org/datasets/0004/42680/dataset_42680.pq",
+   "licence": "CC0",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 45563,
+   "name": "Dota2-Games-Results-Data-Set",
+   "version": 1,
+   "n": 102944,
+   "p": 116,
+   "k": 2,
+   "group": "binary",
+   "stratum": "XL",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 117,
+   "target": "Team_won",
+   "parquet_url": "https://data.openml.org/datasets/0004/45563/dataset_45563.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46684,
+   "name": "HolisticBias",
+   "version": 1,
+   "n": 472991,
+   "p": 14,
+   "k": 4,
+   "group": "multiclass",
+   "stratum": "XL",
+   "metric": "log_loss",
+   "missing": 780,
+   "symbolic": 2,
+   "target": "noun_gender",
+   "parquet_url": "https://data.openml.org/datasets/0004/46684/dataset_46684.pq",
+   "licence": "Meta AI License",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 47171,
+   "name": "Uber_Ride_Analytics",
+   "version": 1,
+   "n": 150000,
+   "p": 24,
+   "k": 5,
+   "group": "multiclass",
+   "stratum": "XL",
+   "metric": "log_loss",
+   "missing": 451500,
+   "symbolic": 0,
+   "target": "BOOKING_STATUS",
+   "parquet_url": "https://data.openml.org/datasets/0004/47171/dataset_47171.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 1483,
+   "name": "ldpa",
+   "version": 1,
+   "n": 164860,
+   "p": 7,
+   "k": 11,
+   "group": "multiclass",
+   "stratum": "XL",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 3,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1483/dataset_1483.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 43429,
+   "name": "CERN-Electron-Collision-Data",
+   "version": 1,
+   "n": 100000,
+   "p": 17,
+   "k": 0,
+   "group": "regression",
+   "stratum": "XL",
+   "metric": "mae",
+   "missing": 85,
+   "symbolic": 0,
+   "target": "M",
+   "parquet_url": "https://data.openml.org/datasets/0004/43429/dataset_43429.pq",
+   "licence": "CC0: Public Domain",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 46697,
+   "name": "opensubtitles_inferred",
+   "version": 1,
+   "n": 442101,
+   "p": 4,
+   "k": 0,
+   "group": "regression",
+   "stratum": "XL",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "ternary_score",
+   "parquet_url": "https://data.openml.org/datasets/0004/46697/dataset_46697.pq",
+   "licence": "Courant Institute of Mathematical Sciences, New York University",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  },
+  {
+   "did": 43090,
+   "name": "30mlday",
+   "version": 1,
+   "n": 300000,
+   "p": 24,
+   "k": 0,
+   "group": "regression",
+   "stratum": "XL",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 10,
+   "target": "target",
+   "parquet_url": "https://data.openml.org/datasets/0004/43090/dataset_43090.pq",
+   "licence": "CC0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0
+    ],
+    "seed": 20261104
+   }
+  }
+ ],
+ "rejected_draws": [
+  {
+   "did": 42896,
+   "name": "behavior-urban-traffic",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 1228,
+   "name": "nki70.arff",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43650,
+   "name": "Spike-waveforms",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43413,
+   "name": "Store-20-Retail-Data-Analytics",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46094,
+   "name": "Parkinson_Dataset",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43205,
+   "name": "19SemesterResult",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46341,
+   "name": "CP_Rules",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 1099,
+   "name": "EgyptianSkulls",
+   "reason": "regression target has 5 distinct values"
+  },
+  {
+   "did": 43085,
+   "name": "tuiter",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42979,
+   "name": "gnfuv-pi-2",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47547,
+   "name": "valor-tasado-vivienda-m2-municipios-espana-2026",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41479,
+   "name": "jura",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43739,
+   "name": "Country_data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43567,
+   "name": "Reliance-Stock-DataJul-2019---Jul-2020",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43715,
+   "name": "Federal-Reserve-Interest-Rates-1954-Present",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46217,
+   "name": "FRED-MD",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43059,
+   "name": "realAdExchange2",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43478,
+   "name": "Gold-Rate-History-in-TamilNadu-(2006-2020)",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43561,
+   "name": "Accidents-on-the-Rio-Niteri-bridge",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43656,
+   "name": "2018-CDCs-Social-Vulnerability-Index-US-Counties",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43408,
+   "name": "Video-Game-Use-in-US-High-School-Students",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43568,
+   "name": "Metal-Concentrations",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46357,
+   "name": "Fraud_Detection_Dataset",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43385,
+   "name": "Apple-(AAPL)-Historical-Stock-Data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47587,
+   "name": "diau",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43549,
+   "name": "Pokemon-(Generation-1---Generation-8)",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 47034,
+   "name": "supermarket",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43219,
+   "name": "18ProductivityPrediction",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43506,
+   "name": "Currency-Exchange-Rates",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43803,
+   "name": "Chernobyl-Air-Concentration",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43431,
+   "name": "Amazon-Echo-Dot-2-Reviews-Dataset",
+   "reason": "regression target has 5 distinct values"
+  },
+  {
+   "did": 43470,
+   "name": "ANTM.JK-Stock-Market-2005-to-Jan-2021",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43810,
+   "name": "MPII-Human-Pose-Data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43049,
+   "name": "art_daily_nojump2",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 4531,
+   "name": "parkinsons-telemonitoring",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43742,
+   "name": "Cruise_Travels",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43601,
+   "name": "Daily-Wheat-Price",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47107,
+   "name": "bkd1kmc1",
+   "reason": "regression target has 10 distinct values"
+  },
+  {
+   "did": 46222,
+   "name": "USGasoline",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47709,
+   "name": "arriendo-apartaestudio-demanda-oferta-2026",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47265,
+   "name": "Dietly_Food_Nutrition_Sample_5000",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43467,
+   "name": "National-Hockey-League-Interviews",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43312,
+   "name": "Complete-Historical-Cryptocurrency-Financial-Data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45062,
+   "name": "shrutime",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43378,
+   "name": "Intel-Stock-Prices-Historical-Data-(INTC)",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43364,
+   "name": "Gambling-Behavior-Bustabit",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47013,
+   "name": "TRS_SCZ",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43835,
+   "name": "Indeed-Software-Engineer-Job-Dataset",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42932,
+   "name": "avila",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46349,
+   "name": "Wheat",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43361,
+   "name": "Condominium-Comparable-Rental-Income-in-NYC",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43451,
+   "name": "Peak-Detection-Dataset",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46694,
+   "name": "wizard",
+   "reason": "regression target has 3 distinct values"
+  },
+  {
+   "did": 46319,
+   "name": "jjj",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47030,
+   "name": "base_plans",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43372,
+   "name": "Hazardous-Driving-Spots-Around-the-World",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43730,
+   "name": "Pandas-QA-on-Stack-Overflow",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43628,
+   "name": "Twitter-Sentiment-Analysis",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43377,
+   "name": "Pulsar-Dataset-HTRU2",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 351,
+   "name": "codrna",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46670,
+   "name": "Ott",
+   "reason": "target has 9 classes, listed 10"
+  },
+  {
+   "did": 42454,
+   "name": "mlr_knn_rng",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47114,
+   "name": "OpticalNeuromorphicEikonal_complex_512",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41971,
+   "name": "1DUltrasoundMuscleContractionData",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43428,
+   "name": "Mexico-COVID-19-clinical-data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43640,
+   "name": "Highway-Rail-Grade-Cross-Accidents-1975---2016-USA",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45071,
+   "name": "hcdr",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43743,
+   "name": "TVS_Loan_Default",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43122,
+   "name": "Hyperplane",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43529,
+   "name": "Chess-Games-of-Woman-Grandmasters-(2009---2021)",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43393,
+   "name": "USA-Housing-Listings",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43370,
+   "name": "Dutch-News-Articles",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43369,
+   "name": "U.S.-Airbnb-Open-Data",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42806,
+   "name": "nba-shot-logs",
+   "reason": "no single target or no parquet"
+  }
+ ],
+ "reserve_for_fix_checks": [
+  {
+   "did": 45035,
+   "name": "albert",
+   "group": "binary",
+   "n": 58252
+  },
+  {
+   "did": 45038,
+   "name": "road-safety",
+   "group": "binary",
+   "n": 111762
+  },
+  {
+   "did": 45039,
+   "name": "compas-two-years",
+   "group": "binary",
+   "n": 4966
+  },
+  {
+   "did": 45043,
+   "name": "seattlecrime6",
+   "group": "regression",
+   "n": 52031
+  },
+  {
+   "did": 44145,
+   "name": "sulfur",
+   "group": "regression",
+   "n": 10081
+  },
+  {
+   "did": 44125,
+   "name": "MagicTelescope",
+   "group": "binary",
+   "n": 13376
+  },
+  {
+   "did": 470,
+   "name": "profb",
+   "group": "binary",
+   "n": 672
+  },
+  {
+   "did": 23512,
+   "name": "higgs",
+   "group": "binary",
+   "n": 98050
+  },
+  {
+   "did": 24,
+   "name": "mushroom",
+   "group": "binary",
+   "n": 8124
+  },
+  {
+   "did": 60,
+   "name": "waveform-5000",
+   "group": "multiclass",
+   "n": 5000
+  },
+  {
+   "did": 312,
+   "name": "scene",
+   "group": "binary",
+   "n": 2407
+  },
+  {
+   "did": 335,
+   "name": "monks-problems-3",
+   "group": "binary",
+   "n": 554
+  },
+  {
+   "did": 1036,
+   "name": "sylva_agnostic",
+   "group": "binary",
+   "n": 14395
+  },
+  {
+   "did": 1046,
+   "name": "mozilla4",
+   "group": "binary",
+   "n": 15545
+  },
+  {
+   "did": 1114,
+   "name": "KDDCup09_upselling",
+   "group": "binary",
+   "n": 50000
+  },
+  {
+   "did": 1479,
+   "name": "hill-valley",
+   "group": "binary",
+   "n": 1212
+  },
+  {
+   "did": 23380,
+   "name": "cjs",
+   "group": "multiclass",
+   "n": 2796
+  }
+ ]
+}

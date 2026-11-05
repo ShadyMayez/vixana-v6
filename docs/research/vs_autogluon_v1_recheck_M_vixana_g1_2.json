@@ -1,0 +1,21 @@
+{
+ "stage": "M",
+ "new": "vixana_g1_2",
+ "old": "vixana_g1_1",
+ "ref": "autogluon163gpu",
+ "post_hoc": true,
+ "verdict": "PASS",
+ "rows": [
+  {
+   "did": 41082,
+   "name": "USPS",
+   "metric": "log_loss",
+   "vixana_g1_2": 0.0606136924544907,
+   "vixana_g1_1": 0.11093894440710739,
+   "autogluon163gpu": 0.38527813034900255,
+   "new_vs_ref": 0.8426754915998371,
+   "old_vs_ref": 0.7120549139225374,
+   "new_vs_old": 0.453630167670791
+  }
+ ]
+}

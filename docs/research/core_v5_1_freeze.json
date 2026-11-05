@@ -1,0 +1,123 @@
+{
+  "schema": "vixana.research.core-freeze/1",
+  "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+  "name": "VIXANA Core V5.1",
+  "identity": "V6_CORE_V5_1_RESEARCH_CANDIDATE/1",
+  "frozen_on": "2026-10-30",
+  "foundation": "VIXANA Core V5 (V2_V5_COMPARISON.md)",
+  "system": "vixana_core_v5_1",
+  "dev_receipt_key": "vixana_core_v5_1@r2e5b",
+  "b0_system_key": "vixana_core_v5_1@frozen",
+  "config": {
+    "schedule": "fair_share_capped",
+    "extra_seeds": 2,
+    "log_target": true,
+    "repeat_cv": true
+  },
+  "config_note": "All other CoreV51Config fields at code defaults: learners (catboost, lightgbm, hist_gradient_boosting, extra_trees, linear) run cheap-first, cv_folds 5, cv_max_rows 30000, ensemble_rounds 25, refit True, calibrate True, cv_fraction 0.7, fit_cap_fraction 0.2, hp_alternatives False; time_budget_seconds = framework budget.",
+  "components": [
+    "fair-share CV schedule with capped warm-start chunked growth (E1')",
+    "second 5-fold CV repetition when budget allows (E5b)",
+    "Caruana ensemble selection on OOF predictions",
+    "conditional full-data refit, 2 extra refit seeds averaged per member (E5)",
+    "temperature scaling for log-loss tasks",
+    "log target for positive regression targets with skew > 1 (E7)"
+  ],
+  "source_sha256": {
+    "backend/automl/v6/research_core_v5_1.py": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+    "backend/automl/v6/research_core_v5.py": "4049011235cb3ba293341afa2f7b2a67c370ed5e5e08f9a9797038d638faf26b",
+    "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+    "backend/automl/v6/research_core_v2.py": "811c27f4531a0a9f94bd84305fb1cebb8631ba5be6f816abd77468d64e821051",
+    "tools/research/systems.py": "e8b88b20709d382c2fbd1aa0b7d52b9aa80ae3d2f42f8a5a0a9f77c4bf674494",
+    "tools/research/run_fold.py": "0f7505c1181a296083ef1db0a4da78f01b5029076cc790d59ef39aab8074ce6f",
+    "tools/research/child.py": "1151ff41c966e018a4b3ad6754f03fc33f675ba9fe0a3e9410a9368a5355eda0",
+    "tools/research/independent_scorer.py": "05e6d11ef2807e0249c3a05e5a3a3944ebb6db9be43f9e968c5fdaf5cc8c8715",
+    "tools/research/dev_suite.py": "f07eede59d76ec81fd81a9560e955c31f200610dea6cab99ac5f174749eb1dae",
+    "tools/research/compare_dev.py": "4993c5db9cfd559499bcf59e877f1ac7167a1709ce052d2f5d4db72b7bfab499"
+  },
+  "dev_receipts_source_sha256_research_core_v5_1": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+  "library_versions": {
+    "python": "3.14.8",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sklearn": "1.8.0",
+    "pandas": "2.3.3",
+    "catboost": "1.2.10",
+    "lightgbm": "4.6.0",
+    "xgboost": "3.3.0",
+    "flaml": "2.6.0"
+  },
+  "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "git_head": "143bd56d867a2c8335bab45229f84887202c62e8",
+  "dev_suite": {
+    "label": "dev_v1",
+    "datasets": {
+      "classification": [
+        1464,
+        1494,
+        1067,
+        1489,
+        23,
+        188,
+        1497,
+        182,
+        41150
+      ],
+      "regression": [
+        44957,
+        44959,
+        46931,
+        44964,
+        44979
+      ]
+    },
+    "folds": "seeded 5-fold, FOLD_SEED 20261029",
+    "seed_rule": "derive_slot_seed(DEV_SEED_RULE, did, 'VIXANA_CORE_V5', 0, fold, 42) (V5.1 shares V5 slot seeds)"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory_mb": 4096,
+    "swap": 0,
+    "network": "none",
+    "budget_seconds": 120,
+    "strict_wall_limit_seconds": 132,
+    "hard_ceiling_seconds": 1800
+  },
+  "b0_budgets_seconds": {
+    "credit-g": 60,
+    "california_housing": 120,
+    "covertype": 900
+  },
+  "ablations": {
+    "retained": [
+      "E1p",
+      "E5",
+      "E7",
+      "E5b"
+    ],
+    "rejected": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "passed_not_added": [
+      "E6"
+    ],
+    "log": "docs/research/V5_1_ABLATIONS.md",
+    "preregistration": "docs/research/core_foundation_preregistration.md (Amendments 1-4)"
+  },
+  "tests": {
+    "command": "PYTHONPATH=$PWD python3 -m pytest -q tests/v6/test_research_core.py",
+    "result": "31 passed, 2 warnings in 262.43s",
+    "run_on": "2026-10-30, frozen source"
+  },
+  "limitations": [
+    "dev_v1 informed V2-V5 and every V5.1 choice; dev gains are optimistic",
+    "E1' was a post-hoc correction",
+    "no group-level result is significant at p < 0.05 against V5",
+    "regression trails AutoGluon on dev_44957, dev_44959, dev_46931 (lenient rule)",
+    "needs an untouched confirmation suite before any general claim",
+    "not production qualified; no Gate 6 claim"
+  ]
+}

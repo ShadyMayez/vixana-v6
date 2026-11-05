@@ -1,0 +1,79 @@
+{
+ "_design": "G-final engineering smoke (reviewer 11-05): frozen G line (G1.1 + Kumo row guard, nn_fix false, small_tabicl_rows 0) on gen_xl 41708 and 45081 (the two largest gen_xl tables, one per task kind), fold 0, 1,800 s, 12 GiB, memory gate 9 GiB. Pass: completes, route tag clean (no nn/tabicl), system wall <= 1.2 x 1,800 s, lane-guard note present, validity rule met. Scores never used for any decision. (Restarted 11-05: the first start lacked the nested core_g1 routes; its partial cell is in quarantine_wrong_options/, never scored.)",
+ "framework_budget": 1800,
+ "vixana_g1_2@final": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo"
+    ]
+   }
+  },
+  "small_rows": 400,
+  "small_prior": 1.0,
+  "nn_fix": false,
+  "lane_guard": "rows",
+  "small_tabicl_rows": 0
+ }
+}

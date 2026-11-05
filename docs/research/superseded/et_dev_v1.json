@@ -1,0 +1,506 @@
+[
+ {
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.7986947959288955,
+  "score": 0.6385233918128654
+ },
+ {
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.7264099589083344,
+  "score": 0.6385233918128654
+ },
+ {
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.697858590981923,
+  "score": 0.5956384015594542
+ },
+ {
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.6919950710143894,
+  "score": 0.5956384015594542
+ },
+ {
+  "did": 1494,
+  "name": "qsar-biodeg",
+  "metric": "roc_auc",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.7215507479850203,
+  "score": 0.9311550759392487
+ },
+ {
+  "did": 1494,
+  "name": "qsar-biodeg",
+  "metric": "roc_auc",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.7521332140313461,
+  "score": 0.9311550759392487
+ },
+ {
+  "did": 1494,
+  "name": "qsar-biodeg",
+  "metric": "roc_auc",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.8843822419876233,
+  "score": 0.9283573141486812
+ },
+ {
+  "did": 1494,
+  "name": "qsar-biodeg",
+  "metric": "roc_auc",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.9482812290079892,
+  "score": 0.9283573141486812
+ },
+ {
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.8209293939871714,
+  "score": 0.7991596638655463
+ },
+ {
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.7731834130827338,
+  "score": 0.7991596638655463
+ },
+ {
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 1.0591828359756619,
+  "score": 0.789614307261366
+ },
+ {
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.8155126830097288,
+  "score": 0.789614307261366
+ },
+ {
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.9255515629192814,
+  "score": 0.9625249805935884
+ },
+ {
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.9237926120404154,
+  "score": 0.9625249805935884
+ },
+ {
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.9781470580492169,
+  "score": 0.9693151601235405
+ },
+ {
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.9768718880368397,
+  "score": 0.9693151601235405
+ },
+ {
+  "did": 23,
+  "name": "cmc",
+  "metric": "log_loss",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.7979244680609554,
+  "score": 0.9295739214594434
+ },
+ {
+  "did": 23,
+  "name": "cmc",
+  "metric": "log_loss",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.7584565719589591,
+  "score": 0.9295739214594436
+ },
+ {
+  "did": 23,
+  "name": "cmc",
+  "metric": "log_loss",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.791271305992268,
+  "score": 3.574849224844955
+ },
+ {
+  "did": 23,
+  "name": "cmc",
+  "metric": "log_loss",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.9521236049477011,
+  "score": 3.574849224844955
+ },
+ {
+  "did": 188,
+  "name": "eucalyptus",
+  "metric": "log_loss",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.7589315759250894,
+  "score": 0.7947945915139476
+ },
+ {
+  "did": 188,
+  "name": "eucalyptus",
+  "metric": "log_loss",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.721997536951676,
+  "score": 0.7947945915139475
+ },
+ {
+  "did": 188,
+  "name": "eucalyptus",
+  "metric": "log_loss",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.7766816149232909,
+  "score": 0.7354366549568686
+ },
+ {
+  "did": 188,
+  "name": "eucalyptus",
+  "metric": "log_loss",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.7757191829150543,
+  "score": 0.7354366549568686
+ },
+ {
+  "did": 1497,
+  "name": "wall-robot-navigation",
+  "metric": "log_loss",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 1.0941129719140008,
+  "score": 0.1506640061865189
+ },
+ {
+  "did": 1497,
+  "name": "wall-robot-navigation",
+  "metric": "log_loss",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 1.0829860059311613,
+  "score": 0.1506640061865189
+ },
+ {
+  "did": 1497,
+  "name": "wall-robot-navigation",
+  "metric": "log_loss",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 1.121556845959276,
+  "score": 0.11939275460491466
+ },
+ {
+  "did": 1497,
+  "name": "wall-robot-navigation",
+  "metric": "log_loss",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 1.0650954289594665,
+  "score": 0.11939275460491466
+ },
+ {
+  "did": 182,
+  "name": "satimage",
+  "metric": "log_loss",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 1.2791305090067908,
+  "score": 0.2606565867237493
+ },
+ {
+  "did": 182,
+  "name": "satimage",
+  "metric": "log_loss",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 1.2574954950250685,
+  "score": 0.2606565867237493
+ },
+ {
+  "did": 182,
+  "name": "satimage",
+  "metric": "log_loss",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 1.3487373810494319,
+  "score": 0.24626209073434624
+ },
+ {
+  "did": 182,
+  "name": "satimage",
+  "metric": "log_loss",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 1.3247817669762298,
+  "score": 0.24626209073434624
+ },
+ {
+  "did": 44957,
+  "name": "airfoil_self_noise",
+  "metric": "mae",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.5037630499573424,
+  "score": 2.0843986342626963
+ },
+ {
+  "did": 44957,
+  "name": "airfoil_self_noise",
+  "metric": "mae",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.5081078540533781,
+  "score": 2.0843986342626963
+ },
+ {
+  "did": 44957,
+  "name": "airfoil_self_noise",
+  "metric": "mae",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.5847167980391532,
+  "score": 1.058309523809512
+ },
+ {
+  "did": 44957,
+  "name": "airfoil_self_noise",
+  "metric": "mae",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.5803498110035434,
+  "score": 1.058309523809512
+ },
+ {
+  "did": 44959,
+  "name": "concrete_compressive_strength",
+  "metric": "mae",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.5087796790758148,
+  "score": 3.4716330143822884
+ },
+ {
+  "did": 44959,
+  "name": "concrete_compressive_strength",
+  "metric": "mae",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.4866009190445766,
+  "score": 3.4716330143822893
+ },
+ {
+  "did": 44959,
+  "name": "concrete_compressive_strength",
+  "metric": "mae",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.52328517800197,
+  "score": 2.6690805585324497
+ },
+ {
+  "did": 44959,
+  "name": "concrete_compressive_strength",
+  "metric": "mae",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.5436178439995274,
+  "score": 2.66908055853245
+ },
+ {
+  "did": 46931,
+  "name": "healthcare_insurance_expenses",
+  "metric": "mae",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 0.5062323039164767,
+  "score": 2951.7349549641267
+ },
+ {
+  "did": 46931,
+  "name": "healthcare_insurance_expenses",
+  "metric": "mae",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 0.5220092670060694,
+  "score": 2951.7349549641267
+ },
+ {
+  "did": 46931,
+  "name": "healthcare_insurance_expenses",
+  "metric": "mae",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 0.5644744510063902,
+  "score": 2780.174027573534
+ },
+ {
+  "did": 46931,
+  "name": "healthcare_insurance_expenses",
+  "metric": "mae",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 0.5278050069464371,
+  "score": 2780.1740275735337
+ },
+ {
+  "did": 44964,
+  "name": "superconductivity",
+  "metric": "mae",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 14.21121648803819,
+  "score": 4.988283337203385
+ },
+ {
+  "did": 44964,
+  "name": "superconductivity",
+  "metric": "mae",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 14.845809808000922,
+  "score": 4.988283337203385
+ },
+ {
+  "did": 44964,
+  "name": "superconductivity",
+  "metric": "mae",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 37.62145950901322,
+  "score": 4.95000733832906
+ },
+ {
+  "did": 44964,
+  "name": "superconductivity",
+  "metric": "mae",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 36.98209514794871,
+  "score": 4.95000733832906
+ },
+ {
+  "did": 44979,
+  "name": "diamonds",
+  "metric": "mae",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 4.510888925055042,
+  "score": 299.1283720326268
+ },
+ {
+  "did": 44979,
+  "name": "diamonds",
+  "metric": "mae",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 4.428733112057671,
+  "score": 299.1283720326268
+ },
+ {
+  "did": 44979,
+  "name": "diamonds",
+  "metric": "mae",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 10.649730356992222,
+  "score": 275.9365613333333
+ },
+ {
+  "did": 44979,
+  "name": "diamonds",
+  "metric": "mae",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 10.543108614976518,
+  "score": 275.9365613333333
+ },
+ {
+  "did": 41150,
+  "name": "MiniBooNE",
+  "metric": "roc_auc",
+  "config": "core",
+  "high_card": 0,
+  "seconds": 5.346426189993508,
+  "score": 0.9778180539426489
+ },
+ {
+  "did": 41150,
+  "name": "MiniBooNE",
+  "metric": "roc_auc",
+  "config": "core_codes",
+  "high_card": 0,
+  "seconds": 5.90732947003562,
+  "score": 0.977817858142139
+ },
+ {
+  "did": 41150,
+  "name": "MiniBooNE",
+  "metric": "roc_auc",
+  "config": "default_te",
+  "high_card": 0,
+  "seconds": 5.624451196053997,
+  "score": 0.9783799035055928
+ },
+ {
+  "did": 41150,
+  "name": "MiniBooNE",
+  "metric": "roc_auc",
+  "config": "default_codes",
+  "high_card": 0,
+  "seconds": 5.56111729494296,
+  "score": 0.9783799035055928
+ }
+]

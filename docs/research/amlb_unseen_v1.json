@@ -1,0 +1,729 @@
+{
+ "schema": "vixana.research.benchmark-manifest/1",
+ "label": "amlb_unseen_v1",
+ "status": "FROZEN_BEFORE_ANY_RUN",
+ "written": "2026-11-02",
+ "source": "AutoML Benchmark suites OpenML 271 (classification) and 269 (regression), official OpenML task splits",
+ "rule": {
+  "unseen": "not in corpus_v1 (used or listed as dev_v1/b0/duplicate), dev_v1 (DEV_DATASETS), B0, corpus_fe_v1 or beyondarena_v1; checked by OpenML data id and by normalised name",
+  "size": "500-200,000 rows, <= 1,000 features, <= 20 M cells (corpus_v1 rule)",
+  "folds": "repeat 0, folds 0-2 of the task's official 10-fold split",
+  "metrics": "binary ROC AUC (minority class positive), multiclass log loss, regression MAE",
+  "budget_seconds": 300
+ },
+ "tasks": [
+  {
+   "name": "yeast",
+   "did": 181,
+   "task_id": 2073,
+   "suite": 271,
+   "target": "class_protein_localization",
+   "rows": 1484,
+   "features": 8,
+   "classes": 10,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Australian",
+   "did": 40981,
+   "task_id": 146818,
+   "suite": 271,
+   "target": "A15",
+   "rows": 690,
+   "features": 14,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "fabert",
+   "did": 41164,
+   "task_id": 168910,
+   "suite": 271,
+   "target": "class",
+   "rows": 8237,
+   "features": 800,
+   "classes": 7,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "jasmine",
+   "did": 41143,
+   "task_id": 168911,
+   "suite": 271,
+   "target": "class",
+   "rows": 2984,
+   "features": 144,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "gina",
+   "did": 41158,
+   "task_id": 189922,
+   "suite": 271,
+   "target": "class",
+   "rows": 3153,
+   "features": 970,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "madeline",
+   "did": 41144,
+   "task_id": 190392,
+   "suite": 271,
+   "target": "class",
+   "rows": 3140,
+   "features": 259,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "philippine",
+   "did": 41145,
+   "task_id": 190410,
+   "suite": 271,
+   "target": "class",
+   "rows": 5832,
+   "features": 308,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "ada",
+   "did": 41156,
+   "task_id": 190411,
+   "suite": 271,
+   "target": "class",
+   "rows": 4147,
+   "features": 48,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "jannis",
+   "did": 41168,
+   "task_id": 211979,
+   "suite": 271,
+   "target": "class",
+   "rows": 83733,
+   "features": 54,
+   "classes": 4,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "sylvine",
+   "did": 41146,
+   "task_id": 359972,
+   "suite": 271,
+   "target": "class",
+   "rows": 5124,
+   "features": 20,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Satellite",
+   "did": 40900,
+   "task_id": 359975,
+   "suite": 271,
+   "target": "Target",
+   "rows": 5100,
+   "features": 36,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "helena",
+   "did": 41169,
+   "task_id": 359984,
+   "suite": 271,
+   "target": "class",
+   "rows": 65196,
+   "features": 27,
+   "classes": 100,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "volkert",
+   "did": 41166,
+   "task_id": 359985,
+   "suite": 271,
+   "target": "class",
+   "rows": 58310,
+   "features": 180,
+   "classes": 10,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "shuttle",
+   "did": 40685,
+   "task_id": 359987,
+   "suite": 271,
+   "target": "class",
+   "rows": 58000,
+   "features": 9,
+   "classes": 7,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Click_prediction_small",
+   "did": 42733,
+   "task_id": 359992,
+   "suite": 271,
+   "target": "click",
+   "rows": 39948,
+   "features": 11,
+   "classes": 2,
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "okcupid-stem",
+   "did": 42734,
+   "task_id": 359993,
+   "suite": 271,
+   "target": "job",
+   "rows": 50789,
+   "features": 19,
+   "classes": 3,
+   "metric": "log_loss",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null,
+    "stratified_sampling": "true"
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Mercedes_Benz_Greener_Manufacturing",
+   "did": 42570,
+   "task_id": 233215,
+   "suite": 269,
+   "target": "y",
+   "rows": 4209,
+   "features": 376,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "quake",
+   "did": 550,
+   "task_id": 359930,
+   "suite": 269,
+   "target": "col_4",
+   "rows": 2178,
+   "features": 3,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "sensory",
+   "did": 546,
+   "task_id": 359931,
+   "suite": 269,
+   "target": "Score",
+   "rows": 576,
+   "features": 11,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "elevators",
+   "did": 216,
+   "task_id": 359936,
+   "suite": 269,
+   "target": "Goal",
+   "rows": 16599,
+   "features": 18,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "black_friday",
+   "did": 41540,
+   "task_id": 359937,
+   "suite": 269,
+   "target": "Purchase",
+   "rows": 166821,
+   "features": 9,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "topo_2_1",
+   "did": 422,
+   "task_id": 359939,
+   "suite": 269,
+   "target": "oz267",
+   "rows": 8885,
+   "features": 266,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "yprop_4_1",
+   "did": 416,
+   "task_id": 359940,
+   "suite": 269,
+   "target": "oz252",
+   "rows": 8885,
+   "features": 251,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "OnlineNewsPopularity",
+   "did": 42724,
+   "task_id": 359941,
+   "suite": 269,
+   "target": "shares",
+   "rows": 39644,
+   "features": 59,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "colleges",
+   "did": 42727,
+   "task_id": 359942,
+   "suite": 269,
+   "target": "percent_pell_grant",
+   "rows": 7063,
+   "features": 44,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "us_crime",
+   "did": 42730,
+   "task_id": 359945,
+   "suite": 269,
+   "target": "ViolentCrimesPerPop",
+   "rows": 1994,
+   "features": 126,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "pol",
+   "did": 201,
+   "task_id": 359946,
+   "suite": 269,
+   "target": "foo",
+   "rows": 15000,
+   "features": 48,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "boston",
+   "did": 531,
+   "task_id": 359950,
+   "suite": 269,
+   "target": "MEDV",
+   "rows": 506,
+   "features": 13,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "house_prices_nominal",
+   "did": 42563,
+   "task_id": 359951,
+   "suite": 269,
+   "target": "SalePrice",
+   "rows": 1460,
+   "features": 79,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "house_16H",
+   "did": 574,
+   "task_id": 359952,
+   "suite": 269,
+   "target": "price",
+   "rows": 22784,
+   "features": 16,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "MIP-2016-regression",
+   "did": 43071,
+   "task_id": 360945,
+   "suite": 269,
+   "target": "PAR10",
+   "rows": 1090,
+   "features": 144,
+   "classes": 0,
+   "metric": "mae",
+   "positive": null,
+   "estimation": {
+    "number_repeats": "1",
+    "number_folds": "10",
+    "percentage": null
+   },
+   "folds": [
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "excluded_after_id_check": {
+  "1489": "dev_v1",
+  "31": "B0 credit-g",
+  "188": "dev_v1",
+  "1464": "dev_v1",
+  "1494": "dev_v1",
+  "23": "dev_v1",
+  "1067": "dev_v1",
+  "40498": "duplicate of a corpus_v1 dataset",
+  "42225": "diamonds in CTR23 (dev)",
+  "287": "duplicate of a corpus_v1 dataset",
+  "42731": "duplicate of dev_v1/b0",
+  "41980": "same data as BeyondArena sat11",
+  "41150": "dev_v1 (DEV_DATASETS)"
+ }
+}

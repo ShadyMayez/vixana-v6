@@ -1,0 +1,200 @@
+[
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "plain",
+  "features": 4,
+  "seconds": 0.7250089719891548,
+  "score": 0.7467543859649122
+ },
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "fe",
+  "features": 22,
+  "seconds": 0.48395066999364644,
+  "score": 0.7132894736842106
+ },
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "plain",
+  "features": 4,
+  "seconds": 0.2717034009983763,
+  "score": 0.6451828724353257
+ },
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "fe",
+  "features": 22,
+  "seconds": 0.4826920839259401,
+  "score": 0.6397413024085639
+ },
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "plain",
+  "features": 4,
+  "seconds": 0.265346150030382,
+  "score": 0.6641391614629795
+ },
+ {
+  "source": "dev",
+  "did": 1464,
+  "name": "blood-transfusion-service-center",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "fe",
+  "features": 22,
+  "seconds": 0.555303827044554,
+  "score": 0.6635593220338982
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "plain",
+  "features": 21,
+  "seconds": 1.0051466909935698,
+  "score": 0.7829676314970433
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "fe",
+  "features": 105,
+  "seconds": 4.49108149507083,
+  "score": 0.7720276999688764
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "plain",
+  "features": 21,
+  "seconds": 0.8585940260672942,
+  "score": 0.7282457603558521
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "fe",
+  "features": 105,
+  "seconds": 4.258877923013642,
+  "score": 0.721604423439286
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "plain",
+  "features": 21,
+  "seconds": 0.8701313810888678,
+  "score": 0.7659005961758254
+ },
+ {
+  "source": "dev",
+  "did": 1067,
+  "name": "kc1",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "fe",
+  "features": 105,
+  "seconds": 4.006571244914085,
+  "score": 0.7341997961264017
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "plain",
+  "features": 5,
+  "seconds": 0.9290520100621507,
+  "score": 0.9501215443031585
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 0,
+  "arm": "fe",
+  "features": 35,
+  "seconds": 2.690587440971285,
+  "score": 0.956526194022426
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "plain",
+  "features": 5,
+  "seconds": 0.8423391570104286,
+  "score": 0.9584211121426363
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 1,
+  "arm": "fe",
+  "features": 35,
+  "seconds": 2.6074233459075913,
+  "score": 0.9597958175629033
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "plain",
+  "features": 5,
+  "seconds": 0.8176334060262889,
+  "score": 0.9494254615924195
+ },
+ {
+  "source": "dev",
+  "did": 1489,
+  "name": "phoneme",
+  "metric": "roc_auc",
+  "fold": 2,
+  "arm": "fe",
+  "features": 35,
+  "seconds": 2.6289618259761482,
+  "score": 0.9544203493003295
+ }
+]

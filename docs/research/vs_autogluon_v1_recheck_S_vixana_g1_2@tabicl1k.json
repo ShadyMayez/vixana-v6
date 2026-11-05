@@ -1,0 +1,43 @@
+{
+ "stage": "S",
+ "new": "vixana_g1_2@tabicl1k",
+ "old": "vixana_g1_1",
+ "ref": "autogluon163gpu",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 49,
+   "name": "heart-c",
+   "metric": "roc_auc",
+   "vixana_g1_2@tabicl1k": 0.9347041847041847,
+   "vixana_g1_1": 0.931818181818182,
+   "autogluon163gpu": 0.9401154401154401,
+   "new_vs_ref": -0.005755947812739843,
+   "old_vs_ref": -0.008825786646200904,
+   "new_vs_old": 0.003097173828880961
+  },
+  {
+   "did": 1499,
+   "name": "seeds",
+   "metric": "log_loss",
+   "vixana_g1_2@tabicl1k": 0.091471608694073,
+   "vixana_g1_1": 0.09132175858058068,
+   "autogluon163gpu": 0.1010633156111906,
+   "new_vs_ref": 0.09490789866838209,
+   "old_vs_ref": 0.09639063365076503,
+   "new_vs_old": -0.0016409026262902574
+  },
+  {
+   "did": 676,
+   "name": "disclosure_x_tampered",
+   "metric": "mae",
+   "vixana_g1_2@tabicl1k": 23813.950700808982,
+   "vixana_g1_1": 23867.212560945118,
+   "autogluon163gpu": 23632.68231450074,
+   "new_vs_ref": -0.00767024173963604,
+   "old_vs_ref": -0.00992397914562887,
+   "new_vs_old": 0.0022315911420376774
+  }
+ ]
+}

@@ -1,0 +1,702 @@
+[
+ {
+  "did": 25,
+  "name": "colic",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 368,
+  "p": 26,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 1442,
+  "name": "MegaWatt1",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 253,
+  "p": 37,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 463,
+  "name": "backache",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 180,
+  "p": 31,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 49,
+  "name": "heart-c",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 303,
+  "p": 13,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 1121,
+  "name": "badges2",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 294,
+  "p": 10,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 987,
+  "name": "collins",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 500,
+  "p": 22,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 1061,
+  "name": "ar4",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 107,
+  "p": 29,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 40705,
+  "name": "tokyo1",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 959,
+  "p": 44,
+  "k": 2,
+  "stratum": "S"
+ },
+ {
+  "did": 4153,
+  "name": "Smartphone-Based_Recognition_of_Human_Activities",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 180,
+  "p": 67,
+  "k": 6,
+  "stratum": "S"
+ },
+ {
+  "did": 35,
+  "name": "dermatology",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 366,
+  "p": 34,
+  "k": 6,
+  "stratum": "S"
+ },
+ {
+  "did": 329,
+  "name": "hayes-roth",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 160,
+  "p": 4,
+  "k": 3,
+  "stratum": "S"
+ },
+ {
+  "did": 1508,
+  "name": "user-knowledge",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 403,
+  "p": 5,
+  "k": 5,
+  "stratum": "S"
+ },
+ {
+  "did": 46981,
+  "name": "regensburg_pediatric_appendicitis",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 780,
+  "p": 55,
+  "k": 3,
+  "stratum": "S"
+ },
+ {
+  "did": 1499,
+  "name": "seeds",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 210,
+  "p": 7,
+  "k": 3,
+  "stratum": "S"
+ },
+ {
+  "did": 47063,
+  "name": "LimeSoda_B.204_dataset",
+  "group": "regression",
+  "metric": "mae",
+  "n": 204,
+  "p": 18,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 230,
+  "name": "machine_cpu",
+  "group": "regression",
+  "metric": "mae",
+  "n": 209,
+  "p": 6,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 46163,
+  "name": "mgus",
+  "group": "regression",
+  "metric": "mae",
+  "n": 176,
+  "p": 8,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 434,
+  "name": "benzo32",
+  "group": "regression",
+  "metric": "mae",
+  "n": 195,
+  "p": 32,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 676,
+  "name": "disclosure_x_tampered",
+  "group": "regression",
+  "metric": "mae",
+  "n": 662,
+  "p": 3,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 505,
+  "name": "tecator",
+  "group": "regression",
+  "metric": "mae",
+  "n": 240,
+  "p": 124,
+  "k": 0,
+  "stratum": "S"
+ },
+ {
+  "did": 1496,
+  "name": "ringnorm",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 7400,
+  "p": 20,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 40706,
+  "name": "parity5_plus_5",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 1124,
+  "p": 10,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 40910,
+  "name": "Speech",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 3686,
+  "p": 400,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 46951,
+  "name": "Pumpkin_Seeds",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 2500,
+  "p": 12,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 40680,
+  "name": "mofn-3-7-10",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 1324,
+  "p": 10,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 1547,
+  "name": "autoUniv-au1-1000",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 1000,
+  "p": 20,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 1460,
+  "name": "banana",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 5300,
+  "p": 2,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 43097,
+  "name": "students_scores",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 1000,
+  "p": 7,
+  "k": 2,
+  "stratum": "M"
+ },
+ {
+  "did": 40677,
+  "name": "led24",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 3200,
+  "p": 24,
+  "k": 10,
+  "stratum": "M"
+ },
+ {
+  "did": 46372,
+  "name": "Multiclass_Classification_for_Corporate_Credit_Ratings",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 5000,
+  "p": 7,
+  "k": 10,
+  "stratum": "M"
+ },
+ {
+  "did": 46944,
+  "name": "Mobile_Price",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 2000,
+  "p": 20,
+  "k": 4,
+  "stratum": "M"
+ },
+ {
+  "did": 45968,
+  "name": "BraidFlowSessionLevel",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 2364,
+  "p": 123,
+  "k": 3,
+  "stratum": "M"
+ },
+ {
+  "did": 41082,
+  "name": "USPS",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 9298,
+  "p": 256,
+  "k": 10,
+  "stratum": "M"
+ },
+ {
+  "did": 46720,
+  "name": "OSMI_Mental_Health_in_Tech_Survey",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 1433,
+  "p": 62,
+  "k": 3,
+  "stratum": "M"
+ },
+ {
+  "did": 46265,
+  "name": "mabbob_ela_as_2d_regression_DiagonalCMA",
+  "group": "regression",
+  "metric": "mae",
+  "n": 1120,
+  "p": 45,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 405,
+  "name": "mtp",
+  "group": "regression",
+  "metric": "mae",
+  "n": 4450,
+  "p": 202,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 227,
+  "name": "cpu_small",
+  "group": "regression",
+  "metric": "mae",
+  "n": 8192,
+  "p": 12,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 558,
+  "name": "bank32nh",
+  "group": "regression",
+  "metric": "mae",
+  "n": 8192,
+  "p": 32,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 46149,
+  "name": "dataFTR",
+  "group": "regression",
+  "metric": "mae",
+  "n": 2206,
+  "p": 3,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 43180,
+  "name": "IEEE80211aa-GATS",
+  "group": "regression",
+  "metric": "mae",
+  "n": 4046,
+  "p": 33,
+  "k": 0,
+  "stratum": "M"
+ },
+ {
+  "did": 46682,
+  "name": "CodeXGLUE",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 27318,
+  "p": 5,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 1040,
+  "name": "sylva_prior",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 14395,
+  "p": 108,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 42738,
+  "name": "open_payments",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 73558,
+  "p": 5,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 45037,
+  "name": "BitcoinHeist_Ransomware",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 24780,
+  "p": 7,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 310,
+  "name": "mammography",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 11183,
+  "p": 6,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 44224,
+  "name": "MembershipWoes",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 10362,
+  "p": 14,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 42493,
+  "name": "airlines",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 26969,
+  "p": 7,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 959,
+  "name": "nursery",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 12960,
+  "p": 8,
+  "k": 2,
+  "stratum": "L"
+ },
+ {
+  "did": 46479,
+  "name": "EDA-Home-Mortgage-NY-2",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 87930,
+  "p": 29,
+  "k": 6,
+  "stratum": "L"
+ },
+ {
+  "did": 46745,
+  "name": "Advanced_IoT_Dataset",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 30000,
+  "p": 13,
+  "k": 6,
+  "stratum": "L"
+ },
+ {
+  "did": 46507,
+  "name": "Interest_Rate",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 32862,
+  "p": 12,
+  "k": 3,
+  "stratum": "L"
+ },
+ {
+  "did": 45548,
+  "name": "Otto-Group-Product-Classification-Challenge",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 61878,
+  "p": 93,
+  "k": 9,
+  "stratum": "L"
+ },
+ {
+  "did": 45714,
+  "name": "PriceRunner",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 35300,
+  "p": 5,
+  "k": 10,
+  "stratum": "L"
+ },
+ {
+  "did": 46760,
+  "name": "Indicators_of_Anxiety_or_Depression",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 16092,
+  "p": 13,
+  "k": 3,
+  "stratum": "L"
+ },
+ {
+  "did": 46724,
+  "name": "cybersecurity_attacks",
+  "group": "regression",
+  "metric": "mae",
+  "n": 40000,
+  "p": 24,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 46656,
+  "name": "ae_price_prediction",
+  "group": "regression",
+  "metric": "mae",
+  "n": 22662,
+  "p": 13,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 46661,
+  "name": "jc_penney_products",
+  "group": "regression",
+  "metric": "mae",
+  "n": 10860,
+  "p": 5,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 215,
+  "name": "2dplanes",
+  "group": "regression",
+  "metric": "mae",
+  "n": 40768,
+  "p": 10,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 47248,
+  "name": "essex-house-prices-2025",
+  "group": "regression",
+  "metric": "mae",
+  "n": 21559,
+  "p": 7,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 46164,
+  "name": "nafld1",
+  "group": "regression",
+  "metric": "mae",
+  "n": 12588,
+  "p": 6,
+  "k": 0,
+  "stratum": "L"
+ },
+ {
+  "did": 42252,
+  "name": "Asteroid_Dataset",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 126131,
+  "p": 33,
+  "k": 2,
+  "stratum": "XL"
+ },
+ {
+  "did": 46654,
+  "name": "jigsaw_unintended_bias100K",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 100000,
+  "p": 44,
+  "k": 2,
+  "stratum": "XL"
+ },
+ {
+  "did": 42680,
+  "name": "RelevantImagesDatasetTEST",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 134731,
+  "p": 30,
+  "k": 2,
+  "stratum": "XL"
+ },
+ {
+  "did": 45563,
+  "name": "Dota2-Games-Results-Data-Set",
+  "group": "binary",
+  "metric": "roc_auc",
+  "n": 102944,
+  "p": 116,
+  "k": 2,
+  "stratum": "XL"
+ },
+ {
+  "did": 46684,
+  "name": "HolisticBias",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 472991,
+  "p": 14,
+  "k": 4,
+  "stratum": "XL"
+ },
+ {
+  "did": 47171,
+  "name": "Uber_Ride_Analytics",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 150000,
+  "p": 24,
+  "k": 5,
+  "stratum": "XL"
+ },
+ {
+  "did": 1483,
+  "name": "ldpa",
+  "group": "multiclass",
+  "metric": "log_loss",
+  "n": 164860,
+  "p": 7,
+  "k": 11,
+  "stratum": "XL"
+ },
+ {
+  "did": 43429,
+  "name": "CERN-Electron-Collision-Data",
+  "group": "regression",
+  "metric": "mae",
+  "n": 100000,
+  "p": 17,
+  "k": 0,
+  "stratum": "XL"
+ },
+ {
+  "did": 46697,
+  "name": "opensubtitles_inferred",
+  "group": "regression",
+  "metric": "mae",
+  "n": 442101,
+  "p": 4,
+  "k": 0,
+  "stratum": "XL"
+ },
+ {
+  "did": 43090,
+  "name": "30mlday",
+  "group": "regression",
+  "metric": "mae",
+  "n": 300000,
+  "p": 24,
+  "k": 0,
+  "stratum": "XL"
+ }
+]

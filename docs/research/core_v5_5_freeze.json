@@ -1,0 +1,130 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "name": "VIXANA Core V5.5",
+ "identity": "V6_CORE_V5_5_RESEARCH_CANDIDATE/1 (classification); regression routed to V6_CORE_V5_3 @max2",
+ "frozen_on": "2026-11-01",
+ "system": "vixana_core_v5_5",
+ "options_key": "vixana_core_v5_5",
+ "config": {
+  "core_v5_5": {
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   }
+  }
+ },
+ "routing": {
+  "REGRESSION": "research_core_v5_3 with config.regression (= vixana_core_v5_3@max2)",
+  "BINARY/MULTICLASS": "research_core_v5_5 with config.classification (= vixana_core_v5_4@e + icl)"
+ },
+ "pretrained_model": {
+  "name": "TabICLv2 classifier",
+  "package": "tabicl 2.2.0",
+  "source": "huggingface jingang/TabICL",
+  "file": "tabicl-classifier-v2-20260212.ckpt",
+  "license": "BSD-3-Clause (code and checkpoint)",
+  "sha256": "bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0",
+  "use": "CPU only, local file, no network; owner approval 2026-11-01",
+  "excluded": "TabPFN (owner rule)"
+ },
+ "source_sha256": {
+  "backend/automl/v6/research_core_v5_5.py": "34dbdf9381112d85e09bd77b02971aa79a167086e0d68422423aae12cb40f6d5",
+  "backend/automl/v6/research_core_v5_4.py": "9f1d400ae31bbc60dd8cf7fec95b4b4ff9160ebb75a7981d451e4e989c086941",
+  "backend/automl/v6/research_core_v5_3.py": "5efb7f8e41749dfea5fb9ada081f1da9dd2aa769db38828843a24570d0f0a48d",
+  "backend/automl/v6/research_core_v5_2.py": "441fa1802518327a5257d3911701ddd4642502382086601a7af3003b5cb4509a",
+  "backend/automl/v6/research_core_v5_1.py": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+  "backend/automl/v6/research_core_v5.py": "4049011235cb3ba293341afa2f7b2a67c370ed5e5e08f9a9797038d638faf26b",
+  "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+  "backend/automl/v6/research_core_v2.py": "811c27f4531a0a9f94bd84305fb1cebb8631ba5be6f816abd77468d64e821051",
+  "tools/research/systems.py": "3c37f4340ae3e137d4e869ad6a359fdd44548e012e815cf927a66281253bfd20",
+  "tools/research/run_fold.py": "16d67dee60ce54d7b94e57869cc7eb06b0d66cdc318a4f1585b682310c82411e",
+  "tools/research/corpus.py": "0b9d452300dc7ae9348ee7d7b4194cb683e9f1f3da9660033edb4e1487d4145b",
+  "tools/research/dev_suite.py": "a331951d2455be403a32e30d98d2f4a24c42783c7df2b21caaabde99575cc7d7",
+  "tools/research/portfolio.py": "caa9d07fb8f355c94e5f683e1b65675a7ff1c930d90c6d4c1fee80d16c8d4a84",
+  "docs/research/v5_2_portfolio.json": "d6f7ee4520a93d0ff90fb17dd7e111ee1af59265a560232b0a5bee9703acb8f2",
+  "docs/research/corpus_options.json": "4df370db09621ed540d7c0a1e73b4832e4da356c1fd3b2b4a289b1bf88a73295",
+  "docs/research/corpus_options_b300.json": "c9a10aa9c60caef6af5c2f5a9bf86b2b9ffb2470888f3905cb8c460a2847aa9f",
+  "docs/research/v5_5_preregistration.md": "cd5045bffc18e0ad8eb2752758c5d1cbf681d6c33325bd1fb2c6d5e8c56ff2f1"
+ },
+ "library_versions": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.8.0",
+  "pandas": "2.3.3",
+  "catboost": "1.2.10",
+  "lightgbm": "4.6.0",
+  "xgboost": "3.3.0",
+  "torch": "2.13.0+cpu",
+  "tabicl": "2.2.0",
+  "python": "3.14.8",
+  "autogluon.tabular (comparator)": "1.4.0"
+ },
+ "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+ "git_head": "143bd56d867a2c8335bab45229f84887202c62e8 (research sources untracked; hashes above)",
+ "resources": {
+  "cpus": 2,
+  "memory_mb": 4096,
+  "swap": 0,
+  "network": "none",
+  "budgets_seconds": [
+   120,
+   300
+  ],
+  "soft_budget_factor": 1.2
+ },
+ "development_result": "26 reference datasets at 120 s vs AutoGluon 1.4.0: 17 won / 9 lost, median +0.48%, multiclass 9/11 +23.8% (v5_5_vs_autogluon.json)",
+ "tests": {
+  "command": "PYTHONPATH=$PWD python3 -m pytest -q tests/v6/test_research_core.py",
+  "result": "36 passed, 1 failed (over-strict V5.4 holdout assertion, corrected); then -k 'v5_4 or v5_5': 3 passed",
+  "run_on": "2026-11-01, frozen source"
+ },
+ "limitations": [
+  "the 57 confirmation datasets were used for development since V5.3; not an untouched test",
+  "comparator is AutoGluon 1.4.0 best_quality on CPU (1.6.3 best_quality uses essentially the same portfolio)",
+  "Vixana uses a soft limit of 1.2 x budget",
+  "binary results are near-ties",
+  "not production qualified; no Gate 6 claim"
+ ]
+}

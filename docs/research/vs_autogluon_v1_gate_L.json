@@ -1,0 +1,602 @@
+{
+ "stage": "L",
+ "pairs": [
+  {
+   "pair": "GPU: G1.2 vs AutoGluon best_quality",
+   "a": "vixana_g1_2",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 14,
+   "lost": 4,
+   "tied": 2,
+   "median": 0.019955354348705275,
+   "mean": 0.11373798548573466,
+   "wilcoxon_p": 0.00104522705078125,
+   "failures": {
+    "vixana_g1_2": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 46682,
+     "name": "CodeXGLUE",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9549018951267655,
+     "autogluon163": 0.9186026059523269,
+     "vixana_better": 0.03951576986525817
+    },
+    {
+     "did": 1040,
+     "name": "sylva_prior",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9991600063207445,
+     "autogluon163": 0.9991655508334789,
+     "vixana_better": -5.549143212307364e-06
+    },
+    {
+     "did": 42738,
+     "name": "open_payments",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.962722064571398,
+     "autogluon163": 0.9387886297636258,
+     "vixana_better": 0.02549395470820554
+    },
+    {
+     "did": 45037,
+     "name": "BitcoinHeist_Ransomware",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9394736093550063,
+     "autogluon163": 0.9394855519532336,
+     "vixana_better": -1.2711848737219351e-05
+    },
+    {
+     "did": 310,
+     "name": "mammography",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9338682055973914,
+     "autogluon163": 0.9402960564900181,
+     "vixana_better": -0.006835986228232149
+    },
+    {
+     "did": 44224,
+     "name": "MembershipWoes",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 42493,
+     "name": "airlines",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.6966518517034798,
+     "autogluon163": 0.6990172753450302,
+     "vixana_better": -0.0033839273004846694
+    },
+    {
+     "did": 959,
+     "name": "nursery",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 46479,
+     "name": "EDA-Home-Mortgage-NY-2",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.39090867058951506,
+     "autogluon163": 0.4277631700446674,
+     "vixana_better": 0.08615631741111318
+    },
+    {
+     "did": 46745,
+     "name": "Advanced_IoT_Dataset",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 5.329070518200766e-15,
+     "autogluon163": 1.043706648323948e-05,
+     "vixana_better": 0.9999999994894092
+    },
+    {
+     "did": 46507,
+     "name": "Interest_Rate",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.9244907766567968,
+     "autogluon163": 0.9380138921787952,
+     "vixana_better": 0.01441675398920501
+    },
+    {
+     "did": 45548,
+     "name": "Otto-Group-Product-Classification-Challenge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.45597368398369187,
+     "autogluon163": 0.5189945718373137,
+     "vixana_better": 0.12142879959325782
+    },
+    {
+     "did": 45714,
+     "name": "PriceRunner",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.0011987862355175678,
+     "autogluon163": 0.004347500887912773,
+     "vixana_better": 0.7242585415334779
+    },
+    {
+     "did": 46760,
+     "name": "Indicators_of_Anxiety_or_Depression",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.10437198392258144,
+     "autogluon163": 0.11226427704362195,
+     "vixana_better": 0.07030101942378196
+    },
+    {
+     "did": 46724,
+     "name": "cybersecurity_attacks",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 24.803876242531654,
+     "autogluon163": 24.822296684767405,
+     "vixana_better": 0.0007420925819106419
+    },
+    {
+     "did": 46656,
+     "name": "ae_price_prediction",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 0.4031931366742176,
+     "autogluon163": 0.44497810172561963,
+     "vixana_better": 0.09390341881850021
+    },
+    {
+     "did": 46661,
+     "name": "jc_penney_products",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 94.42022918724109,
+     "autogluon163": 100.0507051585032,
+     "vixana_better": 0.05627622476365512
+    },
+    {
+     "did": 215,
+     "name": "2dplanes",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 0.7907812227054186,
+     "autogluon163": 0.7909803449836955,
+     "vixana_better": 0.00025174112042063705
+    },
+    {
+     "did": 47248,
+     "name": "essex-house-prices-2025",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 87564.37834955694,
+     "autogluon163": 92013.80134774081,
+     "vixana_better": 0.04835603934423385
+    },
+    {
+     "did": 46164,
+     "name": "nafld1",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 176.29684347660228,
+     "autogluon163": 176.9865976969401,
+     "vixana_better": 0.0038972115929303674
+    }
+   ]
+  },
+  {
+   "pair": "GPU: G1.2 vs AutoGluon extreme_quality",
+   "a": "vixana_g1_2",
+   "b": "autogluon163gpu",
+   "tasks": 20,
+   "won": 16,
+   "lost": 2,
+   "tied": 2,
+   "median": 0.09090909090909102,
+   "mean": 0.09196271672618957,
+   "wilcoxon_p": 0.0006273317150381463,
+   "failures": {
+    "vixana_g1_2": 0,
+    "autogluon163gpu": 30
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 46682,
+     "name": "CodeXGLUE",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9549018951267655,
+     "autogluon163gpu": 0.859411705614089,
+     "vixana_better": 0.11111111111111106
+    },
+    {
+     "did": 1040,
+     "name": "sylva_prior",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9991600063207445,
+     "autogluon163gpu": 0.9990629773478932,
+     "vixana_better": 9.711997646927783e-05
+    },
+    {
+     "did": 42738,
+     "name": "open_payments",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.962722064571398,
+     "autogluon163gpu": 0.9809018477016549,
+     "vixana_better": -0.018533743384064227
+    },
+    {
+     "did": 45037,
+     "name": "BitcoinHeist_Ransomware",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9394736093550063,
+     "autogluon163gpu": 0.8455262484195057,
+     "vixana_better": 0.11111111111111106
+    },
+    {
+     "did": 310,
+     "name": "mammography",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.9338682055973914,
+     "autogluon163gpu": 0.9271119243671851,
+     "vixana_better": 0.007287449392712562
+    },
+    {
+     "did": 44224,
+     "name": "MembershipWoes",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 42493,
+     "name": "airlines",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 0.6966518517034798,
+     "autogluon163gpu": 0.6269866665331317,
+     "vixana_better": 0.11111111111111122
+    },
+    {
+     "did": 959,
+     "name": "nursery",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_2": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 46479,
+     "name": "EDA-Home-Mortgage-NY-2",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.39090867058951506,
+     "autogluon163gpu": 0.44430426899538755,
+     "vixana_better": 0.12017799992470206
+    },
+    {
+     "did": 46745,
+     "name": "Advanced_IoT_Dataset",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 5.329070518200766e-15,
+     "autogluon163gpu": 5.861977570020843e-15,
+     "vixana_better": 0.09090909090909087
+    },
+    {
+     "did": 46507,
+     "name": "Interest_Rate",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.9244907766567968,
+     "autogluon163gpu": 1.0169398543224766,
+     "vixana_better": 0.090909090909091
+    },
+    {
+     "did": 45548,
+     "name": "Otto-Group-Product-Classification-Challenge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.45597368398369187,
+     "autogluon163gpu": 0.6270166585480688,
+     "vixana_better": 0.27278856507647997
+    },
+    {
+     "did": 45714,
+     "name": "PriceRunner",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.0011987862355175678,
+     "autogluon163gpu": 0.001318664859069325,
+     "vixana_better": 0.09090909090909122
+    },
+    {
+     "did": 46760,
+     "name": "Indicators_of_Anxiety_or_Depression",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_2": 0.10437198392258144,
+     "autogluon163gpu": 0.17952042285527595,
+     "vixana_better": 0.4186066283571366
+    },
+    {
+     "did": 46724,
+     "name": "cybersecurity_attacks",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 24.803876242531654,
+     "autogluon163gpu": 27.284263866784823,
+     "vixana_better": 0.09090909090909101
+    },
+    {
+     "did": 46656,
+     "name": "ae_price_prediction",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 0.4031931366742176,
+     "autogluon163gpu": 0.4435124503416394,
+     "vixana_better": 0.09090909090909101
+    },
+    {
+     "did": 46661,
+     "name": "jc_penney_products",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 94.42022918724109,
+     "autogluon163gpu": 106.4049521822296,
+     "vixana_better": 0.1126331317217587
+    },
+    {
+     "did": 215,
+     "name": "2dplanes",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 0.7907812227054186,
+     "autogluon163gpu": 0.8698593449759606,
+     "vixana_better": 0.09090909090909106
+    },
+    {
+     "did": 47248,
+     "name": "essex-house-prices-2025",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 87564.37834955694,
+     "autogluon163gpu": 96320.81618451265,
+     "vixana_better": 0.09090909090909105
+    },
+    {
+     "did": 46164,
+     "name": "nafld1",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_2": 176.29684347660228,
+     "autogluon163gpu": 168.9476565319866,
+     "vixana_better": -0.04349978623837411
+    }
+   ]
+  },
+  {
+   "pair": "CPU: V5.7.3 vs AutoGluon best_quality",
+   "a": "vixana_core_v5_7_3",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 12,
+   "lost": 6,
+   "tied": 2,
+   "median": 0.0011987767728194325,
+   "mean": 0.09874686519537147,
+   "wilcoxon_p": 0.12973785400390625,
+   "failures": {
+    "vixana_core_v5_7_3": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 46682,
+     "name": "CodeXGLUE",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.9494459434839309,
+     "autogluon163": 0.9186026059523269,
+     "vixana_better": 0.03357636624558481
+    },
+    {
+     "did": 1040,
+     "name": "sylva_prior",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.9991239669879711,
+     "autogluon163": 0.9991655508334789,
+     "vixana_better": -4.161857409224967e-05
+    },
+    {
+     "did": 42738,
+     "name": "open_payments",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.9659339600272298,
+     "autogluon163": 0.9387886297636258,
+     "vixana_better": 0.02891527379324867
+    },
+    {
+     "did": 45037,
+     "name": "BitcoinHeist_Ransomware",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.9378194509314467,
+     "autogluon163": 0.9394855519532336,
+     "vixana_better": -0.001773418461117343
+    },
+    {
+     "did": 310,
+     "name": "mammography",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.9331409669927512,
+     "autogluon163": 0.9402960564900181,
+     "vixana_better": -0.007609400728506521
+    },
+    {
+     "did": 44224,
+     "name": "MembershipWoes",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 42493,
+     "name": "airlines",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 0.6966906139381578,
+     "autogluon163": 0.6990172753450302,
+     "vixana_better": -0.0033284748302164747
+    },
+    {
+     "did": 959,
+     "name": "nursery",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_3": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 46479,
+     "name": "EDA-Home-Mortgage-NY-2",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 0.391494558808928,
+     "autogluon163": 0.4277631700446674,
+     "vixana_better": 0.08478666181558416
+    },
+    {
+     "did": 46745,
+     "name": "Advanced_IoT_Dataset",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 5.329070518200766e-15,
+     "autogluon163": 1.043706648323948e-05,
+     "vixana_better": 0.9999999994894092
+    },
+    {
+     "did": 46507,
+     "name": "Interest_Rate",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 0.9297523102309557,
+     "autogluon163": 0.9380138921787952,
+     "vixana_better": 0.008807526217601789
+    },
+    {
+     "did": 45548,
+     "name": "Otto-Group-Product-Classification-Challenge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 0.46759801462532175,
+     "autogluon163": 0.5189945718373137,
+     "vixana_better": 0.09903101111451108
+    },
+    {
+     "did": 45714,
+     "name": "PriceRunner",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 3.833990900383668e-06,
+     "autogluon163": 0.004347500887912773,
+     "vixana_better": 0.99911811613172
+    },
+    {
+     "did": 46760,
+     "name": "Indicators_of_Anxiety_or_Depression",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_3": 0.135312276115524,
+     "autogluon163": 0.11226427704362195,
+     "vixana_better": -0.20530127373417634
+    },
+    {
+     "did": 46724,
+     "name": "cybersecurity_attacks",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 24.803958630059856,
+     "autogluon163": 24.822296684767405,
+     "vixana_better": 0.0007387734882244847
+    },
+    {
+     "did": 46656,
+     "name": "ae_price_prediction",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 0.5187867685483842,
+     "autogluon163": 0.44497810172561963,
+     "vixana_better": -0.16587033504915297
+    },
+    {
+     "did": 46661,
+     "name": "jc_penney_products",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 94.68936024106836,
+     "autogluon163": 100.0507051585032,
+     "vixana_better": 0.05358627816706791
+    },
+    {
+     "did": 215,
+     "name": "2dplanes",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 0.790896033711561,
+     "autogluon163": 0.7909803449836955,
+     "vixana_better": 0.0001065908561055624
+    },
+    {
+     "did": 47248,
+     "name": "essex-house-prices-2025",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 87547.77827178896,
+     "autogluon163": 92013.80134774081,
+     "vixana_better": 0.048536447908219135
+    },
+    {
+     "did": 46164,
+     "name": "nafld1",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_3": 176.6930158582508,
+     "autogluon163": 176.9865976969401,
+     "vixana_better": 0.0016587800574143802
+    }
+   ]
+  }
+ ]
+}

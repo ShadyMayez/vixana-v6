@@ -1,0 +1,110 @@
+[
+ {
+  "cell": "lost:M:USPS",
+  "fold": 0,
+  "metric": "log_loss",
+  "variant": "plain",
+  "epochs": 8,
+  "seconds": 15.558092715975363,
+  "score": 0.17164380746257896
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 0,
+  "metric": "log_loss",
+  "variant": "base",
+  "epochs": 24,
+  "seconds": 114.90752613596851,
+  "score": 0.08687744295348801
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 0,
+  "metric": "log_loss",
+  "variant": "fastai",
+  "epochs": 8,
+  "seconds": 5.19664926599944,
+  "score": 0.12756874053719583
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 0,
+  "metric": "log_loss",
+  "variant": "val20",
+  "epochs": 18,
+  "seconds": 104.55331879795995,
+  "score": 0.09689344877487782
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 1,
+  "metric": "log_loss",
+  "variant": "plain",
+  "epochs": 14,
+  "seconds": 12.475348775973544,
+  "score": 0.16486685330006698
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 1,
+  "metric": "log_loss",
+  "variant": "base",
+  "epochs": 28,
+  "seconds": 116.01946827297797,
+  "score": 0.0847886934917717
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 1,
+  "metric": "log_loss",
+  "variant": "fastai",
+  "epochs": 19,
+  "seconds": 7.47746514499886,
+  "score": 0.08144735507746588
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 1,
+  "metric": "log_loss",
+  "variant": "val20",
+  "epochs": 26,
+  "seconds": 241.7594980489812,
+  "score": 0.07881589407311211
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 2,
+  "metric": "log_loss",
+  "variant": "plain",
+  "epochs": 5,
+  "seconds": 24.00237715995172,
+  "score": 0.1419590175075386
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 2,
+  "metric": "log_loss",
+  "variant": "base",
+  "epochs": 34,
+  "seconds": 242.86475297802826,
+  "score": 0.08557417273623567
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 2,
+  "metric": "log_loss",
+  "variant": "fastai",
+  "epochs": 13,
+  "seconds": 12.913281975022983,
+  "score": 0.11539192974277344
+ },
+ {
+  "cell": "lost:M:USPS",
+  "fold": 2,
+  "metric": "log_loss",
+  "variant": "val20",
+  "epochs": 18,
+  "seconds": 183.63419301697286,
+  "score": 0.08370412017101056
+ }
+]

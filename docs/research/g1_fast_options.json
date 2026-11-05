@@ -1,0 +1,360 @@
+{
+ "_design": "Owner 2026-11-03: GPU-first and fast. Same dev data and folds as g1_dev_v1, 150 s budget. @fast = @full at 150 s; @lite = GPU members + one LightGBM + stacking (no CPU portfolio); @fast_off = V5.7 (GPU off) at 150 s. Compared with g1_dev_v1 @full/@off at 600 s. Added 2026-11-03 18:00 after the owner chose Kumo-only: @fast_kumo, @lite_kumo (same, Kumo only).",
+ "framework_budget": 150,
+ "vixana_g1@fast": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo",
+     "tabicl",
+     "tabdpt"
+    ]
+   }
+  }
+ },
+ "vixana_g1@lite": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "surrogate_candidates": false,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": false,
+    "knn": false,
+    "xgboost": false,
+    "neural": false,
+    "deep_bag": false,
+    "soft_budget_factor": 1.2,
+    "screen": false,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true,
+    "learners": [
+     "lightgbm"
+    ]
+   },
+   "classification": {
+    "surrogate_candidates": false,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": false,
+    "knn": false,
+    "xgboost": false,
+    "neural": false,
+    "deep_bag": false,
+    "soft_budget_factor": 1.2,
+    "screen": false,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false,
+    "learners": [
+     "lightgbm"
+    ]
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo",
+     "tabicl",
+     "tabdpt"
+    ]
+   }
+  }
+ },
+ "vixana_g1@fast_off": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": []
+   }
+  }
+ },
+ "vixana_g1@fast_kumo": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo"
+    ]
+   }
+  }
+ },
+ "vixana_g1@lite_kumo": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "surrogate_candidates": false,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": false,
+    "knn": false,
+    "xgboost": false,
+    "neural": false,
+    "deep_bag": false,
+    "soft_budget_factor": 1.2,
+    "screen": false,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true,
+    "learners": [
+     "lightgbm"
+    ]
+   },
+   "classification": {
+    "surrogate_candidates": false,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": false,
+    "knn": false,
+    "xgboost": false,
+    "neural": false,
+    "deep_bag": false,
+    "soft_budget_factor": 1.2,
+    "screen": false,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false,
+    "learners": [
+     "lightgbm"
+    ]
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo"
+    ]
+   }
+  }
+ }
+}

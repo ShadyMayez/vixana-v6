@@ -1,0 +1,185 @@
+# Engine consolidation P1 — contract and pre-commitment
+
+RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED. Written 2026-11-05, before any code exists. Plan:
+`engine_consolidation_plan.md`. Implementer: Codex. Verifier: Claude.
+
+## 1. Goal
+
+Create `backend/vixana_engine/`: **one** package containing the code that the two frozen final-evaluation arms run.
+It must reproduce their predictions exactly.
+- `best_gpu` = `tools/research/systems.run_vixana_g1_2` with options `vixana_g1_2@final`.
+- `best_cpu` = `run_vixana_core_v5_7_1` with options `vixana_core_v5_7_1`.
+
+Options come from `docs/research/final_eval_options.json`. P1 is a **structural** consolidation: behaviour does not
+change.
+
+## 2. Facts derived before writing (from bytes, 2026-11-05)
+
+- **best_gpu path:**
+  1. `run_vixana_g1_2` applies `_lane_guard`.
+  2. `run_vixana_g1_1` applies the small-data guard (< `small_rows`).
+  3. `run_vixana_g1` runs `PrepV56` (`research_prep_v5_6`), then `run_core_g1_classification` or
+     `run_core_g1_regression`, plus `research_gpu_lane.GpuLane`.
+- **best_cpu path:** `run_vixana_core_v5_7_1` applies the small-data guard. Then `run_vixana_core_v5_7` runs
+  `PrepV56`, then `run_core_v5_7` for regression, or `run_vixana_core_v5_5_1` → `run_core_v5_5_1` for
+  classification.
+- `run_core_g1_classification` is `run_core_v5_5_1` plus about 31 lines for the lane. `run_core_g1_regression` is
+  `run_core_v5_7` plus about 30 lines. Their docstrings say that with `gpu_members=()` the run is the parent's run
+  unchanged.
+- Helpers duplicated in `research_core_v5_5_1` and `research_core_v5_7` are **byte-identical**:
+  - `_plumb`, `build_estimator`, `_te_columns`, `_te_map`, `prepare`, `target_encode`;
+  - `_TorchMLP`, `_tabm_net`, `_member_loss`;
+  - `_robust_pre`, `_xgb_frame`, `_fit3`, `_pred3`, `_reserve`.
+- Shared base modules: `research_core_v2` (`_caruana`, `_frame`, `_Metric`), `research_core_v4` (`_temperature`,
+  `_apply_temperature`), `research_core_v5` (`LEARNERS`, `_estimator`, `_pred`), `research_core_v5_1`
+  (`CHEAP_FIRST`, `V51Candidate`, `_fit_capped`), plus whatever those import transitively.
+- Portfolio: `tools/research/portfolio.resolve("docs/research/v5_2_portfolio.json", did, lodo=False)`.
+- Option glue: `systems._core_options`.
+
+## 3. Hard constraints (stop rather than break any of these)
+
+1. **Do not modify, move, rename or delete any existing file.** Write only inside `backend/vixana_engine/`. A
+   benchmark imports the existing files, and their sha256 sums are checked.
+2. **No import of the old code** (`backend.automl.v6.research_*`, `tools.*`) from the new package, and no dynamic
+   import. Copy what is needed.
+3. **Copy function bodies verbatim.** Change only import lines, module-level names and docstrings. Do not
+   reformat arithmetic, reorder operations, change dtypes, seeds, random-number call order, or the order of dict
+   or list iteration. Exact float equality is the gate.
+4. **Light resources.** A benchmark runs on this machine.
+   - Allowed: running `tests/vixana_engine/test_parity.py` in the default light profile, plus small tests of your
+     own.
+   - Not allowed: running anything on real datasets, using the GPU, or setting `VIXANA_PARITY_PROFILE=full`.
+   - Use `PYTHONDONTWRITEBYTECODE=1` and `-p no:cacheprovider`.
+5. **No accuracy or behaviour changes**, even ones that look like bug fixes. List them as findings instead.
+
+### 3a. Amendment, 21:15, before any engine code was written (owner decision + reviewer items 1-6)
+
+The implementer is an **in-process helper agent**, not Codex. It works in the read-only copy
+`/home/shady/vixana-engine-work/repo`, which is writable only in `backend/vixana_engine/`. That replaces rule 1's
+location.
+
+While the final evaluation runs:
+- **No Python is executed** apart from `python3 -m py_compile` and `ast` parsing. This overrides rule 4: the
+  parity tests do not run.
+- The §6 prediction "12/12" is therefore tested only after the evaluation ends.
+- At that point Codex reviews the package (refusals count as evidence), and the parity gate runs in the light
+  profile and then the full profile (P3).
+
+Until then, P1 is **written, not verified**, and no report may call it working.
+
+## 4. Required layout
+
+```
+backend/vixana_engine/
+  __init__.py          version string, public names
+  config.py            the run configuration dataclasses (classification and regression), defaults unchanged
+  metrics.py           _Metric
+  ensemble.py          Caruana selection, temperature scaling
+  encoding.py          frame building, target encoding, prepare/_plumb/_robust_pre/_xgb_frame
+  models/              estimator factory + LEARNERS + capped fitting (estimators.py),
+                       torch MLP / TabM net (neural.py), CPU TabICL (icl.py)
+  prep.py              PrepV56 (data preparation)
+  lanes/gpu.py         the GPU lane (worker process, timeouts, OOM step-down)
+  core/classification.py   ONE classification run (the G1 run; lane off when gpu_members is empty)
+  core/regression.py       ONE regression run (the G1 run; lane off when gpu_members is empty)
+  portfolio.py + data/v5_2_portfolio.json
+  guards.py            small-data guard, lane guard (moved from tools/research/systems.py)
+  presets.py           best_gpu and best_cpu option blocks as data (equal to final_eval_options.json)
+  compat.py            run_bundle(preset, bundle) -> dict, reproducing the two frozen arms' routing,
+                       outputs and "route" strings exactly
+```
+
+**The duplication to remove:**
+- Each byte-identical helper exists once.
+- The CPU arm runs through the same core functions as the GPU arm, with the lane off. That is the claim in the
+  G1 docstrings: if parity fails because of it, **report it, do not paper over it**.
+- If some code in the CPU parents differs from the G1 copies beyond the lane, keep the difference behind an
+  explicit config field named for what it does, and report it.
+
+## 5. Closed test list (nothing is added later to explain a result)
+
+`tests/vixana_engine/test_parity.py` (written by Claude, not to be edited):
+- `test_predictions_match_frozen_arm`: 2 presets × 5 cases. The cases are binary, multiclass and regression at
+  600 rows, and binary and multiclass at 200 rows (the small-data guard). Light profile: neural off, CPU TabICL
+  off, GPU lane members empty. Predictions must be **exactly equal**, and route strings equal.
+- `test_control_seed_changes_predictions`: the frozen arm moves with the seed, so equality can fail.
+- `test_engine_does_not_import_research_modules`.
+
+## 6. Prediction (registered before implementation)
+
+- **Before P1:** 11 fail (`ModuleNotFoundError: backend.vixana_engine`, plus the missing package directory) and 1
+  passes (the control). Observed at 20:5x: binary-600-best_cpu fails with ModuleNotFoundError, the import check
+  fails on the missing directory, and the control passes.
+- **After P1:** 12 / 12 pass. The frozen-file sha256 check (22 files, baseline
+  `artifacts/research_runs/engine_P1_frozen_baseline.json`) reports all unchanged.
+
+## 7. What each outcome licenses
+
+- **12/12 and frozen files unchanged:** P1 lands as a structural consolidation, **verified on the light profile
+  only**. The neural, CPU TabICL and GPU lane paths are copied but unverified until P3 (full profile, after the
+  benchmark).
+- **Any parity mismatch:** P1 stops at that case, and the cause is derived (which copied function differs). It is
+  never "fixed" by importing the old code, loosening equality, or adjusting the test.
+- **best_cpu fails only through the shared core:** the G1 "parent unchanged" claim is false. That is a finding,
+  and the CPU core stays a separate code path behind a flag until the owner decides.
+- **Any frozen-file sha256 changes:** P1 is void. Restore from the baseline, and tell the owner and the reviewer.
+
+## 8. Not covered by P1 (stated before the result)
+
+- The neural, CPU TabICL and GPU lane paths. Tables with text and date columns: the synthetic tables have
+  numeric, categorical and missing values only.
+- Large tables (>5k rows: focus CV; >30k: holdout).
+- The AutoGluon-style API and the fit/predict split: P2.
+
+## 9. P1 written (11-05 ~21:40). Status: written, not verified
+
+**Checked statically by Claude:**
+- 20 modules compile.
+- The gate's import rule passes.
+- `manifest.py diff p1_before p1_after`: no change (797 files).
+- `frozen_check.py`: 22 files unchanged.
+
+The helper's report is corroboration only. Two rule slips are recorded: one `ls` of a venv `dist-info` name outside
+the copy, and a few static scripts that used `json`/`re`/`os`.
+
+**Amendments registered before any parity run (from the helper's §6 objections, accepted):**
+- **A1 — repeatability control first.** Before any parity case counts, the frozen arm runs **twice** on that
+  case.
+  - Frozen ≠ frozen: the case cannot test exact equality. It is reported as "timing-dependent", and the gate for
+    that case becomes the same route, the same members and |Δ prediction| reported. It is never counted as a pass.
+  - Frozen = frozen and engine ≠ frozen: an engine defect, so the package stops.
+- **A2 — exact equality covers predictions and routes, not the whole record.** `core_identity` and `config` are
+  mapped back to the frozen values by `compat`, and the check also compares them.
+- **A3 — `run_bundle` precedence.** Bundle keys override preset keys, because the test passes options in the
+  bundle. A separate API test (P2) must use the presets alone.
+
+**Findings in the frozen code (filed, not fixed; each needs the next cycle's general check before any change):**
+- **F1 — CatBoost binary loss.** `research_core_v2.py:172` and `research_core_v5_1.py:121` test
+  `task_type == "BINARY"`, but the task type is `"BINARY_CLASSIFICATION"`. Binary tasks therefore train CatBoost
+  with `MultiClass` loss. Confirmed in source by Claude.
+- **F2 — LightGBM wall cap.** When the cap fires, the iteration at the cap is kept, not the best one.
+- **F3 — `_lane_guard` context size.** It assumes 8,000 context rows when `gpu_context_rows` is 0, while larger GPUs
+  use 20k/50k. No effect on the 4 GB card.
+- **F4 — `_frame` and pandas 3.** It detects categoricals by `dtype == object`, which breaks under pandas 3. The
+  benchmark venvs use pandas 2.3.3 (checked), so there is no effect now. The product must pin `pandas<3` or fix
+  this with a check.
+
+## 10. Correction, 11-05 ~22:00 (reviewer): F1 withdrawn, and a test defect is mine
+
+**F1 is withdrawn.** `tools/research/dev_suite.py:74` and `contracts.TaskType` use `"BINARY"`, `"MULTICLASS"` and
+`"REGRESSION"`, and real receipts record `"task_type": "BINARY"`. So every benchmark cell trained binary CatBoost
+with Logloss. My note "confirmed in source by Claude" checked only the comparison line, not what callers pass. That
+was an error.
+
+**Where it came from: my own parity test.** `test_parity.py` used `"BINARY_CLASSIFICATION"` and
+`"MULTICLASS_CLASSIFICATION"`, which the cores never receive. It also used `"rmse"` for regression, which
+`_Metric` does not implement.
+- Fixed before any parity case ran, to `BINARY` / `MULTICLASS` / `mae`. New sha256 `d9d8c1fefe72ab5b…`, in both the
+  worktree and the copy.
+- The one control run at 20:49 used the wrong binary string. It must be re-run in Phase 1 and does not count.
+
+**Kept, as an engine-contract item, not a bug in the frozen code (reviewer ruling):**
+- The API normalises task types to `contracts.TaskType` at the boundary, and fails loudly on unknown strings.
+- The copied cores compare against the enum values.
+- Closed test added for P3: on a binary preset, the CatBoost member reports `loss_function == "Logloss"`.
+- This is engineering correctness with no accuracy claim, so it needs no screen.

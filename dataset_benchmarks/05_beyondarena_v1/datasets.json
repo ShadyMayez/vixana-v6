@@ -1,0 +1,94 @@
+[
+ {
+  "did": 8000000,
+  "name": "5g_energy_consumption"
+ },
+ {
+  "did": 8000001,
+  "name": "anes_voting_2026"
+ },
+ {
+  "did": 8000002,
+  "name": "asp_potassco_classification"
+ },
+ {
+  "did": 8000003,
+  "name": "cardiotocography"
+ },
+ {
+  "did": 8000004,
+  "name": "drug_induced_autoimmunity_prediction"
+ },
+ {
+  "did": 8000005,
+  "name": "early_learning_predictors"
+ },
+ {
+  "did": 8000006,
+  "name": "emscad"
+ },
+ {
+  "did": 8000007,
+  "name": "garments_worker_productivity"
+ },
+ {
+  "did": 8000008,
+  "name": "ghanas_indigenous_intel"
+ },
+ {
+  "did": 8000009,
+  "name": "hepatitis_c_prediction"
+ },
+ {
+  "did": 8000010,
+  "name": "hotel_booking_demand"
+ },
+ {
+  "did": 8000011,
+  "name": "iranian_churn"
+ },
+ {
+  "did": 8000012,
+  "name": "kick"
+ },
+ {
+  "did": 8000013,
+  "name": "musk"
+ },
+ {
+  "did": 8000014,
+  "name": "mutual_funds_india"
+ },
+ {
+  "did": 8000015,
+  "name": "qsar_aquatic_toxicity"
+ },
+ {
+  "did": 8000016,
+  "name": "sat11_hand_algo_runtime"
+ },
+ {
+  "did": 8000017,
+  "name": "sepsis_survival_minimal_clinical_records"
+ },
+ {
+  "did": 8000018,
+  "name": "sf_permit_time"
+ },
+ {
+  "did": 8000019,
+  "name": "telemonitoring_parkinsons_biomedical_voice_measurements"
+ },
+ {
+  "did": 8000020,
+  "name": "thyroid_discordant"
+ },
+ {
+  "did": 8000021,
+  "name": "tour_travels_churn"
+ },
+ {
+  "did": 8000022,
+  "name": "wine_world_cost"
+ }
+]

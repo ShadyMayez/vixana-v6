@@ -1,0 +1,1009 @@
+[
+ {
+  "did": 8,
+  "name": "liver-disorders",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 24,
+  "name": "mushroom",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 30,
+  "name": "page-blocks",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 36,
+  "name": "segment",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 40,
+  "name": "sonar",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 41,
+  "name": "glass",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 42,
+  "name": "soybean",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 57,
+  "name": "hypothyroid",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 60,
+  "name": "waveform-5000",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 61,
+  "name": "iris",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 150,
+  "name": "covertype",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 180,
+  "name": "covertype",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 184,
+  "name": "kropt",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 189,
+  "name": "kin8nm",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 198,
+  "name": "delta_elevators",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 209,
+  "name": "quake",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 218,
+  "name": "house_8L",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 223,
+  "name": "stock",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 225,
+  "name": "puma8NH",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 279,
+  "name": "meta_stream_intervals.arff",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 294,
+  "name": "satellite_image",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 296,
+  "name": "Ailerons",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 311,
+  "name": "oil_spill",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 312,
+  "name": "scene",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 313,
+  "name": "spectrometer",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 335,
+  "name": "monks-problems-3",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 344,
+  "name": "mv",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 373,
+  "name": "UNIX_user_data",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 378,
+  "name": "ipums_la_99-small",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 454,
+  "name": "analcatdata_halloffame",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 470,
+  "name": "profb",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 503,
+  "name": "wind",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 564,
+  "name": "fried",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 572,
+  "name": "bank8FM",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 583,
+  "name": "fri_c1_1000_50",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 679,
+  "name": "rmftsa_sleepdata",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 735,
+  "name": "cpu_small",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 831,
+  "name": "autoMpg",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 973,
+  "name": "wine",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 981,
+  "name": "kdd_internet_usage",
+  "referenced_by": [
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 993,
+  "name": "kdd_ipums_la_97-small",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 1000,
+  "name": "hypothyroid",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 1036,
+  "name": "sylva_agnostic",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1046,
+  "name": "mozilla4",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1056,
+  "name": "mc1",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 1099,
+  "name": "?",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1114,
+  "name": "KDDCup09_upselling",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1120,
+  "name": "MagicTelescope",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 1228,
+  "name": "?",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1479,
+  "name": "hill-valley",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 1507,
+  "name": "twonorm",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 1509,
+  "name": "walking-activity",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 1527,
+  "name": "volcanoes-a1",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 1548,
+  "name": "autoUniv-au4-2500",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 23380,
+  "name": "cjs",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 23512,
+  "name": "higgs",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 40474,
+  "name": "thyroid-allbp",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 40646,
+  "name": "GAMETES_Epistasis_2-Way_20atts_0.1H_EDM-1_1",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 40704,
+  "name": "Titanic",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 40997,
+  "name": "jungle_chess_2pcs_endgame_panther_lion",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 41022,
+  "name": "Short_Track_Speed_Skating",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 41147,
+  "name": "albert",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 41708,
+  "name": "FOREX_eurchf-minute-Close",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 41938,
+  "name": "MIP-2016-PAR10-regression",
+  "referenced_by": [
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 41980,
+  "name": "SAT11-HAND-runtime-regression",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 42164,
+  "name": "dating_profile",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 42333,
+  "name": "SoilHydroDB",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 42495,
+  "name": "delays_zurich_transport",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 42530,
+  "name": "Midwest_Survey",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 42737,
+  "name": "fps-in-video-games",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 42876,
+  "name": "WorkersCompensation",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 43049,
+  "name": "art_daily_nojump2",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 43359,
+  "name": "Nintendo3DS-Games",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 43431,
+  "name": "Amazon-Echo-Dot-2-Reviews-Dataset",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 43439,
+  "name": "Medical-Appointment-No-Shows",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 43462,
+  "name": "Riga-real-estate-dataset",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 43549,
+  "name": "Pokemon-(Generation-1---Generation-8)",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 43607,
+  "name": "WMO-Hurricane-Survival-Dataset",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 44025,
+  "name": "california",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 44089,
+  "name": "credit",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44120,
+  "name": "electricity",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44121,
+  "name": "covertype",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44122,
+  "name": "pol",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44123,
+  "name": "house_16H",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44125,
+  "name": "MagicTelescope",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 44126,
+  "name": "bank-marketing",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44128,
+  "name": "MiniBooNE",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44129,
+  "name": "Higgs",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44130,
+  "name": "eye_movements",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 44145,
+  "name": "sulfur",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45019,
+  "name": "Bioresponse",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45020,
+  "name": "default-of-credit-card-clients",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45021,
+  "name": "jannis",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45022,
+  "name": "Diabetes130US",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45026,
+  "name": "heloc",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45028,
+  "name": "california",
+  "referenced_by": [
+   "gpu_unseen_v1.json"
+  ]
+ },
+ {
+  "did": 45035,
+  "name": "albert",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45038,
+  "name": "road-safety",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45039,
+  "name": "compas-two-years",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45043,
+  "name": "seattlecrime6",
+  "referenced_by": [
+   "gpu_unseen_v1.json",
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45062,
+  "name": "shrutime",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45071,
+  "name": "hcdr",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 45081,
+  "name": "Tallo",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 45748,
+  "name": "StudentsPerformance",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 46131,
+  "name": "gbsg",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46168,
+  "name": "grace",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46266,
+  "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+  "referenced_by": [
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46337,
+  "name": "Conso_RTE",
+  "referenced_by": [
+   "gen_xl.json"
+  ]
+ },
+ {
+  "did": 46357,
+  "name": "Fraud_Detection_Dataset",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 46481,
+  "name": "Financial-Risk-Assessment",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 46526,
+  "name": "Loan_Approval_Status_Classification",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 46528,
+  "name": "EDA-Home-Mortgage-NY-Sampled",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46597,
+  "name": "Estimation_of_Obesity_Levels",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46613,
+  "name": "infrared_thermography_temperature",
+  "referenced_by": [
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46652,
+  "name": "news_channel",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46663,
+  "name": "bookprice_prediction",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46670,
+  "name": "?",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 46676,
+  "name": "WBCAtt",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 46694,
+  "name": "wizard",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 46696,
+  "name": "light_inferred",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46722,
+  "name": "Phishing_Legitimate_full",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46726,
+  "name": "climate_change_impact_on_agriculture_2024",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46731,
+  "name": "temperature_emissions_environmental_trends_2000_2024",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46735,
+  "name": "sustainable_development_report_zero_hunger",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46737,
+  "name": "agriculture_dataset_karnataka",
+  "referenced_by": [
+   "mentioned in docs/tools only"
+  ]
+ },
+ {
+  "did": 46747,
+  "name": "IoT_Agriculture_2024",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46748,
+  "name": "coffee_distribution_across_94_counties",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46758,
+  "name": "PostPartum_Depression",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 46946,
+  "name": "NHANES_age",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 47013,
+  "name": "TRS_SCZ",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 47107,
+  "name": "bkd1kmc1",
+  "referenced_by": [
+   "vs_autogluon_v1.json"
+  ]
+ },
+ {
+  "did": 47151,
+  "name": "aztrees3",
+  "referenced_by": [
+   "gen_v2.json"
+  ]
+ },
+ {
+  "did": 47247,
+  "name": "basildon-house-prices-2025",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 47284,
+  "name": "AmesHousing_Analitica_Kag",
+  "referenced_by": [
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ },
+ {
+  "did": 47345,
+  "name": "fliarbi-layoffs-2019-2026",
+  "referenced_by": [
+   "fix_study_t9_v1.json",
+   "fix_study_v1.json",
+   "gen_v1.json"
+  ]
+ }
+]

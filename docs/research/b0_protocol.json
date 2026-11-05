@@ -1,0 +1,196 @@
+{
+ "schema": "vixana.research.benchmark-protocol/1",
+ "label": "b0_v1",
+ "status": "FROZEN_BEFORE_FINAL_FOLDS",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "frozen_on": "2026-10-29",
+ "owner_authorization": "Owner chat instruction 2026-10-29: complete Core smoke, execute three-dataset B0 benchmark in an isolated non-production research path.",
+ "tasks": {
+  "credit-g": {
+   "openml_task_id": 168757,
+   "metric": "roc_auc",
+   "direction": "MAXIMIZE",
+   "positive_class": "bad"
+  },
+  "covertype": {
+   "openml_task_id": 7593,
+   "metric": "log_loss",
+   "direction": "MINIMIZE"
+  },
+  "california_housing": {
+   "openml_task_id": 362423,
+   "metric": "mae",
+   "direction": "MINIMIZE"
+  }
+ },
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "repeat": 0,
+ "root_seed": 42,
+ "seed_rule": "SHA-256 first 4 bytes of compact JSON [rule, task_id, comparator, repeat, fold, root_seed]; rule vixana-b0/credit-g-slot-seed/1 for credit-g, vixana-b0/slot-seed/1 otherwise",
+ "resources": {
+  "credit-g": {
+   "cpus": 2,
+   "memory_mb": 4096,
+   "wall_ceiling_seconds": 600,
+   "framework_budget_seconds": 60
+  },
+  "california_housing": {
+   "cpus": 2,
+   "memory_mb": 4096,
+   "wall_ceiling_seconds": 900,
+   "framework_budget_seconds": 120
+  },
+  "covertype": {
+   "cpus": 4,
+   "memory_mb": 8192,
+   "wall_ceiling_seconds": 3600,
+   "framework_budget_seconds": 900
+  }
+ },
+ "systems": {
+  "vixana_core": {
+   "description": "V6 Mainline Core V1 algorithm (17 fixed fits, inner 80/20 holdout selection, locked refit), executed in-process by backend/automl/v6/research_core.py",
+   "time_budgeted": false
+  },
+  "tuned_rf": {
+   "description": "AMLB-style Tuned Random Forest: 5-fold CV over max_features on <=20k-row tuning sample, objective-aligned scorer, refit 500 trees (100 if n>50k)",
+   "time_budgeted": false
+  },
+  "flaml": {
+   "description": "FLAML 2.6.0 AutoML, default estimator list, metric = task objective, time_budget = framework_budget_seconds",
+   "time_budgeted": true
+  },
+  "autogluon": {
+   "description": "AutoGluon-Tabular 1.4.0 best_quality preset, eval_metric = task objective, time_limit = framework_budget_seconds, sequential bagging (no Ray); dynamic_stacking disabled (amendment 1)",
+   "time_budgeted": true,
+   "bundle_options": {
+    "ag_dynamic_stacking": false
+   }
+  },
+  "vixana_core_v5_1@frozen": {
+   "description": "VIXANA Core V5.1 frozen configuration (docs/research/core_v5_1_freeze.json), executed in-process by backend/automl/v6/research_core_v5_1.py; time_budget_seconds = framework_budget_seconds",
+   "time_budgeted": true,
+   "bundle_options": {
+    "core_v5_1": {
+     "schedule": "fair_share_capped",
+     "extra_seeds": 2,
+     "log_target": true,
+     "repeat_cv": true
+    }
+   }
+  },
+  "vixana_core_v5_2@frozen": {
+   "description": "VIXANA Core V5.2 frozen configuration (docs/research/core_v5_2_freeze.json), executed in-process by backend/automl/v6/research_core_v5_2.py; time_budget_seconds = framework_budget_seconds; final learned portfolio (no LODO)",
+   "time_budgeted": true,
+   "bundle_options": {
+    "core_v5_2": {
+     "portfolio_file": "docs/research/v5_2_portfolio.json",
+     "lodo": false,
+     "surrogate_candidates": true,
+     "hgb_target_encoding": true
+    }
+   }
+  },
+  "vixana_core_v5_5": {
+   "description": "VIXANA Core V5.5 frozen (core_v5_5_freeze.json): regression routed to V5.3 @max2, classification V5.4 @e + TabICLv2 holdout blend (CPU, local BSD-3 checkpoint); time_budget_seconds = framework_budget_seconds",
+   "time_budgeted": true,
+   "bundle_options": {
+    "core_v5_5": {
+     "core_v5_5": {
+      "regression": {
+       "portfolio_file": "docs/research/v5_2_portfolio.json",
+       "lodo": false,
+       "surrogate_candidates": true,
+       "hgb_target_encoding": true,
+       "stack": true,
+       "focus": true,
+       "knn": true,
+       "xgboost": true,
+       "neural": true,
+       "deep_bag": true,
+       "soft_budget_factor": 1.2,
+       "screen": true,
+       "focus_cv_max_rows": 30000,
+       "neural_bag_only": true,
+       "stack_lightgbm_min_rows": 5000,
+       "screen_surrogates": true
+      },
+      "classification": {
+       "portfolio_file": "docs/research/v5_2_portfolio.json",
+       "lodo": false,
+       "surrogate_candidates": true,
+       "hgb_target_encoding": true,
+       "stack": true,
+       "focus": true,
+       "knn": true,
+       "xgboost": true,
+       "neural": true,
+       "deep_bag": true,
+       "soft_budget_factor": 1.2,
+       "screen": true,
+       "focus_cv_max_rows": 30000,
+       "neural_bag_only": true,
+       "stack_lightgbm_min_rows": 5000,
+       "screen_surrogates": true,
+       "l2": true,
+       "lgb_xt": true,
+       "bag_only": true,
+       "repeat_cv": false,
+       "l1_fraction": 0.6,
+       "l2_end": 0.97,
+       "screen_fraction": 0.15,
+       "neural_priority": 0.5,
+       "icl": true
+      }
+     }
+    }
+   }
+  }
+ },
+ "isolation": "child process per cell: cgroup v2 user scope MemoryMax with swap 0, CPU affinity = cpus, private network namespace (no network), uid unchanged (non-root), wall deadline = wall_ceiling_seconds",
+ "custody": "parent loads verified dataset + official fold; child receives outer-train rows and unlabeled outer-eval features only; scoring by tools/research/independent_scorer.py from saved predictions",
+ "failure_policy": "one attempt per cell, no retries; failures and timeouts are reported and count as missing in paired statistics",
+ "budget_calibration": "framework budgets and ceilings chosen from fold-0 pilot runtimes (label 'pilot'); pilot scores are not reported as results and did not inform any configuration",
+ "fairness_notes": [
+  "Core is a fixed-compute system and does not use the framework budget; wall time is reported for every system so accuracy can be read against cost.",
+  "All systems see the same raw columns; each applies its own internal preprocessing.",
+  "Regression comparators optimise MAE where the framework supports it; Core V1 learners optimise squared error internally but select on MAE (a documented Core V1 limitation)."
+ ],
+ "amendments": [
+  {
+   "id": 1,
+   "date": "2026-10-30",
+   "change": "AutoGluon dynamic_stacking=False",
+   "reason": "With the frozen 60-120 s budgets, AutoGluon's DyStack sub-fit trained no models and the main fit raised 'Learner is already fit' (credit-g fold 7, california fold 0). Engineering failure, not a model result; all AutoGluon cells rerun under the amended config. Prior failing receipts preserved under artifacts/research_runs/b0_v1_ag_amendment0."
+  },
+  {
+   "id": 2,
+   "date": "2026-10-30",
+   "change": "Add system vixana_core_v5_1@frozen",
+   "reason": "Owner mission: run the frozen Core V5.1 on B0. Configuration fixed on dev_v1 only (core_v5_1_freeze.json) before any V5.1 B0 cell. B0 is an adaptive comparison (V1 B0 results were seen before V2-V5.1 design); not confirmatory. Existing system definitions and cells unchanged."
+  },
+  {
+   "id": 3,
+   "date": "2026-10-31",
+   "change": "Add system vixana_core_v5_2@frozen",
+   "reason": "Pre-registered final evaluation (v5_2_preregistration.md): B0 once with frozen V5.2, after the sealed corpus_v1 confirmation. Configuration fixed on corpus_v1 design data only (core_v5_2_freeze.json) before any V5.2 B0 cell. B0 stays an adaptive comparison, not confirmatory. Existing system definitions and cells unchanged."
+  },
+  {
+   "id": 4,
+   "date": "2026-11-01",
+   "change": "Add system vixana_core_v5_5",
+   "reason": "Owner: if V5.5 beats AutoGluon on the reference set, run the benchmark including B0. Frozen before any V5.5 B0 cell (core_v5_5_freeze.json). B0 remains an adaptive comparison. Existing definitions and cells unchanged."
+  }
+ ]
+}

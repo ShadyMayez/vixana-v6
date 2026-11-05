@@ -1,0 +1,105 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "identity": "VIXANA_CORE_V5_7_1 (final-evaluation CPU line)",
+ "frozen": "2026-11-05 (re-confirmed at the XL freeze)",
+ "base_freeze": "docs/research/core_v5_7_1_freeze.json",
+ "base_freeze_sha256": "be8cac1b35a22cb7bdc94bc484167a0afe17eaa85f779f3f772baf6545f65dd4",
+ "change": "none: V5.7.1 with its < 400-row guard, unchanged. Nothing from V5.7.3; no pre-XL fix adopted.",
+ "known_handicap": "Above 30k training rows the core selects on one 80/20 holdout (no CV, no stack level): all 10 XL tasks and reserve 45043, 45035, 23512, 45038.",
+ "options_key": "vixana_core_v5_7_1",
+ "options": {
+  "core_v5_7": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   },
+   "prep_regression": {
+    "text": false
+   }
+  },
+  "small_rows": 400,
+  "small_prior": 1
+ },
+ "engine_sources_unchanged_since_base_freeze": [
+  "backend/automl/v6/research_core_v5_7.py",
+  "backend/automl/v6/research_core_v5_5_1.py",
+  "backend/automl/v6/research_core_v4.py",
+  "backend/automl/v6/research_prep_v5_6.py"
+ ],
+ "harness_changed_since_base_freeze": [
+  "tools/research/systems.py"
+ ],
+ "sources_sha256": {
+  "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+  "backend/automl/v6/research_core_v5_5_1.py": "bc09df596a11d03c19d04c2be1c1e82f83727aa01b7f6650b2f3dc2451a26989",
+  "backend/automl/v6/research_core_v5_7.py": "e7e833e95e939808e3bc94f48125c53206433e009493a32b80ba9a2737f9a95c",
+  "backend/automl/v6/research_prep_v5_6.py": "61eee64fe8afed9e39eccb77f04c2b4a61a6a25f8d0f72fbd0b63b41bc890cdd",
+  "docs/research/final_eval_options.json": "e4c2b50444b721327a0314161202e6a95d4209527eee31bae4eeeb43d5588d66",
+  "tools/research/child.py": "1151ff41c966e018a4b3ad6754f03fc33f675ba9fe0a3e9410a9368a5355eda0",
+  "tools/research/dev_suite.py": "9ffd410d01319318cf9d5111a4f29811c188daffdec4717aa24cf7e1a64e6a2f",
+  "tools/research/final_eval.py": "49dab1733e027a9092df66e67359a068b55dbb2136187ff13e8504cfb0acbe6c",
+  "tools/research/gpu_unseen.py": "c03481cab256309ed6686d4c7581dc57540e1da6fd189454d65fa5f1e9b1fc67",
+  "tools/research/portfolio.py": "caa9d07fb8f355c94e5f683e1b65675a7ff1c930d90c6d4c1fee80d16c8d4a84",
+  "tools/research/run_fold.py": "da36179b535203d159bb7469bfab7403fe096a9e0a3d1ec979d3a524c17724f4",
+  "tools/research/sys_check.py": "fca75b931801761c0467e8b30745fba19d656b7f2f2f001b93f671e601cec907",
+  "tools/research/systems.py": "6ab02194f1f83745d24d234a68c84b8e10439ec48d81a064b80bfbddd27e6b5f",
+  "tools/research/vs_ag.py": "f978a39e6de213352f317b7a163060d27f9342ba91c6e1f3ee2e8ac9f5aff725"
+ },
+ "changed_since_L": "docs/research/harness_changes_since_L.md (items 1-16; on a frozen path: #12 vs_ag.make_splits for XL 43429 only, #15 dev_suite driver with the new branch never taken)",
+ "harness_changes_doc_sha256": "59e88c0942f8a7b1c4987f889a6a4bbd8118449e91c5aaa5e26d843d7c235b14"
+}

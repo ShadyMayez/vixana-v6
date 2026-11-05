@@ -1,0 +1,21 @@
+{
+ "stage": "S",
+ "new": "vixana_g1_2",
+ "old": "vixana_g1_1",
+ "ref": "autogluon163gpu",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 676,
+   "name": "disclosure_x_tampered",
+   "metric": "mae",
+   "vixana_g1_2": 23881.38928699876,
+   "vixana_g1_1": 23867.212560945118,
+   "autogluon163gpu": 23632.68231450074,
+   "new_vs_ref": -0.010523857139374202,
+   "old_vs_ref": -0.00992397914562887,
+   "new_vs_old": -0.0005939833157074008
+  }
+ ]
+}

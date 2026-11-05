@@ -1,0 +1,130 @@
+{
+ "schema": "vixana.research.gpu-local/1",
+ "label": "gpu_local_v1",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-03T10:34+0200",
+ "from": "gpu_unseen_v1.json",
+ "rule": {
+  "max_rows": 20000,
+  "max_features": 150,
+  "draw": {
+   "binary": 6,
+   "multiclass": 3,
+   "regression": 3
+  },
+  "folds": [
+   0
+  ],
+  "seed": 20261103
+ },
+ "tasks": [
+  {
+   "did": 333,
+   "name": "monks-problems-1",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 556,
+   "p": 6,
+   "k": 2
+  },
+  {
+   "did": 334,
+   "name": "monks-problems-2",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 601,
+   "p": 6,
+   "k": 2
+  },
+  {
+   "did": 451,
+   "name": "irish",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 500,
+   "p": 5,
+   "k": 2
+  },
+  {
+   "did": 1471,
+   "name": "eeg-eye-state",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 14980,
+   "p": 14,
+   "k": 2
+  },
+  {
+   "did": 40536,
+   "name": "SpeedDating",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 8378,
+   "p": 120,
+   "k": 2
+  },
+  {
+   "did": 44157,
+   "name": "eye_movements",
+   "group": "binary",
+   "metric": "roc_auc",
+   "n": 7608,
+   "p": 23,
+   "k": 2
+  },
+  {
+   "did": 377,
+   "name": "synthetic_control",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "n": 600,
+   "p": 60,
+   "k": 6
+  },
+  {
+   "did": 1476,
+   "name": "gas-drift",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "n": 13910,
+   "p": 128,
+   "k": 6
+  },
+  {
+   "did": 40496,
+   "name": "LED-display-domain-7digit",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "n": 500,
+   "p": 7,
+   "k": 10
+  },
+  {
+   "did": 44055,
+   "name": "analcatdata_supreme",
+   "group": "regression",
+   "metric": "mae",
+   "n": 4052,
+   "p": 7,
+   "k": 0
+  },
+  {
+   "did": 44056,
+   "name": "visualizing_soil",
+   "group": "regression",
+   "metric": "mae",
+   "n": 8641,
+   "p": 4,
+   "k": 0
+  },
+  {
+   "did": 44137,
+   "name": "Ailerons",
+   "group": "regression",
+   "metric": "mae",
+   "n": 13750,
+   "p": 33,
+   "k": 0
+  }
+ ]
+}

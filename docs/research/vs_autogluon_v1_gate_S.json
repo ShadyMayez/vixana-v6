@@ -1,0 +1,602 @@
+{
+ "stage": "S",
+ "pairs": [
+  {
+   "pair": "GPU: G1.1 vs AutoGluon best_quality",
+   "a": "vixana_g1_1",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 15,
+   "lost": 3,
+   "tied": 2,
+   "median": 0.022622660388862056,
+   "mean": 0.14457707852087964,
+   "wilcoxon_p": 0.0005340576171875,
+   "failures": {
+    "vixana_g1_1": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 25,
+     "name": "colic",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9433833474459439,
+     "autogluon163": 0.921616277305454,
+     "vixana_better": 0.023618365556791827
+    },
+    {
+     "did": 1442,
+     "name": "MegaWatt1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.6955448201825014,
+     "autogluon163": 0.6757917337627483,
+     "vixana_better": 0.02922954725973004
+    },
+    {
+     "did": 463,
+     "name": "backache",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.7677419354838712,
+     "autogluon163": 0.7526881720430106,
+     "vixana_better": 0.0200000000000004
+    },
+    {
+     "did": 49,
+     "name": "heart-c",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.931818181818182,
+     "autogluon163": 0.9498556998557,
+     "vixana_better": -0.01898974553740972
+    },
+    {
+     "did": 1121,
+     "name": "badges2",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 987,
+     "name": "collins",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1061,
+     "name": "ar4",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.789488017429194,
+     "autogluon163": 0.7753267973856208,
+     "vixana_better": 0.018264840182648578
+    },
+    {
+     "did": 40705,
+     "name": "tokyo1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9847912318854376,
+     "autogluon163": 0.9834951319679167,
+     "vixana_better": 0.0013178508722533958
+    },
+    {
+     "did": 4153,
+     "name": "Smartphone-Based_Recognition_of_Human_Activities",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.01318307437492488,
+     "autogluon163": 0.06985928348002954,
+     "vixana_better": 0.8112910164803868
+    },
+    {
+     "did": 35,
+     "name": "dermatology",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.05770187609632104,
+     "autogluon163": 0.10051062880844809,
+     "vixana_better": 0.4259126942058182
+    },
+    {
+     "did": 329,
+     "name": "hayes-roth",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.21112983862836696,
+     "autogluon163": 0.2944423001409768,
+     "vixana_better": 0.2829500430906851
+    },
+    {
+     "did": 1508,
+     "name": "user-knowledge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.18362270087056895,
+     "autogluon163": 0.221125981503432,
+     "vixana_better": 0.16960142077325713
+    },
+    {
+     "did": 46981,
+     "name": "regensburg_pediatric_appendicitis",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.14970643920094617,
+     "autogluon163": 0.18303787028534835,
+     "vixana_better": 0.18210128337070286
+    },
+    {
+     "did": 1499,
+     "name": "seeds",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.09132175858058068,
+     "autogluon163": 0.1060584325005161,
+     "vixana_better": 0.13894863022667905
+    },
+    {
+     "did": 47063,
+     "name": "LimeSoda_B.204_dataset",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.18761377082810574,
+     "autogluon163": 0.18452750931716547,
+     "vixana_better": -0.016725210904113
+    },
+    {
+     "did": 230,
+     "name": "machine_cpu",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 20.14964643710081,
+     "autogluon163": 25.323372560834127,
+     "vixana_better": 0.20430636208919323
+    },
+    {
+     "did": 46163,
+     "name": "mgus",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 2296.6335978835978,
+     "autogluon163": 2347.4007283205706,
+     "vixana_better": 0.02162695522093229
+    },
+    {
+     "did": 434,
+     "name": "benzo32",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.15512684825807957,
+     "autogluon163": 0.1577131519703335,
+     "vixana_better": 0.016398782726379273
+    },
+    {
+     "did": 676,
+     "name": "disclosure_x_tampered",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 23867.212560945118,
+     "autogluon163": 23773.447496524215,
+     "vixana_better": -0.003944108839688117
+    },
+    {
+     "did": 505,
+     "name": "tecator",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.3035780052404216,
+     "autogluon163": 0.7326304717527498,
+     "vixana_better": 0.585632843643345
+    }
+   ]
+  },
+  {
+   "pair": "GPU: G1.1 vs AutoGluon extreme_quality",
+   "a": "vixana_g1_1",
+   "b": "autogluon163gpu",
+   "tasks": 20,
+   "won": 11,
+   "lost": 7,
+   "tied": 2,
+   "median": 0.0018387548778824817,
+   "mean": 0.0603022553369469,
+   "wilcoxon_p": 0.0599365234375,
+   "failures": {
+    "vixana_g1_1": 0,
+    "autogluon163gpu": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 25,
+     "name": "colic",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9433833474459439,
+     "autogluon163gpu": 0.9220680032042967,
+     "vixana_better": 0.02311688960854708
+    },
+    {
+     "did": 1442,
+     "name": "MegaWatt1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.6955448201825014,
+     "autogluon163gpu": 0.6710144927536232,
+     "vixana_better": 0.03655707543396531
+    },
+    {
+     "did": 463,
+     "name": "backache",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.7677419354838712,
+     "autogluon163gpu": 0.7720430107526882,
+     "vixana_better": -0.005571030640668346
+    },
+    {
+     "did": 49,
+     "name": "heart-c",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.931818181818182,
+     "autogluon163gpu": 0.9401154401154401,
+     "vixana_better": -0.008825786646200904
+    },
+    {
+     "did": 1121,
+     "name": "badges2",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 987,
+     "name": "collins",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1061,
+     "name": "ar4",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.789488017429194,
+     "autogluon163gpu": 0.7696078431372548,
+     "vixana_better": 0.02583156404812471
+    },
+    {
+     "did": 40705,
+     "name": "tokyo1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9847912318854376,
+     "autogluon163gpu": 0.9855367399853954,
+     "vixana_better": -0.0007564488158694295
+    },
+    {
+     "did": 4153,
+     "name": "Smartphone-Based_Recognition_of_Human_Activities",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.01318307437492488,
+     "autogluon163gpu": 0.0313579411086764,
+     "vixana_better": 0.5795937517314469
+    },
+    {
+     "did": 35,
+     "name": "dermatology",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.05770187609632104,
+     "autogluon163gpu": 0.057523564919141366,
+     "vixana_better": -0.0030997935790370297
+    },
+    {
+     "did": 329,
+     "name": "hayes-roth",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.21112983862836696,
+     "autogluon163gpu": 0.21187290027413308,
+     "vixana_better": 0.0035071103704376982
+    },
+    {
+     "did": 1508,
+     "name": "user-knowledge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.18362270087056895,
+     "autogluon163gpu": 0.18276803869602898,
+     "vixana_better": -0.004676212431000614
+    },
+    {
+     "did": 46981,
+     "name": "regensburg_pediatric_appendicitis",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.14970643920094617,
+     "autogluon163gpu": 0.15681186491425236,
+     "vixana_better": 0.04531178630642247
+    },
+    {
+     "did": 1499,
+     "name": "seeds",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.09132175858058068,
+     "autogluon163gpu": 0.1010633156111906,
+     "vixana_better": 0.09639063365076503
+    },
+    {
+     "did": 47063,
+     "name": "LimeSoda_B.204_dataset",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.18761377082810574,
+     "autogluon163gpu": 0.18764574554780636,
+     "vixana_better": 0.00017039938532726514
+    },
+    {
+     "did": 230,
+     "name": "machine_cpu",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 20.14964643710081,
+     "autogluon163gpu": 25.571174636719718,
+     "vixana_better": 0.21201717467580458
+    },
+    {
+     "did": 46163,
+     "name": "mgus",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 2296.6335978835978,
+     "autogluon163gpu": 2284.603764674273,
+     "vixana_better": -0.005265610341423891
+    },
+    {
+     "did": 434,
+     "name": "benzo32",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.15512684825807957,
+     "autogluon163gpu": 0.15622107510974262,
+     "vixana_better": 0.007004348490716594
+    },
+    {
+     "did": 676,
+     "name": "disclosure_x_tampered",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 23867.212560945118,
+     "autogluon163gpu": 23632.68231450074,
+     "vixana_better": -0.00992397914562887
+    },
+    {
+     "did": 505,
+     "name": "tecator",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.3035780052404216,
+     "autogluon163gpu": 0.38655774010552296,
+     "vixana_better": 0.21466323463720957
+    }
+   ]
+  },
+  {
+   "pair": "CPU: V5.7.1 vs AutoGluon best_quality",
+   "a": "vixana_core_v5_7_1",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 14,
+   "lost": 4,
+   "tied": 2,
+   "median": 0.016302982080435537,
+   "mean": 0.0689990322722592,
+   "wilcoxon_p": 0.0182342529296875,
+   "failures": {
+    "vixana_core_v5_7_1": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 25,
+     "name": "colic",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9221416253485325,
+     "autogluon163": 0.921616277305454,
+     "vixana_better": 0.0005700290413863302
+    },
+    {
+     "did": 1442,
+     "name": "MegaWatt1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.7068706387546967,
+     "autogluon163": 0.6757917337627483,
+     "vixana_better": 0.04598888006354244
+    },
+    {
+     "did": 463,
+     "name": "backache",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.7720430107526882,
+     "autogluon163": 0.7526881720430106,
+     "vixana_better": 0.025714285714285932
+    },
+    {
+     "did": 49,
+     "name": "heart-c",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9296536796536796,
+     "autogluon163": 0.9498556998557,
+     "vixana_better": -0.021268515001899108
+    },
+    {
+     "did": 1121,
+     "name": "badges2",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 987,
+     "name": "collins",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1061,
+     "name": "ar4",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.7848583877995643,
+     "autogluon163": 0.7753267973856208,
+     "vixana_better": 0.01229364243062888
+    },
+    {
+     "did": 40705,
+     "name": "tokyo1",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9841611135623966,
+     "autogluon163": 0.9834951319679167,
+     "vixana_better": 0.0006771579978715766
+    },
+    {
+     "did": 4153,
+     "name": "Smartphone-Based_Recognition_of_Human_Activities",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.0462150788232091,
+     "autogluon163": 0.06985928348002954,
+     "vixana_better": 0.3384547261149556
+    },
+    {
+     "did": 35,
+     "name": "dermatology",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.06605757970876903,
+     "autogluon163": 0.10051062880844809,
+     "vixana_better": 0.34278015676669626
+    },
+    {
+     "did": 329,
+     "name": "hayes-roth",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.2101751146492458,
+     "autogluon163": 0.2944423001409768,
+     "vixana_better": 0.2861925255012085
+    },
+    {
+     "did": 1508,
+     "name": "user-knowledge",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.19767704780309248,
+     "autogluon163": 0.221125981503432,
+     "vixana_better": 0.10604332218634188
+    },
+    {
+     "did": 46981,
+     "name": "regensburg_pediatric_appendicitis",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.15182574311535077,
+     "autogluon163": 0.18303787028534835,
+     "vixana_better": 0.17052278373507723
+    },
+    {
+     "did": 1499,
+     "name": "seeds",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.14186338458754352,
+     "autogluon163": 0.1060584325005161,
+     "vixana_better": -0.3375964668047795
+    },
+    {
+     "did": 47063,
+     "name": "LimeSoda_B.204_dataset",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.18666778034204767,
+     "autogluon163": 0.18452750931716547,
+     "vixana_better": -0.01159865557608277
+    },
+    {
+     "did": 230,
+     "name": "machine_cpu",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 21.383247548735984,
+     "autogluon163": 25.323372560834127,
+     "vixana_better": 0.15559242761337627
+    },
+    {
+     "did": 46163,
+     "name": "mgus",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 2299.7195694971183,
+     "autogluon163": 2347.4007283205706,
+     "vixana_better": 0.020312321730242194
+    },
+    {
+     "did": 434,
+     "name": "benzo32",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.15692123261737995,
+     "autogluon163": 0.1577131519703335,
+     "vixana_better": 0.005021263877235302
+    },
+    {
+     "did": 676,
+     "name": "disclosure_x_tampered",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 23892.399981212046,
+     "autogluon163": 23773.447496524215,
+     "vixana_better": -0.005003585815865439
+    },
+    {
+     "did": 505,
+     "name": "tecator",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.5529276857237417,
+     "autogluon163": 0.7326304717527498,
+     "vixana_better": 0.24528434587096268
+    }
+   ]
+  }
+ ]
+}
