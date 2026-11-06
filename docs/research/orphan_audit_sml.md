@@ -26,13 +26,13 @@ unchanged): AutoGluon memory skips per stage and arm.
 |---|---|---|---|
 | S | best, extreme | 0 | none |
 | M | extreme | 9 of 60 | Available 7.2-7.9 GB, at or above M's 6 GiB cap, so AutoGluon's own decision |
-| L | extreme | 24 of 60 | 12 of them failed. About 7 GB available, below L's 8 GiB cap, so these would be machine-limited |
+| L | extreme | 9 of 60 (corrected 11-06; was 24) | 6 of the 9 failed (12 of the old 24 had). These cells had about 7 GB available, below L's 8 GiB cap, and skipped models that needed ≤ 0.9 × cap, so they are machine-limited. The other 15 had only skips AutoGluon would also make at the cap |
 | L | best | 1 of 60 (corrected 11-06; was 3) | One real skip, below the 8 GiB cap, so machine-limited. Two more cells had only AutoGluon's warning line ("Potentially not enough memory…") and trained normally, so they are not skips |
 
 **Symmetry note (reviewer).**
 - S/M/L ran 4 concurrent lanes on the 15.4 GiB machine. No swap or MemAvailable counters were recorded per cell
   for either system.
-- AutoGluon's logs show the contention: best at 2.6-7.2 GB available; extreme 24/60 cells limited under item 15.
+- AutoGluon's logs show the contention: best at 2.6-7.2 GB available; extreme 9/60 cells limited under item 15 (corrected 11-06; was 24/60 before corrections 2-3).
 - Vixana does not read available memory, so any slowdown from swapping in its cells is not visible in its receipts.
 - So the L contention effect can be quantified for AutoGluon only. The direction of its net effect on the L gate is
   not established. "AutoGluon was memory-starved" is not a one-sided correction of the L result.
