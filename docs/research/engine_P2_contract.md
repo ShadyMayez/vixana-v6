@@ -79,3 +79,37 @@ registered here before the run.
   pruning them is P1b after the P0 trace.
 - Memory and time guards inside the engine: P2b.
 - Text, images and time series.
+
+## 6. P2 written (11-05 ~22:25). Status: written, not run
+
+**Checked statically by Claude:**
+- 23 modules plus `test_api.py` compile.
+- The gate's import rule passes; the earlier grep hits were docstring mentions only.
+- `test_parity.py` is unchanged (d9d8c1fe…).
+- Manifest `p2_after` is the same as `p1_before` (797 files).
+- 22 frozen files unchanged.
+
+The helper's report is corroboration only. Process slip: `compat.py` was patched with a Python string-replace script.
+No package code ran.
+
+**Design.** The cores take an optional `fit_state`. The only additions are `if fit_state is not None:` blocks, 20 in
+classification and 16 in regression, that store references. `core/replay.py` re-runs the eval-prediction statements,
+copied verbatim, on new rows.
+
+**Amendments registered before any run:**
+- **A4 — threads=1 control.** sklearn ExtraTrees/RandomForest `predict_proba` with `n_jobs > 1` sums trees in
+  thread-completion order, so it is not repeatable bitwise (T10b).
+  - Every parity case (P1 and P2 test 1) also runs at `threads=1`.
+  - Bitwise equality is required at `threads=1`.
+  - At `threads=2` the P1 A1 repeatability control decides.
+- **A5 — parity uses `predict_batch=eval`.** Fit is batch-shaped by T4-T6: k-NN eligibility, CPU TabICL projections
+  and timed eval prediction. Plain `fit(train)` → `predict(eval)` is a characterisation test, not a gate.
+
+**Product findings in the frozen code (filed, not fixed):**
+- **T1 — fast date parsing guesses the format from the batch.** One batch can read `01/02/2020` as 2 January,
+  another as 1 February.
+- **T2 — date-derived hour columns exist only if the batch has a non-midnight time.** An all-midnight batch is
+  missing trained columns, so prediction fails. This is latent in the frozen code too: an eval split with
+  all-midnight times would fail.
+- **T6 — eval prediction is timed inside the run, so the eval batch size shapes caps and skips.** It only matters for
+  fairness if eval sizes differ between arms. They do not: every arm gets the same eval rows.

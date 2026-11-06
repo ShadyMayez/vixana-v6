@@ -183,3 +183,19 @@ was an error.
 - The copied cores compare against the enum values.
 - Closed test added for P3: on a binary preset, the CatBoost member reports `loss_function == "Logloss"`.
 - This is engineering correctness with no accuracy claim, so it needs no screen.
+
+## 11. Frozen lever state (reviewer, 11-05 ~22:10): what next-cycle specs start from
+
+From `final_eval_options.json` (sha256 `e4c2b50444b721327a0314161202e6a95d4209527eee31bae4eeeb43d5588d66`), not from the code defaults:
+- **Both arms (`vixana_g1_2@final`, `vixana_core_v5_7_1`), classification and regression routes:**
+  - on: `stack`, `deep_bag`, `focus`, `screen`, `neural_bag_only`, `knn`, `xgboost`, `neural`,
+    `surrogate_candidates`, `hgb_target_encoding`, `screen_surrogates`;
+  - values: `soft_budget_factor` 1.2, `focus_cv_max_rows` 30000, `stack_lightgbm_min_rows` 5000.
+- **Classification:** on: `l2`, `lgb_xt`, `bag_only`. Off: `repeat_cv`. Values: `l1_fraction` 0.6, `l2_end` 0.97,
+  `screen_fraction` 0.15, `neural_priority` 0.5.
+- **icl:** true in V5.7.1, false in G-final.
+- **Regression:** `snap_lattice` on.
+- **G-final only:** `gpu_members` ["kumo"], `lane_guard` "rows", `nn_fix` false, `small_tabicl_rows` 0.
+- **Both:** `small_rows` 400, `small_prior` 1.
+
+In code, `stack` and `deep_bag` default to False. Every next-cycle spec states its lever relative to the state above.

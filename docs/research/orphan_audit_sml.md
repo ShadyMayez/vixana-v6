@@ -27,7 +27,7 @@ unchanged): AutoGluon memory skips per stage and arm.
 | S | best, extreme | 0 | none |
 | M | extreme | 9 of 60 | Available 7.2-7.9 GB, at or above M's 6 GiB cap, so AutoGluon's own decision |
 | L | extreme | 24 of 60 | 12 of them failed. About 7 GB available, below L's 8 GiB cap, so these would be machine-limited |
-| L | best | 3 of 60 | Below the 8 GiB cap, so these would be machine-limited |
+| L | best | 1 of 60 (corrected 11-06; was 3) | One real skip, below the 8 GiB cap, so machine-limited. Two more cells had only AutoGluon's warning line ("Potentially not enough memory…") and trained normally, so they are not skips |
 
 **Symmetry note (reviewer).**
 - S/M/L ran 4 concurrent lanes on the 15.4 GiB machine. No swap or MemAvailable counters were recorded per cell
@@ -36,3 +36,24 @@ unchanged): AutoGluon memory skips per stage and arm.
 - Vixana does not read available memory, so any slowdown from swapping in its cells is not visible in its receipts.
 - So the L contention effect can be quantified for AutoGluon only. The direction of its net effect on the L gate is
   not established. "AutoGluon was memory-starved" is not a one-sided correction of the L result.
+
+**Correction (11-06 ~13:50, reviewer ruling on the AG_SKIP defect; see `final_eval_post_registration.md`, Correction 2).**
+- The item-15 classification matched AutoGluon's warning-only line as well as real skips. The earlier counts are
+  recounted with the real-skip line only ("Warning: Not enough memory to safely train model. Estimated…", the
+  NotEnoughMemoryError branch).
+- **Recount:**
+
+  | Stage | Arm | Real skips | Real skips below cap | Warning-only cells |
+  |---|---|---|---|---|
+  | S | best | 0 | 0 | 0 |
+  | S | extreme | 0 | 0 | 0 |
+  | M | best | 0 | 0 | 0 |
+  | M | extreme | 9 | 0 (6 GiB cap) | 0 |
+  | L | best | 1 | 1 | 2 |
+  | L | extreme | 24 | 24 | 0 |
+
+- The extreme figures are unchanged. Only the L best row changes, from 3 to 1.
+- In the symmetry note, "best at 2.6-7.2 GB available" quotes log lines that include warning-only lines. It shows
+  memory pressure, not skips.
+- The note's conclusion is unchanged: the contention effect is measurable for AutoGluon only, and its net direction
+  on the L gate is not established.

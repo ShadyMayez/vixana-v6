@@ -1,0 +1,112 @@
+[
+ {
+  "pair": "GPU: G-final vs AutoGluon best (raw strings)",
+  "did": 470,
+  "name": "profb",
+  "loss_pct": -1.886,
+  "noise": {
+   "lo": -0.05266376761373317,
+   "hi": 0.01599275952654684,
+   "ahead": 0.1305
+  }
+ },
+ {
+  "pair": "GPU: G-final vs AutoGluon best (raw strings)",
+  "did": 1046,
+  "name": "mozilla4",
+  "loss_pct": -0.103,
+  "noise": {
+   "lo": -0.002147083083641129,
+   "hi": -4.51164689375121e-06,
+   "ahead": 0.025
+  }
+ },
+ {
+  "pair": "GPU: G-final vs AutoGluon extreme (raw strings)",
+  "did": 1479,
+  "name": "hill-valley",
+  "loss_pct": -0.022,
+  "noise": {
+   "lo": -0.006929833804866893,
+   "hi": 0.005981903931056381,
+   "ahead": 0.4845
+  }
+ },
+ {
+  "pair": "GPU: G-final vs AutoGluon extreme (raw strings)",
+  "did": 60,
+  "name": "waveform-5000",
+  "loss_pct": -0.529,
+  "noise": {
+   "lo": -0.01821469389666237,
+   "hi": 0.008618612004849466,
+   "ahead": 0.218
+  }
+ },
+ {
+  "pair": "GPU: G-final vs AutoGluon extreme (raw strings)",
+  "did": 1046,
+  "name": "mozilla4",
+  "loss_pct": -1.153,
+  "noise": {
+   "lo": -0.014346580931438091,
+   "hi": -0.008856262144556494,
+   "ahead": 0.0
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 470,
+  "name": "profb",
+  "loss_pct": -2.578,
+  "noise": {
+   "lo": -0.06005764793440492,
+   "hi": 0.006873173761651994,
+   "ahead": 0.065
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 312,
+  "name": "scene",
+  "loss_pct": -0.733,
+  "noise": {
+   "lo": -0.01582544898501727,
+   "hi": -0.0007077150422616404,
+   "ahead": 0.0095
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 1046,
+  "name": "mozilla4",
+  "loss_pct": -0.15,
+  "noise": {
+   "lo": -0.002635328415775927,
+   "hi": -0.00043236941918823924,
+   "ahead": 0.002
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 45035,
+  "name": "albert",
+  "loss_pct": -0.033,
+  "noise": {
+   "lo": -0.0015153800412565667,
+   "hi": 0.0007691065859466934,
+   "ahead": 0.269
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 23512,
+  "name": "higgs",
+  "loss_pct": -0.053,
+  "noise": {
+   "lo": -0.001167190711230222,
+   "hi": 8.244922628019255e-05,
+   "ahead": 0.053
+  }
+ }
+]

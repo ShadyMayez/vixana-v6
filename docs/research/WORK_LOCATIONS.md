@@ -8,7 +8,7 @@ listed here, it does not hold main work.
 | What | Where | In Git? |
 |---|---|---|
 | Repo, main branch | `~/Vixana-V6-automl` | yes |
-| ML research: engine research cores, harness, docs, pre-registrations | worktree `~/Vixana-V6-automl/.claude/worktrees/vixana-v6-ml-handoff-8698ec`, branch `claude/vixana-v6-ml-handoff-8698ec` | yes: commit 4863698 on 11-05 (293 files; not pushed) |
+| ML research: engine research cores, harness, docs, pre-registrations | worktree `~/Vixana-V6-automl/.claude/worktrees/vixana-v6-ml-handoff-8698ec`, branch `claude/vixana-v6-ml-handoff-8698ec` | yes: commit 4863698 on 11-05 (293 files), pushed to GitHub `ShadyMayez/vixana-v6` (private), branch `claude/vixana-v6-ml-handoff-8698ec` |
 | Benchmark datasets | `dataset_benchmarks/` in the worktree, mirrored in `~/Vixana-V6-automl/dataset_benchmarks` (hard links, no extra space) | metadata only; `*/data/` ignored |
 | Run receipts (final evaluation running) | worktree `artifacts/research_runs/` | no (ignored) |
 | Python environments | worktree `artifacts/venvs/` | no (ignored) |
@@ -33,4 +33,4 @@ listed here, it does not hold main work.
 
 ## Risk to close
 
-The research is committed (4863698) but not pushed, so it exists only on this laptop and in the external backup. Pushing needs the owner's go-ahead.
+Closed 11-05: the research is committed and pushed (private GitHub repo). Push again after important changes.
