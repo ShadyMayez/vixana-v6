@@ -75,8 +75,13 @@ def _corrected_ok(did: int, fold: int, system: str, a: dict, cell_dir: Path) -> 
     cap = fe.CAP_GIB["XL" if any(t["did"] == did and t["part"] == "XL" for t in fe.tasks()) else "reserve"]
     skips = [{"required_gb": float(x), "available_gb": float(y)} for x, y in REAL_SKIP.findall(text)]
     agm = a.get("autogluon_memory") or {}
+    # Correction 3 (reviewer, 11-06): AutoGluon skips when required > 90% of available. A skip limits the cell only if
+    # it would not have happened at the registered cap: available < cap AND required <= 0.9 x cap. Larger requirements
+    # are AutoGluon's own skip at the registered cap (the model is absent on the reference machine too).
+    for x in skips:
+        x["own_skip_at_cap"] = x["required_gb"] > 0.9 * cap
     limited = (bool(agm.get("gpu_oom")) and bool(agm.get("gpu_card_busy_at_start"))) or \
-        any(s["available_gb"] < cap for s in skips)
+        any(x["available_gb"] < cap and not x["own_skip_at_cap"] for x in skips)
     return bool(a["valid"]) and not limited and not a.get("disk_error"), \
         {"real_skips": skips, "warning_only_lines": len(fe.AG_SKIP.findall(text)) - len(skips), "limited": limited,
          "log": str(log.relative_to(ROOT)) if log.exists() else None}

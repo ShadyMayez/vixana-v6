@@ -103,3 +103,24 @@ warning lines (5 and 8) and 0 real skips.
 
 **Wording until the analysis runs:** any XL machine-limited count in the runner's own records reads "pending
 re-classification".
+
+## Correction 3 (reviewer, 11-06 13:21 by `date`; registered before any XL score is read)
+
+**Rule.** AutoGluon skips a model when required > 90% of available. A real skip makes a cell machine-limited only if
+available < cap **and** required ≤ 0.9 × cap. Skips with required > 0.9 × cap are listed as "AutoGluon's own skip at
+the registered cap": the model would be absent on the reference machine too, so these do not limit the cell. Script
+sha256 `2e90acf1ff1b520b67b31157d8e0b7fdac7ada759ae3045a5ec7181458acba98`.
+
+**Score-free check (256 cells; unit `vixana-engine-check-c3`, logged):**
+- Reserve unchanged: 0 limited. 30 real-skip lines are own-skips at the cap.
+- XL 46654 f0 autogluon163gpu@raw stays limited. TabDPT-Turbo (228.7 GB) is an own-skip, but PrepLightGBM
+  (7.35-7.43 GB) and RealMLP_r9 (8.7-8.8 GB) are ≤ 10.8 GB at available < 12 GiB, so those skips are machine-caused.
+
+**S/M/L item-15 figures under this rule (post-hoc disclosure only; the S/M/L gates are unchanged):**
+
+| Stage | Arm | Before | After |
+|---|---|---|---|
+| L | extreme | 24 | **9** (15 cells had only own-skips at the 8 GiB cap) |
+| L | best | 1 | 1 |
+| M | extreme | 0 limited (9 skips at or above the cap) | 0 |
+| S, and M best | | 0 | 0 |

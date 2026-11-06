@@ -57,3 +57,11 @@ unchanged): AutoGluon memory skips per stage and arm.
   memory pressure, not skips.
 - The note's conclusion is unchanged: the contention effect is measurable for AutoGluon only, and its net direction
   on the L gate is not established.
+
+**Correction 3 (11-06, reviewer).** A real skip limits a cell only if available < cap AND required ≤ 0.9 × cap. Larger
+requirements are AutoGluon's own skip at the cap: the model would be absent on the reference machine too.
+- **L extreme machine-limited: 24 → 9.** The other 15 cells had only own-skips at the 8 GiB cap.
+- **L best:** still 1.
+- **M and S:** still 0 limited.
+
+The symmetry note's conclusion is unchanged.
