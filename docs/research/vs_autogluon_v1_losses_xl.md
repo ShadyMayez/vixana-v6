@@ -42,3 +42,43 @@ Each step is recorded in the receipt notes.
   rule. Until then it ships to stop crashes, with no accuracy claim.
 - **Time overrun.** CPU-line wall time up to 1.19 × budget on 46684 is reported with it. The compressed cycle's time
   rule (≤ 1.2 × max) applies to the next versions.
+
+## Item 2: noise check on the XL lost pairs
+
+**n is tiny.** Each XL task has 1 fold, so every loss below is a single test split. Method: `vs_ag_losses.noise`,
+2000 draws (`part_noise.py`, output in `vs_autogluon_v1_final_xl_noise.json`).
+
+| Pair | Task | Loss | 95% interval | Verdict |
+|---|---|---|---|---|
+| G-final vs AG best | 43429 CERN-Electron-Collision (100k × 17, mae) | −11.0% | [−15.1, −7.0] | real |
+| V5.7.1 vs AG best | 43429 | **−191.4%** | [−202.5, −180.5] | real |
+
+There are no other XL lost pairs among the decidable tasks.
+
+### Case study: 43429 (contaminated source; for re-ranking only)
+
+| System | MAE | Wall time | Ensemble |
+|---|---|---|---|
+| AG best | 0.366-0.368 | ~2,000 s | stacked L2: LightGBM_BAG_L2 0.8, LightGBMXT_BAG_L2 0.2 |
+| G-final | 0.408 | **314 s of 1,800** | Kumo-Small at weight 0.96; the CPU members are nearly unused |
+| V5.7.1 | 1.072 | **532 s of 1,800** | GBMs only (CatBoost and LightGBM variants) |
+
+Both Vixana lines log "log_target applied". The frozen V5.2-lineage option fits the GBMs on log(y) for MAE
+regression, and on this table the GBM ensemble is about 3× worse than AutoGluon's. G-final is rescued only by Kumo.
+Above 30k rows both lines also select on one 80/20 holdout (the known handicap).
+
+**Causes, as hypotheses, not established:**
+- (a) A fixed log-target transform for MAE that does not suit this target. It was not chosen per dataset by OOF.
+- (b) Budget under-use at 1,800 s: Vixana used 17-30% of the budget.
+- (c) Holdout selection above 30k rows.
+
+**Levers (re-ranking only):**
+- **P1 (budget filling):** strong evidence, from both lines using under 30% of the budget.
+- **Research-only arm "regression target transform chosen by OOF":** in next_cycle_plan_v2 §2 this was "weak
+  evidence". This case moves it up. It is not in the compressed cycle's 7 levers, so it needs its own registration.
+- **A3 (full CV above 30k):** remains closed for the compressed cycle.
+
+## Note for future runs (reviewer)
+
+Record each cell scope's cgroup `memory.events` (oom and oom_kill counters) and `memory.peak` at scope stop, so a
+kill is established rather than inferred.
