@@ -125,3 +125,16 @@ kill is established rather than inferred.
 - **Vixana has no stack level above 30k training rows.** This is the known handicap.
 
 This stays a hypothesis set for the "target transform chosen by OOF" registration and for large-table stacking.
+
+**Reviewer addition (accepted).** The member-level gap (1.5-2.2 vs AutoGluon's bagged L1 at 1.01-1.06) comes before
+any stacking. A squared-error objective fitted on log(y) and inverted with exp predicts the conditional geometric
+mean, not the median that MAE rewards: an objective-to-metric mismatch, even though the transform is implemented
+correctly.
+
+**Later test, on dev tables only.** Member OOF MAE with and without the log transform, plus an L1/quantile objective
+in log space, on positive, skewed regression tables.
+
+**Final hypothesis set** (none adopted from 43429):
+- (a) a target transform chosen by OOF, with an objective consistent with the metric;
+- (b) stacking above 30k rows;
+- (c) A2 arithmetic interactions. The invariant-mass target is a contaminated pointer only.
