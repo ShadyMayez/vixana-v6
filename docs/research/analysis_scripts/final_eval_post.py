@@ -242,6 +242,25 @@ def check() -> dict:
                                                                      if r["part"] == "XL" and r["verdict"] != "valid"})}}
 
 
+def _xl_stop_rule(res: dict) -> None:
+    """Correction 4 (reviewer, 11-07): Amendment 7 item 6 makes "> 2/10 XL tasks machine-limited" part of the XL rule.
+    final_eval.analyze reports the XL rule on decidable tasks only (PASS/FAIL) and lets one_regime pass on it. Relabel
+    XL as NOT DECIDABLE wherever the pair's stop rule fires; one_regime is then not established. The reserve+XL
+    Wilcoxon stays as descriptive only."""
+    for g in ("primary", "secondary"):
+        for p in res[g]:
+            for part in ("XL", "pooled"):
+                if p[part].get("xl_not_decidable"):
+                    p[part]["rule"] = "NOT DECIDABLE" if part == "XL" else p[part]["rule"] + " (XL not decidable)"
+    for b, o in zip(res["beats"], res["one_regime"]):
+        if b["xl_not_decidable"]:
+            b["stage_gates"]["XL"] = "NOT DECIDABLE"
+            o["xl_rule"], o["passes"] = "NOT DECIDABLE", False
+            o["agrees_with_headline"] = True
+            o["interpretation"] = ("not established: XL not decidable (> 2/10 machine-limited); the reserve+XL Wilcoxon "
+                                   "is descriptive only")
+
+
 def analyze() -> dict:
     chk = check()
     eff = {(r["did"], r["fold"], r["system"]): r for r in chk["cells"]}
@@ -301,6 +320,7 @@ def analyze() -> dict:
             out[name] = fe.analyze(write=False)
         finally:
             fe._cell, fe.pair = original, original_pair
+        _xl_stop_rule(out[name])
     beats = {k: [b["beats"] for b in out[k]["beats"]] for k in ("item19", "item19_minus_registered_flags",
                                                                   "item19_minus_flags_with_unconfined")}
     out["sensitivity_interpretation"] = (

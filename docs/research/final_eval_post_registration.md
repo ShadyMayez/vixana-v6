@@ -124,3 +124,15 @@ sha256 `2e90acf1ff1b520b67b31157d8e0b7fdac7ada759ae3045a5ec7181458acba98`.
 | L | best | 1 | 1 |
 | M | extreme | 0 limited (9 skips at or above the cap) | 0 |
 | S, and M best | | 0 | 0 |
+
+## Correction 4 (reviewer, 11-07 21:31 by `date`; conservative direction)
+
+**Problem.** Amendment 7 item 6 makes "not decidable at > 2/10 machine-limited XL tasks" part of the XL rule.
+`final_eval.analyze` reported the XL rule on decidable tasks only (PASS) and let `one_regime` pass on it.
+
+**Fix.** `_xl_stop_rule` in the post script (sha256 `08a2343a80a8db3915f0d3f752bad53169064840d1a7f1659fc5beb3063b5c4e`). Wherever the pair's stop rule fires:
+- XL is relabelled **NOT DECIDABLE** in the per-pair rule, the stage gates and `one_regime`;
+- `one_regime` is not established;
+- the reserve+XL Wilcoxon is kept as descriptive only.
+
+Results file `vs_autogluon_v1_final_results_post.json`, sha256 `cbc9c7fd4ce807d4b78455854043ab54689428f285b48b307bade751a26bfd8a`.
