@@ -82,3 +82,46 @@ Above 30k rows both lines also select on one 80/20 holdout (the known handicap).
 
 Record each cell scope's cgroup `memory.events` (oom and oom_kill counters) and `memory.peak` at scope stop, so a
 kill is established rather than inferred.
+
+## Item 3: defect check on 43429 (reviewer's 4 points, receipts and code only, no runs)
+
+1. **Target range.** The transform is applied only when `y.min() > 0` and `skew(y) > 1.0` (`research_core_v5_7.py`
+   529-533). The note "log_target applied" therefore proves y > 0 and skew > 1 on the training rows. There is no
+   shift and no clipping.
+2. **Build and inverse.**
+   - It uses `np.log` / `np.exp`, a matched pair, not log1p.
+   - `inv` is applied exactly once, to each member's raw prediction (OOF at 627, screen at 675, test at 628 / 809 /
+     826), before any averaging or blending. The ensemble blends original-scale predictions.
+   - The stack input path (736) maps them back with `fwd = np.log` for level-2 inputs only.
+   - There is no double inverse.
+3. **Scoring scale.**
+   - The OOF and holdout scores are `metric(y[va], inv(...))`, on the original scale, so Caruana and selection score
+     on the same scale as the final MAE.
+   - Receipt: the Vixana GBM holdout MAEs are 1.54-2.20, and the CPU ensemble selection score is 1.26. These are
+     consistent with the test MAE of 1.072. No internal-vs-test mismatch.
+4. **Amendment 5.**
+   - The sidecar records 75 train and 10 test rows dropped, at the split, before the bundle is built.
+   - The bundle has 89,925 train and 9,990 test rows, and the 9,990 predictions contain no NaN.
+   - A NaN target would have made `y.min() > 0` false, so the transform could not have fired on NaN.
+
+**Result: no defect found** in the transform path.
+
+**Where the gap comes from** (AutoGluon best's log, validation MAE):
+
+| Model | Validation MAE |
+|---|---|
+| LightGBMXT_BAG_L1 | 1.057 |
+| LightGBM_BAG_L1 | 1.013 |
+| CatBoost (line 90) | 0.835 |
+| WeightedEnsemble_L2 | 0.709 |
+| **LightGBM_BAG_L2** | **0.525** |
+| WeightedEnsemble_L3 | 0.521 |
+
+- **Level-1 GBMs:** AutoGluon's are 1.0-1.06 bagged over 8 folds; Vixana's are 1.5-2.2 on one 80/20 holdout with
+  log(y). That is a 1.5-1.9× gap. Plausible contributors are the log-target, holdout fitting and budget use. None is
+  established.
+- **Most of AutoGluon's lead comes from multi-layer stacking:** 1.01 → 0.52 MAE. The target is a physics quantity,
+  invariant mass, a nonlinear function of the energies and momenta, so it rewards stacked composition.
+- **Vixana has no stack level above 30k training rows.** This is the known handicap.
+
+This stays a hypothesis set for the "target transform chosen by OOF" registration and for large-table stacking.
