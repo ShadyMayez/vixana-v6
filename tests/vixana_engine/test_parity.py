@@ -101,6 +101,37 @@ def test_predictions_match_frozen_arm(preset: str, kind: str, n: int, threads: i
     raise AssertionError((preset, kind, n, threads, float(np.abs(e - a).max())))
 
 
+@pytest.mark.skipif(not FULL, reason="full profile only (CUDA torch: run with artifacts/venvs/gpu/bin/python)")
+@pytest.mark.parametrize("kind,n", [("binary", 600), ("regression", 600), ("multiclass", 600)])
+def test_gpu_lane_exercised_and_equal(kind: str, n: int) -> None:
+    """11-10 (vixana-loop step 5a): a pass must exercise the GPU lane. At the 60 s test budget Kumo stops at the lane
+    deadline, so this case uses the registered 300 s budget at threads=1. The frozen run must contain a completed
+    gpu~ member, otherwise the test FAILS as NOT_EXERCISED. Then exact equality, with the A1 repeat control."""
+    from tools.research import systems
+
+    from backend.vixana_engine.compat import run_bundle
+
+    def bundle() -> dict:
+        return {**_bundle("best_gpu", kind, n), "threads": 1, "framework_budget_seconds": 300.0}
+
+    def gpu_members(out: dict) -> list[str]:
+        return [c["learner"] for c in out["candidates"] if c["learner"].startswith("gpu") and c["status"] == "COMPLETED"]
+
+    f1 = systems.run_vixana_g1_2(bundle())
+    assert gpu_members(f1), f"NOT_EXERCISED: no completed gpu member in the frozen run; notes {f1.get('notes')}"
+    engine = run_bundle("best_gpu", bundle())
+    assert gpu_members(engine) == gpu_members(f1) and engine["route"] == f1["route"]
+    a, e = np.asarray(f1["predictions"], dtype=float), np.asarray(engine["predictions"], dtype=float)
+    if np.array_equal(e, a):
+        return
+    for _ in range(3):
+        b = np.asarray(systems.run_vixana_g1_2(bundle())["predictions"], dtype=float)
+        if not np.array_equal(a, b):
+            pytest.xfail(f"A1: frozen G arm not repeatable with the GPU lane (max diff {np.abs(a - b).max():.3g}); "
+                         f"engine vs frozen max diff {np.abs(e - a).max():.3g}")
+    raise AssertionError(("best_gpu", kind, n, float(np.abs(e - a).max())))
+
+
 def test_control_seed_changes_predictions() -> None:
     """CONTROL (vixana-loop step 3): the comparison must be able to fail. A different seed on the frozen arm
     must move at least one prediction, else exact equality above certifies nothing."""

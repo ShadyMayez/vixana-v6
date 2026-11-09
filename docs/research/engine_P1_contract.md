@@ -254,3 +254,23 @@ profile only), 2 XFAIL, **1 FAILED**: `test_parity_fit_then_predict[binary-600-b
 - Save → load → predict in a fresh process, the replay-equals-inline check, the batch-independence characterisation,
   the inference rules, the task-type refusal, the changed-sha refusal and the CatBoost Logloss check all pass.
 - Still unverified: the full profile (neural, CPU TabICL, GPU lane), checked next.
+
+## 14. Full profile (11-10 00:40)
+
+- **Run 1, system python3.14 (log `full_parity_*.log`):** 22 passed. Neural members (mlp, l2~mlp) and CPU TabICL
+  (best_cpu, tabicl~holdout) were exercised. **The GPU lane was not exercised**: the system Python has torch+cpu, so the
+  notes say "gpu lane off: no CUDA device".
+- **Under artifacts/venvs/gpu (torch 2.13.0+cu126, CUDA):** at the 60 s test budget the lane stops at its deadline,
+  still not exercised.
+- **Registered test `test_gpu_lane_exercised_and_equal`** (300 s budget, threads=1, binary/regression/multiclass at
+  600 rows; log `gpu_lane_*.log`): **3 passed**. Each frozen run had a completed gpu~ member (asserted), the engine
+  had the same gpu members and route, and the predictions are bitwise equal.
+
+**P3 parity status:** the frozen presets are reproduced bitwise by `backend.vixana_engine` on the synthetic parity
+tables:
+- light and full profiles, both presets;
+- threads=1, plus threads=2 where repeatable;
+- the GPU lane included.
+
+**Not covered:** real dev tables with text and date columns, and tables above 5k rows (focus CV, the 30k holdout).
+The compressed cycle's 28-cell control on the reserve exercises the frozen arms on real tables, not the engine.
