@@ -274,3 +274,16 @@ tables:
 
 **Not covered:** real dev tables with text and date columns, and tables above 5k rows (focus CV, the 30k holdout).
 The compressed cycle's 28-cell control on the reserve exercises the frozen arms on real tables, not the engine.
+
+## 15. Coverage statement (reviewer, 11-10)
+
+P3 passed on synthetic and small tables (≤ 600 rows), both presets, light and full profiles, including the GPU lane
+on 3 tables at threads=1.
+
+Not covered:
+- real tables with text or dates;
+- tables > 5k rows (focus CV, the 30k holdout);
+- the GPU lane at threads=2 and at the 60 s budget.
+
+Every G-next/CPU-next claim carries this list. Engine paths for those cases stay off until they are covered. The
+frozen arms are reproducible within 1e-12 at threads=2, not bitwise (§12).

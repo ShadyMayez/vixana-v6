@@ -24,7 +24,7 @@ They are built in `backend/vixana_engine/`, after its P3 parity gate passes. The
 - **Tables:** the 14 reserve tasks × folds 0-2, 300 s, under `final_eval`'s serial regime and gates (memory, disk,
   GPU, power, spawner, swap, item 19). That is 42 cells per version.
 - **Baseline:** the existing final-evaluation receipts of `vixana_g1_2@final` and `vixana_core_v5_7_1`, not re-run.
-  Valid because the regime is identical and the frozen arms are bit-reproducible (identity check, diff 0.0). The
+  Valid because the regime is identical and the frozen arms are reproducible within 1e-12 at threads=2 (corrected 11-10: the identity check showed 0.0 on two small tables, which does not prove exactness; at threads=2 the frozen arm differs from itself by up to 1.1e-16, see §6). The
   AutoGluon receipts are reused for the secondary comparison.
 - **Pairs:** G-next vs G-final, and CPU-next vs V5.7.1. Per task, the fold mean, with the final_eval.pair rule (a
   failure takes the other's score worsened by 10%). Secondary: each new version vs AutoGluon best and extreme (raw).
@@ -85,3 +85,31 @@ A version is a **large gain** if, against its own frozen predecessor on the 14 r
 - 3 h for the control;
 - if the control fails, about 8 h for the full baseline;
 - 2-4 h of draws and audits for the fresh benchmark.
+
+## 6. Amendment 2 (reviewer, 11-10 ~01:00; registered while the control runs, before its result is read)
+
+1. **The environment changed under the frozen arms.** The laptop went to Fedora 45:
+   - Python 3.14.8 → 3.14.10, glibc 2.43 → 2.44, kernel 7.2.15, NVIDIA driver 615.78.08;
+   - helper packages added to the user site: python-dateutil, six, typing_extensions, packaging, psutil, cffi, httpx,
+     pillow, PyYAML, requests;
+   - the gpu venv's python3 now links to /usr/bin/python3.14.
+
+   The numeric stack is unchanged (numpy 2.4.6, scipy 1.17.1, sklearn 1.8.0, pandas 2.3.3, lightgbm 4.6.0,
+   xgboost 3.3.0, catboost 1.2.10, flaml 2.6.0, torch 2.13.0+cu126). The full record is in
+   `environment_after_fedora45/`: environment() per interpreter, pip freeze of both interpreters and of the user site,
+   kernel, driver, OS.
+
+   **Fallback, now unconditional:** any score difference > 1e-12, or any difference in route or members, for any
+   reason, means the full frozen baseline (84 cells) is re-run, interleaved with the new versions in a seeded order in
+   the same window. A difference is never explained away, and its cause is not attributed to time-dependent decisions
+   alone.
+2. **Tolerance.** The frozen arm is not bit-repeatable at threads=2: it differs from itself by up to 1.1e-16
+   (engine_P1_contract.md §12). The control's 1e-12 score tolerance covers that. A different route or member set is a
+   fail regardless of score.
+3. **Engine coverage statement**, carried by every G-next/CPU-next claim:
+   - P3 passed on synthetic and small tables (≤ 600 rows), both presets, light and full profiles, including the GPU
+     lane on 3 tables at threads=1.
+   - Not covered: real tables with text or dates, tables > 5k rows, the GPU lane at threads=2 and at the 60 s budget.
+   - Engine paths for those cases stay off until they are covered.
+4. **Wall-time context.** `compare()` also reports each control cell's wall time against the evaluation's, as context
+   for any difference: the new kernel, driver and Python may shift time-based decisions.

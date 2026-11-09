@@ -43,10 +43,15 @@ def compare() -> dict:
             pn = (fe.REPO / "artifacts" / "research_runs" / CONTROL_LABEL / f"dev_{spec['did']}" / "fold0" / spec["system"] / "predictions.json")
             if po.exists() and pn.exists():
                 same_preds = json.loads(po.read_text())["predictions"] == json.loads(pn.read_text())["predictions"]
-        match = a is not None and b is not None and abs(a - b) <= TOL
+        match = a is not None and b is not None and abs(a - b) <= TOL  # route/members are checked in summary
         rows.append({"did": spec["did"], "system": spec["system"], "control_verdict": verdict, "final_score": a,
                      "control_score": b, "abs_diff": None if a is None or b is None else abs(a - b),
                      "score_match": match, "predictions_identical": same_preds,
+                     "final_wall_s": ((old or {}).get("resources") or {}).get("wall_seconds"),
+                     "control_wall_s": ((new or {}).get("resources") or {}).get("wall_seconds"),
+                     "same_members": None if not (old and new) else
+                     sorted(((old.get("system_output") or {}).get("ensemble_weights") or {}).items()) ==
+                     sorted(((new.get("system_output") or {}).get("ensemble_weights") or {}).items()),
                      "final_route": ((old or {}).get("system_output") or {}).get("route"),
                      "control_route": ((new or {}).get("system_output") or {}).get("route")})
     out["rows"] = rows
@@ -54,7 +59,11 @@ def compare() -> dict:
     out["summary"] = {"cells": len(rows), "done": len(done), "valid": sum(r["control_verdict"] == "valid" for r in done),
                       "score_match": sum(r["score_match"] for r in done),
                       "predictions_identical": sum(bool(r["predictions_identical"]) for r in done),
-                      "baseline_reusable": len(done) == len(rows) and all(r["score_match"] for r in done)}
+                      "same_route": sum(r["final_route"] == r["control_route"] for r in done),
+                      "same_members": sum(bool(r["same_members"]) for r in done),
+                      # Amendment 2: any difference in score (> 1e-12), route or members -> full interleaved baseline
+                      "baseline_reusable": len(done) == len(rows) and all(
+                          r["score_match"] and r["final_route"] == r["control_route"] and r["same_members"] for r in done)}
     return out
 
 
