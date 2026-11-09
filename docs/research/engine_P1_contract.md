@@ -199,3 +199,32 @@ From `final_eval_options.json` (sha256 `e4c2b50444b721327a0314161202e6a95d420952
 - **Both:** `small_rows` 400, `small_prior` 1.
 
 In code, `stack` and `deep_bag` default to False. Every next-cycle spec states its lever relative to the state above.
+
+## 12. First valid parity run and test amendment (11-09 23:32, Python 3.14.10 after the Fedora 45 upgrade)
+
+**First run (old test d9d8c1fe…, light profile; log `artifacts/research_runs/engine_parity/light_*.log`, the latest of three):**
+9 passed, 3 failed.
+- **Passed:** binary-600 GPU, multiclass-600 and multiclass-200 and binary-200 on both presets, the seed control, and the
+  import rule. So the engine matches the frozen arms bitwise on those 7 cases.
+- **regression-600 on both presets: test defect, mine.** `_light` added an `icl` key to the regression route, which
+  the frozen regression config rejects, so the frozen arm itself raised TypeError. No engine result was produced.
+- **binary-600 best_cpu: mismatch of 1.1e-16.** Control (scratchpad `control.py`):
+  - threads=2: frozen run twice also differs by 1.1e-16, the engine equals the second run exactly. The cause is the
+    thread-ordered tree sum in sklearn forests (T10b), so the case is not repeatable.
+  - threads=1: frozen == frozen == engine, bitwise.
+
+**Amendment, registered before any re-run:** `test_parity.py` is now sha256 `4561b4aa6ded9a5cb6aac59b21a2619e0325e74c50dfa76329c78f809e8645e2`.
+- `_light` sets `icl` only on the classification route.
+- Every case runs at threads=1 and threads=2. On a mismatch the frozen arm runs once more; if it differs from itself,
+  the case is XFAIL ("not repeatable") and never counts as a pass. Otherwise the test fails as an engine defect.
+- The earlier 9 passes are kept as observed under the old test. The re-run covers all 20 cases.
+
+**Re-run under the amended test (log `light_v2_*.log`, ~9.7 min, Python 3.14.10, CUDA hidden):**
+**21 passed, 1 XFAIL.**
+- All 20 parity cases (2 presets × 5 cases × threads 1 and 2) match the frozen arm's route string.
+- At threads=1 all 10 are bitwise equal to the frozen arm.
+- At threads=2, 9 are bitwise equal. The 10th (binary-600 best_gpu) is not repeatable: the frozen arm differs from
+  itself by 1.11e-16, and the engine differs from it by the same amount. That is XFAIL, never a pass.
+- The seed control passes (the comparison can fail), and the import rule passes.
+- **Scope: light profile only** (neural, CPU TabICL and the GPU lane switched off). The full-profile run is still to
+  do, and the 14-task identity comparison is the compressed cycle's control (28 cells).

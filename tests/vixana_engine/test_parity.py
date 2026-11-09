@@ -31,7 +31,8 @@ def _light(options: dict) -> dict:
         for route in ("classification", "regression"):
             if route in routes:
                 routes[route]["neural"] = False
-                routes[route]["icl"] = False
+                if route == "classification":  # the regression config has no icl field (11-09 test fix)
+                    routes[route]["icl"] = False
         if "gpu" in routes:
             routes["gpu"]["gpu_members"] = []
     return options
@@ -71,18 +72,32 @@ def _bundle(preset: str, kind: str, n: int) -> dict:
     return {**_table(kind, n, seed=n + len(kind)), **copy.deepcopy(options)}
 
 
+@pytest.mark.parametrize("threads", [1, 2])
 @pytest.mark.parametrize("preset", sorted(ARMS))
 @pytest.mark.parametrize("kind,n", CASES)
-def test_predictions_match_frozen_arm(preset: str, kind: str, n: int) -> None:
+def test_predictions_match_frozen_arm(preset: str, kind: str, n: int, threads: int) -> None:
+    """Exact equality with the frozen arm. P1 A1 (repeatability control first) and A4 (threads=1 variant): if engine and
+    frozen differ, the frozen arm is run once more; if it differs from itself the case is XFAIL ("not repeatable",
+    never a pass), otherwise it is an engine defect and the test fails."""
     from tools.research import systems
 
     from backend.vixana_engine.compat import run_bundle
 
-    frozen = getattr(systems, ARMS[preset][1])(_bundle(preset, kind, n))
-    engine = run_bundle(preset, _bundle(preset, kind, n))
-    assert np.array_equal(np.asarray(engine["predictions"], dtype=float),
-                          np.asarray(frozen["predictions"], dtype=float)), (preset, kind, n)
-    assert engine["route"] == frozen["route"]
+    def bundle() -> dict:
+        return {**_bundle(preset, kind, n), "threads": threads}
+
+    fn = getattr(systems, ARMS[preset][1])
+    f1 = fn(bundle())
+    engine = run_bundle(preset, bundle())
+    a, e = np.asarray(f1["predictions"], dtype=float), np.asarray(engine["predictions"], dtype=float)
+    assert engine["route"] == f1["route"]
+    if np.array_equal(e, a):
+        return
+    b = np.asarray(fn(bundle())["predictions"], dtype=float)
+    if not np.array_equal(a, b):
+        pytest.xfail(f"A1: frozen arm not repeatable at threads={threads} (max diff {np.abs(a - b).max():.3g}); "
+                     f"engine vs frozen max diff {np.abs(e - a).max():.3g}")
+    raise AssertionError((preset, kind, n, threads, float(np.abs(e - a).max())))
 
 
 def test_control_seed_changes_predictions() -> None:
