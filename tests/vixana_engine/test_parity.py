@@ -93,10 +93,11 @@ def test_predictions_match_frozen_arm(preset: str, kind: str, n: int, threads: i
     assert engine["route"] == f1["route"]
     if np.array_equal(e, a):
         return
-    b = np.asarray(fn(bundle())["predictions"], dtype=float)
-    if not np.array_equal(a, b):
-        pytest.xfail(f"A1: frozen arm not repeatable at threads={threads} (max diff {np.abs(a - b).max():.3g}); "
-                     f"engine vs frozen max diff {np.abs(e - a).max():.3g}")
+    for _ in range(3):  # 11-09: up to 3 more runs; a 2-run control can pass by luck against thread-ordered sums
+        b = np.asarray(fn(bundle())["predictions"], dtype=float)
+        if not np.array_equal(a, b):
+            pytest.xfail(f"A1: frozen arm not repeatable at threads={threads} (max diff {np.abs(a - b).max():.3g}); "
+                         f"engine vs frozen max diff {np.abs(e - a).max():.3g}")
     raise AssertionError((preset, kind, n, threads, float(np.abs(e - a).max())))
 
 

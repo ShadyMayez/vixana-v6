@@ -228,3 +228,29 @@ In code, `stack` and `deep_bag` default to False. Every next-cycle spec states i
 - The seed control passes (the comparison can fail), and the import rule passes.
 - **Scope: light profile only** (neural, CPU TabICL and the GPU lane switched off). The full-profile run is still to
   do, and the 14-task identity comparison is the compressed cycle's control (28 cells).
+
+## 13. API test result and second amendment (11-09 23:58)
+
+**First API run (test_api.py d7f16c18…, light profile, log `api_light_*.log`, ~12 min):** 42 passed, 2 skipped (full
+profile only), 2 XFAIL, **1 FAILED**: `test_parity_fit_then_predict[binary-600-best_gpu]`.
+
+**Cause: the control was too weak, not the engine.** Re-checked by hand (`api_control.py`, 4 frozen runs):
+- threads=2: the reference produced 2 distinct outputs in 4 runs (spread 1.1e-16). The API matched 3 of the 4 exactly.
+  The 2-run repeatability check had passed by luck.
+- threads=1: all 4 reference runs are identical, and the API is bitwise equal to every one.
+
+**Amendment, registered before the re-run:**
+- `test_api.py` (848892634c0466c6…) and `test_parity.py` (bbdb7a99a1b4f31f…): on any mismatch the reference runs up to 3 more
+  times. If any run differs, the case is XFAIL, never a pass. Only a perfectly repeatable reference makes a mismatch an
+  engine defect.
+- `test_parity_fit_then_predict` now runs at threads=1 and threads=2.
+- The API test compares against `run_bundle`, which `test_parity` ties to the frozen arm. That chain is bitwise at
+  threads=1.
+
+**Re-run under the strengthened tests (log `both_light_v3_*.log`, 22.8 min, Python 3.14.10, light profile):**
+**76 passed, 2 skipped (full profile only), 1 XFAIL, 0 failed.**
+- The XFAIL is `test_parity_probe_fit_characterisation`, a characterisation test of the transductive items T4-T6: a
+  one-row probe fit differs from the eval-batch fit by 1.11e-16. It was expected and is not a gate.
+- Save → load → predict in a fresh process, the replay-equals-inline check, the batch-independence characterisation,
+  the inference rules, the task-type refusal, the changed-sha refusal and the CatBoost Logloss check all pass.
+- Still unverified: the full profile (neural, CPU TabICL, GPU lane), checked next.

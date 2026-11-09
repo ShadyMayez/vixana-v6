@@ -58,37 +58,50 @@ def _api_predictions(p, evals: pd.DataFrame) -> np.ndarray:
     return p.predict_proba(evals).to_numpy(dtype=float)
 
 
-def _repeatable_frozen(preset: str, bundle: dict) -> np.ndarray:
-    """A1: the arm twice; XFAIL (timing-dependent, never a pass) when the two runs differ."""
+def _first_frozen(preset: str, bundle: dict) -> tuple[str, np.ndarray]:
+    """One run of the reference (the engine's run_bundle, tied to the frozen arm by test_parity)."""
     from backend.vixana_engine.compat import run_bundle
     a = run_bundle(preset, copy.deepcopy(bundle))
-    b = run_bundle(preset, copy.deepcopy(bundle))
-    pa, pb = np.asarray(a["predictions"], dtype=float), np.asarray(b["predictions"], dtype=float)
-    if a["route"] != b["route"] or not np.array_equal(pa, pb):
-        pytest.xfail(f"A1 timing-dependent: routes {a['route']} / {b['route']}, "
-                     f"max |delta| {np.nanmax(np.abs(pa - pb)) if pa.shape == pb.shape else 'shape'}")
-    return pa
+    return a["route"], np.asarray(a["predictions"], dtype=float)
+
+
+def _assert_equal_or_xfail(preset: str, bundle: dict, first: tuple[str, np.ndarray], got: np.ndarray) -> None:
+    """A1 (strengthened 11-09): equal passes. On a mismatch the reference runs up to 3 more times; if any run differs
+    from the first (thread-ordered forest sums, T10b, or a wall-clock decision), the case is XFAIL and never a pass.
+    Only a perfectly repeatable reference makes the mismatch an engine defect."""
+    route, ref = first
+    if got.shape == ref.shape and np.array_equal(got, ref):
+        return
+    for _ in range(3):
+        route2, ref2 = _first_frozen(preset, bundle)
+        if route2 != route or ref2.shape != ref.shape or not np.array_equal(ref, ref2):
+            pytest.xfail("A1: reference not repeatable (max |delta| "
+                         f"{np.max(np.abs(ref - ref2)) if ref2.shape == ref.shape else 'shape'})")
+    raise AssertionError(("API differs from a repeatable reference",
+                          float(np.max(np.abs(got - ref))) if got.shape == ref.shape else "shape"))
 
 
 # 1. Parity ---------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("threads", [1, 2])
 @pytest.mark.parametrize("preset", sorted(ARMS))
 @pytest.mark.parametrize("kind,n", CASES)
-def test_parity_fit_then_predict(preset: str, kind: str, n: int) -> None:
+def test_parity_fit_then_predict(preset: str, kind: str, n: int, threads: int) -> None:
     """fit on the train part (the run also predicts the eval batch, as the frozen arm did), then predict the eval
-    part: bitwise equal to run_bundle on the same bundle, with the bundle's task type and metric inferred."""
-    table, train, evals = _frames(kind, n)
-    frozen = _repeatable_frozen(preset, _bundle(preset, table))
+    part: bitwise equal to run_bundle on the same bundle, with the bundle's task type and metric inferred. Run at
+    threads=1 (A4) and threads=2."""
+    table, train, evals = _frames(kind, n, threads=threads)
+    first = _first_frozen(preset, _bundle(preset, table))
     p = _fit(preset, table, train, evals)
     assert (p.problem_type, p.eval_metric) == (table["task_type"], table["metric_id"])
     assert p.fit_summary()["class_order"] == table["class_order"]
-    assert np.array_equal(_api_predictions(p, evals), frozen), (preset, kind, n)
+    _assert_equal_or_xfail(preset, _bundle(preset, table), first, _api_predictions(p, evals))
 
 
 def test_parity_probe_fit_characterisation() -> None:
     """CHARACTERISATION (transductive items T4-T6): fit with the default one-row probe instead of the eval batch.
     Equal to run_bundle when no eval-size rule or deadline binds; otherwise XFAIL with the difference."""
     table, train, evals = _frames("binary", 600)
-    frozen = _repeatable_frozen("best_cpu", _bundle("best_cpu", table))
+    frozen = _first_frozen("best_cpu", _bundle("best_cpu", table))[1]
     p = _fit("best_cpu", table, train, None)
     got = _api_predictions(p, evals)
     if not np.array_equal(got, frozen):
@@ -279,6 +292,6 @@ def test_presets_alone(preset: str) -> None:
     """A3: fit with the preset's own options (no option blocks passed) equals run_bundle on a bundle that carries
     no option blocks either (the preset fills them in)."""
     table, train, evals = _frames("binary", 600)
-    frozen = _repeatable_frozen(preset, _bundle(preset, table, with_options=False))
+    first = _first_frozen(preset, _bundle(preset, table, with_options=False))
     p = _fit(preset, table, train, evals, options={})
-    assert np.array_equal(_api_predictions(p, evals), frozen)
+    _assert_equal_or_xfail(preset, _bundle(preset, table, with_options=False), first, _api_predictions(p, evals))
