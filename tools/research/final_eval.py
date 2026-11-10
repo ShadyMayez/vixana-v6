@@ -27,7 +27,8 @@ OPTIONS = DOCS / "final_eval_options.json"
 ORDER_SEED = 20261105
 GATE_GIB = 9.0
 MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer B4)
-GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw"}
+GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw",
+               "vixana_next_g"}  # compressed cycle (added 2026-11-10, after the final evaluation)
 SYSTEMS = ["vixana_g1_2@final", "vixana_core_v5_7_1", "autogluon163", "autogluon163@raw", "autogluon163gpu",
            "autogluon163gpu@raw"]
 # Amendment 6: binding metric and resolved positive class of the 14 reserve tasks.
@@ -175,7 +176,7 @@ def prepare(spec: dict) -> dict:
         _, specs = _specs([f"gen:{did}"])
         data = load_dev(did, specs.get(did))
         tr, te = _drop_missing(folds(data)[:1], data)[f]
-    options = json.loads(OPTIONS.read_text())
+    options = json.loads(Path(spec.get("options_file") or OPTIONS).read_text())  # compressed cycle: own options file
     options = {**options, "framework_budget": spec["budget"]}
     run_dir = REPO / "artifacts" / "research_runs" / spec["label"] / f"dev_{did}" / f"fold{f}" / system
     run_dir.mkdir(parents=True, exist_ok=True)

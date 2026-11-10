@@ -38,13 +38,15 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
                     "vixana_core_v5_1": "VIXANA_CORE_V5", "vixana_core_v5_2": "VIXANA_CORE_V5", "vixana_core_v5_3": "VIXANA_CORE_V5", "vixana_core_v5_4": "VIXANA_CORE_V5", "vixana_core_v5_5": "VIXANA_CORE_V5", "vixana_core_v5_5_1": "VIXANA_CORE_V5", "vixana_core_v5_6": "VIXANA_CORE_V5",
                     "flaml270": "FLAML", "h2o": "H2O_AUTOML", "lightautoml": "LIGHTAUTOML", "mljar": "MLJAR",
                     # G1 pairs with V5.7: same slot seeds, so G1 vs V5.7 compares like with like
-                    "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON"}
+                    "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON",
+                    "vixana_next_g": "VIXANA_CORE_V5_7", "vixana_next_cpu": "VIXANA_CORE_V5_7"}  # compressed cycle: frozen arms' slot seeds
 INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" / "python",
                 "autogluon163": REPO / "artifacts" / "venvs" / "autogluon163" / "bin" / "python",
                 **{s: REPO / "artifacts" / "venvs" / s / "bin" / "python" for s in ("flaml270", "h2o", "lightautoml", "mljar")},
                 "vixana_g1": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "vixana_g1_1": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "vixana_g1_2": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
+                "vixana_next_g": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",  # compressed cycle
                 "vixana_g1_3": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "autogluon163gpu": REPO / "artifacts" / "venvs" / "autogluon163gpu" / "bin" / "python"}
 # H2O talks to its own JVM over loopback: root-mapped namespace so lo can be brought up (still no outside network).

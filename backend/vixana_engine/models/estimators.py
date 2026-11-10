@@ -239,7 +239,7 @@ def build_estimator(family: str, params: Mapping[str, Any], task_type: str, metr
         else:
             pre = _estimator("linear", task_type, metric_id, k, seed, threads, n_rows, None).steps[0][1]
         return _TorchMLP(pre, regression, metric_id, k, seed, threads, iterations,
-                         **{p: params[p] for p in ("width", "dropout", "lr", "style", "members", "batch") if p in params})
+                         **{p: params[p] for p in ("width", "dropout", "lr", "style", "members", "batch", "scaled_batch") if p in params})
     if family == "knn":
         from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
         est = _estimator("linear", task_type, metric_id, k, seed, threads, n_rows, iterations)

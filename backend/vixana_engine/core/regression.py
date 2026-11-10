@@ -25,6 +25,7 @@ from ..config import Candidate, CoreResult, RegressionConfig
 from ..encoding import HGB_MAX_LEVELS, _frame, _plumb, prepare, target_encode
 from ..ensemble import _apply_temperature, _caruana, _temperature
 from ..lanes.gpu import GpuLane, lane_seconds
+from .. import levers
 from ..metrics import _Metric
 from ..models.estimators import _fit3, _pred3, build_estimator
 from .common import (
@@ -109,6 +110,13 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
     extras += list(config.portfolio)
     if multiclass_focus:
         extras = [i for i in extras if i["family"] not in MULTICLASS_DROP]
+    if config.mlp_scaled_batch:  # queued network fix (levers.py): batch from the row count
+        extras = [dict(i, params={**i["params"], "scaled_batch": True})
+                  if i["family"] == "mlp" and "batch" not in i["params"] else i for i in extras]
+    prep_names: set[str] = set()
+    if config.prep_members and n >= config.prep_min_rows:  # A2: prep feature member
+        extras.append({"name": "lightgbm~prep", "family": "lightgbm", "params": {}})
+        prep_names.add("lightgbm~prep")
     for item in extras:
         specs[item["name"]] = (item["family"], dict(item["params"]), item.get("surrogate", config.surrogate_loss))
     fam = {name: _plumb(f) for name, (f, _, _) in specs.items()}
@@ -133,6 +141,8 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
             return Xr, parts
         Xr = X if rows is None else X.iloc[rows]
         parts = [X.iloc[o] if isinstance(o, np.ndarray) else o for o in others]
+        if name in prep_names:  # A2: features fitted on these rows only
+            return levers.augment(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
         if config.hgb_target_encoding and not config.feature_prep and specs[name][0] == "hist_gradient_boosting":
             return target_encode([Xr] + parts, y_fit if rows is None else y_fit[rows], k, regression, seed,
                                  HGB_MAX_LEVELS)
@@ -175,6 +185,8 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
             cv_deadline = time.perf_counter() + config.cv_fraction * (deadline - time.perf_counter())
     phase_start = time.perf_counter()
 
+    lead: dict[str, Any] = {"oof": None, "score": None}  # P3a: best completed level-1 candidate so far
+
     def cv_pass(name: str, fold_set: list, stop: float) -> tuple[np.ndarray, np.ndarray, float, list]:
         """One CV pass; per-fold wall cap shares ``stop`` over the remaining folds. Original target scale."""
         pred, test_sum, used, slowest = np.zeros((n, k)), np.zeros((len(X_eval), k)), [], 0.0
@@ -191,6 +203,13 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
             pred[va] = inv(_pred3(fam[name], est, X_va, regression, k))
             test_sum += inv(_pred3(fam[name], est, X_te, regression, k))
             slowest = max(slowest, time.perf_counter() - fs)
+            if config.early_stop_tol > 0 and n >= config.early_stop_min_rows and lead["oof"] is not None \
+                    and fold_set is folds and name not in stacked \
+                    and i + 1 >= levers.EARLY_MIN_FOLDS and i < len(fold_set) - 1:
+                done_rows = np.concatenate([v for _, v in fold_set[:i + 1]])
+                part, ref = metric(y[done_rows], pred[done_rows]), metric(y[done_rows], lead["oof"][done_rows])
+                if levers.trails(metric, part, ref, config.early_stop_tol):
+                    raise levers.EarlyStopped(f"after {i + 1} folds: {part:.5g} vs best {ref:.5g}")
             limit = cv_deadline if stop <= cv_deadline else stop
             if time.perf_counter() > limit and i < len(fold_set) - 1:
                 raise TimeoutError("CV phase budget reached")
@@ -213,6 +232,8 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
             its = [u for u in used if u]
             cand.iterations = int(np.median(its) * (1.0 + 1.0 / cv_folds if use_cv else 1.1)) if its else None
             cand.status, cand.cv_repeats = "COMPLETED", 1
+            if cand.learner not in stacked and (lead["score"] is None or metric.better(cand.score, lead["score"])):
+                lead["oof"], lead["score"] = pred, cand.score
         except Exception as exc:
             cand.status, cand.failure = "FAILED", f"{type(exc).__name__}: {exc}"[:300]
         cand.seconds = time.perf_counter() - start
@@ -365,6 +386,37 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
                 except Exception as exc:
                     notes.append(f"repeat_cv {cand.learner}: {type(exc).__name__}"[:120])
 
+    if config.fill_budget and use_cv and done and config.time_budget_seconds:  # P1: fill the budget
+        fill_stop = min(t0 + config.fill_end * config.time_budget_seconds,
+                        deadline - _reserve(done, 1.25 if config.refit else 0.0))
+        added = 0
+        for r in range(max(c.cv_repeats for c in done) + 1, config.fill_max_repeats + 1):
+            progressed = False
+            folds_r = split(seed + 7919 * (r - 1))
+            for cand in sorted(done, key=lambda c: (-c.score if metric.higher else c.score, rank[c.learner])):
+                if cand.cv_repeats != r - 1 or cand.learner in stacked or cand.learner in external or \
+                        (config.neural_folds and fam[cand.learner] == "mlp"):
+                    continue
+                if time.perf_counter() + 1.2 * cand.fold_seconds * len(folds_r) > fill_stop:
+                    continue
+                try:
+                    start = time.perf_counter()
+                    pred_r, test_r, _, _ = cv_pass(cand.learner, folds_r, fill_stop)
+                    w = 1.0 / r
+                    oof[cand.learner] = (1 - w) * oof[cand.learner] + w * pred_r
+                    bag[cand.learner] = (1 - w) * bag[cand.learner] + w * test_r
+                    cand.score = metric(y[sel], oof[cand.learner][sel])
+                    cand.cv_repeats = r
+                    cand.seconds += time.perf_counter() - start
+                    progressed, added = True, added + 1
+                except Exception as exc:
+                    notes.append(f"fill {cand.learner}: {type(exc).__name__}"[:120])
+            if not progressed:
+                break
+        notes.append(f"fill: {added} extra CV passes, max repeats {max(c.cv_repeats for c in done)}, "
+                     f"{time.perf_counter() - t0:.0f}s of {config.time_budget_seconds:.0f}s")
+        deadline = min(deadline, t0 + config.time_budget_seconds)  # refits and seeds end by the raw budget
+
     if not done:
         return CoreResult(EXECUTION_CLASS, CORE_G1_REGRESSION_IDENTITY, asdict(config), seed, "cv" if use_cv else "holdout",
                              cands, {}, None, None, None, tuple(eval_row_ids), None, time.perf_counter() - t0, 0,
@@ -378,7 +430,10 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
                 member_t[c.learner] = t
                 oos[c.learner] = _apply_temperature(oos[c.learner], t)
     best = sorted(done, key=lambda c: (-c.score if metric.higher else c.score, rank[c.learner]))[0]
-    if len(done) > 1:
+    if len(done) > 1 and config.xfit_select_rows and n < config.xfit_select_rows:  # P4
+        weights, ens, xnote = levers.xfit_select(oos, y[sel], metric, config.ensemble_rounds, regression, seed)
+        notes.append(xnote)
+    elif len(done) > 1:
         weights, ens = _caruana(oos, y[sel], metric, config.ensemble_rounds)
     else:
         weights, ens = {best.learner: 1.0}, best.score

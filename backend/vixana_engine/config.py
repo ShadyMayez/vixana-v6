@@ -130,6 +130,16 @@ class ClassificationConfig:
     gpu_estimators: int = 4                      # G1: ensemble members per FM prediction
     gpu_context_rows: int = 0                    # G1: context cap; 0 = by GPU memory
     gpu_max_features: int = 300                  # G1: columns above this are cut by LightGBM gain for the FMs
+    # compressed-cycle levers (levers.py; best_next presets). All off = the frozen run, unchanged.
+    fill_budget: bool = False                    # P1: repeated-CV bagging rounds until fill_end of the budget
+    fill_end: float = 0.85                       # P1: share of the core's own budget (no soft factor) to fill to
+    fill_max_repeats: int = 20                   # P1: at most this many CV repeats per member
+    early_stop_tol: float = 0.0                  # P3a: >0 = drop a level-1 candidate trailing the best by this share
+    early_stop_min_rows: int = 10000             # P3a: only on tables with at least this many training rows
+    xfit_select_rows: int = 0                    # P4: >0 = cross-fitted selector below this many training rows
+    mlp_scaled_batch: bool = False               # queued network fix: batch from the row count (16-256)
+    prep_members: bool = False                   # A2: prep feature members (LightGBM on fold-fitted features)
+    prep_min_rows: int = 1000                    # A2: only from this many training rows
 
 
 @dataclass(frozen=True)
@@ -177,3 +187,13 @@ class RegressionConfig:
     gpu_estimators: int = 4                      # G1: ensemble members per FM prediction
     gpu_context_rows: int = 0                    # G1: context cap; 0 = by GPU memory
     gpu_max_features: int = 300                  # G1: columns above this are cut by LightGBM gain for the FMs
+    # compressed-cycle levers (levers.py; best_next presets). All off = the frozen run, unchanged.
+    fill_budget: bool = False                    # P1: repeated-CV bagging rounds until fill_end of the budget
+    fill_end: float = 0.85                       # P1: share of the core's own budget (no soft factor) to fill to
+    fill_max_repeats: int = 20                   # P1: at most this many CV repeats per member
+    early_stop_tol: float = 0.0                  # P3a: >0 = drop a level-1 candidate trailing the best by this share
+    early_stop_min_rows: int = 10000             # P3a: only on tables with at least this many training rows
+    xfit_select_rows: int = 0                    # P4: >0 = cross-fitted selector below this many training rows
+    mlp_scaled_batch: bool = False               # queued network fix: batch from the row count (16-256)
+    prep_members: bool = False                   # A2: prep feature members (LightGBM on fold-fitted features)
+    prep_min_rows: int = 1000                    # A2: only from this many training rows

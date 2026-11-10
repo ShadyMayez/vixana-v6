@@ -213,11 +213,76 @@ def predict_stepdown(member: str, regression: bool, metric_id: str, k: int, Xc: 
                 raise
 
 
+GBM_MEMBERS = ("xgb_gpu", "cat_gpu")  # P2 (compressed cycle): GPU gradient boosting as a second lane worker
+GBM_ROUNDS, GBM_LR, GBM_DEPTH, GBM_PATIENCE, GBM_INNER = 3000, 0.05, 6, 50, 0.1  # the CPU XGBoost defaults
+
+
+def _gbm_fit_predict(member: str, regression: bool, metric_id: str, k: int, X: np.ndarray, y: np.ndarray,
+                     Xps: Sequence[np.ndarray], seed: int) -> list[np.ndarray]:
+    """One GPU GBM fit on ``X`` (early stopping on an inner 10% of these rows, never on the scored rows), then
+    predictions for each frame of ``Xps``."""
+    from sklearn.model_selection import train_test_split
+    idx = np.arange(len(y))
+    try:
+        tr, va = train_test_split(idx, test_size=GBM_INNER, random_state=seed % (2**31),
+                                  stratify=None if regression else y)
+    except ValueError:
+        tr, va = train_test_split(idx, test_size=GBM_INNER, random_state=seed % (2**31))
+    if member == "xgb_gpu":
+        import xgboost as xgb
+        if regression:
+            obj = "reg:absoluteerror" if metric_id == "mae" else "reg:squarederror"
+        else:
+            obj = "binary:logistic" if k == 2 else "multi:softprob"
+        m = (xgb.XGBRegressor if regression else xgb.XGBClassifier)(
+            n_estimators=GBM_ROUNDS, learning_rate=GBM_LR, max_depth=GBM_DEPTH, subsample=0.8, colsample_bytree=0.8,
+            tree_method="hist", device="cuda", objective=obj, early_stopping_rounds=GBM_PATIENCE, n_jobs=1,
+            random_state=seed % (2**31), verbosity=0)
+        m.fit(X[tr], y[tr], eval_set=[(X[va], y[va])], verbose=False)
+    else:
+        import catboost as cb
+        if regression:
+            m = cb.CatBoostRegressor(loss_function="MAE" if metric_id == "mae" else "RMSE", iterations=GBM_ROUNDS,
+                                     learning_rate=GBM_LR, depth=GBM_DEPTH, od_type="Iter", od_wait=GBM_PATIENCE,
+                                     task_type="GPU", thread_count=1, random_seed=seed % (2**31), verbose=0)
+        else:
+            m = cb.CatBoostClassifier(loss_function="Logloss" if k == 2 else "MultiClass", iterations=GBM_ROUNDS,
+                                      learning_rate=GBM_LR, depth=GBM_DEPTH, od_type="Iter", od_wait=GBM_PATIENCE,
+                                      task_type="GPU", thread_count=1, random_seed=seed % (2**31), verbose=0)
+        m.fit(X[tr], y[tr], eval_set=(X[va], y[va]))
+    out = []
+    for Z in Xps:
+        if regression:
+            out.append(np.asarray(m.predict(Z), dtype=float).reshape(-1, 1))
+        else:
+            proba, cols = np.zeros((len(Z), k)), [int(c) for c in m.classes_]
+            proba[:, cols] = m.predict_proba(Z)
+            proba = np.clip(proba, PROBA_FLOOR, None)
+            out.append(proba / proba.sum(axis=1, keepdims=True))
+    return out
+
+
+def gbm_oof(member: str, regression: bool, metric_id: str, k: int, X: np.ndarray, y: np.ndarray,
+            X_eval: np.ndarray, folds: Sequence[tuple[np.ndarray, np.ndarray]], seed: int,
+            stop_at: float) -> tuple[np.ndarray, np.ndarray]:
+    """P2: out-of-fold predictions on the core's folds; test = the mean of the fold models (bagging)."""
+    oof = np.zeros((len(y), 1 if regression else k))
+    test = np.zeros((len(X_eval), 1 if regression else k))
+    for tr, va in folds:
+        if time.time() > stop_at:
+            raise TimeoutError("GPU lane deadline")
+        pv, pt = _gbm_fit_predict(member, regression, metric_id, k, X[tr], y[tr], [X[va], X_eval], seed)
+        oof[va], test = pv, test + pt / len(folds)
+    return oof, test
+
+
 def member_oof(member: str, regression: bool, metric_id: str, k: int, X: np.ndarray, y: np.ndarray,
                X_eval: np.ndarray, folds: Sequence[tuple[np.ndarray, np.ndarray]], cat_idx: list[int],
                estimators: int, seed: int, rows: int, stop_at: float,
                notes: list[str]) -> tuple[np.ndarray, np.ndarray]:
     """Out-of-fold predictions on ``folds`` and test predictions with all training rows as context."""
+    if member in GBM_MEMBERS:
+        return gbm_oof(member, regression, metric_id, k, X, y, X_eval, folds, seed, stop_at)
     oof = np.zeros((len(y), 1 if regression else k))
     for tr, va in folds:
         oof[va] = predict_stepdown(member, regression, metric_id, k, X[tr], y[tr], X[va], cat_idx, estimators,
@@ -254,7 +319,12 @@ def worker(q: Any, payload: dict) -> None:
             X, X_eval = X[:, cols], X_eval[:, cols]
             cat_idx = [int(np.searchsorted(cols, j)) for j in cat_idx if j in set(cols.tolist())]
             q.put(("note", f"gpu lane: {len(cols)} of {payload['X'].shape[1]} features (LightGBM gain)"))
-        for member in members:
+        fallback: dict[str, str] = {}  # A1: "kumo:medium>kumo:small" = try medium, on failure small
+        queue_ = list(members)
+        while queue_:
+            member = queue_.pop(0)
+            if ">" in member:
+                member, fallback[member.split(">", 1)[0]] = member.split(">", 1)[0], member.split(">", 1)[1]
             if member.startswith("nori") and not regression:
                 continue
             start, member_notes = time.time(), []
@@ -265,6 +335,9 @@ def worker(q: Any, payload: dict) -> None:
                 q.put(("member", member, oof, test, time.time() - start, member_notes))
             except Exception as exc:
                 q.put(("fail", member, f"{type(exc).__name__}: {exc}"[:200], time.time() - start, member_notes))
+                if member in fallback and time.time() < stop_at:
+                    queue_.insert(0, fallback[member])
+                    q.put(("note", f"gpu lane: {member} failed, trying {fallback[member]}"))
             finally:
                 torch.cuda.empty_cache()
             if time.time() > stop_at:

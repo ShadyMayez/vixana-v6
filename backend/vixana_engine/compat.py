@@ -130,8 +130,66 @@ def run_best_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _next_routes(bundle: dict[str, Any], key: str) -> tuple[dict[str, Any], list[str]]:
+    """Queued network fix: below ``nn_tabm_rows`` training rows the CV'd network is the TabM-style one (8 members),
+    in both routes; the scaled batch applies at every size (``mlp_scaled_batch`` in the route options)."""
+    routes, tags = copy.deepcopy(bundle.get(key, {})), []
+    if len(bundle["train_targets"]) < bundle.get("nn_tabm_rows", 0):
+        for route in ("classification", "regression"):
+            routes[route] = {**routes.get(route, {}), "neural_members": 8}
+        tags.append("tabm")
+    return routes, tags
+
+
+def run_next_cpu(bundle: dict[str, Any]) -> dict[str, Any]:
+    """CPU-next: ``best_cpu`` plus the levers (``presets.NEXT_LEVERS``) and the network fix."""
+    routes, tags = _next_routes(bundle, "core_v5_7")
+    out = run_best_cpu({**bundle, "core_v5_7": routes})
+    out["route"] = f"next({','.join(tags)}):" + out["route"]
+    return out
+
+
+def _kumo_member(bundle: dict[str, Any], gpu: dict[str, Any]) -> str:
+    """A1: Kumo-Medium (falling back to Small in the lane) when the table has at most ``kumo_medium_rows`` rows and
+    the guard's Small projection, doubled for Medium, fits the lane; else Small via the VRAM default."""
+    from .guards import KUMO_BASE_S, KUMO_CELL_S, LANE_MARGIN
+    n, p = len(bundle["train_targets"]), len(bundle["train_features"])
+    budget = bundle.get("framework_budget_seconds")
+    if not budget or n > bundle.get("kumo_medium_rows", 0):
+        return "kumo"
+    rows, cols = min(int(0.8 * n), gpu.get("gpu_context_rows") or 8000), min(p, gpu.get("gpu_max_features", 300))
+    fits = KUMO_BASE_S + 2.0 * KUMO_CELL_S * rows * cols <= LANE_MARGIN * gpu.get("gpu_share", 0.6) * budget
+    return "kumo:medium>kumo:small" if fits else "kumo"
+
+
+def run_next_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
+    """G-next: ``best_gpu``'s lane rules (TabICL below ``small_tabicl_rows``, the row guard, the small-data guard)
+    plus A1 (Kumo-Medium), P2 (GPU GBM members above ``gpu_gbm_rows``), the levers and the network fix."""
+    routes, tags = _next_routes(bundle, "core_g1")
+    gpu = dict(routes.get("gpu", {}))
+    n = len(bundle["train_targets"])
+    kumo = _kumo_member(bundle, gpu)
+    members = [kumo if m == "kumo" else m for m in gpu.get("gpu_members", ["kumo"])]
+    if kumo != "kumo":
+        tags.append("kumo_medium")
+    if n < bundle.get("small_tabicl_rows", 0):
+        members.append("tabicl")
+        tags.append("tabicl")
+    if bundle.get("gpu_gbm_rows") and n > bundle["gpu_gbm_rows"]:
+        members += ["xgb_gpu", "cat_gpu"]
+        tags.append("gpu_gbm")
+    gpu["gpu_members"] = members
+    gpu, guard = _lane_guard(bundle, gpu)
+    tags += [guard] if guard else []
+    routes["gpu"] = gpu
+    out = small_data_guard({**bundle, "core_g1": routes}, "core_g1", _run_gpu, "g1_1")
+    out["route"] = f"next({','.join(tags)}):" + out["route"]
+    return out
+
+
 FIT_STATE_KEY = "_vixana_fit_state"  # P2: bundle key through which api.fit collects the fitted state
-ARMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {"best_gpu": run_best_gpu, "best_cpu": run_best_cpu}
+ARMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {"best_gpu": run_best_gpu, "best_cpu": run_best_cpu,
+                                                         "next_gpu": run_next_gpu, "next_cpu": run_next_cpu}
 
 
 def run_bundle(preset: str, bundle: dict[str, Any]) -> dict[str, Any]:

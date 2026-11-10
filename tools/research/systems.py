@@ -1269,6 +1269,8 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "vixana_core_v5_8": run_vixana_core_v5_8,
     "vixana_t12": run_vixana_t12,
     "vixana_g1": run_vixana_g1,
+    "vixana_next_g": lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("next_gpu", b),
+    "vixana_next_cpu": lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("next_cpu", b),
     "tuned_rf": run_tuned_rf,
     "flaml": run_flaml,
     "autogluon": run_autogluon,

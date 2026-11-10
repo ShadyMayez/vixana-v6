@@ -22,11 +22,12 @@ class _TorchMLP:
 
     def __init__(self, pre: Any, regression: bool, metric_id: str, k: int, seed: int, threads: int,
                  epochs: int | None, width: int = 256, dropout: float = 0.1, lr: float = 2e-3,
-                 style: str = "plain", members: int = TABM_MEMBERS, batch: int = 256):
+                 style: str = "plain", members: int = TABM_MEMBERS, batch: int = 256, scaled_batch: bool = False):
         self.pre, self.regression, self.metric_id, self.k = pre, regression, metric_id, k
         self.seed, self.threads, self.epochs = seed, threads, epochs
         self.width, self.dropout, self.lr, self.style = width, dropout, lr, style
         self.members, self.batch = members, batch
+        self.scaled_batch = scaled_batch  # queued network fix: batch from the row count (V5.7.2 rule, at the root)
         self.classes_ = np.arange(k)
 
     def _net(self, d: int) -> Any:
@@ -43,6 +44,9 @@ class _TorchMLP:
         from sklearn.model_selection import train_test_split
         torch.set_num_threads(self.threads)
         torch.manual_seed(self.seed % (2**31))
+        if self.scaled_batch and self.batch == 256:  # about 16 steps per epoch, 16 to 256 rows per batch
+            rows = int(len(y) * (0.9 if early and self.epochs is None else 1.0))
+            self.batch = int(min(256, max(16, rows // 16)))
         Z = np.asarray(self.pre.fit_transform(X), dtype=np.float32)
         if self.regression:
             self.mu, self.sd = float(np.mean(y)), float(np.std(y) or 1.0)

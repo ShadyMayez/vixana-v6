@@ -155,3 +155,37 @@ PRESETS: dict[str, dict[str, Any]] = {
   "small_prior": 1
  },
 }
+
+
+# ------------------------------------------------------------------ compressed cycle (compressed_cycle_levers.md)
+# G-next / CPU-next: the frozen arms plus the seven levers, opt-in only ("best_next"). The frozen presets above are
+# unchanged; these are built from them, so every unlisted option is the frozen value.
+NEXT_LEVERS: dict[str, Any] = {
+    "fill_budget": True,       # P1
+    "fill_end": 0.85,          # P1
+    "early_stop_tol": 0.10,    # P3a (forgiving: 10% relative)
+    "early_stop_min_rows": 10000,  # P3a: large tables only
+    "xfit_select_rows": 1000,  # P4
+    "mlp_scaled_batch": True,  # queued network fix
+    "prep_members": True,      # A2
+    "prep_min_rows": 1000,     # A2
+}
+
+
+def _next(frozen: str, key: str, extra: dict[str, Any]) -> dict[str, Any]:
+    import copy
+    out = copy.deepcopy(PRESETS[frozen])
+    for route in ("classification", "regression"):
+        out[key][route] = {**out[key][route], **NEXT_LEVERS}
+    out.update(extra)
+    return out
+
+
+PRESETS["next_gpu"] = _next("best_gpu", "core_g1", {
+    "small_tabicl_rows": 1000,   # queued: lane TabICLv2 below 1,000 training rows
+    "nn_tabm_rows": 5000,        # queued network fix: TabM-style net below 5,000 training rows
+    "kumo_medium_rows": 5000,    # A1: Kumo-Medium (falls back to Small) up to 5,000 rows, if projected to fit
+    "gpu_gbm_rows": 10000,       # P2: GPU XGBoost and CatBoost lane members above 10,000 rows
+})
+PRESETS["next_gpu"]["core_g1"]["gpu"] = {**PRESETS["next_gpu"]["core_g1"]["gpu"], "gpu_share": 0.7}  # P2
+PRESETS["next_cpu"] = _next("best_cpu", "core_v5_7", {"nn_tabm_rows": 5000})
