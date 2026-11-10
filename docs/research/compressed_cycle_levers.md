@@ -155,10 +155,44 @@ The run took 2026-11-10 10:28-10:52, 23 min 51 s, with Python 3.14.10, CUDA hidd
 - **GPU lane re-run** (`test_gpu_lane_exercised_and_equal`, full profile, 300 s, threads=1, gpu venv; log
   `gpu_lane_levers_*.log`): **3 passed**. The rewritten member loop leaves the frozen lane bit-identical, with a
   completed gpu~ member asserted on all 3 tables.
-- The rest of the full profile (22 cases) was not re-run. Its paths changed only behind default-off flags.
+- **Full profile re-run** (reviewer condition 1; 2026-11-10 11:04-11:13; log `full_parity_levers_1110-1104.log`;
+  CUDA hidden): **21 passed, 1 XFAIL, 0 failed.**
+  - The XFAIL is `multiclass-600-best_gpu` at threads=2. The frozen arm differs from itself by up to 6.47e-14, so it
+    is not repeatable, and the engine differs from it by 4.05e-13.
+  - The engine's difference is larger than the frozen self-difference seen in those runs. Under the registered rule
+    (§12-13) this is XFAIL, never a pass. It is noted here explicitly.
+  - The same case at threads=1 passed bit-identical.
+- **The cycle's frozen arms do not run the engine.** `vixana_g1_2@final` and `vixana_core_v5_7_1` run
+  `tools/research/systems.py` → `backend/automl/v6` research cores and `research_gpu_lane`. `git diff 9712ab2
+  7d300cd -- backend/automl` is empty. The parity tests tie the engine to those arms. They are not a precondition
+  for the frozen arms' own code, which is unchanged.
 
 **Harness smoke** (dev table Stage S 40705, fold 0, 300 s, `fe.run_cells`, label `cycle_harness_smoke`, scores
 unused): `vixana_next_g` and `vixana_next_cpu` both passed and were valid, at 258 s wall each.
 - The routes were `next(tabm,kumo_medium,tabicl)` and `next(tabm)`.
 - Fill ran to 255 s of 300 s.
 - The slot seed equals the frozen arms' (4102845572).
+
+## 10. Code identity and freeze (reviewer condition 2)
+
+- `compressed_cycle.py register-code` writes `docs/research/compressed_cycle_code.json` once, with HEAD and the git
+  tree ids of `backend/` and `tools/`.
+- `cycle` runs the 168 cells one at a time through `fe.run_cells`, which is unchanged. Before each cell it refuses to
+  start if `backend/` or `tools/` has uncommitted or untracked changes, or if either tree differs from the
+  registered one. It writes the identity it checked to `artifacts/research_runs/compressed_cycle/code_identity/`.
+- **The levers are frozen from the registration.** If a reserve result leads to any change in a lever setting, that
+  is a new version and needs its own fresh benchmark. The sealed 30-task set is read once, with the code as
+  registered.
+
+## 11. Decision report (reviewer condition 3)
+
+`decide` reports, per line:
+- the owner's rule against the frozen arm of the same window;
+- the noise floor beside it: the median |run 2 vs run 1| of that frozen arm, per task;
+- the verdict "not distinguishable from noise" when the median gain is not above that floor, even if +1% / 10 of 14
+  passes.
+
+It also reports:
+- the time rule per arm, new and frozen, with the over-1.2 × failure rule applied to **both** arms;
+- a descriptive split of the gain by lever coverage group: P3a/P2 tasks, A1 tasks and the rest. No lever is
+  credited.

@@ -12,7 +12,8 @@ Amendment 3: the interleaved cycle run (14 reserve tasks x folds 0-2 x 4 arms = 
 
     python3.14 -m tools.research.compressed_cycle options    # writes compressed_cycle_options.json
     python3.14 -m tools.research.compressed_cycle plan       # lists the 168 cells in run order
-    python3.14 -m tools.research.compressed_cycle cycle      # runs them (serial, resumable)
+    python3.14 -m tools.research.compressed_cycle register-code  # records HEAD + backend/tools trees (once)
+    python3.14 -m tools.research.compressed_cycle cycle      # runs them (serial, resumable, registered clean code only)
     python3.14 -m tools.research.compressed_cycle decide     # the owner's rule per line, time rule, noise floor
 """
 from __future__ import annotations
@@ -84,6 +85,56 @@ LARGE_GAIN = {"median": 0.01, "wins": 10}  # owner, 11-06: "+1% median, 10/14 wi
 TIME_MAX, TIME_MEDIAN = 1.2, 1.05  # Amendment 1.2: max wall <= 1.2 x budget, median <= 1.05 x; over 1.2 x is a loss
 
 
+CODE_RECORD = fe.DOCS / "compressed_cycle_code.json"
+CODE_DIRS = ("backend", "tools")
+# Reviewer condition 2: groups for the descriptive split by lever coverage (compressed_cycle_levers.md §7)
+GROUPS = {"P3a/P2 (>=10k train rows)": {44125, 1046, 45043, 45035, 23512, 45038},
+          "A1 Kumo-Medium (G only)": {470, 1479, 23380, 45039, 60}}
+
+
+def _git(*args: str) -> str:
+    import subprocess
+    return subprocess.run(["git", *args], cwd=fe.REPO, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def code_identity() -> dict:
+    """HEAD, the tree ids of backend/ and tools/, and whether either has uncommitted or untracked changes."""
+    return {"head": _git("rev-parse", "HEAD"), "trees": {d: _git("rev-parse", f"HEAD:{d}") for d in CODE_DIRS},
+            "dirty": bool(_git("status", "--porcelain", "--", *CODE_DIRS))}
+
+
+def register_code() -> None:
+    """Reviewer condition 2: the code the cycle runs, registered once; the levers are frozen from here."""
+    if CODE_RECORD.exists():
+        raise SystemExit(f"{CODE_RECORD} exists: the cycle's code is registered once")
+    ident = code_identity()
+    if ident["dirty"]:
+        raise SystemExit("backend/ or tools/ has uncommitted changes")
+    CODE_RECORD.write_text(json.dumps({**ident, "registered": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
+                                       "rule": "every cell runs on these backend/ and tools/ trees, clean; the levers "
+                                               "are frozen; any lever change after a reserve result is a new version "
+                                               "that needs its own fresh benchmark"}, indent=1))
+    print(json.dumps(ident))
+
+
+def run_cycle() -> None:
+    """The 168 cells one at a time (fe.run_cells, unchanged), each only on the registered, clean code; the code
+    identity is written beside each cell's record."""
+    reg = json.loads(CODE_RECORD.read_text())
+    root = fe.REPO / "artifacts" / "research_runs" / CYCLE_LABEL
+    ident_root = root / "code_identity"
+    ident_root.mkdir(parents=True, exist_ok=True)
+    for spec in cycle_specs():
+        name = f"dev_{spec['did']}_fold{spec['fold']}__{spec['system']}.json"
+        if (root / "cell_env" / name).exists():
+            continue
+        ident = code_identity()
+        if ident["dirty"] or ident["trees"] != reg["trees"]:
+            raise SystemExit(f"code identity differs from the registered code: {ident}")
+        (ident_root / name).write_text(json.dumps({**ident, "started": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z")}))
+        fe.run_cells([spec], CYCLE_LABEL)
+
+
 def write_options() -> None:
     from backend.vixana_engine.presets import PRESETS
     final = json.loads(fe.OPTIONS.read_text())
@@ -133,15 +184,16 @@ def decide() -> dict:
         return x
 
     for new, old, title in LINES:
-        rows, rel, walls, fails, limited, unfinished = [], [], [], {new: 0, old: 0}, [], []
+        rows, rel, walls, walls_old, fails, limited, unfinished = [], [], [], [], {new: 0, old: 0}, [], []
         for t in fe.tasks():
             if t["part"] != "reserve":
                 continue
             hi = t["spec"][0] == "roc_auc"
             xs, ys = [], []
             for f in t["folds"]:
-                x, y = score(root, t["did"], f, new, True), score(root, t["did"], f, old, False)
+                x, y = score(root, t["did"], f, new, True), score(root, t["did"], f, old, True)
                 walls.append(_wall(root, t["did"], f, new))
+                walls_old.append(_wall(root, t["did"], f, old))
                 if "unfinished" in (x, y):
                     unfinished.append((t["did"], f))
                     continue
@@ -170,6 +222,20 @@ def decide() -> dict:
         med = float(np.median(r_)) if len(r_) else float("nan")
         w = [v for v in walls if v is not None]
         time_ok = bool(w) and max(w) <= TIME_MAX * budget and float(np.median(w)) <= TIME_MEDIAN * budget
+
+        def tstats(ws):
+            ws = [v for v in ws if v is not None]
+            return {"max_s": max(ws) if ws else None, "median_s": float(np.median(ws)) if ws else None,
+                    "over_1_05": sum(v > TIME_MEDIAN * budget for v in ws),
+                    "over_1_2": sum(v > TIME_MAX * budget for v in ws),
+                    "time_rule": bool(ws) and max(ws) <= TIME_MAX * budget and float(np.median(ws)) <= TIME_MEDIAN * budget}
+
+        groups = {}
+        for gname, ids in {**GROUPS, "rest": None}.items():
+            sel = [r_row["gain"] for r_row in rows if (r_row["did"] in ids if ids is not None else
+                                                       all(r_row["did"] not in g for g in GROUPS.values()))]
+            groups[gname] = {"tasks": len(sel), "won": sum(v > 1e-12 for v in sel), "lost": sum(v < -1e-12 for v in sel),
+                             "median_gain": float(np.median(sel)) if sel else None}
         out["lines"].append({
             "line": title, "new": new, "frozen": old, "tasks": len(r_), "won": won, "lost": lost,
             "tied": len(r_) - won - lost, "median_gain": med, "mean_gain": float(np.mean(r_)) if len(r_) else None,
@@ -177,7 +243,8 @@ def decide() -> dict:
             "wall_max_s": max(w) if w else None, "wall_median_s": float(np.median(w)) if w else None,
             "over_1_05": sum(v > TIME_MEDIAN * budget for v in w), "time_rule": time_ok,
             "large_gain": len(r_) == 14 and not unfinished and med >= LARGE_GAIN["median"] and won >= LARGE_GAIN["wins"],
-            "rows": rows})
+            "time_new": tstats(walls), "time_frozen": tstats(walls_old),
+            "by_coverage_group_descriptive_only": groups, "rows": rows})
     for arm in ("vixana_g1_2@final", "vixana_core_v5_7_1"):
         per = []
         for t in fe.tasks():
@@ -192,6 +259,14 @@ def decide() -> dict:
             per.append({"did": t["did"], "run2_vs_run1": ((x - y) / abs(y) if hi else (y - x) / abs(y)) if y else 0.0})
         out["noise_floor"][arm] = {"tasks": len(per), "max_abs": max((abs(p["run2_vs_run1"]) for p in per), default=None),
                                    "rows": per}
+    for ln in out["lines"]:  # reviewer condition 3: the gain beside the frozen arm's own run-to-run noise
+        nf = out["noise_floor"][ln["frozen"]]
+        floor = float(np.median([abs(r_["run2_vs_run1"]) for r_ in nf["rows"]])) if nf["rows"] else None
+        ln["noise_floor_median_abs"] = floor
+        ln["distinguishable_from_noise"] = floor is not None and ln["median_gain"] > floor
+        ln["verdict"] = ("large gain" if ln["large_gain"] and ln["distinguishable_from_noise"] else
+                         "passes +1%/10-of-14 but not distinguishable from noise" if ln["large_gain"] else
+                         "not a large gain")
     return out
 
 
@@ -209,8 +284,11 @@ def main() -> int:
             print(f"{i:3d} {sp['did']:6d} fold{sp['fold']} {sp['system']}")
         print(f"{len(specs)} cells")
         return 0
+    if cmd == "register-code":
+        register_code()
+        return 0
     if cmd == "cycle":
-        fe.run_cells(cycle_specs(), CYCLE_LABEL)
+        run_cycle()
         return 0
     if cmd == "decide":
         res = decide()
