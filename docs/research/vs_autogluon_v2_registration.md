@@ -153,3 +153,77 @@ running. Its log is `artifacts/research_runs/vs_autogluon_v2_draw/draw.log`.
   classification tables on OpenML.
 
 The manifest is not rewritten. Any fill is a separate, registered supplement (Amendment 1, §7).
+
+## 7. Amendment 1: separate fill draw (reviewer, 2026-11-10; registered before the fill draw runs)
+
+Draw 1 left 7 classification slots empty (§6). The reviewer chose option A, with 5 conditions, over option B (keep
+23 tasks). Under B, a 6-task M stratum with a 20% stop rule would let one machine-limited task nearly decide the
+stratum. A keeps the registered 10/10/10 design and the stop rule the owner already knows.
+
+### 1. Rule
+
+- **One separate fill draw**, `python3.14 -m tools.research.vs_ag_v2 fill`, **regression only, in the short
+  strata**: M gets 4 tables, L gets 3.
+- **Seed 20261112.** This is a new, independent draw. It is **not** a continuation of draw 1, because draw 1's
+  order cannot be replayed exactly: the OpenML listing and the local cache have both changed since.
+- **Rules: those of §2**, applied by the same code (`_eligible`, `_check_target`, `gen_suite.audit`, `load_dev`):
+  - the same size, class and target rules;
+  - **any copy-audit flag, COPY or REVIEW, drops the candidate**.
+- **Exclusion: the §2 union, recomputed when the fill runs.** It now also covers the following, since their ids
+  are in `docs/research/*.json` and in the cache:
+  - the 23 tasks of `vs_autogluon_v2.json`;
+  - draw 1's 158 rejected candidates.
+- **Splits:** the fill tasks are split with the benchmark's split seed 20261111, the same as the main tasks.
+- **Pool sizes:** before drawing, the fill prints and records the regression pool size of M and of L. If either
+  pool is smaller than the 171 and 149 seen in draw 1, the record says so.
+
+### 2. Order
+
+1. Commit this amendment text and its sha.
+2. Run the fill draw once.
+3. Record the fill manifest sha in §8.
+4. Commit, then send both shas to the reviewer.
+
+**No redraw for any reason.** If the pool gives fewer than 7 tables, the set keeps what it gave and there is no
+second top-up.
+
+### 3. Files
+
+- `vs_autogluon_v2.json` stays byte-identical, sha `2ee6376c…`. The fill code refuses to run otherwise.
+- The fill writes `vs_autogluon_v2_fill.json`, which carries its own sha.
+- The seal covers both files.
+- The analysis reads their union. Every task is labelled `part: "main"` (draw 1) or `part: "fill"`.
+
+The `part` field appears only in the fill file. Draw 1's tasks have no field and are "main" by file.
+
+### 4. Claim wording (replaces §5's)
+
+- **Primary analysis: one pooled test across task types.** The per-task relative difference is unitless.
+- The per-stratum gates of §5 are unchanged.
+- **Wording:** "On 30 OpenML tasks never used in Vixana's development, 14 classification and 16 regression, with up
+  to 100,000 rows, at a 300 s budget with 2 CPUs and a 4 GB GPU, Vixana <line> won W, lost L and tied T against
+  AutoGluon 1.6.3 <preset> (median relative difference X%, Wilcoxon p = P, n = N)."
+- **Reporting by type:** classification and regression are reported separately, as **descriptive only**. No claim
+  is made per type.
+- **The paper must state:** "The unseen mid-size and large classification pool on OpenML was exhausted after the
+  copy audit. This is why the mix leans to regression."
+
+If the fill falls short, the counts in this wording are the actual ones.
+
+### 5. Stop rule
+
+- The rule stays ">2 of 10 machine-limited per stratum", unchanged.
+- If the fill falls short, the rule for the short stratum only is ">20% of the stratum, rounded up". It is written
+  into §8 before any cell runs.
+
+### 6. Known price of this choice
+
+M becomes 7 regression tasks out of 10, and L becomes 6 out of 10.
+
+That puts the MAE side, where the 43429-type losses were, at the centre of the result. This is the honest weak
+spot, which suits a test. The choice was made as a design choice before any score was read. It was not made by
+which arm it favours.
+
+## 8. Fill seal record
+
+To be filled in by the fill draw (§7.2 step 3).

@@ -15,6 +15,7 @@ No human ruling happens between the draw and the seal.
 
     python3.14 -m tools.research.vs_ag_v2 select   # writes docs/research/vs_autogluon_v2.json once
     python3.14 -m tools.research.vs_ag_v2 seal     # prints the manifest sha256 (recorded in the registration)
+    python3.14 -m tools.research.vs_ag_v2 fill     # Amendment 1: the one separate regression fill draw (run once)
 """
 
 from __future__ import annotations
@@ -127,24 +128,7 @@ def _seen_names_all(names: set[str], cached: list[int]) -> dict[str, str]:
     return out
 
 
-def select() -> None:
-    if MANIFEST.exists():
-        raise SystemExit(f"{MANIFEST} exists: the task list is fixed once written")
-    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-    cached_before = sorted(int(p.name) for p in CACHE.iterdir() if p.name.isdigit())
-    ids, names, src = exclusion()
-    seen = _seen_all(cached_before)
-    seen_names = _seen_names_all(names, cached_before)
-    seen_families = {family(n) for n in seen_names if n}
-    listing = []
-    for offset in range(0, 40000, 10000):
-        try:
-            chunk = json.loads(_get(f"{API}/data/list/status/active/limit/10000/offset/{offset}"))["data"]["dataset"]
-        except Exception:
-            break
-        listing += chunk
-        if len(chunk) < 10000:
-            break
+def _eligible(listing: list, ids: set[int], names: set[str], seen_families: set[str]) -> tuple[dict, dict]:
     by_family: dict[str, dict] = {}
     shapes: set[tuple[int, int]] = set()
     excluded = {"seen id or name": 0, "seen family": 0, "size": 0, "classes": 0, "subsample or test": 0,
@@ -178,12 +162,35 @@ def select() -> None:
                           "group": group, "stratum": stratum, "metric": METRICS[group],
                           "missing": int(q.get("NumberOfMissingValues", 0)),
                           "symbolic": int(q.get("NumberOfSymbolicFeatures", 0))}
+    return by_family, excluded
+
+
+def select(manifest=MANIFEST, seed: int = SEED, draw: dict = DRAW, label: str = "vs_autogluon_v2",
+           part: str = "main", extra: dict | None = None) -> None:
+    if manifest.exists():
+        raise SystemExit(f"{manifest} exists: the task list is fixed once written")
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    cached_before = sorted(int(p.name) for p in CACHE.iterdir() if p.name.isdigit())
+    ids, names, src = exclusion()
+    seen = _seen_all(cached_before)
+    seen_names = _seen_names_all(names, cached_before)
+    seen_families = {family(n) for n in seen_names if n}
+    listing = []
+    for offset in range(0, 40000, 10000):
+        try:
+            chunk = json.loads(_get(f"{API}/data/list/status/active/limit/10000/offset/{offset}"))["data"]["dataset"]
+        except Exception:
+            break
+        listing += chunk
+        if len(chunk) < 10000:
+            break
+    by_family, excluded = _eligible(listing, ids, names, seen_families)
     pool_counts = {s: {g: sum(1 for r in by_family.values() if r["stratum"] == s and r["group"] == g)
-                       for g in DRAW[s]} for s in STRATA}
+                       for g in draw[s]} for s in draw}
     print("pool", json.dumps(pool_counts), flush=True)
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     tasks, rejected = [], []
-    for stratum, counts in DRAW.items():
+    for stratum, counts in draw.items():
         for group, count in counts.items():
             pool = sorted((r for r in by_family.values() if r["stratum"] == stratum and r["group"] == group),
                           key=lambda r: r["did"])
@@ -216,29 +223,50 @@ def select() -> None:
                     print("skip", stratum, group, r["did"], r["name"], f"{exc}"[:100], flush=True)
                     continue
                 tasks.append({**r, "target": target, "parquet_url": desc["parquet_url"], "licence": desc.get("licence"),
-                              "positive": "MINORITY" if group == "binary" else None,
+                              "positive": "MINORITY" if group == "binary" else None, "part": part,
                               "split": {"k": FOLDS[stratum][0], "folds": list(FOLDS[stratum][1]), "seed": SEED}})
                 got += 1
                 print("keep", stratum, group, r["did"], r["name"], r["n"], r["p"], flush=True)
             if got < count:
                 rejected.append({"stratum": stratum, "group": group, "reason": f"pool had only {got} valid"})
-    MANIFEST.write_text(json.dumps({
-        "schema": "vixana.research.vs-autogluon/2", "label": "vs_autogluon_v2", "status": "SEALED_BEFORE_ANY_RUN",
-        "started": started, "written": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "seed": SEED, "strata": STRATA,
-        "draw": DRAW, "rule": RULE, "folds": FOLDS, "budget_s": BUDGET_S,
+    manifest.write_text(json.dumps({
+        "schema": "vixana.research.vs-autogluon/2", "label": label, "status": "SEALED_BEFORE_ANY_RUN",
+        **(extra or {}),
+        "started": started, "written": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "seed": seed, "strata": STRATA,
+        "draw": draw, "rule": RULE, "folds": FOLDS, "budget_s": BUDGET_S,
         "exclusion": {"ids": len(ids), "names": len(names), "sources": src, "copy_audit_reference_tables": len(seen)},
         "pool": {"listed": len(listing), "eligible_families": len(by_family), "by_stratum_group": pool_counts,
                  "excluded": excluded},
         "tasks": tasks, "rejected_draws": rejected}, indent=1))
-    print(f"{len(tasks)} tasks -> {MANIFEST}")
+    print(f"{len(tasks)} tasks -> {manifest}")
 
 
-def seal() -> str:
-    return hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+def seal(manifest=MANIFEST) -> str:
+    return hashlib.sha256(manifest.read_bytes()).hexdigest()
+
+
+# Amendment 1 (reviewer, 2026-11-10): a separate fill draw, run once, for the 7 classification slots draw 1 could not
+# fill. Regression only, same stratum. Its own seed and file; vs_autogluon_v2.json stays byte-identical. Splits keep
+# the benchmark's split seed (SEED) so every task of the set is split the same way.
+FILL_MANIFEST = DOCS / "vs_autogluon_v2_fill.json"
+FILL_SEED = 20261112
+FILL_DRAW = {"M": {"regression": 4}, "L": {"regression": 3}}
+DRAW1_SHA = "2ee6376c7a237e1beb43bcdcf8eeb182b88811dd29c3f728600873227341ec31"
+
+
+def fill() -> None:
+    if seal() != DRAW1_SHA:
+        raise SystemExit("vs_autogluon_v2.json changed: the fill needs draw 1 byte-identical")
+    select(FILL_MANIFEST, FILL_SEED, FILL_DRAW, "vs_autogluon_v2_fill", "fill",
+           {"amendment": "vs_autogluon_v2_registration.md \u00a77 (Amendment 1)", "draw1_sha256": DRAW1_SHA})
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "seal"
     if cmd == "select":
         select()
+    if cmd == "fill":
+        fill()
     print(seal())
+    if FILL_MANIFEST.exists():
+        print(seal(FILL_MANIFEST), "fill")
