@@ -226,4 +226,35 @@ which arm it favours.
 
 ## 8. Fill seal record
 
-To be filled in by the fill draw (§7.2 step 3).
+**Fill draw.** It ran once, from 2026-11-10 09:55:02 to 10:08:14 EET, in the `vixana-v2-fill` systemd unit, with
+nothing else running. Its log is `artifacts/research_runs/vs_autogluon_v2_draw/fill.log`. Draw 1's manifest was
+checked byte-identical before the fill started.
+
+- **Fill manifest** `docs/research/vs_autogluon_v2_fill.json`, **sha256
+  `19e6ccf9bd23ce1436909c7470f3e9a91c7b1995dad5654169061dc3c5a177f2`**.
+- **Draw 1 manifest** unchanged, sha256 `2ee6376c7a237e1beb43bcdcf8eeb182b88811dd29c3f728600873227341ec31`.
+- **Regression pools: M 95, L 101.** These are smaller than draw 1's 171 and 149. The exclusion grew from 585 to
+  766 ids, because it now covers draw 1's 23 tasks and 158 rejected candidates. The extra exclusions also remove
+  name families, and families seen rose from 26 to 95 excluded. Both pools were still ample.
+- **Drawn: 7 of 7, no shortfall.**
+  - M: 42367 treasury, 46723 Violent_Crime_by_County_1975_to_2016, 43714 1000-Cameras-Dataset,
+    46772 munich-rent-index-1999.
+  - L: 42821 NASA_PHM2008, 44311 Job_Profitability, 1199 BNG(echoMonths).
+- **Rejections:** 151 drawn candidates.
+  - 125 had no parquet or single target;
+  - 11 failed the copy audit;
+  - 15 had a regression target with 2 to 6 distinct values.
+
+**Sealed set: 30 tasks.**
+
+| Stratum | Binary | Multiclass | Regression |
+|---|---|---|---|
+| S | 4 | 3 | 3 |
+| M | 2 | 1 | 7 |
+| L | 1 | 3 | 6 |
+
+That is 14 classification and 16 regression tasks.
+
+- Every stratum has 10 tasks, so the §7.5 fallback stop rule does not apply. The stop rule stays ">2 of 10
+  machine-limited per stratum".
+- §7.4's wording counts (30; 14 / 16) hold as written.
