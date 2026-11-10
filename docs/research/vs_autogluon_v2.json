@@ -1,0 +1,1835 @@
+{
+ "schema": "vixana.research.vs-autogluon/2",
+ "label": "vs_autogluon_v2",
+ "status": "SEALED_BEFORE_ANY_RUN",
+ "started": "2026-11-10T07:57:27+0200",
+ "written": "2026-11-10T09:52:23+0200",
+ "seed": 20261111,
+ "strata": {
+  "S": [
+   100,
+   1000
+  ],
+  "M": [
+   1000,
+   10000
+  ],
+  "L": [
+   10000,
+   100000
+  ]
+ },
+ "draw": {
+  "S": {
+   "binary": 4,
+   "multiclass": 3,
+   "regression": 3
+  },
+  "M": {
+   "binary": 4,
+   "multiclass": 3,
+   "regression": 3
+  },
+  "L": {
+   "binary": 4,
+   "multiclass": 3,
+   "regression": 3
+  }
+ },
+ "rule": {
+  "max_features": 500,
+  "max_cells": 20000000,
+  "max_classes": 30,
+  "min_class": 20
+ },
+ "folds": {
+  "S": [
+   5,
+   [
+    0,
+    1,
+    2
+   ]
+  ],
+  "M": [
+   10,
+   [
+    0,
+    1,
+    2
+   ]
+  ],
+  "L": [
+   10,
+   [
+    0,
+    1,
+    2
+   ]
+  ]
+ },
+ "budget_s": 300,
+ "exclusion": {
+  "ids": 585,
+  "names": 515,
+  "sources": {
+   "used()": 193,
+   "docs json dids": 343,
+   "research_runs dirs": 12,
+   "local cache": 37
+  },
+  "copy_audit_reference_tables": 394
+ },
+ "pool": {
+  "listed": 7121,
+  "eligible_families": 594,
+  "by_stratum_group": {
+   "S": {
+    "binary": 55,
+    "multiclass": 10,
+    "regression": 185
+   },
+   "M": {
+    "binary": 10,
+    "multiclass": 8,
+    "regression": 171
+   },
+   "L": {
+    "binary": 2,
+    "multiclass": 4,
+    "regression": 149
+   }
+  },
+  "excluded": {
+   "seen id or name": 2763,
+   "seen family": 26,
+   "size": 2479,
+   "classes": 120,
+   "subsample or test": 36,
+   "family or shape duplicate": 1103
+  }
+ },
+ "tasks": [
+  {
+   "did": 965,
+   "name": "zoo",
+   "version": 2,
+   "n": 101,
+   "p": 16,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 16,
+   "target": "binaryClass",
+   "parquet_url": "https://data.openml.org/datasets/0000/0965/dataset_965.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 1498,
+   "name": "sa-heart",
+   "version": 1,
+   "n": 462,
+   "p": 9,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 2,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1498/dataset_1498.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 1484,
+   "name": "lsvt",
+   "version": 1,
+   "n": 126,
+   "p": 310,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1484/dataset_1484.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 1026,
+   "name": "grub-damage",
+   "version": 2,
+   "n": 155,
+   "p": 8,
+   "k": 2,
+   "group": "binary",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 7,
+   "target": "binaryClass",
+   "parquet_url": "https://data.openml.org/datasets/0000/1026/dataset_1026.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 42585,
+   "name": "penguins",
+   "version": 1,
+   "n": 344,
+   "p": 6,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 18,
+   "symbolic": 3,
+   "target": "species",
+   "parquet_url": "https://data.openml.org/datasets/0004/42585/dataset_42585.pq",
+   "licence": "CC0",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 40663,
+   "name": "calendarDOW",
+   "version": 1,
+   "n": 399,
+   "p": 32,
+   "k": 5,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 21,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0004/40663/dataset_40663.pq",
+   "licence": "public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 1115,
+   "name": "teachingAssistant",
+   "version": 1,
+   "n": 151,
+   "p": 6,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "S",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 5,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/1115/dataset_1115.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 497,
+   "name": "veteran",
+   "version": 1,
+   "n": 137,
+   "p": 7,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 4,
+   "target": "Survival",
+   "parquet_url": "https://data.openml.org/datasets/0000/0497/dataset_497.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 40601,
+   "name": "RAM_price",
+   "version": 1,
+   "n": 333,
+   "p": 2,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "price",
+   "parquet_url": "https://data.openml.org/datasets/0004/40601/dataset_40601.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 203,
+   "name": "lowbwt",
+   "version": 1,
+   "n": 189,
+   "p": 9,
+   "k": 0,
+   "group": "regression",
+   "stratum": "S",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 7,
+   "target": "class",
+   "parquet_url": "https://data.openml.org/datasets/0000/0203/dataset_203.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 46630,
+   "name": "Skin_Cancer_PAD-UFES-20",
+   "version": 1,
+   "n": 2298,
+   "p": 25,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 10484,
+   "symbolic": 8,
+   "target": "biopsed",
+   "parquet_url": "https://data.openml.org/datasets/0004/46630/dataset_46630.pq",
+   "licence": "Kaggle and Federal University of Espirito Santo, Brazil",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 48184,
+   "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+   "version": 1,
+   "n": 4800,
+   "p": 9,
+   "k": 2,
+   "group": "binary",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "is_duplicate",
+   "parquet_url": "https://data.openml.org/datasets/0004/48184/dataset_48184.pq",
+   "licence": "CC0-1.0",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 41972,
+   "name": "Indian_pines",
+   "version": 1,
+   "n": 9144,
+   "p": 220,
+   "k": 8,
+   "group": "multiclass",
+   "stratum": "M",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "Class",
+   "parquet_url": "https://data.openml.org/datasets/0004/41972/dataset_41972.pq",
+   "licence": "CC0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 42125,
+   "name": "employee_salaries",
+   "version": 14,
+   "n": 9228,
+   "p": 12,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 11169,
+   "symbolic": 4,
+   "target": "current_annual_salary",
+   "parquet_url": "https://data.openml.org/datasets/0004/42125/dataset_42125.pq",
+   "licence": "Public Domain (CC0)",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 42090,
+   "name": "vancouver_employee",
+   "version": 2,
+   "n": 2653,
+   "p": 4,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 14,
+   "symbolic": 1,
+   "target": "remuneration",
+   "parquet_url": "https://data.openml.org/datasets/0004/42090/dataset_42090.pq",
+   "licence": "Open Government Licence Vancouver",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 41187,
+   "name": "mauna-loa-atmospheric-co2",
+   "version": 1,
+   "n": 2225,
+   "p": 6,
+   "k": 0,
+   "group": "regression",
+   "stratum": "M",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "co2",
+   "parquet_url": "https://data.openml.org/datasets/0004/41187/dataset_41187.pq",
+   "licence": "CC0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 40922,
+   "name": "Run_or_walk_information",
+   "version": 1,
+   "n": 88588,
+   "p": 6,
+   "k": 2,
+   "group": "binary",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "missing": 0,
+   "symbolic": 1,
+   "target": "activity",
+   "parquet_url": "https://data.openml.org/datasets/0004/40922/dataset_40922.pq",
+   "licence": "Public",
+   "positive": "MINORITY",
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 46026,
+   "name": "Stylized_Meta_Album_APL_STY_Mini",
+   "version": 2,
+   "n": 16000,
+   "p": 6,
+   "k": 20,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "CATEGORY",
+   "parquet_url": "https://data.openml.org/datasets/0004/46026/dataset_46026.pq",
+   "licence": "Type license() to see the full license text",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 42345,
+   "name": "Traffic_violations",
+   "version": 5,
+   "n": 70340,
+   "p": 20,
+   "k": 3,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 2288,
+   "symbolic": 20,
+   "target": "Violation.Type",
+   "parquet_url": "https://data.openml.org/datasets/0004/42345/dataset_42345.pq",
+   "licence": "Public Domain (CC0)",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 45913,
+   "name": "padding-attack-dataset-OpenSSL-1.1.1k-2021-07-23",
+   "version": 1,
+   "n": 49977,
+   "p": 116,
+   "k": 11,
+   "group": "multiclass",
+   "stratum": "L",
+   "metric": "log_loss",
+   "missing": 2196060,
+   "symbolic": 0,
+   "target": "label",
+   "parquet_url": "https://data.openml.org/datasets/0004/45913/dataset_45913.pq",
+   "licence": "Open Database License (ODbL)",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 43078,
+   "name": "Code_Smells_Blob",
+   "version": 1,
+   "n": 83943,
+   "p": 66,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 2801627,
+   "symbolic": 0,
+   "target": "severity",
+   "parquet_url": "https://data.openml.org/datasets/0004/43078/dataset_43078.pq",
+   "licence": "Public",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 46288,
+   "name": "kegg_metabolic_directed",
+   "version": 1,
+   "n": 53413,
+   "p": 22,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 0,
+   "target": "23",
+   "parquet_url": "https://data.openml.org/datasets/0004/46288/dataset_46288.pq",
+   "licence": "CC BY 4.0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  },
+  {
+   "did": 47287,
+   "name": "medicaid-dental-paid-by-state-2018-2024",
+   "version": 1,
+   "n": 20487,
+   "p": 13,
+   "k": 0,
+   "group": "regression",
+   "stratum": "L",
+   "metric": "mae",
+   "missing": 0,
+   "symbolic": 6,
+   "target": "paid_per_line_wavg_usd",
+   "parquet_url": "https://data.openml.org/datasets/0004/47287/dataset_47287.pq",
+   "licence": "CC BY 4.0",
+   "positive": null,
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261111
+   }
+  }
+ ],
+ "rejected_draws": [
+  {
+   "did": 45945,
+   "name": "Jeepneys",
+   "stratum": "S",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42201,
+   "name": "sbilifeNSE",
+   "stratum": "S",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46358,
+   "name": "Fraud-Detection-Updated)",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: same shape and target as 46357; similar name 'frauddetectiondataset' (seen id 46357)"
+  },
+  {
+   "did": 41707,
+   "name": "FOREX_usddkk-day-High",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: shares 11 named columns with 41708 (100% of the smaller set)"
+  },
+  {
+   "did": 40594,
+   "name": "reuters",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45604,
+   "name": "dummy",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: same row count as 31; same row count as 583; same row count as 1547"
+  },
+  {
+   "did": 40647,
+   "name": "GAMETES_Epistasis_2-Way_20atts_0.4H_EDM-1_1",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: same shape and target as 40646; similar name 'gametesepistasis2way20atts01hedm11' (seen id 40646)"
+  },
+  {
+   "did": 43255,
+   "name": "1StudentPerfromance",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: same shape and target as 43097; same shape and target as 45748; similar name 'studentperformancepor' (seen id 44967)"
+  },
+  {
+   "did": 40999,
+   "name": "jungle_chess_2pcs_endgame_elephant_elephant",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: shares 46 named columns with 40997 (100% of the smaller set); shares 6 named columns with 41027 (100% of the smaller set)"
+  },
+  {
+   "did": 43892,
+   "name": "national-longitudinal-survey-binary",
+   "stratum": "M",
+   "group": "binary",
+   "reason": "copy audit: shares 4 named columns with 46597; shares 4 named columns with 46922"
+  },
+  {
+   "stratum": "M",
+   "group": "binary",
+   "reason": "pool had only 2 valid"
+  },
+  {
+   "did": 40475,
+   "name": "thyroid-allhyper",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: same shape and target as 40474; similar name 'thyroidallbp' (seen id 40474)"
+  },
+  {
+   "did": 48185,
+   "name": "TabClustPFN-openml-16-v1-6c4e5550",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: same row count as 31; same row count as 583; same row count as 1547"
+  },
+  {
+   "did": 185,
+   "name": "baseball",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: same shape and target as 454; same creator/source as 458; same creator/source as 469"
+  },
+  {
+   "did": 40708,
+   "name": "allrep",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: same shape and target as 38; shares 26 named columns with 8000020 (100% of the smaller set); same row count as 1000"
+  },
+  {
+   "did": 381,
+   "name": "ipums_la_98-small",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: shares 61 named columns with 378 (100% of the smaller set); shares 60 named columns with 993 (98% of the smaller set); similar name 'kddipumsla97small' (seen id 993)"
+  },
+  {
+   "did": 47588,
+   "name": "marketing-income",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: shares 2 named columns with 676; shares 4 named columns with 1590; shares 2 named columns with 40704"
+  },
+  {
+   "did": 1528,
+   "name": "volcanoes-a2",
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "copy audit: similar name 'volcanoesa1' (seen id 1527)"
+  },
+  {
+   "stratum": "M",
+   "group": "multiclass",
+   "reason": "pool had only 1 valid"
+  },
+  {
+   "did": 45131,
+   "name": "child_0",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42113,
+   "name": "S4",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 15 distinct values"
+  },
+  {
+   "did": 44212,
+   "name": "Reading_Hydro",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: same row count as 31; same row count as 583; same row count as 1547"
+  },
+  {
+   "did": 43391,
+   "name": "Ethereum-Cryptocurrency-Historical-Dataset",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 4353,
+   "name": "Concrete_Data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45208,
+   "name": "andes_0",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46267,
+   "name": "mabbob_ela_as_2d_regression_modcma",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 45 named columns with 46265 (98% of the smaller set); shares 45 named columns with 46266 (98% of the smaller set); similar name 'mabbobelaas2dregressiondiagonalcma' (seen id 46265)"
+  },
+  {
+   "did": 43542,
+   "name": "7k-Books",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 1436,
+   "name": "german.numer",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43791,
+   "name": "Best-Books-of-the-19th-Century",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43737,
+   "name": "Aircraft-Pricing-Dataset",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41968,
+   "name": "crimecommunitynums",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 127 named columns with 42730 (100% of the smaller set)"
+  },
+  {
+   "did": 46165,
+   "name": "nwtco",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 46131; shares 2 named columns with 46149; shares 3 named columns with 46163"
+  },
+  {
+   "did": 42909,
+   "name": "obesity-level-indicators",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43767,
+   "name": "Development-Category-(10k-courses)-from-Udemy",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42182,
+   "name": "Lorenz_attractor_regime_changes",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43404,
+   "name": "Three-Gorges-Dam-Water-Data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47713,
+   "name": "arriendo-casa-demanda-oferta-2026",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43519,
+   "name": "Brazilian-IBOV-Historical-Data-from-1992-to-2019",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43482,
+   "name": "2019-Ironman-World-Championship-Results",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41485,
+   "name": "scm1d",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42931,
+   "name": "audit-data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 47317,
+   "name": "UHRC_v1_urban_heat_causal_attribution_annotations",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43701,
+   "name": "Contraceptive-Method-Choice",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43539,
+   "name": "SBA-Loans-Case-Data-Set",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45197,
+   "name": "win95pts_0",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42897,
+   "name": "bias-correction",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 4553,
+   "name": "TurkiyeStudentEvaluation",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43821,
+   "name": "Foreign-Exchange-Rate-(1994---2020)",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47027,
+   "name": "ZenTutorDataset",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43577,
+   "name": "Overwatch-competitions-data-7-seasons",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 516,
+   "name": "pbcseq",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 3 distinct values"
+  },
+  {
+   "did": 43491,
+   "name": "Arcade-Game-Stats",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43475,
+   "name": "Trulia-Property-Listing-Dataset-2020",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43614,
+   "name": "Crude-Oil-Mar-21-(CLF)-1-Feb-2021",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46830,
+   "name": "sales_data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47058,
+   "name": "sail",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43376,
+   "name": "Al_Hilal-Archive-Scores",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43315,
+   "name": "WorldHappinessReport2019",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43416,
+   "name": "Housing-Prices-in-London",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43437,
+   "name": "Gender-Recognition-by-Voice",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43500,
+   "name": "Violent-Crime-by-Counties-in-Maryland",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45252,
+   "name": "pigs_0",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47038,
+   "name": "001",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42918,
+   "name": "skillcraft1",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46145,
+   "name": "colrec",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 40704; shares 2 named columns with 46131; shares 2 named columns with 46149"
+  },
+  {
+   "did": 46757,
+   "name": "depression_2020",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 42974,
+   "name": "gas-turbine-2011",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43799,
+   "name": "Daily-Exchange-Rates-per-Euro-1999-2021",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42566,
+   "name": "mydata",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41700,
+   "name": "CPMP-2015-regression",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: similar name 'mip2016regression' (seen id 43071); shares 4 named columns with 43071"
+  },
+  {
+   "did": 46691,
+   "name": "md_gender_bias",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 5 distinct values"
+  },
+  {
+   "did": 43352,
+   "name": "PS4-Games",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 44233,
+   "name": "DSN",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43563,
+   "name": "Digital-currency---Time-series",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47020,
+   "name": "Shrim",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43826,
+   "name": "Personal-Loan-Modeling",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46213,
+   "name": "ILINet",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43146,
+   "name": "bfi_dataset",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46144,
+   "name": "support",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 46131; shares 2 named columns with 46149; shares 2 named columns with 46163"
+  },
+  {
+   "did": 43468,
+   "name": "MMA-Fight-Predictions-by-Professional-Fighters",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47176,
+   "name": "cat_adoption",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 44965; shares 2 named columns with 46131; shares 2 named columns with 46149"
+  },
+  {
+   "did": 47346,
+   "name": "fliarbi-ai-startup-funding-rounds",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: same creator/source as 47345; shares 7 named columns with 47345"
+  },
+  {
+   "did": 46574,
+   "name": "COPD",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43472,
+   "name": "Dogecoin-Historical-Data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41483,
+   "name": "rf1",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46289,
+   "name": "medical_cost",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: same shape and target as 46931; shares 2 named columns with 40704"
+  },
+  {
+   "did": 43464,
+   "name": "UFC-Fights-(2010---2020)-with-Betting-Odds",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43671,
+   "name": "Predicting-Critical-Heat-Flux",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43498,
+   "name": "Land-Market-in-Saudi-Arabia",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43449,
+   "name": "Trump-Tweets",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47585,
+   "name": "dtt",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45153,
+   "name": "mildew_0",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43401,
+   "name": "Football-striker-performance",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 44793,
+   "name": "ECG5000",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43394,
+   "name": "Source-based-Fake-News-Classification",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43596,
+   "name": "Human-Memory-and-Cognition",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46170,
+   "name": "patient",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 46131; shares 2 named columns with 46149; shares 4 named columns with 46164"
+  },
+  {
+   "did": 43510,
+   "name": "UEFA-Champions-league-Player-Statistics",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43356,
+   "name": "Comprehensive-database-of-Minerals",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43546,
+   "name": "AqSolDB-A-curated-aqueous-solubility-dataset",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43339,
+   "name": "Chocolate-Bar-Ratings",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 1028,
+   "name": "SWD",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 4 distinct values"
+  },
+  {
+   "did": 43113,
+   "name": "movies",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43508,
+   "name": "Anime-Data",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43362,
+   "name": "Netflix_movies",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42889,
+   "name": "shill-bidding",
+   "stratum": "M",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 350,
+   "name": "webdata_wXa",
+   "stratum": "L",
+   "group": "binary",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "stratum": "L",
+   "group": "binary",
+   "reason": "pool had only 1 valid"
+  },
+  {
+   "did": 43889,
+   "name": "law-school-admission-bianry",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43622,
+   "name": "Binary-Dataset-of-Phishing-and-Legitimate-URLs",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43461,
+   "name": "Tamilnadu-Crop-production",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43758,
+   "name": "Worldwide-Meat-Consumption",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43734,
+   "name": "Nashville-Housing-Data",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42332,
+   "name": "SoilKsatDB",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "copy audit: shares 38 named columns with 42333 (100% of the smaller set)"
+  },
+  {
+   "did": 46902,
+   "name": "SCLIC",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 41539,
+   "name": "rainfall_bangladesh",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 188; shares 2 named columns with 503; shares 2 named columns with 41022"
+  },
+  {
+   "did": 43638,
+   "name": "Measles-Immunization-Rates-in-US-Schools",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46233,
+   "name": "Tourism-competition-yearly",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46351,
+   "name": "mango_detection_australia",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47177,
+   "name": "check_times",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "copy audit: shares 2 named columns with 46131; shares 2 named columns with 46149"
+  },
+  {
+   "did": 43721,
+   "name": "Hotel-Reviews",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43804,
+   "name": "MAGIC-Gamma-Telescope-Dataset",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43661,
+   "name": "Russian-Presidential-Elections-2018",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43642,
+   "name": "Plz-predict-these-disasters-to-save-lives-around.",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43824,
+   "name": "Top-100-2020-Cryptocurrency-Daily-Market-Price",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43615,
+   "name": "Esports-matches-in-2020-pre-worlds",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46707,
+   "name": "jigsaw-multilingual-toxic-comment-classification",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "regression target has 2 distinct values"
+  },
+  {
+   "did": 43811,
+   "name": "Eighty-years-of-Canadian-climate-data",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43649,
+   "name": "efootball-pes2021-all-players-csv",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46249,
+   "name": "Saugeen-River-Daily",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45741,
+   "name": "beans",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43349,
+   "name": "COVID-19-World-Vaccination-Progress",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46211,
+   "name": "ETTm1",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43780,
+   "name": "product-relevance",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 40969,
+   "name": "feedback_1",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46284,
+   "name": "bengaluru_real_estate_price",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "parquet download failed: HTTP Error 404: Not Found"
+  },
+  {
+   "did": 43407,
+   "name": "Advertising-Campaign-Analytics-Merkle-Sokrati",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43218,
+   "name": "17OnlineShoppersPurchasingIntention",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43156,
+   "name": "hailfinder_dataset",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46276,
+   "name": "Fuel-Price",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42997,
+   "name": "mocap-hand-postures",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46573,
+   "name": "sdf",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43471,
+   "name": "Candy-crush",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "regression target has 15 distinct values"
+  },
+  {
+   "did": 43841,
+   "name": "Turkish-Super-League-Matches-(1959-2021)",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45932,
+   "name": "RCM",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43438,
+   "name": "Goodreads-Books---31-Features",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43552,
+   "name": "Case-Study-Applicants-for-a-Gold-Digger-position",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42961,
+   "name": "parking-birmingham",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47059,
+   "name": "Division_Non_Restoring",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42143,
+   "name": "nfl_games",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46084,
+   "name": "Retail_Transaction_Dataset",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43635,
+   "name": "League-of-Legends-Diamond-Games-(First-15-Minutes)",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42839,
+   "name": "calhousing",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46076,
+   "name": "AIDS_Virus_Infection_Prediction",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46105,
+   "name": "Oilst_Customers_Dataset",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 4533,
+   "name": "KEGGMetabolicReactionNetwork",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 46209,
+   "name": "ETTh1",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 43150,
+   "name": "ALARM_dataset",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 47115,
+   "name": "OpticalNeuromorphicEikonal_gradient_256",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 42891,
+   "name": "beijing-pm2.5",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  },
+  {
+   "did": 45719,
+   "name": "3D_Estimation_using_RSSI_of_WLAN_dataset_complete",
+   "stratum": "L",
+   "group": "regression",
+   "reason": "no single target or no parquet"
+  }
+ ]
+}

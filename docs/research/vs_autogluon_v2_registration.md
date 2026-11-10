@@ -128,4 +128,28 @@ rows), at a 300 s budget with 2 CPUs and a 4 GB GPU, Vixana <line> won W, lost L
 
 ## 6. Seal record
 
-To be filled in by the draw (§2 sequence step 3).
+**Draw 1.** It ran from 2026-11-10 07:57:26 to 09:52:24 EET in the `vixana-v2-draw` systemd unit, with nothing else
+running. Its log is `artifacts/research_runs/vs_autogluon_v2_draw/draw.log`.
+
+- **Manifest** `docs/research/vs_autogluon_v2.json`, **sha256
+  `2ee6376c7a237e1beb43bcdcf8eeb182b88811dd29c3f728600873227341ec31`**.
+- **Listing:** 7,121 active OpenML datasets, of which 594 eligible families.
+- **Excluded:**
+  - 2,763 seen by id or name;
+  - 26 seen by family;
+  - 2,479 by size;
+  - 120 by classes;
+  - 36 as subsamples or tests;
+  - 1,103 as family or shape duplicates.
+- **Pools by stratum** (binary / multiclass / regression):
+  - S: 55 / 10 / 185;
+  - M: 10 / 8 / 171;
+  - L: 2 / 4 / 149.
+- **Drawn: 23 tasks.** S: 10 (4 / 3 / 3), M: 6 (2 / 1 / 3), L: 7 (1 / 3 / 3).
+- **Rejections:** 158 drawn candidates. Of these, 28 failed the copy audit. The rest had no parquet or single
+  target, or failed the target check.
+- **Shortfall: 7 classification slots.** M binary is short by 2, M multiclass by 2 and L binary by 3. The pools
+  were exhausted after the copy audit, because earlier Vixana studies consumed most unseen mid-size and large
+  classification tables on OpenML.
+
+The manifest is not rewritten. Any fill is a separate, registered supplement (Amendment 1, §7).
