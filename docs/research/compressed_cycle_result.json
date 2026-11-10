@@ -1,0 +1,515 @@
+{
+ "label": "compressed_cycle",
+ "budget_s": 300,
+ "rule": {
+  "median": 0.01,
+  "wins": 10
+ },
+ "lines": [
+  {
+   "line": "G-next vs G-final",
+   "new": "vixana_next_g",
+   "frozen": "vixana_g1_2@final",
+   "tasks": 14,
+   "won": 7,
+   "lost": 5,
+   "tied": 2,
+   "median_gain": 1.74739637939166e-05,
+   "mean_gain": 0.0016013002952300643,
+   "failures": {
+    "vixana_next_g": 0,
+    "vixana_g1_2@final": 0
+   },
+   "limited_cells": [
+    [
+     312,
+     2
+    ]
+   ],
+   "unfinished_cells": [],
+   "wall_max_s": 328.6953727819928,
+   "wall_median_s": 257.5135136109966,
+   "over_1_05": 1,
+   "time_rule": true,
+   "large_gain": false,
+   "time_new": {
+    "max_s": 328.6953727819928,
+    "median_s": 257.5135136109966,
+    "over_1_05": 1,
+    "over_1_2": 0,
+    "time_rule": true
+   },
+   "time_frozen": {
+    "max_s": 334.82649406300334,
+    "median_s": 138.68459401849395,
+    "over_1_05": 3,
+    "over_1_2": 0,
+    "time_rule": true
+   },
+   "by_coverage_group_descriptive_only": {
+    "P3a/P2 (>=10k train rows)": {
+     "tasks": 6,
+     "won": 2,
+     "lost": 3,
+     "median_gain": -2.3638673982240382e-05
+    },
+    "A1 Kumo-Medium (G only)": {
+     "tasks": 5,
+     "won": 4,
+     "lost": 1,
+     "median_gain": 0.005112752167329609
+    },
+    "rest": {
+     "tasks": 3,
+     "won": 1,
+     "lost": 1,
+     "median_gain": 0.0
+    }
+   },
+   "rows": [
+    {
+     "did": 470,
+     "name": "profb",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.8180939833113747,
+     "vixana_g1_2@final": 0.8093763724198507,
+     "gain": 0.010770775115982617,
+     "folds": 3
+    },
+    {
+     "did": 1479,
+     "name": "hill-valley",
+     "metric": "roc_auc",
+     "vixana_next_g": 1.0,
+     "vixana_g1_2@final": 0.9949132550986892,
+     "gain": 0.005112752167329609,
+     "folds": 3
+    },
+    {
+     "did": 312,
+     "name": "scene",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.9942447733145408,
+     "vixana_g1_2@final": 0.9939511392999765,
+     "gain": 0.00029542097488925153,
+     "folds": 2
+    },
+    {
+     "did": 23380,
+     "name": "cjs",
+     "metric": "log_loss",
+     "vixana_next_g": 5.354975722108686e-15,
+     "vixana_g1_2@final": 5.365549274724164e-15,
+     "gain": 0.0019706375012316364,
+     "folds": 3
+    },
+    {
+     "did": 45039,
+     "name": "compas-two-years",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.7499163319946452,
+     "vixana_g1_2@final": 0.7502887895668696,
+     "gain": -0.0004964189488148768,
+     "folds": 3
+    },
+    {
+     "did": 60,
+     "name": "waveform-5000",
+     "metric": "log_loss",
+     "vixana_next_g": 0.2520585306917252,
+     "vixana_g1_2@final": 0.25351231952738407,
+     "gain": 0.005734588513761954,
+     "folds": 3
+    },
+    {
+     "did": 24,
+     "name": "mushroom",
+     "metric": "roc_auc",
+     "vixana_next_g": 1.0,
+     "vixana_g1_2@final": 1.0,
+     "gain": 0.0,
+     "folds": 3
+    },
+    {
+     "did": 44145,
+     "name": "sulfur",
+     "metric": "mae",
+     "vixana_next_g": 0.004853032970030132,
+     "vixana_g1_2@final": 0.004853029791779293,
+     "gain": -6.549003354786837e-07,
+     "folds": 3
+    },
+    {
+     "did": 44125,
+     "name": "MagicTelescope",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.9531914830231707,
+     "vixana_g1_2@final": 0.9531445620448014,
+     "gain": 4.922755711754287e-05,
+     "folds": 3
+    },
+    {
+     "did": 1046,
+     "name": "mozilla4",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.983362825001937,
+     "vixana_g1_2@final": 0.9833284597101319,
+     "gain": 3.49479275878332e-05,
+     "folds": 3
+    },
+    {
+     "did": 45043,
+     "name": "seattlecrime6",
+     "metric": "mae",
+     "vixana_next_g": 279.285405663547,
+     "vixana_g1_2@final": 279.285405663547,
+     "gain": 0.0,
+     "folds": 3
+    },
+    {
+     "did": 45035,
+     "name": "albert",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.7219902301534571,
+     "vixana_g1_2@final": 0.7221281457145788,
+     "gain": -0.00019098488535615083,
+     "folds": 3
+    },
+    {
+     "did": 23512,
+     "name": "higgs",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.811097698461048,
+     "vixana_g1_2@final": 0.8111360468221801,
+     "gain": -4.7277347964480764e-05,
+     "folds": 3
+    },
+    {
+     "did": 45038,
+     "name": "road-safety",
+     "metric": "roc_auc",
+     "vixana_next_g": 0.9094255116315587,
+     "vixana_g1_2@final": 0.9101671244895974,
+     "gain": -0.0008148095422085517,
+     "folds": 3
+    }
+   ],
+   "noise_floor_median_abs": 0.0,
+   "distinguishable_from_noise": true,
+   "verdict": "not a large gain"
+  },
+  {
+   "line": "CPU-next vs V5.7.1",
+   "new": "vixana_next_cpu",
+   "frozen": "vixana_core_v5_7_1",
+   "tasks": 14,
+   "won": 7,
+   "lost": 4,
+   "tied": 3,
+   "median_gain": 1.3532320594567373e-05,
+   "mean_gain": 0.0011123242969439387,
+   "failures": {
+    "vixana_next_cpu": 0,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "wall_max_s": 358.20989135200216,
+   "wall_median_s": 257.5692321065035,
+   "over_1_05": 3,
+   "time_rule": true,
+   "large_gain": false,
+   "time_new": {
+    "max_s": 358.20989135200216,
+    "median_s": 257.5692321065035,
+    "over_1_05": 3,
+    "over_1_2": 0,
+    "time_rule": true
+   },
+   "time_frozen": {
+    "max_s": 338.9971042440011,
+    "median_s": 152.0602463164978,
+    "over_1_05": 3,
+    "over_1_2": 0,
+    "time_rule": true
+   },
+   "by_coverage_group_descriptive_only": {
+    "P3a/P2 (>=10k train rows)": {
+     "tasks": 6,
+     "won": 3,
+     "lost": 2,
+     "median_gain": 1.3532320594567373e-05
+    },
+    "A1 Kumo-Medium (G only)": {
+     "tasks": 5,
+     "won": 2,
+     "lost": 2,
+     "median_gain": 0.0
+    },
+    "rest": {
+     "tasks": 3,
+     "won": 2,
+     "lost": 0,
+     "median_gain": 0.0014737866628572055
+    }
+   },
+   "rows": [
+    {
+     "did": 470,
+     "name": "profb",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.8110305958132046,
+     "vixana_core_v5_7_1": 0.8036671058410189,
+     "gain": 0.00916236327039913,
+     "folds": 3
+    },
+    {
+     "did": 1479,
+     "name": "hill-valley",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.9872495446265939,
+     "vixana_core_v5_7_1": 0.9869733345277553,
+     "gain": 0.0002798556852306079,
+     "folds": 3
+    },
+    {
+     "did": 312,
+     "name": "scene",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.9868451961475216,
+     "vixana_core_v5_7_1": 0.9802286430193407,
+     "gain": 0.006750009985221826,
+     "folds": 3
+    },
+    {
+     "did": 23380,
+     "name": "cjs",
+     "metric": "log_loss",
+     "vixana_next_cpu": 5.347309896462465e-15,
+     "vixana_core_v5_7_1": 5.347309896462465e-15,
+     "gain": 0.0,
+     "folds": 3
+    },
+    {
+     "did": 45039,
+     "name": "compas-two-years",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.7488286479250336,
+     "vixana_core_v5_7_1": 0.7494656043528956,
+     "gain": -0.0008498808006165294,
+     "folds": 3
+    },
+    {
+     "did": 60,
+     "name": "waveform-5000",
+     "metric": "log_loss",
+     "vixana_next_cpu": 0.2548358026092907,
+     "vixana_core_v5_7_1": 0.25443996893525667,
+     "gain": -0.001555705558723476,
+     "folds": 3
+    },
+    {
+     "did": 24,
+     "name": "mushroom",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 3
+    },
+    {
+     "did": 44145,
+     "name": "sulfur",
+     "metric": "mae",
+     "vixana_next_cpu": 0.007552920902352697,
+     "vixana_core_v5_7_1": 0.007564068725957949,
+     "gain": 0.0014737866628572055,
+     "folds": 3
+    },
+    {
+     "did": 44125,
+     "name": "MagicTelescope",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.9508930998605032,
+     "vixana_core_v5_7_1": 0.951056950896079,
+     "gain": -0.00017228309558269193,
+     "folds": 3
+    },
+    {
+     "did": 1046,
+     "name": "mozilla4",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.9832934695948395,
+     "vixana_core_v5_7_1": 0.9828673399764566,
+     "gain": 0.0004335576135769866,
+     "folds": 3
+    },
+    {
+     "did": 45043,
+     "name": "seattlecrime6",
+     "metric": "mae",
+     "vixana_next_cpu": 279.2683597812,
+     "vixana_core_v5_7_1": 279.2683597812,
+     "gain": 0.0,
+     "folds": 3
+    },
+    {
+     "did": 45035,
+     "name": "albert",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.721828792716872,
+     "vixana_core_v5_7_1": 0.7218756910744345,
+     "gain": -6.496735953630657e-05,
+     "folds": 3
+    },
+    {
+     "did": 23512,
+     "name": "higgs",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.8097624491567661,
+     "vixana_core_v5_7_1": 0.809740533819762,
+     "gain": 2.7064641189134746e-05,
+     "folds": 3
+    },
+    {
+     "did": 45038,
+     "name": "road-safety",
+     "metric": "roc_auc",
+     "vixana_next_cpu": 0.9123621841100812,
+     "vixana_core_v5_7_1": 0.912281229082824,
+     "gain": 8.873911319925331e-05,
+     "folds": 3
+    }
+   ],
+   "noise_floor_median_abs": 0.0,
+   "distinguishable_from_noise": true,
+   "verdict": "not a large gain"
+  }
+ ],
+ "noise_floor": {
+  "vixana_g1_2@final": {
+   "tasks": 14,
+   "max_abs": 0.0006335379132845344,
+   "rows": [
+    {
+     "did": 470,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 1479,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 312,
+     "run2_vs_run1": -0.0006335379132845344
+    },
+    {
+     "did": 23380,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45039,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 60,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 24,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 44145,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 44125,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 1046,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45043,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45035,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 23512,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45038,
+     "run2_vs_run1": 0.00025036405149566336
+    }
+   ]
+  },
+  "vixana_core_v5_7_1": {
+   "tasks": 14,
+   "max_abs": 1.0810989981291732e-05,
+   "rows": [
+    {
+     "did": 470,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 1479,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 312,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 23380,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45039,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 60,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 24,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 44145,
+     "run2_vs_run1": 5.733433747183175e-16
+    },
+    {
+     "did": 44125,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 1046,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45043,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45035,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 23512,
+     "run2_vs_run1": 0.0
+    },
+    {
+     "did": 45038,
+     "run2_vs_run1": -1.0810989981291732e-05
+    }
+   ]
+  }
+ }
+}
