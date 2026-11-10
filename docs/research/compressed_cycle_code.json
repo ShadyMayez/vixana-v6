@@ -1,0 +1,10 @@
+{
+ "head": "9622e5e8cd32fc55df3c233a88542d29b6491e9e",
+ "trees": {
+  "backend": "d752816353a35370a8432cc97ac0aa195f872473",
+  "tools": "eab8c0ee7aa17cc2e6dfa72b37f79696481b395e"
+ },
+ "dirty": false,
+ "registered": "2026-11-10T11:14:01+0200",
+ "rule": "every cell runs on these backend/ and tools/ trees, clean; the levers are frozen; any lever change after a reserve result is a new version that needs its own fresh benchmark"
+}
