@@ -113,3 +113,25 @@ A version is a **large gain** if, against its own frozen predecessor on the 14 r
    - Engine paths for those cases stay off until they are covered.
 4. **Wall-time context.** `compare()` also reports each control cell's wall time against the evaluation's, as context
    for any difference: the new kernel, driver and Python may shift time-based decisions.
+
+## 7. Amendment 3 (reviewer, 11-10; registered before any G-next/CPU-next cell exists)
+
+1. **Seed.** The interleaved run orders the 4 arms (G-final, V5.7.1, G-next, CPU-next) by a seeded permutation per
+   task and fold, as final_eval does.
+   - **CYCLE_ORDER_SEED = 20261110.**
+   - It differs from final_eval.ORDER_SEED (20261105) and from the control, which used final_eval's order.
+   - 168 cells: 14 tasks × folds 0-2 × 4 arms.
+2. **Baseline.**
+   - Each new version is paired only with its own frozen arm from the same window: G-next vs G-final, CPU-next vs
+     V5.7.1. Final-evaluation receipts and control cells are never mixed in.
+   - Noise floor: frozen run 1 (final evaluation) against frozen run 2 (this window), reported per task.
+3. **Sequence.** The fresh benchmark is sealed (pool count, draw, copy audit, manifest sha) before the 168 cells
+   start. No draw, download or audit runs beside a counted cell.
+4. **Size of the sealed set: the owner's call (Q1).** If unanswered at draw time, the plan v2 default applies.
+   - Amendment 1 requires a large bucket (> 100k rows) for any large-table claim.
+   - If the owner chooses a set limited to ≤ 100k rows, the paper makes no large-table claim.
+   - Any large bucket needs the registered memory guard before its result can carry a claim.
+5. **Control report note.** The member differences in the control were on 312 G-final, 45038 G-final (GPU-lane
+   cases) and 312 V5.7.1, which is a CPU-line case with an identical score.
+   - The GPU lane, and the CPU line on 312, are not repeatable across the environment change.
+   - The old receipts and the new frozen runs are **not interchangeable**.

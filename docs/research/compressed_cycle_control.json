@@ -431,5 +431,6 @@
   "same_route": 28,
   "same_members": 25,
   "baseline_reusable": false
- }
+ },
+ "note": "GPU lane not repeatable across the environment change (312 and 45038 G-final differ in members and score); 312 V5.7.1 differs in members with an identical score. Old receipts and new frozen runs are not interchangeable."
 }
