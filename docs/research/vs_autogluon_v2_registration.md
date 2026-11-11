@@ -316,10 +316,10 @@ the app so the benchmark be stronger in the same enviroment for all systems".
 
 **Added systems,** run by the harness runners already used in B0 and the corpus studies (`tools/research/systems.py`),
 each in its own venv:
-- FLAML 2.7.0 (`flaml270`): `AutoML(time_budget=300, metric=task metric, n_jobs=2)`, defaults otherwise.
+- FLAML (`flaml270`, 2.7.0; **version pending, see "FLAML version" below**): `AutoML(time_budget=300, metric=task metric, n_jobs=2)`, defaults otherwise.
 - H2O AutoML 3.46.0.12 (`h2o`): `H2OAutoML(max_runtime_secs=300)`, `nthreads=2`, defaults otherwise.
 - LightAutoML 0.4.2 (`lightautoml`): `TabularAutoML(timeout=300, cpu_limit=2)`, AMLB defaults.
-- MLJAR 1.3.2 (`mljar`): `AutoML(mode="Compete", n_jobs=2)`, defaults otherwise.
+- MLJAR 1.3.2 (`mljar`): `AutoML(mode=…, n_jobs=2)`, defaults otherwise; **mode pending, see "MLJAR mode" below**.
 With AutoGluon 1.6.3 (best_quality and extreme_quality, §3) these are the five comparator systems of the app.
 
 **Same environment for every system:**
