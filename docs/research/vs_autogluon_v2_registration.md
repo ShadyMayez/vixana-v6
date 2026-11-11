@@ -520,3 +520,27 @@ registered before any v2 cell; it is dry-run on the smoke and MLJAR dev cells.
   first run is kept in `vs_autogluon_v2_proofs_quarantine_oomrecord_missing_run1/`.
 - **Environment record:** `docs/research/v2_env_record/` (pip freeze of every venv, Python, Java 25.0.4.1, machine),
   `SHA256SUMS` sha256 `27a7604292e6021e4e01c7f3b435527e0ad46e9dd8408559eb666ea4fb8c24da`.
+
+### Amendment 4 addendum 3 (reviewer, 2026-11-12; registered before any v2 cell)
+
+1. **Task-level exclusion.** If any fold of a task is machine-limited or a runner fault (after rerun) for a pair, the
+   whole task is limited for that pair and counts toward the ">2 of 10" stop rule. No fold is dropped on its own, so a
+   final's OOM kill on one fold cannot vanish from its mean.
+2. **OOMPolicy=continue is a regime change from v1.** v1 cells ran under systemd's default OOMPolicy=stop (the first
+   kill ends the scope). v2 cells set `OOMPolicy=continue`, so the recording shell survives the kill and `memory.events`
+   is read. The kernel kills one process; a system may then hang until the 1,800 s wall or fall back to a weaker model.
+   This applies to all eight arms equally, and differs from v1 for the finals and AutoGluon. The paper's environment list
+   states it. The analysis reports, per system, the cells with `oom_kill` >= 1 and how many still finished with a score.
+   Proof (a)'s second run (600 MB cap, 30 s budget) ran **338 s** wall, not 6 s; the worst case for an OOM cell is the
+   1,800 s wall, which the cost estimate carries.
+3. **The time rule is part of "beats".** `time_rule_pass` of the Vixana line (max wall <= 1.2 x 300 s and median <= 1.05 x
+   300 s over all its v2 cells) is required in `beats`. The analysis gives no verdict (`beats` null, `complete` false)
+   while any task is unfinished.
+4. **Runner-fault originals.** Before a faulty cell is rerun, its `cell_env` record and cell folder are moved to
+   `artifacts/research_runs/vs_autogluon_v2_run/runner_fault_originals/` (never deleted), and the analysis lists them
+   per system with their paths, so the count survives a rerun replacing the verdict.
+5. **Environment notes.** H2O 3.46.0.12 runs on Java 25.0.4.1, newer than the range H2O's documentation lists; its smoke
+   cells passed. A JVM startup failure on it is a comparator environment failure, not a runner fault. The owner is told.
+   The MLJAR mode rule (Compete, tie-break) was fixed in advance; in the check Perform led on all four binary tables
+   (pc4 +3.0%, polish +2.6% AUC) and Compete on 6 of the 8 others. The paper says the mode was not chosen to weaken MLJAR.
+   The smoke covered one design table per Vixana arm: a harness check, not evidence about v2.

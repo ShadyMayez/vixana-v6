@@ -6,8 +6,8 @@ any v2 cell; dry-run on the smoke and MLJAR dev cells.
 
 Rules implemented:
 - per task: mean over the 3 folds; a failed run takes the other system's score worsened by 10% (counted as a failure);
-- a fold where either cell is machine-limited or a runner fault is left out; a task with no fold left is counted as
-  limited for the pair; a stratum is undecidable for a pair when more than 2 of its 10 tasks are limited;
+- task level: a task where any fold of either cell is machine-limited or a runner fault (after rerun) is limited for
+  the pair and excluded; no fold is dropped on its own; a stratum is undecidable for a pair when more than 2 of its 10 tasks are limited;
 - Vixana time rule (registration §4): a Vixana cell over 1.2 x 300 s wall is a failure (score None); median <= 1.05 x;
 - per pair and stratum: won > lost and median > 0; overall Wilcoxon on non-limited, non-tied tasks (p < 0.05);
 - pairs whose comparator is extreme_quality or one of the four added systems also need the per-pair rule on tasks that
@@ -64,10 +64,11 @@ def pair(root: Path, rows: list[dict], a: str, b: str, stratum: str | None, comp
             unfinished.append(r["did"])
             continue
         xs, ys, lim, used, tf = [], [], 0, [], 0
+        bad = [f for f, (cx, cy) in zip(r["split"]["folds"], cells) if cx["verdict"] != "valid" or cy["verdict"] != "valid"]
+        if bad:  # task level (reviewer 2026-11-12): any limited or runner-fault fold limits the whole task for the pair
+            limited.append({"did": r["did"], "folds_limited": len(bad), "folds": bad})
+            continue
         for f, (cx, cy) in zip(r["split"]["folds"], cells):
-            if cx["verdict"] != "valid" or cy["verdict"] != "valid":
-                lim += 1
-                continue
             x, y = cx["score"], cy["score"]
             if completed_only and y is None:
                 continue
@@ -84,8 +85,6 @@ def pair(root: Path, rows: list[dict], a: str, b: str, stratum: str | None, comp
             xs.append(x)
             ys.append(y)
             used.append(f)
-        if lim:
-            limited.append({"did": r["did"], "folds_limited": lim})
         if not xs:
             continue
         x, y = float(np.mean(xs)), float(np.mean(ys))
@@ -121,6 +120,7 @@ def holm(ps: list[float | None]) -> list[float | None]:
 
 def evaluate(root: Path, rows: list[dict]) -> dict:
     res: dict = {"root": str(root), "pairs": []}
+    acct0 = accounting(root, rows)
     for line, v in FINALS.items():
         line_pairs = []
         for fam, group in (("primary", AG), ("secondary", ADDED)):
@@ -144,10 +144,21 @@ def evaluate(root: Path, rows: list[dict]) -> dict:
             comp_ok = True if p["completed_rule"] is None else (p["completed_rule"]["rule"] == "PASS"
                                                                   and p["completed_rule"]["enough"])
             p["claim_p_used"] = pv
-            p["beats"] = bool(p["strata_pass"] and pv is not None and pv < 0.05 and comp_ok)
+            p["time_rule_pass"] = bool((acct0.get(v) or {}).get("time_rule_pass"))  # \u00a74, part of the claim
+            p["beats"] = bool(p["strata_pass"] and pv is not None and pv < 0.05 and comp_ok and p["time_rule_pass"])
+            p["unfinished_any"] = bool(p["pooled"]["unfinished"])
+            if p["unfinished_any"]:
+                p["beats"] = None  # no verdict on an incomplete run
         res["pairs"] += line_pairs
-        res.setdefault("all_five_systems", {})[line] = all(p["beats"] for p in line_pairs)
-    # per-system cell accounting (Amendment 4 addendum 1 and §10 item 5)
+        res.setdefault("all_five_systems", {})[line] = None if any(p["beats"] is None for p in line_pairs) \
+            else all(p["beats"] for p in line_pairs)
+    res["accounting"] = acct0
+    res["complete"] = not any(p["unfinished_any"] for p in res["pairs"])
+    return res
+
+
+def accounting(root: Path, rows: list[dict]) -> dict:
+    """Per-system cell accounting (Amendment 4 addendum 1-3 and \u00a710 item 5)."""
     acct: dict = {}
     for r in rows:
         for f in r["split"]["folds"]:
@@ -156,6 +167,7 @@ def evaluate(root: Path, rows: list[dict]) -> dict:
                 if c is None:
                     continue
                 a = acct.setdefault(s, {"cells": 0, "failed": 0, "machine_limited": 0, "runner_fault": 0,
+                                        "oom_kill_ge1": 0, "oom_kill_ge1_finished_with_score": 0,
                                         "kill_record_missing": [], "h2o_heap_oom": 0, "time_rule_failures": 0,
                                         "walls": [], "limited_cells": []})
                 a["cells"] += 1
@@ -170,6 +182,9 @@ def evaluate(root: Path, rows: list[dict]) -> dict:
                     a["limited_cells"].append({"did": r["did"], "fold": f, "peak": vc.get("memory_peak_bytes"),
                                                "cap_mb": vc.get("cap_mb"), "h2o_heap_oom": vc.get("h2o_heap_oom")})
                     a["h2o_heap_oom"] += int(bool(vc.get("h2o_heap_oom")))
+                if (vc.get("oom_kill") or 0) >= 1:
+                    a["oom_kill_ge1"] += 1
+                    a["oom_kill_ge1_finished_with_score"] += int(c["score"] is not None)
                 if vc.get("kill_record_missing"):
                     a["kill_record_missing"].append(f"{r['did']}/fold{f}")
     for s, a in acct.items():
@@ -178,8 +193,13 @@ def evaluate(root: Path, rows: list[dict]) -> dict:
                       "share_over_1.2x_budget": float((w > 1.2 * BUDGET).mean())} if len(w) else None)
         if s in FINALS.values() and a["wall"]:
             a["time_rule_pass"] = a["wall"]["max"] <= 1.2 * BUDGET and a["wall"]["median"] <= 1.05 * BUDGET
-    res["accounting"] = acct
-    return res
+    # runner-fault originals (policy: kept when the cell is rerun), listed with their paths per system
+    orig = root / "runner_fault_originals"
+    for rec in sorted(orig.glob("*.json")) if orig.exists() else []:
+        j = json.loads(rec.read_text())
+        acct.setdefault(j["system"], {}).setdefault("runner_fault_originals", []).append(
+            {"did": j["did"], "fold": j["fold"], "record": str(rec)})
+    return acct
 
 
 def main() -> int:
