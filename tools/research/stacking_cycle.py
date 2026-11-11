@@ -90,7 +90,10 @@ def register_code() -> None:
         raise SystemExit("backend/ or tools/ has uncommitted changes")
     import hashlib
     spec = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in (fe.DOCS / "stacking_cycle_levers.md", OPTIONS_FILE)}
+            for p in (fe.DOCS / "stacking_cycle_levers.md", OPTIONS_FILE,
+                      # git-ignored package data (.gitignore data/): its bytes, beside the tracked copy's
+                      fe.REPO / "backend" / "vixana_engine" / "data" / "v5_2_portfolio.json",
+                      fe.DOCS / "v5_2_portfolio.json")}
     CODE_RECORD.write_text(json.dumps({**ident, "registered": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
                                        "spec_and_options_sha256": spec,
                                        "rule": "every round-1 cell runs on these backend/ and tools/ trees, clean; "
