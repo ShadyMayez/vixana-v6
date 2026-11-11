@@ -88,7 +88,11 @@ def register_code() -> None:
     ident = code_identity()
     if ident["dirty"]:
         raise SystemExit("backend/ or tools/ has uncommitted changes")
+    import hashlib
+    spec = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (fe.DOCS / "stacking_cycle_levers.md", OPTIONS_FILE)}
     CODE_RECORD.write_text(json.dumps({**ident, "registered": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
+                                       "spec_and_options_sha256": spec,
                                        "rule": "every round-1 cell runs on these backend/ and tools/ trees, clean; "
                                                "levers and keep rule are fixed (stacking_cycle_levers.md)"}, indent=1))
     print(json.dumps(ident))
