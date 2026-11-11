@@ -189,7 +189,11 @@ def run_next_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
 
 FIT_STATE_KEY = "_vixana_fit_state"  # P2: bundle key through which api.fit collects the fitted state
 ARMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {"best_gpu": run_best_gpu, "best_cpu": run_best_cpu,
-                                                         "next_gpu": run_next_gpu, "next_cpu": run_next_cpu}
+                                                         "next_gpu": run_next_gpu, "next_cpu": run_next_cpu,
+                                                         # stacking cycle round 1 (presets.STACK_ARMS): the frozen CPU
+                                                         # arm's runner with the arm's lever options
+                                                         "stack_r_cpu": run_best_cpu, "stack_l_cpu": run_best_cpu,
+                                                         "stack_la_cpu": run_best_cpu}
 
 
 def run_bundle(preset: str, bundle: dict[str, Any]) -> dict[str, Any]:

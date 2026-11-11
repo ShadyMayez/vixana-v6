@@ -59,7 +59,8 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
     t0 = time.perf_counter()
     budget = config.time_budget_seconds * config.soft_budget_factor if config.time_budget_seconds else None
     deadline = t0 + budget if budget else math.inf
-    cv_deadline = t0 + budget * config.cv_fraction if budget else math.inf
+    cv_share = config.l1_fraction if config.regression_l2 else config.cv_fraction  # S5: level-2 window reserved
+    cv_deadline = t0 + budget * cv_share if budget else math.inf
     fit_cap = budget * config.fit_cap_fraction if budget else math.inf
     regression = task_type == "REGRESSION"
     if set(train_row_ids) & set(eval_row_ids):
@@ -117,6 +118,11 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
     if config.prep_members and n >= config.prep_min_rows:  # A2: prep feature member
         extras.append({"name": "lightgbm~prep", "family": "lightgbm", "params": {}})
         prep_names.add("lightgbm~prep")
+    rsfc_names: set[str] = set()
+    rsfc_notes: dict[str, str] = {}
+    if config.rsfc_members and X.shape[1] >= 2:  # A2b: RSFC feature member
+        extras.append({"name": "lightgbm~rsfc", "family": "lightgbm", "params": {}})
+        rsfc_names.add("lightgbm~rsfc")
     for item in extras:
         specs[item["name"]] = (item["family"], dict(item["params"]), item.get("surrogate", config.surrogate_loss))
     fam = {name: _plumb(f) for name, (f, _, _) in specs.items()}
@@ -143,6 +149,10 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
         parts = [X.iloc[o] if isinstance(o, np.ndarray) else o for o in others]
         if name in prep_names:  # A2: features fitted on these rows only
             return levers.augment(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
+        if name in rsfc_names:  # A2b: RSFC features fitted on these rows only
+            Xa, pa, note = levers.rsfc(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
+            rsfc_notes[name] = note  # the last fit's note: at refit or the last CV fold, its last frame is the test frame
+            return Xa, pa
         if config.hgb_target_encoding and not config.feature_prep and specs[name][0] == "hist_gradient_boosting":
             return target_encode([Xr] + parts, y_fit if rows is None else y_fit[rows], k, regression, seed,
                                  HGB_MAX_LEVELS)
@@ -182,7 +192,7 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
         except Exception as exc:
             notes.append(f"nn_holdout {type(exc).__name__}"[:120])
         if budget:  # the CV phase is a share of what is left after the network
-            cv_deadline = time.perf_counter() + config.cv_fraction * (deadline - time.perf_counter())
+            cv_deadline = time.perf_counter() + cv_share * (deadline - time.perf_counter())
     phase_start = time.perf_counter()
 
     lead: dict[str, Any] = {"oof": None, "score": None}  # P3a: best completed level-1 candidate so far
@@ -332,9 +342,45 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
 
     # S: second level on out-of-fold predictions of the best first-level candidates (same folds). Test
     # inputs are the first-level bagged test predictions, frozen here.
+    notes += [f"{nm} {nt}" for nm, nt in rsfc_notes.items()]  # A2b
     done = [c for c in cands if c.status == "COMPLETED"]
     level1 = sorted(done, key=lambda c: -c.score if metric.higher else c.score)[:STACK_INPUTS]
-    if config.stack and use_cv and len(level1) >= 2:
+    if config.regression_l2 and use_cv and len(done) >= 2:
+        # S5: the classification L2 block for regression (features + level-1 predictions; reserved window).
+        import pandas as pd
+        if config.l2_inputs:
+            level1 = levers.l2_inputs(done, {c.learner: specs[c.learner][0] for c in done}, n, config.l2_inputs,
+                                      metric.higher)
+        else:  # the frozen classification rule: top 6, at most 2 per family
+            per: dict[str, int] = {}
+            level1 = []
+            for c in sorted(done, key=lambda c: -c.score if metric.higher else c.score):
+                if per.get(specs[c.learner][0], 0) < 2 and len(level1) < 6:
+                    per[specs[c.learner][0]] = per.get(specs[c.learner][0], 0) + 1
+                    level1.append(c)
+        fwd = np.log if inv is np.exp else (lambda p: p)
+        cols = [f"__l1_{c.learner}_{j}" for c in level1 for j in range(k)]
+        stack_frames["train"] = pd.DataFrame(np.hstack([fwd(oof[c.learner]) for c in level1]), columns=cols, index=X.index)
+        stack_frames["eval"] = pd.DataFrame(np.hstack([fwd(bag[c.learner]) for c in level1]), columns=cols,
+                                            index=X_eval.index)
+        if fit_state is not None:  # P2 fit state
+            fit_state["stack"] = (list(level1), cols)
+        notes.append("l2 inputs: " + ", ".join(c.learner for c in level1))
+        stackers = [("l2~linear", "linear", {}, False), ("l2~lgbxt", "lightgbm", {"extra_trees": True}, True)]
+        if config.l2_regularised:  # S3
+            stackers.append(levers.L2_LGBREG)
+        l2_stop = t0 + config.l2_end * budget if budget else math.inf
+        for j, (name, family, params, with_x) in enumerate(stackers):
+            specs[name], fam[name], stacked[name] = (family, dict(params), False), _plumb(family), with_x
+            cand = Candidate(learner=name)
+            cands.append(cand)
+            now = time.perf_counter()
+            stop = now + (l2_stop - now) / (len(stackers) - j)
+            if stop - now < 0.5 * len(folds):
+                cand.failure = "TIME_BUDGET_PROJECTION"
+                continue
+            evaluate(cand, stop)
+    elif config.stack and use_cv and len(level1) >= 2:
         import pandas as pd
         if regression:
             fwd = np.log if inv is np.exp else (lambda p: p)
@@ -433,6 +479,10 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
     if len(done) > 1 and config.xfit_select_rows and n < config.xfit_select_rows:  # P4
         weights, ens, xnote = levers.xfit_select(oos, y[sel], metric, config.ensemble_rounds, regression, seed)
         notes.append(xnote)
+    elif len(done) > 1 and config.l3_select:  # S4
+        weights, ens, xnote = levers.l3_select(oos, y[sel], metric, config.ensemble_rounds,
+                                               {c.learner for c in done if c.learner not in stacked}, regression, seed)
+        notes.append(xnote)
     elif len(done) > 1:
         weights, ens = _caruana(oos, y[sel], metric, config.ensemble_rounds)
     else:
@@ -486,6 +536,7 @@ def run_regression(*, config: RegressionConfig, task_type: str, metric_id: str,
                 member[learner].append(bag[learner])
                 if fit_state is not None:  # P2 fit state
                     fit_state["member_log"][learner].append(("bag",))
+    notes += [f"{nm} final {nt}" for nm, nt in rsfc_notes.items()]  # A2b: test-frame key overlap after refits
     if fit_state is not None:  # P2 fit state
         fit_state.update(weights=dict(weights), member_t=dict(member_t))
     final = np.zeros((len(X_eval), k))

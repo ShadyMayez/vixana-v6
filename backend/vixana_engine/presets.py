@@ -189,3 +189,27 @@ PRESETS["next_gpu"] = _next("best_gpu", "core_g1", {
 })
 PRESETS["next_gpu"]["core_g1"]["gpu"] = {**PRESETS["next_gpu"]["core_g1"]["gpu"], "gpu_share": 0.7}  # P2
 PRESETS["next_cpu"] = _next("best_cpu", "core_v5_7", {"nn_tabm_rows": 5000})
+
+
+# ------------------------------------------------------------------ stacking cycle (stacking_cycle_levers.md)
+# Round-1 arms on the CPU line: frozen best_cpu plus one lever group each. P1, A1, A2, P3a and P2 stay off.
+STACK_ARMS: dict[str, dict[str, Any]] = {
+    "stack_r_cpu": {"rsfc_members": True},                                         # arm R: A2b
+    "stack_l_cpu": {"l3_select": True, "l2_inputs": "ag", "l2_regularised": True,  # arm L: S4 + S2 ag + S3 + S5
+                    "regression_l2": True},
+    "stack_la_cpu": {"l3_select": True, "l2_inputs": "all", "l2_regularised": True,  # arm La: L with S2 "all"
+                     "regression_l2": True},
+}
+
+
+def _stack(frozen: str, key: str, levers: dict[str, Any]) -> dict[str, Any]:
+    import copy
+    out = copy.deepcopy(PRESETS[frozen])
+    for route in ("classification", "regression"):
+        lv = {k: v for k, v in levers.items() if route == "regression" or k != "regression_l2"}
+        out[key][route] = {**out[key][route], **lv}
+    return out
+
+
+for _name, _levers in STACK_ARMS.items():
+    PRESETS[_name] = _stack("best_cpu", "core_v5_7", _levers)

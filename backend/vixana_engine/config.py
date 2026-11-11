@@ -140,6 +140,11 @@ class ClassificationConfig:
     mlp_scaled_batch: bool = False               # queued network fix: batch from the row count (16-256)
     prep_members: bool = False                   # A2: prep feature members (LightGBM on fold-fitted features)
     prep_min_rows: int = 1000                    # A2: only from this many training rows
+    # stacking-cycle levers (stacking_cycle_levers.md). All off = the frozen run, unchanged.
+    rsfc_members: bool = False                   # A2b: LightGBM member on RSFC features (fold-fitted)
+    l3_select: bool = False                      # S4: final selection over L1 and L1+L2 with a cross-fit guard
+    l2_inputs: str = ""                          # S2: "" = frozen top-6/2-per-family; "ag" = AutoGluon cap; "all"
+    l2_regularised: bool = False                 # S3: adds the regularised LightGBM stacker l2~lgbreg
 
 
 @dataclass(frozen=True)
@@ -197,3 +202,11 @@ class RegressionConfig:
     mlp_scaled_batch: bool = False               # queued network fix: batch from the row count (16-256)
     prep_members: bool = False                   # A2: prep feature members (LightGBM on fold-fitted features)
     prep_min_rows: int = 1000                    # A2: only from this many training rows
+    # stacking-cycle levers (stacking_cycle_levers.md). All off = the frozen run, unchanged.
+    rsfc_members: bool = False                   # A2b: LightGBM member on RSFC features (fold-fitted)
+    l3_select: bool = False                      # S4: final selection over L1 and L1+L2 with a cross-fit guard
+    l2_inputs: str = ""                          # S2: "" = frozen top-6/2-per-family; "ag" = AutoGluon cap; "all"
+    l2_regularised: bool = False                 # S3: adds the regularised LightGBM stacker l2~lgbreg
+    regression_l2: bool = False                  # S5: AutoGluon-style L2 block replaces stack~* for regression
+    l1_fraction: float = 0.6                     # S5: level 1 ends here when regression_l2 is on
+    l2_end: float = 0.97                         # S5: level 2 ends here when regression_l2 is on

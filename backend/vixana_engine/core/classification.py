@@ -113,6 +113,11 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
     if config.prep_members and n >= config.prep_min_rows:  # A2: prep feature member
         extras.append({"name": "lightgbm~prep", "family": "lightgbm", "params": {}})
         prep_names.add("lightgbm~prep")
+    rsfc_names: set[str] = set()
+    rsfc_notes: dict[str, str] = {}
+    if config.rsfc_members and X.shape[1] >= 2:  # A2b: RSFC feature member
+        extras.append({"name": "lightgbm~rsfc", "family": "lightgbm", "params": {}})
+        rsfc_names.add("lightgbm~rsfc")
     for item in extras:
         specs[item["name"]] = (item["family"], dict(item["params"]), item.get("surrogate", config.surrogate_loss))
     fam = {name: _plumb(f) for name, (f, _, _) in specs.items()}
@@ -139,6 +144,10 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         parts = [X.iloc[o] if isinstance(o, np.ndarray) else o for o in others]
         if name in prep_names:  # A2: features fitted on these rows only
             return levers.augment(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
+        if name in rsfc_names:  # A2b: RSFC features fitted on these rows only
+            Xa, pa, note = levers.rsfc(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
+            rsfc_notes[name] = note  # the last fit's note: at refit or the last CV fold, its last frame is the test frame
+            return Xa, pa
         if config.hgb_target_encoding and not config.feature_prep and specs[name][0] == "hist_gradient_boosting":
             return target_encode([Xr] + parts, y_fit if rows is None else y_fit[rows], k, regression, seed,
                                  HGB_MAX_LEVELS)
@@ -357,6 +366,7 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             external.add(name)
         notes += gpu.notes
 
+    notes += [f"{nm} {nt}" for nm, nt in rsfc_notes.items()]  # A2b
     # S: second level on out-of-fold predictions of the best first-level candidates (same folds). Test
     # inputs are the first-level bagged test predictions, frozen here.
     done = [c for c in cands if c.status == "COMPLETED"]
@@ -366,18 +376,24 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         import pandas as pd
         per: dict[str, int] = {}
         level1 = []
-        for c in sorted(done, key=lambda c: -c.score if metric.higher else c.score):
+        if config.l2_inputs:  # S2: AutoGluon's per-family cap (or all), probabilities
+            level1 = levers.l2_inputs(done, {c.learner: specs[c.learner][0] for c in done}, n, config.l2_inputs,
+                                      metric.higher)
+        for c in sorted(done, key=lambda c: -c.score if metric.higher else c.score) if not config.l2_inputs else ():
             f = specs[c.learner][0]
             if per.get(f, 0) < L2_PER_FAMILY:
                 per[f] = per.get(f, 0) + 1
                 level1.append(c)
             if len(level1) >= L2_INPUTS:
                 break
-        if regression:
+        if config.l2_inputs and not regression:
+            fwd = lambda p: levers.l2_matrix(p, k, regression)
+        elif regression:
             fwd = np.log if inv is np.exp else (lambda p: p)
         else:
             fwd = lambda p: np.log(np.clip(p, 1e-6, 1.0))
-        cols = [f"__l1_{c.learner}_{j}" for c in level1 for j in range(k)]
+        width = fwd(oof[level1[0].learner][:1]).shape[1]
+        cols = [f"__l1_{c.learner}_{j}" for c in level1 for j in range(width)]
         stack_frames["train"] = pd.DataFrame(np.hstack([fwd(oof[c.learner]) for c in level1]), columns=cols, index=X.index)
         stack_frames["eval"] = pd.DataFrame(np.hstack([fwd(bag[c.learner]) for c in level1]), columns=cols,
                                             index=X_eval.index)
@@ -385,14 +401,15 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             fit_state["stack"] = (list(level1), cols)
         notes.append("l2 inputs: " + ", ".join(c.learner for c in level1))
         l2_stop = t0 + config.l2_end * budget if budget else math.inf
-        for j, (name, family, params, with_x) in enumerate(L2_STACKERS):
+        stackers = L2_STACKERS + ((levers.L2_LGBREG,) if config.l2_regularised else ())  # S3
+        for j, (name, family, params, with_x) in enumerate(stackers):
             if family == "mlp" and (not config.neural or n > NEURAL_MAX_ROWS):
                 continue
             specs[name], fam[name], stacked[name] = (family, dict(params), False), _plumb(family), with_x
             cand = Candidate(learner=name)
             cands.append(cand)
             now = time.perf_counter()
-            stop = now + (l2_stop - now) / (len(L2_STACKERS) - j)
+            stop = now + (l2_stop - now) / (len(stackers) - j)
             if stop - now < 0.5 * len(folds):
                 cand.failure = "TIME_BUDGET_PROJECTION"
                 continue
@@ -513,6 +530,10 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
     if len(done) > 1 and config.xfit_select_rows and n < config.xfit_select_rows:  # P4
         weights, ens, xnote = levers.xfit_select(oos, y[sel], metric, config.ensemble_rounds, regression, seed)
         notes.append(xnote)
+    elif len(done) > 1 and config.l3_select:  # S4
+        weights, ens, xnote = levers.l3_select(oos, y[sel], metric, config.ensemble_rounds,
+                                               {c.learner for c in done if c.learner not in stacked}, regression, seed)
+        notes.append(xnote)
     elif len(done) > 1:
         weights, ens = _caruana(oos, y[sel], metric, config.ensemble_rounds)
     else:
@@ -567,6 +588,7 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
                 member[learner].append(bag[learner])
                 if fit_state is not None:  # P2 fit state
                     fit_state["member_log"][learner].append(("bag",))
+    notes += [f"{nm} final {nt}" for nm, nt in rsfc_notes.items()]  # A2b: test-frame key overlap after refits
     if fit_state is not None:  # P2 fit state
         fit_state.update(weights=dict(weights), member_t=dict(member_t))
     final = np.zeros((len(X_eval), k))

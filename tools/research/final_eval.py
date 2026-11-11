@@ -27,7 +27,7 @@ OPTIONS = DOCS / "final_eval_options.json"
 ORDER_SEED = 20261105
 GATE_GIB = 9.0
 MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer B4)
-GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw",
+GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw", "vixana_stack_g2",
                "vixana_next_g"}  # compressed cycle (added 2026-11-10, after the final evaluation)
 SYSTEMS = ["vixana_g1_2@final", "vixana_core_v5_7_1", "autogluon163", "autogluon163@raw", "autogluon163gpu",
            "autogluon163gpu@raw"]
@@ -167,6 +167,10 @@ def prepare(spec: dict) -> dict:
         from tools.research.gpu_unseen import splits
         data = load_dev(did, RESERVE[did])
         tr, te = splits(data)[f]
+    elif kind == "corpus":  # stacking cycle: corpus_v1 tables, dev_suite's seeded 3-fold split (corpus.FOLDS)
+        from tools.research import corpus
+        data = load_dev(did, tuple(spec["dspec"]))
+        tr, te = folds(data, corpus.FOLDS)[f]
     elif kind in ("XL", "S"):
         row = next(r for r in vs_ag._rows(kind) if r["did"] == did)
         data = load_dev(did, vs_ag.specs([row])[did])
