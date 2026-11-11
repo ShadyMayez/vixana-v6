@@ -220,3 +220,50 @@ L:regression means the frozen regression level 2 stays.
 ## 8. Code identity
 
 Recorded in `docs/research/stacking_cycle_code.json` by `register-code`, before the first design cell.
+
+## 9. Amendment 1 (reviewer, 2026-11-11 06:11 EET; docs only, no tools/ or backend/ change; registered while stage A runs)
+
+**When:** 8 of stage A's 232 cells had finished (all PASS valid). No result had been read beyond the four first-cell
+checks of table 6 (validity, identity, order, notes). The futility file had not been computed.
+
+**Why:** on table 6 (letter: 20,000 rows, 26 classes) arm R's `lightgbm~rsfc` was NOT_RUN with
+TIME_BUDGET_PROJECTION. The member is an ordinary level-1 extra queued after the portfolio configs, so its time
+projection can fail on large or many-class tables. The queue order is not changed mid-round.
+
+**Gap 1: "firing subset" is run-time firing.**
+- a. The firing subset of every unit is **run-time firing, as coded**: `stacking_cycle._fires` reads the arm's own
+  receipt notes (R: an `lightgbm~rsfc rsfc:` note that is not a skip; L / La: an `l2 inputs:` note), on any fold
+  used. The shape rule in §3 ("every task with p ≥ 2") describes where the member may run, not the subset. Run-time
+  firing selects tasks with spare budget, so it is not a random subset.
+- b. For every unit, the report gives **the all-task numbers beside the firing-subset numbers**: won / lost / tied
+  and median over all tasks of the unit's type. decide1's `rows` hold every task with its `fired` flag; the
+  all-task numbers are computed from them.
+- c. **Harm check on the non-fired tasks.** Their gain should be a tie. Every non-fired task with |gain| > 1e-6 is
+  listed with its cause. A unit is **not kept** if its non-fired tasks have a median below 0, or any non-fired task
+  is beyond the size-dependent worst-task limit (−1% at ≥ 1,000 rows, −3% below).
+- b and c are computed from `stacking_cycle_r1_result.json` (and, for stage A, the fold-0 rows) by an analysis
+  script outside `tools/` and `backend/`, whose source and output are committed beside the result, so the
+  registered code identity is untouched.
+
+**Gap 2: round 2's pass rule could fail by construction.** With "median gain > 0" over all 58 tasks, levers that fire
+on fewer than half the tasks give a median of exactly 0 whatever the wins. **Replaced**, for round 2 and for the
+single-kept-arm shortcut alike (the shortcut is judged on all 58 design tasks, both folds):
+- over all 58 tasks: wins > losses;
+- median gain ≥ 0;
+- median gain over the non-tied tasks (|gain| > 1e-6) > 0;
+- the time rule.
+
+Amendment 2's confirmation gate is unchanged: the Wilcoxon test drops zero differences, and its per-type condition is
+already "median ≥ 0". The odds estimate for the owner will say that many ties leave fewer effective pairs, so less
+power.
+
+**Added to the futility report (stage A), per unit:**
+- the firing count and the all-task numbers (b), plus the harm-check list (c) on fold 0;
+- for R, every task where `lightgbm~rsfc` was NOT_RUN, with its rows, columns and classes;
+- whether the three motivating shapes are inside R's firing subset: mozilla4 15,545 × 5, nafld1 12,588 × 6,
+  open_payments 73,558 × 5, roughly 13k–74k rows and 5–6 columns. The futility rule itself (median gain ≤ 0 on the
+  firing subset → stop) is unchanged.
+
+**Spec text correction (reviewer condition 4, 11-11 05:55):** in §5.5, "arms repeat exactly" holds for the CPU line
+(max 1.1e-05 run to run on the reserve), not for G-final (6e-4 on 312). The single-kept-arm shortcut applies to the
+CPU line only, as written.
