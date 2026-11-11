@@ -89,7 +89,7 @@ def register_code() -> None:
     if ident["dirty"]:
         raise SystemExit("backend/ or tools/ has uncommitted changes")
     import hashlib
-    spec = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+    spec = {str(p.relative_to(fe.REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in (fe.DOCS / "stacking_cycle_levers.md", OPTIONS_FILE,
                       # git-ignored package data (.gitignore data/): its bytes, beside the tracked copy's
                       fe.REPO / "backend" / "vixana_engine" / "data" / "v5_2_portfolio.json",
