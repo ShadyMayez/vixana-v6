@@ -105,3 +105,6 @@ obsidian_vault/.obsidian/
 /wp0_remint_failed_attempts_*/
 /wp0_v13_superseded_*/
 *.backup.*
+
+# graphify knowledge graph (runtime product; rebuilt from the sources)
+graphify-out/
