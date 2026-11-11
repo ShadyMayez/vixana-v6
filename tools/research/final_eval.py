@@ -282,7 +282,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     import subprocess
     import sys
 
-    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS
+    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS, NEEDS_LOOPBACK
     base_system = system.split("@")[0]
     bundle_path = run_dir / "input_bundle.pkl"
     child_out = run_dir / "child_output.json"
@@ -294,7 +294,10 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
            "PYTHONHASHSEED": "0", "PYTHONPATH": str(REPO), "VIXANA_EXECUTION_CLASS": EXECUTION_CLASS}
     cmd = [str(INTERPRETERS.get(base_system, sys.executable)), "-m", "tools.research.child", base_system,
            str(bundle_path), str(child_out)]
-    cmd = ["unshare", "--net", "--map-current-user", *cmd]  # no final-evaluation system needs loopback
+    if base_system in NEEDS_LOOPBACK:  # H2O's JVM needs the loopback interface (as run_fold.execute_isolated)
+        cmd = ["unshare", "--net", "--map-root-user", "sh", "-c", 'ip link set lo up && exec "$@"', "sh", *cmd]
+    else:
+        cmd = ["unshare", "--net", "--map-current-user", *cmd]  # no other system needs loopback
     # item 17 addendum: a named scope, stopped as a whole after the cell (pass, timeout or crash)
     scope = "vixana-cell-" + re.sub(r"[^A-Za-z0-9_-]", "_", f"{run_dir.parent.parent.name}-{run_dir.parent.name}-{system}") \
         + f"-{int(time.time())}"
