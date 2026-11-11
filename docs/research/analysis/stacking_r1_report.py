@@ -73,7 +73,19 @@ def report(stage: str) -> dict:
                  "beyond_limit": r["gain"] < _limit(r["n"]), "cause": _cause(arm, r["did"], folds)}
                 for r in non if abs(r["gain"]) > TIE]
         non_med = float(np.median([r["gain"] for r in non])) if non else None
+        # reviewer 11-11 (stage-A corrections 1-2): failures per arm, and the unit's numbers without the time-rule
+        # penalty beside the registered ones (registered = with it); per-task rows in the committed file
+        saved = sc.TIME_MAX
+        sc.TIME_MAX = float("inf")
+        try:
+            raw = sc._table(arm, ttype, folds)["rows"]
+        finally:
+            sc.TIME_MAX = saved
+        raw_fired = [r["gain"] for r in raw if r["fired"]]
         unit = {"folds": list(folds), "stopped_at_stage_A": stopped, "firing_count": len(fired),
+                "failures": tab["fails"], "limited_cells": tab["limited"],
+                "firing_subset_without_time_penalty": _stats(raw_fired),
+                "rows": [{k: v for k, v in r.items()} for r in rows],
                 "firing_subset": _stats([r["gain"] for r in fired]), "all_tasks": _stats([r["gain"] for r in rows]),
                 "non_fired": {"tasks": len(non), "median": non_med, "non_tied": harm,
                               "harm_check_fails": (non_med is not None and non_med < 0) or any(h["beyond_limit"] for h in harm)}}
