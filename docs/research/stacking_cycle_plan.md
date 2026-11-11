@@ -1,5 +1,8 @@
 # Stacking cycle: plan (revision 2, after reviewer, 2026-11-11)
 
+**Superseded in detail by `stacking_cycle_levers.md`** (lever spec, arms, keep rule). Where the two differ, the
+spec governs: S1' is folded into S5, S3b is not built, and P1, A1, A2, P3a and P2 are not carried.
+
 RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED.
 
 Owner, 2026-11-11: "go on in the accuracy enhancement cycle a little bit more so to make vixana stacking better and
@@ -76,7 +79,7 @@ Compare Vixana's L2 on the 10 reserve CV tables (fold 0):
 - V5.7.1: it did so on 5 of 10.
 - Caruana weight on L2 is usually 0.
 
-So Vixana's L2 adds far less than AutoGluon's does, even on its own validation.
+This is not like for like: AutoGluon compares ensemble against ensemble, while this compares the best L2 model against the best L1 model. Arm L records Caruana(L1) against Caruana(L1 ∪ L2) on every design cell (`stacking_cycle_levers.md` S4). No conclusion is drawn until then.
 
 ## 4. Levers (default-off, general by construction)
 
@@ -88,7 +91,7 @@ So Vixana's L2 adds far less than AutoGluon's does, even on its own validation.
 | S4 | **L3 selection.** Caruana over L1 ∪ L2, with an xfit check that L2 helps; ties go to L1. | All CV tasks with L2 | Unit tests and design evidence first (P4's xfit fired on 1 reserve task) |
 | S5 | **Regression L2:** S2–S4 ported to `core/regression.py`, replacing `stack~*` when on. | Regression CV | Most relevant to v2 (16 of 30 are regression); evidence so far is one table (sulfur) |
 | S1' | **Cheaper level 1 on budget-bound tables.** Fires only when the projection shows that L2 cannot finish. Full-row k=3 folds only when that projection fits; **never subsample rows to make it fit**. Record `memory.peak`. | T8-type tables | Confirmation has 12 tables above 30k rows but only 1 is regression, so large regression cannot be confirmed |
-| A2b | **Prep features at AutoGluon scale.** More numeric pairs, capped by AutoGluon's 2,000-feature limit and by memory. | Narrow numeric tables | Against A2; motivated by T9 (3 real losses) |
+| A2b | **RSFC member** (`stacking_cycle_levers.md` §1, §3): AutoGluon's RandomSubsetFeatureCompression, which closes all 3 T9 gaps in the free diagnostic | CV tasks | Arm R |
 | P1, A1 | Re-tested, not kept by default | as before | Design ablation (§1) |
 | P3a, P2 | Dropped | – | Cycle evidence: no effect |
 
