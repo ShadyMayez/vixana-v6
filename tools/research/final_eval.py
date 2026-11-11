@@ -111,30 +111,37 @@ def _disk_error(cell: Path, rec: dict) -> bool:
 V2_ADDED = ("flaml280", "h2o", "lightautoml", "mljar")
 V2_OOM_TEXT = ("MemoryError", "OutOfMemoryError", "java.lang.OutOfMemory", "Cannot allocate memory", "std::bad_alloc",
                "out of memory", "Out of memory")
-V2_RUNNER_FRAMES = ("in _ordered", "in _frames", "ValueError: '", "is not in list")
+
+
+def innermost_frame(tb: str) -> str | None:
+    """File path of the last frame of a formatted Python traceback (None if there is none)."""
+    files = re.findall(r'^\s*File "([^"]+)", line \d+', tb or "", flags=re.M)
+    return files[-1] if files else None
 
 
 def _classify_v2(spec: dict, rec: dict, cell: Path) -> dict:
-    """Receipt-only classification, written to the cell record; the verdict is reviewed by the reviewer per cell."""
+    """Receipt-only classification (Amendment 4 addendum 1). Runner fault only when the innermost traceback frame is in
+    tools/research/ and not in site-packages; any other failure, scoring errors on delivered predictions included, is a
+    failure of that system. A missing kill record is unknown, never zero kills."""
     kill = rec.get("cgroup_kill_record")
     oom_kill = int((kill or {}).get("oom_kill", 0))
     out = rec.get("system_output") or {}
     text = str(out.get("error", "")) + str(out.get("traceback", "")) + str(rec.get("stderr_tail", ""))
+    log_oom: list[str] = []
     if spec["system"].split("@")[0] in V2_ADDED:
         log_oom = [k for k in V2_OOM_TEXT if k in text]
         for f in ("h2o.log", "automl.log"):
             if (cell / f).exists():
                 log_oom += [k for k in V2_OOM_TEXT if k in (cell / f).read_text(errors="ignore")]
-    else:
-        log_oom = []
     failed = rec["status"] != "PASS"
-    scoring_error = bool(rec.get("score_error")) and out.get("child_status") == "COMPLETED"
-    frames = [k for k in V2_RUNNER_FRAMES if k in str(out.get("traceback", ""))]
+    frame = innermost_frame(str(out.get("traceback", "")))
+    harness = bool(frame and "/tools/research/" in frame and "site-packages" not in frame)
+    limited = failed and (oom_kill > 0 or bool(log_oom))
     return {"cgroup_kill_record": kill, "kill_record_missing": kill is None, "oom_kill": oom_kill,
-            "log_oom": sorted(set(log_oom)), "machine_limited": failed and (oom_kill > 0 or bool(log_oom)),
-            "runner_fault": failed and not oom_kill and not log_oom and (scoring_error or bool(frames)),
-            "runner_fault_evidence": {"scoring_error": rec.get("score_error") if scoring_error else None,
-                                      "frames": frames}}
+            "log_oom": sorted(set(log_oom)), "machine_limited": limited,
+            "h2o_heap_oom": limited and spec["system"].split("@")[0] == "h2o" and oom_kill == 0 and bool(log_oom),
+            "memory_peak_bytes": (kill or {}).get("memory_peak_bytes"), "cap_mb": spec.get("memory_mb"),
+            "runner_fault": failed and not limited and harness, "innermost_frame": frame}
 
 
 def _rss_kb() -> int:
