@@ -254,6 +254,11 @@ FILL_DRAW = {"M": {"regression": 4}, "L": {"regression": 3}}
 DRAW1_SHA = "2ee6376c7a237e1beb43bcdcf8eeb182b88811dd29c3f728600873227341ec31"
 
 
+def v2_rows() -> list[dict]:
+    """The sealed tasks: draw 1 plus the regression fill (Amendment 1), as written in the two sealed manifests."""
+    return json.loads(MANIFEST.read_text())["tasks"] + json.loads(FILL_MANIFEST.read_text())["tasks"]
+
+
 def fill() -> None:
     if seal() != DRAW1_SHA:
         raise SystemExit("vs_autogluon_v2.json changed: the fill needs draw 1 byte-identical")

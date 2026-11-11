@@ -1281,6 +1281,7 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "autogluon163": run_autogluon,
     "autogluon163gpu": run_autogluon,
     "flaml270": run_flaml,
+    "flaml280": run_flaml,  # vs_autogluon_v2 Amendment 3: the owner chose FLAML 2.8.0
     "h2o": run_h2o,
     "lightautoml": run_lightautoml,
     "mljar": run_mljar,

@@ -105,6 +105,38 @@ def _disk_error(cell: Path, rec: dict) -> bool:
     return any(k in text for k in DISK_ERROR)
 
 
+# vs_autogluon_v2 Amendment 3 item 2/3: machine-limited = cgroup oom_kill > 0 (every system) or, for the four added
+# systems, an out-of-memory error in the system's own output; runner fault = a failure in our harness code
+# (label mapping, dtype conversion) or a scoring error on predictions the system delivered. Everything else fails.
+V2_ADDED = ("flaml280", "h2o", "lightautoml", "mljar")
+V2_OOM_TEXT = ("MemoryError", "OutOfMemoryError", "java.lang.OutOfMemory", "Cannot allocate memory", "std::bad_alloc",
+               "out of memory", "Out of memory")
+V2_RUNNER_FRAMES = ("in _ordered", "in _frames", "ValueError: '", "is not in list")
+
+
+def _classify_v2(spec: dict, rec: dict, cell: Path) -> dict:
+    """Receipt-only classification, written to the cell record; the verdict is reviewed by the reviewer per cell."""
+    kill = rec.get("cgroup_kill_record")
+    oom_kill = int((kill or {}).get("oom_kill", 0))
+    out = rec.get("system_output") or {}
+    text = str(out.get("error", "")) + str(out.get("traceback", "")) + str(rec.get("stderr_tail", ""))
+    if spec["system"].split("@")[0] in V2_ADDED:
+        log_oom = [k for k in V2_OOM_TEXT if k in text]
+        for f in ("h2o.log", "automl.log"):
+            if (cell / f).exists():
+                log_oom += [k for k in V2_OOM_TEXT if k in (cell / f).read_text(errors="ignore")]
+    else:
+        log_oom = []
+    failed = rec["status"] != "PASS"
+    scoring_error = bool(rec.get("score_error")) and out.get("child_status") == "COMPLETED"
+    frames = [k for k in V2_RUNNER_FRAMES if k in str(out.get("traceback", ""))]
+    return {"cgroup_kill_record": kill, "kill_record_missing": kill is None, "oom_kill": oom_kill,
+            "log_oom": sorted(set(log_oom)), "machine_limited": failed and (oom_kill > 0 or bool(log_oom)),
+            "runner_fault": failed and not oom_kill and not log_oom and (scoring_error or bool(frames)),
+            "runner_fault_evidence": {"scoring_error": rec.get("score_error") if scoring_error else None,
+                                      "frames": frames}}
+
+
 def _rss_kb() -> int:
     return int(next(x for x in open("/proc/self/status") if x.startswith("VmRSS")).split()[1])
 
@@ -171,6 +203,11 @@ def prepare(spec: dict) -> dict:
         from tools.research import corpus
         data = load_dev(did, tuple(spec["dspec"]))
         tr, te = folds(data, corpus.FOLDS)[f]
+    elif kind == "v2":  # vs_autogluon_v2: the sealed set (draw + fill), seeded splits, positive class by the registered rule
+        from tools.research import vs_ag_v2
+        row = spec.get("row") or next(r for r in vs_ag_v2.v2_rows() if r["did"] == did)  # "row": design-table smoke
+        data = load_dev(did, vs_ag.specs([row])[did])
+        tr, te = vs_ag.make_splits([row])(data)[f]
     elif kind in ("XL", "S"):
         row = next(r for r in vs_ag._rows(kind) if r["did"] == did)
         data = load_dev(did, vs_ag.specs([row])[did])
@@ -197,7 +234,7 @@ def prepare(spec: dict) -> dict:
         "train_targets": [data["targets"][i] for i in tr],
         "eval_features": {c: [v[i] for i in te] for c, v in data["features"].items()},
         "framework_budget_seconds": options.get("framework_budget"), "scratch_dir": str(run_dir),
-        **options.get(system, {}),
+        **options.get(system, {}), **spec.get("bundle_extra", {}),
     }
     if "eval_targets" in bundle:
         raise RuntimeError("held-out targets must not be written into a child bundle")
@@ -218,7 +255,8 @@ def prepare(spec: dict) -> dict:
     return {"bundle_sha256": sha256_file(bundle_path), "eval_row_ids": bundle["eval_row_ids"],
             "environment": environment(),
             "truth": [data["targets"][i] for i in te], "metric": data["metric"], "class_order": data["class_order"],
-            "positive": data["positive"], "seed": seed, "bundle_options": options.get(system, {}),
+            "positive": data["positive"], "seed": seed,
+            "bundle_options": {**options.get(system, {}), **spec.get("bundle_extra", {})},
             "task": {"name": f"dev_{did}", "dataset_id": did, "dataset_name": data["name"],
                      "metric_id": data["metric"], "task_type": data["task_type"]}, "guard": guard}
 
@@ -236,7 +274,7 @@ def _scope_procs(scope: str) -> int:
 
 
 def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, time_limit: int,
-                      cpu_offset: int) -> dict:
+                      cpu_offset: int, spec_kill_record: bool = False) -> dict:
     """``run_fold.execute_isolated`` from the point after the bundle is written (same command, scope, limits and
     evidence); the bundle was written by ``prepare``. Records the spawning process's RSS."""
     import os
@@ -260,8 +298,16 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     # item 17 addendum: a named scope, stopped as a whole after the cell (pass, timeout or crash)
     scope = "vixana-cell-" + re.sub(r"[^A-Za-z0-9_-]", "_", f"{run_dir.parent.parent.name}-{run_dir.parent.name}-{system}") \
         + f"-{int(time.time())}"
+    kill_file = run_dir / "cgroup_kill_record.txt"
+    kill_file.unlink(missing_ok=True)
+    if spec_kill_record:  # vs_autogluon_v2 (reviewer note on XL): memory.events and memory.peak read from inside the
+        # scope after the cell command ends, so a kill is established, not inferred. The shell is not the OOM victim.
+        cmd = ["sh", "-c", 'cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); "$@"; rc=$?; '
+                           '{ echo "[events]"; cat "$cg/memory.events"; echo "[peak]"; cat "$cg/memory.peak"; } > "$KILL_FILE" 2>&1; '
+                           'exit $rc', "sh", *cmd]
+        env = {**env, "KILL_FILE": str(kill_file)}
     cmd = ["systemd-run", "--user", "--scope", "--quiet", f"--unit={scope}", "-p", f"MemoryMax={memory_mb}M",
-           "-p", "MemorySwapMax=0", "-p", "TasksMax=1024", "--", *cmd]
+           "-p", "MemorySwapMax=0", "-p", "TasksMax=1024", f"--setenv=KILL_FILE={kill_file}", "--", *cmd]
 
     def limit() -> None:
         os.sched_setaffinity(0, cpu_set)
@@ -285,8 +331,9 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     leftover_after = _scope_procs(scope)
     bundle_path.unlink(missing_ok=True)
     output = json.loads(child_out.read_text()) if child_out.exists() else {"child_status": "NO_OUTPUT"}
+    kill = _read_kill_record(kill_file) if spec_kill_record else None
     return {
-        "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
+        "kill_record": kill, "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
         "scope": {"unit": scope, "procs_before_stop": leftover_before, "procs_after_stop": leftover_after},
         "isolation": {"network_namespace": True, "uid": os.getuid(), "cpu_affinity": cpu_set,
                       "cgroup_memory_max_mb": memory_mb, "cgroup_swap_max": 0, "wall_deadline_seconds": time_limit},
@@ -295,6 +342,23 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
                       "child_peak_rss_bytes": output.get("child_peak_rss_bytes"), "timed_out": timed_out,
                       "exit_code": exit_code},
     }
+
+
+def _read_kill_record(path: Path) -> dict | None:
+    """memory.events (oom, oom_kill, ...) and memory.peak as written by the in-scope wrapper; None if absent."""
+    if not path.exists():
+        return None
+    out: dict = {}
+    section = None
+    for line in path.read_text().splitlines():
+        if line.startswith("["):
+            section = line.strip("[]")
+        elif section == "events" and len(line.split()) == 2:
+            k, v = line.split()
+            out[k] = int(v) if v.isdigit() else v
+        elif section == "peak" and line.strip().isdigit():
+            out["memory_peak_bytes"] = int(line)
+    return out or None
 
 
 def _one_cell(spec: dict) -> dict:
@@ -311,7 +375,8 @@ def _one_cell(spec: dict) -> dict:
     meta = json.loads(prep.stdout.strip().splitlines()[-1])
     start = _meminfo()
     ex = _execute_prepared(run_dir, spec["system"], cpus=2, memory_mb=spec["memory_mb"], time_limit=spec["time_limit"],
-                           cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2)
+                           cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2,
+                           spec_kill_record=spec["kind"] == "v2")
     end = _meminfo()
     scored, err = score_output(ex["output"], meta["eval_row_ids"], meta["truth"], meta["metric"], meta["class_order"],
                                meta["positive"], run_dir)
@@ -322,7 +387,7 @@ def _one_cell(spec: dict) -> dict:
                "resources": ex["resources"], "isolation": ex["isolation"], "system_output": ex["output"],
                "stderr_tail": ex["stderr_tail"][-1500:], "environment": meta["environment"],
                "bundle_sha256": meta["bundle_sha256"], "spawner_rss_kb": ex["spawner_rss_kb"], "lane_guard": meta["guard"],
-               "scope": ex["scope"]}
+               "scope": ex["scope"], "cgroup_kill_record": ex.get("kill_record")}
     (run_dir / "receipt.json").write_text(json.dumps(receipt, indent=2, default=str))
     print(f"dev_{spec['did']} fold{spec['fold']} {spec['system']}: {receipt['status']} "
           f"{scored['value'] if scored else err} {ex['resources']['wall_seconds']:.1f}s", flush=True)
@@ -381,6 +446,8 @@ def run_cells(specs: list[dict], label: str) -> None:
             valid = swapped <= SWAP_OUT_MAX_PAGES and peak < start["mem_available_kb"] * 1024 and power_same
             ag_mem = _memory_skip(cell, spec["cap_gib"], gpu) if spec["system"].startswith("autogluon") else None
             mem_skip = bool(ag_mem and ag_mem["limited"])
+            v2c = _classify_v2(spec, rec, cell) if spec["kind"] == "v2" else None
+            mem_skip = mem_skip or bool(v2c and v2c["machine_limited"])
             disk = rec["status"] != "PASS" and _disk_error(cell, rec)
             attempts.append({"attempt": attempt, "waited_seconds": waited, "tmp_removed": cleaned, "start": start,
                              "end": end, "gpu_at_start": gpu, "gpu_wait_seconds": gpu_wait,
@@ -388,7 +455,7 @@ def run_cells(specs: list[dict], label: str) -> None:
                              "power_wait_seconds": power_wait,
                              "spawner_rss_kb": rec["spawner_rss_kb"], "scope": rec.get("scope"),
                              "pswpout_delta": swapped, "child_peak_rss_bytes": peak, "valid": valid,
-                             "autogluon_memory_skip": mem_skip, "autogluon_memory": ag_mem, "disk_error": disk,
+                             "autogluon_memory_skip": mem_skip, "autogluon_memory": ag_mem, "disk_error": disk, "v2_class": v2c,
                              "status": rec["status"], "lane_guard": rec.get("lane_guard")})
             if valid and not mem_skip and not disk:
                 break
@@ -396,6 +463,8 @@ def run_cells(specs: list[dict], label: str) -> None:
         last = attempts[-1]
         verdict = "valid" if last["valid"] and not last["autogluon_memory_skip"] and not last["disk_error"] \
             else "machine-memory-limited"
+        if verdict == "valid" and (last.get("v2_class") or {}).get("runner_fault"):
+            verdict = "runner-fault"  # excluded from the pair and reported, never counted as a win
         record.write_text(json.dumps({"part": spec["kind"], "did": spec["did"], "fold": spec["fold"],
                                       "system": spec["system"], "gate_gib": GATE_GIB, "verdict": verdict,
                                       "attempts": attempts}, indent=1))
