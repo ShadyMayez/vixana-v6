@@ -1,0 +1,390 @@
+{
+ "stage": "A",
+ "amendment": "stacking_cycle_levers.md \u00a79",
+ "units": {
+  "vixana_stack_r:all": {
+   "folds": [
+    0
+   ],
+   "stopped_at_stage_A": false,
+   "firing_count": 50,
+   "firing_subset": {
+    "tasks": 50,
+    "won": 14,
+    "lost": 10,
+    "tied": 26,
+    "median": 0.0,
+    "median_non_tied": 0.00017159110928375456
+   },
+   "all_tasks": {
+    "tasks": 58,
+    "won": 15,
+    "lost": 14,
+    "tied": 29,
+    "median": 0.0,
+    "median_non_tied": 1.505508471953464e-06
+   },
+   "non_fired": {
+    "tasks": 8,
+    "median": -7.731953276869571e-06,
+    "non_tied": [
+     {
+      "did": 6,
+      "name": "letter",
+      "n": 20000,
+      "gain": -0.013002482764427394,
+      "beyond_limit": true,
+      "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     },
+     {
+      "did": 16,
+      "name": "mfeat-karhunen",
+      "n": 2000,
+      "gain": 1.505508471953464e-06,
+      "beyond_limit": false,
+      "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     },
+     {
+      "did": 32,
+      "name": "pendigits",
+      "n": 10992,
+      "gain": -1.5463906553739142e-05,
+      "beyond_limit": false,
+      "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     },
+     {
+      "did": 300,
+      "name": "isolet",
+      "n": 7797,
+      "gain": -0.0014478343921616988,
+      "beyond_limit": false,
+      "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     },
+     {
+      "did": 1485,
+      "name": "madelon",
+      "n": 2600,
+      "gain": -2.8781616605779403e-05,
+      "beyond_limit": false,
+      "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     }
+    ],
+    "harm_check_fails": true
+   },
+   "rsfc_not_run": [
+    {
+     "did": 6,
+     "name": "letter",
+     "rows": 20000,
+     "columns": 16,
+     "classes": 26,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 12,
+     "name": "mfeat-factors",
+     "rows": 2000,
+     "columns": 216,
+     "classes": 10,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "rows": 2000,
+     "columns": 64,
+     "classes": 10,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "rows": 10992,
+     "columns": 16,
+     "classes": 10,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 300,
+     "name": "isolet",
+     "rows": 7797,
+     "columns": 617,
+     "classes": 26,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 1485,
+     "name": "madelon",
+     "rows": 2600,
+     "columns": 500,
+     "classes": 2,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 40499,
+     "name": "texture",
+     "rows": 5500,
+     "columns": 40,
+     "classes": 11,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    },
+    {
+     "did": 40966,
+     "name": "MiceProtein",
+     "rows": 1080,
+     "columns": 81,
+     "classes": 8,
+     "cause": "fold0: rsfc NOT_RUN TIME_BUDGET_PROJECTION (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+    }
+   ],
+   "motivating_shapes_inside_firing_subset": {
+    "mozilla4": [],
+    "nafld1": [
+     [
+      10692,
+      9
+     ]
+    ],
+    "open_payments": []
+   },
+   "firing_subset_rows": [
+    500,
+    517,
+    522,
+    540,
+    540,
+    625,
+    797,
+    804,
+    841,
+    846,
+    908,
+    958,
+    1059,
+    1066,
+    1080,
+    1156,
+    1353,
+    1372,
+    1458,
+    1500,
+    1941,
+    2043,
+    2310,
+    2534,
+    2584,
+    3107,
+    3772,
+    4424,
+    4601,
+    4898,
+    5910,
+    6819,
+    10000,
+    10000,
+    10459,
+    10692,
+    10885,
+    10999,
+    11055,
+    12330,
+    13932,
+    19158,
+    30000,
+    45451,
+    45730,
+    48842,
+    48933,
+    50000,
+    72000,
+    78053
+   ],
+   "test_key_seen_share": {
+    "balance-scale": 0.0,
+    "sick": 0.0167,
+    "spambase": 0.105,
+    "tic-tac-toe": 0.0,
+    "vehicle": 0.0,
+    "analcatdata_authorship": 0.0,
+    "analcatdata_dmft": 0.8045,
+    "pc4": 0.107,
+    "jm1": 0.1959,
+    "kc2": 0.3621,
+    "banknote-authentication": 0.0306,
+    "cnae-9": 0.8278,
+    "ozone-level-8hr": 0.0059,
+    "adult": 0.0015,
+    "PhishingWebsites": 0.4784,
+    "cylinder-bands": 0.0,
+    "dresses-sales": 0.006,
+    "steel-plates-fault": 0.0,
+    "segment": 0.1325,
+    "climate-model-simulation-crashes": 0.0,
+    "auction_verification": 0.0,
+    "forest_fires": 0.0289,
+    "physiochemical_protein": 0.0457,
+    "geographical_origin_of_music": 0.0,
+    "solar_flare": 0.8315,
+    "QSAR_fish_toxicity": 0.1782,
+    "white_wine": 0.2223,
+    "grid_stability": 0.0,
+    "wave_energy": 0.0,
+    "sarcos": 0.0961,
+    "miami_housing": 0.0004,
+    "socmob": 0.0,
+    "brazilian_houses": 0.0718,
+    "cars": 0.0,
+    "space_ga": 0.0,
+    "Bank_Customer_Churn": 0.0,
+    "credit_card_clients_default": 0.0018,
+    "E-CommereShippingData": 0.0,
+    "Fitness_Club": 0.0,
+    "Food_Delivery_Time": 0.0066,
+    "heloc": 0.0502,
+    "HR_Analytics_Job_Change_of_Data_Scientists": 0.0036,
+    "kddcup09_appetency": 0.0,
+    "online_shoppers_intention": 0.0075,
+    "polish_companies_bankruptcy": 0.0142,
+    "SDSS17": 0.0,
+    "seismic-bumps": 0.0046,
+    "students_dropout_and_academic_success": 0.0007,
+    "taiwanese_bankruptcy_prediction": 0.0,
+    "website_phishing": 0.5765
+   }
+  },
+  "vixana_stack_l:classification": {
+   "folds": [
+    0
+   ],
+   "stopped_at_stage_A": false,
+   "firing_count": 39,
+   "firing_subset": {
+    "tasks": 39,
+    "won": 15,
+    "lost": 11,
+    "tied": 13,
+    "median": 0.0,
+    "median_non_tied": 0.00014106718078082614
+   },
+   "all_tasks": {
+    "tasks": 42,
+    "won": 16,
+    "lost": 11,
+    "tied": 15,
+    "median": 0.0,
+    "median_non_tied": 0.00016231090145951658
+   },
+   "non_fired": {
+    "tasks": 3,
+    "median": 0.0,
+    "non_tied": [
+     {
+      "did": 46939,
+      "name": "kddcup09_appetency",
+      "n": 50000,
+      "gain": 0.0002763760704467452,
+      "beyond_limit": false,
+      "cause": "fold0: scheme holdout, no l2 inputs note (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     }
+    ],
+    "harm_check_fails": false
+   }
+  },
+  "vixana_stack_l:regression": {
+   "folds": [
+    0
+   ],
+   "stopped_at_stage_A": false,
+   "firing_count": 12,
+   "firing_subset": {
+    "tasks": 12,
+    "won": 6,
+    "lost": 3,
+    "tied": 3,
+    "median": 0.0008217974524453682,
+    "median_non_tied": 0.004145447181773668
+   },
+   "all_tasks": {
+    "tasks": 16,
+    "won": 6,
+    "lost": 3,
+    "tied": 7,
+    "median": 0.0,
+    "median_non_tied": 0.004145447181773668
+   },
+   "non_fired": {
+    "tasks": 4,
+    "median": 0.0,
+    "non_tied": [],
+    "harm_check_fails": false
+   }
+  },
+  "vixana_stack_la:classification": {
+   "folds": [
+    0
+   ],
+   "stopped_at_stage_A": false,
+   "firing_count": 39,
+   "firing_subset": {
+    "tasks": 39,
+    "won": 13,
+    "lost": 10,
+    "tied": 16,
+    "median": 0.0,
+    "median_non_tied": 4.626041591817881e-05
+   },
+   "all_tasks": {
+    "tasks": 42,
+    "won": 13,
+    "lost": 11,
+    "tied": 18,
+    "median": 0.0,
+    "median_non_tied": 2.4562136529624293e-05
+   },
+   "non_fired": {
+    "tasks": 3,
+    "median": 0.0,
+    "non_tied": [
+     {
+      "did": 46939,
+      "name": "kddcup09_appetency",
+      "n": 50000,
+      "gain": -2.6435971955313138e-06,
+      "beyond_limit": false,
+      "cause": "fold0: scheme holdout, no l2 inputs note (the member did not run, so any gain comes from the run's other timing-dependent parts)"
+     }
+    ],
+    "harm_check_fails": false
+   }
+  },
+  "vixana_stack_la:regression": {
+   "folds": [
+    0
+   ],
+   "stopped_at_stage_A": false,
+   "firing_count": 12,
+   "firing_subset": {
+    "tasks": 12,
+    "won": 5,
+    "lost": 4,
+    "tied": 3,
+    "median": 0.0,
+    "median_non_tied": 0.0004650984593394854
+   },
+   "all_tasks": {
+    "tasks": 16,
+    "won": 5,
+    "lost": 4,
+    "tied": 7,
+    "median": 0.0,
+    "median_non_tied": 0.0004650984593394854
+   },
+   "non_fired": {
+    "tasks": 4,
+    "median": 0.0,
+    "non_tied": [],
+    "harm_check_fails": false
+   }
+  }
+ }
+}
