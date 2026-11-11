@@ -412,3 +412,69 @@ a round breaks that round's registered code identity. They go into the v2 code i
 **State at registration:**
 - No v2 cell has run; `artifacts/research_runs` holds only `vs_autogluon_v2_draw`.
 - Sealed manifests unchanged: draw 1 `2ee6376c…`, fill `19e6ccf9…`.
+
+## 11. Amendment 4: v2 runs the frozen finals (owner, 2026-11-11; registered before any v2 cell; reviewer-vetted)
+
+**(1) Why.** Amendment 2 (§9) replaced the §3 systems with "at most one frozen new version per line from the stacking
+cycle". The stacking cycle kept nothing (round 1, commit 329f2c1; no round 2 by the registered rule). No new version
+exists, so under Amendment 2 as written v2 has no Vixana system.
+
+**(2) Owner's choice, 2026-11-11 (~18:50), in his words.** Asked "Vixana v2 benchmark (sealed, unread, 30 tasks): run
+it with the frozen finals (G-final + CPU V5.7.1) against AutoGluon 1.6.3, FLAML 2.8.0, H2O, LightAutoML and MLJAR (~3
+days serial), or close now on the final-evaluation result with v2 left sealed?", the owner chose: **"Run v2
+(Recommended)"**.
+
+**(3) Systems.** The Vixana systems of v2 are the two final-evaluation versions, unchanged:
+- GPU line: **G-final** = `vixana_g1_2@final`;
+- CPU line: **V5.7.1**, options key `vixana_core_v5_7_1`.
+
+Both were frozen 2026-11-05 (commit 4863698), before v2 was drawn (2026-11-10). They are the versions evaluated in
+`vs_autogluon_v1`.
+
+**(4) The chain of rule changes (all before any v2 cell; no Vixana score on v2 existed at any point).**
+
+| Step | Date | Trigger | Rule | State of v2 |
+|---|---|---|---|---|
+| §3 original | 2026-11-10 | registered before the draw | run G-next and CPU-next only if each passes the compressed cycle (+1% median, 10/14); frozen arms not run; "If neither line passes, this set stays sealed and unopened … the project closes on the final evaluation result." | drawn, unread |
+| Amendment 2 (§9) | 2026-11-11 | compressed cycle failed both lines | confirmation-split gate for at most one new version per line from the stacking cycle | unread |
+| Amendment 4 (§11) | 2026-11-11 | stacking cycle kept nothing | the frozen finals run, no entry gate | unread |
+
+Amendment 4 is the **second reversal** of the §3 sentence quoted above. Amendment 2's entry gate (§9 item 3) is not
+deleted; it is not applied, because no new version exists.
+
+**(5) What is unchanged.** Task set, splits, strata, budget, caps, regime (§4), per-pair rule, stop rule, Wilcoxon,
+AutoGluon arms (§3, §5), the Amendment 3 systems and analysis families (§10), and every §10 pre-v2 item.
+
+**(6) Identity (the v2 code identity must record these and check them).**
+- `core_g1_final_freeze.json` sha256 `2e211414460476b9938c12ba82c45ef094be1ae06aca2601036399e8eaeebead`;
+- `core_v5_7_1_final_freeze.json` sha256 `d79c3e85075f6b6a8a3969462b038370f22be9bb2c18dbbdf213c35711e13d33`;
+- `final_eval_options.json` sha256 `e4c2b50444b721327a0314161202e6a95d4209527eee31bae4eeeb43d5588d66`;
+- `backend/automl` tree `265377f63ec53ccfa0f647da5cd98787e63aec0b`, equal to its tree at 4863698 (`git diff 4863698..HEAD -- backend/automl` is empty);
+- the options blocks `vixana_g1_2@final` and `vixana_core_v5_7_1` are copied **verbatim** into the v2 options file; the identity includes a diff check.
+- `tools/` changed by 19 additive lines in final_eval.py, run_fold.py and systems.py since 11-05 (compressed and stacking cycles); each added line is recorded in the identity. One dev-table cell per finals system runs through the v2 path as a smoke before the v2 identity.
+
+**(7) Line mapping.** G-final pairs with AutoGluon `extreme_quality` (GPU) and `best_quality`; V5.7.1 pairs with
+`best_quality` and the CPU comparators. The four added systems are CPU; G-line pairs against them carry the §10 item 6
+note ("Vixana used the GPU; this system ran on CPU").
+
+**(8) Statements required next to any claim (added to §5's list; the old "new versions were built after the reserve was seen" sentence is replaced by these):**
+- "The Vixana versions are the frozen final-evaluation versions (frozen 2026-11-05, unchanged). v2 was drawn on 2026-11-10 and no cell of it had run when they were chosen."
+- "v2 was registered on 2026-11-10 as the test of newly built versions. The compressed cycle (2026-11-10) and the stacking cycle (2026-11-11) both failed their registered rules. The owner then chose to run v2 with the frozen finals. Each change of the entry rule (Amendments 2 and 4) was registered after the preceding failure and before any v2 cell, and no Vixana score on v2 existed at any of those points."
+- "The final evaluation concluded that 'Vixana beats AutoGluon 1.6.3' was not established (XL not decidable). v2 is a fresh-table replication of the same two versions, not a test of a new method."
+- "Never used in Vixana's development" covers: the exclusion list `used()` ∪ every did in `docs/research/*.json` ∪ `research_runs` development folders ∪ the cache. The pretraining data of the foundation models in G-final (Kumo-Tabular, TabICL in the lane) is not known, so overlap with OpenML tables cannot be excluded.
+- The finals ran v1 under Python 3.14.8 and the old kernel and driver. After the Fedora 45 upgrade they are not bit-reproducible (`compressed_cycle_control.json`: scores within 1e-12 on 26 of 28 cells; task 312 G-final 3.5e-4, task 45038 G-final 1.3e-3). v2 uses the same code in the new environment, so v1 per-task numbers will not be reproduced exactly.
+- The finals lack the memory-aware guard registered after v1 (46684 and 46697 OOM on XL). v2 has no table above 100k rows, but its L stratum holds tables of 83,943 and 88,588 rows under an 8 GiB cap. A memory failure of a final counts as a failure under §5, never as machine-limited, unless the cgroup shows `oom_kill`; the same rule applies to every comparator.
+
+**(9) One shot, stronger.** v2 is spent by this run. No later version, including anything from a further cycle, may use
+v2 as its fresh test. If a final loses a stratum or a pair, the paper reports it in the same wording, with no further run.
+
+**(10) Expectations.** The reserve and v1 numbers do not appear as predictions in the paper. Reserve G +0.57% vs best
+(p 0.008) and CPU +0.40% (p 0.11) are contaminated by the loss review; v1 S/M/L margins were inflated by the four-lane
+contended regime. The owner's odds estimate uses them with that caveat and a wide band, states that "all five systems"
+needs 6 pairs per line to pass, and notes: "the L stratum has 6 tables above 30k rows, and the finals have no stack or
+fill there, but the wall time sits close to the limit" (V5.7.1 ran 355.5 s against the 360 s limit on a 50,000-row table
+in the stacking cycle).
+
+**(11) State at registration.** No v2 cell has run; the only v2 folder in `artifacts/research_runs` is
+`vs_autogluon_v2_draw`. Sealed manifests unchanged: draw 1 `2ee6376c…`, fill `19e6ccf9…`. backend/ tree `2d1d719d…`,
+tools/ tree `97578318…`. The sha256 of this file at the Amendment 4 commit is given in the commit message and the log.
