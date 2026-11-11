@@ -333,16 +333,67 @@ With AutoGluon 1.6.3 (best_quality and extreme_quality, §3) these are the five 
 
 FLAML, H2O, LightAutoML and MLJAR are CPU systems and get no GPU.
 
-**Analysis:**
-- Each added system is a **pair** with every Vixana line, under §5's per-pair rule and its stratum stop rule.
-- **Claims:**
-  - AutoGluon `best_quality` stays the primary comparator.
-  - A claim "Vixana <line> beats <system> on tables up to 100k rows" requires §5's full rule for that pair.
-- **Multiple comparisons:**
-  - The overall Wilcoxon p-values of all comparator pairs of a line are **Holm-corrected** together: 2 AutoGluon arms + 4 added systems = 6 pairs per line.
-  - A claim needs its corrected p < 0.05.
-  - Uncorrected p-values are reported beside them.
-- **Wording:** a single wording lists every pair, wins and losses alike. No system is dropped after results are seen.
+**Source of the list:** the app's comparator registry, `backend/automl/comparison/comparators.py` on the main
+checkout: `autogluon163`, `flaml270`, `h2o`, `lightautoml`, `mljar`. "Five systems" is AutoGluon plus these four.
+
+**FLAML version:** PyPI's latest is FLAML 2.8.0 (released 2026-11-06); the harness venv has 2.7.0. The owner was asked
+on 11-11 whether to run 2.8.0, in a new venv `flaml280` with 2.7.0 left untouched. His answer and the version used are
+fixed here before the v2 code identity. The other three are the latest PyPI releases on 11-11: H2O 3.46.0.12,
+LightAutoML 0.4.2, MLJAR 1.3.2. AutoGluon 1.6.3 is also the latest.
+
+**Analysis (reviewer (a)):**
+- **Primary family:** the two AutoGluon pairs (best_quality, extreme_quality), exactly as registered in §5, with
+  their own tests and no correction across the added systems.
+- **Secondary family:** the four added pairs per Vixana line, each under §5's per-pair rule and stratum stop rule.
+  Their overall Wilcoxon p-values are **Holm-corrected across the 4** per line. A claim against one of them needs
+  corrected p < 0.05. Uncorrected and corrected p are both reported.
+- **"All five systems":** this statement needs every one of the line's pairs to pass its own rule. A claim that
+  requires all pairs needs no further correction.
+- **Wording:** one wording lists every pair, wins and losses alike. No system is dropped after results are seen.
+
+**MLJAR mode (reviewer (b)): decided on development data, not by guess.**
+- Compete and Perform run at 300 s on ≥ 12 `corpus_v1` design-split tables, fold 0, covering binary, multiclass and
+  regression and the S / M / L size bands. They run through the v2 harness path, after rounds 1–2, with the
+  machine quiet (about 2 h).
+- The mode with more wins is used; a tie goes to Compete (the AMLB convention).
+- The choice is registered here before the v2 code identity.
+
+**H2O memory (reviewer (c)):** the runner's default heap is 2,560 MB, sized for 4 GiB cells (`systems.py:1142`). In
+v2 the options set `h2o_heap_mb` to about two thirds of the cell cap: **4,096 MB in S and M (6 GiB cap), 5,376 MB in L
+(8 GiB cap)**. The JVM is a child of the cell, so the cgroup cap covers it.
+
+**Same environment (reviewer (d)):**
+1. **Input form per system,** fixed before v2:
+
+   | System | Nominal columns given as | Reason |
+   |---|---|---|
+   | Vixana | the bundle's values, with its own prep | as frozen |
+   | AutoGluon best / extreme | raw strings (`ag_raw_strings`) | Amendment 4: AutoGluon's own date and text detection |
+   | MLJAR | raw strings | its CatBoost fails on unseen NaN categories otherwise (runner note) |
+   | LightAutoML | **raw strings (`lama_raw_strings` on)** | to match AutoGluon's primary arm; its reader types columns itself |
+   | FLAML | pandas categorical dtype | the runner's form; FLAML's estimators take categories natively |
+   | H2O | H2OFrame with the training schema reused for test | the runner's form; H2O types columns itself |
+2. **Machine-limited rule for the four:** a cell is machine-limited if the cgroup shows `oom_kill > 0`, or the
+   system's own log shows an out-of-memory error. Every other failure is a failure. AutoGluon keeps item 15.
+3. **Failures:**
+   - Wins by comparator failure are reported apart from wins by score.
+   - The extreme rule applies to each added pair: a claim also needs the per-pair rule on the tasks that comparator
+     completed, with **≥ 8 completed tasks**.
+   - A failure caused by our runner (label mapping, dtype conversion, harness) is a **runner fault**. That task is
+     excluded from the pair and reported, never counted as a win.
+4. **Smoke before v2:** each added system runs 2 design tables per task type through the exact v2 path at the v2
+   caps, before the v2 code identity.
+5. **Time:** comparators are not held to the 1.2 × rule, only to the 1,800 s wall. The wording says so, and each
+   system's wall-time distribution and share of cells over 1.2 × are reported.
+6. **Hardware:** the four run on CPU. The same-hardware pairs are those of the CPU line. G-line pairs against them
+   carry the note "Vixana used the GPU; this system ran on CPU".
+7. **Environment record:** `pip freeze`, Python version and (for H2O) Java version of every venv, saved before v2.
+8. **Odds:** six pairs per line, and "all five systems" needs all of them. The owner's odds estimate states the
+   lower joint odds.
+
+**Code timing:** the runner and options changes (LightAutoML flag, H2O heap, machine-limit and runner-fault
+classification, the MLJAR mode check) change `tools/`. They are made after rounds 1–2, because a `tools/` change during
+a round breaks that round's registered code identity. They go into the v2 code identity.
 
 **Not changed:**
 - the task set, splits, budget and strata;
