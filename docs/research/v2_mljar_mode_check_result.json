@@ -1,0 +1,179 @@
+{
+ "rule": "Amendment 4 addendum 1",
+ "wins": {
+  "Compete": 6,
+  "Perform": 6,
+  "tie": 0
+ },
+ "chosen": "Compete",
+ "rows": [
+  {
+   "did": 1063,
+   "name": "kc2",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "Compete": 0.8688389923329682,
+   "Perform": 0.8699342825848849,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 1049,
+   "name": "pc4",
+   "stratum": "M",
+   "group": "binary",
+   "metric": "roc_auc",
+   "Compete": 0.9071180555555556,
+   "Perform": 0.9340277777777778,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 46950,
+   "name": "polish_companies_bankruptcy",
+   "stratum": "M",
+   "group": "binary",
+   "metric": "roc_auc",
+   "Compete": 0.9531263858093126,
+   "Perform": 0.9781374722838138,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "stratum": "L",
+   "group": "binary",
+   "metric": "roc_auc",
+   "Compete": 0.9971640604293666,
+   "Perform": 0.9972170686456401,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 54,
+   "name": "vehicle",
+   "stratum": "S",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "Compete": 0.46853259238576445,
+   "Perform": 0.46541402121531616,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 40984,
+   "name": "segment",
+   "stratum": "M",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "Compete": 0.04427033979341487,
+   "Perform": 0.049077726103122686,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "stratum": "M",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "Compete": 0.11151534606825358,
+   "Perform": 0.12405311555930332,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  },
+  {
+   "did": 46955,
+   "name": "SDSS17",
+   "stratum": "L",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "Compete": 0.07662874539777495,
+   "Perform": 0.07755037394741376,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  },
+  {
+   "did": 44994,
+   "name": "cars",
+   "stratum": "S",
+   "group": "regression",
+   "metric": "mae",
+   "Compete": 1434.189747165552,
+   "Perform": 1491.5469157774498,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  },
+  {
+   "did": 44958,
+   "name": "auction_verification",
+   "stratum": "M",
+   "group": "regression",
+   "metric": "mae",
+   "Compete": 166.03102970657042,
+   "Perform": 173.06816499966723,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  },
+  {
+   "did": 44987,
+   "name": "socmob",
+   "stratum": "M",
+   "group": "regression",
+   "metric": "mae",
+   "Compete": 3.9812343633582254,
+   "Perform": 3.7770685696098427,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Perform"
+  },
+  {
+   "did": 44983,
+   "name": "miami_housing",
+   "stratum": "L",
+   "group": "regression",
+   "metric": "mae",
+   "Compete": 38182.933569869914,
+   "Perform": 38201.40398455989,
+   "status": [
+    "PASS",
+    "PASS"
+   ],
+   "win": "Compete"
+  }
+ ]
+}

@@ -317,7 +317,9 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
                            'exit $rc', "sh", *cmd]
         env = {**env, "KILL_FILE": str(kill_file)}
     cmd = ["systemd-run", "--user", "--scope", "--quiet", f"--unit={scope}", "-p", f"MemoryMax={memory_mb}M",
-           "-p", "MemorySwapMax=0", "-p", "TasksMax=1024", f"--setenv=KILL_FILE={kill_file}", "--", *cmd]
+           "-p", "MemorySwapMax=0", "-p", "TasksMax=1024", f"--setenv=KILL_FILE={kill_file}",
+           # systemd's default OOMPolicy=stop stops the whole scope after a kill, taking the recording shell with it
+           *(["-p", "OOMPolicy=continue"] if spec_kill_record else []), "--", *cmd]
 
     def limit() -> None:
         os.sched_setaffinity(0, cpu_set)

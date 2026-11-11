@@ -1,0 +1,8 @@
+Linux fedora 7.2.15-300.fc45.x86_64 #1 SMP PREEMPT_DYNAMIC Sun Nov  1 16:11:16 UTC 2026 x86_64 GNU/Linux
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB
+CPU(s):                                  8
+Model name:                              11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz
+CPU(s) scaling MHz:                      47%
+MemTotal:       16140908 kB
+ldd (GNU libc) 2.44

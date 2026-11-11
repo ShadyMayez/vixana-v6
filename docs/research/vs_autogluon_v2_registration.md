@@ -504,3 +504,19 @@ listed separately. The report gives, per system, the number of cells excluded as
 
 **Analysis before cells.** The v2 analysis script (`docs/research/analysis/v2_analysis.py`) is written and its sha256
 registered before any v2 cell; it is dry-run on the smoke and MLJAR dev cells.
+
+### Amendment 4 addendum 2 (2026-11-12; registered before any v2 cell)
+
+- **MLJAR mode: Compete.** The 12-table design check (rule of addendum 1, committed before any cell was read) gave
+  6 wins each, so the tie goes to Compete. Result file `docs/research/v2_mljar_mode_check_result.json` sha256
+  `673dc00572b2271a44ae7bd85d24b785295fb2cd486b9b4c205a3f52ebc4b71e`. `vs_autogluon_v2_options.json` carries
+  `"mljar_mode": "Compete"`.
+- **Smoke (item 4):** 22 cells, all PASS and valid (design tables only). The first H2O cell failed (no loopback in the
+  network namespace, a runner fault, fixed in 887096c; the failing cell is kept in `quarantine_h2o_no_loopback/`).
+- **Kill-record proofs** (`docs/research/v2_classification_proofs.json`): (a) a 600 MB cap on LightAutoML/46955 gives
+  `oom_kill` 1, peak 629,145,600 B, classed machine-limited; (b) an injected wrong class label on FLAML/1063 is classed
+  a runner fault (innermost frame in tools/research/systems.py). The first run of (a) had no record because systemd's
+  default `OOMPolicy=stop` stopped the scope with the recording shell; v2 cells now set `OOMPolicy=continue`. That
+  first run is kept in `vs_autogluon_v2_proofs_quarantine_oomrecord_missing_run1/`.
+- **Environment record:** `docs/research/v2_env_record/` (pip freeze of every venv, Python, Java 25.0.4.1, machine),
+  `SHA256SUMS` sha256 `27a7604292e6021e4e01c7f3b435527e0ad46e9dd8408559eb666ea4fb8c24da`.
