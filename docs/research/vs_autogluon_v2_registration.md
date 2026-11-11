@@ -478,3 +478,29 @@ in the stacking cycle).
 **(11) State at registration.** No v2 cell has run; the only v2 folder in `artifacts/research_runs` is
 `vs_autogluon_v2_draw`. Sealed manifests unchanged: draw 1 `2ee6376c…`, fill `19e6ccf9…`. backend/ tree `2d1d719d…`,
 tools/ tree `97578318…`. The sha256 of this file at the Amendment 4 commit is given in the commit message and the log.
+
+### Amendment 4 addendum 1 (reviewer, 2026-11-11; registered before any MLJAR-check result was read and before any v2 cell)
+
+**MLJAR mode counting rule** (§10 "MLJAR mode"). Tables: the 12 corpus_v1 design tables of `v2_run.design_rows()` (smallest
+sha256(did) per band; none is in the sealed set). Fold 0 only, 300 s, through the v2 path (`v2_run mljar-check`,
+output folder `artifacts/research_runs/vs_autogluon_v2_mljar/`, dev only). Per table, a mode **wins** when its task-metric
+score is better by a relative difference above 1e-6; a failed or invalid cell is a loss for that mode; ties go to
+Compete. The result file's sha256 is recorded in the log before the options file is regenerated. No cell of the check
+had been read when this rule was committed (the unit had started; only its log existed).
+
+**Runner-fault rule (replaces `V2_RUNNER_FRAMES` and the scoring-error clause).** A cell is a runner fault only if
+the innermost frame of the child's traceback is in `tools/research/` (our harness: `_ordered`, `_frames`, the `run_*`
+wrapper code after the library call returns), never in site-packages. Everything else, including a scoring error on a
+system's own delivered predictions, is a failure of that system. The same rule applies to both finals: a scoring error
+on a final's predictions is a loss, never an exclusion.
+
+**Runner-fault policy.** A runner fault means: stop, fix the runner, rerun only the faulty cells, keep the original
+receipts, and report the count per system. More than 2 fault cells per system and stratum makes that pair undecidable,
+as for machine limits. The first runner-fault cell goes to the reviewer before any rerun.
+
+**Kill record.** A missing record (`kill_record_missing`) counts as unknown, never as zero kills; the report lists the
+number and the cells. Every machine-limited cell records `memory.peak` and the cap. H2O heap out-of-memory cells are
+listed separately. The report gives, per system, the number of cells excluded as machine-limited.
+
+**Analysis before cells.** The v2 analysis script (`docs/research/analysis/v2_analysis.py`) is written and its sha256
+registered before any v2 cell; it is dry-run on the smoke and MLJAR dev cells.
