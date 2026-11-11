@@ -308,3 +308,49 @@ M multiclass and L binary "pool had only 1 valid"). Of the 158, 28 failed the co
 **Copy-audit coverage of corpus_v1.** 141 of corpus_v1's 158 records had description and parquet in the local
 cache before draw 1 started (and before the fill), so they were among the 394 / 445 copy-audit reference tables.
 All 158 corpus_v1 dids are also in the id exclusion (docs json dids).
+
+## 10. Amendment 3: four more AutoML systems (owner, 2026-11-11; registered before any v2 cell)
+
+**Owner's words, 2026-11-11:** "we need to the benchmark to be agenst also the other 5 systems automl that we added in
+the app so the benchmark be stronger in the same enviroment for all systems".
+
+**Added systems,** run by the harness runners already used in B0 and the corpus studies (`tools/research/systems.py`),
+each in its own venv:
+- FLAML 2.7.0 (`flaml270`): `AutoML(time_budget=300, metric=task metric, n_jobs=2)`, defaults otherwise.
+- H2O AutoML 3.46.0.12 (`h2o`): `H2OAutoML(max_runtime_secs=300)`, `nthreads=2`, defaults otherwise.
+- LightAutoML 0.4.2 (`lightautoml`): `TabularAutoML(timeout=300, cpu_limit=2)`, AMLB defaults.
+- MLJAR 1.3.2 (`mljar`): `AutoML(mode="Compete", n_jobs=2)`, defaults otherwise.
+With AutoGluon 1.6.3 (best_quality and extreme_quality, §3) these are the five comparator systems of the app.
+
+**Same environment for every system:**
+- the same 30 sealed tasks;
+- the same seeded splits;
+- 300 s budget and 2 CPUs;
+- one cell at a time, under the final-evaluation gates (9 GiB memory, disk, power state, GPU free, two attempts);
+- a seeded per-task and per-fold arm order;
+- the same independent scorer;
+- the same failure, machine-limit and time rules as §4–§5.
+
+FLAML, H2O, LightAutoML and MLJAR are CPU systems and get no GPU.
+
+**Analysis:**
+- Each added system is a **pair** with every Vixana line, under §5's per-pair rule and its stratum stop rule.
+- **Claims:**
+  - AutoGluon `best_quality` stays the primary comparator.
+  - A claim "Vixana <line> beats <system> on tables up to 100k rows" requires §5's full rule for that pair.
+- **Multiple comparisons:**
+  - The overall Wilcoxon p-values of all comparator pairs of a line are **Holm-corrected** together: 2 AutoGluon arms + 4 added systems = 6 pairs per line.
+  - A claim needs its corrected p < 0.05.
+  - Uncorrected p-values are reported beside them.
+- **Wording:** a single wording lists every pair, wins and losses alike. No system is dropped after results are seen.
+
+**Not changed:**
+- the task set, splits, budget and strata;
+- the Vixana entry gate (Amendment 2);
+- the AutoGluon arms.
+
+**Cost:** 4 systems × 30 tasks × 3 folds = 360 more cells, about 33 h serial. The whole v2 run becomes about 2.5–3 days.
+
+**State at registration:**
+- No v2 cell has run; `artifacts/research_runs` holds only `vs_autogluon_v2_draw`.
+- Sealed manifests unchanged: draw 1 `2ee6376c…`, fill `19e6ccf9…`.
