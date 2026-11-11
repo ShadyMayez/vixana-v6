@@ -316,7 +316,7 @@ the app so the benchmark be stronger in the same enviroment for all systems".
 
 **Added systems,** run by the harness runners already used in B0 and the corpus studies (`tools/research/systems.py`),
 each in its own venv:
-- FLAML (`flaml270`, 2.7.0; **version pending, see "FLAML version" below**): `AutoML(time_budget=300, metric=task metric, n_jobs=2)`, defaults otherwise.
+- FLAML **2.8.0** (new venv `flaml280`; owner's choice, see "FLAML version" below): `AutoML(time_budget=300, metric=task metric, n_jobs=2)`, defaults otherwise.
 - H2O AutoML 3.46.0.12 (`h2o`): `H2OAutoML(max_runtime_secs=300)`, `nthreads=2`, defaults otherwise.
 - LightAutoML 0.4.2 (`lightautoml`): `TabularAutoML(timeout=300, cpu_limit=2)`, AMLB defaults.
 - MLJAR 1.3.2 (`mljar`): `AutoML(mode=…, n_jobs=2)`, defaults otherwise; **mode pending, see "MLJAR mode" below**.
@@ -337,8 +337,15 @@ FLAML, H2O, LightAutoML and MLJAR are CPU systems and get no GPU.
 checkout: `autogluon163`, `flaml270`, `h2o`, `lightautoml`, `mljar`. "Five systems" is AutoGluon plus these four.
 
 **FLAML version:** PyPI's latest is FLAML 2.8.0 (released 2026-11-06); the harness venv has 2.7.0. The owner was asked
-on 11-11 whether to run 2.8.0, in a new venv `flaml280` with 2.7.0 left untouched. His answer and the version used are
-fixed here before the v2 code identity. The other three are the latest PyPI releases on 11-11: H2O 3.46.0.12,
+on 11-11 whether to run 2.8.0, in a new venv `flaml280` with 2.7.0 left untouched. **Owner, 11-11: "Yes, use 2.8.0".**
+- The benchmark runs FLAML 2.8.0, although the app's registry (`comparators.py`) still lists `flaml270`. The owner
+  asked for the latest release of every comparator, and the benchmark is a claim about current systems. The app
+  registry is updated separately; the paper names the version run.
+- `flaml280` mirrors `flaml270` except for FLAML itself: Python 3.12; lightgbm 4.7.0, xgboost 2.1.4, scikit-learn
+  1.9.1, numpy 2.5.4, pandas 3.1.0, scipy 1.18.1 pinned to the 2.7.0 venv's versions (`flaml[automl]` extras), so only
+  FLAML differs.
+- It is built after stage A of the stacking cycle (nothing runs beside counted cells). It passes item 4's smoke
+  before the v2 code identity; if it fails there, 2.7.0 is used and the failure is recorded. The other three are the latest PyPI releases on 11-11: H2O 3.46.0.12,
 LightAutoML 0.4.2, MLJAR 1.3.2. AutoGluon 1.6.3 is also the latest.
 
 **Analysis (reviewer (a)):**
