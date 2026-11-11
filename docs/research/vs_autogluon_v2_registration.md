@@ -258,3 +258,53 @@ That is 14 classification and 16 regression tasks.
 - Every stratum has 10 tasks, so the §7.5 fallback stop rule does not apply. The stop rule stays ">2 of 10
   machine-limited per stratum".
 - §7.4's wording counts (30; 14 / 16) hold as written.
+
+## 9. Amendment 2: entry gate replaced after the compressed cycle failed (2026-11-11; registered before any stacking-cycle code or result)
+
+**(1) The registered entry condition failed.** §3 runs this set only for a line that passed the compressed cycle
+(+1% median and 10/14 wins against its own frozen arm, plus the time rule). Neither line passed
+(`compressed_cycle_result.json`, 168 cells, 0 failures):
+
+| Line | Won / lost / tied | Median gain | Time rule |
+|---|---|---|---|
+| G-next vs G-final | 7 / 5 / 2 | +0.002% | pass |
+| CPU-next vs V5.7.1 | 7 / 4 / 3 | +0.001% | pass |
+
+Under §3 as written, this set would stay sealed and the project would close on the final-evaluation result. That
+record stands: **both lines failed the owner's rule.** Two of 14 reserve tasks (mushroom, cjs) are at the ceiling on
+both lines; the +1% rule proved too demanding for incremental levers.
+
+**(2) The owner chose to continue, after the failure was known.** Owner, 2026-11-11, in his words:
+- "no you can go on in the accuracy enhancment cycle a little bit more so to make vixana stacking better and also
+  to figure out what parts of the engine could be enhanced to be better than the current version and better than
+  autoogloun"
+- Asked "Use the confirmation-split gate in place of the reserve's +1% / 10-of-14 rule?", he answered: "Yes, use it".
+
+**(3) What is replaced.** The §3 entry condition and the systems it names (G-next, CPU-next) are replaced by:
+- **Systems:** at most one frozen new version per line from the stacking cycle (`stacking_cycle_plan.md`), with its
+  code identity registered before its confirmation read.
+- **Entry gate, per line,** on the `corpus_v1` confirmation split (57 tasks, folds 0–1, 300 s), read once, on the
+  frozen combined version against its frozen predecessor:
+  - Wilcoxon p < 0.05 on the 57 tasks;
+  - median gain ≥ 0 within each task type (binary, multiclass, regression);
+  - the time rule (max wall ≤ 1.2 × budget, median ≤ 1.05 × budget; over 1.2 × counts as a failure).
+- The confirmation split is **not fresh**: it has been development data since V5.3 (`CONFIRMATION_V5_2.md`,
+  `v5_3_preregistration.md`). It is a conservative gate, because the frozen arms were tuned on it. It is not called
+  a generality check.
+- **Cap:** at most two development rounds on the design split, then one confirmation read, then the owner decides.
+- Everything else in §4–§5 (AutoGluon arms, regime, per-pair rule, Wilcoxon, wording) is unchanged.
+
+**(4) The set is still unread.** No cell of this set has run. `artifacts/research_runs` holds only
+`vs_autogluon_v2_draw`. The sha256 values are unchanged: draw 1 `2ee6376c…`, fill `19e6ccf9…`.
+
+**(5) Disclosure.** The paper states items 1–4 in full: the failed entry rule, the owner's decision, the replaced gate
+and systems, and that the set was unread when they were replaced. The stacking-cycle plan used the sealed set's
+**shape counts only** (rows per stratum, task-type mix), never its tasks, names or data.
+
+**Seal record clarification (§6, no rewrite).** `rejected_draws` in `vs_autogluon_v2.json` has 161 entries: the
+158 drawn candidates of §6, plus 3 pool-exhaustion markers without a dataset id (M binary "pool had only 2 valid",
+M multiclass and L binary "pool had only 1 valid"). Of the 158, 28 failed the copy audit, as §6 says.
+
+**Copy-audit coverage of corpus_v1.** 141 of corpus_v1's 158 records had description and parquet in the local
+cache before draw 1 started (and before the fill), so they were among the 394 / 445 copy-audit reference tables.
+All 158 corpus_v1 dids are also in the id exclusion (docs json dids).
