@@ -544,3 +544,11 @@ registered before any v2 cell; it is dry-run on the smoke and MLJAR dev cells.
    The MLJAR mode rule (Compete, tie-break) was fixed in advance; in the check Perform led on all four binary tables
    (pc4 +3.0%, polish +2.6% AUC) and Compete on 6 of the 8 others. The paper says the mode was not chosen to weaken MLJAR.
    The smoke covered one design table per Vixana arm: a harness check, not evidence about v2.
+
+### Amendment 4 addendum 4: owner's go (2026-11-12; registered before any v2 cell)
+
+The owner saw `docs/research/v2_odds_estimate.md` (commit 0ede604: G-final beats all five systems 10-20%, CPU V5.7.1
+4-10%; about 3 days with the machine quiet; counting rules, the L-stratum time risk, the 1,800 s OOM worst case, Java 25
+for H2O; the 9 GiB gate stops cells while heavy apps are open) and was asked "Start the v2 run?". Owner, 2026-11-12:
+**"Start v2"**, with the choice text "Register the code identity and run all 720 cells now, serial, in a systemd unit. I
+will keep Brave and heavy apps closed."
