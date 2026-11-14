@@ -59,7 +59,7 @@ def test_core_v5_7_runner_writes_model_notebook_and_registers(tmp_path, monkeypa
                      "metrics.json", "vixana_core_v5_7_setup.ipynb"):
             assert (run_dir / name).is_file(), name
         notebook = json.loads((run_dir / "vixana_core_v5_7_setup.ipynb").read_text())
-        assert any("VixanaCoreV57Model.load" in "".join(c["source"]) for c in notebook["cells"])
+        assert any("load_model(" in "".join(c["source"]) for c in notebook["cells"])
         model_id = state["registry_model_id"]
         result = main_module.MODEL_REGISTRY.predict_frame(model_id, pd.read_csv(csv).drop(columns=["label"]).head(8),
                                                           log_prediction=False)

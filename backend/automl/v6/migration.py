@@ -45,6 +45,8 @@ _ARCHITECTURE_ALIASES = {
     "core_v5_7": "core_v5_7",
     "v5_7": "core_v5_7",
     "vixana_core_v5_7": "core_v5_7",
+    "g_final": "g_final",
+    "vixana_g_final": "g_final",
 }
 
 

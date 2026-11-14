@@ -51,10 +51,12 @@ The app is **Vixana Studio** in `vixana/`: a SageMaker-Studio-style workspace wi
 a JupyterLab space (open-source JupyterLab 4, embedded), AutoML experiments, jobs, a model registry and batch
 predictions. The old `frontend/` scaffold and the Electron desktop shell were removed on 2026-11-03.
 
+The backend runs on Python 3.14 (Fedora 45's `python3` is 3.15 and has none of the project packages):
+
 ```bash
-python3 -m venv --system-site-packages backend/.venv-jupyter
+python3.14 -m venv --system-site-packages backend/.venv-jupyter
 backend/.venv-jupyter/bin/pip install "jupyterlab==4.4.*" ipykernel
-python3 -m uvicorn backend.main:app --port 8765
+python3.14 -m uvicorn backend.main:app --port 8765
 ```
 
 ```bash
@@ -63,7 +65,9 @@ cd vixana && npm install && npm run dev
 
 Open **http://localhost:5173**. Vite proxies `/api` to the backend and `/jupyter/` to the JupyterLab space.
 
-AutoML experiments default to **Vixana Core V5.7.1** (V5.7 plus a small-data guard for classification under 400 rows) (`core_v5_7`, RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED), admitted
+AutoML experiments run one of two Vixana engines (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED; `backend/automl/vixana_engines.py`):
+**Vixana Core V5.7.1** on the CPU (`core_v5_7`, the default) or **Vixana G-final** on the GPU (`g_final`; needs the GPU venv
+and the Kumo-Tabular weights, set with `VIXANA_GPU_PYTHON` and `VIXANA_MODELS_DIR`; it needs the GPU to predict too). Runs are admitted
 through Gate 5 like every architecture; V5 stays selectable as a fallback. A finished job writes to
 `backend/outputs/<run_id>/`: `model/vixana_core_v5_7_model.pkl`, `model_bundle/deployable.joblib` (registry),
 `leaderboard.json/.csv`, `metrics.json` and `vixana_core_v5_7_setup.ipynb` (the setup Vixana used, the results,

@@ -7,6 +7,8 @@ import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBette
 import { PageHead, StatusBadge } from "../components/Shell";
 import { PredictPanel } from "../components/PredictPanel";
 
+const VIXANA_SYSTEMS = ["core_v5_7", "g_final"];
+
 const TABS = ["Overview", "Comparison", "Model leaderboard", "Metrics", "Outputs", "Predict", "Job profile"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -33,7 +35,7 @@ export function JobDetail() {
         actions={
           <>
             <StatusBadge status={job.status} />
-            {running && <button className="btn danger" title="Marks the job stopped. Core V5.7.1 finishes its current fit in the background, then discards the result." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
+            {running && <button className="btn danger" title="Marks the job stopped. Core V5.7.1 finishes its current fit in the background and G-final's GPU worker is stopped; the result is discarded." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
             {job.notebook_path && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
           </>
         }
@@ -303,12 +305,12 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.system} className={r.system === "core_v5_7" ? "best" : ""}>
+                <tr key={r.system} className={VIXANA_SYSTEMS.includes(r.system) ? "best" : ""}>
                   <td className="num">{finished ? (r.rank ?? "—") : "—"}</td>
                   <td><strong>{r.label}</strong>{finished && r.rank === 1 && <span className="badge ok" style={{ marginLeft: 8 }}>Best</span>}</td>
                   <td className="num">
                     <div className="bar-cell">
-                      {r.primary != null && <span className="bar" style={{ width: `${barWidth(r.primary)}px`, background: r.system === "core_v5_7" ? "var(--automl)" : "var(--accent)" }} />}
+                      {r.primary != null && <span className="bar" style={{ width: `${barWidth(r.primary)}px`, background: VIXANA_SYSTEMS.includes(r.system) ? "var(--automl)" : "var(--accent)" }} />}
                       {fmt(r.primary)}
                     </div>
                   </td>

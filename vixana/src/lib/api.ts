@@ -87,6 +87,8 @@ export type JobSummary = {
   live: boolean;
 };
 
+export type EngineInfo = { engine: "cpu" | "gpu"; system: string; architecture: string; available: boolean; reason: string };
+
 export type SystemInfo = { system: string; label: string; installed: boolean; license: string; vixana: boolean };
 
 export type ComparisonRow = {
@@ -187,6 +189,7 @@ export const api = {
     return request<BatchPrediction>(`/registry/models/${encodeURIComponent(modelId)}/batch-predict`, { method: "POST", body: form });
   },
   systems: () => request<{ systems: SystemInfo[] }>("/studio/systems"),
+  engines: () => request<{ engines: EngineInfo[] }>("/studio/engines"),
   jupyter: () => request<JupyterStatus>("/studio/jupyter"),
   startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
   stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),

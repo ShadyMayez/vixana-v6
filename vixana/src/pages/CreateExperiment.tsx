@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
-import { api, type Capabilities, type SystemInfo } from "../lib/api";
+import { api, type Capabilities, type EngineInfo, type SystemInfo } from "../lib/api";
 import { ARCHITECTURES, inferColumnType, parseCsv } from "../lib/format";
 import { useSession } from "../lib/session";
 import { PageHead } from "../components/Shell";
 import { DatasetPicker } from "../components/DatasetPicker";
 
+const VIXANA_METHODS = ["core_v5_7", "g_final"];
 const STEPS = ["Experiment and data details", "Target and features", "Training method", "Review and create"];
 const PROBLEM_TYPES = [
   { value: "auto", label: "Auto", hint: "Detect from the target column" },
@@ -43,12 +44,14 @@ export function CreateExperiment() {
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [systems, setSystems] = useState<SystemInfo[]>([]);
   const [compare, setCompare] = useState<string[]>([]);
+  const [engines, setEngines] = useState<EngineInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.capabilities().then(setCaps).catch(() => setCaps(null));
     api.systems().then((r) => setSystems(r.systems)).catch(() => setSystems([]));
+    api.engines().then((r) => setEngines(r.engines)).catch(() => setEngines([]));
   }, []);
   useEffect(() => {
     if (stagedDataset) stageDataset(null);
@@ -72,11 +75,22 @@ export function CreateExperiment() {
   const methods = useMemo(() => {
     const listed = caps?.architectures ?? [
       { architecture: "core_v5_7", selectable: true, supported_task_types: ["auto", "classification", "regression"] },
+      { architecture: "g_final", selectable: true, supported_task_types: ["auto", "classification", "regression"] },
       { architecture: "v5_pipeline", selectable: true, supported_task_types: [] },
     ];
-    const order = ["core_v5_7", "v5_pipeline", "v4_pipeline", "v6_pipeline"];
-    return [...listed].sort((a, b) => order.indexOf(a.architecture) - order.indexOf(b.architecture));
-  }, [caps]);
+    const order = ["core_v5_7", "g_final", "v5_pipeline", "v4_pipeline", "v6_pipeline"];
+    const gpu = engines.find((e) => e.engine === "gpu");
+    return [...listed]
+      .sort((a, b) => order.indexOf(a.architecture) - order.indexOf(b.architecture))
+      .map((m) => (m.architecture === "g_final" && m.selectable
+        ? { ...m, selectable: !!gpu?.available, reason: gpu ? gpu.reason : "Checking the GPU…" }
+        : { ...m, reason: "" }));
+  }, [caps, engines]);
+  const vixana = VIXANA_METHODS.includes(architecture);
+  const vixanaName = ARCHITECTURES[architecture]?.short ?? "Vixana";
+  useEffect(() => {
+    if (architecture === "g_final" && !methods.find((m) => m.architecture === "g_final")?.selectable) setArchitecture("core_v5_7");
+  }, [architecture, methods]);
 
   const nameOk = /^[A-Za-z0-9-]{1,63}$/.test(name);
   const canNext = [nameOk && !!file, !!target, minutes >= 1, true][step];
@@ -94,7 +108,7 @@ export function CreateExperiment() {
       form.append("architecture_mode", architecture);
       if (problem !== "auto") form.append("task_type", problem);
       if (testFile) form.append("final_test_file", testFile);
-      if (architecture === "core_v5_7" && compare.length) form.append("compare_systems", compare.join(","));
+      if (vixana && compare.length) form.append("compare_systems", compare.join(","));
       const started = await api.startRun(form);
       await api.nameJob(started.run_id, name).catch(() => undefined);
       navigate(`/automl/${encodeURIComponent(started.run_id)}`);
@@ -179,31 +193,18 @@ export function CreateExperiment() {
           {step === 2 && (
             <>
               <h2>Training method</h2>
-              {methods.map((m) => {
-                const info = ARCHITECTURES[m.architecture] ?? { label: m.architecture, description: "" };
-                return (
-                  <label key={m.architecture} className={`choice${architecture === m.architecture ? " selected" : ""}`} style={{ opacity: m.selectable ? 1 : 0.55 }}>
-                    <input type="radio" name="method" disabled={!m.selectable} checked={architecture === m.architecture} onChange={() => setArchitecture(m.architecture)} />
-                    <span>
-                      <strong>{info.label}</strong>
-                      {m.architecture === "core_v5_7" && <span className="badge ok" style={{ marginLeft: 8 }}>Recommended</span>}
-                      {!m.selectable && <span className="badge" style={{ marginLeft: 8 }}>Unavailable</span>}
-                      <br />
-                      <span className="muted" style={{ fontSize: 13 }}>{info.description}</span>
-                    </span>
-                  </label>
-                );
-              })}
-              {architecture === "core_v5_7" && (
-                <CompareSystems systems={systems} selected={compare} onChange={setCompare} minutes={minutes} />
+              <TrainingMethods methods={methods} selected={architecture} onSelect={setArchitecture} />
+              {vixana && (
+                <CompareSystems systems={systems} selected={compare} onChange={setCompare} minutes={minutes}
+                  vixanaLabel={ARCHITECTURES[architecture]?.short ?? "Vixana"} />
               )}
               <div className="grid-2" style={{ marginTop: 10 }}>
                 <div className="field">
                   <label htmlFor="minutes">Maximum runtime (minutes)</label>
                   <input id="minutes" className="input" type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.max(1, Number(e.target.value) || 1))} />
-                  <span className="hint">Core V5.7.1 plans its search to fit this budget (frozen soft limit 1.2×; 1 minute minimum).</span>
+                  <span className="hint">{vixanaName} plans its search to fit this budget (frozen soft limit 1.2×; 1 minute minimum).</span>
                 </div>
-                {architecture !== "core_v5_7" && (
+                {!vixana && (
                   <div className="field">
                     <label htmlFor="goal">Target score (V5/V4 only)</label>
                     <input id="goal" className="input" type="number" step={0.01} min={0} max={1} value={goal} onChange={(e) => setGoal(Number(e.target.value))} />
@@ -222,15 +223,16 @@ export function CreateExperiment() {
                 <dt>Target</dt><dd className="mono">{target}</dd>
                 <dt>Problem type</dt><dd>{PROBLEM_TYPES.find((p) => p.value === problem)?.label}</dd>
                 <dt>Training method</dt><dd>{ARCHITECTURES[architecture]?.label ?? architecture}</dd>
-                <dt>Maximum runtime</dt><dd>{minutes} min{architecture === "core_v5_7" && compare.length > 0 && ` per system · about ${minutes * (compare.length + 1)} min in total`}</dd>
-                {architecture === "core_v5_7" && (
+                <dt>Maximum runtime</dt><dd>{minutes} min{vixana && compare.length > 0 && ` per system · about ${minutes * (compare.length + 1)} min in total`}</dd>
+                {vixana && (
                   <><dt>Compare with</dt><dd>{compare.length ? compare.map((c) => systems.find((s) => s.system === c)?.label ?? c).join(", ") : "None (Vixana only)"}</dd></>
                 )}
                 <dt>Outputs</dt><dd>Model, leaderboard, metrics and a setup notebook in the job folder</dd>
               </dl>
-              {architecture === "core_v5_7" && (
+              {vixana && (
                 <div className="notice" style={{ marginTop: 14 }}>
-                  Core V5.7.1 is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
+                  {vixanaName} is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
+                  {architecture === "g_final" && " It trains and predicts on the GPU; predictions with this model need the GPU too."}
                 </div>
               )}
             </>
@@ -252,11 +254,42 @@ export function CreateExperiment() {
   );
 }
 
-export function CompareSystems({ systems, selected, onChange, minutes }: {
+export type MethodOption = { architecture: string; selectable: boolean; reason?: string };
+
+export function TrainingMethods({ methods, selected, onSelect }: {
+  methods: MethodOption[];
+  selected: string;
+  onSelect: (architecture: string) => void;
+}) {
+  return (
+    <>
+      {methods.map((m) => {
+        const info = ARCHITECTURES[m.architecture] ?? { label: m.architecture, description: "" };
+        return (
+          <label key={m.architecture} className={`choice${selected === m.architecture ? " selected" : ""}`} style={{ opacity: m.selectable ? 1 : 0.55 }}>
+            <input type="radio" name="method" disabled={!m.selectable} checked={selected === m.architecture} onChange={() => onSelect(m.architecture)} />
+            <span>
+              <strong>{info.label}</strong>
+              {m.architecture === "g_final" && m.selectable && <span className="badge ok" style={{ marginLeft: 8 }}>Most accurate</span>}
+              {m.architecture === "core_v5_7" && <span className="badge" style={{ marginLeft: 8 }}>No GPU needed</span>}
+              {!m.selectable && <span className="badge" style={{ marginLeft: 8 }}>Unavailable</span>}
+              <br />
+              <span className="muted" style={{ fontSize: 13 }}>{info.description}</span>
+              {!m.selectable && m.reason && <><br /><span className="muted" style={{ fontSize: 12.5 }} data-testid={`reason-${m.architecture}`}>Not available: {m.reason}</span></>}
+            </span>
+          </label>
+        );
+      })}
+    </>
+  );
+}
+
+export function CompareSystems({ systems, selected, onChange, minutes, vixanaLabel = "Core V5.7.1" }: {
   systems: SystemInfo[];
   selected: string[];
   onChange: (next: string[]) => void;
   minutes: number;
+  vixanaLabel?: string;
 }) {
   const others = systems.filter((s) => !s.vixana);
   const installed = others.filter((s) => s.installed).map((s) => s.system);
@@ -272,14 +305,14 @@ export function CompareSystems({ systems, selected, onChange, minutes }: {
         </button>
       </div>
       <p className="muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
-        Vixana Core V5.7.1 always runs. Every selected system trains on the same 80% of the rows with the same budget
+        Vixana {vixanaLabel} always runs. Every selected system trains on the same 80% of the rows with the same budget
         and CPU threads, and all are scored on the same held-out 20%. They run one after another
         {selected.length > 0 && <> (about {minutes * (selected.length + 1)} min in total)</>}.
       </p>
       <div className="grid-3">
         <label className="choice selected" style={{ cursor: "default" }}>
           <input type="checkbox" checked disabled />
-          <span><strong>Vixana Core V5.7.1</strong><br /><span className="muted" style={{ fontSize: 12.5 }}>always included</span></span>
+          <span><strong>Vixana {vixanaLabel}</strong><br /><span className="muted" style={{ fontSize: 12.5 }}>always included</span></span>
         </label>
         {others.map((s) => (
           <label key={s.system} className={`choice${selected.includes(s.system) ? " selected" : ""}`} style={{ opacity: s.installed ? 1 : 0.55 }}>

@@ -1,4 +1,4 @@
-"""Compare Vixana Core V5.7.1 with other AutoML systems on the user's data (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED).
+"""Compare Vixana (Core V5.7.1 or G-final) with other AutoML systems on the user's data (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED).
 
 Every system sees the same rows: one seeded split keeps 20% of the data out (stratified for classification),
 every system trains on the other 80% with the same time budget and CPU threads, and every system is scored
@@ -27,7 +27,6 @@ from ..vixana_core_v5_7 import (
     METRIC_BY_TASK,
     OPTIONS_FILE,
     REPO_ROOT,
-    VixanaCoreV57Model,
     _class_labels,
     _column_dict,
     compute_task_metrics,
@@ -36,6 +35,7 @@ from ..vixana_core_v5_7 import (
 
 HOLDOUT_FRACTION = 0.2
 VIXANA = "core_v5_7"
+VIXANA_SYSTEMS = {"cpu": VIXANA, "gpu": "g_final"}  # the Vixana side of a comparison, by engine
 COMPARATORS: dict[str, dict[str, str]] = {
     "autogluon163": {"label": "AutoGluon 1.6.3", "venv": "autogluon163", "license": "Apache-2.0"},
     "h2o": {"label": "H2O AutoML 3.46", "venv": "h2o", "license": "Apache-2.0"},
@@ -44,7 +44,7 @@ COMPARATORS: dict[str, dict[str, str]] = {
     "mljar": {"label": "mljar-supervised 1.3.2", "venv": "mljar", "license": "MIT"},
 }
 SYSTEM_ORDER = (VIXANA, *COMPARATORS)
-LABELS = {VIXANA: "Vixana Core V5.7.1", **{k: v["label"] for k, v in COMPARATORS.items()}}
+LABELS = {VIXANA: "Vixana Core V5.7.1", "g_final": "Vixana G-final", **{k: v["label"] for k, v in COMPARATORS.items()}}
 
 
 def venv_root() -> Path:
@@ -66,7 +66,7 @@ def available_systems() -> list[dict[str, Any]]:
 def normalize_systems(raw: str | list[str] | None) -> list[str]:
     """Comparator names from a form value (comma separated); Vixana itself is always run and never listed."""
     items = raw.split(",") if isinstance(raw, str) else list(raw or [])
-    chosen = {s.strip() for s in items if s and s.strip() and s.strip() != VIXANA}
+    chosen = {s.strip() for s in items if s and s.strip() and s.strip() not in VIXANA_SYSTEMS.values()}
     names = [s for s in COMPARATORS if s in chosen] + sorted(chosen - set(COMPARATORS))
     unknown = [s for s in names if s not in COMPARATORS]
     if unknown:
@@ -164,8 +164,11 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
                    seed: int, run_dir: Path, task_hint: str | None = None,
                    progress: Callable[[str], None] | None = None,
                    on_update: Callable[[dict[str, Any]], None] | None = None,
-                   should_stop: Callable[[], bool] | None = None) -> ComparisonResult:
-    """Train Core V5.7.1 and each comparator on one split; score all on the same held-out rows."""
+                   should_stop: Callable[[], bool] | None = None, engine: str = "cpu") -> ComparisonResult:
+    """Train the Vixana engine (``cpu`` V5.7.1 or ``gpu`` G-final) and each comparator on one split; score all on
+    the same held-out rows."""
+    from ..vixana_engines import get_engine
+
     say = progress or (lambda _m: None)
     stop = should_stop or (lambda: False)
     df = df[df[target_col].notna()].reset_index(drop=True)
@@ -175,7 +178,8 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
     labels = None if regression else _class_labels(df[target_col])
     train_idx, test_idx = holdout_split(labels, len(df), seed)
     train_df, test_df = df.iloc[train_idx].reset_index(drop=True), df.iloc[test_idx].reset_index(drop=True)
-    results = [SystemResult(VIXANA, LABELS[VIXANA])] + [SystemResult(s, LABELS[s]) for s in systems]
+    vixana = VIXANA_SYSTEMS[get_engine(engine).name]
+    results = [SystemResult(vixana, LABELS[vixana])] + [SystemResult(s, LABELS[s]) for s in systems]
     comparison = ComparisonResult(task_type, metric_id, len(train_df), len(test_df), budget_seconds, threads, seed,
                                   results)
 
@@ -184,21 +188,21 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
         if on_update:
             on_update(comparison.to_dict())
 
-    # Vixana Core V5.7.1, in this process.
+    # Vixana: V5.7.1 in this process, G-final in the GPU worker.
     vix = results[0]
     vix.status = "RUNNING"
     publish()
     say(f"Comparison: training {vix.label} on {len(train_df)} rows, {len(test_df)} held out")
     start = time.perf_counter()
-    model = VixanaCoreV57Model().fit(train_df, target_col, task_hint=task_hint, budget_seconds=budget_seconds,
-                                     seed=seed, threads=threads, n_eval_hint=len(test_df), progress=say)
+    model = get_engine(engine).fit(train_df, target_col, task_hint, budget_seconds, seed=seed, threads=threads,
+                                   n_eval_hint=len(test_df), progress=say, should_stop=stop)
     X_test = test_df.drop(columns=[target_col])
     truth = test_df[target_col].astype(float).to_numpy() if regression else _class_labels(test_df[target_col]).to_numpy()
     raw = model.predict(X_test).reshape(-1, 1) if regression else model.predict_proba(X_test)
     vix.seconds = time.perf_counter() - start
     vix.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, raw)
     vix.primary, vix.status = vix.metrics.get(metric_id), "COMPLETED"
-    vix.config = {"route": model.route, "ensemble_members": len(model.fit_report.ensemble_weights)}
+    vix.config = {"route": model.route, "ensemble_members": len(model.summary()["ensemble_weights"])}
     comparison.model = model
     publish()
 

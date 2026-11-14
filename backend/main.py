@@ -2599,6 +2599,11 @@ def _gate5_resource_policy_identity(scientific_config: dict[str, Any], compare_s
         {"scientific_loop": scientific_config, "core_v5_7_comparison": sorted(compare_systems)})
 
 
+def _run_g_final_pipeline(*args: Any, **kwargs: Any) -> None:
+    """Vixana G-final (GPU): the Core pipeline with the GPU engine."""
+    _run_core_v5_7_pipeline(*args, engine="gpu", **kwargs)
+
+
 def _run_core_v5_7_pipeline(
     run_id: str,
     csv_path: Path,
@@ -2607,30 +2612,36 @@ def _run_core_v5_7_pipeline(
     task_type_override: str | None = None,
     requested_max_minutes: int | float | None = None,
     final_test_path: Path | None = None,
+    engine: str = "cpu",
 ) -> None:
-    """Run Vixana Core V5.7.1 (RESEARCH_ONLY) with its frozen settings within the user's requested budget."""
+    """Run a Vixana engine (RESEARCH_ONLY) with its frozen settings within the user's requested budget:
+    ``cpu`` = Core V5.7.1 in this process, ``gpu`` = G-final in the GPU venv worker."""
     from .automl.vixana_core_v5_7 import (
         DEFAULT_SEED as DEFAULT_CORE_SEED,
         EXECUTION_CLASS as CORE_V5_7_EXECUTION_CLASS,
-        VixanaCoreV57Model,
         _class_labels,
         compute_task_metrics,
         default_threads,
     )
     from .automl.vixana_core_v5_7_outputs import write_outputs
+    from .automl.vixana_engines import get_engine
+
+    vixana = get_engine(engine)
+    tag = vixana.SYSTEM_NAME.removeprefix("Vixana ").replace(" ", "")
 
     state = RUNS[run_id]
     run_dir = OUTPUTS_DIR / run_id
     bind_run_state_machine(run_id, RunStateMachine(run_dir=str(run_dir)))
     state["status"] = "running"
-    state["architecture_mode"] = "core_v5_7"
-    state["architecture_version"] = "core_v5_7"
+    state["architecture_mode"] = vixana.architecture
+    state["architecture_version"] = vixana.architecture
+    state["engine"] = vixana.name
     state["execution_class"] = CORE_V5_7_EXECUTION_CLASS
     minutes = requested_max_minutes if requested_max_minutes is not None else state.get("requested_max_minutes")
     budget_seconds = max(CORE_V5_7_MIN_SECONDS, float(minutes or 5) * 60.0)
     state["core_v5_7_budget_seconds"] = budget_seconds
     set_stage(run_id, "profile", active_agents=1)
-    push_message(run_id, "CoreV5.7.1", f"Starting Vixana Core V5.7.1 ({CORE_V5_7_EXECUTION_CLASS}), budget {budget_seconds:.0f} s.")
+    push_message(run_id, tag, f"Starting {vixana.SYSTEM_NAME} ({CORE_V5_7_EXECUTION_CLASS}), budget {budget_seconds:.0f} s.")
     try:
         df = pd.read_csv(csv_path)
         if target_col not in df.columns:
@@ -2645,22 +2656,23 @@ def _run_core_v5_7_pipeline(
             expected = _gate5_resource_policy_identity(load_swarm_config().get("scientific_loop", {}), compare)
             if plan is None or plan.input_contract.resource_policy_identity != expected:
                 raise RuntimeError("comparison systems differ from the admitted Gate 5 resource identity")
-            push_message(run_id, "CoreV5.7.1", f"Comparison with {len(compare)} system(s); each gets {budget_seconds:.0f} s, one after another.")
+            push_message(run_id, tag, f"Comparison with {len(compare)} system(s); each gets {budget_seconds:.0f} s, one after another.")
             comparison = run_comparison(
                 df=df, target_col=target_col, systems=compare, budget_seconds=budget_seconds,
                 threads=default_threads(), seed=DEFAULT_CORE_SEED, run_dir=run_dir, task_hint=task_type_override,
-                progress=lambda msg: push_message(run_id, "CoreV5.7.1", msg),
+                progress=lambda msg: push_message(run_id, tag, msg),
                 on_update=lambda payload: state.__setitem__("comparison", payload),
-                should_stop=lambda: ensure_run_state_machine(run_id).is_terminal())
+                should_stop=lambda: ensure_run_state_machine(run_id).is_terminal(), engine=vixana.name)
             model = comparison.model
         else:
-            model = VixanaCoreV57Model().fit(
-                df, target_col, task_hint=task_type_override, budget_seconds=budget_seconds,
-                threads=default_threads(), progress=lambda msg: push_message(run_id, "CoreV5.7.1", msg))
+            model = vixana.fit(
+                df, target_col, task_type_override, budget_seconds, threads=default_threads(),
+                progress=lambda msg: push_message(run_id, tag, msg),
+                should_stop=lambda: ensure_run_state_machine(run_id).is_terminal())
         if ensure_run_state_machine(run_id).is_terminal():
-            # Core V5.7.1 cannot be interrupted inside a fit; a stop request discards the result.
+            # V5.7.1 cannot be interrupted inside a fit (G-final's worker is killed); a stop discards the result.
             sync_run_fields(run_id, active_agent_count=0)
-            push_message(run_id, "CoreV5.7.1", "Run was stopped; the trained model was discarded.")
+            push_message(run_id, tag, "Run was stopped; the trained model was discarded.")
             return
         set_stage(run_id, "finalizing", active_agents=1)
         test_metrics = None
@@ -2690,7 +2702,8 @@ def _run_core_v5_7_pipeline(
             target_col=target_col,
             profile={"task_type": "regression" if model.task_type == "REGRESSION" else "classification",
                      "n_rows": int(len(df)), "n_cols": int(df.shape[1]), "target_col": target_col},
-            pipeline_config={"model": "Vixana Core V5.7.1", "score": score, "route": summary["route"]},
+            pipeline_config={"model": vixana.SYSTEM_NAME, "score": score, "route": summary["route"],
+                             "engine": vixana.name},
             metrics={**model.oof_metrics, **({f"test_{k}": v for k, v in test_metrics.items()} if test_metrics else {})},
             trust_status={"production_ready": False, "execution_class": CORE_V5_7_EXECUTION_CLASS},
             artifacts={"model_path": paths["deployable_path"], "model_bundle_dir": paths["model_bundle_dir"],
@@ -2717,20 +2730,20 @@ def _run_core_v5_7_pipeline(
         sync_run_fields(run_id, best_score=score, primary_best_score=score, primary_metric_name=primary,
                         best_family=best_model, active_agent_count=0)
         set_stage(run_id, "completed", active_agents=0)
-        push_message(run_id, "CoreV5.7.1", f"Finished in {summary['fit_seconds']:.0f} s. {primary} (out-of-fold) = {score:.5g}. "
+        push_message(run_id, tag, f"Finished in {summary['fit_seconds']:.0f} s. {primary} (out-of-fold) = {score:.5g}. "
                                          f"Model, leaderboard and setup notebook saved to the run outputs.")
     except Exception as exc:
         if ensure_run_state_machine(run_id).state is RunState.S_CANCELLED:
-            push_message(run_id, "CoreV5.7.1", "Run was stopped.")
+            push_message(run_id, tag, "Run was stopped.")
             return
         state["status"] = "failed"
         state["error"] = str(exc)
         if not ensure_run_state_machine(run_id).is_terminal():
-            transition_run_state(run_id, RunState.S_FAILED, reason=f"Core V5.7.1 error: {type(exc).__name__}",
+            transition_run_state(run_id, RunState.S_FAILED, reason=f"{vixana.SYSTEM_NAME} error: {type(exc).__name__}",
                                  reason_code="RUN_FAILED")
         sync_run_fields(run_id, active_agent_count=0)
-        push_message(run_id, "CoreV5.7.1", f"Run failed: {exc}")
-        logger.exception("Core V5.7.1 run failed")
+        push_message(run_id, tag, f"Run failed: {exc}")
+        logger.exception("%s run failed", vixana.SYSTEM_NAME)
     finally:
         try:
             save_run_logs_json(run_id)
@@ -5280,6 +5293,23 @@ def _get_gate5_adapter_registry() -> ArchitectureAdapterRegistry:
         )
         registry.register(
             AdapterRegistration(
+                architecture="g_final",
+                adapter_identity="backend.main._run_g_final_pipeline",
+                contract_version="g_final/1.0",
+                factory=lambda: _MainPipelineAdapter(
+                    "g_final",
+                    _run_g_final_pipeline,
+                    adapter_identity="backend.main._run_g_final_pipeline",
+                    contract_version="g_final/1.0",
+                    forwarded_payload_keys=("requested_max_minutes", "final_test_path"),
+                ),
+                authorized_workloads=(WorkloadKind.TRAINING_WORKER,),
+                runtime_capable=True,
+                supported_task_types=("auto", "classification", "regression"),
+            )
+        )
+        registry.register(
+            AdapterRegistration(
                 architecture="v6_pipeline",
                 adapter_identity=_UnavailableV6ProductionAdapter.adapter_identity,
                 contract_version=_UnavailableV6ProductionAdapter.contract_version,
@@ -6466,10 +6496,15 @@ async def start_run(
         comparison = normalize_systems(compare_systems if isinstance(compare_systems, str) else None)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    if comparison and str(architecture_mode or "").strip().lower().replace("-", "_") not in {
-        "core_v5_7", "v5_7", "vixana_core_v5_7"
-    }:
-        raise HTTPException(status_code=422, detail="comparisons run with architecture core_v5_7 only")
+    requested_mode = str(architecture_mode or "").strip().lower().replace("-", "_")
+    if comparison and requested_mode not in {"core_v5_7", "v5_7", "vixana_core_v5_7", "g_final", "vixana_g_final"}:
+        raise HTTPException(status_code=422, detail="comparisons run with architecture core_v5_7 or g_final only")
+    if requested_mode in {"g_final", "vixana_g_final"}:
+        from .automl.vixana_engines import gpu_available
+
+        gpu_ok, gpu_reason = await asyncio.to_thread(gpu_available)
+        if not gpu_ok:
+            raise HTTPException(status_code=409, detail=f"Vixana G-final needs the GPU: {gpu_reason}")
     effective_run_minutes = resolve_run_minutes(max_minutes, scientific_config)
     governance_source = {
         "governance_mode": governance_mode,

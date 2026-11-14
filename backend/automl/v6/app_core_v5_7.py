@@ -11,6 +11,11 @@ Only the frozen routing is supported (V5.5.1 for BINARY/MULTICLASS, V5.7 for REG
 configs leave off (``nn_holdout``, ``member_temperature``) raise instead of being re-implemented. The frozen
 modules are imported, never modified.
 
+G-final (the G1 cores, ``research_core_g1_classification`` / ``research_core_g1_regression``) is the same run plus
+the GPU lane: their configs subclass the V5.5.1 / V5.7 ones, and a config with ``gpu_members`` starts the lane on
+the core's folds (``app_gpu_lane.RetainedLane``). Its finished members join exactly where the G1 cores add them
+(``# G1`` comments) and predict later through ``app_gpu_lane.FmMember``.
+
 Differences that are not part of the model: ``n_eval_hint`` stands in for ``len(eval_features)`` in the two
 cost projections that use it (k-NN work, TabICL time and memory), and evaluation rows are no longer predicted
 inside the time budget, so later stages may get slightly more time than in the frozen run.
@@ -87,10 +92,26 @@ class RetainedCore:
             return Xn
         return M.prepare(self.specs[name][0], Xr, yr, [Xn], self.k, self.regression, self.seed)[1][0]
 
+    @property
+    def fm_members(self) -> dict[str, Any]:  # G1 lane members; models saved before G-final have none
+        return self.__dict__.get("fm", {})
+
     def _inv(self, p: np.ndarray) -> np.ndarray:
         return np.exp(p) if self.log_target else p
 
+    def _fm(self, name: str, Xn: Any) -> np.ndarray:
+        """G1 lane member: predictions with every training row as context, cached per frame."""
+        cache = self.__dict__.setdefault("_fm_cache", {})
+        hit = cache.get(name)
+        if hit is not None and hit[0] is Xn:
+            return hit[1]
+        out = self.fm_members[name].predict(self.X, self.y, Xn)
+        cache[name] = (Xn, out)
+        return out
+
     def _bag(self, name: str, bag: Bag, Xn: Any, Zn: Any) -> np.ndarray:
+        if name in self.fm_members:
+            return self._fm(name, Xn)
         out = np.zeros((len(Xn), self.k))
         for weight, fold_models in bag:
             s = np.zeros((len(Xn), self.k))
@@ -120,7 +141,9 @@ class RetainedCore:
         for learner, w in self.weights.items():
             parts = []
             for kind, obj in self.members[learner]:
-                if kind == "est":
+                if kind == "fm":
+                    parts.append(self._fm(learner, Xn))
+                elif kind == "est":
                     parts.append(self._inv(self.module._pred3(self.fam[learner], obj, self._prep(learner, None, Xn, Zn),
                                                               self.regression, self.k)))
                 else:
@@ -135,6 +158,7 @@ class RetainedCore:
             final = _apply_temperature(final, self.temperature)
         if self.alpha > 0:
             final = (1 - self.alpha) * final + self.alpha * self._icl(Xn)
+        self.__dict__.pop("_fm_cache", None)
         return final
 
     def _icl(self, Xn: Any) -> np.ndarray:
@@ -161,7 +185,7 @@ class RetainedCore:
         return out
 
     def __getstate__(self) -> dict[str, Any]:  # the fitted TabICL is rebuilt from X, y after loading
-        return {k: v for k, v in self.__dict__.items() if k not in ("_icl_model", "_icl_kv")}
+        return {k: v for k, v in self.__dict__.items() if k not in ("_icl_model", "_icl_kv", "_fm_cache")}
 
 
 def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Sequence[str],
@@ -175,7 +199,7 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
     regression = task_type == "REGRESSION"
     v551 = isinstance(config, V551.CoreV551Config)
     if v551 == regression or not isinstance(config, (V551.CoreV551Config, V57.CoreV57Config)):
-        raise ValueError("frozen V5.7 routing: V5.5.1 config for classification, V5.7 config for regression")
+        raise ValueError("frozen V5.7 routing: V5.5.1 (or G1) config for classification, V5.7 (or G1) for regression")
     if config.nn_holdout or config.member_temperature:
         raise NotImplementedError("nn_holdout / member_temperature are off in the frozen V5.7 configs")
     M = V551 if v551 else V57
@@ -277,6 +301,14 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
 
     folds = split(seed)
     sel = np.concatenate([va for _, va in folds])
+    gpu, external = None, set()
+    if getattr(config, "gpu_members", ()):  # G1: the GPU lane works on the same folds while the CPU candidates train
+        from .app_gpu_lane import RetainedLane
+        from .research_gpu_lane import lane_seconds
+        gpu = RetainedLane(config.gpu_members, task_type=task_type, metric_id=metric_id, k=k, seed=seed,
+                           estimators=config.gpu_estimators, context_rows=config.gpu_context_rows,
+                           max_features=config.gpu_max_features)
+        gpu.start(X, y, folds, lane_seconds(t0, budget, config.gpu_share))
 
     nn_hold = None  # frozen: (hold rows, holdout predictions, eval predictions); here eval predictions come later
     hold_label = "tabm~holdout"
@@ -419,6 +451,25 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
             continue
         evaluate(cand, stop)
 
+    fm: dict[str, Any] = {}
+    if gpu is not None:  # G1: finished GPU members join as completed candidates
+        from .app_gpu_lane import FmMember
+        clip = 0.5 * y.min() if regression and log_target else None
+        for name, (o, _test, secs) in gpu.collect(t0 + config.gpu_share * budget if budget else math.inf).items():
+            if clip is not None:  # stacking reads log predictions
+                o = np.maximum(o, clip)
+            specs[name], fam[name] = (name, {}, False), name
+            cand = V51Candidate(learner=name, status="COMPLETED", seconds=secs, cv_repeats=1,
+                                final_mode="full_context")
+            cand.score = metric(y[sel], o[sel])
+            cands.append(cand)
+            oof[name], bag[name] = o, []
+            fm[name] = FmMember(name, regression=regression, metric_id=metric_id, k=k, seed=seed,
+                                estimators=config.gpu_estimators, context_rows=config.gpu_context_rows,
+                                max_features=config.gpu_max_features, clip_min=clip)
+            external.add(name)
+        notes += gpu.notes
+
     # Second level. Frozen: the evaluation inputs are the level-1 bagged predictions at this moment, so the
     # level-1 bags are snapshotted here (a later CV repetition does not change them).
     stack_inputs: list[tuple[str, Bag]] = []
@@ -484,7 +535,7 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
         for r in range(2, repeats + 1):
             folds_r = split(seed + 7919 * (r - 1))
             for cand in sorted(done, key=lambda c: (-c.score if metric.higher else c.score, rank[c.learner])):
-                if cand.cv_repeats != r - 1 or cand.learner in stacked or \
+                if cand.cv_repeats != r - 1 or cand.learner in stacked or cand.learner in external or \
                         (config.neural_folds and fam[cand.learner] == "mlp"):
                     continue
                 stop = deadline - _reserve(done, refit_reserve)
@@ -504,8 +555,12 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
 
     common = dict(module_name=M.__name__, config=config, X=X, y=y, y_fit=y_fit, log_target=log_target, regression=regression,
                   k=k, seed=seed, threads=threads, specs=specs, fam=fam, stacked=stacked, stack_inputs=stack_inputs,
-                  stack_columns=stack_columns, snap_step=None, temperature=None, alpha=0.0, members={}, weights={})
+                  stack_columns=stack_columns, snap_step=None, temperature=None, alpha=0.0, members={}, weights={},
+                  fm=fm)
     identity = M.CORE_V5_5_1_IDENTITY if v551 else M.CORE_V5_7_IDENTITY
+    if gpu is not None:
+        from . import research_core_g1_classification as G1C, research_core_g1_regression as G1R
+        identity = G1C.CORE_G1_CLASSIFICATION_IDENTITY if v551 else G1R.CORE_G1_REGRESSION_IDENTITY
     report = lambda **kw: RetainedFit(core_identity=identity, config=asdict(config), seed=seed,
                                       selection_scheme="cv" if use_cv else "holdout", candidates=cands,
                                       wall_seconds=time.perf_counter() - t0, notes=notes, **kw)
@@ -530,6 +585,9 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
     members: dict[str, list[tuple[str, Any]]] = {}
     for learner, w in sorted(weights.items(), key=lambda kv: (-kv[1], kv[0])):
         cand = by[learner]
+        if learner in external:  # G1: test predictions already use every training row as context
+            members[learner] = [("fm", None)]
+            continue
         refit_cost = cand.fold_seconds * (1.25 if use_cv else 1.3)
         refit_allowed = config.refit and not (config.neural_bag_only and fam[learner] == "mlp")
         if v551:
@@ -566,7 +624,7 @@ def fit_retained(*, config: Any, task_type: str, metric_id: str, class_order: Se
                 members[learner].append(("bag", bag[learner]))
     for learner in members:  # the XGBoost wall-cap callback is a closure; it is not needed after fitting
         for kind, obj in members[learner]:
-            for est in ([obj] if kind == "est" else [e for _, ms in obj for _, e in ms]):
+            for est in ([obj] if kind == "est" else [] if kind == "fm" else [e for _, ms in obj for _, e in ms]):
                 if est.__class__.__name__.startswith("XGB"):
                     est.set_params(callbacks=None)
     for _, b in stack_inputs:

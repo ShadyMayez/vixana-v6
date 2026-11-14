@@ -130,6 +130,40 @@ class VixanaCoreV57Model:
     """Fitted V5.7.1 model: ``predict`` / ``predict_proba`` on raw frames with the training columns."""
 
     execution_class = EXECUTION_CLASS
+    system_name = SYSTEM_NAME
+    settings_name = "V5.7.1"
+    engine = "cpu"
+    architecture = ARCHITECTURE
+    freeze_file = FREEZE_FILE_V5_7_1
+
+    # ---------------------------------------------------------------- arm (overridden by G-final)
+    def _routes(self) -> dict[str, Any]:
+        return frozen_routes()
+
+    def _small_guard(self) -> tuple[int, float]:
+        return small_data_guard()
+
+    def _core_config(self, regression: bool, small: bool, small_prior: float, routes: dict[str, Any], *,
+                     n_rows: int, n_cols: int, budget: float | None, inner_budget: float | None,
+                     say: Callable[[str], None]) -> Any:
+        """``run_vixana_core_v5_7_1`` routing: the core config and ``self.route``."""
+        from .v6 import research_core_v5_5_1 as V551
+        from .v6 import research_core_v5_7 as V57
+        if regression:
+            Config, self.route = V57.CoreV57Config, "regression:v5_7"
+            opts = routes.get("regression", {})
+        else:
+            Config, self.route = V551.CoreV551Config, "v5_7:classification:v5_5_1"
+            opts = routes.get("classification", {})
+            if small:
+                opts = {**opts, "calibrate": False, "member_temperature": False}
+                self.route = f"v5_7_1:small(n={n_rows},prior={small_prior:g}):" + self.route
+            self.icl_checkpoint_available = Path(V551._icl_model_path()).is_file()
+            if opts.get("icl") and not self.icl_checkpoint_available:
+                say("TabICL checkpoint not found; the run continues without TabICL (differs from the frozen V5.7)")
+        if not small:
+            self.route = "v5_7_1:" + self.route
+        return Config(**_core_options(opts, inner_budget))
 
     def __init__(self) -> None:
         self.target_col = ""
@@ -159,8 +193,6 @@ class VixanaCoreV57Model:
     def fit(self, df: pd.DataFrame, target_col: str, *, task_hint: str | None = None,
             budget_seconds: float | None = None, seed: int = DEFAULT_SEED, threads: int = 1,
             n_eval_hint: int | None = None, progress: Callable[[str], None] | None = None) -> "VixanaCoreV57Model":
-        from .v6 import research_core_v5_5_1 as V551
-        from .v6 import research_core_v5_7 as V57
         from .v6.app_core_v5_7 import fit_retained
         from .v6.research_prep_v5_6 import PrepV56
 
@@ -185,7 +217,7 @@ class VixanaCoreV57Model:
             else:
                 self.class_order = sorted(counts.index)
             targets = labels.tolist()
-        small_rows, small_prior = small_data_guard()
+        small_rows, small_prior = self._small_guard()
         small = not regression and len(df) < small_rows
         features = [c for c in df.columns if c != target_col]
         if not features:
@@ -198,7 +230,7 @@ class VixanaCoreV57Model:
             self.feature_names[c] = safe
         train = _column_dict(df, self.feature_names)
 
-        routes = frozen_routes()
+        routes = self._routes()
         options = {**routes.get("prep", {}), **(routes.get("prep_regression", {}) if regression else {})}
         say(f"Preparing {len(df)} rows x {len(features)} columns (dates, text, cleaning)")
         self.prep = PrepV56(self.task_type, tuple(self.class_order), self.seed, **options)
@@ -207,22 +239,9 @@ class VixanaCoreV57Model:
         self.prep_seconds = time.perf_counter() - start
         budget = budget_seconds
         inner_budget = max(0.5 * budget, budget - self.prep_seconds) if budget else budget
-        if regression:
-            Config, self.route = V57.CoreV57Config, "regression:v5_7"
-            opts = routes.get("regression", {})
-        else:
-            Config, self.route = V551.CoreV551Config, "v5_7:classification:v5_5_1"
-            opts = routes.get("classification", {})
-            if small:
-                opts = {**opts, "calibrate": False, "member_temperature": False}
-                self.route = f"v5_7_1:small(n={len(df)},prior={small_prior:g}):" + self.route
-            self.icl_checkpoint_available = Path(V551._icl_model_path()).is_file()
-            if opts.get("icl") and not self.icl_checkpoint_available:
-                say("TabICL checkpoint not found; the run continues without TabICL (differs from the frozen V5.7)")
-        if not small:
-            self.route = "v5_7_1:" + self.route
-        config = Config(**_core_options(opts, inner_budget))
-        say(f"Training {self.route} with the frozen V5.7.1 settings ({self.metric_id})")
+        config = self._core_config(regression, small, small_prior, routes, n_rows=len(df), n_cols=len(features),
+                                   budget=budget, inner_budget=inner_budget, say=say)
+        say(f"Training {self.route} with the frozen {self.settings_name} settings ({self.metric_id})")
         hint = n_eval_hint if n_eval_hint is not None else max(1, round(len(df) / 9))
         self.core, self.fit_report, self.categories = fit_retained(
             config=config, task_type=self.task_type, metric_id=self.metric_id, class_order=self.class_order,
@@ -230,7 +249,7 @@ class VixanaCoreV57Model:
             train_targets=targets, n_eval_hint=hint)
         self.fit_seconds = time.perf_counter() - start
         if self.core is None:
-            raise RuntimeError("Core V5.7.1 finished with no completed candidate")
+            raise RuntimeError(f"{self.system_name} finished with no completed candidate")
         self.prior, self.prior_rows, self.prior_weight = None, 0.0, 0.0
         if small and small_prior > 0:
             index = {c: i for i, c in enumerate(self.class_order)}
@@ -313,8 +332,9 @@ class VixanaCoreV57Model:
     def summary(self) -> dict[str, Any]:
         report = self.fit_report
         return {
-            "system": SYSTEM_NAME,
-            "architecture": ARCHITECTURE,
+            "system": self.system_name,
+            "engine": self.__dict__.get("engine", self.engine),
+            "architecture": self.architecture,
             "execution_class": EXECUTION_CLASS,
             "core_identity": report.core_identity,
             "route": self.route,
@@ -340,7 +360,7 @@ class VixanaCoreV57Model:
                 "class_prior": dict(zip(self.class_order, self.prior)), "calibrate": False,
                 "member_temperature": False},
             "notes": list(report.notes),
-            "freeze_record": str(FREEZE_FILE_V5_7_1.relative_to(REPO_ROOT)),
+            "freeze_record": str(Path(self.freeze_file).relative_to(REPO_ROOT)),
         }
 
     def save(self, path: str | Path) -> Path:
@@ -357,7 +377,7 @@ class VixanaCoreV57Model:
         import joblib
         model = joblib.load(path)
         if not isinstance(model, VixanaCoreV57Model):
-            raise TypeError("not a Core V5.7.1 model file")
+            raise TypeError("not a Vixana Core model file")
         return model
 
 

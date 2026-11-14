@@ -2,7 +2,7 @@
 
 Like an Autopilot job, a finished run leaves in its output folder:
 
-- ``model/vixana_core_v5_7_model.pkl`` — the fitted model (``VixanaCoreV57Model.load``);
+- ``model/vixana_core_v5_7_model.pkl`` — the fitted model (``vixana_engines.load_model``; V5.7.1 or G-final);
 - ``model_bundle/deployable.joblib`` — the same model in the registry's deployable format;
 - ``leaderboard.json`` / ``leaderboard.csv`` — every candidate with its CV score and ensemble weight;
 - ``metrics.json`` — out-of-fold metrics (and test metrics when a test file was given);
@@ -18,8 +18,7 @@ from typing import Any
 
 import pandas as pd
 
-from .vixana_core_v5_7 import (EXECUTION_CLASS, FREEZE_FILE_V5_7_1, REPO_ROOT, SYSTEM_NAME, VixanaCoreV57Model,
-                               frozen_routes)
+from .vixana_core_v5_7 import EXECUTION_CLASS, REPO_ROOT, frozen_routes
 
 NOTEBOOK_NAME = "vixana_core_v5_7_setup.ipynb"
 MODEL_FILE = Path("model") / "vixana_core_v5_7_model.pkl"
@@ -38,7 +37,7 @@ def _guard_markdown(summary: dict[str, Any]) -> str:
             f"p = ({n} p + {s:g} pi) / ({n} + {s:g}).\n\n```json\n" + json.dumps(guard["class_prior"], indent=1) + "\n```\n\n")
 
 
-def write_outputs(run_dir: Path, model: VixanaCoreV57Model, *, dataset_path: Path, target_col: str,
+def write_outputs(run_dir: Path, model: Any, *, dataset_path: Path, target_col: str,
                   run_id: str, test_metrics: dict[str, float] | None = None,
                   comparison: dict[str, Any] | None = None) -> dict[str, str]:
     import cloudpickle
@@ -50,7 +49,7 @@ def write_outputs(run_dir: Path, model: VixanaCoreV57Model, *, dataset_path: Pat
         "raw_feature_columns": list(model.feature_names),
         "target_classes": list(model.class_order),
         "task_type": "regression" if model.task_type == "REGRESSION" else "classification",
-        "system": SYSTEM_NAME,
+        "system": model.summary()["system"],
         "execution_class": EXECUTION_CLASS,
     }
     deployable_path = run_dir / DEPLOYABLE_FILE
@@ -107,13 +106,19 @@ def _comparison_markdown(comparison: dict[str, Any]) -> str:
             + " The saved Vixana model is the one trained on the comparison's training rows.\n\n" + table)
 
 
-def write_setup_notebook(run_dir: Path, model: VixanaCoreV57Model, *, dataset_path: Path, target_col: str,
+def write_setup_notebook(run_dir: Path, model: Any, *, dataset_path: Path, target_col: str,
                          run_id: str, metrics: dict[str, Any], comparison: dict[str, Any] | None = None) -> Path:
     import nbformat
     from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
     summary = model.summary()
-    routes = frozen_routes()
+    engine = summary.get("engine", "cpu")
+    if engine == "gpu":
+        from .vixana_core_g_final import OPTIONS_KEY as options_key, g_final_options
+        routes = g_final_options()["core_g1"]
+    else:
+        routes, options_key = frozen_routes(), "vixana_core_v5_7_1"
+    system = summary["system"]
     board = [r for r in model.leaderboard() if r["status"] == "COMPLETED"]
     oof = metrics.get("oof", {})
     test = metrics.get("test") or {}
@@ -122,15 +127,16 @@ def write_setup_notebook(run_dir: Path, model: VixanaCoreV57Model, *, dataset_pa
     prep_options = {**routes.get("prep", {}), **(routes.get("prep_regression", {}) if model.task_type == "REGRESSION" else {})}
     cells = [
         new_markdown_cell(
-            f"# {SYSTEM_NAME} — setup and results for run `{run_id}`\n\n"
+            f"# {system} — setup and results for run `{run_id}`\n\n"
             f"**{EXECUTION_CLASS}.** This notebook records how Vixana built the model in this folder and lets you "
             "reproduce it. It makes no production or Gate 6 claim.\n\n"
             f"- Dataset: `{dataset_path.name}` — target column `{target_col}`\n"
             f"- Task: **{model.task_type}**, objective **{model.metric_id}**"
             + (f", positive class `{model.positive_class}`" if model.positive_class else "") + "\n"
             f"- Route: `{summary['route']}` ({summary['core_identity']})\n"
-            f"- Time budget: {budget:.0f} s (frozen soft limit 1.2×), seed {summary['seed']}, {summary['threads']} CPU thread(s), CPU only\n"
-            f"- Frozen settings: `{summary['freeze_record']}` (V5.7 options: key `vixana_core_v5_7` of `amlb_unseen_options.json`)"),
+            f"- Time budget: {budget:.0f} s (frozen soft limit 1.2×), seed {summary['seed']}, {summary['threads']} CPU thread(s), "
+            + ("GPU lane (Kumo-Tabular) in the GPU venv" if engine == "gpu" else "CPU only") + "\n"
+            f"- Frozen settings: `{summary['freeze_record']}` (options key `{options_key}` of `vs_autogluon_v2_options.json`)"),
         new_markdown_cell("## 1. Results\n\n"
                           "Scores are **out-of-fold** (development cross-validation), not an untouched test set."
                           + ("" if not test else " A test file was supplied; its scores are below.") + "\n\n"
@@ -146,7 +152,7 @@ def write_setup_notebook(run_dir: Path, model: VixanaCoreV57Model, *, dataset_pa
                           + json.dumps(prep_options, indent=1) + "\n```\n\nWhat it did on this dataset:\n\n```json\n"
                           + json.dumps(summary["prep_report"], indent=1) + "\n```\n\n"
                           f"### Core options (`{route_key}` route, frozen)\n\n```json\n"
-                          + json.dumps(routes[route_key], indent=1) + "\n```\n\n"
+                          + json.dumps({**routes[route_key], **routes.get("gpu", {})}, indent=1) + "\n```\n\n"
                           + _guard_markdown(summary) + "### Core notes\n\n"
                           + "\n".join(f"- {n}" for n in summary["notes"])),
         new_markdown_cell("## 3. Load the saved model and predict"),
@@ -155,9 +161,9 @@ def write_setup_notebook(run_dir: Path, model: VixanaCoreV57Model, *, dataset_pa
             f"REPO = pathlib.Path({str(REPO_ROOT)!r})\n"
             "sys.path.insert(0, str(REPO))\n"
             "import pandas as pd\n"
-            "from backend.automl.vixana_core_v5_7 import VixanaCoreV57Model\n\n"
+            "from backend.automl.vixana_engines import get_engine, load_model\n\n"
             f"RUN_DIR = pathlib.Path({str(run_dir)!r})\n"
-            f"model = VixanaCoreV57Model.load(RUN_DIR / {str(MODEL_FILE)!r})\n"
+            f"model = load_model(RUN_DIR / {str(MODEL_FILE)!r})\n"
             f"df = pd.read_csv(RUN_DIR / {dataset_path.name!r})\n"
             f"X = df.drop(columns=[{target_col!r}])\n"
             "pd.DataFrame({'prediction': model.predict(X.head(10))})"),
@@ -166,14 +172,15 @@ def write_setup_notebook(run_dir: Path, model: VixanaCoreV57Model, *, dataset_pa
                           "This retrains with the same frozen settings, budget and seed. Results can differ slightly "
                           "because the core stops on wall-clock time limits."),
         new_code_cell(
-            "retrained = VixanaCoreV57Model().fit(\n"
-            f"    df, {target_col!r}, task_hint={model.task_type.lower() if model.task_type == 'REGRESSION' else 'classification'!r},\n"
-            f"    budget_seconds={budget!r}, seed={summary['seed']}, threads={summary['threads']}, progress=print)\n"
+            f"retrained = get_engine({engine!r}).fit(\n"
+            f"    df, {target_col!r}, {model.task_type.lower() if model.task_type == 'REGRESSION' else 'classification'!r},\n"
+            f"    {budget!r}, seed={summary['seed']}, threads={summary['threads']}, progress=print)\n"
             "retrained.oof_metrics"),
     ]
     nb = new_notebook(cells=cells, metadata={
         "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
-        "vixana": {"run_id": run_id, "execution_class": EXECUTION_CLASS, "freeze_record": str(FREEZE_FILE_V5_7_1.name)},
+        "vixana": {"run_id": run_id, "execution_class": EXECUTION_CLASS, "freeze_record": summary["freeze_record"],
+                   "engine": engine},
     })
     path = run_dir / NOTEBOOK_NAME
     nbformat.write(nb, str(path))
