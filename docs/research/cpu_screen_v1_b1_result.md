@@ -3,6 +3,8 @@
 232/232 cells run 18:02–21:59 (3 lanes, code identity 783e5f2). Registered analysis
 `docs/research/analysis/cpu_screen_analysis.py` (sha 4e2a6bc6), output `cpu_screen_v1_b1_result.json`.
 
+> **Corrected:** cap kills were not detected by the runner; the C3k row below is not the registered analysis. See `cpu_screen_v1_b1_correction.md`.
+
 **Verdict under the registered rule: no candidate is kept. C* = C0 (V5.7.1). The screen stops; B2 is not run.**
 
 | vs C0 | W/L/T | median | mean | Wilcoxon p | failures | failed checks |
