@@ -1,0 +1,54 @@
+{
+ "stage": "S",
+ "new": "vixana_core_v5_7_2",
+ "old": "vixana_core_v5_7_1",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 49,
+   "name": "heart-c",
+   "metric": "roc_auc",
+   "vixana_core_v5_7_2": 0.9365079365079366,
+   "vixana_core_v5_7_1": 0.9296536796536796,
+   "autogluon163": 0.9498556998557,
+   "new_vs_ref": -0.014052411697683231,
+   "old_vs_ref": -0.021268515001899108,
+   "new_vs_old": 0.007372914241366088
+  },
+  {
+   "did": 1499,
+   "name": "seeds",
+   "metric": "log_loss",
+   "vixana_core_v5_7_2": 0.14034870258699012,
+   "vixana_core_v5_7_1": 0.14186338458754352,
+   "autogluon163": 0.1060584325005161,
+   "new_vs_ref": -0.32331488669047753,
+   "old_vs_ref": -0.3375964668047795,
+   "new_vs_old": 0.010677046828941978
+  },
+  {
+   "did": 47063,
+   "name": "LimeSoda_B.204_dataset",
+   "metric": "mae",
+   "vixana_core_v5_7_2": 0.18552396974369278,
+   "vixana_core_v5_7_1": 0.18666778034204767,
+   "autogluon163": 0.18452750931716547,
+   "new_vs_ref": -0.005400064360130738,
+   "old_vs_ref": -0.01159865557608277,
+   "new_vs_old": 0.006127520219391822
+  },
+  {
+   "did": 676,
+   "name": "disclosure_x_tampered",
+   "metric": "mae",
+   "vixana_core_v5_7_2": 23901.077561615213,
+   "vixana_core_v5_7_1": 23892.399981212046,
+   "autogluon163": 23773.447496524215,
+   "new_vs_ref": -0.005368597260017002,
+   "old_vs_ref": -0.005003585815865439,
+   "new_vs_old": -0.00036319417094939576
+  }
+ ]
+}

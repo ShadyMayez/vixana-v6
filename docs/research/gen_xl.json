@@ -1,0 +1,208 @@
+{
+ "schema": "vixana.research.generality-set/1",
+ "label": "gen_xl",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-04T20:16+0200",
+ "seed": 20261107,
+ "quota": {
+  "any": 7
+ },
+ "got": {
+  "any": 7
+ },
+ "rule": {
+  "rows": [
+   100000,
+   500001
+  ],
+  "features": [
+   2,
+   200
+  ],
+  "max_cells": 20000000,
+  "max_scan": 300,
+  "groups": null,
+  "metric": null,
+  "min_class_rows_at": null
+ },
+ "pool": {
+  "listed": 7096,
+  "eligible_families": 86,
+  "scanned": 22,
+  "rejected": 15
+ },
+ "tasks": [
+  {
+   "did": 1509,
+   "name": "walking-activity",
+   "n": 149332,
+   "p": 4,
+   "k": 22,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Class",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 41708,
+   "name": "FOREX_eurchf-minute-Close",
+   "n": 375840,
+   "p": 11,
+   "k": 2,
+   "group": "binary",
+   "metric": "roc_auc",
+   "target": "Class",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 42333,
+   "name": "SoilHydroDB",
+   "n": 155649,
+   "p": 37,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "w3cld",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 42876,
+   "name": "WorkersCompensation",
+   "n": 100000,
+   "p": 13,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "UltimateIncurredClaimCost",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 45081,
+   "name": "Tallo",
+   "n": 307014,
+   "p": 20,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "height_m",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 46337,
+   "name": "Conso_RTE",
+   "n": 105168,
+   "p": 15,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Load",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ]
+  },
+  {
+   "did": 43439,
+   "name": "Medical-Appointment-No-Shows",
+   "n": 110527,
+   "p": 12,
+   "k": 2,
+   "group": "binary",
+   "metric": "roc_auc",
+   "target": "No-show",
+   "traits": [
+    "any"
+   ],
+   "counted_for": [
+    "any"
+   ],
+   "replacement": true
+  }
+ ],
+ "replacements": [
+  {
+   "written": "2026-11-04T20:29+0200",
+   "removed": [
+    {
+     "did": 42737,
+     "name": "fps-in-video-games"
+    }
+   ],
+   "why": "full version of corpus 44992 fps_benchmark (same source; reviewer ruling 11-04)",
+   "added": [
+    180
+   ],
+   "scanned_from": 22,
+   "scanned": 8,
+   "unfilled": {},
+   "skips": [
+    "skip 46123 Pedestrian-Counting-System-Melbourne: no single target or no parquet",
+    "skip 43550 COVID-19-Hospitals-Treatment-Plan: no single target or no parquet",
+    "skip 43683 WebMD-Drug-Reviews-Dataset: no single target or no parquet",
+    "skip 43640 Highway-Rail-Grade-Cross-Accidents-1975---2016-USA: no single target or no parquet",
+    "skip 351 codrna: no single target or no parquet",
+    "skip 43529 Chess-Games-of-Woman-Grandmasters-(2009---2021): no single target or no parquet",
+    "skip 43846 400k-NYSE-random-investments--financial-ratios: no single target or no parquet"
+   ]
+  },
+  {
+   "written": "2026-11-04T20:36+0200",
+   "removed": [
+    {
+     "did": 180,
+     "name": "covertype"
+    }
+   ],
+   "why": "subsample of seen covertype 1596 (B0 task 7593; reviewer ruling 11-04); missed by the first check: one-directional containment, incomplete seen names",
+   "added": [
+    43439
+   ],
+   "scanned_from": 22,
+   "scanned": 15,
+   "unfilled": {},
+   "skips": [
+    "skip 46123 Pedestrian-Counting-System-Melbourne: no single target or no parquet",
+    "skip 43550 COVID-19-Hospitals-Treatment-Plan: no single target or no parquet",
+    "skip 43683 WebMD-Drug-Reviews-Dataset: no single target or no parquet",
+    "skip 43640 Highway-Rail-Grade-Cross-Accidents-1975---2016-USA: no single target or no parquet",
+    "skip 351 codrna: no single target or no parquet",
+    "skip 43529 Chess-Games-of-Woman-Grandmasters-(2009---2021): no single target or no parquet",
+    "skip 43846 400k-NYSE-random-investments--financial-ratios: no single target or no parquet",
+    "skip 43428 Mexico-COVID-19-clinical-data: no single target or no parquet",
+    "skip 43455 Sloan-Digital-Sky-Survey-DR16: no single target or no parquet",
+    "skip 43370 Dutch-News-Articles: no single target or no parquet",
+    "skip 43602 FEER-Dataset: no single target or no parquet",
+    "skip 46696 light_inferred: flagged: ['shares 5 named columns with 46697 (100% of the smaller set)']",
+    "skip 4535 Census-Income: no single target or no parquet",
+    "skip 43393 USA-Housing-Listings: no single target or no parquet"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "did": 1464,
+  "metric": "roc_auc"
+ },
+ {
+  "did": 1494,
+  "metric": "roc_auc"
+ },
+ {
+  "did": 1067,
+  "metric": "roc_auc"
+ },
+ {
+  "did": 1489,
+  "metric": "roc_auc"
+ },
+ {
+  "did": 23,
+  "metric": "log_loss"
+ },
+ {
+  "did": 188,
+  "metric": "log_loss"
+ },
+ {
+  "did": 1497,
+  "metric": "log_loss"
+ },
+ {
+  "did": 182,
+  "metric": "log_loss"
+ },
+ {
+  "did": 44957,
+  "metric": "mae"
+ },
+ {
+  "did": 44959,
+  "metric": "mae"
+ },
+ {
+  "did": 46931,
+  "metric": "mae"
+ },
+ {
+  "did": 44964,
+  "metric": "mae"
+ },
+ {
+  "did": 44979,
+  "metric": "mae"
+ },
+ {
+  "did": 41150,
+  "metric": "roc_auc"
+ }
+]

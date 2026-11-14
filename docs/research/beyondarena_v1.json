@@ -1,0 +1,1150 @@
+{
+ "schema": "vixana.research.external-benchmark/1",
+ "label": "beyondarena_v1",
+ "status": "RESEARCH_ONLY",
+ "written": "2026-11-01, before any model ran on these data",
+ "source": {
+  "benchmark": "BeyondArena",
+  "paper": "arXiv:2606.30410 (Purucker et al., June 2026)",
+  "data": "https://huggingface.co/datasets/TabArena/BeyondArena",
+  "revision": "2ecfe882ccfb814fc27c4de10a64ceefd5d7655c"
+ },
+ "rule": {
+  "unseen": "not in corpus_v1 (OpenML-CC18, OpenML-CTR23, TabArena-v0.1), corpus_fe_v1 or B0 (name match plus manual aliases)",
+  "licence": "research use clearly allowed: CC BY/BY-SA, CC0, public domain, ODC, MIT, GPL, US government works, research-use; excluded: non-commercial, Kaggle competition rules, missing",
+  "rows": [
+   500,
+   200000
+  ],
+  "max_features": 1000,
+  "max_cells": 20000000,
+  "max_classes": 30,
+  "splits": "first three official splits: repeat 0 folds 0-2, or repeats 0-2 when a repeat has one (time-ordered) fold",
+  "metrics": "binary ROC AUC (minority class positive), multiclass log loss, regression MAE (the protocol's metrics; BeyondArena's official metric is recorded per dataset)",
+  "budget_seconds": 300
+ },
+ "datasets": [
+  {
+   "name": "5g_energy_consumption",
+   "container": "5g_energy_consumption/019db4c5-d45f-7c07-80c9-bdd75ea01338",
+   "target": "Energy",
+   "problem_type": "regression",
+   "regime": "group",
+   "official_metric": "MAPE",
+   "rows": 92629,
+   "features": 21,
+   "licence": "MIT",
+   "source": "HuggingFace",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "c4d4a20c8ff72fca12ffe83eda9e2324eadc7596ffa76471ec4ba6743cd5d83e",
+   "did": 8000000
+  },
+  {
+   "name": "anes_voting_2026",
+   "container": "anes_voting_2026/019db4ba-6124-7a56-a0b5-9df8811adc2f",
+   "target": "VCF0702",
+   "problem_type": "binary_classification",
+   "regime": "time",
+   "official_metric": "roc_auc",
+   "rows": 48587,
+   "features": 318,
+   "licence": "Use for research or statistical purposes",
+   "source": "Other",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "bf10378e2b021653c62412ab301d70fb9d737d7700dd3692806e235968b081b4",
+   "did": 8000001
+  },
+  {
+   "name": "asp_potassco_classification",
+   "container": "asp_potassco_classification/019d73ec-935f-7f88-8a82-af3ad2f44e9f",
+   "target": "algorithm",
+   "problem_type": "multiclass_classification",
+   "regime": "group",
+   "official_metric": "log_loss",
+   "rows": 1212,
+   "features": 137,
+   "licence": "GPLv3",
+   "source": "ASlib",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "ceaa8cf744b681d3852d1138ddf9f5fbb5250cd9970e39af7cd46342a6e6b92a",
+   "did": 8000002
+  },
+  {
+   "name": "cardiotocography",
+   "container": "cardiotocography/019d7392-12c2-7a87-991c-13a7246555d4",
+   "target": "NSP",
+   "problem_type": "multiclass_classification",
+   "regime": "group",
+   "official_metric": "log_loss",
+   "rows": 2126,
+   "features": 23,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "c80bf1f66b940dd5a8c509552a52aadd5e6b2ccd5655a0c942690eeb415dc379",
+   "did": 8000003
+  },
+  {
+   "name": "drug_induced_autoimmunity_prediction",
+   "container": "drug_induced_autoimmunity_prediction/019d736a-b4b1-7f51-9563-dde2b6ecd948",
+   "target": "Label",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 597,
+   "features": 177,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "2f82e17f1fec98c512309a01902189ae993731133a6b35a021f524d6b60decfd",
+   "did": 8000004
+  },
+  {
+   "name": "early_learning_predictors",
+   "container": "early_learning_predictors/019db4ff-b5e9-7b27-80b1-8cf2ca025d20",
+   "target": "child_total_elom",
+   "problem_type": "regression",
+   "regime": "group",
+   "official_metric": "rmse",
+   "rows": 18874,
+   "features": 744,
+   "licence": "Creative Commons CC-BY (Attribution-only) License",
+   "source": "Other",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "ffdbdaeb438c03579d9bcc11c1f62270d444cf81656cf1d4418f8f202f6768e5",
+   "did": 8000005
+  },
+  {
+   "name": "emscad",
+   "container": "emscad/019d736a-ed4a-7aaa-89df-d52558565db9",
+   "target": "fraudulent",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 17460,
+   "features": 17,
+   "licence": "CC0: Public Domain",
+   "source": "Other",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "47b7760210751b5dd193917147eb3845ddb80936aefbcb3466bc7176801c7e33",
+   "did": 8000006
+  },
+  {
+   "name": "garments_worker_productivity",
+   "container": "garments_worker_productivity/019db501-f4c4-7de2-b626-fcb769c7d82e",
+   "target": "actual_productivity",
+   "problem_type": "regression",
+   "regime": "time",
+   "official_metric": "rmse",
+   "rows": 1197,
+   "features": 15,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "746d05d55042379b84013a3e82e262dcc68d8047227590112d70e940b03417a7",
+   "did": 8000007
+  },
+  {
+   "name": "ghanas_indigenous_intel",
+   "container": "ghanas_indigenous_intel/019dd375-4259-77c1-a177-5acc1f4d0134",
+   "target": "rainfall",
+   "problem_type": "multiclass_classification",
+   "regime": "time",
+   "official_metric": "f1_macro",
+   "rows": 10928,
+   "features": 10,
+   "licence": "CC-BY-SA 4.0",
+   "source": "Zindi",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "0d302d5c8f06e0ec9c7dc31526f38fb941c187d5cb6b4adcc676f99a88135901",
+   "did": 8000008
+  },
+  {
+   "name": "hepatitis_c_prediction",
+   "container": "hepatitis_c_prediction/019d736b-9eba-79b8-8c5a-78d95163e286",
+   "target": "Category",
+   "problem_type": "multiclass_classification",
+   "regime": "iid",
+   "official_metric": "log_loss",
+   "rows": 608,
+   "features": 12,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "f651340105aeb11c15c7069879c6ad8d4307ff33cb946fbc614302aee64de189",
+   "did": 8000009
+  },
+  {
+   "name": "hotel_booking_demand",
+   "container": "hotel_booking_demand/019db498-7402-74ea-a334-69938355ae2c",
+   "target": "IsCanceled",
+   "problem_type": "binary_classification",
+   "regime": "time",
+   "official_metric": "roc_auc",
+   "rows": 81418,
+   "features": 31,
+   "licence": "CC BY 4.0",
+   "source": "Other",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "55d7abcbfd9b296c8b825db7d67b503475b1dd65847bb5d256777c9dcca8539c",
+   "did": 8000010
+  },
+  {
+   "name": "iranian_churn",
+   "container": "iranian_churn/019d7374-7b3c-7eed-940f-e8ac3c68e2f4",
+   "target": "Churn",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 2850,
+   "features": 13,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "a60d4b4ee477060e5b7b3b98a48742d2652ac5fbf8a1e984c4c2d401d5e2426d",
+   "did": 8000011
+  },
+  {
+   "name": "kick",
+   "container": "kick/019d744f-147d-721e-affc-94b58645c0ad",
+   "target": "IsBadBuy",
+   "problem_type": "binary_classification",
+   "regime": "time",
+   "official_metric": "roc_auc",
+   "rows": 72983,
+   "features": 32,
+   "licence": "Public Domain",
+   "source": "Kaggle",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "6c28628e85bb1f434d5b1f62e67a23a2538397920f651d86c4c88e968fbd8678",
+   "did": 8000012
+  },
+  {
+   "name": "musk",
+   "container": "musk/019d738d-ae72-7a0a-a2e4-6b797ab153fd",
+   "target": "class",
+   "problem_type": "binary_classification",
+   "regime": "group",
+   "official_metric": "roc_auc",
+   "rows": 6598,
+   "features": 167,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "937bb6a9ee3e63083d63270ee4bd7c4600cf1aebc4bbb24fce2be26d7e631710",
+   "did": 8000013
+  },
+  {
+   "name": "mutual_funds_india",
+   "container": "mutual_funds_india/019d736f-4e6b-7953-9a01-a5476b6708ef",
+   "target": "returns_3yr",
+   "problem_type": "regression",
+   "regime": "iid",
+   "official_metric": "rmse",
+   "rows": 793,
+   "features": 12,
+   "licence": "CC0: Public Domain",
+   "source": "Kaggle",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "373c1e874fd7c8e05e148ba74f60a6c3f00dd5ae21e96d5ba79c21c07a0be860",
+   "did": 8000014
+  },
+  {
+   "name": "qsar_aquatic_toxicity",
+   "container": "qsar_aquatic_toxicity/019d7370-0517-71a1-9e18-dc2a826fa01a",
+   "target": "LC50",
+   "problem_type": "regression",
+   "regime": "iid",
+   "official_metric": "rmse",
+   "rows": 546,
+   "features": 8,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "b319dedd087e30c99dd03ec72ef848336b7832e89952fe474750af91dd571ca9",
+   "did": 8000015
+  },
+  {
+   "name": "sat11_hand_algo_runtime",
+   "container": "sat11_hand_algo_runtime/019d7392-268a-7998-a20d-29e9a2236dcd",
+   "target": "runtime",
+   "problem_type": "regression",
+   "regime": "group",
+   "official_metric": "rmse",
+   "rows": 2960,
+   "features": 170,
+   "licence": "GPLv3",
+   "source": "ASlib",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "c13730b6ee2260d7cf9fc13685b58306de62f5a3ca25ae683bd18621caf5006b",
+   "did": 8000016
+  },
+  {
+   "name": "sepsis_survival_minimal_clinical_records",
+   "container": "sepsis_survival_minimal_clinical_records/019d7373-e475-7208-bd58-accca4615b01",
+   "target": "sepsis_outcome_after9pt5_days_in_hospital",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 110204,
+   "features": 3,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "ad3c2774d86fc4678e8a0447c30271d846ffcd4bed3c45c942aaf5da839035fc",
+   "did": 8000017
+  },
+  {
+   "name": "sf_permit_time",
+   "container": "sf_permit_time/019d738d-80c6-71a6-99f0-e3e0955ce2d0",
+   "target": "DaysToIssue",
+   "problem_type": "regression",
+   "regime": "time",
+   "official_metric": "rmse",
+   "rows": 116954,
+   "features": 37,
+   "licence": "Open Data Commons Public Domain Dedication and License",
+   "source": "GOV Website",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "parquet_sha256": "8707cf0fd8020cffcdb080daa8d02fc2425cfcc706d9c531f3c671ab024dfe5d",
+   "did": 8000018
+  },
+  {
+   "name": "telemonitoring_parkinsons_biomedical_voice_measurements",
+   "container": "telemonitoring_parkinsons_biomedical_voice_measurements/019d7391-4b65-7d0e-a950-684a098c3df9",
+   "target": "total_UPDRS",
+   "problem_type": "regression",
+   "regime": "group",
+   "official_metric": "rmse",
+   "rows": 502,
+   "features": 20,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "4c52f44e71d80762654dd6d6d910f8a6a360824d9bdc769b2b1d051479b9bf37",
+   "did": 8000019
+  },
+  {
+   "name": "thyroid_discordant",
+   "container": "thyroid_discordant/019d7374-1c19-79e6-986d-2afd2c16101e",
+   "target": "discordant",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 3711,
+   "features": 26,
+   "licence": "CC BY 4.0",
+   "source": "UCI",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "850bd39b52987424abe2657ee2237fa7b8aff79cd98277a038d8acb76432eb85",
+   "did": 8000020
+  },
+  {
+   "name": "tour_travels_churn",
+   "container": "tour_travels_churn/019d7374-2df2-7b85-94a6-3ec9d1796737",
+   "target": "Target",
+   "problem_type": "binary_classification",
+   "regime": "iid",
+   "official_metric": "roc_auc",
+   "rows": 954,
+   "features": 6,
+   "licence": "CC0: Public Domain",
+   "source": "Kaggle",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "eb054d4686e862022185cec24f014ae3d404a10fa716e21b16400b9b277a014b",
+   "did": 8000021
+  },
+  {
+   "name": "wine_world_cost",
+   "container": "wine_world_cost/019d7374-6961-7fb3-9ca1-2e20e35fbbb0",
+   "target": "Price",
+   "problem_type": "regression",
+   "regime": "iid",
+   "official_metric": "rmse",
+   "rows": 1279,
+   "features": 14,
+   "licence": "CC0: Public Domain",
+   "source": "Kaggle",
+   "splits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "parquet_sha256": "1ce5e7cedd8a0ccb77f77b9cb47544a5e5c5f983b820a698bbb49ade21e26777",
+   "did": 8000022
+  }
+ ],
+ "excluded": [
+  {
+   "name": "acquire_valued_shoppers_challenge",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "airfoil_self_noise",
+   "reason": "seen in development (airfoilselfnoise)"
+  },
+  {
+   "name": "allstate_claims_severity",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "amazon_employee_access",
+   "reason": "seen in development (amazonemployeeaccess)"
+  },
+  {
+   "name": "amex_non_iid",
+   "reason": "licence not clearly research-usable (Kaggle Competition License)"
+  },
+  {
+   "name": "aps_failure",
+   "reason": "seen in development (apsfailure)"
+  },
+  {
+   "name": "audiology_diagnosis",
+   "reason": "rows 199 outside [500, 200000]"
+  },
+  {
+   "name": "bad_customer_detection",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "bank_customer_churn",
+   "reason": "seen in development (bankcustomerchurn)"
+  },
+  {
+   "name": "bank_marketing",
+   "reason": "seen in development (bankmarketing)"
+  },
+  {
+   "name": "biogeographical_ancestry_prediction",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "biomechanical_orthopaedic_prediction",
+   "reason": "rows 310 outside [500, 200000]"
+  },
+  {
+   "name": "bioresponse",
+   "reason": "seen in development (bioresponse)"
+  },
+  {
+   "name": "blood_tests_drink_prediction",
+   "reason": "rows 345 outside [500, 200000]"
+  },
+  {
+   "name": "blood_transfusion",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "body_density_prediction",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "california_house_prices_2020",
+   "reason": "seen in development (california)"
+  },
+  {
+   "name": "churn",
+   "reason": "seen in development (bankcustomerchurn)"
+  },
+  {
+   "name": "cirrhosis_patient_survival_prediction",
+   "reason": "licence not clearly research-usable (IID)"
+  },
+  {
+   "name": "climate_model_weather_forecasting",
+   "reason": "licence not clearly research-usable (CC-BY-NC-SA-4.0)"
+  },
+  {
+   "name": "clock_protein_toxicity",
+   "reason": "rows 171 outside [500, 200000]"
+  },
+  {
+   "name": "coffee_rating_prediction",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "coil_2000",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "concrete_compressive_strength",
+   "reason": "seen in development (concretecompressivestrength)"
+  },
+  {
+   "name": "consumer_complaints",
+   "reason": "file > 100 MB (does not fit this machine)"
+  },
+  {
+   "name": "cooking_time",
+   "reason": "licence not clearly research-usable (CC-BY-NC-SA-4.0)"
+  },
+  {
+   "name": "covertype",
+   "reason": "seen in development (covertype)"
+  },
+  {
+   "name": "credit_approval",
+   "reason": "seen in development (creditapproval)"
+  },
+  {
+   "name": "credit_card_clients_default",
+   "reason": "seen in development (creditcardclientsdefault)"
+  },
+  {
+   "name": "credit_g",
+   "reason": "seen in development (creditg)"
+  },
+  {
+   "name": "customer_satisfaction_in_airline",
+   "reason": "seen in development (customersatisfactioninairline)"
+  },
+  {
+   "name": "delivery_eta",
+   "reason": "licence not clearly research-usable (CC-BY-NC-SA-4.0)"
+  },
+  {
+   "name": "dementia_prediction",
+   "reason": "licence not clearly research-usable (CC BY NC 3.0)"
+  },
+  {
+   "name": "diabetes_130_us",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "diamonds",
+   "reason": "seen in development (diamonds)"
+  },
+  {
+   "name": "early_stage_diabetes_risk_prediction",
+   "reason": "seen in development (diabetes)"
+  },
+  {
+   "name": "ecoli_proteins",
+   "reason": "rows 327 outside [500, 200000]"
+  },
+  {
+   "name": "ecommerce_shipping",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "electric_motor_temperature_prediction",
+   "reason": "file > 100 MB (does not fit this machine)"
+  },
+  {
+   "name": "eryhemato_squamous_disease",
+   "reason": "rows 366 outside [500, 200000]"
+  },
+  {
+   "name": "fiat_500",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "fitness_club",
+   "reason": "seen in development (fitnessclub)"
+  },
+  {
+   "name": "food_delivery_time",
+   "reason": "seen in development (fooddeliverytime)"
+  },
+  {
+   "name": "forensic_glass_identification",
+   "reason": "rows 214 outside [500, 200000]"
+  },
+  {
+   "name": "forest_fires",
+   "reason": "seen in development (forestfires)"
+  },
+  {
+   "name": "gallstone_disease",
+   "reason": "rows 319 outside [500, 200000]"
+  },
+  {
+   "name": "give_me_some_credit",
+   "reason": "seen in development (givemesomecredit)"
+  },
+  {
+   "name": "hazelnut_spread_contaminant_detection",
+   "reason": "seen in development (hazelnutspreadcontaminantdetection)"
+  },
+  {
+   "name": "healthcare_insurance_expenses",
+   "reason": "seen in development (healthcareinsuranceexpenses)"
+  },
+  {
+   "name": "heart_disease_cleveland",
+   "reason": "rows 303 outside [500, 200000]"
+  },
+  {
+   "name": "heart_disease_hungary",
+   "reason": "rows 294 outside [500, 200000]"
+  },
+  {
+   "name": "heart_disease_va_long_beach",
+   "reason": "rows 200 outside [500, 200000]"
+  },
+  {
+   "name": "heart_failure_followup_survival",
+   "reason": "rows 299 outside [500, 200000]"
+  },
+  {
+   "name": "heloc",
+   "reason": "seen in development (heloc)"
+  },
+  {
+   "name": "hepatitis_survival_prediction",
+   "reason": "rows 155 outside [500, 200000]"
+  },
+  {
+   "name": "hiva_agnostic",
+   "reason": "seen in development (hivaagnostic)"
+  },
+  {
+   "name": "home_credit_default_risk",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "home_credit_default_stability",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "homeq_default_prediction",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "homesite_quote_conversion",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "horse_colic_survival",
+   "reason": "rows 344 outside [500, 200000]"
+  },
+  {
+   "name": "houses",
+   "reason": "seen in development (brazilianhouses)"
+  },
+  {
+   "name": "hr_analytics",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "ieee_fraud_detection",
+   "reason": "licence not clearly research-usable (non-commercial purposes only, including academic research)"
+  },
+  {
+   "name": "immoscout_german_house_prices",
+   "reason": "licence not clearly research-usable (CC BY-NC-SA 4.0)"
+  },
+  {
+   "name": "in_vehicle_coupon_recommendation",
+   "reason": "seen in development (vehicle)"
+  },
+  {
+   "name": "indian_liver_patient_dataset",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "jm1",
+   "reason": "seen in development (jm1)"
+  },
+  {
+   "name": "kdd_cup_09_appetency",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "kickstarter",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "labour_inspection_compliance",
+   "reason": "23926384 cells > 20000000"
+  },
+  {
+   "name": "lending_club",
+   "reason": "rows 1064751 outside [500, 200000]"
+  },
+  {
+   "name": "ljubljana_breast_cancer",
+   "reason": "rows 286 outside [500, 200000]"
+  },
+  {
+   "name": "ljubljana_primary_tumor",
+   "reason": "rows 302 outside [500, 200000]"
+  },
+  {
+   "name": "lung_cancer",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "lung_cancer_epithelial_genexp",
+   "reason": "rows 187 outside [500, 200000]"
+  },
+  {
+   "name": "maps_router_eta",
+   "reason": "licence not clearly research-usable (CC-BY-NC-SA-4.0)"
+  },
+  {
+   "name": "marketing_campaign",
+   "reason": "seen in development (marketingcampaign)"
+  },
+  {
+   "name": "maternal_health_risk",
+   "reason": "seen in development (maternalhealthrisk)"
+  },
+  {
+   "name": "mercari_price_suggestion",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "mercedes_benz_greener_manufacturing",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "miami_housing",
+   "reason": "seen in development (miamihousing)"
+  },
+  {
+   "name": "mic",
+   "reason": "seen in development (miceprotein)"
+  },
+  {
+   "name": "mice_protein_trisomy_discriminant",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "micro_mass",
+   "reason": "1083 features > 1000"
+  },
+  {
+   "name": "naticusdroid_android_permissions_dataset",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "obesity_estimation",
+   "reason": "rows 498 outside [500, 200000]"
+  },
+  {
+   "name": "online_shoppers_purchasing_intention_dataset",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "otto_group_product_classification_challenge",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "pancreatic_cancer_mouse_detection",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "parkinsons_biomedical_voice_measurements",
+   "reason": "rows 195 outside [500, 200000]"
+  },
+  {
+   "name": "physiochemical_protein",
+   "reason": "seen in development (physiochemicalprotein)"
+  },
+  {
+   "name": "polish_companies_bankruptcy",
+   "reason": "seen in development (polishcompaniesbankruptcy)"
+  },
+  {
+   "name": "porto_seguro",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "predict_students_dropout_and_academic_success",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "prostate_cancer_detection",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "pva_revenue_prediction_kddcup98",
+   "reason": "licence not clearly research-usable (None)"
+  },
+  {
+   "name": "qsar_biodeg",
+   "reason": "seen in development (qsarbiodeg)"
+  },
+  {
+   "name": "qsar_fish_toxicity",
+   "reason": "seen in development (qsarfishtoxicity)"
+  },
+  {
+   "name": "qsar_tid_11",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "regensburg_pediatric_appendicitis",
+   "reason": "licence not clearly research-usable (CC-BY-NC-4.0)"
+  },
+  {
+   "name": "rossmann_store_sales",
+   "reason": "licence not clearly research-usable (Kaggle License)"
+  },
+  {
+   "name": "santander_customer_satisfaction",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "santander_customer_transaction_prediction",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "santander_transaction_value",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "sberbank_housing_market_forecasting",
+   "reason": "licence not clearly research-usable (Kaggle Competition Rules)"
+  },
+  {
+   "name": "sdss_17",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "seismic_bumps",
+   "reason": "seen in development (seismicbumps)"
+  },
+  {
+   "name": "sepsis_prediction",
+   "reason": "rows 1228686 outside [500, 200000]"
+  },
+  {
+   "name": "south_africa_coronary_heart_disease",
+   "reason": "rows 462 outside [500, 200000]"
+  },
+  {
+   "name": "splice",
+   "reason": "seen in development (splice)"
+  },
+  {
+   "name": "student_portuguese_performance",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "superconductivity",
+   "reason": "seen in development (superconductivity)"
+  },
+  {
+   "name": "taiwanese_bankruptcy_prediction",
+   "reason": "seen in development (taiwanesebankruptcyprediction)"
+  },
+  {
+   "name": "video_game_fps_prediction",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "video_transcoding_time_prediction",
+   "reason": "seen in development (manual)"
+  },
+  {
+   "name": "website_phishing",
+   "reason": "seen in development (websitephishing)"
+  },
+  {
+   "name": "wids_diabetes_mellitus",
+   "reason": "seen in development (diabetes)"
+  },
+  {
+   "name": "wine_quality",
+   "reason": "seen in development (winequality)"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+[
+ {
+  "did": 31,
+  "name": "credit-g",
+  "metric": "roc_auc"
+ },
+ {
+  "did": 43939,
+  "name": "california_housing",
+  "metric": "mae"
+ },
+ {
+  "did": 1596,
+  "name": "covertype",
+  "metric": "log_loss"
+ }
+]

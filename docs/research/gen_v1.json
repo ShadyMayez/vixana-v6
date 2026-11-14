@@ -1,0 +1,469 @@
+{
+ "schema": "vixana.research.generality-set/1",
+ "label": "gen_v1",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-04T19:51+0200",
+ "seed": 20261105,
+ "quota": {
+  "units": 10,
+  "highcard": 12,
+  "regression": 12
+ },
+ "got": {
+  "units": 4,
+  "highcard": 12,
+  "regression": 12
+ },
+ "rule": {
+  "rows": [
+   1000,
+   60000
+  ],
+  "features": [
+   2,
+   200
+  ],
+  "max_cells": 5000000,
+  "max_scan": 600
+ },
+ "pool": {
+  "listed": 7096,
+  "eligible_families": 446,
+  "scanned": 446,
+  "rejected": 338
+ },
+ "tasks": [
+  {
+   "did": 46131,
+   "name": "gbsg",
+   "n": 2232,
+   "p": 8,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "time",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 46726,
+   "name": "climate_change_impact_on_agriculture_2024",
+   "n": 10000,
+   "p": 14,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Economic_Impact_Million_USD",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard",
+    "regression"
+   ]
+  },
+  {
+   "did": 46663,
+   "name": "bookprice_prediction",
+   "n": 4989,
+   "p": 8,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Price",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard",
+    "regression"
+   ]
+  },
+  {
+   "did": 46266,
+   "name": "mabbob_ela_as_2d_regression_DifferentialEvolution",
+   "n": 1120,
+   "p": 45,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "DifferentialEvolution",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 41938,
+   "name": "MIP-2016-PAR10-regression",
+   "n": 1090,
+   "p": 144,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "PAR10",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 46731,
+   "name": "temperature_emissions_environmental_trends_2000_2024",
+   "n": 1000,
+   "p": 9,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Forest_Area_pct",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 564,
+   "name": "fried",
+   "n": 40768,
+   "p": 10,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Y",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 503,
+   "name": "wind",
+   "n": 6574,
+   "p": 14,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "MAL",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 47284,
+   "name": "AmesHousing_Analitica_Kag",
+   "n": 2930,
+   "p": 81,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "SalePrice",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 46168,
+   "name": "grace",
+   "n": 1000,
+   "p": 7,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "time",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 981,
+   "name": "kdd_internet_usage",
+   "n": 10108,
+   "p": 68,
+   "k": 2,
+   "group": "binary",
+   "metric": "roc_auc",
+   "target": "Who_Pays_for_Access_Work",
+   "traits": [
+    "highcard"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 46946,
+   "name": "NHANES_age",
+   "n": 2278,
+   "p": 7,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "age",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 46747,
+   "name": "IoT_Agriculture_2024",
+   "n": 37922,
+   "p": 12,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "water_level",
+   "traits": [
+    "regression"
+   ],
+   "counted_for": [
+    "regression"
+   ]
+  },
+  {
+   "did": 42530,
+   "name": "Midwest_Survey",
+   "n": 2778,
+   "p": 27,
+   "k": 10,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Location_(Census_Region)",
+   "traits": [
+    "highcard"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 46735,
+   "name": "sustainable_development_report_zero_hunger",
+   "n": 4140,
+   "p": 20,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "goal_2_score",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 43359,
+   "name": "Nintendo3DS-Games",
+   "n": 1680,
+   "p": 20,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "metacritic",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 43607,
+   "name": "WMO-Hurricane-Survival-Dataset",
+   "n": 5021,
+   "p": 22,
+   "k": 2,
+   "group": "binary",
+   "metric": "roc_auc",
+   "target": "Class",
+   "traits": [
+    "units"
+   ],
+   "counted_for": [
+    "units"
+   ]
+  },
+  {
+   "did": 41022,
+   "name": "Short_Track_Speed_Skating",
+   "n": 5125,
+   "p": 26,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Time",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 43462,
+   "name": "Riga-real-estate-dataset",
+   "n": 4689,
+   "p": 12,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "price",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 47247,
+   "name": "basildon-house-prices-2025",
+   "n": 1337,
+   "p": 6,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "price_gbp",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 42164,
+   "name": "dating_profile",
+   "n": 59946,
+   "p": 30,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "age",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 42495,
+   "name": "delays_zurich_transport",
+   "n": 27327,
+   "p": 17,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "delay",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 46748,
+   "name": "coffee_distribution_across_94_counties",
+   "n": 6016,
+   "p": 20,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "Total_Supply",
+   "traits": [
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "highcard"
+   ]
+  },
+  {
+   "did": 47345,
+   "name": "fliarbi-layoffs-2019-2026",
+   "n": 2489,
+   "p": 12,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "headcount_cut",
+   "traits": [
+    "units",
+    "highcard",
+    "regression"
+   ],
+   "counted_for": [
+    "units"
+   ]
+  },
+  {
+   "did": 46758,
+   "name": "PostPartum_Depression",
+   "n": 1503,
+   "p": 10,
+   "k": 2,
+   "group": "binary",
+   "metric": "roc_auc",
+   "target": "Feeling_anxious",
+   "traits": [
+    "units",
+    "highcard"
+   ],
+   "counted_for": [
+    "units"
+   ]
+  },
+  {
+   "did": 46613,
+   "name": "infrared_thermography_temperature",
+   "n": 1020,
+   "p": 33,
+   "k": 0,
+   "group": "regression",
+   "metric": "mae",
+   "target": "aveOralF",
+   "traits": [
+    "units",
+    "regression"
+   ],
+   "counted_for": [
+    "units"
+   ]
+  }
+ ]
+}

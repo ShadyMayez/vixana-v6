@@ -1,0 +1,41 @@
+{
+ "stage": "A",
+ "rule": "median gain on the firing subset (fold 0) <= 0 -> stop",
+ "units": {
+  "vixana_stack_r:all": {
+   "firing_tasks": 50,
+   "median_gain_fold0": 0.0,
+   "unfinished": [],
+   "continues": false
+  },
+  "vixana_stack_l:classification": {
+   "firing_tasks": 39,
+   "median_gain_fold0": 0.0,
+   "unfinished": [],
+   "continues": false
+  },
+  "vixana_stack_l:regression": {
+   "firing_tasks": 12,
+   "median_gain_fold0": 0.0008217974524453682,
+   "unfinished": [],
+   "continues": true
+  },
+  "vixana_stack_la:classification": {
+   "firing_tasks": 39,
+   "median_gain_fold0": 0.0,
+   "unfinished": [],
+   "continues": false
+  },
+  "vixana_stack_la:regression": {
+   "firing_tasks": 12,
+   "median_gain_fold0": 0.0,
+   "unfinished": [],
+   "continues": false
+  }
+ },
+ "survivors": {
+  "vixana_stack_l": [
+   "regression"
+  ]
+ }
+}

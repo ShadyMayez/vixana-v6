@@ -1,0 +1,199 @@
+{
+  "_design": {
+    "A_v1": "vixana_core \u2014 frozen Core V1 (17 fits, K=8 feature search, inner 80/20 holdout)",
+    "A1_v1_nofs": "vixana_core@nofs \u2014 Core V1 with deterministic feature search disabled (isolates feature-search value)",
+    "A2_v2path_v1learners": "vixana_core_v2@v1learners_holdout \u2014 V2 data path + V1 learner configs, holdout, no ensemble (vs A1: data path)",
+    "B_learners": "vixana_core_v2@strong_holdout \u2014 V2 learners (scaling, budgets, early stopping, objective-aligned loss, native categoricals)",
+    "C_cv": "vixana_core_v2@strong_cv \u2014 B + 5-fold CV selection",
+    "D_ens": "vixana_core_v2@strong_cv_ens \u2014 C + Caruana ensemble selection = full Core V2 candidate (E)",
+    "splits": "seeded 5-fold (stratified for classification), FOLD_SEED 20261029, disjoint datasets from B0",
+    "resources": "2 CPUs, 4096 MiB cgroup, 1800 s wall ceiling per cell",
+    "F_v3": "vixana_core_v3 \u2014 bagged 10-config portfolio + L2 stacking + Caruana (AutoGluon/TabRepo-style), 120 s budget",
+    "F1_v3_nostack": "vixana_core_v3@nostack \u2014 F without L2 stacking",
+    "F2_v3_onefamily": "vixana_core_v3@onefamily \u2014 F with one config per family (portfolio ablation)",
+    "F3_v3_nobag": "vixana_core_v3@nobag \u2014 F with an 80/20 holdout instead of 5-fold bagging",
+    "R_comparators": "flaml, autogluon (amended) with the same 120 s budget, as external references on the dev suite",
+    "G_v4": "vixana_core_v4 \u2014 size-adaptive bagging (8/5 folds, holdout >100k), screen-then-bag budget scheduler, per-fit wall caps, repeated bagging, RealMLP-TD member, best-round Caruana, temperature scaling (log loss), 120 s budget",
+    "G1_v4_nomlp": "vixana_core_v4@nomlp \u2014 G without the RealMLP member",
+    "G2_v4_nostack": "vixana_core_v4@nostack \u2014 G without L2 stacking",
+    "H_v5": "vixana_core_v5 \u2014 Core V2 lean CV design + LightGBM member + per-fit wall caps + budgeted refit/bag + temperature scaling, 120 s budget",
+    "H1_v5_nolgb": "vixana_core_v5@nolgb \u2014 H without LightGBM (= budgeted V2 + caps + calibration)",
+    "H2_v5_bag": "vixana_core_v5@bag \u2014 H with fold-model averaging instead of refit",
+    "D_b120_v2_budget": "vixana_core_v2@budget120 \u2014 D (full Core V2) with its built-in time_budget_seconds=120 projection guard enabled; config-only adapter, no source change. Budget-matched V2 for the V2-vs-V5 foundation decision; the unrestricted D result stays separate",
+    "V51_ref": "vixana_core_v5_1@ref \u2014 V5.1 code, all toggles at V5 settings (reference rerun; also run-to-run noise vs vixana_core_v5)",
+    "V51_E1": "vixana_core_v5_1@e1 \u2014 fair-share CV schedule, cheap learners first, CatBoost last",
+    "V51_stage2": "R1 = vixana_core_v5_1@e1p (E1' retained). @r1e2..@r1e7 = R1 + one toggle: e2 no LightGBM, e3 bag instead of refit, e4 no temperature scaling, e5 2 extra refit seeds, e5b second CV repetition, e6 hyperparameter alternatives, e7 log target (regression only)",
+    "V51_E1p": "vixana_core_v5_1@e1p \u2014 E1' post-hoc defect correction (Amendment 3): fair share with warm-start wall caps for Extra Trees / HGB (partial models kept)",
+    "V51_stage3": "R2 = R1 + E5 (2 extra refit seeds, largest median gain among E5/E5b/E6) + E7 (log target). @r2 is the combination check against @e1p; @r2e5b and @r2e6 re-test E5b and E6 once on top of R2 (prereg Amendment 4)"
+  },
+  "vixana_core@nofs": {
+    "core_v1_no_feature_search": true
+  },
+  "vixana_core_v2@v1learners_holdout": {
+    "core_v2": {
+      "learners": "v1",
+      "selection": "holdout",
+      "ensemble": false
+    }
+  },
+  "vixana_core_v2@strong_holdout": {
+    "core_v2": {
+      "learners": "strong",
+      "selection": "holdout",
+      "ensemble": false
+    }
+  },
+  "vixana_core_v2@strong_cv": {
+    "core_v2": {
+      "learners": "strong",
+      "selection": "cv",
+      "ensemble": false
+    }
+  },
+  "vixana_core_v2@strong_cv_ens": {
+    "core_v2": {
+      "learners": "strong",
+      "selection": "cv",
+      "ensemble": true
+    }
+  },
+  "framework_budget": 120,
+  "vixana_core_v3": {},
+  "vixana_core_v3@nostack": {
+    "core_v3": {
+      "stacking": false
+    }
+  },
+  "vixana_core_v3@onefamily": {
+    "core_v3": {
+      "portfolio": "one_per_family"
+    }
+  },
+  "vixana_core_v3@nobag": {
+    "core_v3": {
+      "bagging": false,
+      "stacking": false
+    }
+  },
+  "autogluon": {
+    "ag_dynamic_stacking": false
+  },
+  "vixana_core_v4": {},
+  "vixana_core_v4@nomlp": {
+    "core_v4": {
+      "mlp": false
+    }
+  },
+  "vixana_core_v4@nostack": {
+    "core_v4": {
+      "stacking": false
+    }
+  },
+  "vixana_core_v5": {},
+  "vixana_core_v5@nolgb": {
+    "core_v5": {
+      "learners": [
+        "catboost",
+        "hist_gradient_boosting",
+        "linear",
+        "extra_trees"
+      ]
+    }
+  },
+  "vixana_core_v5@bag": {
+    "core_v5": {
+      "refit": false
+    }
+  },
+  "vixana_core_v2@budget120": {
+    "core_v2": {
+      "learners": "strong",
+      "selection": "cv",
+      "ensemble": true,
+      "time_budget_seconds": 120.0
+    }
+  },
+  "vixana_core_v5_1@ref": {
+    "core_v5_1": {}
+  },
+  "vixana_core_v5_1@e1": {
+    "core_v5_1": {
+      "schedule": "fair_share"
+    }
+  },
+  "vixana_core_v5_1@e1p": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped"
+    }
+  },
+  "vixana_core_v5_1@r1e2": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "learners": [
+        "catboost",
+        "hist_gradient_boosting",
+        "linear",
+        "extra_trees"
+      ]
+    }
+  },
+  "vixana_core_v5_1@r1e3": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "refit": false
+    }
+  },
+  "vixana_core_v5_1@r1e4": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "calibrate": false
+    }
+  },
+  "vixana_core_v5_1@r1e5": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "extra_seeds": 2
+    }
+  },
+  "vixana_core_v5_1@r1e5b": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "repeat_cv": true
+    }
+  },
+  "vixana_core_v5_1@r1e6": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "hp_alternatives": true
+    }
+  },
+  "vixana_core_v5_1@r1e7": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "log_target": true
+    }
+  },
+  "vixana_core_v5_1@r2": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "extra_seeds": 2,
+      "log_target": true
+    }
+  },
+  "vixana_core_v5_1@r2e5b": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "extra_seeds": 2,
+      "log_target": true,
+      "repeat_cv": true
+    }
+  },
+  "vixana_core_v5_1@r2e6": {
+    "core_v5_1": {
+      "schedule": "fair_share_capped",
+      "extra_seeds": 2,
+      "log_target": true,
+      "hp_alternatives": true
+    }
+  }
+}

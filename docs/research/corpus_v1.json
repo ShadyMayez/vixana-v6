@@ -1,0 +1,3061 @@
+{
+ "schema": "vixana.research.corpus/1",
+ "label": "corpus_v1",
+ "split_rule": "vixana-corpus-v1/split/1",
+ "folds": 3,
+ "rule": {
+  "suites": {
+   "353": "OpenML-CTR23",
+   "457": "TabArena-v0.1",
+   "99": "OpenML-CC18"
+  },
+  "rows": [
+   500,
+   200000
+  ],
+  "max_features": 1000,
+  "max_cells": 20000000,
+  "max_classes": 30,
+  "min_class": 15,
+  "aliases": {
+   "houses": "california",
+   "wine_quality": "red_wine"
+  },
+  "excluded_ids": {
+   "dev_v1": [
+    23,
+    182,
+    188,
+    1067,
+    1464,
+    1489,
+    1494,
+    1497,
+    41150,
+    44957,
+    44959,
+    44964,
+    44979,
+    46931
+   ],
+   "b0": [
+    31,
+    150,
+    1596,
+    44025,
+    44977
+   ]
+  },
+  "metrics": {
+   "binary": "roc_auc (minority class positive)",
+   "multiclass": "log_loss",
+   "regression": "mae"
+  }
+ },
+ "datasets": [
+  {
+   "did": 3,
+   "name": "kr-vs-kp",
+   "version": 1,
+   "n": 3196,
+   "p": 36,
+   "k": 2,
+   "minority": 1527,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0003/dataset_3.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "f1fcae85ccef273e8c7b4c98dd61ef80041a13da865d60a09ba5da3905633d20"
+  },
+  {
+   "did": 6,
+   "name": "letter",
+   "version": 1,
+   "n": 20000,
+   "p": 16,
+   "k": 26,
+   "minority": 734,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0006/dataset_6.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "8333f0264359c5d8a83a2ec3a9b230d429c202267b66f40102cd1cf9c9b84b08"
+  },
+  {
+   "did": 11,
+   "name": "balance-scale",
+   "version": 1,
+   "n": 625,
+   "p": 4,
+   "k": 3,
+   "minority": 49,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0011/dataset_11.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "ff6000f4086ffc8540a891c2eecd5692080c85226e30f5aa6e54ed6d7905ea2c"
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "version": 1,
+   "n": 2000,
+   "p": 216,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0012/dataset_12.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "13d4c14a2e2ca20c39204696617737a80fe085e1acea543b801d125f8689a490"
+  },
+  {
+   "did": 14,
+   "name": "mfeat-fourier",
+   "version": 1,
+   "n": 2000,
+   "p": 76,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0014/dataset_14.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "e3034c769342d369736dea8cebb5165db93fc92669073503996ce30ac147a1e0"
+  },
+  {
+   "did": 15,
+   "name": "breast-w",
+   "version": 1,
+   "n": 699,
+   "p": 9,
+   "k": 2,
+   "minority": 241,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0015/dataset_15.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "4ec569c70d5e3beb79245c480571603b0bc2ee177dcb589ffc7fa2e733fa649e"
+  },
+  {
+   "did": 16,
+   "name": "mfeat-karhunen",
+   "version": 1,
+   "n": 2000,
+   "p": 64,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0016/dataset_16.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "a6b19eb064154ffa15ea1a20f3f64f843c8edf8d44fb2ae931fa8ddfa6aabf37"
+  },
+  {
+   "did": 18,
+   "name": "mfeat-morphological",
+   "version": 1,
+   "n": 2000,
+   "p": 6,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0018/dataset_18.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "9b2383850f9b976dfd1db58a3bf469972c2955d035b9eeffb8388cfd10b4d578"
+  },
+  {
+   "did": 22,
+   "name": "mfeat-zernike",
+   "version": 1,
+   "n": 2000,
+   "p": 47,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0022/dataset_22.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "735f2c82caeca741b6953bddbd0f3afc98a38a0fe3482fa96beff7563d959b52"
+  },
+  {
+   "did": 23,
+   "name": "cmc",
+   "version": 1,
+   "n": 1473,
+   "p": 9,
+   "k": 3,
+   "minority": 333,
+   "target": "Contraceptive_method_used",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0023/dataset_23.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 28,
+   "name": "optdigits",
+   "version": 1,
+   "n": 5620,
+   "p": 64,
+   "k": 10,
+   "minority": 554,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0028/dataset_28.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "6670237fe31e17afe557e08ba747f09dff60d2b827aa1ffd9f37ebf0069a3be6"
+  },
+  {
+   "did": 29,
+   "name": "credit-approval",
+   "version": 1,
+   "n": 690,
+   "p": 15,
+   "k": 2,
+   "minority": 307,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0029/dataset_29.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "8bff33cb729a53ce1f3f8095b84b79a4a14efea4feb0bca4e17099b460ca12a9"
+  },
+  {
+   "did": 31,
+   "name": "credit-g",
+   "version": 1,
+   "n": 1000,
+   "p": 20,
+   "k": 2,
+   "minority": 300,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0031/dataset_31.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "b0"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 32,
+   "name": "pendigits",
+   "version": 1,
+   "n": 10992,
+   "p": 16,
+   "k": 10,
+   "minority": 1055,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0032/dataset_32.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "8b8caf4bccf4d02594f941129e477f0fcc97c8802bdc7778afc062c698a74608"
+  },
+  {
+   "did": 37,
+   "name": "diabetes",
+   "version": 1,
+   "n": 768,
+   "p": 8,
+   "k": 2,
+   "minority": 268,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0037/dataset_37.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "4afd14f6318d2954a00fbd58ebe8427b73aa6b7ef9a1aac1ec1b88372b4a5cef"
+  },
+  {
+   "did": 38,
+   "name": "sick",
+   "version": 1,
+   "n": 3772,
+   "p": 29,
+   "k": 2,
+   "minority": 231,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0038/dataset_38.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "be1206080af1fcccb5851ce31b9aab27c8e38631be6458a4e302301a6384158d"
+  },
+  {
+   "did": 44,
+   "name": "spambase",
+   "version": 1,
+   "n": 4601,
+   "p": 57,
+   "k": 2,
+   "minority": 1813,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0044/dataset_44.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "29278bca8c20ebcef7ce5e7e52f56ad18c5753fe5ec8355e981071ba139bfa54"
+  },
+  {
+   "did": 46,
+   "name": "splice",
+   "version": 1,
+   "n": 3190,
+   "p": 60,
+   "k": 3,
+   "minority": 767,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0046/dataset_46.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "d8648d8a09ef1116872ff274e9caaf4d3d2f15389a18a3a28432326d618356ba"
+  },
+  {
+   "did": 50,
+   "name": "tic-tac-toe",
+   "version": 1,
+   "n": 958,
+   "p": 9,
+   "k": 2,
+   "minority": 332,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0050/dataset_50.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "a9f22be92a8643e27a252d909f965a29e96b6cd3b364a202a9d7175c08fdb293"
+  },
+  {
+   "did": 54,
+   "name": "vehicle",
+   "version": 1,
+   "n": 846,
+   "p": 18,
+   "k": 4,
+   "minority": 199,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0054/dataset_54.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "240c7d30b152b614a514e07303e86d502486230e69aef60efcf52d4fa9e4ed65"
+  },
+  {
+   "did": 151,
+   "name": "electricity",
+   "version": 1,
+   "n": 45312,
+   "p": 8,
+   "k": 2,
+   "minority": 19237,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0151/dataset_151.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "b51cffb5e05c5d0849af5156b4ca3a3cab8d837008f0723f7b136bd162c25c79"
+  },
+  {
+   "did": 182,
+   "name": "satimage",
+   "version": 1,
+   "n": 6430,
+   "p": 36,
+   "k": 6,
+   "minority": 625,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0182/dataset_182.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 188,
+   "name": "eucalyptus",
+   "version": 1,
+   "n": 736,
+   "p": 19,
+   "k": 5,
+   "minority": 105,
+   "target": "Utility",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0188/dataset_188.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 300,
+   "name": "isolet",
+   "version": 1,
+   "n": 7797,
+   "p": 617,
+   "k": 26,
+   "minority": 298,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0300/dataset_300.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "ba87b8233b7a04d9cd25e7a6c985a4d614a7389d32793949e08ad281f1cefe74"
+  },
+  {
+   "did": 307,
+   "name": "vowel",
+   "version": 2,
+   "n": 990,
+   "p": 12,
+   "k": 11,
+   "minority": 90,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0307/dataset_307.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "4bc383f7d2cdcb9f53ee53e88783e63d9e7b83b65a5c34d32276354065f85ebe"
+  },
+  {
+   "did": 458,
+   "name": "analcatdata_authorship",
+   "version": 1,
+   "n": 841,
+   "p": 70,
+   "k": 4,
+   "minority": 55,
+   "target": "Author",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0458/dataset_458.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "253fe3ef7808becbafeecd5d8279f44d73bd6d1d037ff76e65c0ed30e0a52006"
+  },
+  {
+   "did": 469,
+   "name": "analcatdata_dmft",
+   "version": 1,
+   "n": 797,
+   "p": 4,
+   "k": 6,
+   "minority": 123,
+   "target": "Prevention",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0469/dataset_469.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "e0202b33dad1fb0463b77327f08332afe35596a108918488a945c91ae54be70e"
+  },
+  {
+   "did": 554,
+   "name": "mnist_784",
+   "version": 1,
+   "n": 70000,
+   "p": 784,
+   "k": 10,
+   "minority": 6313,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/0554/dataset_554.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 1049,
+   "name": "pc4",
+   "version": 1,
+   "n": 1458,
+   "p": 37,
+   "k": 2,
+   "minority": 178,
+   "target": "c",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1049/dataset_1049.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "fbdfaa3edd34eef6a064b9ec37429b8de01947de1d095495a55361d98cd295da"
+  },
+  {
+   "did": 1050,
+   "name": "pc3",
+   "version": 1,
+   "n": 1563,
+   "p": 37,
+   "k": 2,
+   "minority": 160,
+   "target": "c",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1050/dataset_1050.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "634a7ba29742512c32c04e3e8b2db942197b1d2f046db9ab2c101429cacf3cf6"
+  },
+  {
+   "did": 1053,
+   "name": "jm1",
+   "version": 1,
+   "n": 10885,
+   "p": 21,
+   "k": 2,
+   "minority": 2106,
+   "target": "defects",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1053/dataset_1053.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "f042e8d153b19a9b5c2bae7677afbe863928fde46a909e996adc9dbe63f29a51"
+  },
+  {
+   "did": 1063,
+   "name": "kc2",
+   "version": 1,
+   "n": 522,
+   "p": 21,
+   "k": 2,
+   "minority": 107,
+   "target": "problems",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1063/dataset_1063.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "cfa7830c7fb34a9282efff30119dcafc57e6865fa70c7a7be8a91d4efb199f01"
+  },
+  {
+   "did": 1067,
+   "name": "kc1",
+   "version": 1,
+   "n": 2109,
+   "p": 21,
+   "k": 2,
+   "minority": 326,
+   "target": "defects",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1067/dataset_1067.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 1068,
+   "name": "pc1",
+   "version": 1,
+   "n": 1109,
+   "p": 21,
+   "k": 2,
+   "minority": 77,
+   "target": "defects",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1068/dataset_1068.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "e3397e9842c15d6f07d72f4a3cfde9394db396718043c574dd17fc1323e16e2f"
+  },
+  {
+   "did": 1461,
+   "name": "bank-marketing",
+   "version": 1,
+   "n": 45211,
+   "p": 16,
+   "k": 2,
+   "minority": 5289,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1461/dataset_1461.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "8a8bc2a12d8151da589f24d01e990a3690fc4259727a9797a24be4ae748b056c"
+  },
+  {
+   "did": 1462,
+   "name": "banknote-authentication",
+   "version": 1,
+   "n": 1372,
+   "p": 4,
+   "k": 2,
+   "minority": 610,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1462/dataset_1462.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "94ae64cb943d0bfe292167ce3dfb562f7c0dea707da055a904948d9cd1a2aa17"
+  },
+  {
+   "did": 1464,
+   "name": "blood-transfusion-service-center",
+   "version": 1,
+   "n": 748,
+   "p": 4,
+   "k": 2,
+   "minority": 178,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1464/dataset_1464.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "version": 1,
+   "n": 1080,
+   "p": 856,
+   "k": 9,
+   "minority": 120,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1468/dataset_1468.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "59db7443e1e54cab22384fd3ba99eb8d70996737c77d4eb2008c84811dd50854"
+  },
+  {
+   "did": 1475,
+   "name": "first-order-theorem-proving",
+   "version": 1,
+   "n": 6118,
+   "p": 51,
+   "k": 6,
+   "minority": 486,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1475/dataset_1475.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "ab9dbb6a5eb95e1fe632244cbe7e71e91d6b7eaf2c4a524da999c5633664a73e"
+  },
+  {
+   "did": 1478,
+   "name": "har",
+   "version": 1,
+   "n": 10299,
+   "p": 561,
+   "k": 6,
+   "minority": 1406,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1478/dataset_1478.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "2ac9575b13d8fd21d88a48895fcda5cac626304da0f992c40568f92eb3a23a79"
+  },
+  {
+   "did": 1480,
+   "name": "ilpd",
+   "version": 1,
+   "n": 583,
+   "p": 10,
+   "k": 2,
+   "minority": 167,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1480/dataset_1480.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "ce67c4d13f864458bac48fa9b126c20e00060c60883c2c1d0d91c01aca853bf7"
+  },
+  {
+   "did": 1485,
+   "name": "madelon",
+   "version": 1,
+   "n": 2600,
+   "p": 500,
+   "k": 2,
+   "minority": 1300,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1485/dataset_1485.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "ef9c7814be11aaa833e0ca5398ea075b40c38593313b712fc9ae7ccd0fac48a0"
+  },
+  {
+   "did": 1486,
+   "name": "nomao",
+   "version": 1,
+   "n": 34465,
+   "p": 118,
+   "k": 2,
+   "minority": 9844,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1486/dataset_1486.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "09fafbe01f22d04b93844c54c0598a5436c45505737420a7f931e4a6b830690b"
+  },
+  {
+   "did": 1487,
+   "name": "ozone-level-8hr",
+   "version": 1,
+   "n": 2534,
+   "p": 72,
+   "k": 2,
+   "minority": 160,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1487/dataset_1487.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "59b128ef05e4862dbff65c0bc7e937aef5949261fdba9e5e04f8c5cb2a5a4d6a"
+  },
+  {
+   "did": 1489,
+   "name": "phoneme",
+   "version": 1,
+   "n": 5404,
+   "p": 5,
+   "k": 2,
+   "minority": 1586,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1489/dataset_1489.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 1494,
+   "name": "qsar-biodeg",
+   "version": 1,
+   "n": 1055,
+   "p": 41,
+   "k": 2,
+   "minority": 356,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1494/dataset_1494.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 1497,
+   "name": "wall-robot-navigation",
+   "version": 1,
+   "n": 5456,
+   "p": 24,
+   "k": 4,
+   "minority": 328,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1497/dataset_1497.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 1501,
+   "name": "semeion",
+   "version": 1,
+   "n": 1593,
+   "p": 256,
+   "k": 10,
+   "minority": 155,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1501/dataset_1501.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "27093bef8a994a731063cbc36a3a4d034e1216a3291e9ea40a0889843ba6ab9e"
+  },
+  {
+   "did": 1510,
+   "name": "wdbc",
+   "version": 1,
+   "n": 569,
+   "p": 30,
+   "k": 2,
+   "minority": 212,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1510/dataset_1510.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "b41bfce7a29ebccca5603afe64a82b669ddfd4845e2a9085f2fbdeed757fd528"
+  },
+  {
+   "did": 1590,
+   "name": "adult",
+   "version": 2,
+   "n": 48842,
+   "p": 14,
+   "k": 2,
+   "minority": 11687,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/1590/dataset_1590.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "01f7570bc4c800d473e9381615e6a5b0eca53900196bbf9f751439545c909263"
+  },
+  {
+   "did": 4134,
+   "name": "Bioresponse",
+   "version": 1,
+   "n": 3751,
+   "p": 1776,
+   "k": 2,
+   "minority": 1717,
+   "target": "target",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/4134/dataset_4134.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "version": 1,
+   "n": 11055,
+   "p": 30,
+   "k": 2,
+   "minority": 4898,
+   "target": "Result",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/4534/dataset_4534.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "d5b01bf07cd91017571175d347679d7804a06a7ded6857b7cd38b204f3c9fdbb"
+  },
+  {
+   "did": 4538,
+   "name": "GesturePhaseSegmentationProcessed",
+   "version": 1,
+   "n": 9873,
+   "p": 32,
+   "k": 5,
+   "minority": 998,
+   "target": "Phase",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/4538/dataset_4538.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "7aebe87b1f3ee103cff5ace757c6e1cdc62e579e455ee8a6fa04e363b0104ff7"
+  },
+  {
+   "did": 6332,
+   "name": "cylinder-bands",
+   "version": 2,
+   "n": 540,
+   "p": 39,
+   "k": 2,
+   "minority": 228,
+   "target": "band_type",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0000/6332/dataset_6332.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "73229849bf329e65467d2f34f853ae992aebb0a57c0aafb9ded3173fbd4863ca"
+  },
+  {
+   "did": 23381,
+   "name": "dresses-sales",
+   "version": 2,
+   "n": 500,
+   "p": 12,
+   "k": 2,
+   "minority": 210,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0002/23381/dataset_23381.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "da9d4fb331b68337e362a0222bb03c6af1fcd50c6c2f11d25655a5b93688ac27"
+  },
+  {
+   "did": 23517,
+   "name": "numerai28.6",
+   "version": 2,
+   "n": 96320,
+   "p": 21,
+   "k": 2,
+   "minority": 47662,
+   "target": "attribute_21",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0002/23517/dataset_23517.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "e64dac68c2a612179e5ae33ee5b67368513544960adee1334e19127f36260785"
+  },
+  {
+   "did": 40499,
+   "name": "texture",
+   "version": 1,
+   "n": 5500,
+   "p": 40,
+   "k": 11,
+   "minority": 500,
+   "target": "Class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40499/dataset_40499.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "b5fe3cb03b1bcde66ace4e2a2903e00bb78e5c95bd589cfa7b546ae18d9181de"
+  },
+  {
+   "did": 40668,
+   "name": "connect-4",
+   "version": 2,
+   "n": 67557,
+   "p": 42,
+   "k": 3,
+   "minority": 6449,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40668/dataset_40668.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "566b4d9e08b4bb3a3b3f4b6ee11087c77926bfde1b410a2ded28dd4f049973d0"
+  },
+  {
+   "did": 40670,
+   "name": "dna",
+   "version": 1,
+   "n": 3186,
+   "p": 180,
+   "k": 3,
+   "minority": 765,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40670/dataset_40670.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "46e300afe9f71214b396f69de08a8e6c1e6b4f5b84b2f2090e6ea7042aabca05"
+  },
+  {
+   "did": 40701,
+   "name": "churn",
+   "version": 1,
+   "n": 5000,
+   "p": 20,
+   "k": 2,
+   "minority": 707,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40701/dataset_40701.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "88e0922fd98825cd4a1fc7acb8a9a7730d9b30aac7c6c3418f77b3c42cbfd89b"
+  },
+  {
+   "did": 40923,
+   "name": "Devnagari-Script",
+   "version": 1,
+   "n": 92000,
+   "p": 1024,
+   "k": 46,
+   "minority": 2000,
+   "target": "character",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40923/dataset_40923.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width",
+    "classes"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 40927,
+   "name": "CIFAR_10",
+   "version": 1,
+   "n": 60000,
+   "p": 3072,
+   "k": 10,
+   "minority": 6000,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40927/dataset_40927.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 40966,
+   "name": "MiceProtein",
+   "version": 4,
+   "n": 1080,
+   "p": 81,
+   "k": 8,
+   "minority": 105,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40966/dataset_40966.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "7ced21880af8755dcbb7a11c8da181361b2948426151241a435a05b6f0cb07a9"
+  },
+  {
+   "did": 40975,
+   "name": "car",
+   "version": 3,
+   "n": 1728,
+   "p": 6,
+   "k": 4,
+   "minority": 65,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40975/dataset_40975.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "e0d79e12921ad5070e169628ad8711d698141b54a619626b5d0149143f2fb310"
+  },
+  {
+   "did": 40978,
+   "name": "Internet-Advertisements",
+   "version": 2,
+   "n": 3279,
+   "p": 1558,
+   "k": 2,
+   "minority": 459,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40978/dataset_40978.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 40979,
+   "name": "mfeat-pixel",
+   "version": 3,
+   "n": 2000,
+   "p": 240,
+   "k": 10,
+   "minority": 200,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40979/dataset_40979.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "21170a2a16c3d7b7cfa2536c42ccb655eb9fa73baade99d1c15481517672c6d3"
+  },
+  {
+   "did": 40982,
+   "name": "steel-plates-fault",
+   "version": 3,
+   "n": 1941,
+   "p": 27,
+   "k": 7,
+   "minority": 55,
+   "target": "target",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40982/dataset_40982.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "48f4debddabbc8243ac4657ecd6a94b2e0dba80566beb73c2678d64f377e48ca"
+  },
+  {
+   "did": 40983,
+   "name": "wilt",
+   "version": 2,
+   "n": 4839,
+   "p": 5,
+   "k": 2,
+   "minority": 261,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40983/dataset_40983.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "382052803b0b6c7746231791bea569ba841d4538735f97ac685d3f0dfd410a70"
+  },
+  {
+   "did": 40984,
+   "name": "segment",
+   "version": 3,
+   "n": 2310,
+   "p": 19,
+   "k": 7,
+   "minority": 330,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40984/dataset_40984.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "48c14392b51e6f54fc994c02d636109e95568e2f49aea1e350a084d30758e373"
+  },
+  {
+   "did": 40994,
+   "name": "climate-model-simulation-crashes",
+   "version": 4,
+   "n": 540,
+   "p": 20,
+   "k": 2,
+   "minority": 46,
+   "target": "outcome",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40994/dataset_40994.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "d370be13a3f747c9a37f61f5b4f8d857c2db21765e5c7b91a00d52fa472445c7"
+  },
+  {
+   "did": 40996,
+   "name": "Fashion-MNIST",
+   "version": 1,
+   "n": 70000,
+   "p": 784,
+   "k": 10,
+   "minority": 7000,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/40996/dataset_40996.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 41021,
+   "name": "Moneyball",
+   "version": 2,
+   "n": 1232,
+   "p": 14,
+   "k": 0,
+   "minority": null,
+   "target": "RS",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/41021/dataset_41021.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "f7bc09cd985081f20386c06bd148cb53f4c6bcaee6a9fca02f9cb7f92f5e6ba6"
+  },
+  {
+   "did": 41027,
+   "name": "jungle_chess_2pcs_raw_endgame_complete",
+   "version": 1,
+   "n": 44819,
+   "p": 6,
+   "k": 3,
+   "minority": 4335,
+   "target": "class",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/41027/dataset_41027.pq",
+   "suites": [
+    "OpenML-CC18"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "64c739429fea003f8cdf646441bb42a8e881316a5c3aadb01c46ae9954177fc0"
+  },
+  {
+   "did": 44956,
+   "name": "abalone",
+   "version": 15,
+   "n": 4177,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "rings",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44956/dataset_44956.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "fdc6dae726ca82b9e72c882886fc003e7de5d5dc595afc7ca8e7078d633a2fac"
+  },
+  {
+   "did": 44957,
+   "name": "airfoil_self_noise",
+   "version": 8,
+   "n": 1503,
+   "p": 5,
+   "k": 0,
+   "minority": null,
+   "target": "sound_pressure",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44957/dataset_44957.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 44958,
+   "name": "auction_verification",
+   "version": 7,
+   "n": 2043,
+   "p": 7,
+   "k": 0,
+   "minority": null,
+   "target": "verification.time",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44958/dataset_44958.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "aa9699ec108717ef89584f2533048ba957626bb5d1416dfe5b61f68214559150"
+  },
+  {
+   "did": 44959,
+   "name": "concrete_compressive_strength",
+   "version": 7,
+   "n": 1030,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "strength",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44959/dataset_44959.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 44960,
+   "name": "energy_efficiency",
+   "version": 9,
+   "n": 768,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "heating_load",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44960/dataset_44960.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "2372901f9210207d9e6d98aa3e5b819bc4a4b6fd40439d2938d4c9719245adac"
+  },
+  {
+   "did": 44962,
+   "name": "forest_fires",
+   "version": 9,
+   "n": 517,
+   "p": 12,
+   "k": 0,
+   "minority": null,
+   "target": "area",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44962/dataset_44962.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "ab189460ac8f4f45e6d77cb1a45e8955efa46b0168a50507d5f7eea3708d39aa"
+  },
+  {
+   "did": 44963,
+   "name": "physiochemical_protein",
+   "version": 7,
+   "n": 45730,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "RMSD",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44963/dataset_44963.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "8dec019ca95e818d0ba232a8a56da3e80e97df6d1e92984e8671ea18b3d8adee"
+  },
+  {
+   "did": 44964,
+   "name": "superconductivity",
+   "version": 7,
+   "n": 21263,
+   "p": 81,
+   "k": 0,
+   "minority": null,
+   "target": "critical_temp",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44964/dataset_44964.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 44965,
+   "name": "geographical_origin_of_music",
+   "version": 7,
+   "n": 1059,
+   "p": 116,
+   "k": 0,
+   "minority": null,
+   "target": "latitude",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44965/dataset_44965.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "0592a3b32701f54184162507418a66987be73c150f5cc74e514ec3f08051f0fb"
+  },
+  {
+   "did": 44966,
+   "name": "solar_flare",
+   "version": 7,
+   "n": 1066,
+   "p": 10,
+   "k": 0,
+   "minority": null,
+   "target": "c_class_flares",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44966/dataset_44966.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "b7970a1ccfe61e8775d8e4c94e52a0dcb6e121f3e0d8015a0ab831625ddd41b2"
+  },
+  {
+   "did": 44967,
+   "name": "student_performance_por",
+   "version": 8,
+   "n": 649,
+   "p": 30,
+   "k": 0,
+   "minority": null,
+   "target": "G3",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44967/dataset_44967.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "392bad0e6113e69c7eb29e8e46b318684be42203ba4068e6be3e534a598754f5"
+  },
+  {
+   "did": 44969,
+   "name": "naval_propulsion_plant",
+   "version": 7,
+   "n": 11934,
+   "p": 14,
+   "k": 0,
+   "minority": null,
+   "target": "gt_compressor_decay_state_coefficient",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44969/dataset_44969.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "c6d54fc6df414bcdd05d1e37979c4ab0b9da46722a668323f81d675e2c4fe9d3"
+  },
+  {
+   "did": 44970,
+   "name": "QSAR_fish_toxicity",
+   "version": 7,
+   "n": 908,
+   "p": 6,
+   "k": 0,
+   "minority": null,
+   "target": "LC50",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44970/dataset_44970.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "37a4d5b1d2ecbdf478222d2fefc0dc0e34a5f8c103199994bbca3657ac9cc951"
+  },
+  {
+   "did": 44971,
+   "name": "white_wine",
+   "version": 7,
+   "n": 4898,
+   "p": 11,
+   "k": 0,
+   "minority": null,
+   "target": "quality",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44971/dataset_44971.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "02841e28bce7012037830f9095c249746b9847e1f82576faa9a2fa0e6737564a"
+  },
+  {
+   "did": 44972,
+   "name": "red_wine",
+   "version": 11,
+   "n": 1599,
+   "p": 11,
+   "k": 0,
+   "minority": null,
+   "target": "quality",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44972/dataset_44972.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "90c269aa8c026a41f9e46a788e63b742c06d318b90a84a6aba3252ecfe82bf93"
+  },
+  {
+   "did": 44973,
+   "name": "grid_stability",
+   "version": 7,
+   "n": 10000,
+   "p": 12,
+   "k": 0,
+   "minority": null,
+   "target": "stab",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44973/dataset_44973.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "b2880dc35533465b4145c374806f90b5e3856de4faf473e43adb069a6e39ec6b"
+  },
+  {
+   "did": 44974,
+   "name": "video_transcoding",
+   "version": 6,
+   "n": 68784,
+   "p": 18,
+   "k": 0,
+   "minority": null,
+   "target": "utime",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44974/dataset_44974.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "2f616f1217d05f6efd91cbe01ec88b627921d2c2dc654a7a70b7d0576bfc3651"
+  },
+  {
+   "did": 44975,
+   "name": "wave_energy",
+   "version": 6,
+   "n": 72000,
+   "p": 48,
+   "k": 0,
+   "minority": null,
+   "target": "energy_total",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44975/dataset_44975.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "89a009e1fc10a12e910a57b4c8d558ebf4615129c67f61723d0533337b84135d"
+  },
+  {
+   "did": 44976,
+   "name": "sarcos",
+   "version": 9,
+   "n": 48933,
+   "p": 21,
+   "k": 0,
+   "minority": null,
+   "target": "V22",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44976/dataset_44976.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "b49cde3b0190d948d0ebfa7ea1ab1bad9c00964c88d0bef56b7e01ddbf374fbf"
+  },
+  {
+   "did": 44977,
+   "name": "california_housing",
+   "version": 7,
+   "n": 20640,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "medianHouseValue",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44977/dataset_44977.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [
+    "b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 44978,
+   "name": "cpu_activity",
+   "version": 6,
+   "n": 8192,
+   "p": 21,
+   "k": 0,
+   "minority": null,
+   "target": "usr",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44978/dataset_44978.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "c5c039e21376bd6745c78f393cda20963e4d01af4f3c7f5a81f00ca6d4b89637"
+  },
+  {
+   "did": 44979,
+   "name": "diamonds",
+   "version": 8,
+   "n": 53940,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "price",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44979/dataset_44979.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 44980,
+   "name": "kin8nm",
+   "version": 4,
+   "n": 8192,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "y",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44980/dataset_44980.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "f5a5a1ac2fba8ff5364671fa2cce2441220840166b81a54fc0bf37eded060a75"
+  },
+  {
+   "did": 44981,
+   "name": "pumadyn32nh",
+   "version": 2,
+   "n": 8192,
+   "p": 32,
+   "k": 0,
+   "minority": null,
+   "target": "thetadd6",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44981/dataset_44981.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "ff39ebf53234388cb50ced5ea6778e36c0bbed073b6c1e36ad1a657b11af5e11"
+  },
+  {
+   "did": 44983,
+   "name": "miami_housing",
+   "version": 2,
+   "n": 13932,
+   "p": 15,
+   "k": 0,
+   "minority": null,
+   "target": "SALE_PRC",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44983/dataset_44983.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "e79bd366559e23de3472bbeeef74b1a818b081d5e42d57b95bfcf7123883e055"
+  },
+  {
+   "did": 44984,
+   "name": "cps88wages",
+   "version": 2,
+   "n": 28155,
+   "p": 6,
+   "k": 0,
+   "minority": null,
+   "target": "wage",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44984/dataset_44984.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "823c50b089016402b8133f9f53ce391e129ec0f2a92328efdb86d701db17fd4a"
+  },
+  {
+   "did": 44987,
+   "name": "socmob",
+   "version": 4,
+   "n": 1156,
+   "p": 5,
+   "k": 0,
+   "minority": null,
+   "target": "counts_for_sons_current_occupation",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44987/dataset_44987.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "74c62b5fed77a62b3097e28127ae80f7041b004aa76d4f08fbc9e8fc446230cf"
+  },
+  {
+   "did": 44989,
+   "name": "kings_county",
+   "version": 2,
+   "n": 21613,
+   "p": 21,
+   "k": 0,
+   "minority": null,
+   "target": "price",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44989/dataset_44989.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "8a129f136c339324454a60179c2fec5ebcba1ca6451bfef46237607b97b8745f"
+  },
+  {
+   "did": 44990,
+   "name": "brazilian_houses",
+   "version": 16,
+   "n": 10692,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "total",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44990/dataset_44990.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "e1c34cceaca135cdf3618aa917ee01701271336070b5e90e761888eb702fcda4"
+  },
+  {
+   "did": 44992,
+   "name": "fps_benchmark",
+   "version": 2,
+   "n": 24624,
+   "p": 43,
+   "k": 0,
+   "minority": null,
+   "target": "FPS",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44992/dataset_44992.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "89b001f7f618e33b26b40ee1674521eb86fb0022820c1149ac24cada400fdd30"
+  },
+  {
+   "did": 44993,
+   "name": "health_insurance",
+   "version": 3,
+   "n": 22272,
+   "p": 11,
+   "k": 0,
+   "minority": null,
+   "target": "whrswk",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44993/dataset_44993.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "24af6243d1a3a4709b66e5252f1d5244addbbee34532929a86f75bfa266369ce"
+  },
+  {
+   "did": 44994,
+   "name": "cars",
+   "version": 4,
+   "n": 804,
+   "p": 17,
+   "k": 0,
+   "minority": null,
+   "target": "Price",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/44994/dataset_44994.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "eb6f68449c8722a4d4848cbbb9fdddd34fad4211483c182906d8dcdff32b8c28"
+  },
+  {
+   "did": 45012,
+   "name": "fifa",
+   "version": 19,
+   "n": 19178,
+   "p": 28,
+   "k": 0,
+   "minority": null,
+   "target": "wage_eur",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/45012/dataset_45012.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "7a673e0d938ac72a4226f3f013a653e8cae040ba57d34c3355b85c4608558325"
+  },
+  {
+   "did": 45402,
+   "name": "space_ga",
+   "version": 5,
+   "n": 3107,
+   "p": 6,
+   "k": 0,
+   "minority": null,
+   "target": "ln_votes_pop",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/45402/dataset_45402.pq",
+   "suites": [
+    "OpenML-CTR23"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "fe3c645707d846932c7e7df37f44ad9a700a7715dbc66a51a71e87190e2d6849"
+  },
+  {
+   "did": 46904,
+   "name": "airfoil_self_noise",
+   "version": 9,
+   "n": 1503,
+   "p": 5,
+   "k": 0,
+   "minority": null,
+   "target": "scaled-sound-pressure",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46904/dataset_46904.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46905,
+   "name": "Amazon_employee_access",
+   "version": 3,
+   "n": 32769,
+   "p": 9,
+   "k": 2,
+   "minority": 1897,
+   "target": "ResourceApproved",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46905/dataset_46905.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "d1be0e14e9f48fd596aa5767fbd6b0f0d4b430902ffdf06b0e78e9e29a805f63"
+  },
+  {
+   "did": 46906,
+   "name": "anneal",
+   "version": 18,
+   "n": 898,
+   "p": 38,
+   "k": 5,
+   "minority": 8,
+   "target": "classes",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46906/dataset_46906.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "classes"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 46907,
+   "name": "Another-Dataset-on-used-Fiat-500",
+   "version": 1,
+   "n": 1538,
+   "p": 7,
+   "k": 0,
+   "minority": null,
+   "target": "price",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46907/dataset_46907.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "confirmation",
+   "sha256": "fdef3ec544a9bf6c4c877afaa182af308a9e48ecbea9b37d22d9dc8fd6c1249e"
+  },
+  {
+   "did": 46908,
+   "name": "APSFailure",
+   "version": 2,
+   "n": 76000,
+   "p": 170,
+   "k": 2,
+   "minority": 1375,
+   "target": "AirPressureSystemFailure",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46908/dataset_46908.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "b43f3448ca335258b2b813adea6104daa8cd3e18d5ed62243da43065a4fb4504"
+  },
+  {
+   "did": 46910,
+   "name": "bank-marketing",
+   "version": 10,
+   "n": 45211,
+   "p": 13,
+   "k": 2,
+   "minority": 5289,
+   "target": "SubscribeTermDeposit",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46910/dataset_46910.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46911,
+   "name": "Bank_Customer_Churn",
+   "version": 1,
+   "n": 10000,
+   "p": 10,
+   "k": 2,
+   "minority": 2037,
+   "target": "churn",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46911/dataset_46911.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "6f3d4f9bd184d860799df33d8101fcc708dd54bc4e07e27ab810b84c2f821611"
+  },
+  {
+   "did": 46912,
+   "name": "Bioresponse",
+   "version": 4,
+   "n": 3751,
+   "p": 1776,
+   "k": 2,
+   "minority": 1717,
+   "target": "MoleculeElicitsResponse",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46912/dataset_46912.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool",
+    "width"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46913,
+   "name": "blood-transfusion-service-center",
+   "version": 2,
+   "n": 748,
+   "p": 4,
+   "k": 2,
+   "minority": 178,
+   "target": "DonatedBloodInMarch2007",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46913/dataset_46913.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46915,
+   "name": "churn",
+   "version": 4,
+   "n": 5000,
+   "p": 19,
+   "k": 2,
+   "minority": 707,
+   "target": "CustomerChurned",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46915/dataset_46915.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46916,
+   "name": "coil2000_insurance_policies",
+   "version": 1,
+   "n": 9822,
+   "p": 85,
+   "k": 2,
+   "minority": 586,
+   "target": "MobileHomePolicy",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46916/dataset_46916.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "0ee5db0a99138321d9384ffc3db18e068da6a9f215ab7922bc7f0bc2f18b6796"
+  },
+  {
+   "did": 46917,
+   "name": "concrete_compressive_strength",
+   "version": 8,
+   "n": 1030,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "ConcreteCompressiveStrength",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46917/dataset_46917.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46918,
+   "name": "credit-g",
+   "version": 5,
+   "n": 1000,
+   "p": 20,
+   "k": 2,
+   "minority": 300,
+   "target": "good_or_bad_customer",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46918/dataset_46918.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46919,
+   "name": "credit_card_clients_default",
+   "version": 1,
+   "n": 30000,
+   "p": 23,
+   "k": 2,
+   "minority": 6636,
+   "target": "DefaultOnPaymentNextMonth",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46919/dataset_46919.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "b49c5ab1e36de1a512f30523be95e996070327acf79d503745686bcdf2fc6e77"
+  },
+  {
+   "did": 46920,
+   "name": "customer_satisfaction_in_airline",
+   "version": 1,
+   "n": 129880,
+   "p": 21,
+   "k": 2,
+   "minority": 58793,
+   "target": "satisfaction",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46920/dataset_46920.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "fe1e17384dba5214792d92b2a32786374730726f9fcf384cfd55b37f7912990b"
+  },
+  {
+   "did": 46921,
+   "name": "diabetes",
+   "version": 7,
+   "n": 768,
+   "p": 8,
+   "k": 2,
+   "minority": 268,
+   "target": "TestedPositiveForDiabetes",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46921/dataset_46921.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46922,
+   "name": "Diabetes130US",
+   "version": 4,
+   "n": 71518,
+   "p": 47,
+   "k": 2,
+   "minority": 6293,
+   "target": "EarlyReadmission",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46922/dataset_46922.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "ef4db493d52450dec9e3dbb9e633c8b735a5ab459ba446cfff7e8d1c752b4e18"
+  },
+  {
+   "did": 46923,
+   "name": "diamonds",
+   "version": 9,
+   "n": 53940,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "price",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46923/dataset_46923.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46924,
+   "name": "E-CommereShippingData",
+   "version": 1,
+   "n": 10999,
+   "p": 10,
+   "k": 2,
+   "minority": 4436,
+   "target": "ArrivedLate",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46924/dataset_46924.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "a66d12fb54521e405bd98321a1b89bd0c076144a609e0bb56059b15309ba932e"
+  },
+  {
+   "did": 46927,
+   "name": "Fitness_Club",
+   "version": 1,
+   "n": 1500,
+   "p": 6,
+   "k": 2,
+   "minority": 454,
+   "target": "attended",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46927/dataset_46927.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "24ad1662eeaa9ebf3f269dd86631d2466cc136075a0af6de8b7b18384459e617"
+  },
+  {
+   "did": 46928,
+   "name": "Food_Delivery_Time",
+   "version": 1,
+   "n": 45451,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "Time_taken(min)",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46928/dataset_46928.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "regression",
+   "split": "design",
+   "sha256": "6e0c67b2857816548bee0cb159893443ad1a575a5af133cd1505696e75b12e54"
+  },
+  {
+   "did": 46929,
+   "name": "GiveMeSomeCredit",
+   "version": 1,
+   "n": 150000,
+   "p": 10,
+   "k": 2,
+   "minority": 10026,
+   "target": "FinancialDistressNextTwoYears",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46929/dataset_46929.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "bd4eeb5341b179a4caaa48a6e673f8198014455608f5afe21a3f6f1a900498f9"
+  },
+  {
+   "did": 46930,
+   "name": "hazelnut-spread-contaminant-detection",
+   "version": 1,
+   "n": 2400,
+   "p": 30,
+   "k": 2,
+   "minority": 1200,
+   "target": "Contaminated",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46930/dataset_46930.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "e77e8942836e009170196386614de7e378cde967787bef2445e241aaaa98791e"
+  },
+  {
+   "did": 46931,
+   "name": "healthcare_insurance_expenses",
+   "version": 1,
+   "n": 1338,
+   "p": 6,
+   "k": 0,
+   "minority": null,
+   "target": "charges",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46931/dataset_46931.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "dev_v1"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46932,
+   "name": "heloc",
+   "version": 3,
+   "n": 10459,
+   "p": 23,
+   "k": 2,
+   "minority": 5000,
+   "target": "RiskPerformance",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46932/dataset_46932.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "65cec2870c8bebfcd83c3923a3486155955faf5d64e3fc5b8e0ff6630eb85531"
+  },
+  {
+   "did": 46933,
+   "name": "hiva_agnostic",
+   "version": 2,
+   "n": 3845,
+   "p": 1617,
+   "k": 3,
+   "minority": 42,
+   "target": "CompoundActivity",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46933/dataset_46933.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 46934,
+   "name": "houses",
+   "version": 7,
+   "n": 20640,
+   "p": 8,
+   "k": 0,
+   "minority": null,
+   "target": "LnMedianHouseValue",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46934/dataset_46934.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46935,
+   "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+   "version": 1,
+   "n": 19158,
+   "p": 12,
+   "k": 2,
+   "minority": 4777,
+   "target": "LookingForJobChange",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46935/dataset_46935.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "78a3794c05892d9af21223e83d3ee797a2feae80a4bd0c1bd501a6c8b504e998"
+  },
+  {
+   "did": 46937,
+   "name": "in_vehicle_coupon_recommendation",
+   "version": 1,
+   "n": 12684,
+   "p": 24,
+   "k": 2,
+   "minority": 5474,
+   "target": "AcceptCoupon",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46937/dataset_46937.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "283ffe518c4d0f7ff119896002716d64de4962c4346aec752a128bc92d644962"
+  },
+  {
+   "did": 46938,
+   "name": "Is-this-a-good-customer",
+   "version": 2,
+   "n": 1723,
+   "p": 13,
+   "k": 2,
+   "minority": 196,
+   "target": "bad_client_target",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46938/dataset_46938.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "3aaa17c39e531131573284fcdcf511c1a763d4593ff9d8b87f61536af912ddcf"
+  },
+  {
+   "did": 46939,
+   "name": "kddcup09_appetency",
+   "version": 2,
+   "n": 50000,
+   "p": 212,
+   "k": 2,
+   "minority": 890,
+   "target": "appetency",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46939/dataset_46939.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "a09221ace7ce4cff48b0c795ca46ce6a13dece2c2c62bf2337b4628ab3ab7e0e"
+  },
+  {
+   "did": 46940,
+   "name": "Marketing_Campaign",
+   "version": 1,
+   "n": 2240,
+   "p": 25,
+   "k": 2,
+   "minority": 334,
+   "target": "Response",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46940/dataset_46940.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "e468d6379be297953dac8780594ccdd98af606a6c5bd7ee43408365a27a360a6"
+  },
+  {
+   "did": 46941,
+   "name": "maternal_health_risk",
+   "version": 3,
+   "n": 1014,
+   "p": 6,
+   "k": 3,
+   "minority": 272,
+   "target": "RiskLevel",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46941/dataset_46941.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "confirmation",
+   "sha256": "d9697e031fb0e3db02f3f62445ebbfdb15baff56c8cc2bc75520a4deaba83bc4"
+  },
+  {
+   "did": 46942,
+   "name": "miami_housing",
+   "version": 3,
+   "n": 13776,
+   "p": 15,
+   "k": 0,
+   "minority": null,
+   "target": "SALE_PRC",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46942/dataset_46942.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46947,
+   "name": "online_shoppers_intention",
+   "version": 1,
+   "n": 12330,
+   "p": 17,
+   "k": 2,
+   "minority": 1908,
+   "target": "Revenue",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46947/dataset_46947.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "0c2e251ee858a9fade1822ba109f9e1ae70fdf0c7ebd76e5ff5d290d0b48e580"
+  },
+  {
+   "did": 46949,
+   "name": "physiochemical_protein",
+   "version": 8,
+   "n": 45730,
+   "p": 9,
+   "k": 0,
+   "minority": null,
+   "target": "ResidualSize",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46949/dataset_46949.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46950,
+   "name": "polish_companies_bankruptcy",
+   "version": 1,
+   "n": 5910,
+   "p": 64,
+   "k": 2,
+   "minority": 410,
+   "target": "company_bankrupt",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46950/dataset_46950.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "afe5fcf497e005cd4da0e6c36ce87e899f8b3080abe53b0e52f6e6d92f3d24e1"
+  },
+  {
+   "did": 46952,
+   "name": "qsar-biodeg",
+   "version": 2,
+   "n": 1054,
+   "p": 41,
+   "k": 2,
+   "minority": 355,
+   "target": "Biodegradable",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46952/dataset_46952.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46953,
+   "name": "QSAR-TID-11",
+   "version": 2,
+   "n": 5742,
+   "p": 1024,
+   "k": 0,
+   "minority": null,
+   "target": "MEDIAN_PXC50",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46953/dataset_46953.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "width"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46954,
+   "name": "QSAR_fish_toxicity",
+   "version": 8,
+   "n": 907,
+   "p": 6,
+   "k": 0,
+   "minority": null,
+   "target": "LC50",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46954/dataset_46954.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46955,
+   "name": "SDSS17",
+   "version": 1,
+   "n": 78053,
+   "p": 11,
+   "k": 3,
+   "minority": 13994,
+   "target": "ObjectType",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46955/dataset_46955.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "668a363a27266198aa6c0da81e338e52aa91d1ca0f06a3bfc487f041f392f042"
+  },
+  {
+   "did": 46956,
+   "name": "seismic-bumps",
+   "version": 4,
+   "n": 2584,
+   "p": 15,
+   "k": 2,
+   "minority": 170,
+   "target": "HighEnergySeismicBump",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46956/dataset_46956.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "907dfa3a1301742a86bd6d3e2901814d8f50489567530ce99429a4002c426a4b"
+  },
+  {
+   "did": 46958,
+   "name": "splice",
+   "version": 4,
+   "n": 3190,
+   "p": 60,
+   "k": 3,
+   "minority": 767,
+   "target": "SiteType",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46958/dataset_46958.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "multiclass"
+  },
+  {
+   "did": 46960,
+   "name": "students_dropout_and_academic_success",
+   "version": 1,
+   "n": 4424,
+   "p": 36,
+   "k": 3,
+   "minority": 794,
+   "target": "AcademicOutcome",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46960/dataset_46960.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "37fb1767ab33ed77c316eae266e9f868f90d923af0ce68a4137e5e80b71c14ec"
+  },
+  {
+   "did": 46961,
+   "name": "superconductivity",
+   "version": 8,
+   "n": 21263,
+   "p": 81,
+   "k": 0,
+   "minority": null,
+   "target": "critical_temp",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46961/dataset_46961.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate of dev_v1/b0"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46962,
+   "name": "taiwanese_bankruptcy_prediction",
+   "version": 1,
+   "n": 6819,
+   "p": 94,
+   "k": 2,
+   "minority": 220,
+   "target": "Bankrupt",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46962/dataset_46962.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "design",
+   "sha256": "0c39553394605c0807d94797ec59b9ac7cb1ab88be24b31bfe2f284a752ba55d"
+  },
+  {
+   "did": 46963,
+   "name": "website_phishing",
+   "version": 1,
+   "n": 1353,
+   "p": 9,
+   "k": 3,
+   "minority": 103,
+   "target": "WebsiteType",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46963/dataset_46963.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "multiclass",
+   "split": "design",
+   "sha256": "c7879d5e9acb671441ad4014ca09ebd40ef5b74edee740b31fbde7f593312a0a"
+  },
+  {
+   "did": 46964,
+   "name": "wine_quality",
+   "version": 7,
+   "n": 6497,
+   "p": 12,
+   "k": 0,
+   "minority": null,
+   "target": "median_wine_quality",
+   "target_type": "numeric",
+   "parquet_url": "https://data.openml.org/datasets/0004/46964/dataset_46964.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "regression"
+  },
+  {
+   "did": 46969,
+   "name": "NATICUSdroid",
+   "version": 3,
+   "n": 7491,
+   "p": 86,
+   "k": 2,
+   "minority": 2624,
+   "target": "Malware",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46969/dataset_46969.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [],
+   "group": "binary",
+   "split": "confirmation",
+   "sha256": "8f328b5d8912578b7bbf702e0eeeba46a3891ba3e858bba920603dddf7292885"
+  },
+  {
+   "did": 46979,
+   "name": "jm1",
+   "version": 3,
+   "n": 10885,
+   "p": 21,
+   "k": 2,
+   "minority": 2106,
+   "target": "defects",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46979/dataset_46979.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "duplicate in pool"
+   ],
+   "group": "binary"
+  },
+  {
+   "did": 46980,
+   "name": "MIC",
+   "version": 3,
+   "n": 1699,
+   "p": 111,
+   "k": 8,
+   "minority": 12,
+   "target": "LET_IS",
+   "target_type": "nominal",
+   "parquet_url": "https://data.openml.org/datasets/0004/46980/dataset_46980.pq",
+   "suites": [
+    "TabArena-v0.1"
+   ],
+   "excluded": [
+    "classes"
+   ],
+   "group": "multiclass"
+  }
+ ]
+}

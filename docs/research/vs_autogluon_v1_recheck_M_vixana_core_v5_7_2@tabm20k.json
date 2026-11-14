@@ -1,0 +1,9 @@
+{
+ "stage": "M",
+ "new": "vixana_core_v5_7_2@tabm20k",
+ "old": "vixana_core_v5_7_1",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": []
+}

@@ -1,0 +1,2986 @@
+{
+ "label": "stacking_cycle_r1",
+ "keep_rule": {
+  "median_gt": 0.0,
+  "wins_per_loss": 2.0,
+  "worst_ge_1000_rows": -0.01,
+  "worst_lt_1000_rows": -0.03,
+  "tie": 1e-06,
+  "min_tasks": 5
+ },
+ "units": {
+  "vixana_stack_r:all": {
+   "stopped_at_stage_A": true,
+   "folds": [
+    0
+   ],
+   "firing_tasks": 50,
+   "won": 14,
+   "lost": 10,
+   "tied": 26,
+   "median_gain": 0.0,
+   "worst_gain": -0.09999999999999994,
+   "worst_rule_ok": false,
+   "wall_max_s": 360.45774011698086,
+   "wall_median_s": 111.4100125384939,
+   "time_rule": false,
+   "failures": {
+    "vixana_stack_r": 1,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "untested": false,
+   "keep": false,
+   "s4_notes": [],
+   "rows": [
+    {
+     "did": 6,
+     "name": "letter",
+     "group": "multiclass",
+     "n": 20000,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 0.07354289301476831,
+     "vixana_core_v5_7_1": 0.07259892672135793,
+     "gain": -0.013002482764427394,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 11,
+     "name": "balance-scale",
+     "group": "multiclass",
+     "n": 625,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.03689618941667501,
+     "vixana_core_v5_7_1": 0.03689618941667501,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 12,
+     "name": "mfeat-factors",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 0.05528652876650118,
+     "vixana_core_v5_7_1": 0.05528652876650118,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 0.048655159236211276,
+     "vixana_core_v5_7_1": 0.04865523248707599,
+     "gain": 1.505508471953464e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "group": "multiclass",
+     "n": 10992,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 0.006016562584085089,
+     "vixana_core_v5_7_1": 0.006016469545962247,
+     "gain": -1.5463906553739142e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "group": "binary",
+     "n": 3772,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9976467224562059,
+     "vixana_core_v5_7_1": 0.9976467224562059,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0167
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "group": "binary",
+     "n": 4601,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9938474677294522,
+     "vixana_core_v5_7_1": 0.9939506623135159,
+     "gain": -0.00010382264228640848,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.105
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "group": "binary",
+     "n": 958,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "group": "multiclass",
+     "n": 846,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.2782377731528424,
+     "vixana_core_v5_7_1": 0.2782377731528424,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 300,
+     "name": "isolet",
+     "group": "multiclass",
+     "n": 7797,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 0.11167856858875595,
+     "vixana_core_v5_7_1": 0.11151711028117638,
+     "gain": -0.0014478343921616988,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "group": "multiclass",
+     "n": 841,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.00038910313251626366,
+     "vixana_core_v5_7_1": 0.00038910313251626366,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "group": "multiclass",
+     "n": 797,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 1.7610642904651794,
+     "vixana_core_v5_7_1": 1.7610642904651794,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.8045
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "group": "binary",
+     "n": 1458,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9750724407573533,
+     "vixana_core_v5_7_1": 0.9746755051006232,
+     "gain": 0.0004072490327836634,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.107
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "group": "binary",
+     "n": 10885,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.7895151925729307,
+     "vixana_core_v5_7_1": 0.7890270562802164,
+     "gain": 0.0006186559622119119,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.1959
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "group": "binary",
+     "n": 522,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.8328879753340185,
+     "vixana_core_v5_7_1": 0.8170606372045222,
+     "gain": 0.019371069182389844,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.3621
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "group": "binary",
+     "n": 1372,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0306
+    },
+    {
+     "did": 1468,
+     "name": "cnae-9",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.11843526048217205,
+     "vixana_core_v5_7_1": 0.1184398808213354,
+     "gain": 3.900999503973443e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.8278
+    },
+    {
+     "did": 1485,
+     "name": "madelon",
+     "group": "binary",
+     "n": 2600,
+     "metric": "roc_auc",
+     "fired": false,
+     "vixana_stack_r": 0.9244101276061345,
+     "vixana_core_v5_7_1": 0.9244367343898,
+     "gain": -2.8781616605779403e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "group": "binary",
+     "n": 2534,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9154278635410711,
+     "vixana_core_v5_7_1": 0.9148084619782733,
+     "gain": 0.0006770833333333755,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0059
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "group": "binary",
+     "n": 48842,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9286895496058606,
+     "vixana_core_v5_7_1": 0.9266542333202631,
+     "gain": 0.0021964139507622245,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0015
+    },
+    {
+     "did": 4534,
+     "name": "PhishingWebsites",
+     "group": "binary",
+     "n": 11055,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9980089026403526,
+     "vixana_core_v5_7_1": 0.9980089026403526,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.4784
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.8929655870445343,
+     "vixana_core_v5_7_1": 0.8892965587044535,
+     "gain": 0.004125764689144857,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "group": "binary",
+     "n": 500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.5712812960235641,
+     "vixana_core_v5_7_1": 0.5712812960235641,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.006
+    },
+    {
+     "did": 40499,
+     "name": "texture",
+     "group": "multiclass",
+     "n": 5500,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 9.426883328011366e-05,
+     "vixana_core_v5_7_1": 9.426883328011366e-05,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40966,
+     "name": "MiceProtein",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_r": 7.303451481506209e-06,
+     "vixana_core_v5_7_1": 7.303451481506209e-06,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "group": "multiclass",
+     "n": 1941,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.4615823457572239,
+     "vixana_core_v5_7_1": 0.45919937749768114,
+     "gain": -0.0051893978439785556,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "group": "multiclass",
+     "n": 2310,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.05419665751258874,
+     "vixana_core_v5_7_1": 0.05419665751258874,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.1325
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9496951219512194,
+     "vixana_core_v5_7_1": 0.9496951219512194,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "group": "regression",
+     "n": 2043,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 312.1652586930815,
+     "vixana_core_v5_7_1": 320.4871186131468,
+     "gain": 0.025966285185116615,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "group": "regression",
+     "n": 517,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 7.835433526011556,
+     "vixana_core_v5_7_1": 7.835433526011556,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0289
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "group": "regression",
+     "n": 45730,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 2.3010371928024216,
+     "vixana_core_v5_7_1": 2.3010371928024216,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0457
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "group": "regression",
+     "n": 1059,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 11.232322079872628,
+     "vixana_core_v5_7_1": 11.22709326137739,
+     "gain": -0.0004657321689153951,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "group": "regression",
+     "n": 1066,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 0.27808988764044945,
+     "vixana_core_v5_7_1": 0.27808988764044945,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.8315
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "group": "regression",
+     "n": 908,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 0.6108119630590997,
+     "vixana_core_v5_7_1": 0.6075225952514589,
+     "gain": -0.0054143958321077375,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.1782
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "group": "regression",
+     "n": 4898,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 0.3668095529699939,
+     "vixana_core_v5_7_1": 0.3668095529699939,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.2223
+    },
+    {
+     "did": 44973,
+     "name": "grid_stability",
+     "group": "regression",
+     "n": 10000,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 0.0029017157443167827,
+     "vixana_core_v5_7_1": 0.0029017157443167827,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "group": "regression",
+     "n": 72000,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 32228.68402877919,
+     "vixana_core_v5_7_1": 32216.59415531943,
+     "gain": -0.00037526851539523896,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "group": "regression",
+     "n": 48933,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 1.43795819030074,
+     "vixana_core_v5_7_1": 1.4379581903007401,
+     "gain": 1.5441659321026018e-16,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0961
+    },
+    {
+     "did": 44983,
+     "name": "miami_housing",
+     "group": "regression",
+     "n": 13932,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 39730.49234249173,
+     "vixana_core_v5_7_1": 39730.49234249173,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0004
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "group": "regression",
+     "n": 1156,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 5.195730231471563,
+     "vixana_core_v5_7_1": 5.255956868761885,
+     "gain": 0.011458738873652362,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "group": "regression",
+     "n": 10692,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 1633.8463597000043,
+     "vixana_core_v5_7_1": 1633.8463597000043,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0718
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "group": "regression",
+     "n": 804,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 1508.6854797291694,
+     "vixana_core_v5_7_1": 1508.6854797291699,
+     "gain": 3.014195847951673e-16,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "group": "regression",
+     "n": 3107,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 0.07749302752648843,
+     "vixana_core_v5_7_1": 0.07749302752648843,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "group": "binary",
+     "n": 10000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.8748991121872477,
+     "vixana_core_v5_7_1": 0.8748991121872477,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "group": "binary",
+     "n": 30000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.7808613671424763,
+     "vixana_core_v5_7_1": 0.7804016832591709,
+     "gain": 0.0005890349715618906,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0018
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "group": "binary",
+     "n": 10999,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.7452386426423308,
+     "vixana_core_v5_7_1": 0.7452386426423308,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "group": "binary",
+     "n": 1500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.817472020568663,
+     "vixana_core_v5_7_1": 0.823200241984271,
+     "gain": -0.006958478780084562,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "group": "regression",
+     "n": 45451,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_r": 5.777176423998416,
+     "vixana_core_v5_7_1": 5.800013200448816,
+     "gain": 0.003937366288861667,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0066
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "group": "binary",
+     "n": 10459,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.8056398610387813,
+     "vixana_core_v5_7_1": 0.8056375538079197,
+     "gain": 2.8638571410697744e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0502
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "group": "binary",
+     "n": 19158,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.7984483981232823,
+     "vixana_core_v5_7_1": 0.7982056061492275,
+     "gain": 0.0003041722235277747,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0036
+    },
+    {
+     "did": 46939,
+     "name": "kddcup09_appetency",
+     "group": "binary",
+     "n": 50000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.7702554562114733,
+     "vixana_core_v5_7_1": 0.8558393957905258,
+     "gain": -0.09999999999999994,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "group": "binary",
+     "n": 12330,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9335712190829993,
+     "vixana_core_v5_7_1": 0.9335712190829993,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0075
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "group": "binary",
+     "n": 5910,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.9791198922317018,
+     "vixana_core_v5_7_1": 0.9791239014689846,
+     "gain": -4.094719040988025e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0142
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "group": "multiclass",
+     "n": 78053,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.07087960430697272,
+     "vixana_core_v5_7_1": 0.07128477399499936,
+     "gain": 0.0056838180907335875,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "group": "binary",
+     "n": 2584,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.8327775961643238,
+     "vixana_core_v5_7_1": 0.8327775961643238,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0046
+    },
+    {
+     "did": 46960,
+     "name": "students_dropout_and_academic_success",
+     "group": "multiclass",
+     "n": 4424,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.5466645778623348,
+     "vixana_core_v5_7_1": 0.5451910244147481,
+     "gain": -0.0027028204456750497,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0007
+    },
+    {
+     "did": 46962,
+     "name": "taiwanese_bankruptcy_prediction",
+     "group": "binary",
+     "n": 6819,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_r": 0.935373599003736,
+     "vixana_core_v5_7_1": 0.935373599003736,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.0
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "group": "multiclass",
+     "n": 1353,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_r": 0.2092297327167875,
+     "vixana_core_v5_7_1": 0.2065352476728745,
+     "gain": -0.013046126868284979,
+     "folds": 1,
+     "rsfc_test_key_seen_share": 0.5765
+    }
+   ]
+  },
+  "vixana_stack_l:classification": {
+   "stopped_at_stage_A": true,
+   "folds": [
+    0
+   ],
+   "firing_tasks": 39,
+   "won": 15,
+   "lost": 11,
+   "tied": 13,
+   "median_gain": 0.0,
+   "worst_gain": -0.05455868914823539,
+   "worst_rule_ok": false,
+   "wall_max_s": 356.71565687900875,
+   "wall_median_s": 93.43449089499336,
+   "time_rule": true,
+   "failures": {
+    "vixana_stack_l": 0,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "untested": false,
+   "keep": false,
+   "s4_notes": [
+    {
+     "did": 6,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.116585, L1+L2 0.103126; cross-fit L1 0.117141, L1+L2 0.103918"
+    },
+    {
+     "did": 11,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.091889, L1+L2 0.0743055; cross-fit L1 0.091889, L1+L2 0.075128"
+    },
+    {
+     "did": 12,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0957041, L1+L2 0.090348; cross-fit L1 0.0967329, L1+L2 0.0926544"
+    },
+    {
+     "did": 16,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.137, L1+L2 0.120124; cross-fit L1 0.141952, L1+L2 0.126116"
+    },
+    {
+     "did": 32,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0319157, L1+L2 0.0287584; cross-fit L1 0.0322377, L1+L2 0.0292904"
+    },
+    {
+     "did": 38,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.996228, L1+L2 0.99653; cross-fit L1 0.994558, L1+L2 0.995322"
+    },
+    {
+     "did": 44,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.987427, L1+L2 0.987638; cross-fit L1 0.987014, L1+L2 0.98718"
+    },
+    {
+     "did": 50,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.999957, L1+L2 0.999957; cross-fit L1 0.999935, L1+L2 0.999935"
+    },
+    {
+     "did": 54,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.404112, L1+L2 0.40005; cross-fit L1 0.406557, L1+L2 0.404905"
+    },
+    {
+     "did": 300,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.125427, L1+L2 0.124005; cross-fit L1 0.126043, L1+L2 0.124872"
+    },
+    {
+     "did": 458,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.016011, L1+L2 0.01188; cross-fit L1 0.0163147, L1+L2 0.0734098"
+    },
+    {
+     "did": 469,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 1.7635, L1+L2 1.76256; cross-fit L1 1.78618, L1+L2 1.78525"
+    },
+    {
+     "did": 1049,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.936123, L1+L2 0.935798; cross-fit L1 0.93218, L1+L2 0.931514"
+    },
+    {
+     "did": 1053,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.746654, L1+L2 0.746954; cross-fit L1 0.745589, L1+L2 0.745645"
+    },
+    {
+     "did": 1063,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.853185, L1+L2 0.857563; cross-fit L1 0.842341, L1+L2 0.844052"
+    },
+    {
+     "did": 1462,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 1, L1+L2 1; cross-fit L1 0.999719, L1+L2 0.999719"
+    },
+    {
+     "did": 1468,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.207547, L1+L2 0.159707; cross-fit L1 0.211548, L1+L2 0.175706"
+    },
+    {
+     "did": 1485,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.9088, L1+L2 0.911681; cross-fit L1 0.906678, L1+L2 0.90884"
+    },
+    {
+     "did": 1487,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.929292, L1+L2 0.930338; cross-fit L1 0.926521, L1+L2 0.924982"
+    },
+    {
+     "did": 4534,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.995699, L1+L2 0.995687; cross-fit L1 0.995645, L1+L2 0.995637"
+    },
+    {
+     "did": 6332,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.897647, L1+L2 0.897457; cross-fit L1 0.888411, L1+L2 0.888474"
+    },
+    {
+     "did": 23381,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.638675, L1+L2 0.772761; cross-fit L1 0.611681, L1+L2 0.761593"
+    },
+    {
+     "did": 40499,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.0139643, L1+L2 0.0138976; cross-fit L1 0.0149996, L1+L2 0.0151183"
+    },
+    {
+     "did": 40966,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0315782, L1+L2 0.0142951; cross-fit L1 0.0345254, L1+L2 0.0164278"
+    },
+    {
+     "did": 40982,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.535981, L1+L2 0.535575; cross-fit L1 0.53946, L1+L2 0.539826"
+    },
+    {
+     "did": 40984,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0773345, L1+L2 0.0768517; cross-fit L1 0.084509, L1+L2 0.0839007"
+    },
+    {
+     "did": 40994,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.962828, L1+L2 0.962121; cross-fit L1 0.953333, L1+L2 0.951111"
+    },
+    {
+     "did": 46911,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.86875, L1+L2 0.868794; cross-fit L1 0.867357, L1+L2 0.867404"
+    },
+    {
+     "did": 46919,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.78554, L1+L2 0.785517; cross-fit L1 0.784152, L1+L2 0.784152"
+    },
+    {
+     "did": 46924,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.749426, L1+L2 0.752313; cross-fit L1 0.744276, L1+L2 0.741694"
+    },
+    {
+     "did": 46927,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.814783, L1+L2 0.820613; cross-fit L1 0.80753, L1+L2 0.812444"
+    },
+    {
+     "did": 46932,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.797013, L1+L2 0.796986; cross-fit L1 0.796405, L1+L2 0.796156"
+    },
+    {
+     "did": 46935,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.807178, L1+L2 0.807178; cross-fit L1 0.805157, L1+L2 0.805157"
+    },
+    {
+     "did": 46947,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.93103, L1+L2 0.931077; cross-fit L1 0.930355, L1+L2 0.930386"
+    },
+    {
+     "did": 46950,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.958625, L1+L2 0.958625; cross-fit L1 0.955896, L1+L2 0.955896"
+    },
+    {
+     "did": 46956,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.743313, L1+L2 0.761166; cross-fit L1 0.730342, L1+L2 0.746582"
+    },
+    {
+     "did": 46960,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.547987, L1+L2 0.54809; cross-fit L1 0.549248, L1+L2 0.550982"
+    },
+    {
+     "did": 46962,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.951131, L1+L2 0.951145; cross-fit L1 0.943506, L1+L2 0.943761"
+    },
+    {
+     "did": 46963,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.281409, L1+L2 0.259816; cross-fit L1 0.287101, L1+L2 0.274336"
+    }
+   ],
+   "rows": [
+    {
+     "did": 6,
+     "name": "letter",
+     "group": "multiclass",
+     "n": 20000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.07359411918665963,
+     "vixana_core_v5_7_1": 0.07259892672135793,
+     "gain": -0.013708087849857007,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 11,
+     "name": "balance-scale",
+     "group": "multiclass",
+     "n": 625,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.03689618941667501,
+     "vixana_core_v5_7_1": 0.03689618941667501,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 12,
+     "name": "mfeat-factors",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.05528652876650118,
+     "vixana_core_v5_7_1": 0.05528652876650118,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.048511439549174445,
+     "vixana_core_v5_7_1": 0.04865523248707599,
+     "gain": 0.002955343763689542,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "group": "multiclass",
+     "n": 10992,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.006344720237690226,
+     "vixana_core_v5_7_1": 0.006016469545962247,
+     "gain": -0.05455868914823539,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "group": "binary",
+     "n": 3772,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9975477528398783,
+     "vixana_core_v5_7_1": 0.9976467224562059,
+     "gain": -9.920306868140779e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "group": "binary",
+     "n": 4601,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9939097403232837,
+     "vixana_core_v5_7_1": 0.9939506623135159,
+     "gain": -4.117104780326946e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "group": "binary",
+     "n": 958,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "group": "multiclass",
+     "n": 846,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.2782377731528424,
+     "vixana_core_v5_7_1": 0.2782377731528424,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 300,
+     "name": "isolet",
+     "group": "multiclass",
+     "n": 7797,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.11165867722866617,
+     "vixana_core_v5_7_1": 0.11151711028117638,
+     "gain": -0.0012694639157421444,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "group": "multiclass",
+     "n": 841,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.00038910313251626366,
+     "vixana_core_v5_7_1": 0.00038910313251626366,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "group": "multiclass",
+     "n": 797,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 1.7579773135747077,
+     "vixana_core_v5_7_1": 1.7610642904651794,
+     "gain": 0.0017529041427876298,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "group": "binary",
+     "n": 1458,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9746755051006232,
+     "vixana_core_v5_7_1": 0.9746755051006232,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "group": "binary",
+     "n": 10885,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.7893005683405411,
+     "vixana_core_v5_7_1": 0.7890270562802164,
+     "gain": 0.00034664471661353263,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "group": "binary",
+     "n": 522,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8425488180883864,
+     "vixana_core_v5_7_1": 0.8170606372045222,
+     "gain": 0.031194968553459056,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "group": "binary",
+     "n": 1372,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1468,
+     "name": "cnae-9",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.11699491007016827,
+     "vixana_core_v5_7_1": 0.1184398808213354,
+     "gain": 0.012200035504483888,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1485,
+     "name": "madelon",
+     "group": "binary",
+     "n": 2600,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9251870456891689,
+     "vixana_core_v5_7_1": 0.9244367343898,
+     "gain": 0.0008116415882847086,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "group": "binary",
+     "n": 2534,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9156899180484086,
+     "vixana_core_v5_7_1": 0.9148084619782733,
+     "gain": 0.0009635416666666987,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "group": "binary",
+     "n": 48842,
+     "metric": "roc_auc",
+     "fired": false,
+     "vixana_stack_l": 0.9266542333202631,
+     "vixana_core_v5_7_1": 0.9266542333202631,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 4534,
+     "name": "PhishingWebsites",
+     "group": "binary",
+     "n": 11055,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9980089026403526,
+     "vixana_core_v5_7_1": 0.9980089026403526,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8908147773279352,
+     "vixana_core_v5_7_1": 0.8892965587044535,
+     "gain": 0.0017072129748186091,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "group": "binary",
+     "n": 500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.5793814432989691,
+     "vixana_core_v5_7_1": 0.5712812960235641,
+     "gain": 0.014178912090744985,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40499,
+     "name": "texture",
+     "group": "multiclass",
+     "n": 5500,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 9.426883328011366e-05,
+     "vixana_core_v5_7_1": 9.426883328011366e-05,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40966,
+     "name": "MiceProtein",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 7.303451481506209e-06,
+     "vixana_core_v5_7_1": 7.303451481506209e-06,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "group": "multiclass",
+     "n": 1941,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.462391533986874,
+     "vixana_core_v5_7_1": 0.45919937749768114,
+     "gain": -0.00695156972247632,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "group": "multiclass",
+     "n": 2310,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.054456663464018326,
+     "vixana_core_v5_7_1": 0.05419665751258874,
+     "gain": -0.0047974536320656794,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.953125,
+     "vixana_core_v5_7_1": 0.9496951219512194,
+     "gain": 0.003611556982343605,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "group": "binary",
+     "n": 10000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8750411178508329,
+     "vixana_core_v5_7_1": 0.8748991121872477,
+     "gain": 0.00016231090145951658,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "group": "binary",
+     "n": 30000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.7803753874138448,
+     "vixana_core_v5_7_1": 0.7804016832591709,
+     "gain": -3.369526987214811e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "group": "binary",
+     "n": 10999,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.7436805712639969,
+     "vixana_core_v5_7_1": 0.7452386426423308,
+     "gain": -0.0020907012722925023,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "group": "binary",
+     "n": 1500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8233703871748337,
+     "vixana_core_v5_7_1": 0.823200241984271,
+     "gain": 0.00020668748851745134,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "group": "binary",
+     "n": 10459,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8056398610387813,
+     "vixana_core_v5_7_1": 0.8056375538079197,
+     "gain": 2.8638571410697744e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "group": "binary",
+     "n": 19158,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.7982056061492275,
+     "vixana_core_v5_7_1": 0.7982056061492275,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46939,
+     "name": "kddcup09_appetency",
+     "group": "binary",
+     "n": 50000,
+     "metric": "roc_auc",
+     "fired": false,
+     "vixana_stack_l": 0.8560759293196679,
+     "vixana_core_v5_7_1": 0.8558393957905258,
+     "gain": 0.0002763760704467452,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "group": "binary",
+     "n": 12330,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9335712190829993,
+     "vixana_core_v5_7_1": 0.9335712190829993,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "group": "binary",
+     "n": 5910,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9791239014689846,
+     "vixana_core_v5_7_1": 0.9791239014689846,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "group": "multiclass",
+     "n": 78053,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_l": 0.07128477399499936,
+     "vixana_core_v5_7_1": 0.07128477399499936,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "group": "binary",
+     "n": 2584,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.8285278413424866,
+     "vixana_core_v5_7_1": 0.8327775961643238,
+     "gain": -0.0051031089710038766,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46960,
+     "name": "students_dropout_and_academic_success",
+     "group": "multiclass",
+     "n": 4424,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.5473053881395215,
+     "vixana_core_v5_7_1": 0.5451910244147481,
+     "gain": -0.0038782071422453967,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46962,
+     "name": "taiwanese_bankruptcy_prediction",
+     "group": "binary",
+     "n": 6819,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_l": 0.9354856787048568,
+     "vixana_core_v5_7_1": 0.935373599003736,
+     "gain": 0.00011982346010213569,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "group": "multiclass",
+     "n": 1353,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_l": 0.20207383982155946,
+     "vixana_core_v5_7_1": 0.2065352476728745,
+     "gain": 0.021601193508535396,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    }
+   ]
+  },
+  "vixana_stack_l:regression": {
+   "stopped_at_stage_A": false,
+   "folds": [
+    0,
+    1
+   ],
+   "firing_tasks": 12,
+   "won": 6,
+   "lost": 4,
+   "tied": 2,
+   "median_gain": 0.00017754641849578674,
+   "worst_gain": -0.018197573656845687,
+   "worst_rule_ok": false,
+   "wall_max_s": 215.2963701439876,
+   "wall_median_s": 133.93041628500214,
+   "time_rule": true,
+   "failures": {
+    "vixana_stack_l": 0,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "untested": false,
+   "keep": false,
+   "s4_notes": [
+    {
+     "did": 44958,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 398.424, L1+L2 387.104; cross-fit L1 422.743, L1+L2 407.53"
+    },
+    {
+     "did": 44958,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 368.38, L1+L2 354.095; cross-fit L1 375.335, L1+L2 362.399"
+    },
+    {
+     "did": 44962,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 15.3251, L1+L2 15.3251; cross-fit L1 15.3798, L1+L2 15.3798"
+    },
+    {
+     "did": 44962,
+     "fold": 1,
+     "note": "l3: pick L1; Caruana OOF L1 11.5909, L1+L2 11.5855; cross-fit L1 11.6352, L1+L2 11.6413"
+    },
+    {
+     "did": 44965,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 11.3092, L1+L2 11.1982; cross-fit L1 11.4079, L1+L2 11.2656"
+    },
+    {
+     "did": 44965,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 11.2138, L1+L2 10.9567; cross-fit L1 11.5583, L1+L2 11.3274"
+    },
+    {
+     "did": 44966,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.310784, L1+L2 0.310758; cross-fit L1 0.314206, L1+L2 0.314171"
+    },
+    {
+     "did": 44966,
+     "fold": 1,
+     "note": "l3: pick L1; Caruana OOF L1 0.274262, L1+L2 0.273769; cross-fit L1 0.276967, L1+L2 0.276967"
+    },
+    {
+     "did": 44970,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.622933, L1+L2 0.622933; cross-fit L1 0.630466, L1+L2 0.631671"
+    },
+    {
+     "did": 44970,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.621667, L1+L2 0.62167; cross-fit L1 0.630484, L1+L2 0.629865"
+    },
+    {
+     "did": 44971,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.414024, L1+L2 0.392457; cross-fit L1 0.417171, L1+L2 0.393762"
+    },
+    {
+     "did": 44971,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.41365, L1+L2 0.394504; cross-fit L1 0.413935, L1+L2 0.395848"
+    },
+    {
+     "did": 44973,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.00337484, L1+L2 0.00330024; cross-fit L1 0.00337484, L1+L2 0.00330091"
+    },
+    {
+     "did": 44973,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.00321141, L1+L2 0.00312361; cross-fit L1 0.00321565, L1+L2 0.00312924"
+    },
+    {
+     "did": 44983,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 41807.5, L1+L2 41759.7; cross-fit L1 42042.9, L1+L2 41941.7"
+    },
+    {
+     "did": 44983,
+     "fold": 1,
+     "note": "l3: pick L1; Caruana OOF L1 40929.7, L1+L2 40902.6; cross-fit L1 40946.2, L1+L2 40991.5"
+    },
+    {
+     "did": 44987,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 5.35581, L1+L2 5.34818; cross-fit L1 5.79861, L1+L2 5.7849"
+    },
+    {
+     "did": 44987,
+     "fold": 1,
+     "note": "l3: pick L1; Caruana OOF L1 4.4415, L1+L2 4.40638; cross-fit L1 4.56364, L1+L2 4.57808"
+    },
+    {
+     "did": 44990,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 1548.16, L1+L2 1547.09; cross-fit L1 1553.48, L1+L2 1551"
+    },
+    {
+     "did": 44990,
+     "fold": 1,
+     "note": "l3: pick L1; Caruana OOF L1 1548.91, L1+L2 1548.91; cross-fit L1 1553.27, L1+L2 1553.86"
+    },
+    {
+     "did": 44994,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 1410.78, L1+L2 1410.83; cross-fit L1 1435.05, L1+L2 1438.4"
+    },
+    {
+     "did": 44994,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 1475.03, L1+L2 1472.16; cross-fit L1 1516.34, L1+L2 1509.21"
+    },
+    {
+     "did": 45402,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0744241, L1+L2 0.0739831; cross-fit L1 0.0746676, L1+L2 0.0742806"
+    },
+    {
+     "did": 45402,
+     "fold": 1,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.075662, L1+L2 0.0751203; cross-fit L1 0.0761819, L1+L2 0.0758697"
+    }
+   ],
+   "rows": [
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "group": "regression",
+     "n": 2043,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 297.26807712961704,
+     "vixana_core_v5_7_1": 322.25664215164727,
+     "gain": 0.0775424359143888,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "group": "regression",
+     "n": 517,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 11.568338659115202,
+     "vixana_core_v5_7_1": 11.568338659115202,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "group": "regression",
+     "n": 45730,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_l": 2.32697353925119,
+     "vixana_core_v5_7_1": 2.32697353925119,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "group": "regression",
+     "n": 1059,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 10.583824749619064,
+     "vixana_core_v5_7_1": 11.11648461658368,
+     "gain": 0.04791621500289661,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "group": "regression",
+     "n": 1066,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 0.3151012818483937,
+     "vixana_core_v5_7_1": 0.3151012818483937,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "group": "regression",
+     "n": 908,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 0.5964796940278762,
+     "vixana_core_v5_7_1": 0.5953494595010875,
+     "gain": -0.0018984388223611981,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "group": "regression",
+     "n": 4898,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 0.3597672994488671,
+     "vixana_core_v5_7_1": 0.3533374157991427,
+     "gain": -0.018197573656845687,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44973,
+     "name": "grid_stability",
+     "group": "regression",
+     "n": 10000,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 0.002877480337045135,
+     "vixana_core_v5_7_1": 0.0028637575724692974,
+     "gain": -0.004791873693416319,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "group": "regression",
+     "n": 72000,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_l": 32247.429511688617,
+     "vixana_core_v5_7_1": 32247.429511688617,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "group": "regression",
+     "n": 48933,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_l": 1.4389183668072798,
+     "vixana_core_v5_7_1": 1.4389183668072798,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44983,
+     "name": "miami_housing",
+     "group": "regression",
+     "n": 13932,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 40292.31635435685,
+     "vixana_core_v5_7_1": 40306.628949580125,
+     "gain": 0.0003550928369915735,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "group": "regression",
+     "n": 1156,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 5.296256805695159,
+     "vixana_core_v5_7_1": 5.285830590545725,
+     "gain": -0.0019724837886561284,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "group": "regression",
+     "n": 10692,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 1642.3586657840199,
+     "vixana_core_v5_7_1": 1648.762227954433,
+     "gain": 0.003883860305532242,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "group": "regression",
+     "n": 804,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 1410.1142094054878,
+     "vixana_core_v5_7_1": 1413.666324837242,
+     "gain": 0.002512697211036068,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "group": "regression",
+     "n": 3107,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_l": 0.07380149882836573,
+     "vixana_core_v5_7_1": 0.07484633213131879,
+     "gain": 0.01395971283028122,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "group": "regression",
+     "n": 45451,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_l": 5.787465346098996,
+     "vixana_core_v5_7_1": 5.787465346098996,
+     "gain": 0.0,
+     "folds": 2,
+     "rsfc_test_key_seen_share": null
+    }
+   ]
+  },
+  "vixana_stack_la:classification": {
+   "stopped_at_stage_A": true,
+   "folds": [
+    0
+   ],
+   "firing_tasks": 39,
+   "won": 13,
+   "lost": 10,
+   "tied": 16,
+   "median_gain": 0.0,
+   "worst_gain": -0.06197691043241079,
+   "worst_rule_ok": false,
+   "wall_max_s": 356.678198085021,
+   "wall_median_s": 92.62918888749846,
+   "time_rule": true,
+   "failures": {
+    "vixana_stack_la": 0,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "untested": false,
+   "keep": false,
+   "s4_notes": [
+    {
+     "did": 6,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.116585, L1+L2 0.102487; cross-fit L1 0.117141, L1+L2 0.102823"
+    },
+    {
+     "did": 11,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.091889, L1+L2 0.0759035; cross-fit L1 0.091889, L1+L2 0.0771154"
+    },
+    {
+     "did": 12,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0957046, L1+L2 0.0903784; cross-fit L1 0.0963543, L1+L2 0.0927368"
+    },
+    {
+     "did": 16,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.137, L1+L2 0.119775; cross-fit L1 0.141951, L1+L2 0.124433"
+    },
+    {
+     "did": 32,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0319215, L1+L2 0.0291551; cross-fit L1 0.0322424, L1+L2 0.0297633"
+    },
+    {
+     "did": 38,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.996228, L1+L2 0.996228; cross-fit L1 0.994558, L1+L2 0.994745"
+    },
+    {
+     "did": 44,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.987427, L1+L2 0.987397; cross-fit L1 0.987014, L1+L2 0.986881"
+    },
+    {
+     "did": 50,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.999957, L1+L2 0.999957; cross-fit L1 0.999935, L1+L2 0.999935"
+    },
+    {
+     "did": 54,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.404112, L1+L2 0.397964; cross-fit L1 0.406557, L1+L2 0.402312"
+    },
+    {
+     "did": 300,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.125437, L1+L2 0.124003; cross-fit L1 0.126053, L1+L2 0.12487"
+    },
+    {
+     "did": 458,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.016011, L1+L2 0.0133489; cross-fit L1 0.0163147, L1+L2 0.0180547"
+    },
+    {
+     "did": 469,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 1.7635, L1+L2 1.7635; cross-fit L1 1.78618, L1+L2 1.78634"
+    },
+    {
+     "did": 1049,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.936123, L1+L2 0.936123; cross-fit L1 0.93218, L1+L2 0.931397"
+    },
+    {
+     "did": 1053,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.746654, L1+L2 0.746323; cross-fit L1 0.745589, L1+L2 0.745505"
+    },
+    {
+     "did": 1063,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.853185, L1+L2 0.86013; cross-fit L1 0.842341, L1+L2 0.847273"
+    },
+    {
+     "did": 1462,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 1, L1+L2 1; cross-fit L1 0.999719, L1+L2 0.999719"
+    },
+    {
+     "did": 1468,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.207547, L1+L2 0.162286; cross-fit L1 0.211548, L1+L2 0.178006"
+    },
+    {
+     "did": 1485,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.9088, L1+L2 0.912726; cross-fit L1 0.906678, L1+L2 0.91062"
+    },
+    {
+     "did": 1487,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.929292, L1+L2 0.929641; cross-fit L1 0.926521, L1+L2 0.927146"
+    },
+    {
+     "did": 4534,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.995699, L1+L2 0.99569; cross-fit L1 0.995645, L1+L2 0.995614"
+    },
+    {
+     "did": 6332,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.897647, L1+L2 0.897267; cross-fit L1 0.888411, L1+L2 0.886576"
+    },
+    {
+     "did": 23381,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.638675, L1+L2 0.63775; cross-fit L1 0.611681, L1+L2 0.608303"
+    },
+    {
+     "did": 40499,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.0139643, L1+L2 0.0138812; cross-fit L1 0.0149996, L1+L2 0.0151715"
+    },
+    {
+     "did": 40966,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0315782, L1+L2 0.0145444; cross-fit L1 0.0345254, L1+L2 0.0153311"
+    },
+    {
+     "did": 40982,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.535981, L1+L2 0.535256; cross-fit L1 0.53946, L1+L2 0.540978"
+    },
+    {
+     "did": 40984,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.0773345, L1+L2 0.0769164; cross-fit L1 0.084509, L1+L2 0.0845812"
+    },
+    {
+     "did": 40994,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.962828, L1+L2 0.962626; cross-fit L1 0.953333, L1+L2 0.950101"
+    },
+    {
+     "did": 46911,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.86875, L1+L2 0.868801; cross-fit L1 0.867357, L1+L2 0.867313"
+    },
+    {
+     "did": 46919,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.78554, L1+L2 0.785517; cross-fit L1 0.784152, L1+L2 0.784152"
+    },
+    {
+     "did": 46924,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.749426, L1+L2 0.752955; cross-fit L1 0.744276, L1+L2 0.744207"
+    },
+    {
+     "did": 46927,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.814783, L1+L2 0.815106; cross-fit L1 0.80753, L1+L2 0.806676"
+    },
+    {
+     "did": 46932,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.797013, L1+L2 0.797011; cross-fit L1 0.796405, L1+L2 0.796319"
+    },
+    {
+     "did": 46935,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.807178, L1+L2 0.807178; cross-fit L1 0.805157, L1+L2 0.805103"
+    },
+    {
+     "did": 46947,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.93103, L1+L2 0.931049; cross-fit L1 0.930355, L1+L2 0.930445"
+    },
+    {
+     "did": 46950,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.958625, L1+L2 0.958625; cross-fit L1 0.955896, L1+L2 0.95578"
+    },
+    {
+     "did": 46956,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.743313, L1+L2 0.761722; cross-fit L1 0.730342, L1+L2 0.739607"
+    },
+    {
+     "did": 46960,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.548322, L1+L2 0.548491; cross-fit L1 0.549343, L1+L2 0.551656"
+    },
+    {
+     "did": 46962,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.951131, L1+L2 0.951167; cross-fit L1 0.943506, L1+L2 0.944052"
+    },
+    {
+     "did": 46963,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.281409, L1+L2 0.259742; cross-fit L1 0.287101, L1+L2 0.276135"
+    }
+   ],
+   "rows": [
+    {
+     "did": 6,
+     "name": "letter",
+     "group": "multiclass",
+     "n": 20000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.07220217780275791,
+     "vixana_core_v5_7_1": 0.07259892672135793,
+     "gain": 0.0054649419284499975,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 11,
+     "name": "balance-scale",
+     "group": "multiclass",
+     "n": 625,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.03689618941667501,
+     "vixana_core_v5_7_1": 0.03689618941667501,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 12,
+     "name": "mfeat-factors",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.05528652876650118,
+     "vixana_core_v5_7_1": 0.05528652876650118,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "group": "multiclass",
+     "n": 2000,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.04815203480389299,
+     "vixana_core_v5_7_1": 0.04865523248707599,
+     "gain": 0.010342108288490075,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "group": "multiclass",
+     "n": 10992,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.006389351740131676,
+     "vixana_core_v5_7_1": 0.006016469545962247,
+     "gain": -0.06197691043241079,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "group": "binary",
+     "n": 3772,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9975367562158418,
+     "vixana_core_v5_7_1": 0.9976467224562059,
+     "gain": -0.00011022563186830507,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "group": "binary",
+     "n": 4601,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9937371562775222,
+     "vixana_core_v5_7_1": 0.9939506623135159,
+     "gain": -0.000214805466799254,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "group": "binary",
+     "n": 958,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "group": "multiclass",
+     "n": 846,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.2782377731528424,
+     "vixana_core_v5_7_1": 0.2782377731528424,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 300,
+     "name": "isolet",
+     "group": "multiclass",
+     "n": 7797,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.1116457883879884,
+     "vixana_core_v5_7_1": 0.11151711028117638,
+     "gain": -0.0011538866680420516,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "group": "multiclass",
+     "n": 841,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.00038910313251626366,
+     "vixana_core_v5_7_1": 0.00038910313251626366,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "group": "multiclass",
+     "n": 797,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 1.7602782441636535,
+     "vixana_core_v5_7_1": 1.7610642904651794,
+     "gain": 0.0004463473058773274,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "group": "binary",
+     "n": 1458,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9746755051006232,
+     "vixana_core_v5_7_1": 0.9746755051006232,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "group": "binary",
+     "n": 10885,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.7890635570000106,
+     "vixana_core_v5_7_1": 0.7890270562802164,
+     "gain": 4.626041591817881e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "group": "binary",
+     "n": 522,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8382322713257965,
+     "vixana_core_v5_7_1": 0.8170606372045222,
+     "gain": 0.02591194968553448,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "group": "binary",
+     "n": 1372,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 1.0,
+     "vixana_core_v5_7_1": 1.0,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1468,
+     "name": "cnae-9",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.11787335815316445,
+     "vixana_core_v5_7_1": 0.1184398808213354,
+     "gain": 0.004783208698306098,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1485,
+     "name": "madelon",
+     "group": "binary",
+     "n": 2600,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9271878758208192,
+     "vixana_core_v5_7_1": 0.9244367343898,
+     "gain": 0.0029760191570439316,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "group": "binary",
+     "n": 2534,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9164522584333905,
+     "vixana_core_v5_7_1": 0.9148084619782733,
+     "gain": 0.0017968750000000465,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "group": "binary",
+     "n": 48842,
+     "metric": "roc_auc",
+     "fired": false,
+     "vixana_stack_la": 0.9266542333202631,
+     "vixana_core_v5_7_1": 0.9266542333202631,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 4534,
+     "name": "PhishingWebsites",
+     "group": "binary",
+     "n": 11055,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9980089026403526,
+     "vixana_core_v5_7_1": 0.9980089026403526,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8892965587044535,
+     "vixana_core_v5_7_1": 0.8892965587044535,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "group": "binary",
+     "n": 500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.590279823269514,
+     "vixana_core_v5_7_1": 0.5712812960235641,
+     "gain": 0.03325599381283824,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40499,
+     "name": "texture",
+     "group": "multiclass",
+     "n": 5500,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 9.426883328011366e-05,
+     "vixana_core_v5_7_1": 9.426883328011366e-05,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40966,
+     "name": "MiceProtein",
+     "group": "multiclass",
+     "n": 1080,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 7.303451481506209e-06,
+     "vixana_core_v5_7_1": 7.303451481506209e-06,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "group": "multiclass",
+     "n": 1941,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.462391533986874,
+     "vixana_core_v5_7_1": 0.45919937749768114,
+     "gain": -0.00695156972247632,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "group": "multiclass",
+     "n": 2310,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.05419665751258874,
+     "vixana_core_v5_7_1": 0.05419665751258874,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "group": "binary",
+     "n": 540,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.953125,
+     "vixana_core_v5_7_1": 0.9496951219512194,
+     "gain": 0.003611556982343605,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "group": "binary",
+     "n": 10000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8748991121872477,
+     "vixana_core_v5_7_1": 0.8748991121872477,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "group": "binary",
+     "n": 30000,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.7803753874138448,
+     "vixana_core_v5_7_1": 0.7804016832591709,
+     "gain": -3.369526987214811e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "group": "binary",
+     "n": 10999,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.7436805712639969,
+     "vixana_core_v5_7_1": 0.7452386426423308,
+     "gain": -0.0020907012722925023,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "group": "binary",
+     "n": 1500,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8214609800362977,
+     "vixana_core_v5_7_1": 0.823200241984271,
+     "gain": -0.0021128054381773127,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "group": "binary",
+     "n": 10459,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8056398610387813,
+     "vixana_core_v5_7_1": 0.8056375538079197,
+     "gain": 2.8638571410697744e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "group": "binary",
+     "n": 19158,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.7982056061492275,
+     "vixana_core_v5_7_1": 0.7982056061492275,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46939,
+     "name": "kddcup09_appetency",
+     "group": "binary",
+     "n": 50000,
+     "metric": "roc_auc",
+     "fired": false,
+     "vixana_stack_la": 0.8558371332958993,
+     "vixana_core_v5_7_1": 0.8558393957905258,
+     "gain": -2.6435971955313138e-06,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "group": "binary",
+     "n": 12330,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9335712190829993,
+     "vixana_core_v5_7_1": 0.9335712190829993,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "group": "binary",
+     "n": 5910,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.9791239014689846,
+     "vixana_core_v5_7_1": 0.9791239014689846,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "group": "multiclass",
+     "n": 78053,
+     "metric": "log_loss",
+     "fired": false,
+     "vixana_stack_la": 0.07128477399499936,
+     "vixana_core_v5_7_1": 0.07128477399499936,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "group": "binary",
+     "n": 2584,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.8265882096545714,
+     "vixana_core_v5_7_1": 0.8327775961643238,
+     "gain": -0.0074322202449489715,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46960,
+     "name": "students_dropout_and_academic_success",
+     "group": "multiclass",
+     "n": 4424,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.5470825438927147,
+     "vixana_core_v5_7_1": 0.5451910244147481,
+     "gain": -0.0034694618826440296,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46962,
+     "name": "taiwanese_bankruptcy_prediction",
+     "group": "binary",
+     "n": 6819,
+     "metric": "roc_auc",
+     "fired": true,
+     "vixana_stack_la": 0.935423412204234,
+     "vixana_core_v5_7_1": 0.935373599003736,
+     "gain": 5.325487115637287e-05,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "group": "multiclass",
+     "n": 1353,
+     "metric": "log_loss",
+     "fired": true,
+     "vixana_stack_la": 0.20613383848660394,
+     "vixana_core_v5_7_1": 0.2065352476728745,
+     "gain": 0.0019435384070924044,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    }
+   ]
+  },
+  "vixana_stack_la:regression": {
+   "stopped_at_stage_A": true,
+   "folds": [
+    0
+   ],
+   "firing_tasks": 12,
+   "won": 5,
+   "lost": 4,
+   "tied": 3,
+   "median_gain": 0.0,
+   "worst_gain": -0.08422857124785674,
+   "worst_rule_ok": false,
+   "wall_max_s": 222.31327762600267,
+   "wall_median_s": 130.84046870150632,
+   "time_rule": true,
+   "failures": {
+    "vixana_stack_la": 0,
+    "vixana_core_v5_7_1": 0
+   },
+   "limited_cells": [],
+   "unfinished_cells": [],
+   "untested": false,
+   "keep": false,
+   "s4_notes": [
+    {
+     "did": 44958,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 398.424, L1+L2 387.664; cross-fit L1 422.743, L1+L2 408.722"
+    },
+    {
+     "did": 44962,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 15.3251, L1+L2 15.3251; cross-fit L1 15.3798, L1+L2 15.3798"
+    },
+    {
+     "did": 44965,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 11.3092, L1+L2 11.1108; cross-fit L1 11.4079, L1+L2 11.1797"
+    },
+    {
+     "did": 44966,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.310784, L1+L2 0.310784; cross-fit L1 0.314206, L1+L2 0.314206"
+    },
+    {
+     "did": 44970,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 0.622933, L1+L2 0.622933; cross-fit L1 0.630466, L1+L2 0.631062"
+    },
+    {
+     "did": 44971,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.414024, L1+L2 0.392457; cross-fit L1 0.417171, L1+L2 0.393762"
+    },
+    {
+     "did": 44973,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.00337484, L1+L2 0.00330725; cross-fit L1 0.00337484, L1+L2 0.0033083"
+    },
+    {
+     "did": 44983,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 41807.5, L1+L2 41643.1; cross-fit L1 42042.9, L1+L2 41839.5"
+    },
+    {
+     "did": 44987,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 5.35581, L1+L2 5.31944; cross-fit L1 5.79861, L1+L2 5.77402"
+    },
+    {
+     "did": 44990,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 1548.16, L1+L2 1547.11; cross-fit L1 1553.48, L1+L2 1550.81"
+    },
+    {
+     "did": 44994,
+     "fold": 0,
+     "note": "l3: pick L1; Caruana OOF L1 1410.78, L1+L2 1409.26; cross-fit L1 1435.05, L1+L2 1435.88"
+    },
+    {
+     "did": 45402,
+     "fold": 0,
+     "note": "l3: pick L1+L2; Caruana OOF L1 0.0744241, L1+L2 0.0739382; cross-fit L1 0.0746676, L1+L2 0.074327"
+    }
+   ],
+   "rows": [
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "group": "regression",
+     "n": 2043,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 299.54443573050503,
+     "vixana_core_v5_7_1": 320.4871186131468,
+     "gain": 0.06534641071774624,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "group": "regression",
+     "n": 517,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 7.835433526011556,
+     "vixana_core_v5_7_1": 7.835433526011556,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "group": "regression",
+     "n": 45730,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_la": 2.3010371928024216,
+     "vixana_core_v5_7_1": 2.3010371928024216,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "group": "regression",
+     "n": 1059,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 10.839015853451944,
+     "vixana_core_v5_7_1": 11.22709326137739,
+     "gain": 0.0345661516200709,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "group": "regression",
+     "n": 1066,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 0.27808988764044945,
+     "vixana_core_v5_7_1": 0.27808988764044945,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "group": "regression",
+     "n": 908,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 0.6079607578256492,
+     "vixana_core_v5_7_1": 0.6075225952514589,
+     "gain": -0.0007212284409091176,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "group": "regression",
+     "n": 4898,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 0.3698714023270055,
+     "vixana_core_v5_7_1": 0.3668095529699939,
+     "gain": -0.008347245409014908,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44973,
+     "name": "grid_stability",
+     "group": "regression",
+     "n": 10000,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 0.00290036616079466,
+     "vixana_core_v5_7_1": 0.0029017157443167827,
+     "gain": 0.0004650984593394854,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "group": "regression",
+     "n": 72000,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_la": 32216.59415531943,
+     "vixana_core_v5_7_1": 32216.59415531943,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "group": "regression",
+     "n": 48933,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_la": 1.4379581903007401,
+     "vixana_core_v5_7_1": 1.4379581903007401,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44983,
+     "name": "miami_housing",
+     "group": "regression",
+     "n": 13932,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 39818.106551942794,
+     "vixana_core_v5_7_1": 39730.49234249173,
+     "gain": -0.0022052132829313517,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "group": "regression",
+     "n": 1156,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 5.146179911445125,
+     "vixana_core_v5_7_1": 5.255956868761885,
+     "gain": 0.020886198280888803,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "group": "regression",
+     "n": 10692,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 1771.4629042160475,
+     "vixana_core_v5_7_1": 1633.8463597000043,
+     "gain": -0.08422857124785674,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "group": "regression",
+     "n": 804,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 1508.6854797291699,
+     "vixana_core_v5_7_1": 1508.6854797291699,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "group": "regression",
+     "n": 3107,
+     "metric": "mae",
+     "fired": true,
+     "vixana_stack_la": 0.07627365019375534,
+     "vixana_core_v5_7_1": 0.07749302752648843,
+     "gain": 0.015735316733060674,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "group": "regression",
+     "n": 45451,
+     "metric": "mae",
+     "fired": false,
+     "vixana_stack_la": 5.800013200448816,
+     "vixana_core_v5_7_1": 5.800013200448816,
+     "gain": 0.0,
+     "folds": 1,
+     "rsfc_test_key_seen_share": null
+    }
+   ]
+  }
+ },
+ "kept": []
+}

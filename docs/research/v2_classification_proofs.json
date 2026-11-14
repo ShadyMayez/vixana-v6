@@ -1,0 +1,50 @@
+{
+ "a_oom_cap_600MB_lightautoml_46955": [
+  {
+   "cgroup_kill_record": {
+    "low": 0,
+    "high": 0,
+    "max": 5615,
+    "oom": 1,
+    "oom_kill": 1,
+    "oom_group_kill": 0,
+    "sock_throttled": 0,
+    "memory_peak_bytes": 629145600
+   },
+   "kill_record_missing": false,
+   "oom_kill": 1,
+   "log_oom": [],
+   "machine_limited": true,
+   "h2o_heap_oom": false,
+   "memory_peak_bytes": 629145600,
+   "cap_mb": 600,
+   "runner_fault": false,
+   "innermost_frame": null
+  },
+  "FAILED"
+ ],
+ "b_injected_wrong_class_label_flaml280_1063": [
+  {
+   "cgroup_kill_record": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0,
+    "memory_peak_bytes": 151035904
+   },
+   "kill_record_missing": false,
+   "oom_kill": 0,
+   "log_oom": [],
+   "machine_limited": false,
+   "h2o_heap_oom": false,
+   "memory_peak_bytes": 151035904,
+   "cap_mb": 6144,
+   "runner_fault": true,
+   "innermost_frame": "/home/shady/Vixana-V6-automl/.claude/worktrees/vixana-v6-ml-handoff-8698ec/tools/research/systems.py"
+  },
+  "FAILED"
+ ]
+}

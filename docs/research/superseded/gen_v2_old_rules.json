@@ -1,0 +1,193 @@
+{
+ "schema": "vixana.research.generality-set/1",
+ "label": "gen_v2",
+ "status": "SELECTED_BEFORE_ANY_RUN",
+ "written": "2026-11-04T20:10+0200",
+ "seed": 20261106,
+ "quota": {
+  "multiclass": 10
+ },
+ "got": {
+  "multiclass": 10
+ },
+ "rule": {
+  "rows": [
+   1000,
+   60000
+  ],
+  "features": [
+   2,
+   200
+  ],
+  "max_cells": 5000000,
+  "max_scan": 600
+ },
+ "pool": {
+  "listed": 7096,
+  "eligible_families": 24,
+  "scanned": 10,
+  "rejected": 0
+ },
+ "tasks": [
+  {
+   "did": 184,
+   "name": "kropt",
+   "n": 28056,
+   "p": 6,
+   "k": 18,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "game",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 1527,
+   "name": "volcanoes-a1",
+   "n": 3252,
+   "p": 3,
+   "k": 5,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Class",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46481,
+   "name": "Financial-Risk-Assessment",
+   "n": 15000,
+   "p": 19,
+   "k": 3,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "risk_rating",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 40474,
+   "name": "thyroid-allbp",
+   "n": 2800,
+   "p": 26,
+   "k": 5,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Class",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46597,
+   "name": "Estimation_of_Obesity_Levels",
+   "n": 2111,
+   "p": 16,
+   "k": 7,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "NObeyesdad",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46528,
+   "name": "EDA-Home-Mortgage-NY-Sampled",
+   "n": 43965,
+   "p": 29,
+   "k": 6,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "action_taken",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 1548,
+   "name": "autoUniv-au4-2500",
+   "n": 2500,
+   "p": 100,
+   "k": 3,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Class",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46737,
+   "name": "agriculture_dataset_karnataka",
+   "n": 3158,
+   "p": 11,
+   "k": 13,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "Crops",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 40997,
+   "name": "jungle_chess_2pcs_endgame_panther_lion",
+   "n": 4704,
+   "p": 46,
+   "k": 3,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "class",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  },
+  {
+   "did": 46652,
+   "name": "news_channel",
+   "n": 20284,
+   "p": 17,
+   "k": 6,
+   "group": "multiclass",
+   "metric": "log_loss",
+   "target": "channel",
+   "traits": [
+    "multiclass"
+   ],
+   "counted_for": [
+    "multiclass"
+   ]
+  }
+ ]
+}

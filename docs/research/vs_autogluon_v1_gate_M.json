@@ -1,0 +1,602 @@
+{
+ "stage": "M",
+ "pairs": [
+  {
+   "pair": "GPU: G1.1 vs AutoGluon best_quality",
+   "a": "vixana_g1_1",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 17,
+   "lost": 1,
+   "tied": 2,
+   "median": 0.025415288715166885,
+   "mean": 0.11033336275840333,
+   "wilcoxon_p": 0.00104522705078125,
+   "failures": {
+    "vixana_g1_1": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 1496,
+     "name": "ringnorm",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9983709666815203,
+     "autogluon163": 0.9979521419718366,
+     "vixana_better": 0.00041968416326672385
+    },
+    {
+     "did": 40706,
+     "name": "parity5_plus_5",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 40910,
+     "name": "Speech",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.830005346328802,
+     "autogluon163": 0.755000073684152,
+     "vixana_better": 0.09934472228413024
+    },
+    {
+     "did": 46951,
+     "name": "Pumpkin_Seeds",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9671794871794872,
+     "autogluon163": 0.9635897435897435,
+     "vixana_better": 0.003725385843533943
+    },
+    {
+     "did": 40680,
+     "name": "mofn-3-7-10",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1547,
+     "name": "autoUniv-au1-1000",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.7538926310926312,
+     "autogluon163": 0.749967937167937,
+     "vixana_better": 0.005233148952360279
+    },
+    {
+     "did": 1460,
+     "name": "banana",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9670655664520961,
+     "autogluon163": 0.9667487507380366,
+     "vixana_better": 0.00032771256628740425
+    },
+    {
+     "did": 43097,
+     "name": "students_scores",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9652777777777778,
+     "autogluon163": 0.9594017094017094,
+     "vixana_better": 0.006124721603563452
+    },
+    {
+     "did": 40677,
+     "name": "led24",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.7558453860729801,
+     "autogluon163": 0.7997778836022548,
+     "vixana_better": 0.05493087322119942
+    },
+    {
+     "did": 46372,
+     "name": "Multiclass_Classification_for_Corporate_Credit_Ratings",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.4543621455793511,
+     "autogluon163": 0.48485665125904437,
+     "vixana_better": 0.0628938586291579
+    },
+    {
+     "did": 46944,
+     "name": "Mobile_Price",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.04512828783563231,
+     "autogluon163": 0.1059925870171835,
+     "vixana_better": 0.5742316599148947
+    },
+    {
+     "did": 45968,
+     "name": "BraidFlowSessionLevel",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 2.1114536904333877e-15,
+     "autogluon163": 9.494107379313195e-07,
+     "vixana_better": 0.9999999977760378
+    },
+    {
+     "did": 41082,
+     "name": "USPS",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.11093894440710739,
+     "autogluon163": 0.07621186878360127,
+     "vixana_better": -0.4556649269697274
+    },
+    {
+     "did": 46720,
+     "name": "OSMI_Mental_Health_in_Tech_Survey",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.9093475898524964,
+     "autogluon163": 0.9259922509552228,
+     "vixana_better": 0.01797494642698819
+    },
+    {
+     "did": 46265,
+     "name": "mabbob_ela_as_2d_regression_DiagonalCMA",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.1450343868692603,
+     "autogluon163": 0.16410520333196546,
+     "vixana_better": 0.11621091882216043
+    },
+    {
+     "did": 405,
+     "name": "mtp",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.07955093833048131,
+     "autogluon163": 0.08425261695629649,
+     "vixana_better": 0.05580454110112725
+    },
+    {
+     "did": 227,
+     "name": "cpu_small",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 1.535997200631347,
+     "autogluon163": 1.7490794090644328,
+     "vixana_better": 0.12182534842546783
+    },
+    {
+     "did": 558,
+     "name": "bank32nh",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.04856197217502275,
+     "autogluon163": 0.0502117095769295,
+     "vixana_better": 0.032855631003345584
+    },
+    {
+     "did": 46149,
+     "name": "dataFTR",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 691.4959624178967,
+     "autogluon163": 697.1031577914368,
+     "vixana_better": 0.008043566165020423
+    },
+    {
+     "did": 43180,
+     "name": "IEEE80211aa-GATS",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.006287095673623636,
+     "autogluon163": 0.012634469522974178,
+     "vixana_better": 0.5023854652392528
+    }
+   ]
+  },
+  {
+   "pair": "GPU: G1.1 vs AutoGluon extreme_quality",
+   "a": "vixana_g1_1",
+   "b": "autogluon163gpu",
+   "tasks": 20,
+   "won": 13,
+   "lost": 5,
+   "tied": 2,
+   "median": 0.035059623165257944,
+   "mean": 0.12419808107078105,
+   "wilcoxon_p": 0.00104522705078125,
+   "failures": {
+    "vixana_g1_1": 0,
+    "autogluon163gpu": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 1496,
+     "name": "ringnorm",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9983709666815203,
+     "autogluon163gpu": 0.9985073282149056,
+     "vixana_better": -0.00013656538067592078
+    },
+    {
+     "did": 40706,
+     "name": "parity5_plus_5",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 40910,
+     "name": "Speech",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.830005346328802,
+     "autogluon163gpu": 0.7350233337174572,
+     "vixana_better": 0.12922312565366234
+    },
+    {
+     "did": 46951,
+     "name": "Pumpkin_Seeds",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9671794871794872,
+     "autogluon163gpu": 0.9681410256410256,
+     "vixana_better": -0.0009931801628814286
+    },
+    {
+     "did": 40680,
+     "name": "mofn-3-7-10",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 1.0,
+     "autogluon163gpu": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1547,
+     "name": "autoUniv-au1-1000",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.7538926310926312,
+     "autogluon163gpu": 0.7483214599214599,
+     "vixana_better": 0.0074448902905389774
+    },
+    {
+     "did": 1460,
+     "name": "banana",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9670655664520961,
+     "autogluon163gpu": 0.9672431752614931,
+     "vixana_better": -0.00018362374006823394
+    },
+    {
+     "did": 43097,
+     "name": "students_scores",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_g1_1": 0.9652777777777778,
+     "autogluon163gpu": 0.9670138888888888,
+     "vixana_better": -0.0017953321364451787
+    },
+    {
+     "did": 40677,
+     "name": "led24",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.7558453860729801,
+     "autogluon163gpu": 0.7636813719736905,
+     "vixana_better": 0.010260805341445838
+    },
+    {
+     "did": 46372,
+     "name": "Multiclass_Classification_for_Corporate_Credit_Ratings",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.4543621455793511,
+     "autogluon163gpu": 0.49597561719593863,
+     "vixana_better": 0.08390225279995533
+    },
+    {
+     "did": 46944,
+     "name": "Mobile_Price",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.04512828783563231,
+     "autogluon163gpu": 0.047990255353779356,
+     "vixana_better": 0.05963643029296069
+    },
+    {
+     "did": 45968,
+     "name": "BraidFlowSessionLevel",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 2.1114536904333877e-15,
+     "autogluon163gpu": 1.909661910819242e-06,
+     "vixana_better": 0.9999999988943311
+    },
+    {
+     "did": 41082,
+     "name": "USPS",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.11093894440710739,
+     "autogluon163gpu": 0.38527813034900255,
+     "vixana_better": 0.7120549139225374
+    },
+    {
+     "did": 46720,
+     "name": "OSMI_Mental_Health_in_Tech_Survey",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_g1_1": 0.9093475898524964,
+     "autogluon163gpu": 0.9056178676414799,
+     "vixana_better": -0.004118428251343941
+    },
+    {
+     "did": 46265,
+     "name": "mabbob_ela_as_2d_regression_DiagonalCMA",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.1450343868692603,
+     "autogluon163gpu": 0.15321511724569384,
+     "vixana_better": 0.05339375463398322
+    },
+    {
+     "did": 405,
+     "name": "mtp",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.07955093833048131,
+     "autogluon163gpu": 0.09449916989817315,
+     "vixana_better": 0.1581837341407252
+    },
+    {
+     "did": 227,
+     "name": "cpu_small",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 1.535997200631347,
+     "autogluon163gpu": 1.7290062738832646,
+     "vixana_better": 0.11163005951298752
+    },
+    {
+     "did": 558,
+     "name": "bank32nh",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.04856197217502275,
+     "autogluon163gpu": 0.05085648500041812,
+     "vixana_better": 0.045117408829503346
+    },
+    {
+     "did": 46149,
+     "name": "dataFTR",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 691.4959624178967,
+     "autogluon163gpu": 709.2279647435898,
+     "vixana_better": 0.025001837501012546
+    },
+    {
+     "did": 43180,
+     "name": "IEEE80211aa-GATS",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_g1_1": 0.006287095673623636,
+     "autogluon163gpu": 0.006949674432078029,
+     "vixana_better": 0.09533953927339217
+    }
+   ]
+  },
+  {
+   "pair": "CPU: V5.7.1 vs AutoGluon best_quality",
+   "a": "vixana_core_v5_7_1",
+   "b": "autogluon163",
+   "tasks": 20,
+   "won": 12,
+   "lost": 6,
+   "tied": 2,
+   "median": 0.005387652592064973,
+   "mean": 0.07143794126342867,
+   "wilcoxon_p": 0.0987396240234375,
+   "failures": {
+    "vixana_core_v5_7_1": 0,
+    "autogluon163": 0
+   },
+   "gate": "PASS",
+   "rows": [
+    {
+     "did": 1496,
+     "name": "ringnorm",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9984269723113036,
+     "autogluon163": 0.9979521419718366,
+     "vixana_better": 0.00047580471998270185
+    },
+    {
+     "did": 40706,
+     "name": "parity5_plus_5",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 40910,
+     "name": "Speech",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.8500543209232312,
+     "autogluon163": 0.755000073684152,
+     "vixana_better": 0.12589965293015895
+    },
+    {
+     "did": 46951,
+     "name": "Pumpkin_Seeds",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9682051282051282,
+     "autogluon163": 0.9635897435897435,
+     "vixana_better": 0.0047897817988292405
+    },
+    {
+     "did": 40680,
+     "name": "mofn-3-7-10",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 1.0,
+     "autogluon163": 1.0,
+     "vixana_better": 0.0
+    },
+    {
+     "did": 1547,
+     "name": "autoUniv-au1-1000",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.748508292908293,
+     "autogluon163": 0.749967937167937,
+     "vixana_better": -0.001946275550333432
+    },
+    {
+     "did": 1460,
+     "name": "banana",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9666047435952824,
+     "autogluon163": 0.9667487507380366,
+     "vixana_better": -0.00014896025740324028
+    },
+    {
+     "did": 43097,
+     "name": "students_scores",
+     "group": "binary",
+     "metric": "roc_auc",
+     "vixana_core_v5_7_1": 0.9651442307692308,
+     "autogluon163": 0.9594017094017094,
+     "vixana_better": 0.005985523385300705
+    },
+    {
+     "did": 40677,
+     "name": "led24",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.7608742965366996,
+     "autogluon163": 0.7997778836022548,
+     "vixana_better": 0.04864298933890338
+    },
+    {
+     "did": 46372,
+     "name": "Multiclass_Classification_for_Corporate_Credit_Ratings",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.4685513341373872,
+     "autogluon163": 0.48485665125904437,
+     "vixana_better": 0.03362915014018386
+    },
+    {
+     "did": 46944,
+     "name": "Mobile_Price",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.05421818696588115,
+     "autogluon163": 0.1059925870171835,
+     "vixana_better": 0.48847189702906957
+    },
+    {
+     "did": 45968,
+     "name": "BraidFlowSessionLevel",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 1.6263893832649284e-07,
+     "autogluon163": 9.494107379313195e-07,
+     "vixana_better": 0.8286948611084087
+    },
+    {
+     "did": 41082,
+     "name": "USPS",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.08497123167332514,
+     "autogluon163": 0.07621186878360127,
+     "vixana_better": -0.11493436691069106
+    },
+    {
+     "did": 46720,
+     "name": "OSMI_Mental_Health_in_Tech_Survey",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "vixana_core_v5_7_1": 0.9336155664164058,
+     "autogluon163": 0.9259922509552228,
+     "vixana_better": -0.008232590989092016
+    },
+    {
+     "did": 46265,
+     "name": "mabbob_ela_as_2d_regression_DiagonalCMA",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.1596529121007143,
+     "autogluon163": 0.16410520333196546,
+     "vixana_better": 0.02713071335248703
+    },
+    {
+     "did": 405,
+     "name": "mtp",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.08503208163242636,
+     "autogluon163": 0.08425261695629649,
+     "vixana_better": -0.009251518876074696
+    },
+    {
+     "did": 227,
+     "name": "cpu_small",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 1.7324151007077837,
+     "autogluon163": 1.7490794090644328,
+     "vixana_better": 0.009527473864415744
+    },
+    {
+     "did": 558,
+     "name": "bank32nh",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.04883552406364882,
+     "autogluon163": 0.0502117095769295,
+     "vixana_better": 0.02740766097940201
+    },
+    {
+     "did": 46149,
+     "name": "dataFTR",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 692.1441748766521,
+     "autogluon163": 697.1031577914368,
+     "vixana_better": 0.007113700259938322
+    },
+    {
+     "did": 43180,
+     "name": "IEEE80211aa-GATS",
+     "group": "regression",
+     "metric": "mae",
+     "vixana_core_v5_7_1": 0.013196661357291278,
+     "autogluon163": 0.012634469522974178,
+     "vixana_better": -0.04449667105491255
+    }
+   ]
+  }
+ ]
+}

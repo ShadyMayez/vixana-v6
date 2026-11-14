@@ -1,0 +1,64 @@
+{
+ "_design": "RESEARCH_ONLY beyondarena_v1 (2026-11-01): 5-minute budget for every system, 2 CPUs and 4 GiB per cell, CPU only. Vixana = frozen Core V5.5.1; AutoGluon 1.6.3 best_quality with the same settings as all corpus_v1 comparisons; FLAML 2.7.0, H2O 3.46.0.12, LightAutoML 0.4.2 and mljar-supervised 1.3.2 (Compete) with their defaults, each optimising the protocol metric.",
+ "framework_budget": 300,
+ "vixana_core_v5_5_1": {
+  "core_v5_5_1": {
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": true
+   }
+  }
+ },
+ "autogluon163": {
+  "ag_dynamic_stacking": false
+ },
+ "flaml270": {},
+ "h2o": {
+  "h2o_heap_mb": 2560
+ },
+ "lightautoml": {},
+ "mljar": {
+  "mljar_mode": "Compete"
+ }
+}

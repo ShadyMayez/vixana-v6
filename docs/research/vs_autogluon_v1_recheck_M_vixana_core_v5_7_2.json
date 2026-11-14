@@ -1,0 +1,32 @@
+{
+ "stage": "M",
+ "new": "vixana_core_v5_7_2",
+ "old": "vixana_core_v5_7_1",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 41082,
+   "name": "USPS",
+   "metric": "log_loss",
+   "vixana_core_v5_7_2": 0.08550036558387397,
+   "vixana_core_v5_7_1": 0.08497123167332514,
+   "autogluon163": 0.07621186878360127,
+   "new_vs_ref": -0.12187730006525356,
+   "old_vs_ref": -0.11493436691069106,
+   "new_vs_old": -0.006227212435652405
+  },
+  {
+   "did": 46720,
+   "name": "OSMI_Mental_Health_in_Tech_Survey",
+   "metric": "log_loss",
+   "vixana_core_v5_7_2": 0.9313659040606576,
+   "vixana_core_v5_7_1": 0.9336155664164058,
+   "autogluon163": 0.9259922509552228,
+   "new_vs_ref": -0.005803129669704605,
+   "old_vs_ref": -0.008232590989092016,
+   "new_vs_old": 0.0024096238716148537
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "name": "VIXANA Core V5.2",
+ "identity": "V6_CORE_V5_2_RESEARCH_CANDIDATE/1",
+ "frozen_on": "2026-10-31",
+ "foundation": "VIXANA Core V5.1 (core_v5_1_freeze.json)",
+ "system": "vixana_core_v5_2",
+ "design_receipt_key": "vixana_core_v5_2@final",
+ "confirmation_system_key": "vixana_core_v5_2@frozen",
+ "config": {
+  "portfolio_file": "docs/research/v5_2_portfolio.json",
+  "lodo": false,
+  "surrogate_candidates": true,
+  "hgb_target_encoding": true
+ },
+ "config_note": "All other CoreV52Config fields at code defaults = frozen V5.1 (fair_share_capped first pass, extra_seeds 2, repeat_cv True, log_target True, cv_folds 5, cv_max_rows 30000, ensemble_rounds 25, refit, calibrate, cv_fraction 0.7, fit_cap_fraction 0.2); surrogate_loss False, small_data_cv_repeats 2, feature_prep False. Design runs used lodo=True (leave-one-dataset-out portfolios); the frozen system uses the final portfolio.",
+ "components": [
+  "fair-share CV schedule with capped warm-start chunked growth (E1')",
+  "second 5-fold CV repetition when budget allows (E5b)",
+  "Caruana ensemble selection on OOF predictions",
+  "conditional full-data refit, 2 extra refit seeds averaged per member (E5)",
+  "temperature scaling for log-loss tasks",
+  "log target for positive regression targets with skew > 1 (E7)",
+  "B: learned portfolio of 12 configurations after the first pass, adds a Random Forest family (v5_2_portfolio.json final)",
+  "A': squared-error variants of LightGBM/CatBoost/HGB as extra candidates for MAE regression; ensemble selection decides",
+  "F': out-of-fold target encoding for HGB on categoricals with >255 levels"
+ ],
+ "portfolio_final": [
+  "lightgbm#p12",
+  "catboost#p04",
+  "extra_trees#p11",
+  "hist_gradient_boosting#p07",
+  "hist_gradient_boosting#p13",
+  "lightgbm#p06",
+  "lightgbm#p10",
+  "catboost#p09",
+  "catboost#p15",
+  "hist_gradient_boosting#p02",
+  "catboost#p06",
+  "lightgbm#p05"
+ ],
+ "source_sha256": {
+  "backend/automl/v6/research_core_v5_2.py": "441fa1802518327a5257d3911701ddd4642502382086601a7af3003b5cb4509a",
+  "backend/automl/v6/research_core_v5_1.py": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+  "backend/automl/v6/research_core_v5.py": "4049011235cb3ba293341afa2f7b2a67c370ed5e5e08f9a9797038d638faf26b",
+  "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+  "backend/automl/v6/research_core_v2.py": "811c27f4531a0a9f94bd84305fb1cebb8631ba5be6f816abd77468d64e821051",
+  "tools/research/portfolio.py": "caa9d07fb8f355c94e5f683e1b65675a7ff1c930d90c6d4c1fee80d16c8d4a84",
+  "tools/research/corpus.py": "0b9d452300dc7ae9348ee7d7b4194cb683e9f1f3da9660033edb4e1487d4145b",
+  "tools/research/systems.py": "294a64f2a447503becbd3753fd8b97fd5e5f48aa492821ac028594150032aa9a",
+  "tools/research/run_fold.py": "b218b6b7a7496caec60f94f187afff2a699597791d3738b628921ca27dc773de",
+  "tools/research/dev_suite.py": "a331951d2455be403a32e30d98d2f4a24c42783c7df2b21caaabde99575cc7d7",
+  "docs/research/v5_2_portfolio.json": "d6f7ee4520a93d0ff90fb17dd7e111ee1af59265a560232b0a5bee9703acb8f2",
+  "docs/research/corpus_v1.json": "30e182b26c29f6cee1ee0a6be72e0b43ddb2aa8a3d7586a0626d783339b36cb4",
+  "docs/research/corpus_options.json": "a67fe51d55fe009fcd63436b50b9fcd3fe5d7006fece8cf29591aab8ceb737dd",
+  "docs/research/v5_2_preregistration.md": "67785013da377f93a706245182d0571e3dd001f0d919df61d9cafa265a8a2595"
+ },
+ "library_versions": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.8.0",
+  "pandas": "2.3.3",
+  "catboost": "1.2.10",
+  "lightgbm": "4.6.0",
+  "xgboost": "3.3.0",
+  "flaml": "2.6.0",
+  "autogluon.tabular": "1.4.0 (artifacts/venvs/autogluon, comparator only)",
+  "python": "3.14.8"
+ },
+ "platform": "Linux-7.2.10-200.fc44.x86_64-x86_64-with-glibc2.43",
+ "git_head": "143bd56d867a2c8335bab45229f84887202c62e8 (V5.2 sources untracked; hashes above)",
+ "design_suite": {
+  "label": "corpus_v1_design",
+  "datasets": 58,
+  "groups": {
+   "regression": 16,
+   "binary": 25,
+   "multiclass": 17
+  },
+  "folds": "seeded 3-fold, FOLD_SEED 20261029"
+ },
+ "confirmation_suite": {
+  "label": "corpus_v1_confirmation",
+  "datasets": 57,
+  "groups": {
+   "regression": 16,
+   "binary": 25,
+   "multiclass": 16
+  },
+  "sealed_until": "this file exists",
+  "systems": [
+   "vixana_core_v5_1@frozen",
+   "vixana_core_v5_2@frozen",
+   "autogluon",
+   "flaml"
+  ]
+ },
+ "resources": {
+  "cpus": 2,
+  "memory_mb": 4096,
+  "swap": 0,
+  "network": "none",
+  "budget_seconds": 120,
+  "strict_wall_limit_seconds": 132,
+  "hard_ceiling_seconds": 1800
+ },
+ "b0_budgets_seconds": {
+  "credit-g": 60,
+  "california_housing": 120,
+  "covertype": 900
+ },
+ "candidates": {
+  "A": "rejected",
+  "A'": "retained",
+  "B": "retained",
+  "C": "rejected",
+  "F": "rejected",
+  "F'": "retained",
+  "record": "v5_2_preregistration.md amendments 1-4"
+ },
+ "design_result_vs_v5_1": {
+  "better": "38/56 affected",
+  "median_rel": 0.00066,
+  "regression": "12/16, median +0.57%, p=0.013",
+  "binary": "15/25, median +0.008%",
+  "multiclass": "11/17, median +0.12%",
+  "classification_p": 0.034,
+  "wall_mean_s": [
+   93,
+   114
+  ],
+  "failed_or_over": 0
+ },
+ "tests": {
+  "command": "PYTHONPATH=$PWD python3 -m pytest -q tests/v6/test_research_core.py",
+  "result": "34 passed, 2 warnings in 309.83s",
+  "run_on": "2026-10-31, frozen source"
+ },
+ "limitations": [
+  "design gains are measured on the split that chose them (portfolio LODO limits but does not remove this)",
+  "run-to-run variation from budget timing is several percent on some datasets",
+  "confirmation split not yet run at freeze time",
+  "not production qualified; no Gate 6 claim"
+ ]
+}

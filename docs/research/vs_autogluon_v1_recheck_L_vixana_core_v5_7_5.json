@@ -1,0 +1,32 @@
+{
+ "stage": "L",
+ "new": "vixana_core_v5_7_5",
+ "old": "vixana_core_v5_7_3",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 46760,
+   "name": "Indicators_of_Anxiety_or_Depression",
+   "metric": "log_loss",
+   "vixana_core_v5_7_5": 0.08267890166982082,
+   "vixana_core_v5_7_3": 0.135312276115524,
+   "autogluon163": 0.11226427704362195,
+   "new_vs_ref": 0.263533299753984,
+   "old_vs_ref": -0.20530127373417634,
+   "new_vs_old": 0.3889770829127653
+  },
+  {
+   "did": 46656,
+   "name": "ae_price_prediction",
+   "metric": "mae",
+   "vixana_core_v5_7_5": 0.5063790681336074,
+   "vixana_core_v5_7_3": 0.5187867685483842,
+   "autogluon163": 0.44497810172561963,
+   "new_vs_ref": -0.1379864900539501,
+   "old_vs_ref": -0.16587033504915297,
+   "new_vs_old": 0.023916763431524556
+  }
+ ]
+}

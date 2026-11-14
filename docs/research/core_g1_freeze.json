@@ -1,0 +1,103 @@
+{
+ "schema": "vixana.research.core-freeze/1",
+ "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+ "identity": "VIXANA_G1/1 (V5.7 + GPU lane, Kumo-Tabular only)",
+ "frozen": "2026-11-03T15:20+0200",
+ "decision": "g1_dev_v1 (13 dev datasets x 2 folds, 600 s, 2 CPUs, GTX 1650 4 GB): Kumo-only vs GPU off won 20 of 26, median +1.02%, mean +6.40%, Wilcoxon p<0.001; all three FMs vs off 19 of 26, p=0.003; all three vs Kumo-only 15-11, p=0.42 (tie). Owner chose Kumo-only as G1's GPU member (2026-11-03).",
+ "options_key": "vixana_g1",
+ "options": {
+  "core_g1": {
+   "prep": {
+    "text": true,
+    "dates": true,
+    "clean": true,
+    "numtext_min_unique": 10,
+    "text_fit_rows": 10000,
+    "text_folds": 3,
+    "text_max_iter": 300,
+    "text_char_min": 3,
+    "fast_dates": true,
+    "text_char_max_rows": 20000
+   },
+   "regression": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "snap_lattice": true
+   },
+   "classification": {
+    "portfolio_file": "docs/research/v5_2_portfolio.json",
+    "lodo": false,
+    "surrogate_candidates": true,
+    "hgb_target_encoding": true,
+    "stack": true,
+    "focus": true,
+    "knn": true,
+    "xgboost": true,
+    "neural": true,
+    "deep_bag": true,
+    "soft_budget_factor": 1.2,
+    "screen": true,
+    "focus_cv_max_rows": 30000,
+    "neural_bag_only": true,
+    "stack_lightgbm_min_rows": 5000,
+    "screen_surrogates": true,
+    "l2": true,
+    "lgb_xt": true,
+    "bag_only": true,
+    "repeat_cv": false,
+    "l1_fraction": 0.6,
+    "l2_end": 0.97,
+    "screen_fraction": 0.15,
+    "neural_priority": 0.5,
+    "icl": false
+   },
+   "prep_regression": {
+    "text": false
+   },
+   "gpu": {
+    "gpu_members": [
+     "kumo"
+    ]
+   }
+  }
+ },
+ "gpu_member": {
+  "kumo": "nvidia/Kumo-Tabular via structured-data-models; size by GPU memory in the worker (<6 GB small/context 8000, <16 GB medium/20000, else large/50000); licence OpenMDW-1.1"
+ },
+ "sources_sha256": {
+  "backend/automl/v6/research_core_g1_classification.py": "c33923100663dd1ee8cd2ac60970e2f3ea92464c95d66cc10cbdbcf60bc7f775",
+  "backend/automl/v6/research_core_g1_regression.py": "bdf04714bc973a67f3a984577a2b45843a966807c5f98660a0ab66d2861aa250",
+  "backend/automl/v6/research_gpu_lane.py": "145dc9e2ee6846e84a1447da8bd16ad9183cd82602cd9f1c0b22435bef39d325",
+  "backend/automl/v6/research_core_v5_7.py": "e7e833e95e939808e3bc94f48125c53206433e009493a32b80ba9a2737f9a95c",
+  "backend/automl/v6/research_core_v5_5_1.py": "bc09df596a11d03c19d04c2be1c1e82f83727aa01b7f6650b2f3dc2451a26989",
+  "backend/automl/v6/research_prep_v5_6.py": "61eee64fe8afed9e39eccb77f04c2b4a61a6a25f8d0f72fbd0b63b41bc890cdd",
+  "tools/research/systems.py": "54c672f1fc793b16e63c09940119044399c14b4cc28dcd194033ba4d6134b477"
+ },
+ "venv": "artifacts/venvs/gpu",
+ "library_versions": {
+  "torch": "2.13.0+cu126",
+  "numpy": "2.4.6",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.8.0",
+  "lightgbm": "4.6.0",
+  "catboost": "1.2.10",
+  "xgboost": "3.3.0",
+  "structured-data-models": "0.2.1",
+  "tabicl": "2.2.0",
+  "tabdpt": "1.3.2"
+ }
+}

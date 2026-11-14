@@ -1,0 +1,32 @@
+{
+ "stage": "S",
+ "new": "vixana_core_v5_7_2@rep5",
+ "old": "vixana_core_v5_7_1",
+ "ref": "autogluon163",
+ "post_hoc": true,
+ "verdict": "FAIL",
+ "rows": [
+  {
+   "did": 49,
+   "name": "heart-c",
+   "metric": "roc_auc",
+   "vixana_core_v5_7_2@rep5": 0.933982683982684,
+   "vixana_core_v5_7_1": 0.9296536796536796,
+   "autogluon163": 0.9498556998557,
+   "new_vs_ref": -0.01671097607292068,
+   "old_vs_ref": -0.021268515001899108,
+   "new_vs_old": 0.004656577415599616
+  },
+  {
+   "did": 1499,
+   "name": "seeds",
+   "metric": "log_loss",
+   "vixana_core_v5_7_2@rep5": 0.13488308187116127,
+   "vixana_core_v5_7_1": 0.14186338458754352,
+   "autogluon163": 0.1060584325005161,
+   "new_vs_ref": -0.2717808352532922,
+   "old_vs_ref": -0.3375964668047795,
+   "new_vs_old": 0.0492043999702737
+  }
+ ]
+}

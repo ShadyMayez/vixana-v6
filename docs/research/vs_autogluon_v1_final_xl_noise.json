@@ -1,0 +1,24 @@
+[
+ {
+  "pair": "GPU: G-final vs AutoGluon best (raw strings)",
+  "did": 43429,
+  "name": "CERN-Electron-Collision-Data",
+  "loss_pct": -10.998,
+  "noise": {
+   "lo": -0.1510516592055649,
+   "hi": -0.07003670329058397,
+   "ahead": 0.0
+  }
+ },
+ {
+  "pair": "CPU: V5.7.1 vs AutoGluon best (raw strings)",
+  "did": 43429,
+  "name": "CERN-Electron-Collision-Data",
+  "loss_pct": -191.397,
+  "noise": {
+   "lo": -2.0251413324723586,
+   "hi": -1.8053949002268403,
+   "ahead": 0.0
+  }
+ }
+]

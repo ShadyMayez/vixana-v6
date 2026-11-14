@@ -1,0 +1,11 @@
+{
+ "head": "fb5060400221a88e15a3939792326f7cd85fc0ee",
+ "trees": {
+  "backend": "2d1d719d7bde3256a9e41ea77f9f2e8237c15d0a",
+  "tools": "6414580bb50051f0606397d78fb191c04c3c8bb5"
+ },
+ "backend_automl_tree": "265377f63ec53ccfa0f647da5cd98787e63aec0b",
+ "dirty": false,
+ "registered": "2026-11-12T07:34:20+0200",
+ "rule": "every v2 cell runs on these backend/ and tools/ trees, clean"
+}
