@@ -81,3 +81,27 @@ Reported beside it (descriptive): by stratum and by type, Wilcoxon p, wall time,
 A lane is one physical core with 2 SMT threads; cells are slower than in the serial v2 regime and contention differs
 from both v2 and any later claim run. The screen ranks versions under identical conditions only. The thin
 classification pool (above) means the screen leans to S classification and regression.
+
+## 6. Amendment A: draw result and the owner's choice (2026-11-14, before any cell)
+
+**Draw result.** The sealed draw (commit cb3f337; main sha 0c42da1b…, fill 3ca02d69…) kept 16 of 40 tables: S 14
+(5 binary, 2 multiclass, 7 regression), M 1 regression, L 1 regression. Of the 55 M/L candidates skipped, 36 have no
+default target or no parquet and 19 failed the copy audit. Under the v1/v2 rules the fresh OpenML pool above 1,000
+rows is exhausted. (The first draw attempt got an empty OpenML listing; its empty manifests are quarantined in
+`artifacts/research_runs/cpu_screen_v1_quarantine_empty_listing/`, no table seen; listing guard bf65795.)
+
+**Owner's choice, in his words.** Asked how to rank the four CPU versions given this, the owner chose:
+**"Dev tables + the 16 (Recommended)"** — "Rank the 4 versions on the 58 development tables (all sizes; ranking
+only, never a paper claim), plus the 16 fresh tables as a secondary check."
+
+**Proposed regime change (pending the reviewer):**
+- **Part D (primary):** the corpus_v1 design tables with n ≤ 30,000 (51 of 58: S 12, M 26, L 13; binary 23,
+  multiclass 16, regression 12), **fold 0** of corpus_v1's registered 3-fold split, 4 candidates = 204 cells. The 7
+  design tables above 30,000 rows are left out (3.5 GiB cap; the screen's L bound). Dev data: ranking only, never a
+  claim; C1 and C2 were developed with these tables in view, which can favour them.
+- **Part F (secondary):** the 16 fresh tables, folds 0–1, 4 candidates = 128 cells, as registered (§2–§3).
+- Units of D and F are pooled, permuted with seed 20261114 and dealt to the 3 lanes round-robin; regime §3 unchanged.
+- **Keep rule (§4) is applied to part D.** Part F is reported beside it; a candidate kept on D must also have median
+  ≥ 0 on F (pooled over its 16 tasks), else it is reported as "not confirmed on fresh S tables". The M+L group of
+  §4 is tested on D (39 tasks).
+- 332 cells ≈ 8–9 h on 3 lanes.
