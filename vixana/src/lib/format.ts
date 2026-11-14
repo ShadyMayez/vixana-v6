@@ -1,9 +1,15 @@
 export const ARCHITECTURES: Record<string, { label: string; short: string; description: string }> = {
   core_v5_7: {
-    label: "Vixana Core V5.7.1",
+    label: "Vixana Core V5.7.1 · CPU",
     short: "Core V5.7.1",
     description:
-      "Stacked ensemble of boosted trees, neural nets, k-NN and TabICL with the frozen V5.7 settings plus the V5.7.1 small-data guard. Ranked first against AutoGluon 1.6.3 on unseen benchmarks (CPU, research only).",
+      "Stacked ensemble of boosted trees, neural nets, k-NN and TabICL with the frozen V5.7.1 settings; runs on the CPU. In the v2 benchmark it was more accurate than FLAML, H2O, LightAutoML and MLJAR but did not beat AutoGluon (research only).",
+  },
+  g_final: {
+    label: "Vixana G-final · GPU",
+    short: "G-final",
+    description:
+      "The V5.7.1 ensemble plus Kumo-Tabular on the GPU, with the frozen G-final settings. In the v2 benchmark (30 unseen tables) it beat AutoGluon 1.6.3, FLAML, H2O, LightAutoML and MLJAR (research only). Needs the GPU to train and to predict.",
   },
   v5_pipeline: {
     label: "V5 persistent loop (fallback)",
