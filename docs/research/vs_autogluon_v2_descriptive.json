@@ -1,0 +1,1304 @@
+{
+ "by_type": [
+  {
+   "pair": "G vs autogluon163@raw",
+   "type": "regression",
+   "tasks": 16,
+   "won": 14,
+   "lost": 2,
+   "median": 0.06798509659420346
+  },
+  {
+   "pair": "G vs autogluon163@raw",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0014531866306830607
+  },
+  {
+   "pair": "G vs autogluon163@raw",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 6,
+   "lost": 0,
+   "median": 0.1108341579428187
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "type": "regression",
+   "tasks": 16,
+   "won": 15,
+   "lost": 1,
+   "median": 0.10555789571673876
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.000344649786622307
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 4,
+   "lost": 2,
+   "median": 0.048265327169621834
+  },
+  {
+   "pair": "G vs flaml280",
+   "type": "regression",
+   "tasks": 16,
+   "won": 13,
+   "lost": 3,
+   "median": 0.19420629244035587
+  },
+  {
+   "pair": "G vs flaml280",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0006482225737028255
+  },
+  {
+   "pair": "G vs flaml280",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 6,
+   "lost": 0,
+   "median": 0.2588427556995022
+  },
+  {
+   "pair": "G vs h2o",
+   "type": "regression",
+   "tasks": 16,
+   "won": 15,
+   "lost": 1,
+   "median": 0.2583263152752994
+  },
+  {
+   "pair": "G vs h2o",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0011674060238149367
+  },
+  {
+   "pair": "G vs h2o",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 6,
+   "lost": 0,
+   "median": 0.16402347031677095
+  },
+  {
+   "pair": "G vs lightautoml",
+   "type": "regression",
+   "tasks": 16,
+   "won": 14,
+   "lost": 2,
+   "median": 0.2624385850070221
+  },
+  {
+   "pair": "G vs lightautoml",
+   "type": "binary",
+   "tasks": 7,
+   "won": 6,
+   "lost": 0,
+   "median": 0.0023115081941665993
+  },
+  {
+   "pair": "G vs lightautoml",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 6,
+   "lost": 0,
+   "median": 0.20437591632237118
+  },
+  {
+   "pair": "G vs mljar",
+   "type": "regression",
+   "tasks": 16,
+   "won": 13,
+   "lost": 3,
+   "median": 0.07050051609967957
+  },
+  {
+   "pair": "G vs mljar",
+   "type": "binary",
+   "tasks": 7,
+   "won": 6,
+   "lost": 0,
+   "median": 0.008048289738430555
+  },
+  {
+   "pair": "G vs mljar",
+   "type": "multiclass",
+   "tasks": 6,
+   "won": 6,
+   "lost": 0,
+   "median": 0.30305642815090733
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "type": "regression",
+   "tasks": 16,
+   "won": 8,
+   "lost": 8,
+   "median": 0.0037098413797608614
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0008303923603903363
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 5,
+   "lost": 2,
+   "median": 0.0032850953643656956
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "type": "regression",
+   "tasks": 16,
+   "won": 9,
+   "lost": 7,
+   "median": 0.008568058514764228
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "type": "binary",
+   "tasks": 7,
+   "won": 4,
+   "lost": 2,
+   "median": 0.00031455679289617804
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 5,
+   "lost": 2,
+   "median": 0.013820386662026379
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "type": "regression",
+   "tasks": 16,
+   "won": 11,
+   "lost": 5,
+   "median": 0.03487309877685627
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 6.616265033318958e-05
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 6,
+   "lost": 0,
+   "median": 0.07270990763952923
+  },
+  {
+   "pair": "CPU vs h2o",
+   "type": "regression",
+   "tasks": 16,
+   "won": 13,
+   "lost": 3,
+   "median": 0.14122256518762039
+  },
+  {
+   "pair": "CPU vs h2o",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0005447894777802149
+  },
+  {
+   "pair": "CPU vs h2o",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 7,
+   "lost": 0,
+   "median": 0.12497696236751746
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "type": "regression",
+   "tasks": 16,
+   "won": 11,
+   "lost": 5,
+   "median": 0.04336385797793253
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "type": "binary",
+   "tasks": 7,
+   "won": 6,
+   "lost": 1,
+   "median": 0.0022298538895120686
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 7,
+   "lost": 0,
+   "median": 0.16240760635702153
+  },
+  {
+   "pair": "CPU vs mljar",
+   "type": "regression",
+   "tasks": 16,
+   "won": 8,
+   "lost": 8,
+   "median": 0.015013406266189796
+  },
+  {
+   "pair": "CPU vs mljar",
+   "type": "binary",
+   "tasks": 7,
+   "won": 5,
+   "lost": 1,
+   "median": 0.0011421451562661697
+  },
+  {
+   "pair": "CPU vs mljar",
+   "type": "multiclass",
+   "tasks": 7,
+   "won": 7,
+   "lost": 0,
+   "median": 0.2581285484525454
+  }
+ ],
+ "tie_tolerance": [
+  {
+   "pair": "G vs autogluon163@raw",
+   "tol": 1e-12,
+   "won": 25,
+   "lost": 3,
+   "tied": 1,
+   "wilcoxon_p": 0.00015273690223693848,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs autogluon163@raw",
+   "tol": 0.001,
+   "won": 23,
+   "lost": 3,
+   "tied": 3,
+   "wilcoxon_p": 0.00028228759765625,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs autogluon163@raw",
+   "tol": 0.01,
+   "won": 18,
+   "lost": 3,
+   "tied": 8,
+   "wilcoxon_p": 0.0010023117065429688,
+   "n": 21,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "tol": 1e-12,
+   "won": 24,
+   "lost": 4,
+   "tied": 1,
+   "wilcoxon_p": 0.0005847383571071356,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "tol": 0.001,
+   "won": 21,
+   "lost": 4,
+   "tied": 4,
+   "wilcoxon_p": 0.0009798622815398032,
+   "n": 25,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs autogluon163gpu@raw",
+   "tol": 0.01,
+   "won": 18,
+   "lost": 4,
+   "tied": 7,
+   "wilcoxon_p": 0.0013834722285305692,
+   "n": 22,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs flaml280",
+   "tol": 1e-12,
+   "won": 24,
+   "lost": 4,
+   "tied": 1,
+   "wilcoxon_p": 0.00011970102787017822,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs flaml280",
+   "tol": 0.001,
+   "won": 21,
+   "lost": 4,
+   "tied": 4,
+   "wilcoxon_p": 0.00018787384033203125,
+   "n": 25,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs flaml280",
+   "tol": 0.01,
+   "won": 19,
+   "lost": 3,
+   "tied": 7,
+   "wilcoxon_p": 0.00021314620971679688,
+   "n": 22,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs h2o",
+   "tol": 1e-12,
+   "won": 26,
+   "lost": 2,
+   "tied": 1,
+   "wilcoxon_p": 1.5422701835632324e-06,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs h2o",
+   "tol": 0.001,
+   "won": 24,
+   "lost": 2,
+   "tied": 3,
+   "wilcoxon_p": 2.6226043701171875e-06,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs h2o",
+   "tol": 0.01,
+   "won": 22,
+   "lost": 1,
+   "tied": 6,
+   "wilcoxon_p": 5.9604644775390625e-06,
+   "n": 23,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs lightautoml",
+   "tol": 1e-12,
+   "won": 26,
+   "lost": 2,
+   "tied": 1,
+   "wilcoxon_p": 2.7544796466827393e-05,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs lightautoml",
+   "tol": 0.001,
+   "won": 24,
+   "lost": 2,
+   "tied": 3,
+   "wilcoxon_p": 6.031990051269531e-05,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs lightautoml",
+   "tol": 0.01,
+   "won": 21,
+   "lost": 2,
+   "tied": 6,
+   "wilcoxon_p": 0.00018143653869628906,
+   "n": 23,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs mljar",
+   "tol": 1e-12,
+   "won": 25,
+   "lost": 3,
+   "tied": 1,
+   "wilcoxon_p": 9.319186210632324e-05,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs mljar",
+   "tol": 0.001,
+   "won": 23,
+   "lost": 3,
+   "tied": 3,
+   "wilcoxon_p": 0.00016617774963378906,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "G vs mljar",
+   "tol": 0.01,
+   "won": 17,
+   "lost": 3,
+   "tied": 9,
+   "wilcoxon_p": 0.0005855560302734375,
+   "n": 20,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "tol": 1e-12,
+   "won": 18,
+   "lost": 11,
+   "tied": 1,
+   "wilcoxon_p": 0.21324460953474045,
+   "n": 29,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "tol": 0.001,
+   "won": 15,
+   "lost": 10,
+   "tied": 5,
+   "wilcoxon_p": 0.21998637914657593,
+   "n": 25,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163@raw",
+   "tol": 0.01,
+   "won": 11,
+   "lost": 9,
+   "tied": 10,
+   "wilcoxon_p": 0.1893482208251953,
+   "n": 20,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "tol": 1e-12,
+   "won": 18,
+   "lost": 11,
+   "tied": 1,
+   "wilcoxon_p": 0.5095574722573294,
+   "n": 29,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "tol": 0.001,
+   "won": 16,
+   "lost": 10,
+   "tied": 4,
+   "wilcoxon_p": 0.6204021162511015,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs autogluon163gpu@raw",
+   "tol": 0.01,
+   "won": 13,
+   "lost": 9,
+   "tied": 8,
+   "wilcoxon_p": 0.7331699916780436,
+   "n": 22,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "tol": 1e-12,
+   "won": 22,
+   "lost": 6,
+   "tied": 2,
+   "wilcoxon_p": 0.0056031495332717896,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "tol": 0.001,
+   "won": 19,
+   "lost": 6,
+   "tied": 5,
+   "wilcoxon_p": 0.00806879997253418,
+   "n": 25,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs flaml280",
+   "tol": 0.01,
+   "won": 16,
+   "lost": 6,
+   "tied": 8,
+   "wilcoxon_p": 0.009274482727050781,
+   "n": 22,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs h2o",
+   "tol": 1e-12,
+   "won": 25,
+   "lost": 4,
+   "tied": 1,
+   "wilcoxon_p": 8.83638858795166e-06,
+   "n": 29,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs h2o",
+   "tol": 0.001,
+   "won": 22,
+   "lost": 4,
+   "tied": 4,
+   "wilcoxon_p": 9.149312973022461e-06,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs h2o",
+   "tol": 0.01,
+   "won": 20,
+   "lost": 1,
+   "tied": 9,
+   "wilcoxon_p": 2.384185791015625e-05,
+   "n": 21,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "tol": 1e-12,
+   "won": 24,
+   "lost": 6,
+   "tied": 0,
+   "wilcoxon_p": 0.0029870010912418365,
+   "n": 30,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "tol": 0.001,
+   "won": 22,
+   "lost": 6,
+   "tied": 2,
+   "wilcoxon_p": 0.004060737788677216,
+   "n": 28,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs lightautoml",
+   "tol": 0.01,
+   "won": 19,
+   "lost": 4,
+   "tied": 7,
+   "wilcoxon_p": 0.00914621353149414,
+   "n": 23,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs mljar",
+   "tol": 1e-12,
+   "won": 20,
+   "lost": 9,
+   "tied": 1,
+   "wilcoxon_p": 0.040825653821229935,
+   "n": 29,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs mljar",
+   "tol": 0.001,
+   "won": 18,
+   "lost": 8,
+   "tied": 4,
+   "wilcoxon_p": 0.04346644878387451,
+   "n": 26,
+   "strata": {
+    "S": "PASS",
+    "M": "PASS",
+    "L": "PASS"
+   }
+  },
+  {
+   "pair": "CPU vs mljar",
+   "tol": 0.01,
+   "won": 14,
+   "lost": 7,
+   "tied": 9,
+   "wilcoxon_p": 0.05019187927246094,
+   "n": 21,
+   "strata": {
+    "S": "PASS",
+    "M": "FAIL",
+    "L": "PASS"
+   }
+  }
+ ],
+ "per_task": {
+  "965": {
+   "name": "zoo",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 0.0,
+   "G vs autogluon163gpu@raw": 0.0,
+   "G vs flaml280": 0.0,
+   "G vs h2o": 0.0,
+   "G vs lightautoml": 0.049392712550607336,
+   "G vs mljar": 0.0,
+   "CPU vs autogluon163@raw": 0.0,
+   "CPU vs autogluon163gpu@raw": 0.0,
+   "CPU vs flaml280": 0.0,
+   "CPU vs h2o": 0.0,
+   "CPU vs lightautoml": 0.049392712550607336,
+   "CPU vs mljar": 0.0
+  },
+  "1498": {
+   "name": "sa-heart",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 0.0056385337616813875,
+   "G vs autogluon163gpu@raw": 0.001406433888498223,
+   "G vs flaml280": 0.005274381211205597,
+   "G vs h2o": -0.004177657323400828,
+   "G vs lightautoml": 0.028073496076069626,
+   "G vs mljar": 0.016408902301018477,
+   "CPU vs autogluon163@raw": 0.006395948744593821,
+   "CPU vs autogluon163gpu@raw": 0.0021606613882887236,
+   "CPU vs flaml280": 0.006031521925990332,
+   "CPU vs h2o": -0.003427635583640247,
+   "CPU vs lightautoml": 0.02884780835958015,
+   "CPU vs mljar": 0.017174429183216103
+  },
+  "1484": {
+   "name": "lsvt",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 0.039061317183951415,
+   "G vs autogluon163gpu@raw": 0.05552137803752676,
+   "G vs flaml280": 0.05503458877786316,
+   "G vs h2o": 0.09161762366788591,
+   "G vs lightautoml": 0.0767179165359272,
+   "G vs mljar": 0.008374963267704816,
+   "CPU vs autogluon163@raw": 0.017713853141559238,
+   "CPU vs autogluon163gpu@raw": 0.033835742848354146,
+   "CPU vs flaml280": 0.03335895465026895,
+   "CPU vs h2o": 0.06919039287418458,
+   "CPU vs lightautoml": 0.054596799497960403,
+   "CPU vs mljar": -0.012342051131354883
+  },
+  "1026": {
+   "name": "grub-damage",
+   "stratum": "S",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": -0.04022988505747139,
+   "G vs autogluon163gpu@raw": -0.0252918287937745,
+   "G vs flaml280": -0.0252918287937745,
+   "G vs h2o": 0.07741935483870954,
+   "G vs lightautoml": 0.0,
+   "G vs mljar": 0.008048289738430555,
+   "CPU vs autogluon163@raw": -0.042145593869731914,
+   "CPU vs autogluon163gpu@raw": -0.027237354085603283,
+   "CPU vs flaml280": -0.027237354085603283,
+   "CPU vs h2o": 0.07526881720430095,
+   "CPU vs lightautoml": -0.001996007984031929,
+   "CPU vs mljar": 0.0060362173038229164
+  },
+  "42585": {
+   "name": "penguins",
+   "stratum": "S",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 0.1284810438873952,
+   "G vs autogluon163gpu@raw": 0.16029838050085257,
+   "G vs flaml280": 0.44529565789203707,
+   "G vs h2o": 0.6069902194475542,
+   "G vs lightautoml": 0.28681582958140206,
+   "G vs mljar": 0.8428662181522575,
+   "CPU vs autogluon163@raw": -0.023547182948735087,
+   "CPU vs autogluon163gpu@raw": 0.013820386662026379,
+   "CPU vs flaml280": 0.34853273959002845,
+   "CPU vs h2o": 0.5384333858324226,
+   "CPU vs lightautoml": 0.16240760635702153,
+   "CPU vs mljar": 0.8154557182855383
+  },
+  "40663": {
+   "name": "calendarDOW",
+   "stratum": "S",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 0.09318727199824219,
+   "G vs autogluon163gpu@raw": -0.011356293065315454,
+   "G vs flaml280": 0.05479874762904256,
+   "G vs h2o": 0.08795208307005996,
+   "G vs lightautoml": 0.12193600306334029,
+   "G vs mljar": 0.08801923383370822,
+   "CPU vs autogluon163@raw": 0.08870226963469563,
+   "CPU vs autogluon163gpu@raw": -0.016358357135127274,
+   "CPU vs flaml280": 0.0501238795774522,
+   "CPU vs h2o": 0.08344118800122655,
+   "CPU vs lightautoml": 0.11759318896292062,
+   "CPU vs mljar": 0.08350867088563621
+  },
+  "1115": {
+   "name": "teachingAssistant",
+   "stratum": "S",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 0.47984132941211344,
+   "G vs autogluon163gpu@raw": -0.3018726184169311,
+   "G vs flaml280": 0.6532261245093315,
+   "G vs h2o": 0.24009485756348195,
+   "G vs lightautoml": 0.7353011005635363,
+   "G vs mljar": 0.5180936224681064,
+   "CPU vs autogluon163@raw": 0.597502232767953,
+   "CPU vs autogluon163gpu@raw": -0.0073864990871429234,
+   "CPU vs flaml280": 0.7316670498606731,
+   "CPU vs h2o": 0.41198687932441047,
+   "CPU vs lightautoml": 0.7951765066387457,
+   "CPU vs mljar": 0.6271017827074781
+  },
+  "497": {
+   "name": "veteran",
+   "stratum": "S",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.06290319270548034,
+   "G vs autogluon163gpu@raw": 0.17304691160801855,
+   "G vs flaml280": 0.20864856009898602,
+   "G vs h2o": 0.2424813261059767,
+   "G vs lightautoml": 0.09935496211663176,
+   "G vs mljar": 0.07267269401894895,
+   "CPU vs autogluon163@raw": 0.07262009352084366,
+   "CPU vs autogluon163gpu@raw": 0.18162171527431448,
+   "CPU vs flaml280": 0.21685420480053325,
+   "CPU vs h2o": 0.25033615365710754,
+   "CPU vs lightautoml": 0.10869388893277161,
+   "CPU vs mljar": 0.08228829337373787
+  },
+  "40601": {
+   "name": "RAM_price",
+   "stratum": "S",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.3941326828895604,
+   "G vs autogluon163gpu@raw": 0.0013094781180401096,
+   "G vs flaml280": 0.9395566131865946,
+   "G vs h2o": 0.799619454867988,
+   "G vs lightautoml": -3.3817115781158953,
+   "G vs mljar": 0.5848062826689988,
+   "CPU vs autogluon163@raw": 0.39458484669985305,
+   "CPU vs autogluon163gpu@raw": 0.0020548091483241562,
+   "CPU vs flaml280": 0.9396017225881365,
+   "CPU vs h2o": 0.7997690005329159,
+   "CPU vs lightautoml": -3.3784414703764423,
+   "CPU vs mljar": 0.5851161451882932
+  },
+  "203": {
+   "name": "lowbwt",
+   "stratum": "S",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.01206823705758255,
+   "G vs autogluon163gpu@raw": 0.019072222876739365,
+   "G vs flaml280": -0.007503718239269988,
+   "G vs h2o": -0.10479332083420775,
+   "G vs lightautoml": -0.010090571850766176,
+   "G vs mljar": -0.015248098315788817,
+   "CPU vs autogluon163@raw": 0.008048826271953576,
+   "CPU vs autogluon163gpu@raw": 0.0150813078812043,
+   "CPU vs flaml280": -0.011602757731219444,
+   "CPU vs h2o": -0.10928818409928398,
+   "CPU vs lightautoml": -0.014200135983887125,
+   "CPU vs mljar": -0.01937864589966849
+  },
+  "46630": {
+   "name": "Skin_Cancer_PAD-UFES-20",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 0.0014531866306830607,
+   "G vs autogluon163gpu@raw": 0.0004925725248230901,
+   "G vs flaml280": 0.0006482225737028255,
+   "G vs h2o": 0.0011674060238149367,
+   "G vs lightautoml": 0.0023115081941665993,
+   "G vs mljar": 0.0017651334233204847,
+   "CPU vs autogluon163@raw": 0.0008303923603903363,
+   "CPU vs autogluon163gpu@raw": -0.0001296243486376319,
+   "CPU vs flaml280": 2.5928902948024144e-05,
+   "CPU vs h2o": 0.0005447894777802149,
+   "CPU vs lightautoml": 0.0016881801418070319,
+   "CPU vs mljar": 0.0011421451562661697
+  },
+  "48184": {
+   "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+   "stratum": "M",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 0.006713822453622219,
+   "G vs autogluon163gpu@raw": 0.00013051332953241724,
+   "G vs flaml280": 0.0037607073301047533,
+   "G vs h2o": 0.007441747824733307,
+   "G vs lightautoml": 0.0020440327320528947,
+   "G vs mljar": 0.009575847507575534,
+   "CPU vs autogluon163@raw": 0.006900509586729975,
+   "CPU vs autogluon163gpu@raw": 0.0003159796399204227,
+   "CPU vs flaml280": 0.003946846831319661,
+   "CPU vs h2o": 0.007628569945856146,
+   "CPU vs lightautoml": 0.0022298538895120686,
+   "CPU vs mljar": 0.009763065380641646
+  },
+  "41972": {
+   "name": "Indian_pines",
+   "stratum": "M",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 0.5249044212942944,
+   "G vs autogluon163gpu@raw": 0.7147797412659164,
+   "G vs flaml280": 0.6981773739143038,
+   "G vs h2o": 0.6169573749652676,
+   "G vs lightautoml": 0.7057577488888869,
+   "G vs mljar": 0.6752446781196434,
+   "CPU vs autogluon163@raw": -0.08530891674819033,
+   "CPU vs autogluon163gpu@raw": 0.3484424946983635,
+   "CPU vs flaml280": 0.3105160265655254,
+   "CPU vs h2o": 0.12497696236751746,
+   "CPU vs lightautoml": 0.3278326443598282,
+   "CPU vs mljar": 0.2581285484525454
+  },
+  "42125": {
+   "name": "employee_salaries",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.12641766363998244,
+   "G vs autogluon163gpu@raw": 0.20163114273766214,
+   "G vs flaml280": 0.3059022895307757,
+   "G vs h2o": 0.6847707355368559,
+   "G vs lightautoml": 0.4173542564557789,
+   "G vs mljar": 0.24342415425163622,
+   "CPU vs autogluon163@raw": -0.08742201558261935,
+   "CPU vs autogluon163gpu@raw": -0.05194465089108319,
+   "CPU vs flaml280": -0.02043989964907186,
+   "CPU vs h2o": 0.09657900791160465,
+   "CPU vs lightautoml": 0.02276232412182348,
+   "CPU vs mljar": -0.04798638912788388
+  },
+  "42090": {
+   "name": "vancouver_employee",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": -0.023883719270574227,
+   "G vs autogluon163gpu@raw": -0.042066114566091814,
+   "G vs flaml280": 0.7712738669722442,
+   "G vs h2o": 0.23993797133025854,
+   "G vs lightautoml": 0.29475033986520793,
+   "G vs mljar": 0.02090571905437279,
+   "CPU vs autogluon163@raw": -0.07201575422084178,
+   "CPU vs autogluon163gpu@raw": -0.09105289080130421,
+   "CPU vs flaml280": 0.7605216164756992,
+   "CPU vs h2o": 0.20420800371795425,
+   "CPU vs lightautoml": 0.26159706215272027,
+   "CPU vs mljar": -0.025120796714092536
+  },
+  "41187": {
+   "name": "mauna-loa-atmospheric-co2",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.0730670004829266,
+   "G vs autogluon163gpu@raw": 0.12020670052438655,
+   "G vs flaml280": 0.1411072367915376,
+   "G vs h2o": 0.15887961214888255,
+   "G vs lightautoml": 0.15445454227981115,
+   "G vs mljar": 0.06832833818041019,
+   "CPU vs autogluon163@raw": -0.02613213645360692,
+   "CPU vs autogluon163gpu@raw": 0.026052391598071878,
+   "CPU vs flaml280": 0.04918967546218226,
+   "CPU vs h2o": 0.06886402679586988,
+   "CPU vs lightautoml": 0.06396539183404158,
+   "CPU vs mljar": -0.031377924094080016
+  },
+  "40922": {
+   "name": "Run_or_walk_information",
+   "stratum": "L",
+   "metric": "roc_auc",
+   "G vs autogluon163@raw": 3.278603821252356e-05,
+   "G vs autogluon163gpu@raw": 0.000344649786622307,
+   "G vs flaml280": 9.624817148649334e-05,
+   "G vs h2o": 0.0001048072943835593,
+   "G vs lightautoml": 7.854391646844739e-05,
+   "G vs mljar": 0.00012955902828825275,
+   "CPU vs autogluon163@raw": 2.702426166824732e-06,
+   "CPU vs autogluon163gpu@raw": 0.00031455679289617804,
+   "CPU vs flaml280": 6.616265033318958e-05,
+   "CPU vs h2o": 7.472151574936463e-05,
+   "CPU vs lightautoml": 4.8458927905621625e-05,
+   "CPU vs mljar": 9.947250505691022e-05
+  },
+  "42345": {
+   "name": "Traffic_violations",
+   "stratum": "L",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 0.0029410792610526405,
+   "G vs autogluon163gpu@raw": 0.005621563430152643,
+   "G vs flaml280": 0.07238985350696735,
+   "G vs h2o": 0.020061087869920856,
+   "G vs lightautoml": 0.03627279424177876,
+   "G vs mljar": 0.005042901982434761,
+   "CPU vs autogluon163@raw": 0.0032850953643656956,
+   "CPU vs autogluon163gpu@raw": 0.0059646546836903585,
+   "CPU vs flaml280": 0.07270990763952923,
+   "CPU vs h2o": 0.020399197041830155,
+   "CPU vs lightautoml": 0.036605309874592123,
+   "CPU vs mljar": 0.005386192892033157
+  },
+  "45913": {
+   "name": "padding-attack-dataset-OpenSSL-1.1.1k-2021-07-23",
+   "stratum": "L",
+   "metric": "log_loss",
+   "G vs autogluon163@raw": 2.3724582151539928e-05,
+   "G vs autogluon163gpu@raw": 0.09090909090909102,
+   "G vs flaml280": 0.00013589191305841397,
+   "G vs h2o": 0.00013678488430592824,
+   "G vs lightautoml": 1.8696620946151436e-05,
+   "G vs mljar": 0.0003126024481365316,
+   "CPU vs autogluon163@raw": 2.3724582151539928e-05,
+   "CPU vs autogluon163gpu@raw": 0.09090909090909102,
+   "CPU vs flaml280": 0.00013589191305841397,
+   "CPU vs h2o": 0.00013678488430592824,
+   "CPU vs lightautoml": 1.8696620946151436e-05,
+   "CPU vs mljar": 0.0003126024481365316
+  },
+  "43078": {
+   "name": "Code_Smells_Blob",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.2571333927179097,
+   "G vs autogluon163gpu@raw": 0.29271191802725616,
+   "G vs flaml280": 0.25827279425480776,
+   "G vs h2o": 0.2741713044446222,
+   "G vs lightautoml": 0.02188851368953385,
+   "G vs mljar": 0.27011485726931056,
+   "CPU vs autogluon163@raw": 0.2571333927179097,
+   "CPU vs autogluon163gpu@raw": 0.29271191802725616,
+   "CPU vs flaml280": 0.25827279425480776,
+   "CPU vs h2o": 0.2741713044446222,
+   "CPU vs lightautoml": 0.02188851368953385,
+   "CPU vs mljar": 0.27011485726931056
+  },
+  "46288": {
+   "name": "kegg_metabolic_directed",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.05684219159643032,
+   "G vs autogluon163gpu@raw": 0.09090909090909098,
+   "G vs flaml280": -0.06102737883130657,
+   "G vs h2o": 0.13936496600823925,
+   "G vs lightautoml": 0.30768203078394085,
+   "G vs mljar": 0.0591770875871011,
+   "CPU vs autogluon163@raw": 0.0819724256315382,
+   "CPU vs autogluon163gpu@raw": 0.0909090909090909,
+   "CPU vs flaml280": -0.03275653580788907,
+   "CPU vs h2o": 0.16229639872323146,
+   "CPU vs lightautoml": 0.3261286920299088,
+   "CPU vs mljar": 0.08424510882794445
+  },
+  "47287": {
+   "name": "medicaid-dental-paid-by-state-2018-2024",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.021831263536451068,
+   "G vs autogluon163gpu@raw": 0.09090909090909095,
+   "G vs flaml280": 0.09465079590818751,
+   "G vs h2o": 0.06930345078049853,
+   "G vs lightautoml": 0.23012683014883623,
+   "G vs mljar": 0.10912172740532969,
+   "CPU vs autogluon163@raw": -0.0539213410463037,
+   "CPU vs autogluon163gpu@raw": 0.09090909090909093,
+   "CPU vs flaml280": 0.024537575448054235,
+   "CPU vs h2o": -0.002772751464988494,
+   "CPU vs lightautoml": 0.17050531942109026,
+   "CPU vs mljar": 0.04012918348164998
+  },
+  "42367": {
+   "name": "treasury",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.2466467942955363,
+   "G vs autogluon163gpu@raw": 0.05051397056845363,
+   "G vs flaml280": 0.17976402478172573,
+   "G vs h2o": 0.2831998534032604,
+   "G vs lightautoml": 0.3688889689030814,
+   "G vs mljar": 0.19984443629082765,
+   "CPU vs autogluon163@raw": 0.08721350858626982,
+   "CPU vs autogluon163gpu@raw": -0.15042720318783373,
+   "CPU vs flaml280": 0.0061762367484782445,
+   "CPU vs h2o": 0.1315023472355702,
+   "CPU vs lightautoml": 0.23532598068820482,
+   "CPU vs mljar": 0.030506296312500902
+  },
+  "46723": {
+   "name": "Violent_Crime_by_County_1975_to_2016",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.8972072030026526,
+   "G vs autogluon163gpu@raw": 0.1538729731741646,
+   "G vs flaml280": 0.8783623407741207,
+   "G vs h2o": 0.903267521348996,
+   "G vs lightautoml": 0.45600717032738886,
+   "G vs mljar": 0.9058521838152424,
+   "CPU vs autogluon163@raw": 0.24751110677344765,
+   "CPU vs autogluon163gpu@raw": -5.194025345585997,
+   "CPU vs flaml280": 0.1095583519542481,
+   "CPU vs h2o": 0.2918753266239716,
+   "CPU vs lightautoml": -2.9822689359652967,
+   "CPU vs mljar": 0.3107962029441291
+  },
+  "43714": {
+   "name": "1000-Cameras-Dataset",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.2940966329350448,
+   "G vs autogluon163gpu@raw": 0.2717911296257464,
+   "G vs flaml280": 0.2874370533012237,
+   "G vs h2o": 0.32685340441334665,
+   "G vs lightautoml": 0.4173704038896457,
+   "G vs mljar": -0.07910733270927568,
+   "CPU vs autogluon163@raw": -0.04988432540901774,
+   "CPU vs autogluon163gpu@raw": -0.08305911871275395,
+   "CPU vs flaml280": -0.05978906392929524,
+   "CPU vs h2o": -0.0011654461252053247,
+   "CPU vs lightautoml": 0.1334597495702815,
+   "CPU vs mljar": -0.6049475422620454
+  },
+  "46772": {
+   "name": "munich-rent-index-1999",
+   "stratum": "M",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.86903233366677,
+   "G vs autogluon163gpu@raw": 0.4044189945237066,
+   "G vs flaml280": 0.9189659561564922,
+   "G vs h2o": 0.9334276326641654,
+   "G vs lightautoml": 0.9332151095944958,
+   "G vs mljar": 0.7946224447533115,
+   "CPU vs autogluon163@raw": 0.4161462123528805,
+   "CPU vs autogluon163gpu@raw": -1.655099809240355,
+   "CPU vs flaml280": 0.638750275155583,
+   "CPU vs h2o": 0.7032204214224409,
+   "CPU vs lightautoml": 0.7022729936896045,
+   "CPU vs mljar": 0.08442696670345991
+  },
+  "42821": {
+   "name": "NASA_PHM2008",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.0018138381373788515,
+   "G vs autogluon163gpu@raw": 0.09090909090909095,
+   "G vs flaml280": 0.019070857813167648,
+   "G vs h2o": 0.01327913029168558,
+   "G vs lightautoml": 0.001497558588229485,
+   "G vs mljar": 0.004602732654168467,
+   "CPU vs autogluon163@raw": -0.005128255375301401,
+   "CPU vs autogluon163gpu@raw": 0.09090909090909093,
+   "CPU vs flaml280": 0.01224878183721215,
+   "CPU vs h2o": 0.006416774540683845,
+   "CPU vs lightautoml": -0.0054467345564334895,
+   "CPU vs mljar": -0.0023199649108696877
+  },
+  "44311": {
+   "name": "Job_Profitability",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": -0.3197755737708527,
+   "G vs autogluon163gpu@raw": 0.23623886125673635,
+   "G vs flaml280": -0.2863990882082016,
+   "G vs h2o": 0.4967143609029831,
+   "G vs lightautoml": 0.370925651151946,
+   "G vs mljar": -0.0815953446122581,
+   "CPU vs autogluon163@raw": -1.22649900672035,
+   "CPU vs autogluon163gpu@raw": -0.2884868083478663,
+   "CPU vs flaml280": -1.1701919243421446,
+   "CPU vs h2o": 0.15094278313967058,
+   "CPU vs lightautoml": -0.06126635520428983,
+   "CPU vs mljar": -0.8246821719634798
+  },
+  "1199": {
+   "name": "BNG(echoMonths)",
+   "stratum": "L",
+   "metric": "mae",
+   "G vs autogluon163@raw": 0.014099792727012613,
+   "G vs autogluon163gpu@raw": 0.09082152609942311,
+   "G vs flaml280": 0.059262841311799555,
+   "G vs h2o": 0.05797970538316056,
+   "G vs lightautoml": 0.02292712115504641,
+   "G vs mljar": 0.014247249516635443,
+   "CPU vs autogluon163@raw": -0.0006291435124318533,
+   "CPU vs autogluon163gpu@raw": 0.07723878042844153,
+   "CPU vs flaml280": 0.045208622105658305,
+   "CPU vs h2o": 0.04390631666357358,
+   "CPU vs lightautoml": 0.008330061505770005,
+   "CPU vs mljar": -0.0004794837801213097
+  },
+  "46026": {
+   "name": "Stylized_Meta_Album_APL_STY_Mini",
+   "stratum": "L",
+   "metric": "log_loss",
+   "CPU vs autogluon163@raw": 0.9999999924004734,
+   "CPU vs autogluon163gpu@raw": 0.09090909090909098,
+   "CPU vs flaml280": 0.0,
+   "CPU vs h2o": 0.9999999999538575,
+   "CPU vs lightautoml": 0.9999999999993237,
+   "CPU vs mljar": 0.9999999999676019
+  }
+ }
+}
