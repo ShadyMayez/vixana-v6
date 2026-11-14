@@ -37,6 +37,10 @@ def test_frozen_sources_match_the_freeze_record():
         assert digest == freeze["source_sha256"][rel], rel
     assert app.frozen_routes() == freeze["config"]["core_v5_7"]
     assert app.small_data_guard() == (400, 1.0)  # core_v5_7_1_freeze.json, whose V5.7 options are V5.7's
+    v2 = json.loads((REPO / "docs/research/vs_autogluon_v2_options.json").read_text())["vixana_core_v5_7_1"]
+    final = json.loads((REPO / "docs/research/core_v5_7_1_final_freeze.json").read_text())
+    assert v2 == final["options"] == json.loads((REPO / "docs/research/core_v5_7_1_freeze.json").read_text())["options"]
+    assert v2["core_v5_7"] == app.frozen_routes() and (v2["small_rows"], v2["small_prior"]) == app.small_data_guard()
 
 
 def _table(n: int, task: str, seed: int = 0) -> tuple[dict, list, dict, list[str]]:

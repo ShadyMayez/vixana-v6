@@ -192,6 +192,7 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
             "status": status,
             "stage": (state or {}).get("stage", status),
             "architecture": (state or {}).get("architecture_mode") or (core.get("architecture") if core else ""),
+            "system": (core or {}).get("system") or (state or {}).get("pipeline_config", {}).get("model", ""),
             "target": (state or {}).get("target_col", ""),
             "dataset": Path(str((state or {}).get("source_csv_path") or "")).name,
             "task_type": core.get("task_type") if core else (state or {}).get("task_type_override", ""),
@@ -257,6 +258,18 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
     def list_systems() -> dict[str, Any]:
         from .automl.comparison.run import available_systems
         return {"systems": available_systems()}
+
+    @router.get("/engines")
+    def list_engines(refresh: bool = False) -> dict[str, Any]:
+        """The two Vixana engines and whether each can train now (the GPU one names its reason when not)."""
+        from .automl.vixana_engines import get_engine
+        out = []
+        for name in ("cpu", "gpu"):
+            engine = get_engine(name)
+            ok, reason = engine.available(refresh)
+            out.append({"engine": name, "system": engine.SYSTEM_NAME, "architecture": engine.architecture,
+                        "available": ok, "reason": reason})
+        return {"engines": out}
 
     @router.get("/models")
     async def list_models() -> dict[str, Any]:

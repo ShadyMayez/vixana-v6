@@ -36,7 +36,7 @@ function Overview() {
             <div className="art automl"><FlaskConical size={54} strokeWidth={1.4} /></div>
             <div className="body-text">
               <h3>AutoML</h3>
-              <p>Upload a table, choose the target and a time budget. Vixana Core V5.7.1 builds, tunes and ensembles the models.</p>
+              <p>Upload a table, choose the target and a time budget. Vixana (V5.7.1 on the CPU or G-final on the GPU) builds, tunes and ensembles the models.</p>
             </div>
             <div className="foot"><Link to="/automl">View AutoML experiments <ChevronRight size={13} style={{ verticalAlign: -2 }} /></Link></div>
           </div>
@@ -100,7 +100,7 @@ function GettingStarted() {
         <ol style={{ paddingLeft: 18, margin: 0, lineHeight: 1.8 }}>
           <li>Open <Link to="/automl/create">Create an AutoML experiment</Link> and upload a CSV.</li>
           <li>Pick the target column. The problem type is detected for you.</li>
-          <li>Keep <strong>Vixana Core V5.7.1</strong> and set the time budget (5 minutes is a good start).</li>
+          <li>Pick <strong>Vixana G-final · GPU</strong> (or <strong>Core V5.7.1 · CPU</strong> without a GPU) and set the time budget (5 minutes is a good start).</li>
           <li>When the job finishes, read the leaderboard, download the model, or open the setup notebook in JupyterLab.</li>
           <li>Use <Link to="/deployments">Deployments</Link> to score a new CSV with the model.</li>
         </ol>
@@ -108,8 +108,9 @@ function GettingStarted() {
       <div className="panel">
         <h2>About this build</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Vixana Core V5.7.1 is research code (<code>RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED</code>). It ranked first against
-          AutoGluon 1.6.3 and four other AutoML systems on 31 unseen AMLB tasks (5 min, 2 CPUs, CPU only). No production
+          Vixana G-final (GPU) and Core V5.7.1 (CPU) are research code (<code>RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED</code>).
+          In the v2 benchmark (30 unseen OpenML tables, 300 s, 2 CPUs and a 4 GB GPU) G-final beat AutoGluon 1.6.3, FLAML,
+          H2O, LightAutoML and MLJAR; V5.7.1 was more accurate than the last four but did not beat AutoGluon. No production
           or security qualification is claimed. Runs go through the Gate 5 admission check like every other architecture.
         </p>
         <p className="muted" style={{ marginBottom: 0 }}>

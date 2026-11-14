@@ -115,6 +115,37 @@ describe("AutoML comparison", () => {
     expect(onChange).toHaveBeenCalledWith(["autogluon163", "flaml270"]);
   });
 
+  it("offers the CPU and GPU engines and explains why the GPU one is unavailable", async () => {
+    const { TrainingMethods } = await import("./pages/CreateExperiment");
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <TrainingMethods
+        selected="core_v5_7"
+        onSelect={onSelect}
+        methods={[
+          { architecture: "core_v5_7", selectable: true },
+          { architecture: "g_final", selectable: false, reason: "the GPU is in use by another process: pid 42 (900 MiB)" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Vixana Core V5.7.1 · CPU")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /G-final · GPU/ })).toBeDisabled();
+    expect(screen.getByTestId("reason-g_final")).toHaveTextContent("the GPU is in use by another process");
+    rerender(
+      <TrainingMethods
+        selected="core_v5_7"
+        onSelect={onSelect}
+        methods={[
+          { architecture: "core_v5_7", selectable: true },
+          { architecture: "g_final", selectable: true, reason: "" },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole("radio", { name: /G-final · GPU/ }));
+    expect(onSelect).toHaveBeenCalledWith("g_final");
+    expect(screen.getByText("Most accurate")).toBeInTheDocument();
+  });
+
   it("ranks systems by the held-out metric and marks the best", async () => {
     const { ComparisonTable } = await import("./pages/JobDetail");
     render(
