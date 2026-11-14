@@ -1,0 +1,263 @@
+{
+ "label": "cpu_screen_v1_candidates",
+ "status": "DRAFT (C3 open; not registered until the reviewer agrees)",
+ "git_head": "1df0e009927b6eff9442a856ce6d982e298447ac",
+ "candidates": {
+  "C0": {
+   "arm": "vixana_core_v5_7_1",
+   "function": "run_vixana_core_v5_7_1",
+   "options": {
+    "core_v5_7": {
+     "prep": {
+      "text": true,
+      "dates": true,
+      "clean": true,
+      "numtext_min_unique": 10,
+      "text_fit_rows": 10000,
+      "text_folds": 3,
+      "text_max_iter": 300,
+      "text_char_min": 3,
+      "fast_dates": true,
+      "text_char_max_rows": 20000
+     },
+     "regression": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "snap_lattice": true
+     },
+     "classification": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "l2": true,
+      "lgb_xt": true,
+      "bag_only": true,
+      "repeat_cv": false,
+      "l1_fraction": 0.6,
+      "l2_end": 0.97,
+      "screen_fraction": 0.15,
+      "neural_priority": 0.5,
+      "icl": true
+     },
+     "prep_regression": {
+      "text": false
+     }
+    },
+    "small_rows": 400,
+    "small_prior": 1
+   },
+   "note": "frozen final (v2 CPU line)",
+   "options_sha256": "3eea101fa7edbd57a93aeba889ec44fa37a871b8ff408e97fee874e08ba42983"
+  },
+  "C1": {
+   "arm": "vixana_core_v5_7_5",
+   "function": "run_vixana_core_v5_7_5",
+   "options": {
+    "core_v5_7": {
+     "prep": {
+      "text": true,
+      "dates": true,
+      "clean": true,
+      "numtext_min_unique": 10,
+      "text_fit_rows": 10000,
+      "text_folds": 3,
+      "text_max_iter": 300,
+      "text_char_min": 3,
+      "fast_dates": true,
+      "text_char_max_rows": 20000
+     },
+     "regression": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "snap_lattice": true
+     },
+     "classification": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "l2": true,
+      "lgb_xt": true,
+      "bag_only": true,
+      "repeat_cv": false,
+      "l1_fraction": 0.6,
+      "l2_end": 0.97,
+      "screen_fraction": 0.15,
+      "neural_priority": 0.5,
+      "icl": true
+     },
+     "prep_regression": {
+      "text": false
+     }
+    },
+    "small_rows": 400,
+    "small_prior": 1,
+    "icl_oof_rows": 1000,
+    "icl_share": 0.3
+   },
+   "note": "V5.7.3 + numbers-in-text (T10)",
+   "options_sha256": "c6559ab4d6fa8b9a47ce2820445e0442fd61ff89c1384f78181443802f527fb8"
+  },
+  "C2": {
+   "arm": "vixana_core_v5_8",
+   "function": "run_vixana_core_v5_8",
+   "options": {
+    "core_v5_7": {
+     "prep": {
+      "text": true,
+      "dates": true,
+      "clean": true,
+      "numtext_min_unique": 10,
+      "text_fit_rows": 10000,
+      "text_folds": 3,
+      "text_max_iter": 300,
+      "text_char_min": 3,
+      "fast_dates": true,
+      "text_char_max_rows": 20000
+     },
+     "regression": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "snap_lattice": true
+     },
+     "classification": {
+      "portfolio_file": "docs/research/v5_2_portfolio.json",
+      "lodo": false,
+      "surrogate_candidates": true,
+      "hgb_target_encoding": true,
+      "stack": true,
+      "focus": true,
+      "knn": true,
+      "xgboost": true,
+      "neural": true,
+      "deep_bag": true,
+      "soft_budget_factor": 1.2,
+      "screen": true,
+      "focus_cv_max_rows": 30000,
+      "neural_bag_only": true,
+      "stack_lightgbm_min_rows": 5000,
+      "screen_surrogates": true,
+      "l2": true,
+      "lgb_xt": true,
+      "bag_only": true,
+      "repeat_cv": false,
+      "l1_fraction": 0.6,
+      "l2_end": 0.97,
+      "screen_fraction": 0.15,
+      "neural_priority": 0.5,
+      "icl": true
+     },
+     "prep_regression": {
+      "text": false
+     }
+    },
+    "small_rows": 400,
+    "small_prior": 1,
+    "units": true,
+    "et_defaults": true,
+    "icl_oof": true
+   },
+   "note": "units + et_defaults + icl_oof (icl on every metric, not icl_logloss_only); this combination was never run; each flag alone was rejected at the 11-04 checks (T10 screen, T11 system check)",
+   "options_sha256": "26eef34497bc9ec1b510949b5bb47e337c4a2d386a62cf2e294f70d00089283d"
+  }
+ },
+ "C3": {
+  "status": "not a distinct candidate",
+  "finding": "G-final's options (vs_autogluon_v2_options.json 'vixana_g1_2@final') equal V5.7.1's option blocks except classification icl=false and gpu_members=['kumo']; nn_fix=false and small_tabicl_rows=0, lane_guard acts on the GPU lane only. With the lane off the G1 cores are the V5.7 parents (g1_dev_v1 'off' arm). So 'G core, lane off' = V5.7.1 minus its CPU TabICL holdout blend: a strict subset of C0. G's gains on the v2 loss tables come from the Kumo member.",
+  "proposal": "replace C3 by C3k = V5.7.1 + Kumo-Tabular small as a CPU lane member (same G1 lane code, device cpu), if probe 1 shows it fits; frozen only after probe 1 and a code diff the reviewer has seen"
+ },
+ "source_sha256": {
+  "tools/research/systems.py": "58070abbfd1148509c8d7966210b8563108e61674f4efe879f49714d4228f4d0",
+  "backend/automl/v6/research_core.py": "c9df3872416a9dbcf32fc766b887c93c82aedea679cbd970e3ec295078e3d860",
+  "backend/automl/v6/research_core_g1_classification.py": "c33923100663dd1ee8cd2ac60970e2f3ea92464c95d66cc10cbdbcf60bc7f775",
+  "backend/automl/v6/research_core_g1_regression.py": "bdf04714bc973a67f3a984577a2b45843a966807c5f98660a0ab66d2861aa250",
+  "backend/automl/v6/research_core_v2.py": "811c27f4531a0a9f94bd84305fb1cebb8631ba5be6f816abd77468d64e821051",
+  "backend/automl/v6/research_core_v3.py": "9dfee155954ce2a45df3656e20ee21b4868a51d4bf9c59ee9e631513a95b2461",
+  "backend/automl/v6/research_core_v4.py": "ee3697c7a6665b7583b5e9b8a3b7329bb23a59ed2f02487efc491a0ca064bc34",
+  "backend/automl/v6/research_core_v5.py": "4049011235cb3ba293341afa2f7b2a67c370ed5e5e08f9a9797038d638faf26b",
+  "backend/automl/v6/research_core_v5_1.py": "286fb9b58d3515096d2726072a51c578d1aaa72cdf54b3a0b5a9d7fb3942432e",
+  "backend/automl/v6/research_core_v5_2.py": "441fa1802518327a5257d3911701ddd4642502382086601a7af3003b5cb4509a",
+  "backend/automl/v6/research_core_v5_3.py": "5efb7f8e41749dfea5fb9ada081f1da9dd2aa769db38828843a24570d0f0a48d",
+  "backend/automl/v6/research_core_v5_4.py": "9f1d400ae31bbc60dd8cf7fec95b4b4ff9160ebb75a7981d451e4e989c086941",
+  "backend/automl/v6/research_core_v5_5.py": "34dbdf9381112d85e09bd77b02971aa79a167086e0d68422423aae12cb40f6d5",
+  "backend/automl/v6/research_core_v5_5_1.py": "bc09df596a11d03c19d04c2be1c1e82f83727aa01b7f6650b2f3dc2451a26989",
+  "backend/automl/v6/research_core_v5_6.py": "d1e92d5a09a2e30481f9a88f1418d9544af0d74487aaa82525cfee7b634bb7ff",
+  "backend/automl/v6/research_core_v5_7.py": "e7e833e95e939808e3bc94f48125c53206433e009493a32b80ba9a2737f9a95c",
+  "backend/automl/v6/research_cpu_icl_lane.py": "196cb37d255408078e4fc0609e67e4a5bc030ac3872ff427a4e05365ac85b812",
+  "backend/automl/v6/research_fe.py": "17dc9dae21ccd258831d701728b5254aa8b6639025b52fcc3575ce37b194b370",
+  "backend/automl/v6/research_gpu_lane.py": "145dc9e2ee6846e84a1447da8bd16ad9183cd82602cd9f1c0b22435bef39d325",
+  "backend/automl/v6/research_prep_units.py": "515763590403252eb323d9ec9f2ece5a5a13a5635dae2cc39cd0f7eb3791c8c4",
+  "backend/automl/v6/research_prep_v5_6.py": "61eee64fe8afed9e39eccb77f04c2b4a61a6a25f8d0f72fbd0b63b41bc890cdd"
+ },
+ "options_sources": {
+  "docs/research/vs_autogluon_v2_options.json": "d4a732344b40a49ba5bffcd5deaa853aebf96b7d46d79e25feed0bdef76db43b",
+  "docs/research/vs_autogluon_recheck_options.json": "c40819339d7acbbbabee80ee5f6421570506ccb139f59e6614a6ea0afbfdfbb2"
+ }
+}
