@@ -38,7 +38,7 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
                     "vixana_core_v5_1": "VIXANA_CORE_V5", "vixana_core_v5_2": "VIXANA_CORE_V5", "vixana_core_v5_3": "VIXANA_CORE_V5", "vixana_core_v5_4": "VIXANA_CORE_V5", "vixana_core_v5_5": "VIXANA_CORE_V5", "vixana_core_v5_5_1": "VIXANA_CORE_V5", "vixana_core_v5_6": "VIXANA_CORE_V5",
                     "flaml270": "FLAML", "flaml280": "FLAML", "h2o": "H2O_AUTOML", "lightautoml": "LIGHTAUTOML", "mljar": "MLJAR",
                     # G1 pairs with V5.7: same slot seeds, so G1 vs V5.7 compares like with like
-                    "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON",
+                    "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1k": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON",
                     "vixana_next_g": "VIXANA_CORE_V5_7", "vixana_next_cpu": "VIXANA_CORE_V5_7",  # compressed cycle: frozen arms' slot seeds
                     **{s_: "VIXANA_CORE_V5_7" for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la",
                                                          "vixana_stack_cpu2", "vixana_stack_g2")}}  # stacking cycle
@@ -48,6 +48,7 @@ INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" 
                 "vixana_g1": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "vixana_g1_1": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "vixana_g1_2": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
+                "vixana_core_v5_7_1k": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
                 "vixana_next_g": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",  # compressed cycle
                 "vixana_stack_g2": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",  # stacking cycle
                 "vixana_g1_3": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
