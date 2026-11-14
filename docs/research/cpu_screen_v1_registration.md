@@ -134,3 +134,14 @@ three were waiting at the 11 GiB gate; `cell_env` empty). That record is superse
    candidates. A cell with oom_kill ≥ 1 that still scored (OOMPolicy=continue) stays valid and is counted in a separate
    column, as in v2. Analysis `docs/research/analysis/cpu_screen_analysis.py`, registered before the first cell and
    dry-run on the C3k smoke cells (C0 vs C3k, 3 tables: 2/1/0, median +26.9%; groups untested, < 5 tasks).
+
+## 8. Amendment B: start gate 10.5 GiB (owner, 2026-11-14, before any cell)
+
+The launcher waited from 15:25 to about 18:20 at 9.4–9.6 GiB available. After the owner approved freeing memory
+(a stale AppImage copy deleted, three idle sessions archived, his Docker containers stopped), 10.6 GiB was available.
+Asked "With Docker stopped, 10.6 GB is free; the registered start gate needs 11.0 GB. Nothing big is left to close.
+How should I start the CPU screen?", the owner chose: **"Lower the gate to 10.5 GB (Recommended)"**. The launcher's
+one start check becomes ≥ 10.5 GiB available; the per-cell 4.5 GiB gate, the global-OOM stop and everything else are
+unchanged. No cell had run (`cell_env` empty). The code record 949610c is superseded and kept as
+`artifacts/research_runs/cpu_screen_v1_superseded_code_949610c.json`. The reviewer was archived at the owner's
+approval to free memory and is told at the B1 result.
