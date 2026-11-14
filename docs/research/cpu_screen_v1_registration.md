@@ -94,14 +94,25 @@ rows is exhausted. (The first draw attempt got an empty OpenML listing; its empt
 **"Dev tables + the 16 (Recommended)"** — "Rank the 4 versions on the 58 development tables (all sizes; ranking
 only, never a paper claim), plus the 16 fresh tables as a secondary check."
 
-**Proposed regime change (pending the reviewer):**
-- **Part D (primary):** the corpus_v1 design tables with n ≤ 30,000 (51 of 58: S 12, M 26, L 13; binary 23,
-  multiclass 16, regression 12), **fold 0** of corpus_v1's registered 3-fold split, 4 candidates = 204 cells. The 7
-  design tables above 30,000 rows are left out (3.5 GiB cap; the screen's L bound). Dev data: ranking only, never a
-  claim; C1 and C2 were developed with these tables in view, which can favour them.
-- **Part F (secondary):** the 16 fresh tables, folds 0–1, 4 candidates = 128 cells, as registered (§2–§3).
-- Units of D and F are pooled, permuted with seed 20261114 and dealt to the 3 lanes round-robin; regime §3 unchanged.
-- **Keep rule (§4) is applied to part D.** Part F is reported beside it; a candidate kept on D must also have median
-  ≥ 0 on F (pooled over its 16 tasks), else it is reported as "not confirmed on fresh S tables". The M+L group of
-  §4 is tested on D (39 tasks).
-- 332 cells ≈ 8–9 h on 3 lanes.
+**Regime (reviewer ruling 2026-11-14, which replaces the proposal first sent with this amendment): B first, A as a
+secondary check, C only after a candidate survives. No new draw of any kind; the registered rules are not widened.**
+
+- **Stage B1, ranking:** all 58 corpus_v1 design tables, fold 0 of corpus_v1's registered 3-fold split, the four
+  candidates = 232 cells, 3 lanes, regime §3 (3.5 GiB cap; a cap kill removes the unit for all four candidates, so
+  tables above 30,000 rows take part where they fit). Keep rule §4 as amended (median > 0, wins ≥ 2 × losses, worst-
+  task limit, 0 failures, medians ≥ 0 within classification, within regression and within M+L; cap kills remove the
+  unit). C* = the passing candidate with the highest median; **if none passes, C* = C0 and the screen stops.**
+- **Stage B2, generality for C* only (if C* ≠ C0):** C* vs C0 on the 57 corpus_v1 confirmation tables, fold 0 (114
+  cells), and on the 16 fresh sealed S tables of this registration, folds 0–1 (64 cells). Gate: median ≥ 0 in each
+  set, Wilcoxon p < 0.05 on the confirmation tables, no table worse than the §4 limits.
+- **A (the fresh draw):** used only as the B2 check. It covers S (plus 1 M and 1 L regression table); M and L
+  classification stay untested on fresh data.
+- **C (a non-OpenML fresh source):** not started. Only worth it if a candidate passes B1 and B2. A mechanical rule
+  for such a source (target rule, licence list, copy audit against all manifests) is drafted for the owner meanwhile.
+- Total at most about 12 h on 3 lanes.
+
+**Bias statement (registered before any cell).** This is a ranking on development data: the design split has been
+development data since V5.2, the confirmation split was spent at V5.3. It carries no claim against AutoGluon and no
+time rule. The V5.x lineage was tuned on these tables, so the bias favours C0: a candidate that beats C0 here is a
+conservative result; one that loses is weak evidence. C3k's Kumo lane was never tuned on them. C1 and C2 were
+screened on the dev suite and the gen sets, not on the design split.

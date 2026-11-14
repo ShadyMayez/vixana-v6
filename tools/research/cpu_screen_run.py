@@ -58,11 +58,11 @@ def _band(n: int) -> str:
 
 
 def units() -> list[list[dict]]:
-    """Per lane, its units in run order; each unit = the 4 cell specs in run order. Amendment A: part D (corpus_v1
-    design tables with n <= 30,000, fold 0) and part F (the 16 fresh tables, folds 0-1), pooled."""
+    """Per lane, its units in run order; each unit = the 4 cell specs in run order. Stage B1 (Amendment A as ruled):
+    the 58 corpus_v1 design tables, fold 0."""
     from tools.research import stacking_cycle
-    us = [("F", r, f) for r in cpu_screen.rows() for f in r["split"]["folds"]]
-    us += [("D", t, 0) for t in stacking_cycle.design_tasks() if t["n"] <= 30_000]
+    # Stage B1 (reviewer ruling 2026-11-14): all 58 design tables, fold 0. B2 (C* vs C0 only) is built separately.
+    us = [("D", t, 0) for t in stacking_cycle.design_tasks()]
     rng = np.random.default_rng(ORDER_SEED)
     order = rng.permutation(len(us)).tolist()
     lanes: list[list[dict]] = [[] for _ in LANES]
