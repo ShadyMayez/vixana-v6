@@ -1,14 +1,23 @@
 # vixana — Vixana in your terminal
 
 `vixana` trains and uses Vixana from any terminal: your laptop, or a server over SSH. Everything runs locally and
-your data never leaves the machine. It is a thin layer over the frozen engines and adds no modelling of its own:
+your data never leaves the machine. It is a thin layer over the two frozen v2 engines, through the same
+`backend/automl/vixana_engines.py` the Studio app uses, and adds no modelling of its own:
 
-| `--engine` | Engine | Status in the CLI |
+| `--engine` | Engine | Runs |
 |---|---|---|
-| `cpu` (default) | Core V5.7.1 (`backend/automl/vixana_core_v5_7.py`) | wired |
-| `gpu` | G-final | not wired yet: arrives with the shared `backend/automl/vixana_engines.py`; `--engine gpu` says so and exits 1 |
+| `cpu` (default) | Core V5.7.1 | in this Python |
+| `gpu` | G-final | in the GPU environment (a worker process); falls back to V5.7.1's routes where its guards say so |
 
-`VIXANA_ENGINE` sets the default. `doctor`, `info` and `version` show the engine.
+`VIXANA_ENGINE` sets the default. `doctor`, `info` and `version` show the engine. `predict`, `evaluate` and `info`
+take either kind of model file; a G-final model predicts in the GPU environment (`info` works without it), and the
+worker is stopped when the command ends.
+
+**GPU environment.** `VIXANA_GPU_PYTHON` (the GPU venv's python: torch with CUDA, Kumo-Tabular) and
+`VIXANA_MODELS_DIR` (Kumo / TabICL weights). When they are not set and `~/.local/share/vixana/venvs/gpu` or
+`~/.local/share/vixana/models` exist, the CLI uses those. `--engine gpu` refuses to start when the venv or weights
+are missing, CUDA is not visible, or another process is using the GPU; `doctor` shows why. Ctrl-C during a GPU fit
+stops the worker.
 
 > Research build — `RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED`.
 
@@ -33,7 +42,8 @@ virtualenv's `python`).
 `fit` and `doctor` accept it only if its sha256 matches the freeze record:
 1. `VIXANA_TABICL_CHECKPOINT` (the file, or its folder);
 2. `artifacts/models/tabicl/` in the checkout (or next to a release build);
-3. `~/.local/share/vixana/models/tabicl/` (`$VIXANA_HOME/models/tabicl/` when `VIXANA_HOME` is set).
+3. `$VIXANA_MODELS_DIR/tabicl/`;
+4. `~/.local/share/vixana/models/tabicl/` (`$VIXANA_HOME/models/tabicl/` when `VIXANA_HOME` is set).
 
 Without one, classification trains without TabICL (different from the frozen V5.7.1), and `doctor` says where it
 looked.
@@ -132,6 +142,10 @@ paths, and `doctor` shows versions and checks only. From the repo, `VIXANA_RELEA
 - the written file is audited (no by-value code constructors, no checkout path, no engine source paths) before it
   replaces the target.
 
+G-final files hold the fitted model's bytes as written by the GPU worker (plain cloudpickle); `fit` re-saves those
+bytes through the same rules inside the GPU environment (`python -m vixana_cli.model_io repickle`), and the audit
+also reads pickles nested inside the file.
+
 Predictions are identical before and after save → load (tested on binary, multiclass and regression models, and on
 TabM / XGBoost / RealMLP objects from both engine modules). Model files still need `vixana_cli` to load, and they are
 pickles: only open model files you trust.
@@ -147,8 +161,9 @@ pickles: only open model files you trust.
 ## Next steps
 
 - **Run the release build** on a quiet machine, then `check_release.py` on the folder and the image.
-- **Studio app saves.** The app's output writer (`backend/automl/vixana_core_v5_7_outputs.py`: `model.save` and a
-  `cloudpickle.dump` of the deployable) still stores code by value; switch it to `vixana_cli.model_io` before
+- **Studio app and GPU worker saves.** The app's output writer (`backend/automl/vixana_core_v5_7_outputs.py`: `model.save` and a
+  `cloudpickle.dump` of the deployable) and `backend/automl/gpu_worker.py` (`model.save`) still store code by value;
+  switch them to `vixana_cli.model_io.save_object` before
   Studio-made models are shared.
 - **Optional model-file encryption** on top of `model_io`, only if wanted: obfuscation, not real security.
 - **Licence keys.** Signed, offline-verifiable licence files (Ed25519 public key in the binary; customer, seats,

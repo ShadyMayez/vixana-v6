@@ -173,6 +173,33 @@ def load_model(ui: UI, path: str) -> Any:
             raise CliError(f"could not load {p}: {exc}") from exc
 
 
+@contextlib.contextmanager
+def stop_flag(active: bool) -> Iterator[Any]:
+    """For the GPU engine (a worker process in its own session): Ctrl-C asks the engine to stop the worker, instead
+    of leaving it running. In-process (CPU) fits keep the normal KeyboardInterrupt."""
+    if not active:
+        yield None
+        return
+    import signal
+
+    flag = {"stop": False}
+    previous = signal.signal(signal.SIGINT, lambda *_: flag.update(stop=True))
+    try:
+        yield lambda: flag["stop"]
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+@contextlib.contextmanager
+def gpu_session(model: Any) -> Iterator[None]:
+    """Predicting with a GPU model: check the GPU environment first, stop its worker when done."""
+    E.require_predict(model)
+    try:
+        yield
+    finally:
+        E.finish(model)
+
+
 def cli_meta(model: Any) -> dict[str, Any]:
     return dict(model.__dict__.get("vixana_cli") or {})
 
@@ -301,10 +328,8 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     if data_path.exists() and out.resolve() == data_path.resolve():
         raise CliError("the model path is the data file; choose another -o")
     check_writable(out)
-    try:
+    with ui.err.status(f"Checking the {args.engine} engine", spinner="dots"):
         engine = E.require(args.engine)
-    except E.EngineUnavailable as exc:
-        raise CliError(str(exc)) from exc
     df = read_data(ui, args.data)
     if args.target not in df.columns:
         raise CliError(missing_column(args.target, df.columns))
@@ -314,7 +339,6 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     with ui.err.status("Loading the engine", spinner="dots"):
         E.bind_tabicl(verify=True)  # a checkpoint counts only if it matches the frozen sha256
         threads = args.threads or E.default_threads()
-        model = E.new_model(args.engine)
     n_rows, n_cols = df.shape
     ui.print(f"[bold]Training[/bold] on [cyan]{data_path.name}[/cyan]: {n_rows:,} rows × {n_cols - 1} feature columns,"
              f" target [cyan]{args.target}[/cyan]"
@@ -323,15 +347,20 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     ui.print(f"[dim]engine {args.engine} ({engine['name']}) · budget {data.format_duration(args.time)} · "
              f"{threads} thread{'s' * (threads != 1)} · seed {args.seed} · task {args.task}[/dim]")
     status = FitStatus(ui, args.time)
-    with status, engine_quiet(ui.debug):
+    with status, engine_quiet(ui.debug), stop_flag(args.engine == "gpu") as should_stop:
         try:
-            model.fit(df, args.target, task_hint=None if args.task == "auto" else args.task,
-                      budget_seconds=args.time, seed=args.seed, threads=threads, progress=status.say)
+            model = E.fit(args.engine, df, args.target, task=None if args.task == "auto" else args.task,
+                          budget_s=args.time, seed=args.seed, threads=threads, progress=status.say,
+                          should_stop=should_stop)
         except ValueError as exc:
             raise CliError(str(exc)) from exc
+        except InterruptedError as exc:
+            raise KeyboardInterrupt from exc
         except RuntimeError as exc:
             if "no completed candidate" in str(exc):
                 raise CliError(f"{exc}; give it more time (--time)") from exc
+            if args.engine == "gpu":
+                raise CliError(str(exc)) from exc
             raise
     fit_seconds = status.elapsed()
     model.vixana_cli = {"cli_version": __version__, "engine": args.engine, "engine_name": engine["name"],
@@ -414,7 +443,7 @@ def cmd_predict(args: argparse.Namespace, ui: UI) -> int:
         ui.print(f"[yellow]![/yellow] {len(missing)} training column(s) missing, treated as empty: "
                  f"{', '.join(missing[:8])}{' …' if len(missing) > 8 else ''}")
     started = time.perf_counter()
-    with ui.err.status(f"Predicting {len(df):,} rows", spinner="dots"), engine_quiet(ui.debug):
+    with ui.err.status(f"Predicting {len(df):,} rows", spinner="dots"), engine_quiet(ui.debug), gpu_session(model):
         labels = model.predict(df)
         proba = model.predict_proba(df) if args.proba else None
     result = pd.DataFrame({"prediction": labels})
@@ -454,7 +483,7 @@ def cmd_evaluate(args: argparse.Namespace, ui: UI) -> int:
         df, y = df[y.notna()].reset_index(drop=True), y.dropna().to_numpy(dtype=float)
     if len(df) == 0:
         raise CliError(f"{Path(args.data).name} has no rows with a usable target value")
-    with ui.err.status(f"Scoring {len(df):,} rows", spinner="dots"), engine_quiet(ui.debug):
+    with ui.err.status(f"Scoring {len(df):,} rows", spinner="dots"), engine_quiet(ui.debug), gpu_session(model):
         if model.task_type == "REGRESSION":
             pred = np.asarray(model.predict(df), dtype=float)
         else:
@@ -560,17 +589,27 @@ def cmd_doctor(args: argparse.Namespace, ui: UI) -> int:
     try:
         with engine_quiet(ui.debug):
             freeze = E.freeze_check()
-        same = freeze["system"] == E.ENGINE_NAME
+        expected = {k: v["name"] for k, v in E.ENGINES.items()}
+        same = freeze["system"] == E.ENGINE_NAME and freeze["engines"] == expected
         where = "" if ui.release else f" ({E.ENGINE_MODULE})"
         add("engine cpu", "ok" if same else "fail",
-            f"{freeze['system']}{where}" + ("" if same else f"; the CLI expects {E.ENGINE_NAME}"))
+            f"{freeze['engines']['cpu']}{where}" + ("" if same else f"; the CLI expects {expected}"))
         add("freeze", "ok", "consistent" if ui.release else
             f"frozen_routes {', '.join(freeze['routes'])}; small_data_guard "
             f"rows<{freeze['small_rows']}, prior {freeze['small_prior']:g}")
     except Exception as exc:  # noqa: BLE001 - doctor reports every failure
         add("engine cpu", "fail", f"{type(exc).__name__}: {exc}")
     gpu = _gpu_hardware()
-    add("engine gpu", "warn", f"{E.ENGINES['gpu']['name']}: {E.gpu_status()}" + (f"; GPU {gpu}" if gpu else "; no GPU"))
+    try:
+        with engine_quiet(ui.debug):
+            ok, reason = E.gpu_available(refresh=True)
+            env = E.gpu_environment()
+        detail = f"{E.ENGINES['gpu']['name']}: " + ("ready" if ok else reason) + (f"; GPU {gpu}" if gpu else "; no GPU")
+        if not ui.release:
+            detail += f"; python {env['python']}; models {env['models']}"
+        add("engine gpu", "ok" if ok else "warn", detail)
+    except Exception as exc:  # noqa: BLE001
+        add("engine gpu", "warn", f"{type(exc).__name__}: {exc}")
     try:
         icl = E.tabicl_checkpoint(verify=True)
         if icl["path"] is not None:
@@ -732,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         ui.print("[yellow]interrupted[/yellow]")
         return 130
-    except (CliError, data.DataError) as exc:
+    except (CliError, data.DataError, E.EngineUnavailable) as exc:
         return fail(ui, str(exc))
     except ModuleNotFoundError as exc:
         return fail(ui, f"missing Python package {exc.name!r}; run vixana doctor")

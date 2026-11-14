@@ -15,10 +15,15 @@ target: no by-value code constructors, no checkout path, no engine source paths.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
+import io
 import os
 import pickletools
 import re
+import subprocess
+import sys
+import tempfile
 import types
 from pathlib import Path
 from typing import Any, BinaryIO
@@ -74,28 +79,47 @@ def noop_callback() -> Any:
 
 # ---------------------------------------------------------------- pickler
 def _engine_local(obj: Any, qualname: str) -> str | None:
-    """The engine module when ``obj`` is that module's local object ``qualname``."""
+    """The engine module when ``obj`` is that module's local object ``qualname``. A class or function rebuilt from a
+    by-value pickle (a model the GPU worker wrote with plain cloudpickle) can keep only its short name, so that
+    matches too; the callers then check the code against the installed engine."""
     module = getattr(obj, "__module__", None)
-    if module in ENGINE_MODULES and getattr(obj, "__qualname__", None) == qualname:
+    name = getattr(obj, "__qualname__", None)
+    if module in ENGINE_MODULES and name in (qualname, qualname.rsplit(".", 1)[-1]):
         return module
     return None
 
 
-def _reduce_tabm(net: Any, module: str) -> tuple:
+def _same_code(a: Any, b: Any) -> bool:
+    return getattr(a, "__code__", None) is not None and a.__code__ == getattr(b, "__code__", None)
+
+
+def _reduce_tabm(net: Any, module: str) -> tuple | None:
+    """``rebuild_tabm`` arguments, or None when ``net`` is not the installed engine's TabM network."""
     import torch
 
-    members, width, out = net.head_w.shape
-    d, dropout = net.scale.shape[0], float(net.body[2].p)
     with torch.random.fork_rng(devices=[]):
         fresh = importlib.import_module(module)._tabm_net(1, 1, 1, 0.0, 1)
     cls, ref = type(net), type(fresh)
-    if cls.forward.__code__ != ref.forward.__code__ or cls.__init__.__code__ != ref.__init__.__code__:
-        raise UnsafeModelError(f"{module}.{TABM_NET} differs from the installed engine; refusing to save")
+    if not (_same_code(cls.forward, ref.forward) and _same_code(cls.__init__, ref.__init__)):
+        return None
     if set(net.__dict__) != set(fresh.__dict__):
         raise UnsafeModelError(f"{module}.{TABM_NET} carries extra state "
                                f"{sorted(set(net.__dict__) ^ set(fresh.__dict__))}; refusing to save")
+    members, width, out = net.head_w.shape
+    d, dropout = net.scale.shape[0], float(net.body[2].p)
     return rebuild_tabm, (module, int(d), int(out), int(width), dropout, int(members), net.state_dict(),
                           bool(net.training))
+
+
+def _is_xgb_cap(obj: Any) -> bool:
+    """The engine's XGBoost wall-cap callback: a ``TrainingCallback`` subclass that adds only ``after_iteration``."""
+    cls = type(obj)
+    if not _engine_local(cls, XGB_CAP):
+        return False
+    import xgboost as xgb
+
+    own = {k for k in vars(cls) if not k.startswith("__")}
+    return issubclass(cls, xgb.callback.TrainingCallback) and own <= {"after_iteration", "_abc_impl"} and not vars(obj)
 
 
 def _pickler_class() -> type:
@@ -108,15 +132,14 @@ def _pickler_class() -> type:
         def reducer_override(self, obj: Any) -> Any:
             if isinstance(obj, types.FunctionType):
                 module = _engine_local(obj, ROBUST_CLIP)
-                if module:
-                    if rebuild_robust_clip(module).__code__ != obj.__code__:
-                        raise UnsafeModelError(f"{module}.{ROBUST_CLIP} differs from the installed engine")
+                if module and _same_code(rebuild_robust_clip(module), obj) and not obj.__closure__:
                     return rebuild_robust_clip, (module,)
             elif not isinstance(obj, type):
                 module = _engine_local(type(obj), TABM_NET)
-                if module:
-                    return _reduce_tabm(obj, module)
-                if _engine_local(type(obj), XGB_CAP):
+                reduced = _reduce_tabm(obj, module) if module else None
+                if reduced is not None:
+                    return reduced
+                if _is_xgb_cap(obj):
                     return noop_callback, ()
             if isinstance(obj, (types.FunctionType, type)) and by_reference is not None and not by_reference(obj):
                 name = f"{getattr(obj, '__module__', '?')}.{getattr(obj, '__qualname__', '?')}"
@@ -162,6 +185,19 @@ def strip_paths(model: Any) -> None:
     prep = model.__dict__.get("prep")
     if prep is not None and isinstance(getattr(prep, "report", None), dict):
         prep.report = _strip(prep.report, seen)
+    meta = model.__dict__.get("meta")
+    if is_gpu_handle(model) and isinstance(meta, dict):  # G-final handle: reporting copies served without the GPU
+        for part, keys in (("summary", ("notes", "prep_report", "route")), ("attributes", ("prep_report", "route"))):
+            for key in keys:
+                if key in meta.get(part, {}):
+                    meta[part][key] = _strip(meta[part][key], seen)
+        for row in meta.get("leaderboard", []):
+            if isinstance(row, dict) and "note" in row:
+                row["note"] = _strip(row["note"], seen)
+
+
+def is_gpu_handle(obj: Any) -> bool:
+    return type(obj).__module__ == "backend.automl.gpu_engine" and type(obj).__name__ == "GpuModelHandle"
 
 
 # ---------------------------------------------------------------- audit
@@ -172,6 +208,11 @@ def pickle_globals(stream: BinaryIO) -> set[tuple[str, str]]:
     recent: list[Any] = []
     for op, arg, _ in pickletools.genops(stream):
         name = op.name
+        if name in ("SHORT_BINBYTES", "BINBYTES", "BINBYTES8") and arg[:1] == b"\x80":  # a pickle inside (G-final)
+            try:
+                found |= pickle_globals(io.BytesIO(arg))
+            except Exception:  # noqa: BLE001 - raw bytes that only look like a pickle
+                pass
         if name in ("SHORT_BINUNICODE", "BINUNICODE", "BINUNICODE8", "UNICODE", "SHORT_BINSTRING", "BINSTRING",
                     "STRING"):
             recent.append(arg)
@@ -246,4 +287,44 @@ def save_object(obj: Any, path: str | Path) -> Path:
 
 def save_model(model: Any, path: str | Path) -> Path:
     strip_paths(model)
+    if is_gpu_handle(model):
+        repickle_gpu(model)
     return save_object(model, path)
+
+
+def repickle_gpu(handle: Any) -> None:
+    """Re-save a G-final handle's inner model (written by the GPU worker with plain cloudpickle) through
+    ``save_object`` in the GPU environment, where its classes import: engine objects by name, no paths."""
+    gpu_engine = importlib.import_module("backend.automl.gpu_engine")
+    env = gpu_engine.worker_env()
+    env["PYTHONPATH"] = os.pathsep.join([str(_PACKAGE_ROOT), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    with tempfile.TemporaryDirectory(prefix="vixana_repickle_") as work:
+        src, dst = Path(work) / "in.pkl", Path(work) / "out.pkl"
+        src.write_bytes(handle.model_bytes)
+        proc = subprocess.run([str(gpu_engine.gpu_python()), "-m", "vixana_cli.model_io", "repickle", str(src),
+                               str(dst)], env=env, cwd=work, capture_output=True, text=True, timeout=1800)
+        if proc.returncode != 0:
+            detail = (proc.stderr.strip().splitlines() or [f"exit code {proc.returncode}"])[-1]
+            raise UnsafeModelError(f"could not re-save the GPU model without engine code: {detail}")
+        data = dst.read_bytes()
+    handle.model_bytes, handle.key = data, hashlib.sha256(data).hexdigest()
+    handle.__dict__.pop("_last_raw", None)
+
+
+def _main(argv: list[str]) -> int:
+    """``python -m vixana_cli.model_io repickle IN OUT`` (run by ``repickle_gpu`` in the GPU environment)."""
+    if len(argv) != 3 or argv[0] != "repickle":
+        print("usage: python -m vixana_cli.model_io repickle IN OUT", file=sys.stderr)
+        return 2
+    import joblib
+
+    model = joblib.load(argv[1])
+    strip_paths(model)
+    save_object(model, argv[2])
+    return 0
+
+
+if __name__ == "__main__":
+    # run from the importable module, so the rebuilders pickle as ``vixana_cli.model_io.*``, not ``__main__.*``
+    from vixana_cli import model_io as _module
+    sys.exit(_module._main(sys.argv[1:]))

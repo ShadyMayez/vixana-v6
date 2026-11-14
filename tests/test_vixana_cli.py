@@ -391,7 +391,8 @@ def test_saved_models_are_clean_and_predict_identically(tmp_path, monkeypatch, t
              "multiclass": lambda: datasets.load_iris(as_frame=True).frame.sample(150, random_state=0),
              "regression": lambda: datasets.load_diabetes(as_frame=True).frame.iloc[:250]}[task]().reset_index(drop=True)
     train, test = frame.iloc[:-50].reset_index(drop=True), frame.iloc[-50:].reset_index(drop=True)
-    model = engine.new_model().fit(train, "target", budget_seconds=budget, seed=42, threads=1)
+    model = engine.fit("cpu", train, "target", task=None, budget_s=budget, seed=42, threads=1, progress=lambda _m: None)
+    assert engine.model_engine(model) == "cpu"
     raw = (lambda m, df: m.predict(df)) if model.task_type == "REGRESSION" else (lambda m, df: m.predict_proba(df))
     before, labels = raw(model, test.copy()), model.predict(test.copy())
     path = engine.save_model(model, tmp_path / f"{task}.vixana")
@@ -412,8 +413,11 @@ def test_engine_option_and_version(tmp_path, monkeypatch, capsys):
     assert cli.build_parser().parse_args(["fit", "d.csv", "-t", "y", "--engine", "gpu"]).engine == "gpu"
     assert cli.main(["fit", "d.csv", "-t", "y", "--engine", "tpu"]) == 2
     data.write_table(_frame(), tmp_path / "d.csv")
+    monkeypatch.setattr(engine, "gpu_available", lambda refresh=False: (False, "no GPU on this test machine"))
     assert cli.main(["fit", "d.csv", "-t", "y", "--engine", "gpu"]) == 1
-    assert "gpu engine (Vixana G-final) is not wired" in capsys.readouterr().err
+    assert "gpu engine (Vixana G-final) cannot run: no GPU on this test machine" in capsys.readouterr().err
+    assert engine.shared().get_engine("gpu").SYSTEM_NAME == "Vixana G-final"
+    assert engine.shared().get_engine("cpu").SYSTEM_NAME == "Vixana Core V5.7.1"
     assert cli.main(["version", "--json"]) == 0
     info = json.loads(capsys.readouterr().out)
     assert info["engines"] == {"cpu": "Vixana Core V5.7.1", "gpu": "Vixana G-final"} and info["default_engine"] == "cpu"
@@ -469,3 +473,80 @@ def test_real_tabicl_checkpoint_verifies(monkeypatch):
         assert found["source"] == "VIXANA_TABICL_CHECKPOINT" and found["verified"]
     finally:
         engine.reset_tabicl()
+
+
+# ---------------------------------------------------------------- GPU (G-final) model files, without a GPU
+def _gpu_handle(model_bytes: bytes):
+    from backend.automl import gpu_engine
+
+    attributes = {"target_col": "y", "task_type": "BINARY", "metric_id": "roc_auc", "class_order": ["0", "1"],
+                  "positive_class": "1", "feature_names": {"a": "a", "b": "b"}, "route": "g1:classification:v5_5_1",
+                  "oof_metrics": {"roc_auc": 0.9}, "prep_report": {"text": []}, "prep_seconds": 0.1,
+                  "fit_seconds": 5.0, "budget_seconds": 30.0, "seed": 42, "threads": 1}
+    summary = {"system": "Vixana G-final", "engine": "gpu", "route": attributes["route"], "task_type": "BINARY",
+               "metric_id": "roc_auc", "budget_seconds": 30.0, "threads": 1, "seed": 42,
+               "icl_checkpoint_available": True, "oof_metrics": {"roc_auc": 0.9},
+               "notes": [f"kumo checkpoint at {REPO}/artifacts/models/kumo"], "prep_report": {"text": []}}
+    leaderboard = [{"model": "kumo", "status": "COMPLETED", "cv_score": 0.9, "ensemble_weight": 1.0,
+                    "final_mode": "bag", "cv_repeats": 1, "seconds": 1.0, "note": ""}]
+    return gpu_engine.GpuModelHandle({"attributes": attributes, "summary": summary, "leaderboard": leaderboard},
+                                     model_bytes)
+
+
+def test_gpu_handle_info_strip_and_nested_audit(tmp_path, monkeypatch, capsys):
+    import cloudpickle
+    import joblib
+
+    from vixana_cli import model_io
+
+    k = 2
+    handle = _gpu_handle(cloudpickle.dumps({"f": lambda z: z * k}))  # inner model with code by value
+    joblib.dump(handle, tmp_path / "plain.vixana")
+    problems = model_io.audit_file(tmp_path / "plain.vixana", roots=[str(REPO)])
+    assert any("code by value" in p for p in problems)  # found inside the inner pickle
+    assert any("internal path" in p for p in problems)
+
+    model_io.strip_paths(handle)
+    assert handle.meta["summary"]["notes"] == ["kumo checkpoint at <path>"]
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VIXANA_GPU_PYTHON", str(tmp_path / "no-gpu-env" / "python"))
+    assert cli.main(["info", "plain.vixana", "--json"]) == 0
+    info = json.loads(capsys.readouterr().out)
+    assert info["engine"] == "gpu" and info["summary"]["system"] == "Vixana G-final"
+    data.write_table(pd.DataFrame({"a": [1.0], "b": [2.0]}), tmp_path / "x.csv")
+    assert cli.main(["predict", "plain.vixana", "x.csv"]) == 1
+    assert "trained with the gpu engine" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not os.environ.get("VIXANA_TEST_GPU_PYTHON"), reason="set VIXANA_TEST_GPU_PYTHON to the GPU venv")
+def test_gpu_inner_model_is_resaved_without_code(tmp_path, monkeypatch):
+    """The GPU worker writes the inner model with plain cloudpickle; saving re-pickles it in the GPU venv (no GPU
+    needed): a TabM model stored by value comes back by name, with identical predictions."""
+    import time
+
+    import cloudpickle
+    import joblib
+    import numpy as np
+
+    from backend.automl.v6 import research_core_v5_5_1 as V
+    from vixana_cli import engine, model_io
+
+    monkeypatch.setenv("VIXANA_GPU_PYTHON", os.environ["VIXANA_TEST_GPU_PYTHON"])
+    rs = np.random.RandomState(0)
+    X = pd.DataFrame(rs.randn(80, 4), columns=list("abcd"))
+    y = (X.a + X.b > 0).astype(int).to_numpy()
+    tabm = V._TorchMLP(V._robust_pre("BINARY"), False, "log_loss", 2, 0, 1, 3, width=16, style="tabm", members=2,
+                       batch=32)
+    tabm.fit(X, y, time.perf_counter() + 30, False)
+    before = tabm.predict_proba(X)
+    handle = _gpu_handle(cloudpickle.dumps(tabm))
+    old_key = handle.key
+    path = engine.save_model(handle, tmp_path / "gpu.vixana")
+    _assert_clean(path)
+    back = joblib.load(path)
+    assert back.key != old_key and model_io.audit_file(path) == []
+    inner = tmp_path / "inner.pkl"
+    inner.write_bytes(back.model_bytes)
+    _assert_clean(inner)
+    np.testing.assert_array_equal(before, joblib.load(inner).predict_proba(X))
