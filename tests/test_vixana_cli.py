@@ -164,6 +164,7 @@ def test_fit_predict_evaluate_info_round_trip(tmp_path):
     assert result["model_path"] == "train.vixana" and (tmp_path / "train.vixana").is_file()
     _assert_clean(tmp_path / "train.vixana")
     assert result["task_type"] == "BINARY" and result["metric_id"] == "roc_auc" and result["rows"] == 200
+    assert result["engine"] == "cpu" and result["summary"]["system"] == "Vixana Core V5.7.1"
     assert 0.5 < result["oof_metrics"]["roc_auc"] <= 1.0
     assert any(r["status"] == "COMPLETED" for r in result["leaderboard"])
     assert "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED" in result["summary"]["execution_class"]
@@ -188,6 +189,7 @@ def test_fit_predict_evaluate_info_round_trip(tmp_path):
     assert "Leaderboard" in info.stderr and "roc_auc" in info.stderr and "RESEARCH_ONLY" in info.stderr
     info_json = json.loads(_vixana("info", "train.vixana", "--json", cwd=tmp_path).stdout)
     assert info_json["cli"]["rows"] == 200 and info_json["summary"]["system"] == "Vixana Core V5.7.1"
+    assert info_json["engine"] == "cpu" and info_json["cli"]["engine_name"] == "Vixana Core V5.7.1"
 
     no_target = _vixana("evaluate", "train.vixana", "test.predictions.csv", cwd=tmp_path)
     assert no_target.returncode == 1 and "no target column" in no_target.stderr
@@ -399,3 +401,71 @@ def test_saved_models_are_clean_and_predict_identically(tmp_path, monkeypatch, t
     np.testing.assert_array_equal(labels, back.predict(test.copy()))
     summary = json.dumps(cli.jsonable(back.summary()))
     assert str(REPO) not in summary and str(Path.home()) not in summary
+
+
+# ---------------------------------------------------------------- engines and the TabICL checkpoint
+def test_engine_option_and_version(tmp_path, monkeypatch, capsys):
+    from vixana_cli import engine
+
+    monkeypatch.chdir(tmp_path)
+    assert cli.build_parser().parse_args(["fit", "d.csv", "-t", "y"]).engine == "cpu"
+    assert cli.build_parser().parse_args(["fit", "d.csv", "-t", "y", "--engine", "gpu"]).engine == "gpu"
+    assert cli.main(["fit", "d.csv", "-t", "y", "--engine", "tpu"]) == 2
+    data.write_table(_frame(), tmp_path / "d.csv")
+    assert cli.main(["fit", "d.csv", "-t", "y", "--engine", "gpu"]) == 1
+    assert "gpu engine (Vixana G-final) is not wired" in capsys.readouterr().err
+    assert cli.main(["version", "--json"]) == 0
+    info = json.loads(capsys.readouterr().out)
+    assert info["engines"] == {"cpu": "Vixana Core V5.7.1", "gpu": "Vixana G-final"} and info["default_engine"] == "cpu"
+    with pytest.raises(engine.EngineUnavailable, match="unknown engine"):
+        engine.require("tpu")
+
+
+def test_tabicl_constants_match_the_freeze_record():
+    from vixana_cli import engine
+
+    record = json.loads((REPO / "docs/research/core_v5_7_freeze.json").read_text())["pretrained_model"]
+    assert (engine.TABICL_FILE, engine.TABICL_SHA256) == (record["file"], record["sha256"])
+    from backend.automl.v6 import research_core_v5_5_1 as V551
+    assert V551.ICL_CHECKPOINT == engine.TABICL_FILE
+
+
+def test_tabicl_checkpoint_resolution_outside_the_checkout(tmp_path, monkeypatch):
+    from backend.automl.v6 import research_core_v5_5_1 as V551
+    from vixana_cli import engine
+
+    original = V551._icl_model_path
+    default = Path(original())
+    fake = tmp_path / "ckpt" / engine.TABICL_FILE
+    fake.parent.mkdir()
+    fake.write_bytes(b"not the frozen checkpoint")
+    monkeypatch.setenv("VIXANA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("VIXANA_TABICL_CHECKPOINT", str(fake.parent))  # a folder works too
+    engine.reset_tabicl()
+    try:
+        plain = engine.tabicl_checkpoint()
+        assert plain["path"] == fake and plain["source"] == "VIXANA_TABICL_CHECKPOINT"
+        assert engine.bind_tabicl() == fake and V551._icl_model_path() == str(fake)  # the frozen core follows
+        verified = engine.tabicl_checkpoint(verify=True)
+        assert str(fake) in verified["rejected"] and verified["path"] != fake  # wrong sha256 never counts
+        engine.reset_tabicl()
+        assert engine.bind_tabicl(verify=True) == verified["path"]
+        expected = original() if verified["path"] is None else str(verified["path"])
+        assert V551._icl_model_path() == expected
+        assert str(tmp_path / "home" / "models" / "tabicl" / engine.TABICL_FILE) in plain["tried"]
+    finally:
+        engine.reset_tabicl()
+    assert V551._icl_model_path is original and Path(V551._icl_model_path()) == default
+
+
+@pytest.mark.skipif(not os.environ.get("VIXANA_TEST_TABICL"), reason="set VIXANA_TEST_TABICL to a real checkpoint")
+def test_real_tabicl_checkpoint_verifies(monkeypatch):
+    from vixana_cli import engine
+
+    monkeypatch.setenv("VIXANA_TABICL_CHECKPOINT", os.environ["VIXANA_TEST_TABICL"])
+    engine.reset_tabicl()
+    try:
+        found = engine.tabicl_checkpoint(verify=True)
+        assert found["source"] == "VIXANA_TABICL_CHECKPOINT" and found["verified"]
+    finally:
+        engine.reset_tabicl()

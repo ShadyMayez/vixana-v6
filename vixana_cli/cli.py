@@ -301,6 +301,10 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     if data_path.exists() and out.resolve() == data_path.resolve():
         raise CliError("the model path is the data file; choose another -o")
     check_writable(out)
+    try:
+        engine = E.require(args.engine)
+    except E.EngineUnavailable as exc:
+        raise CliError(str(exc)) from exc
     df = read_data(ui, args.data)
     if args.target not in df.columns:
         raise CliError(missing_column(args.target, df.columns))
@@ -308,15 +312,16 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     if labelled == 0:
         raise CliError(f"target column {args.target!r} is empty")
     with ui.err.status("Loading the engine", spinner="dots"):
+        E.bind_tabicl(verify=True)  # a checkpoint counts only if it matches the frozen sha256
         threads = args.threads or E.default_threads()
-        model = E.new_model()
+        model = E.new_model(args.engine)
     n_rows, n_cols = df.shape
     ui.print(f"[bold]Training[/bold] on [cyan]{data_path.name}[/cyan]: {n_rows:,} rows × {n_cols - 1} feature columns,"
              f" target [cyan]{args.target}[/cyan]"
              + (f" ([yellow]{n_rows - labelled:,} rows without a target are skipped[/yellow])"
                 if labelled < n_rows else ""))
-    ui.print(f"[dim]budget {data.format_duration(args.time)} · {threads} thread{'s' * (threads != 1)} · "
-             f"seed {args.seed} · task {args.task}[/dim]")
+    ui.print(f"[dim]engine {args.engine} ({engine['name']}) · budget {data.format_duration(args.time)} · "
+             f"{threads} thread{'s' * (threads != 1)} · seed {args.seed} · task {args.task}[/dim]")
     status = FitStatus(ui, args.time)
     with status, engine_quiet(ui.debug):
         try:
@@ -329,7 +334,8 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
                 raise CliError(f"{exc}; give it more time (--time)") from exc
             raise
     fit_seconds = status.elapsed()
-    model.vixana_cli = {"cli_version": __version__, "data_file": data_path.name, "rows": n_rows,
+    model.vixana_cli = {"cli_version": __version__, "engine": args.engine, "engine_name": engine["name"],
+                        "data_file": data_path.name, "rows": n_rows,
                         "labelled_rows": labelled, "columns": n_cols, "feature_columns": n_cols - 1,
                         "trained_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "wall_seconds": round(fit_seconds, 2)}
     with ui.err.status(f"Saving {out}", spinner="dots"):
@@ -342,7 +348,8 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     summary, board = model.summary(), model.leaderboard()
 
     if ui.json:
-        ui.emit({"model_path": str(out), "rows": n_rows, "labelled_rows": labelled, "columns": n_cols,
+        ui.emit({"model_path": str(out), "engine": args.engine, "rows": n_rows, "labelled_rows": labelled,
+                 "columns": n_cols,
                  "target": args.target, "task_type": model.task_type, "metric_id": model.metric_id,
                  "oof_metrics": model.oof_metrics, "leaderboard": board, "summary": summary,
                  "fit_seconds": fit_seconds, "total_seconds": total})
@@ -378,7 +385,7 @@ def _model_pairs(model: Any, summary: dict[str, Any]) -> list[tuple[str, Any]]:
     if model.positive_class is not None:
         metric += f" (positive class {model.positive_class})"
     pairs.append(("Metric", metric))
-    pairs.append(("Engine", f"{summary['system']} · {summary['route']}"))
+    pairs.append(("Engine", f"{E.model_engine(model)} · {summary['system']} · {summary['route']}"))
     pairs.append(("Settings", f"budget {data.format_duration(summary.get('budget_seconds'))} · "
                               f"{summary.get('threads')} thread{'s' * (summary.get('threads') != 1)} · seed {summary.get('seed')}"))
     if not summary.get("icl_checkpoint_available") and model.task_type != "REGRESSION":
@@ -477,7 +484,8 @@ def cmd_info(args: argparse.Namespace, ui: UI) -> int:
     summary, board = model.summary(), model.leaderboard()
     path = Path(args.model)
     if ui.json:
-        ui.emit({"model_path": str(path), "summary": summary, "leaderboard": board, "cli": cli_meta(model)})
+        ui.emit({"model_path": str(path), "engine": E.model_engine(model), "summary": summary, "leaderboard": board,
+                 "cli": cli_meta(model)})
         return 0
     meta = cli_meta(model)
     ui.print(f"[bold cyan]{path}[/bold cyan] [dim]({file_size(path)})[/dim]")
@@ -514,6 +522,21 @@ def _memory() -> tuple[float | None, float | None]:
         return None, None
 
 
+def _gpu_hardware() -> str | None:
+    """``name, memory`` of the first NVIDIA GPU, from nvidia-smi (None without one)."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("nvidia-smi"):
+        return None
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.splitlines()[0].strip() if out else None
+
+
 def cmd_doctor(args: argparse.Namespace, ui: UI) -> int:
     checks: list[dict[str, Any]] = []
 
@@ -539,21 +562,25 @@ def cmd_doctor(args: argparse.Namespace, ui: UI) -> int:
             freeze = E.freeze_check()
         same = freeze["system"] == E.ENGINE_NAME
         where = "" if ui.release else f" ({E.ENGINE_MODULE})"
-        add("engine", "ok" if same else "fail",
+        add("engine cpu", "ok" if same else "fail",
             f"{freeze['system']}{where}" + ("" if same else f"; the CLI expects {E.ENGINE_NAME}"))
         add("freeze", "ok", "consistent" if ui.release else
             f"frozen_routes {', '.join(freeze['routes'])}; small_data_guard "
             f"rows<{freeze['small_rows']}, prior {freeze['small_prior']:g}")
     except Exception as exc:  # noqa: BLE001 - doctor reports every failure
-        add("engine", "fail", f"{type(exc).__name__}: {exc}")
+        add("engine cpu", "fail", f"{type(exc).__name__}: {exc}")
+    gpu = _gpu_hardware()
+    add("engine gpu", "warn", f"{E.ENGINES['gpu']['name']}: {E.gpu_status()}" + (f"; GPU {gpu}" if gpu else "; no GPU"))
     try:
-        icl = E.icl_checkpoint_path()
-        if ui.release:
-            add("tabicl checkpoint", "ok" if icl.is_file() else "warn",
-                "present" if icl.is_file() else "missing (classification runs without TabICL)")
+        icl = E.tabicl_checkpoint(verify=True)
+        if icl["path"] is not None:
+            add("tabicl checkpoint", "ok", "present (sha256 matches the freeze record)" if ui.release else
+                f"{icl['path']} ({icl['source']}; sha256 matches the freeze record)")
         else:
-            add("tabicl checkpoint", "ok" if icl.is_file() else "warn",
-                str(icl) if icl.is_file() else f"missing: {icl} (classification runs without TabICL)")
+            bad = f"; sha256 mismatch: {', '.join(icl['rejected'])}" if icl["rejected"] else ""
+            add("tabicl checkpoint", "warn", "missing (classification runs without TabICL)" + (
+                "" if ui.release else f"; looked in {', '.join(icl['tried'])}{bad}; set VIXANA_TABICL_CHECKPOINT "
+                                      f"or copy {E.TABICL_FILE} to {E.user_data_dir() / 'models' / 'tabicl'}"))
     except Exception as exc:  # noqa: BLE001
         add("tabicl checkpoint", "warn", f"{type(exc).__name__}: {exc}")
     failed = any(c["status"] == "fail" for c in checks)
@@ -577,12 +604,14 @@ def cmd_doctor(args: argparse.Namespace, ui: UI) -> int:
 
 
 def cmd_version(args: argparse.Namespace, ui: UI) -> int:
-    info = {"vixana": __version__, "engine": E.ENGINE_NAME, "execution_class": E.EXECUTION_CLASS,
-            "python": platform.python_version()}
+    engines = {k: v["name"] for k, v in E.ENGINES.items()}
+    info = {"vixana": __version__, "engine": E.ENGINE_NAME, "engines": engines, "default_engine": E.engine_default(),
+            "execution_class": E.EXECUTION_CLASS, "python": platform.python_version()}
     if ui.json:
         ui.emit(info)
     else:
-        print(f"vixana {__version__} (engine {E.ENGINE_NAME}, {E.EXECUTION_CLASS}, python {info['python']})")
+        listed = ", ".join(f"{k}={v}" for k, v in engines.items())
+        print(f"vixana {__version__} (engines {listed}; {E.EXECUTION_CLASS}, python {info['python']})")
     return 0
 
 
@@ -652,6 +681,8 @@ def build_parser() -> argparse.ArgumentParser:
     fit.add_argument("--threads", type=positive_int, default=None, metavar="N",
                      help="CPU threads (default: VIXANA_CORE_THREADS, else half the CPUs up to 4)")
     fit.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
+    fit.add_argument("--engine", choices=E.engine_names(), default=E.engine_default(),
+                     help="cpu = Core V5.7.1, gpu = G-final (default: VIXANA_ENGINE, else cpu)")
     fit.add_argument("-o", "--output", metavar="MODEL", help="model file to write (default <data stem>.vixana)")
     fit.add_argument("-f", "--force", action="store_true", help="overwrite an existing model file")
     fit.set_defaults(handler=cmd_fit)

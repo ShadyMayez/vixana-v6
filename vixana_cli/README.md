@@ -1,8 +1,14 @@
 # vixana — Vixana in your terminal
 
 `vixana` trains and uses Vixana from any terminal: your laptop, or a server over SSH. Everything runs locally and
-your data never leaves the machine. It is a thin layer over the app engine
-(`backend/automl/vixana_core_v5_7.py`, Core V5.7.1) and adds no modelling of its own.
+your data never leaves the machine. It is a thin layer over the frozen engines and adds no modelling of its own:
+
+| `--engine` | Engine | Status in the CLI |
+|---|---|---|
+| `cpu` (default) | Core V5.7.1 (`backend/automl/vixana_core_v5_7.py`) | wired |
+| `gpu` | G-final | not wired yet: arrives with the shared `backend/automl/vixana_engines.py`; `--engine gpu` says so and exits 1 |
+
+`VIXANA_ENGINE` sets the default. `doctor`, `info` and `version` show the engine.
 
 > Research build — `RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED`.
 
@@ -19,9 +25,18 @@ ln -s "$PWD/bin/vixana" ~/.local/bin/vixana
 vixana doctor
 ```
 
-`bin/vixana` sets `PYTHONPATH` to the repository root and runs `python3 -m vixana_cli`. Set `VIXANA_PYTHON` to use
-another interpreter (for example a virtualenv's `python`). TabICL needs its checkpoint at
-`artifacts/models/tabicl/` in the checkout; without it classification trains without TabICL (and `doctor` says so).
+`bin/vixana` sets `PYTHONPATH` to the repository root and runs `python3 -m vixana_cli` with the first of `python3`,
+`python3.14`, `python3.13`, `python3.12` that has pandas and rich; set `VIXANA_PYTHON` to choose (for example a
+virtualenv's `python`).
+
+**TabICL checkpoint** (`tabicl-classifier-v2-20260212.ckpt`, BSD-3-Clause). The first file found is used, and
+`fit` and `doctor` accept it only if its sha256 matches the freeze record:
+1. `VIXANA_TABICL_CHECKPOINT` (the file, or its folder);
+2. `artifacts/models/tabicl/` in the checkout (or next to a release build);
+3. `~/.local/share/vixana/models/tabicl/` (`$VIXANA_HOME/models/tabicl/` when `VIXANA_HOME` is set).
+
+Without one, classification trains without TabICL (different from the frozen V5.7.1), and `doctor` says where it
+looked.
 
 ## Usage
 
@@ -44,11 +59,11 @@ vixana info train.vixana
 | Command | What it does |
 |---|---|
 | `vixana` | logo and short help |
-| `vixana fit DATA -t COL [--time 5m] [--task auto\|classification\|regression] [--threads N] [--seed 42] [-o MODEL] [-f] [--json]` | train, show out-of-fold metrics and the leaderboard, save a `.vixana` file (default `<data stem>.vixana`; `-f` overwrites) |
+| `vixana fit DATA -t COL [--engine cpu\|gpu] [--time 5m] [--task auto\|classification\|regression] [--threads N] [--seed 42] [-o MODEL] [-f] [--json]` | train, show out-of-fold metrics and the leaderboard, save a `.vixana` file (default `<data stem>.vixana`; `-f` overwrites) |
 | `vixana predict MODEL DATA [-o OUT] [--proba] [--json]` | a `prediction` column, plus `p_<class>` columns with `--proba`; extra columns (the target too) are ignored; default `<data stem>.predictions.csv` |
 | `vixana evaluate MODEL DATA [--json]` | metrics on rows that have the target |
 | `vixana info MODEL [--all] [--json]` | summary, out-of-fold metrics, leaderboard (`--all`: every candidate) |
-| `vixana doctor [--json]` | Python, CPUs, RAM, library versions, TabICL checkpoint, freeze consistency |
+| `vixana doctor [--json]` | Python, CPUs, RAM, library versions, engines (and the GPU), TabICL checkpoint (sha256), freeze consistency |
 | `vixana version [--json]` | version information |
 
 - **Data formats:** csv (`,` `;` tab or `|` sniffed), tsv, txt, parquet/pq, feather, json, jsonl, xlsx/xls. Output
