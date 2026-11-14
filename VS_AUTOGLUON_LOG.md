@@ -1,0 +1,2 @@
+
+| 2026-11-14 | v2 run complete (720/720 cells) | analysis c8d9f6fa → docs/research/vs_autogluon_v2_result.json (6c0292e8). G (vixana_g1_2@final) beats all five registered systems (AG best_quality 25-3-1 p=1.5e-4; AG extreme GPU 24-4-1 p=5.8e-4, completed-only rule PASS on 25 tasks; FLAML 24-4-1, H2O 26-2-1, LightAutoML 26-2-1, MLJAR 25-3-1, Holm p≤1.9e-4); time rule pass (max 358.8 s). CPU V5.7.1: no — loses strata vs AG, and fails the time rule (2 cells at 361 s). Pending reviewer check. |
