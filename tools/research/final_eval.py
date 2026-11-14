@@ -281,7 +281,7 @@ def _scope_procs(scope: str) -> int:
 
 
 def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, time_limit: int,
-                      cpu_offset: int, spec_kill_record: bool = False) -> dict:
+                      cpu_offset: int, spec_kill_record: bool = False, cpu_set: list[int] | None = None) -> dict:
     """``run_fold.execute_isolated`` from the point after the bundle is written (same command, scope, limits and
     evidence); the bundle was written by ``prepare``. Records the spawning process's RSS."""
     import os
@@ -294,7 +294,8 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     bundle_path = run_dir / "input_bundle.pkl"
     child_out = run_dir / "child_output.json"
     child_out.unlink(missing_ok=True)
-    cpu_set = sorted(os.sched_getaffinity(0))[cpu_offset:cpu_offset + cpus]
+    if cpu_set is None:  # cpu_screen_v1 lanes pass an explicit SMT pair, e.g. [1, 5]
+        cpu_set = sorted(os.sched_getaffinity(0))[cpu_offset:cpu_offset + cpus]
     if len(cpu_set) != cpus:
         raise RuntimeError("requested CPU range is not available")
     env = {**os.environ, "OMP_NUM_THREADS": str(cpus), "OPENBLAS_NUM_THREADS": str(cpus), "MKL_NUM_THREADS": str(cpus),
@@ -388,7 +389,7 @@ def _one_cell(spec: dict) -> dict:
     start = _meminfo()
     ex = _execute_prepared(run_dir, spec["system"], cpus=2, memory_mb=spec["memory_mb"], time_limit=spec["time_limit"],
                            cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2,
-                           spec_kill_record=spec["kind"] == "v2")
+                           spec_kill_record=spec["kind"] == "v2", cpu_set=spec.get("cpu_set"))
     end = _meminfo()
     scored, err = score_output(ex["output"], meta["eval_row_ids"], meta["truth"], meta["metric"], meta["class_order"],
                                meta["positive"], run_dir)
