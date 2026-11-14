@@ -1,0 +1,14 @@
+{
+ "head": "92333e656aceb9ad340accc4697fe70662bc0d97",
+ "trees": {
+  "backend": "8c00c87929f55437ea300c877a285828f8964a0f",
+  "tools": "c20a44860c454f691ad6eabceefd7c006f121c63"
+ },
+ "dirty": false,
+ "registered": "2026-11-14T15:22:15+0200",
+ "options_sha256": "bab0b6f81667e17dd691a764eb830bb23b4fdfdddf25020301ceed3ecccebb2f",
+ "candidates_sha256": "c492c58a24a63092f1c6080a501d0f917ee50a9e902a0ef876ad16e9bbd9d91c",
+ "manifest_sha256": "0c42da1bddc863f40e698de7a54f08d56b1834632b0e80ed84ff65a1cb407071",
+ "fill_sha256": "3ca02d692ce499e9bef798d2bd183b7b2a88a5237cbb5ea4fb8206af26ecca2f",
+ "rule": "every cpu_screen_v1 cell runs on these backend/ and tools/ trees, clean"
+}
