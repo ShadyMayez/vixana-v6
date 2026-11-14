@@ -116,3 +116,21 @@ development data since V5.2, the confirmation split was spent at V5.3. It carrie
 time rule. The V5.x lineage was tuned on these tables, so the bias favours C0: a candidate that beats C0 here is a
 conservative result; one that loses is weak evidence. C3k's Kumo lane was never tuned on them. C1 and C2 were
 screened on the dev suite and the gen sets, not on the design split.
+
+## 7. Runner fixes before any cell (reviewer, 2026-11-14)
+
+The first code identity (d54fcfa) was registered and the three lanes were started, then stopped before any cell (all
+three were waiting at the 11 GiB gate; `cell_env` empty). That record is superseded and kept as
+`artifacts/research_runs/cpu_screen_v1_superseded_code_d54fcfa.json`. Fixes:
+1. **One 11 GiB check.** `cpu_screen_run launch` waits for ≥ 11 GiB available once, then starts the three lane units
+   together. It is the only 11 GiB check; inside a lane every cell, the first included, waits for ≥ 4.5 GiB (cap + 1)
+   and ≥ 15 GB disk.
+2. **Global OOM guard.** Per cell: /proc/vmstat oom_kill before and after and the minimum MemAvailable (2 s samples)
+   are recorded. Before each cell the lane reads the kernel log since launch; any OOM kill that was not cgroup-limited
+   (`constraint=CONSTRAINT_NONE`, i.e. a global OOM that can take a desktop process) stops all three lanes.
+3. **Power.** The power state (tuned and platform profile, no_turbo, governor, AC) is recorded at every cell start; a
+   lane does not start a cell on battery or under a powersave profile. Record only; no new retry rule.
+4. **Memory kills in the analysis.** Cap-limited units (oom_kill ≥ 1 and no score) are removed for all four
+   candidates. A cell with oom_kill ≥ 1 that still scored (OOMPolicy=continue) stays valid and is counted in a separate
+   column, as in v2. Analysis `docs/research/analysis/cpu_screen_analysis.py`, registered before the first cell and
+   dry-run on the C3k smoke cells (C0 vs C3k, 3 tables: 2/1/0, median +26.9%; groups untested, < 5 tasks).
