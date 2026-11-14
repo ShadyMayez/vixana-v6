@@ -5,6 +5,8 @@ now"). Plan: notes `reports/CPU plan - beating AutoGluon on CPU.md` (sha 6381bff
 ruling of 2026-11-14. **Purpose: rank Vixana CPU versions against each other. No claim against AutoGluon, no time
 rule, no use of vs_autogluon_v2 (spent).**
 
+Amended 2026-11-14 by the reviewer's ruling (items 1–5), before the draw.
+
 ## 1. Candidates (frozen before this draw)
 
 `docs/research/cpu_screen_v1_candidates.json` (commit 67fc71f, sha256 c492c58a…): C0 V5.7.1 (options 3eea101f),
@@ -38,29 +40,40 @@ permutation per pool, taken in order S, M, L × binary, multiclass, regression).
 The unseen OpenML pool is nearly exhausted for classification above 1,000 rows. M binary (4 < 5), L binary (0 < 4)
 and L multiclass (3 < 4) are short before any target-check or audit rejection.
 
-**Fill rule (proposed; one separate draw after the main draw, no redraw of anything kept):** each unfilled slot of
-type *t* in stratum *s* is filled, in this order, (1) by type *t* from the nearest smaller stratum with remaining pool
-(S for binary and multiclass), keeping the slot's stratum label as drawn (the table's own stratum is recorded); else
-(2) by regression in stratum *s*. Seed 20261115, same rules and audit, tables taken after the main draw's last used
-position in each pool. The manifest records every slot's origin. Expected result: classification ≈ 1/3 of tasks
-but with most classification in S; L classification ≈ 3 tables. This imbalance is reported, not corrected.
+**Fill rule (reviewer ruling 2026-11-14, amendment 1–2):** one separate fill draw after the main draw, seed
+20261115, no redraw of anything kept: every unfilled slot of stratum *s* is filled by **regression in the same
+stratum *s*** (same rules, exclusion now including the main manifest, and copy audit). If a regression pool runs
+short, the fill takes what exists and says so. Manifest `docs/research/cpu_screen_v1_fill.json`; the main manifest
+stays byte-identical. Origin (main or fill) is recorded per task. Every table is reported under **its own row-count
+stratum**, and every rule below uses that label only. The final stratum × type table is printed before the first
+cell. Why regression and not borrowing from S: strata encode the time and lane regime; borrowed S tables would push
+the screen toward 100–999-row tables, where foundation-model lanes help most, while the CPU line's real losses are
+medium regression and medium and large multiclass. The type imbalance is reported, not corrected.
 
 ## 3. Regime
 
 - 4 candidates × 40 tasks × 2 folds = 320 cells, 300 s budget, 2 threads per cell, wall limit 1,800 s.
 - **3 lanes**, CPU pairs (1,5) (2,6) (3,7); (0,4) left to the system. Memory cap 3.5 GiB per cell (cgroup, as v2,
   OOMPolicy=continue, kill record); start gate ≥ 11 GiB available, disk ≥ 15 GB.
-- **Pairing:** unit = (task, fold). The 4 candidate cells of a unit run back to back on one lane in a seeded order
-  (seed 20261114); units are assigned to lanes in seeded round-robin. Every paired difference is within a lane.
-- A cell killed at the cap, timed out or failed counts as a failure of that candidate; counts are reported per
-  candidate. No reruns except the v2 validity retry (swap, power change), recorded.
+- **Pairing (amendment 5):** unit = (task, fold). The four cells of a unit run back to back on one lane in a seeded
+  order (seed 20261114); units are assigned to lanes in seeded round-robin. Same-lane contention applies within a
+  unit only, not between lanes: the screen compares candidates, never lanes or absolute wall times.
+- **Cap kills (amendment 4):** a cell killed at the 3.5 GiB cap (oom_kill ≥ 1 and no score) makes its unit
+  cap-limited and removes the unit for all four candidates; the units and the per-candidate kill counts are
+  reported. C3k may have at most 1 more cap kill than C0; otherwise the lane's memory cost is reported as a
+  blocker. Timeouts and other failures remain failures (0 allowed). If C0 itself fails a unit, the unit is excluded
+  and reported (nothing to penalise against).
+- No reruns except the v2 validity retry (swap, power change), recorded.
 - Code identity per cell (backend/ and tools/ trees), registered before the first cell.
 
 ## 4. Scoring and keep rule (from the plan, unchanged)
 
 Per task: mean over its 2 folds; a failed cell takes C0's score worsened by 10%. Relative difference vs C0 per task
 (positive = better). **Keep rule per candidate C1, C2, C3k vs C0:** median > 0, wins ≥ 2 × losses, no task worse than
-−1% (−3% below 1,000 rows), 0 failures. C* = the passing candidate with the highest median; if none passes, C* = C0.
+−1% (−3% below 1,000 rows), 0 failures (as defined in §3), **and (amendment 3, decided before any result)
+median ≥ 0 within classification, within regression, and within the M+L tables**, so that a gain carried only by
+small classification tables is not "kept". A group with under 5 tasks is reported as untested for that group only.
+C* = the passing candidate with the highest median; if none passes, C* = C0.
 Reported beside it (descriptive): by stratum and by type, Wilcoxon p, wall time, Kumo lane firing and weight (C3k).
 
 ## 5. Caveats stated now

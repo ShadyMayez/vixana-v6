@@ -6,6 +6,8 @@ docs/research/cpu_screen_v1_registration.md.
 
     python3.14 -m tools.research.cpu_screen pools   # exclusion and pool sizes only; draws nothing, caches nothing
     python3.14 -m tools.research.cpu_screen draw    # once; writes docs/research/cpu_screen_v1.json
+    python3.14 -m tools.research.cpu_screen fill    # once, after draw: shortfalls -> regression, same stratum
+    python3.14 -m tools.research.cpu_screen table   # final stratum x type table (own row-count stratum)
 """
 from __future__ import annotations
 
@@ -16,6 +18,8 @@ from tools.research import vs_ag_v2 as v2
 
 DOCS = v2.DOCS
 MANIFEST = DOCS / "cpu_screen_v1.json"
+FILL_MANIFEST = DOCS / "cpu_screen_v1_fill.json"
+FILL_SEED = 20261115
 SEED = 20261114
 STRATA = {"S": (100, 1_000), "M": (1_000, 10_000), "L": (10_000, 30_000)}  # L includes n == 30,000
 DRAW = {"S": {"binary": 5, "multiclass": 5, "regression": 4},
@@ -85,8 +89,42 @@ def draw() -> None:
     print("sha256", v2.seal(MANIFEST))
 
 
+def fill() -> None:
+    """Registration §2 (reviewer ruling 2026-11-14): one separate draw, seed 20261115; each unfilled slot of stratum s
+    becomes a regression slot in s. The main manifest is part of the exclusion (docs JSON), so nothing repeats."""
+    main = json.loads(MANIFEST.read_text())
+    got: dict[str, int] = {}
+    for t in main["tasks"]:
+        got[t["stratum"]] = got.get(t["stratum"], 0) + 1
+    need = {s: sum(DRAW[s].values()) - got.get(s, 0) for s in DRAW}
+    draw_fill = {s: {"regression": k} for s, k in need.items() if k > 0}
+    print("fill", json.dumps(draw_fill), flush=True)
+    if not draw_fill:
+        return
+    _patch()
+    v2.SEED = SEED  # splits keep the screen's split seed
+    v2.select(manifest=FILL_MANIFEST, seed=FILL_SEED, draw=draw_fill, label="cpu_screen_v1", part="fill",
+              extra={"registration": "docs/research/cpu_screen_v1_registration.md", "main_manifest_sha256": v2.seal(MANIFEST)})
+    print("sha256", v2.seal(FILL_MANIFEST))
+
+
+def rows() -> list[dict]:
+    out = json.loads(MANIFEST.read_text())["tasks"]
+    if FILL_MANIFEST.exists():
+        out += json.loads(FILL_MANIFEST.read_text())["tasks"]
+    return out
+
+
+def table() -> None:
+    t = rows()
+    for s in STRATA:
+        print(s, {g: sum(1 for r in t if r["stratum"] == s and r["group"] == g) for g in ("binary", "multiclass", "regression")},
+              "total", sum(1 for r in t if r["stratum"] == s))
+    print("all", len(t))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "draw"])
+    ap.add_argument("cmd", choices=["pools", "draw", "fill", "table"])
     a = ap.parse_args()
-    {"pools": pools, "draw": draw}[a.cmd]()
+    {"pools": pools, "draw": draw, "fill": fill, "table": table}[a.cmd]()
