@@ -44,6 +44,36 @@ def explicit_exclusion() -> dict[str, set[int]]:
     return out
 
 
+def _listing_guard() -> int:
+    """2026-11-14 defect: the first draw got an empty OpenML listing (select() ends its listing loop on any error) and
+    wrote empty manifests (quarantined, no table seen). The listing is now fetched here with retries and served to
+    select() from memory; an empty or short listing stops the draw before anything is written."""
+    import time
+    pages: dict[str, bytes] = {}
+    total = 0
+    for offset in range(0, 40000, 10000):
+        url = f"{v2.API}/data/list/status/active/limit/10000/offset/{offset}"
+        for attempt in range(6):
+            try:
+                body = v2._get(url)
+                n = len(json.loads(body)["data"]["dataset"])
+                break
+            except Exception as exc:  # noqa: BLE001
+                print("listing retry", offset, attempt, f"{exc}"[:120], flush=True)
+                time.sleep(30)
+        else:
+            raise SystemExit(f"OpenML listing failed at offset {offset}: nothing drawn")
+        pages[url], total = body, total + n
+        if n < 10000:
+            break
+    if total < 5000:
+        raise SystemExit(f"OpenML listing has only {total} datasets: nothing drawn")
+    real_get = v2._get
+    v2._get = lambda url, *a, **k: pages[url] if url in pages else real_get(url, *a, **k)
+    print("listing", total, flush=True)
+    return total
+
+
 def _patch() -> dict[str, set[int]]:
     v2.STRATA, v2.FOLDS, v2.SEED = STRATA, FOLDS, SEED
     extra = explicit_exclusion()
@@ -84,6 +114,7 @@ def pools() -> None:
 
 def draw() -> None:
     _patch()
+    _listing_guard()
     v2.select(manifest=MANIFEST, seed=SEED, draw=DRAW, label="cpu_screen_v1", part="main",
               extra={"registration": "docs/research/cpu_screen_v1_registration.md"})
     print("sha256", v2.seal(MANIFEST))
@@ -102,6 +133,7 @@ def fill() -> None:
     if not draw_fill:
         return
     _patch()
+    _listing_guard()
     v2.SEED = SEED  # splits keep the screen's split seed
     v2.select(manifest=FILL_MANIFEST, seed=FILL_SEED, draw=draw_fill, label="cpu_screen_v1", part="fill",
               extra={"registration": "docs/research/cpu_screen_v1_registration.md", "main_manifest_sha256": v2.seal(MANIFEST)})
