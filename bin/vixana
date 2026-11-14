@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# vixana: run the Vixana CLI from this checkout. Symlink it anywhere on PATH (e.g. ~/.local/bin/vixana).
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+REPO_ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+export PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec "${VIXANA_PYTHON:-python3}" -m vixana_cli "$@"
