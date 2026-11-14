@@ -2,7 +2,7 @@
 type: process
 universe: live
 status: verified
-verified: 2026-09-17
+verified: 2026-11-03
 branch: main
 ---
 
@@ -15,10 +15,10 @@ A dataset upload plus target, task, budget, and architecture choices submitted t
 ## Movement
 
 1. The backend accepts the run at `backend/main.py:4631` and initializes live state and an output directory.
-2. Pipeline dispatch selects the configured architecture; V5 enters through `backend/main.py:1919`.
-3. `V5Pipeline.run` processes the dataframe and target at `backend/brain/v5/v5_pipeline.py:712`.
-4. The backend writes run artifacts and exposes status/results/files.
-5. The UI polls status and results in `vixana/src/app/hooks/useRunPolling.ts:26-51`.
+2. Gate 5 admits the requested architecture; the Studio requests `core_v5_7` (`_run_core_v5_7_pipeline` in `backend/main.py`), V5 stays selectable (`_run_v5_pipeline`).
+3. Core V5.7 fits through `backend/automl/vixana_core_v5_7.py`; V5 through `V5Pipeline.run` in `backend/brain/v5/v5_pipeline.py`.
+4. The backend writes run artifacts (Core V5.7: model, bundle, leaderboard, metrics, setup notebook) and registers the model.
+5. The Studio polls `GET /studio/jobs/{run_id}` from `vixana/src/pages/JobDetail.tsx`.
 
 ## Output
 
@@ -39,4 +39,5 @@ An inspectable run directory containing metrics, reports, traces, reproducibilit
 - `backend/main.py:1919`
 - `backend/main.py:4631`
 - `backend/brain/v5/v5_pipeline.py:712`
-- `vixana/src/app/hooks/useRunPolling.ts:26`
+- `backend/automl/vixana_core_v5_7.py`
+- `vixana/src/pages/JobDetail.tsx`

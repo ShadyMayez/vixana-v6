@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import atexit
 import asyncio
 import json
 import logging
@@ -89,6 +90,7 @@ from .user_store import UserStore, UserStoreError
 from .portable_export import export_native_formats, validate_export, write_predict_scripts
 from .portable_notebook import finalize_portable_bundle
 from .model_registry import ModelRegistry
+from .studio_api import build_studio_router
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
     UnsupportedArchitectureModeRefused,
@@ -2585,6 +2587,157 @@ def _run_v5_pipeline(
             l.removeHandler(handler)
 
 
+CORE_V5_7_MIN_SECONDS = 60
+
+
+def _gate5_resource_policy_identity(scientific_config: dict[str, Any], compare_systems: list[str] | None = None) -> str:
+    """Resource identity bound into admission. A Core V5.7.1 comparison binds its comparator list here, so the
+    admitted plan fixes which systems run; without one the identity is unchanged from before."""
+    if not compare_systems:
+        return f"gate5.resource-policy/1.0:{canonical_digest(scientific_config)}"
+    return "gate5.resource-policy/1.1:" + canonical_digest(
+        {"scientific_loop": scientific_config, "core_v5_7_comparison": sorted(compare_systems)})
+
+
+def _run_core_v5_7_pipeline(
+    run_id: str,
+    csv_path: Path,
+    target_col: str,
+    goal_metric: float,
+    task_type_override: str | None = None,
+    requested_max_minutes: int | float | None = None,
+    final_test_path: Path | None = None,
+) -> None:
+    """Run Vixana Core V5.7.1 (RESEARCH_ONLY) with its frozen settings within the user's requested budget."""
+    from .automl.vixana_core_v5_7 import (
+        DEFAULT_SEED as DEFAULT_CORE_SEED,
+        EXECUTION_CLASS as CORE_V5_7_EXECUTION_CLASS,
+        VixanaCoreV57Model,
+        _class_labels,
+        compute_task_metrics,
+        default_threads,
+    )
+    from .automl.vixana_core_v5_7_outputs import write_outputs
+
+    state = RUNS[run_id]
+    run_dir = OUTPUTS_DIR / run_id
+    bind_run_state_machine(run_id, RunStateMachine(run_dir=str(run_dir)))
+    state["status"] = "running"
+    state["architecture_mode"] = "core_v5_7"
+    state["architecture_version"] = "core_v5_7"
+    state["execution_class"] = CORE_V5_7_EXECUTION_CLASS
+    minutes = requested_max_minutes if requested_max_minutes is not None else state.get("requested_max_minutes")
+    budget_seconds = max(CORE_V5_7_MIN_SECONDS, float(minutes or 5) * 60.0)
+    state["core_v5_7_budget_seconds"] = budget_seconds
+    set_stage(run_id, "profile", active_agents=1)
+    push_message(run_id, "CoreV5.7.1", f"Starting Vixana Core V5.7.1 ({CORE_V5_7_EXECUTION_CLASS}), budget {budget_seconds:.0f} s.")
+    try:
+        df = pd.read_csv(csv_path)
+        if target_col not in df.columns:
+            raise ValueError(f"target column {target_col!r} is not in the dataset")
+        set_stage(run_id, "search", active_agents=1)
+        compare = list(state.get("compare_systems") or [])
+        comparison = None
+        if compare:
+            from .automl.comparison.run import run_comparison
+
+            plan = state.get("_dispatch_plan")
+            expected = _gate5_resource_policy_identity(load_swarm_config().get("scientific_loop", {}), compare)
+            if plan is None or plan.input_contract.resource_policy_identity != expected:
+                raise RuntimeError("comparison systems differ from the admitted Gate 5 resource identity")
+            push_message(run_id, "CoreV5.7.1", f"Comparison with {len(compare)} system(s); each gets {budget_seconds:.0f} s, one after another.")
+            comparison = run_comparison(
+                df=df, target_col=target_col, systems=compare, budget_seconds=budget_seconds,
+                threads=default_threads(), seed=DEFAULT_CORE_SEED, run_dir=run_dir, task_hint=task_type_override,
+                progress=lambda msg: push_message(run_id, "CoreV5.7.1", msg),
+                on_update=lambda payload: state.__setitem__("comparison", payload),
+                should_stop=lambda: ensure_run_state_machine(run_id).is_terminal())
+            model = comparison.model
+        else:
+            model = VixanaCoreV57Model().fit(
+                df, target_col, task_hint=task_type_override, budget_seconds=budget_seconds,
+                threads=default_threads(), progress=lambda msg: push_message(run_id, "CoreV5.7.1", msg))
+        if ensure_run_state_machine(run_id).is_terminal():
+            # Core V5.7.1 cannot be interrupted inside a fit; a stop request discards the result.
+            sync_run_fields(run_id, active_agent_count=0)
+            push_message(run_id, "CoreV5.7.1", "Run was stopped; the trained model was discarded.")
+            return
+        set_stage(run_id, "finalizing", active_agents=1)
+        test_metrics = None
+        if final_test_path is not None and Path(final_test_path).exists():
+            test_df = pd.read_csv(final_test_path)
+            if target_col in test_df.columns:
+                test_df = test_df[test_df[target_col].notna()].reset_index(drop=True)
+                X_test = test_df.drop(columns=[target_col])
+                raw = (model.predict(X_test).reshape(-1, 1) if model.task_type == "REGRESSION"
+                       else model.predict_proba(X_test))
+                truth = (test_df[target_col].astype(float).to_numpy() if model.task_type == "REGRESSION"
+                         else _class_labels(test_df[target_col]).to_numpy())
+                test_metrics = compute_task_metrics(model.task_type, model.class_order, model.positive_class, truth, raw)
+        set_stage(run_id, "report", active_agents=1)
+        paths = write_outputs(run_dir, model, dataset_path=csv_path, target_col=target_col, run_id=run_id,
+                              test_metrics=test_metrics,
+                              comparison=comparison.to_dict() if comparison is not None else None)
+        summary = model.summary()
+        board = model.leaderboard()
+        primary = model.metric_id
+        score = model.oof_metrics.get(primary, summary["ensemble_selection_score"])
+        best_model = "ensemble(" + ", ".join(
+            f"{name} {w:.2f}" for name, w in sorted(summary["ensemble_weights"].items(), key=lambda kv: -kv[1])) + ")"
+        registry_record = MODEL_REGISTRY.register_run(
+            run_id=run_id,
+            run_dir=run_dir,
+            target_col=target_col,
+            profile={"task_type": "regression" if model.task_type == "REGRESSION" else "classification",
+                     "n_rows": int(len(df)), "n_cols": int(df.shape[1]), "target_col": target_col},
+            pipeline_config={"model": "Vixana Core V5.7.1", "score": score, "route": summary["route"]},
+            metrics={**model.oof_metrics, **({f"test_{k}": v for k, v in test_metrics.items()} if test_metrics else {})},
+            trust_status={"production_ready": False, "execution_class": CORE_V5_7_EXECUTION_CLASS},
+            artifacts={"model_path": paths["deployable_path"], "model_bundle_dir": paths["model_bundle_dir"],
+                       "validation_strategy": summary["selection_scheme"]},
+            notes=CORE_V5_7_EXECUTION_CLASS,
+        )
+        state["artifacts"].update({k: v for k, v in paths.items()})
+        state["artifacts"]["model_path"] = paths["deployable_path"]
+        state["registry_model_id"] = registry_record["model_id"]
+        state["core_v5_7"] = {**summary, "leaderboard": board, "test_metrics": test_metrics or {},
+                              "registry_model_id": registry_record["model_id"],
+                              "outputs": {k: Path(v).name if k != "model_bundle_dir" else "model_bundle" for k, v in paths.items()}}
+        state["leaderboard"] = board
+        state["metrics"] = dict(model.oof_metrics)
+        state["development_metrics"] = dict(model.oof_metrics)
+        state["holdout_metrics"] = dict(test_metrics or {})
+        state["primary_metric_name"] = primary
+        state["primary_score_provenance"] = "development_oof"
+        state["best_score"] = score
+        state["primary_best_score"] = score
+        state["best_model"] = best_model
+        state["best_model_name"] = best_model
+        state["status"] = "completed"
+        sync_run_fields(run_id, best_score=score, primary_best_score=score, primary_metric_name=primary,
+                        best_family=best_model, active_agent_count=0)
+        set_stage(run_id, "completed", active_agents=0)
+        push_message(run_id, "CoreV5.7.1", f"Finished in {summary['fit_seconds']:.0f} s. {primary} (out-of-fold) = {score:.5g}. "
+                                         f"Model, leaderboard and setup notebook saved to the run outputs.")
+    except Exception as exc:
+        if ensure_run_state_machine(run_id).state is RunState.S_CANCELLED:
+            push_message(run_id, "CoreV5.7.1", "Run was stopped.")
+            return
+        state["status"] = "failed"
+        state["error"] = str(exc)
+        if not ensure_run_state_machine(run_id).is_terminal():
+            transition_run_state(run_id, RunState.S_FAILED, reason=f"Core V5.7.1 error: {type(exc).__name__}",
+                                 reason_code="RUN_FAILED")
+        sync_run_fields(run_id, active_agent_count=0)
+        push_message(run_id, "CoreV5.7.1", f"Run failed: {exc}")
+        logger.exception("Core V5.7.1 run failed")
+    finally:
+        try:
+            save_run_logs_json(run_id)
+        except Exception as exc:
+            logger.warning("Failed to save run_logs.json for %s: %s", run_id, exc)
+
+
 def _run_v4_pipeline(
     run_id: str,
     csv_path: Path,
@@ -4973,11 +5126,13 @@ class _MainPipelineAdapter:
         *,
         adapter_identity: str,
         contract_version: str,
+        forwarded_payload_keys: tuple[str, ...] = (),
     ) -> None:
         self.architecture = architecture
         self._runner = runner
         self.adapter_identity = adapter_identity
         self.contract_version = contract_version
+        self._forwarded_payload_keys = forwarded_payload_keys
 
     def execute(self, request: ProductionExecutionRequest) -> ProductionAdapterResult:
         payload = request.payload
@@ -5004,6 +5159,7 @@ class _MainPipelineAdapter:
             str(payload["target_col"]),
             float(payload["goal_metric"]),
             task_type_override=payload.get("task_type_override"),
+            **{key: payload.get(key) for key in self._forwarded_payload_keys},
         )
         completion = "COMPLETED" if state.get("stage") == "completed" else str(
             state.get("status") or state.get("stage") or "COMPLETED"
@@ -5103,6 +5259,23 @@ def _get_gate5_adapter_registry() -> ArchitectureAdapterRegistry:
                 authorized_workloads=(WorkloadKind.TRAINING_WORKER,),
                 runtime_capable=True,
                 supported_task_types=(),
+            )
+        )
+        registry.register(
+            AdapterRegistration(
+                architecture="core_v5_7",
+                adapter_identity="backend.main._run_core_v5_7_pipeline",
+                contract_version="core_v5_7/1.0",
+                factory=lambda: _MainPipelineAdapter(
+                    "core_v5_7",
+                    _run_core_v5_7_pipeline,
+                    adapter_identity="backend.main._run_core_v5_7_pipeline",
+                    contract_version="core_v5_7/1.0",
+                    forwarded_payload_keys=("requested_max_minutes", "final_test_path"),
+                ),
+                authorized_workloads=(WorkloadKind.TRAINING_WORKER,),
+                runtime_capable=True,
+                supported_task_types=("auto", "classification", "regression"),
             )
         )
         registry.register(
@@ -5930,6 +6103,7 @@ async def _setup_admitted_gate5_run(
     notebook_file: UploadFile | None,
     supplementary_files: list[UploadFile] | None,
     resource_policy_identity: str,
+    compare_systems: list[str] | None = None,
 ) -> dict[str, Any]:
     """Contain every side effect after an immutable Gate 5 admission."""
 
@@ -6041,6 +6215,7 @@ async def _setup_admitted_gate5_run(
         state["max_minutes"] = effective_run_minutes
         state["requested_max_minutes"] = max_minutes
         state["gate5_resource_policy_identity"] = resource_policy_identity
+        state["compare_systems"] = list(compare_systems or [])
         state["gate5_forced_hypotheses"] = None
         state["gate5_improvement_note"] = ""
         task_type_override = normalize_user_task_type(task_type)
@@ -6058,6 +6233,7 @@ async def _setup_admitted_gate5_run(
                 "v4_pipeline_active": admitted_mode == "v4_pipeline",
                 "v5_pipeline_active": admitted_mode == "v5_pipeline",
                 "v6_pipeline_active": admitted_mode == "v6_pipeline",
+                "core_v5_7_active": admitted_mode == "core_v5_7",
                 "resolution_source": "gate5_admission_receipt",
                 "execution_route": to_primitive(
                     commitment.dispatch_plan.execution_route
@@ -6281,8 +6457,19 @@ async def start_run(
     supplementary_files: list[UploadFile] = File(None),
     gate5_execution_location: str | None = Form(None),
     gate5_route_owner_identity: str | None = Form(None),
+    compare_systems: str | None = Form(None),
 ):
+    from .automl.comparison.run import normalize_systems
+
     scientific_config = load_swarm_config().get("scientific_loop", {})
+    try:
+        comparison = normalize_systems(compare_systems if isinstance(compare_systems, str) else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if comparison and str(architecture_mode or "").strip().lower().replace("-", "_") not in {
+        "core_v5_7", "v5_7", "vixana_core_v5_7"
+    }:
+        raise HTTPException(status_code=422, detail="comparisons run with architecture core_v5_7 only")
     effective_run_minutes = resolve_run_minutes(max_minutes, scientific_config)
     governance_source = {
         "governance_mode": governance_mode,
@@ -6323,9 +6510,7 @@ async def start_run(
         (upload.filename or "unnamed", digest_stream_preserving_position(upload.file))
         for upload in context_uploads
     )
-    resource_policy_identity = (
-        f"gate5.resource-policy/1.0:{canonical_digest(scientific_config)}"
-    )
+    resource_policy_identity = _gate5_resource_policy_identity(scientific_config, comparison)
     admission_request = _gate5_admission_request(
         architecture_mode=architecture_mode,
         filename=file.filename or "dataset.csv",
@@ -6415,6 +6600,8 @@ async def start_run(
             }
             if architecture_mode is not None:
                 data["architecture_mode"] = architecture_mode
+            if comparison:
+                data["compare_systems"] = ",".join(comparison)
             if migration_policy_digest is not None:
                 data["migration_policy_digest"] = migration_policy_digest
             payload = _proxy_json_to_worker("POST", project.project_id, "/run", data=data, files=files, timeout=60)
@@ -6453,6 +6640,7 @@ async def start_run(
         notebook_file=notebook_file,
         supplementary_files=supplementary_files,
         resource_policy_identity=resource_policy_identity,
+        compare_systems=comparison,
     )
 
 
@@ -7988,7 +8176,7 @@ async def predict_registered_model(model_id: str, payload: PredictPayload):
     if not payload.records:
         raise HTTPException(status_code=400, detail="records must not be empty")
     try:
-        result = MODEL_REGISTRY.predict_frame(model_id, pd.DataFrame(payload.records))
+        result = await asyncio.to_thread(MODEL_REGISTRY.predict_frame, model_id, pd.DataFrame(payload.records))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Registered model not found") from exc
     except Exception as exc:
@@ -8007,7 +8195,7 @@ async def predict_registered_model(model_id: str, payload: PredictPayload):
 async def batch_predict_registered_model(model_id: str, file: UploadFile = File(...)):
     try:
         df = pd.read_csv(file.file)
-        result = MODEL_REGISTRY.predict_frame(model_id, df)
+        result = await asyncio.to_thread(MODEL_REGISTRY.predict_frame, model_id, df)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Registered model not found") from exc
     except Exception as exc:
@@ -8055,6 +8243,17 @@ async def registered_model_health(model_id: str):
         "warnings": warnings,
         "healthy": not warnings,
     }
+
+
+STUDIO_ROUTER, STUDIO_JUPYTER = build_studio_router(
+    runs=RUNS,
+    outputs_dir=OUTPUTS_DIR,
+    repo_root=BASE_DIR.parent,
+    list_files=list_run_files,
+    registry=MODEL_REGISTRY,
+)
+app.include_router(STUDIO_ROUTER)
+atexit.register(STUDIO_JUPYTER.stop)  # the JupyterLab space never outlives the backend process
 
 
 @app.get("/health")
@@ -8273,6 +8472,7 @@ async def signup(payload: SignupPayload):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"User provisioning failed: {exc}") from exc
+    return user
 
 
 

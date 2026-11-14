@@ -8,6 +8,7 @@ This catalog answers where to look before changing Vixana. The source tree remai
 |---|---|
 | HTTP API and runtime coordinator | `objects/runtime/backend-service.md` |
 | V5 tabular AutoML pipeline | `objects/runtime/v5-pipeline.md` |
+| Core V5.7 AutoML (default in the app) | `objects/runtime/core-v5-7.md` |
 | Canonical React workspace | `objects/interfaces/workspace-ui.md` |
 | Per-run artifacts and local state | `objects/data/run-artifacts.md` |
 | Test and build gates | `objects/development/validation-suite.md` |
@@ -22,6 +23,6 @@ This catalog answers where to look before changing Vixana. The source tree remai
 
 ## Name collisions
 
-- **Vixana UI** means `vixana/`; `frontend/` is the older scaffold and Electron host.
+- **Vixana UI** means Vixana Studio in `vixana/`; the old `frontend/` scaffold and the Electron/desktop shell were removed on 2026-11-03.
 - **V5 pipeline** means `backend/brain/v5/v5_pipeline.py`; older pipeline packages remain source but are not the default map target.
 - **Run artifacts** are generated files under runtime output roots, never durable source.

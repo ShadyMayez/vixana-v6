@@ -42,6 +42,9 @@ _ARCHITECTURE_ALIASES = {
     "v6": "v6_pipeline",
     "v6_pipeline": "v6_pipeline",
     "pipeline_v6": "v6_pipeline",
+    "core_v5_7": "core_v5_7",
+    "v5_7": "core_v5_7",
+    "vixana_core_v5_7": "core_v5_7",
 }
 
 

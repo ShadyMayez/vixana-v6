@@ -17,9 +17,7 @@ mlruns
 fresh_start_report.json
 
 node_modules
-frontend/node_modules
 vixana/node_modules
-frontend/dist
 vixana/dist
 
 test/yellow_tripdata_2016-01.csv

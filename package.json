@@ -3,16 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"cd vixana && npm run dev\" \"backend/.venv312/bin/uvicorn backend.main:app --reload --port 8765\"",
-    "dev:scaffold": "concurrently \"cd frontend && npm run dev\" \"backend/.venv312/bin/uvicorn backend.main:app --reload --port 8765\"",
-    "test:backend": "backend/.venv312/bin/python -m pytest",
+    "dev": "concurrently \"cd vixana && npm run dev\" \"python3 -m uvicorn backend.main:app --reload --port 8765\"",
+    "test:backend": "python3 -m pytest",
     "test:frontend": "cd vixana && npm test",
     "build:frontend": "cd vixana && npm run build",
-    "electron": "npm run build:frontend && electron frontend/electron-main.js",
     "start": "npm run dev"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1",
-    "electron": "^33.0.0"
+    "concurrently": "^9.2.1"
   }
 }

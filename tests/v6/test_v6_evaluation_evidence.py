@@ -10,8 +10,8 @@ def test_report_survivor_table_matches_archived_raw_responses():
     if not archive.exists():
         pytest.skip('Optional historical evaluation archive is not installed')
     cases = json.loads(archive.read_text())['cases']
-    for report in (Path('V6_MODELING_FOUNDATION_5_9_REPORT.md'),
-                   Path('docs/architecture/V6_MODELING_FOUNDATION_5_9_REPORT.md')):
+    for report in (Path('docs/architecture/V6_MODELING_FOUNDATION_5_9_REPORT.md'),
+                   Path('docs/legacy/root-material/foundation-reports/V6_MODELING_FOUNDATION_5_9_REPORT.md')):
         text = report.read_text()
         for case in cases:
             row = next(line for line in text.splitlines()

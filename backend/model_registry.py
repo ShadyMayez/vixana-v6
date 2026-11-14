@@ -66,6 +66,7 @@ class ModelRegistry:
         self.db_path = Path(db_path)
         self.outputs_dir = Path(outputs_dir)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._deployable_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -314,7 +315,14 @@ class ModelRegistry:
         bundle_dir = Path(record["bundle_dir"])
         deployable_path = bundle_dir / "deployable.joblib"
         if deployable_path.exists():
+            key, mtime = str(deployable_path), deployable_path.stat().st_mtime
+            cached = self._deployable_cache.get(key)
+            if cached is not None and cached[0] == mtime:
+                return cached[1], cached[2]
             payload = joblib.load(deployable_path)
+            if len(self._deployable_cache) >= 4:
+                self._deployable_cache.pop(next(iter(self._deployable_cache)))
+            self._deployable_cache[key] = (mtime, payload["model"], payload)
             return payload["model"], payload
         model_path = Path(record["model_path"])
         if not model_path.exists():

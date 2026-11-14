@@ -1,0 +1,252 @@
+"""Compare Vixana Core V5.7.1 with other AutoML systems on the user's data (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED).
+
+Every system sees the same rows: one seeded split keeps 20% of the data out (stratified for classification),
+every system trains on the other 80% with the same time budget and CPU threads, and every system is scored
+on the same held-out rows with the frozen objective (ROC AUC / log loss / MAE) plus the usual extra metrics.
+Comparators run with their frozen benchmark options (``amlb_unseen_options.json``), each in its own Python
+environment, one after another. Results are written to ``comparison.json`` / ``comparison.csv`` in the job folder.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import pickle
+import signal
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+import numpy as np
+import pandas as pd
+
+from ..vixana_core_v5_7 import (
+    METRIC_BY_TASK,
+    OPTIONS_FILE,
+    REPO_ROOT,
+    VixanaCoreV57Model,
+    _class_labels,
+    _column_dict,
+    compute_task_metrics,
+    infer_task_type,
+)
+
+HOLDOUT_FRACTION = 0.2
+VIXANA = "core_v5_7"
+COMPARATORS: dict[str, dict[str, str]] = {
+    "autogluon163": {"label": "AutoGluon 1.6.3", "venv": "autogluon163", "license": "Apache-2.0"},
+    "h2o": {"label": "H2O AutoML 3.46", "venv": "h2o", "license": "Apache-2.0"},
+    "flaml270": {"label": "FLAML 2.7.0", "venv": "flaml270", "license": "MIT"},
+    "lightautoml": {"label": "LightAutoML 0.4.2", "venv": "lightautoml", "license": "Apache-2.0"},
+    "mljar": {"label": "mljar-supervised 1.3.2", "venv": "mljar", "license": "MIT"},
+}
+SYSTEM_ORDER = (VIXANA, *COMPARATORS)
+LABELS = {VIXANA: "Vixana Core V5.7.1", **{k: v["label"] for k, v in COMPARATORS.items()}}
+
+
+def venv_root() -> Path:
+    return Path(os.environ.get("VIXANA_COMPARATOR_VENVS") or REPO_ROOT / "artifacts" / "venvs")
+
+
+def interpreter(system: str) -> Path:
+    return venv_root() / COMPARATORS[system]["venv"] / "bin" / "python"
+
+
+def available_systems() -> list[dict[str, Any]]:
+    out = [{"system": VIXANA, "label": LABELS[VIXANA], "installed": True, "license": "Vixana", "vixana": True}]
+    for name, info in COMPARATORS.items():
+        out.append({"system": name, "label": info["label"], "installed": interpreter(name).is_file(),
+                    "license": info["license"], "vixana": False})
+    return out
+
+
+def normalize_systems(raw: str | list[str] | None) -> list[str]:
+    """Comparator names from a form value (comma separated); Vixana itself is always run and never listed."""
+    items = raw.split(",") if isinstance(raw, str) else list(raw or [])
+    chosen = {s.strip() for s in items if s and s.strip() and s.strip() != VIXANA}
+    names = [s for s in COMPARATORS if s in chosen] + sorted(chosen - set(COMPARATORS))
+    unknown = [s for s in names if s not in COMPARATORS]
+    if unknown:
+        raise ValueError(f"unknown comparison systems: {', '.join(unknown)}")
+    return names
+
+
+def holdout_split(labels: pd.Series | None, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    from sklearn.model_selection import train_test_split
+    idx = np.arange(n)
+    stratify = None
+    if labels is not None and labels.value_counts().min() >= 2:
+        stratify = labels.to_numpy()
+    train, test = train_test_split(idx, test_size=HOLDOUT_FRACTION, random_state=seed % (2**31), stratify=stratify)
+    return np.sort(train), np.sort(test)
+
+
+@dataclass
+class SystemResult:
+    system: str
+    label: str
+    status: str = "PENDING"
+    metrics: dict[str, float] = field(default_factory=dict)
+    primary: float | None = None
+    seconds: float | None = None
+    error: str = ""
+    config: dict[str, Any] = field(default_factory=dict)
+    rank: int | None = None
+
+
+@dataclass
+class ComparisonResult:
+    task_type: str
+    metric_id: str
+    train_rows: int
+    holdout_rows: int
+    budget_seconds: float
+    threads: int
+    seed: int
+    results: list[SystemResult]
+    model: VixanaCoreV57Model | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
+            "task_type": self.task_type, "metric_id": self.metric_id,
+            "higher_is_better": self.metric_id == "roc_auc",
+            "protocol": (f"One seeded split: {self.train_rows} training rows, {self.holdout_rows} held-out rows "
+                         f"({HOLDOUT_FRACTION:.0%}); every system gets {self.budget_seconds:.0f} s and "
+                         f"{self.threads} CPU thread(s); comparators use their frozen benchmark options"),
+            "train_rows": self.train_rows, "holdout_rows": self.holdout_rows,
+            "budget_seconds": self.budget_seconds, "threads": self.threads, "seed": self.seed,
+            "results": [{**r.__dict__, "metrics": dict(r.metrics), "config": dict(r.config)} for r in self.results],
+        }
+
+
+def _rank(results: list[SystemResult], metric_id: str) -> None:
+    scored = [r for r in results if r.primary is not None and math.isfinite(r.primary)]
+    scored.sort(key=lambda r: -r.primary if metric_id == "roc_auc" else r.primary)
+    for i, r in enumerate(scored, start=1):
+        r.rank = i
+
+
+def _run_child(system: str, bundle: dict[str, Any], work: Path, threads: int, wall: float,
+               should_stop: Callable[[], bool] = lambda: False) -> dict[str, Any]:
+    work.mkdir(parents=True, exist_ok=True)
+    bundle_path, out_path = work / "input_bundle.pkl", work / "child_output.json"
+    with bundle_path.open("wb") as fh:
+        pickle.dump(bundle, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    out_path.unlink(missing_ok=True)
+    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT), "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": str(threads),
+           "OPENBLAS_NUM_THREADS": str(threads), "MKL_NUM_THREADS": str(threads)}
+    cmd = [str(interpreter(system)), "-m", "backend.automl.comparison.child", system, str(bundle_path), str(out_path)]
+    with (work / "child.log").open("wb") as log:
+        proc = subprocess.Popen(cmd, cwd=str(REPO_ROOT), env=env, stdout=log, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        deadline = time.monotonic() + wall
+        while proc.poll() is None:
+            stopped = should_stop()
+            if stopped or time.monotonic() > deadline:
+                os.killpg(proc.pid, signal.SIGKILL)  # the system and anything it started (H2O's JVM)
+                proc.wait()
+                bundle_path.unlink(missing_ok=True)
+                if stopped:
+                    return {"child_status": "STOPPED", "error": "job stopped"}
+                return {"child_status": "TIMED_OUT", "error": f"no result after {wall:.0f} s"}
+            time.sleep(1.0)
+    bundle_path.unlink(missing_ok=True)  # a copy of the user's data; the job folder keeps the source CSV
+    if not out_path.exists():
+        return {"child_status": "NO_OUTPUT", "error": f"exit code {proc.returncode}; see {work.name}/child.log"}
+    return json.loads(out_path.read_text())
+
+
+def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], budget_seconds: float, threads: int,
+                   seed: int, run_dir: Path, task_hint: str | None = None,
+                   progress: Callable[[str], None] | None = None,
+                   on_update: Callable[[dict[str, Any]], None] | None = None,
+                   should_stop: Callable[[], bool] | None = None) -> ComparisonResult:
+    """Train Core V5.7.1 and each comparator on one split; score all on the same held-out rows."""
+    say = progress or (lambda _m: None)
+    stop = should_stop or (lambda: False)
+    df = df[df[target_col].notna()].reset_index(drop=True)
+    task_type = infer_task_type(df[target_col], task_hint)
+    metric_id = METRIC_BY_TASK[task_type]
+    regression = task_type == "REGRESSION"
+    labels = None if regression else _class_labels(df[target_col])
+    train_idx, test_idx = holdout_split(labels, len(df), seed)
+    train_df, test_df = df.iloc[train_idx].reset_index(drop=True), df.iloc[test_idx].reset_index(drop=True)
+    results = [SystemResult(VIXANA, LABELS[VIXANA])] + [SystemResult(s, LABELS[s]) for s in systems]
+    comparison = ComparisonResult(task_type, metric_id, len(train_df), len(test_df), budget_seconds, threads, seed,
+                                  results)
+
+    def publish() -> None:
+        _rank(results, metric_id)
+        if on_update:
+            on_update(comparison.to_dict())
+
+    # Vixana Core V5.7.1, in this process.
+    vix = results[0]
+    vix.status = "RUNNING"
+    publish()
+    say(f"Comparison: training {vix.label} on {len(train_df)} rows, {len(test_df)} held out")
+    start = time.perf_counter()
+    model = VixanaCoreV57Model().fit(train_df, target_col, task_hint=task_hint, budget_seconds=budget_seconds,
+                                     seed=seed, threads=threads, n_eval_hint=len(test_df), progress=say)
+    X_test = test_df.drop(columns=[target_col])
+    truth = test_df[target_col].astype(float).to_numpy() if regression else _class_labels(test_df[target_col]).to_numpy()
+    raw = model.predict(X_test).reshape(-1, 1) if regression else model.predict_proba(X_test)
+    vix.seconds = time.perf_counter() - start
+    vix.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, raw)
+    vix.primary, vix.status = vix.metrics.get(metric_id), "COMPLETED"
+    vix.config = {"route": model.route, "ensemble_members": len(model.fit_report.ensemble_weights)}
+    comparison.model = model
+    publish()
+
+    options = json.loads(OPTIONS_FILE.read_text(encoding="utf-8"))
+    names = model.feature_names  # the harness's column names, shared by every system
+    base = {
+        "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED", "task_type": task_type, "metric_id": metric_id,
+        "class_order": list(model.class_order), "positive_class": model.positive_class, "seed": seed,
+        # whole seconds, as the benchmarks passed it (H2O rejects a float max_runtime_secs)
+        "threads": threads, "framework_budget_seconds": int(round(budget_seconds)),
+        "train_row_ids": [str(i) for i in train_idx], "eval_row_ids": [str(i) for i in test_idx],
+        "train_features": _column_dict(train_df, names), "eval_features": _column_dict(X_test, names),
+        "train_targets": (train_df[target_col].astype(float).tolist() if regression
+                          else _class_labels(train_df[target_col]).tolist()),
+    }
+    wall = max(600.0, 3.0 * budget_seconds + 300.0)
+    for res in results[1:]:
+        if stop():
+            res.status, res.error = "SKIPPED", "job stopped"
+            continue
+        if not interpreter(res.system).is_file():
+            res.status, res.error = "UNAVAILABLE", f"Python environment not found: {interpreter(res.system)}"
+            publish()
+            continue
+        res.status = "RUNNING"
+        publish()
+        say(f"Comparison: training {res.label} ({budget_seconds:.0f} s budget)")
+        work = run_dir / "comparison" / res.system
+        bundle = {**base, **options.get(res.system, {}), "scratch_dir": str(work)}
+        start = time.perf_counter()
+        out = _run_child(res.system, bundle, work, threads, wall, stop)
+        res.seconds = time.perf_counter() - start
+        if out.get("child_status") != "COMPLETED":
+            res.status, res.error = "FAILED", str(out.get("error") or out.get("child_status"))[:400]
+            say(f"Comparison: {res.label} failed: {res.error[:160]}")
+            publish()
+            continue
+        preds = np.asarray(out["predictions"], dtype=float)
+        if list(out.get("eval_row_ids", base["eval_row_ids"])) != base["eval_row_ids"]:
+            res.status, res.error = "FAILED", "returned rows differ from the held-out rows"
+        else:
+            res.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, preds)
+            res.primary, res.status = res.metrics.get(metric_id), "COMPLETED"
+            res.config = {k: v for k, v in (out.get("config") or {}).items() if isinstance(v, (str, int, float, bool))}
+        publish()
+    publish()
+    (run_dir / "comparison.json").write_text(json.dumps(comparison.to_dict(), indent=2, default=str), encoding="utf-8")
+    rows = [{"rank": r.rank, "system": r.label, "status": r.status, metric_id: r.primary, "seconds": r.seconds,
+             **{f"metric_{k}": v for k, v in r.metrics.items() if k != metric_id}, "error": r.error} for r in results]
+    pd.DataFrame(rows).sort_values("rank", na_position="last").to_csv(run_dir / "comparison.csv", index=False)
+    return comparison

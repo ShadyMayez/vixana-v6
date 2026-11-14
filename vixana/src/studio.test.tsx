@@ -1,0 +1,161 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { App } from "./App";
+import { SessionProvider } from "./lib/session";
+import { inferColumnType, parseCsv } from "./lib/format";
+import { Leaderboard } from "./pages/JobDetail";
+import { JobsTable } from "./components/JobsTable";
+import type { JobSummary } from "./lib/api";
+
+const renderAt = (path: string) =>
+  render(
+    <SessionProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </SessionProvider>,
+  );
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+describe("csv helpers", () => {
+  it("parses quoted fields and counts rows", () => {
+    const out = parseCsv('a,b\n1,"x, y"\n2,"say ""hi"""\r\n3,z\n');
+    expect(out.header).toEqual(["a", "b"]);
+    expect(out.rows[0]).toEqual(["1", "x, y"]);
+    expect(out.rows[1]).toEqual(["2", 'say "hi"']);
+    expect(out.rowCount).toBe(3);
+  });
+
+  it("detects column types", () => {
+    expect(inferColumnType(["1", "2.5", ""])).toBe("Numerical");
+    expect(inferColumnType(["2021-01-02", "2022-03-04"])).toBe("Datetime");
+    expect(inferColumnType(["red", "blue"])).toBe("Categorical");
+    expect(inferColumnType(["a long free text value", "another long text here"])).toBe("Text");
+  });
+});
+
+describe("studio shell", () => {
+  it("sends signed-out users to the login page", () => {
+    renderAt("/automl");
+    expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("signs in and shows the home page with applications and workflows", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "u1", email: "qa@vixana.test", display_name: "QA" })));
+    vi.stubGlobal("fetch", fetchMock);
+    renderAt("/login");
+    await userEvent.type(screen.getByLabelText("Email"), "qa@vixana.test");
+    await userEvent.type(screen.getByLabelText("Password"), "secret-pass");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument());
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/signin", expect.objectContaining({ method: "POST" }));
+    expect(screen.getAllByRole("link", { name: /JupyterLab/ })[0]).toHaveAttribute("href", "/jupyterlab");
+    expect(screen.getByText("Prebuilt and automated solutions")).toBeInTheDocument();
+    expect(screen.getByText("Workflows and tasks")).toBeInTheDocument();
+  });
+});
+
+describe("AutoML views", () => {
+  it("renders the leaderboard with weights and skipped candidates", () => {
+    render(
+      <Leaderboard
+        metric="roc_auc"
+        rows={[
+          { model: "catboost", status: "COMPLETED", cv_score: 0.981, ensemble_weight: 0.6, final_mode: "bag", cv_repeats: 1, seconds: 12, note: "" },
+          { model: "lightgbm", status: "COMPLETED", cv_score: 0.975, ensemble_weight: 0.4, final_mode: "bag", cv_repeats: 1, seconds: 4, note: "" },
+          { model: "knn", status: "NOT_RUN", cv_score: null, ensemble_weight: 0, final_mode: null, cv_repeats: 0, seconds: 0, note: "SCREEN_SKIPPED" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("catboost")).toBeInTheDocument();
+    expect(screen.getByText("0.9810")).toBeInTheDocument();
+    expect(screen.getByText("Top weight")).toBeInTheDocument();
+    expect(screen.getByText(/1 candidate\(s\) skipped/)).toBeInTheDocument();
+  });
+
+  it("lists jobs with method and objective", () => {
+    const job: JobSummary = {
+      run_id: "run_1", name: "churn-test", status: "completed", stage: "completed", architecture: "core_v5_7",
+      target: "churn", dataset: "churn.csv", task_type: "BINARY", metric: "roc_auc", score: 0.91234,
+      budget_minutes: 5, started_at: 1_700_000_000, elapsed_seconds: 290, error: null, live: true,
+    };
+    render(<MemoryRouter><JobsTable jobs={[job]} empty="none" /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "churn-test" })).toHaveAttribute("href", "/automl/run_1");
+    expect(screen.getByText("Core V5.7.1")).toBeInTheDocument();
+    expect(screen.getByText("Binary classification")).toBeInTheDocument();
+    expect(screen.getByText("4m 50s")).toBeInTheDocument();
+  });
+});
+
+describe("AutoML comparison", () => {
+  it("select all picks every installed comparator and skips missing ones", async () => {
+    const { CompareSystems } = await import("./pages/CreateExperiment");
+    const onChange = vi.fn();
+    render(
+      <CompareSystems
+        minutes={5}
+        selected={[]}
+        onChange={onChange}
+        systems={[
+          { system: "core_v5_7", label: "Vixana Core V5.7.1", installed: true, license: "Vixana", vixana: true },
+          { system: "autogluon163", label: "AutoGluon 1.6.3", installed: true, license: "Apache-2.0", vixana: false },
+          { system: "h2o", label: "H2O AutoML 3.46", installed: false, license: "Apache-2.0", vixana: false },
+          { system: "flaml270", label: "FLAML 2.7.0", installed: true, license: "MIT", vixana: false },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText("H2O AutoML 3.46")).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(onChange).toHaveBeenCalledWith(["autogluon163", "flaml270"]);
+  });
+
+  it("ranks systems by the held-out metric and marks the best", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(
+      <ComparisonTable
+        comparison={{
+          task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
+          train_rows: 142, holdout_rows: 36, budget_seconds: 60,
+          results: [
+            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "COMPLETED", metrics: { log_loss: 0.12, accuracy: 0.97 }, primary: 0.12, seconds: 70, error: "", rank: 2 },
+            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { log_loss: 0.05, accuracy: 1 }, primary: 0.05, seconds: 55, error: "", rank: 1 },
+            { system: "h2o", label: "H2O AutoML 3.46", status: "FAILED", metrics: {}, primary: null, seconds: 3, error: "java missing", rank: null },
+          ],
+        }}
+      />,
+    );
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Vixana Core V5.7.1");
+    expect(rows[0]).toHaveTextContent("Best");
+    expect(rows[1]).toHaveTextContent("AutoGluon 1.6.3");
+    expect(rows[2]).toHaveTextContent("java missing");
+  });
+});
+
+describe("AutoML comparison while running", () => {
+  it("shows no rank or best badge until every system has finished", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(
+      <ComparisonTable
+        comparison={{
+          task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
+          train_rows: 40, holdout_rows: 10, budget_seconds: 300,
+          results: [
+            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { log_loss: 1.85 }, primary: 1.85, seconds: 86, error: "", rank: 1 },
+            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "RUNNING", metrics: {}, primary: null, seconds: null, error: "", rank: null },
+            { system: "h2o", label: "H2O AutoML 3.46", status: "PENDING", metrics: {}, primary: null, seconds: null, error: "", rank: null },
+          ],
+        }}
+      />,
+    );
+    expect(screen.queryByText("Best")).not.toBeInTheDocument();
+    expect(screen.getByText(/1 of 3 systems finished/)).toBeInTheDocument();
+    expect(screen.getAllByRole("row")[1]).not.toHaveTextContent(/^1/);
+  });
+});
