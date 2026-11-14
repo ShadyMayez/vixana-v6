@@ -3,3 +3,4 @@
 | Date | Research branch head | v2 cells done (of 720) | Pass | Failed |
 |---|---|---|---|---|
 | 2026-11-13 | db0316e research: log v2 disk-gate pause and its fix | 511 | 503 | 8 |
+| 2026-11-14 | 783e5f2 research: cpu_screen_v1 code identity registered (Amendment B) | 720 | 703 | 17 |
