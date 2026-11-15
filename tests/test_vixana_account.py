@@ -165,8 +165,8 @@ def test_repl_dispatch(monkeypatch, tmp_path):
     assert repl.handle("/fit train.csv -t y --time 1m", ui, lambda argv: ran.append(argv) or 0)
     assert repl.handle("predict m.vixana new.csv", ui, lambda argv: ran.append(argv) or 0)
     assert ran == [["fit", "train.csv", "-t", "y", "--time", "1m"], ["predict", "m.vixana", "new.csv"]]
+    monkeypatch.setenv("VIXANA_ENGINE", "cpu")  # so teardown restores the value from before this test
     assert repl.handle("/engine gpu", ui, lambda a: 0) and os.environ["VIXANA_ENGINE"] == "gpu"
-    monkeypatch.delenv("VIXANA_ENGINE")
     monkeypatch.chdir(tmp_path)
     assert repl.handle("/cd .", ui, lambda a: 0)
     assert repl.handle("/nonsense", ui, lambda a: 0)

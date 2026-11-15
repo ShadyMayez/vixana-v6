@@ -17,6 +17,10 @@ import argparse
 import os
 from pathlib import Path
 
+from backend.compat import use_windows_stand_ins
+
+use_windows_stand_ins()  # before the engines are imported (they need `resource`, which Windows lacks)
+
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware import Middleware

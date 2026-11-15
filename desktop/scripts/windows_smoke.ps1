@@ -60,6 +60,11 @@ $started = Step "first start: Python environment, engine install, backend ready"
     while ((Get-Date) -lt $deadline) {
         if ($script:proc.HasExited) { throw "the app exited with code $($script:proc.ExitCode)" }
         if (Test-Path $log) {
+            $crash = Select-String -Path $log -Pattern "Traceback \(most recent call last\)" | Select-Object -First 1
+            if ($crash) {
+                $tail = (Get-Content $log -Tail 3) -join " | "
+                throw "the backend crashed on start: $tail"
+            }
             $m = Select-String -Path $log -Pattern "Uvicorn running on http://127\.0\.0\.1:(\d+)" | Select-Object -Last 1
             if ($m) {
                 $script:port = $m.Matches[0].Groups[1].Value
@@ -138,8 +143,13 @@ Step "MSI installs and uninstalls silently" {
     if (-not $msi) { throw "no .msi in $Bundle" }
     $p = Start-Process msiexec -ArgumentList "/i `"$($msi.FullName)`" /qn /l*v `"$Out\msi-install.log`"" -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "install exit $($p.ExitCode)" }
-    $installed = Get-ChildItem "$env:ProgramFiles\Vixana" -Filter "*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $installed) { throw "nothing in $env:ProgramFiles\Vixana" }
+    # Windows Installer reuses a folder an earlier install registered, so look where the log says it installed
+    $dir = (Select-String -Path "$Out\msi-install.log" -Encoding unicode -Pattern "INSTALLDIR property\. Its value is '([^']+)'" |
+        Select-Object -Last 1).Matches.Groups[1].Value
+    $dirs = @($dir, "$env:ProgramFiles\Vixana") | Where-Object { $_ -and (Test-Path $_) }
+    $installed = $dirs | ForEach-Object { Get-ChildItem $_ -Filter "*.exe" -ErrorAction SilentlyContinue } |
+        Where-Object { $_.Name -notlike "uninstall*" } | Select-Object -First 1
+    if (-not $installed) { throw "no program in $dir or $env:ProgramFiles\Vixana" }
     $p = Start-Process msiexec -ArgumentList "/x `"$($msi.FullName)`" /qn" -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "uninstall exit $($p.ExitCode)" }
     "$($msi.Name) ($([math]::Round($msi.Length / 1MB)) MB) -> $($installed.FullName), removed"
