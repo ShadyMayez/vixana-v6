@@ -4,6 +4,7 @@
 \setlength{\tabcolsep}{3pt}
 \caption{Mean score over the three folds per task (registered result). AUC: higher is better; log loss (LL) and MAE: lower is better. Best per row in bold. G-final has no score on 46026 (memory cap, machine-limited).}
 \label{tab:pertask}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lllrrrrrrrr@{}}
 \toprule
 Task (OpenML id) & S & Metric & G-final & V5.7.1 & AG best & AG ext. & FLAML & H2O & LAMA & MLJAR \\
@@ -39,5 +40,5 @@ Run\_or\_walk\_information (40922) & L & AUC$\uparrow$ & \textbf{0.9996} & 0.999
 Stylized\_Meta\_Album\_A\ldots (46026) & L & LL$\downarrow$ & -- & \textbf{$1.95\mathrm{e}-14$} & $2.56\mathrm{e}-6$ & $2.14\mathrm{e}-14$ & \textbf{$1.95\mathrm{e}-14$} & $4.22\mathrm{e}-4$ & 0.02879 & $6.01\mathrm{e}-4$ \\
 Traffic\_violations (42345) & L & LL$\downarrow$ & 0.4003 & \textbf{0.4001} & 0.4014 & 0.4025 & 0.4315 & 0.4084 & 0.4153 & 0.4023 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

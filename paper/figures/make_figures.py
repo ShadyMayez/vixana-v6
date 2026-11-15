@@ -163,7 +163,7 @@ def per_task_table() -> None:
         "\\caption{Mean score over the three folds per task (registered result). AUC: higher is better; log loss (LL)"
         " and MAE: lower is better. Best per row in bold. G-final has no score on 46026 (memory cap, machine-limited).}",
         "\\label{tab:pertask}",
-        "\\begin{tabular}{@{}lll" + "r" * len(cols) + "@{}}", "\\toprule",
+        "\\resizebox{\\linewidth}{!}{%", "\\begin{tabular}{@{}lll" + "r" * len(cols) + "@{}}", "\\toprule",
         "Task (OpenML id) & S & Metric & " + " & ".join(SHORT[c] for c in cols) + " \\\\", "\\midrule",
     ]
     for did, t in rows:
@@ -175,7 +175,7 @@ def per_task_table() -> None:
         if len(name) > 26:
             name = name[:24] + "\\ldots"
         lines.append(f"{name} ({did}) & {t['stratum']} & {metric.get(t['metric'], t['metric'])} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
     out = HERE.parent / "tables"
     out.mkdir(exist_ok=True)
     (out / "per_task.tex").write_text("\n".join(lines) + "\n")

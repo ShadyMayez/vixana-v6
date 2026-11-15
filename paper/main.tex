@@ -39,7 +39,7 @@
 
 \begin{abstract}
 We present Vixana, an open AutoML system for tabular classification and regression that is designed to run on the
-machine where the data already lives: a laptop with two CPU cores and, optionally, a 4\,GB consumer GPU. Vixana
+machine where the data already lives: a laptop with two CPU threads and, optionally, a 4\,GB consumer GPU. Vixana
 trains a portfolio of gradient-boosted trees, linear models, nearest neighbours and small neural networks under a
 wall-clock budget, bags every candidate on shared cross-validation folds, stacks and selects an ensemble on
 out-of-fold predictions, and calibrates the result. An optional GPU lane runs an open-weight tabular foundation model
@@ -52,7 +52,7 @@ against AutoGluon best quality (median relative improvement $+3.9\%$, Wilcoxon $
 registered rule against all six comparators. The CPU-only configuration was more accurate than FLAML, H2O, LightAutoML
 and MLJAR but did not beat AutoGluon, and it missed the registered time limit by 1.3\,s on one table. Vixana ships as a
 Python library, a command-line tool, a desktop application and a self-hosted server; the code, the frozen
-configurations and every benchmark receipt are public at \repo.
+configurations, the registrations and the analysis scripts are public at \repo.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -75,11 +75,11 @@ of the paper describes.
 \begin{enumerate}[leftmargin=*]
   \item \textbf{One validation protocol for everything.} Every learner, including stacked models and foundation
         models, is scored on the same out-of-fold rows, and the final ensemble is chosen on those rows only
-        (Section~\ref{sec:system}). This keeps the comparison between very different model families honest and makes
+        (Section~\ref{sec:system}). This keeps the comparison between different model families fair and makes
         the system easy to extend.
   \item \textbf{A budget that every phase plans against.} Screening, cross-validation, stacking and calibration each
-        receive a share of the wall-clock budget, and a candidate whose projected cost does not fit is skipped
-        rather than started (Section~\ref{sec:budget}).
+        receive a share of the wall-clock budget, and a candidate whose projected cost does not fit is skipped before it
+        starts (Section~\ref{sec:budget}).
   \item \textbf{A separate lane for the GPU.} When a GPU is present, an open-weight tabular foundation model
         \citep{nvidia2026kumo} runs in its own process while the CPU trains, on the CPU's folds, and joins the
         ensemble as an ordinary candidate (Section~\ref{sec:lane}). Without a GPU the lane is off and nothing else
@@ -99,7 +99,7 @@ improvements failed their registered checks and were not adopted; we list them i
         laptop: the GPU configuration beats all six under the registered rule; the CPU configuration beats none, and we
         report where and by how much it falls short.
   \item An open implementation with a library API, a command-line tool, a desktop application and a server, all running
-        the same frozen engine, plus every registration, receipt and analysis script needed to check the numbers.
+        the same frozen engine, plus the registrations, result files and analysis scripts behind every number.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -136,35 +136,34 @@ designed on. Section~\ref{sec:process} describes how we enforced this.
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-    font=\footnotesize,
-    box/.style={draw, rounded corners=1.5pt, align=center, minimum height=7mm, inner sep=3pt},
+    font=\scriptsize,
+    box/.style={draw, rounded corners=1.5pt, align=center, minimum height=10mm, inner sep=2pt},
     dbox/.style={box, dashed},
-    arr/.style={-{Stealth[length=2mm]}, thin},
-    node distance=4mm and 5mm]
-  \node[box] (data) {Table\\(train rows)};
-  \node[box, right=of data] (prep) {Preparation\\dates, text, IDs};
-  \node[box, right=of prep] (folds) {Shared folds\\$k=8$ or $3$};
-  \node[box, right=12mm of folds, yshift=9mm, text width=31mm] (l1) {Level 1 (CPU)\\screen, then bag:\\GBDT, linear, $k$NN, MLP,\\learned portfolio};
-  \node[dbox, right=12mm of folds, yshift=-11mm, text width=31mm] (gpu) {GPU lane (optional)\\foundation model,\\same folds, own process};
-  \node[box, right=of l1, yshift=-10mm, text width=19mm] (l2) {Level 2\\stackers on\\features + OOF};
-  \node[box, right=of l2, text width=17mm] (ens) {Ensemble\\selection};
-  \node[box, below=of ens, text width=17mm] (cal) {Calibration\\and blend};
-  \node[box, left=of cal, text width=19mm] (out) {Predictor\\(saved, replayable)};
+    arr/.style={-{Stealth[length=1.6mm]}, thin}]
+  \node[box, text width=8mm]  (data)  at (0,0)      {Table};
+  \node[box, text width=11mm] (prep)  at (1.45,0)   {Prepare\\dates, text};
+  \node[box, text width=10mm] (folds) at (2.95,0)   {Shared\\folds};
+  \node[box, text width=25mm] (l1)    at (5.3,0)    {Level 1 (CPU)\\screen, then bag\\GBDT, linear, $k$NN,\\MLP, portfolio};
+  \node[box, text width=13mm] (l2)    at (7.95,0)   {Level 2\\stackers};
+  \node[box, text width=13mm] (ens)   at (9.75,0)   {Ensemble\\selection};
+  \node[box, text width=13mm] (cal)   at (11.55,0)  {Calibrate\\and blend};
+  \node[dbox, text width=25mm] (gpu)  at (5.3,-1.75) {GPU lane (optional)\\foundation model on\\the same folds,\\own process};
+  \node[box, text width=13mm] (out)   at (11.55,-1.75) {Predictor\\(replayable)};
   \draw[arr] (data) -- (prep);
   \draw[arr] (prep) -- (folds);
-  \draw[arr] (folds.east) -- ++(4mm,0) |- (l1.west);
-  \draw[arr] (folds.east) -- ++(4mm,0) |- (gpu.west);
-  \draw[arr] (l1.east) -- ++(1.5mm,0) |- ([yshift=1.5mm]l2.west);
-  \draw[arr] (gpu.east) -- ++(1.5mm,0) |- ([yshift=-1.5mm]l2.west);
+  \draw[arr] (folds) -- (l1);
+  \draw[arr] (folds.south) |- (gpu.west);
+  \draw[arr] (l1) -- (l2);
+  \draw[arr] (gpu.east) -| (l2.south);
+  \draw[arr, dotted] (gpu.east) -- ++(1.6,0) -| (ens.south);
   \draw[arr] (l2) -- (ens);
   \draw[arr] (ens) -- (cal);
   \draw[arr] (cal) -- (out);
-  \draw[arr, dotted] (gpu.east) -- ++(1.5mm,0) |- ([yshift=-2mm]ens.south west);
-  \node[below=1mm of gpu, align=center, text width=40mm, font=\scriptsize\itshape] {out-of-fold and test predictions\\join as ordinary candidates};
 \end{tikzpicture}
 \caption{The Vixana pipeline. All learners, including the optional GPU foundation model, produce out-of-fold
 predictions on the same folds. Stacking, ensemble selection, calibration and the final blend are fitted on those
-out-of-fold predictions only. Dashed: the GPU lane, which runs in a separate process while the CPU trains.}
+out-of-fold predictions only. Dashed: the GPU lane, which runs in a separate process while the CPU trains; its
+predictions feed the stackers and, dotted, ensemble selection directly.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -479,7 +478,7 @@ replaced most of the search with portfolios learned from earlier datasets. FLAML
 low-cost search, H2O AutoML \citep{ledell2020h2o} on scalable stacked ensembles, LightAutoML
 \citep{vakhrushev2021lightautoml} on industrial pipelines, and MLJAR \citep{plonska2021mljar} on reporting. Vixana is
 closest to AutoGluon in its use of bagging and stacking; it differs in planning every phase against a short budget for
-small hardware, and in treating a GPU foundation model as a parallel lane rather than as another model in the same
+small hardware, and in running the GPU foundation model in a parallel lane instead of as another model in the same
 process.
 
 \paragraph{Models for tabular data.} Gradient-boosted trees \citep{chen2016xgboost,ke2017lightgbm,prokhorenkova2018catboost}
@@ -488,8 +487,8 @@ remain strong defaults, and several studies found them hard to beat with deep ne
 \citep{kadra2021simple,gorishniy2021revisiting,holzmuller2024realmlp,gorishniy2025tabm}. Tabular foundation models
 changed this picture on small and medium tables: TabPFN \citep{hollmann2023tabpfn,hollmann2025tabpfn}, TabICL
 \citep{qu2025tabicl,qu2026tabiclv2}, TabDPT \citep{ma2024tabdpt} and Kumo-Tabular \citep{nvidia2026kumo} predict with a
-single forward pass over labelled context rows. Vixana uses them as members of a larger ensemble rather than as
-stand-alone predictors.
+single forward pass over labelled context rows. Vixana uses them as members of a larger ensemble, where they receive
+weight only when their out-of-fold predictions improve it.
 
 \paragraph{Ensembles.} Stacked generalisation \citep{wolpert1992stacked,breiman1996stacked}, the super learner
 \citep{vanderlaan2007super}, bagging \citep{breiman1996bagging} and ensemble selection \citep{caruana2004ensemble} are the
@@ -537,7 +536,8 @@ lane members and will receive ensemble weight only where their out-of-fold predi
 memory guard for the CPU learners, a CPU configuration that meets the time rule with margin, and an evaluation on
 larger tables.
 
-\paragraph{Availability.} Code, frozen configurations, registrations, receipts and analysis scripts: \repo{}. The
+\paragraph{Availability.} Code, frozen configurations, registrations, result files and analysis scripts: \repo{}.
+The per-cell receipts (about 720 run records) are available from the author on request. The
 evaluation is described in \texttt{docs/research/vs\_autogluon\_v2\_registration.md} and its result in
 \texttt{docs/research/V2\_RESULTS.md}.
 
@@ -556,22 +556,22 @@ evaluation is described in \texttt{docs/research/vs\_autogluon\_v2\_registration
 
 \begin{table}[h]
 \centering
-\caption{Main options of the frozen configurations (both share all other options).}
+\caption{Main options of the frozen configurations. Both share every other option and all code.}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.3\linewidth}p{0.28\linewidth}@{}}
 \toprule
 Option & \cpu{} (CPU) & \gfinal{} (GPU) \\
 \midrule
-Internal time limit $T$ & $1.2B$ & $1.2B$ \\
-Phase ends (screen / level 1 / level 2) & 0.15 / 0.6 / 0.97 of $T$ & same \\
-Folds & 8 ($\le$5k rows), 3 ($>$5k), holdout ($>$30k) & same \\
-Final members (classification) & bagged fold models & same \\
-Final members (regression) & refit + 2 seeds + fold models & same \\
-Ensemble selection & greedy, 25 rounds & same \\
-Small-data guard & $<400$ rows: no temperature, prior $s=1$ & same \\
-CPU TabICLv2 holdout blend & on (classification) & off \\
+Internal time limit $T$ & $1.2B$ & same \\
+Phase ends (screen, level 1, level 2) & $0.15T$, $0.6T$, $0.97T$ & same \\
+Folds & 8 up to 5k rows, 3 above, one 80/20 split above 30k & same \\
+Final members, classification & bagged fold models & same \\
+Final members, regression & refit with 2 extra seeds, plus fold models & same \\
+Ensemble selection & greedy with replacement, 25 rounds & same \\
+Small-data guard & below 400 rows: no temperature, prior $s=1$ & same \\
+TabICLv2 holdout blend (CPU) & on, classification & off \\
 GPU lane & off & Kumo-Tabular small, collected at $0.6T$ \\
-Lane guards & -- & context $\le$8k rows (4\,GB), $\le$300 columns, time projection \\
+Lane guards & -- & context 8k rows (4\,GB), 300 columns, time projection \\
 \bottomrule
 \end{tabular}
 \end{table}

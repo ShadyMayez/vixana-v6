@@ -171,6 +171,42 @@ def bib_title(bib: str) -> str:
     return ""
 
 
+MONTHS = {"jan": "jan", "feb": "feb", "mar": "mar", "apr": "apr", "may": "may", "june": "jun", "jun": "jun",
+          "july": "jul", "jul": "jul", "aug": "aug", "sept": "sep", "sep": "sep", "oct": "oct", "nov": "nov",
+          "dec": "dec"}
+
+
+# Fields the publisher record lacks (checked against the book's front matter on SpringerLink).
+EXTRA_FIELDS = {"hutter2019automl": "editor={Hutter, Frank and Kotthoff, Lars and Vanschoren, Joaquin}"}
+
+
+def _protect(title: str) -> str:
+    """Braces around words with capitals after the first letter (AutoGluon, TabPFN, XGBoost) so styles keep them."""
+    if title.startswith("{") and title.endswith("}"):
+        return title
+    return re.sub(r"(?<![{\\])\b([A-Za-z]*[A-Z][A-Za-z0-9-]*[A-Z0-9][A-Za-z0-9-]*|[A-Z][a-z]+[A-Z][A-Za-z0-9-]*)\b",
+                  r"{\1}", title)
+
+
+def tidy(bib: str) -> str:
+    """BibTeX-safe text: month macros, ASCII page ranges and quotes (doi.org returns Unicode), protected acronyms."""
+    bib = re.sub(r"month\s*=\s*([A-Za-z]+)", lambda m: "month=" + MONTHS.get(m.group(1).lower(), m.group(1).lower()), bib)
+    bib = bib.replace("\u2013", "--").replace("\u2014", "---").replace("\u2019", "'").replace("\u2018", "'")
+    m = re.search(r"([,\s]title\s*=\s*)\{", bib, re.I)
+    if m:
+        i, depth, j = m.end() - 1, 0, m.end() - 1
+        while j < len(bib):
+            depth += {"{": 1, "}": -1}.get(bib[j], 0)
+            if depth == 0:
+                break
+            j += 1
+        bib = bib[:i + 1] + _protect(bib[i + 1:j]) + bib[j:]
+    key = re.match(r"@\w+\{([^,]+),", bib.strip())
+    if key and key.group(1) in EXTRA_FIELDS and "editor" not in bib.lower():
+        bib = bib.rstrip().rstrip("}").rstrip().rstrip(",") + ", " + EXTRA_FIELDS[key.group(1)] + " }"
+    return bib
+
+
 def rekey(bib: str, key: str) -> str:
     return re.sub(r"^(@\w+\{)[^,]*,", lambda m: m.group(1) + key + ",", bib.strip(), count=1)
 
@@ -197,7 +233,7 @@ def main() -> None:
             report[key] = f"ERROR {exc}"
         got = bib_title(bib)
         if bib and same(got, title):
-            entries.append(rekey(bib, key))
+            entries.append(tidy(rekey(bib, key)))
             report.setdefault(key, "ok")
         else:
             report[key] = report.get(key) or f"UNVERIFIED (fetched title: {got!r})"
