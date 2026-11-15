@@ -18,6 +18,7 @@
 \usepackage[ruled, linesnumbered, vlined]{algorithm2e}
 \usepackage{enumitem}
 \usepackage{placeins}
+\usepackage{float}
 
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
 \setlist{itemsep=1pt, topsep=3pt}
@@ -575,7 +576,7 @@ evaluation is described in \texttt{docs/research/vs\_autogluon\_v2\_registration
 \section{Frozen configuration summary}
 \label{app:config}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Main options of the frozen configurations. Both share every other option and all code.}
 \small
@@ -603,7 +604,7 @@ Lane guards & -- & context 8k rows (4\,GB), 300 columns, time projection \\
 \section{Licences of shipped components}
 \label{app:licences}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Learning libraries and pretrained weights used by the frozen configurations.}
 \small

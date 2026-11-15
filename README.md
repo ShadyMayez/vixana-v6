@@ -65,7 +65,7 @@ Every component and pretrained weight in both engines allows commercial use.
 |---|---|
 | `backend/vixana_engine/` | The engine (both frozen configurations) and its predictor API |
 | `backend/` | API server, sign-in, notebooks, the Studio's backend |
-| `vixana/` | Vixana Studio, the web app (experiments, notebooks, models, predictions) |
+| `vixana/` | Vixana Studio, the web app (experiments, models, predictions, and notebooks as a convenience feature) |
 | `vixana_cli/` | The `vixana` command-line tool |
 | `desktop/` | Desktop app (Tauri) for Linux and Windows |
 | `deploy/server/` | Server image and compose files |

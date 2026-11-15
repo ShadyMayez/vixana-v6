@@ -263,6 +263,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .out-html table.dataframe thead th { border-bottom: 1px solid var(--line-strong); }
 .out-html th, .out-html td { padding: 4px 12px; border: 0; border-bottom: 1px solid var(--line); text-align: right; }
 .out-html th { color: var(--text-2); font-weight: 500; }
+.out-frame { display: block; width: 100%; border: 0; background: transparent; color-scheme: normal; }
 .out-img { max-width: 100%; background: #fff; border-radius: var(--radius); }
 .add-cell { display: flex; gap: 8px; justify-content: center; padding: 10px 0; opacity: .7; }
 .add-cell:hover { opacity: 1; }

@@ -140,7 +140,7 @@ def _fmt(v: float | None) -> str:
         return "0"
     if a >= 1e4 or a < 1e-3:
         m, e = f"{v:.2e}".split("e")
-        return f"${m}\\mathrm{{e}}{int(e)}$"
+        return f"{m}e{int(e)}"
     return f"{v:.4g}"
 
 
@@ -176,7 +176,7 @@ def per_task_table() -> None:
     cols = list(SHORT)
     metric = {"roc_auc": "AUC$\\uparrow$", "log_loss": "LL$\\downarrow$", "mae": "MAE$\\downarrow$"}
     lines = [
-        "\\begin{table}[h]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{3pt}",
+        "\\begin{table}[H]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{3pt}",
         "\\caption{Mean score over the three folds per task (registered result). AUC: higher is better; log loss (LL)"
         " and MAE: lower is better. Best per row in bold. $\\dagger$: includes failure-penalty folds (the other system's"
         " score worsened by 10\\%, from the first registered pair that contains the task), so the value depends on the"

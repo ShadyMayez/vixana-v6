@@ -59,6 +59,14 @@ docker compose --profile https up -d --build           # with Caddy and automati
 - **Health check:** `GET /healthz`.
 - **CLI:** `vixana login --server https://…` signs the CLI in to the server, then `vixana jobs` lists the server's jobs.
 
+## Notebooks
+
+The Studio's notebooks are a convenience for exploring data and models next to experiments; no accuracy or
+benchmark claim depends on them. Each notebook runs its own Python kernel on the machine running the backend (at most
+4 at once; `VIXANA_MAX_KERNELS`), with the signed-in user's rights there. Only the Studio's own pages may open a
+kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
+Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
+
 ## Not in 6.0
 
 - The CLI cannot send training jobs to a server yet; `fit` runs locally. Use the Studio on the server instead.

@@ -9,6 +9,7 @@ import { Leaderboard } from "./pages/JobDetail";
 import { JobsTable } from "./components/JobsTable";
 import type { JobSummary } from "./lib/api";
 import { appendOutput, applyCarriageReturns, fromDoc, safeHtml, stripAnsi, toDoc } from "./lib/nb";
+import { OutputFrame } from "./components/OutputFrame";
 
 const renderAt = (path: string) =>
   render(
@@ -297,5 +298,14 @@ describe("notebooks page", () => {
     expect(await screen.findByRole("link", { name: /Churn/ })).toHaveAttribute("href", "/notebooks/notebooks/Churn.ipynb");
     expect(screen.getByText("From experiments")).toBeInTheDocument();
     expect(screen.getByText("run_1")).toBeInTheDocument();
+  });
+});
+
+describe("notebook output frame", () => {
+  it("renders rich output in a sandbox without same-origin access", () => {
+    const { container } = render(<OutputFrame html="<table><tr><td>1</td></tr></table>" />);
+    const frame = container.querySelector("iframe")!;
+    expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(frame.getAttribute("srcdoc")).toContain("<td>1</td>");
   });
 });

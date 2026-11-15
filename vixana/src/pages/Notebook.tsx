@@ -17,6 +17,7 @@ import {
 import { api, notebookSocketUrl, type NbOutput, type NotebookDoc } from "../lib/api";
 import { appendOutput, applyCarriageReturns, blankCell, fromDoc, renderMarkdown, safeHtml, stripAnsi, toDoc, type Cell } from "../lib/nb";
 import { CodeEditor } from "../components/CodeEditor";
+import { OutputFrame } from "../components/OutputFrame";
 
 type KernelState = "connecting" | "starting" | "idle" | "busy" | "restarting" | "dead";
 
@@ -38,11 +39,11 @@ function Output({ output }: { output: NbOutput }) {
     return <pre className="out-text err">{stripAnsi((output.traceback ?? [`${output.ename}: ${output.evalue}`]).join("\n"))}</pre>;
   }
   const data = (output.data ?? {}) as Record<string, string>;
-  if (data["text/html"]) return <div className="out-html" dangerouslySetInnerHTML={{ __html: safeHtml(data["text/html"]) }} />;
+  if (data["text/html"]) return <OutputFrame html={safeHtml(data["text/html"])} />;
   if (data["image/png"]) return <img className="out-img" alt="Cell output" src={`data:image/png;base64,${data["image/png"].replace(/\n/g, "")}`} />;
   if (data["image/jpeg"]) return <img className="out-img" alt="Cell output" src={`data:image/jpeg;base64,${data["image/jpeg"].replace(/\n/g, "")}`} />;
-  if (data["image/svg+xml"]) return <div className="out-html" dangerouslySetInnerHTML={{ __html: safeHtml(data["image/svg+xml"]) }} />;
-  if (data["text/markdown"]) return <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdown(data["text/markdown"]) }} />;
+  if (data["image/svg+xml"]) return <OutputFrame html={safeHtml(data["image/svg+xml"])} />;
+  if (data["text/markdown"]) return <OutputFrame html={renderMarkdown(data["text/markdown"])} />;
   return <pre className="out-text">{stripAnsi(data["text/plain"] ?? "")}</pre>;
 }
 
