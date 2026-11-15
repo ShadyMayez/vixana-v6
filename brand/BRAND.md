@@ -6,19 +6,22 @@ A white V on black. Each arm splits into three tines that merge before the verte
 point. That is what Vixana does: many models trained, checked against each other, and joined into one answer.
 At small sizes the tines close up and the mark reads as a plain, solid V.
 
-- Geometry lives in `build_brand.py` (1024 grid; arms 130 wide; cuts start 58% of the way down each arm).
+- Geometry lives in `build_brand.py`, which also writes the Studio's `Brand.tsx` and the desktop splash's
+  wordmark (1024 grid; arms 130 wide; cuts start 58% of the way down each arm).
   Change the script, never the SVGs.
 - Clear space: half the mark's width on every side.
-- Minimum size: 16 px for the mark, 96 px wide for the lockup.
+- Minimum size: 16 px for the mark, 80 px wide for the wordmark.
 - The app icon is the mark at 62% of a full-bleed black square. Platforms add their own corner rounding.
 
 ## Wordmark
 
-`vixana`, lowercase, set in Outfit Regular (SIL OFL) with +1% tracking. It is outlined in the SVGs, so the logo
-files need no font. In the lockup:
+`VIXANA` in capitals, set in Cormorant Garamond SemiBold (SIL OFL) with +6% tracking. One change makes it
+ours: the V is the mark's tine V, as wide as the typeface's V and with arms 1.5 × its stem, so it carries the
+same weight as the letters.
 
-- The mark is 1.95 × the x-height, so its top meets the ascenders.
-- The gap between mark and wordmark is 0.55 × the x-height.
+It is outlined in the SVGs, so the logo files need no font. The wordmark stands alone: never set the mark next
+to it (that reads "V VIXANA"). Use the mark by itself where there is no room for the name (app icon, favicon).
+Clear space: half the cap height on every side.
 
 ## Files (`logo/`)
 
@@ -27,8 +30,7 @@ files need no font. In the lockup:
 | `mark-white.svg` / `mark-black.svg` | Mark on transparent, for dark or light backgrounds |
 | `mark-on-black.svg` | Mark on its black field |
 | `app-icon.svg` (+ PNG 32–1024) | Desktop app, favicon, store icons |
-| `wordmark-*.svg` | Name only |
-| `lockup-*.svg` | Mark and name, horizontal |
+| `wordmark-*.svg` (+ PNG 1200) | The name: headers, documents, the README, the desktop splash |
 
 ## Colour
 
@@ -50,7 +52,8 @@ Status colours appear only where they carry meaning (failed run, finished run), 
 
 | Face | Role | Licence |
 |---|---|---|
-| Outfit | Wordmark, page titles, large figures | SIL OFL 1.1 |
+| Cormorant Garamond | The wordmark only (outlined; not loaded by the app) | SIL OFL 1.1 |
+| Outfit | Page titles, large figures | SIL OFL 1.1 |
 | Instrument Sans | Interface text, tables, forms | SIL OFL 1.1 |
 | Geist Mono | Code, notebook cells, file names | SIL OFL 1.1 |
 

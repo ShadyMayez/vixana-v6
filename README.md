@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-white-1200.png">
-    <img alt="Vixana" src="brand/logo/lockup-black-1200.png" width="340">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/wordmark-white-1200.png">
+    <img alt="Vixana" src="brand/logo/wordmark-black-1200.png" width="360">
   </picture>
 </p>
 

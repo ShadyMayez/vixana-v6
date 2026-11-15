@@ -1,9 +1,11 @@
-"""Builds the Vixana logo files from geometry (no drawing software): the mark, the wordmark outlined from Outfit
-Regular (SIL OFL), lockups, the app icon, and PNG exports.
+"""Builds the Vixana logo files from geometry (no drawing software): the mark, the wordmark, the app icon, PNG
+exports, and the inline SVG the Studio and the desktop splash use (vixana/src/components/Brand.tsx,
+desktop/splash/index.html).
 
-    python3 brand/build_brand.py
+    python3 brand/build_brand.py        # needs fonttools, skia-pathops, cairosvg
 
 The mark: a V whose arms each split into three tines that merge before the vertex. Many models, one answer.
+The wordmark: VIXANA in Cormorant Garamond SemiBold (SIL OFL) capitals, with the V replaced by the mark's tine V.
 """
 
 from __future__ import annotations
@@ -11,70 +13,93 @@ from __future__ import annotations
 from pathlib import Path
 
 import cairosvg
+import pathops
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
 OUT = HERE / "logo"
-FONT = HERE / "fonts" / "Outfit-400.ttf"
+# static wght=600 instance of CormorantGaramond[wght].ttf (google/fonts, ofl/cormorantgaramond)
+FONT = HERE / "fonts" / "CormorantGaramond-600.ttf"
 
-# Mark geometry on a 1024 grid; the V spans x 232..792, y 224..800.
-TOP, BOT, OUTER, ARM, CX = 224.0, 800.0, 232.0, 130.0, 512.0
-TINES, SPLIT, GAP = 3, 0.58, 22.0
+# The mark on a 1024 grid; the V spans x 232..792, y 224..800 (560 x 576).
+MARK_W, MARK_H, MARK_ARM, MARK_GAP = 560.0, 576.0, 130.0, 22.0
+TINES, SPLIT = 3, 0.58
+# The wordmark's V, in font units (1000 per em, cap height 625): as wide as the font's V, arms 1.5 x its stem
+# (96), so it carries the same weight as the letters; its point dips below the baseline like the font's N.
+WM_V_W, WM_V_ARM, WM_V_GAP, WM_V_DIP, WM_V_SPACE = 670.0, 144.0, 28.0, 10.0, -8.0
+WM_TRACKING = 0.06  # em
 
 
 def _lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def mark_polygons() -> tuple[list, list]:
-    """(solid V outline, list of cut wedges). The wedges are drawn in the background colour or used as a mask."""
-    tlo, tli = (OUTER, TOP), (OUTER + ARM, TOP)
-    tro, tri = (1024 - OUTER, TOP), (1024 - OUTER - ARM, TOP)
-    v = (CX, BOT)
+def _poly(pen, pts) -> None:
+    pen.moveTo(pts[0])
+    for p in pts[1:]:
+        pen.lineTo(p)
+    pen.closePath()
+
+
+def tine_v(width: float, height: float, arm: float, gap: float) -> pathops.Path:
+    """The tine V with y pointing up: top edge at y=height, point at y=0, x from 0 to width."""
+    tlo, tli, tro, tri, v = (0.0, height), (arm, height), (width, height), (width - arm, height), (width / 2, 0.0)
     dl, dr = (v[0] - tlo[0], v[1] - tlo[1]), (v[0] - tro[0], v[1] - tro[1])
     det = dl[0] * (-dr[1]) - dl[1] * (-dr[0])
     s = ((tri[0] - tli[0]) * (-dr[1]) - (tri[1] - tli[1]) * (-dr[0])) / det
     inner = (tli[0] + s * dl[0], tli[1] + s * dl[1])
-    solid = [tlo, tli, inner, tri, tro, v]
-    cuts = []
+    solid, cuts = pathops.Path(), pathops.Path()
+    _poly(solid.getPen(), [tlo, tli, inner, tri, tro, v])
     for o, i in ((tlo, tli), (tro, tri)):
         for k in range(1, TINES):
             f = k / TINES
             top = _lerp(o, i, f)
             apex = _lerp(_lerp(o, v, SPLIT), _lerp(i, inner, SPLIT), f)
-            cuts.append([apex, (top[0] - GAP / 2, TOP - 1), (top[0] + GAP / 2, TOP - 1)])
-    return solid, cuts
+            _poly(cuts.getPen(), [apex, (top[0] + gap / 2, height + 10), (top[0] - gap / 2, height + 10)])
+    return pathops.op(solid, cuts, pathops.PathOp.DIFFERENCE)
 
 
-def _pts(poly) -> str:
-    return " ".join(f"{x:.2f},{y:.2f}" for x, y in poly)
+def _d(path: pathops.Path, k: float, dx: float, dy: float) -> str:
+    """SVG path data, flipping y (font/geometry y-up -> SVG y-down) and scaling by k."""
+    pen = SVGPathPen(None, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
+    path.draw(TransformPen(pen, (k, 0, 0, -k, dx, dy)))
+    return pen.getCommands()
 
 
 def mark_path(scale=1.0, dx=0.0, dy=0.0) -> str:
-    """The mark as one even-odd path (solid V minus the cuts), so it works on any background."""
-    solid, cuts = mark_polygons()
-    def sub(poly):
-        return "M" + " L".join(f"{x * scale + dx:.2f},{y * scale + dy:.2f}" for x, y in poly) + " Z"
-    return " ".join([sub(solid)] + [sub(c) for c in cuts])
+    """The mark with its top-left at (dx, dy), MARK_W x MARK_H times ``scale``."""
+    return _d(tine_v(MARK_W, MARK_H, MARK_ARM, MARK_GAP), scale, dx, dy + MARK_H * scale)
 
 
-def wordmark_path(text="vixana", size=1.0, dx=0.0, dy=0.0, tracking=0.02):
-    """Outlines ``text`` in Outfit Regular. Returns (path d, width, cap/x-height info) in output units."""
+def _letter(font: TTFont, ch: str) -> tuple[pathops.Path, float]:
+    """A glyph as one clean outline (overlapping contours merged)."""
+    gs = font.getGlyphSet()
+    name = font.getBestCmap()[ord(ch)]
+    rec = DecomposingRecordingPen(gs)
+    gs[name].draw(rec)
+    out = pathops.Path()
+    rec.replay(out.getPen())
+    return pathops.simplify(out), font["hmtx"][name][0]
+
+
+def wordmark(cap_px: float, dx: float = 0.0, baseline: float = 0.0) -> tuple[str, float]:
+    """VIXANA with the tine V, cap height ``cap_px``. Returns (path data, width in px)."""
     font = TTFont(FONT)
-    gs, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
-    upm = font["head"].unitsPerEm
-    k = size / upm
-    pen = SVGPathPen(gs)
-    x = 0.0
-    for ch in text:
-        name = cmap[ord(ch)]
-        gs[name].draw(TransformPen(pen, (k, 0, 0, -k, dx + x, dy)))
-        x += hmtx[name][0] * k + tracking * size
-    x -= tracking * size
-    xh = font["OS/2"].sxHeight * k
-    return pen.getCommands(), x, xh
+    upm, cap = font["head"].unitsPerEm, font["OS/2"].sCapHeight
+    k = cap_px / cap
+    track = WM_TRACKING * upm
+    v = tine_v(WM_V_W, cap + WM_V_DIP, WM_V_ARM, WM_V_GAP)
+    parts = [_d(v, k, dx, baseline + WM_V_DIP * k)]
+    x = WM_V_W + WM_V_SPACE + track
+    for ch in "IXANA":
+        glyph, adv = _letter(font, ch)
+        parts.append(_d(glyph, k, dx + x * k, baseline))
+        x += adv + track
+    return " ".join(parts), (x - track) * k
 
 
 def svg(body: str, w: float, h: float, bg: str | None = None) -> str:
@@ -89,37 +114,67 @@ def write(name: str, text: str, png_widths=()) -> None:
         cairosvg.svg2png(bytestring=text.encode(), write_to=str(OUT / f"{name}-{w}.png"), output_width=w)
 
 
+def brand_tsx() -> str:
+    """Inline SVG components for the Studio, drawn in currentColor so they follow the theme."""
+    mark = mark_path()
+    cap = 100.0
+    word, width = wordmark(cap, 0, cap)
+    return f'''// Generated by brand/build_brand.py (do not edit by hand): the Vixana mark and wordmark as inline SVG,
+// drawn in currentColor so they follow the theme.
+
+const MARK = "{mark}";
+const WORDMARK = "{word}";
+
+export function Mark({{ className, title = "Vixana" }}: {{ className?: string; title?: string }}) {{
+  return (
+    <svg className={{className}} viewBox="0 0 {MARK_W:.0f} {MARK_H:.0f}" role="img" aria-label={{title}} fill="currentColor">
+      <path d={{MARK}} />
+    </svg>
+  );
+}}
+
+/** The name, VIXANA, with the mark's V. Use it alone: never next to the mark. */
+export function Wordmark({{ className, title = "Vixana" }}: {{ className?: string; title?: string }}) {{
+  return (
+    <svg className={{className}} viewBox="0 -4 {width:.1f} {cap + 8:.0f}" role="img" aria-label={{title}} fill="currentColor">
+      <path d={{WORDMARK}} />
+    </svg>
+  );
+}}
+'''
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    # mark alone, tight box (x 232..792, y 224..800 -> 560 x 576), with 1/8 padding
+    for old in OUT.glob("lockup-*"):
+        old.unlink()  # the mark and the name are no longer set side by side
+    # mark alone, tight box with 1/8 padding
     pad = 72
-    w, h = 560 + 2 * pad, 576 + 2 * pad
+    w, h = MARK_W + 2 * pad, MARK_H + 2 * pad
     for name, fill, bg in (("mark-white", "#fff", None), ("mark-black", "#000", None),
                            ("mark-on-black", "#fff", "#000")):
-        body = f'<path fill="{fill}" fill-rule="evenodd" d="{mark_path(1, pad - 232, pad - 224)}"/>'
+        body = f'<path fill="{fill}" d="{mark_path(1, pad, pad)}"/>'
         write(name, svg(body, w, h, bg), (256, 1024) if bg else (512,))
     # app icon: full-bleed black square (platforms round the corners themselves); mark at 62% of the side
-    s = 0.62 * 1024 / 576
-    dx, dy = 512 - 512 * s, 512 - 512 * s - 6
-    body = f'<path fill="#fff" fill-rule="evenodd" d="{mark_path(s, dx, dy)}"/>'
+    s = 0.62 * 1024 / MARK_H
+    body = f'<path fill="#fff" d="{mark_path(s, 512 - MARK_W * s / 2, 512 - MARK_H * s / 2 - 6)}"/>'
     write("app-icon", svg(body, 1024, 1024, "#000"), (32, 128, 256, 512, 1024))
-    # wordmark: x-height matched to 0.62 of the mark height in lockups
-    d, ww, xh = wordmark_path(size=200, dx=0, dy=0, tracking=0.01)
-    wm_h = 200 * 0.95
-    for name, fill, bg in (("wordmark-white", "#fff", None), ("wordmark-black", "#000", None)):
-        body = f'<path fill="{fill}" transform="translate(24,{wm_h - 30:.1f})" d="{d}"/>'
-        write(name, svg(body, ww + 48, wm_h + 20, bg), (800,))
-    # horizontal lockup: mark height = 1.95 x-height (the mark's top meets the ascenders); gap = 0.55 x-height
-    mh = 1.95 * xh
-    ms = mh / 576
-    gap = 0.55 * xh
-    mark = f'<path fill="{{c}}" fill-rule="evenodd" d="{mark_path(ms, 40 - 232 * ms, 40 - 224 * ms)}"/>'
-    word = f'<path fill="{{c}}" transform="translate({40 + 560 * ms + gap:.1f},{40 + mh:.1f})" d="{d}"/>'
-    lw, lh = 40 + 560 * ms + gap + ww + 40, mh + 80
-    for name, c, bg in (("lockup-white", "#fff", None), ("lockup-black", "#000", None),
-                        ("lockup-on-black", "#fff", "#000"), ("lockup-on-white", "#000", "#fff")):
-        write(name, svg(mark.format(c=c) + word.format(c=c), lw, lh, bg), (1200,))
-    print("written to", OUT)
+    # wordmark: cap height 120, clear space 0.5 cap on every side
+    cap = 120.0
+    d, ww = wordmark(cap, cap / 2, cap * 1.5)
+    W, H = ww + cap, cap * 2
+    for name, fill, bg in (("wordmark-white", "#fff", None), ("wordmark-black", "#000", None),
+                           ("wordmark-on-black", "#fff", "#000"), ("wordmark-on-white", "#000", "#fff")):
+        write(name, svg(f'<path fill="{fill}" d="{d}"/>', W, H, bg), (1200,))
+    (REPO / "vixana" / "src" / "components" / "Brand.tsx").write_text(brand_tsx())
+    splash = REPO / "desktop" / "splash" / "index.html"
+    html = splash.read_text()
+    a, b = html.index("<!-- wordmark: written by brand/build_brand.py -->"), html.index("<!-- /wordmark -->")
+    inline = (f'<svg class="wordmark" viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-label="Vixana">'
+              f'<path fill="#fff" d="{d}"/></svg>')
+    a += len("<!-- wordmark: written by brand/build_brand.py -->")
+    splash.write_text(html[:a] + inline + html[b:])
+    print("written to", OUT, "and Brand.tsx, the desktop splash")
 
 
 if __name__ == "__main__":

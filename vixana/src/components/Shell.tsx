@@ -5,7 +5,7 @@ import { api, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
-import { Lockup } from "./Brand";
+import { Wordmark } from "./Brand";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -104,11 +104,11 @@ export function Shell() {
         <button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen((v) => !v)}>
           <Menu size={18} />
         </button>
-        <Lockup className="lockup" />
+        <Wordmark className="wordmark" />
       </div>
       <aside className="rail" aria-label="Navigation">
         <Link to="/" className="rail-brand" aria-label="Vixana home">
-          <Lockup />
+          <Wordmark />
         </Link>
         <ul className="nav-list">
           {NAV.map(({ to, label, icon: Icon, end }) => (

@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install fastapi httpx pytest google-auth google-auth-oauthlib keyring prompt_toolkit requests rich
+      # what tests/conftest.py and the sign-in tests import (not the engine: no torch)
+      - run: pip install fastapi httpx pytest google-auth google-auth-oauthlib keyring prompt_toolkit requests rich rfc8785==0.1.4 numpy pandas pyarrow scipy jsonschema
       - run: python -m pytest -q tests/backend/test_auth.py
       - uses: actions/setup-node@v4
         with:

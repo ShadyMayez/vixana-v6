@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, googleStartUrl, type AuthConfig } from "../lib/api";
 import { desktopGoogleSignIn, isDesktop } from "../lib/desktop";
 import { useSession } from "../lib/session";
-import { Lockup, Mark } from "../components/Brand";
+import { Mark, Wordmark } from "../components/Brand";
 
 function GoogleMark() {
   return (
@@ -88,7 +88,7 @@ export function Login() {
   return (
     <div className="login">
       <aside className="login-art" aria-hidden>
-        <Lockup className="lockup" />
+        <Wordmark className="wordmark" />
         <Mark className="big-mark" />
         <p>Many models, checked against data they have not seen, joined into one answer.</p>
       </aside>
