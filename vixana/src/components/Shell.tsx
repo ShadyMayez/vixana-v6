@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun } from "lucide-react";
-import { api, type EngineInfo } from "../lib/api";
+import { Activity, BookOpen, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun } from "lucide-react";
+import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/models", label: "Models", icon: Boxes },
   { to: "/deployments", label: "Predictions", icon: ScanLine },
   { to: "/running", label: "Activity", icon: Activity },
+  { to: "/docs", label: "Docs", icon: BookOpen },
 ];
 
 const CRUMBS: Record<string, string> = {
@@ -26,6 +27,7 @@ const CRUMBS: Record<string, string> = {
   models: "Models",
   deployments: "Predictions",
   notebooks: "Notebooks",
+  docs: "Docs",
 };
 
 const ENGINE_NAMES: Record<string, string> = { cpu: "CPU engine", gpu: "GPU engine" };
@@ -58,10 +60,26 @@ function Account() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
   const initial = (user?.display_name || user?.email || "?").trim().charAt(0).toUpperCase();
+  const [picture, setPicture] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.picture) return;
+    let url: string | null = null;
+    let live = true;
+    void pictureUrl().then((u) => {
+      url = u;
+      if (live) setPicture(u);
+    });
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [user?.picture]);
   return (
     <div className="account">
       <button className="account-btn" aria-label="Account" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="avatar">{user?.picture ? <img src={user.picture} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+        <span className="avatar">
+          {picture ? <img src={picture} alt="" onError={() => setPicture(null)} /> : initial}
+        </span>
         <span className="account-name">
           <div>{user?.display_name || "Signed in"}</div>
           <div className="faint">{user?.email}</div>

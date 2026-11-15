@@ -102,7 +102,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .icon-btn:hover { background: var(--hover); color: var(--text); }
 
 .content { overflow: auto; min-width: 0; min-height: 0; }
-.page { padding: 36px 44px 64px; max-width: 1240px; }
+.page { padding: 36px clamp(28px, 4vw, 64px) 64px; max-width: 1360px; margin: 0 auto; }
 .page.full { padding: 0; max-width: none; height: 100%; }
 .page-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
 .page-head p { margin: 8px 0 0; color: var(--text-2); max-width: 68ch; }
@@ -298,6 +298,28 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .nb-scroll { padding: 16px 8px 96px; }
 }
 
+/* docs */
+.docs { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; }
+.docs-toc { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+.docs-toc a { color: var(--text-2); text-decoration: none; font-size: 13px; padding: 5px 10px; border-left: 1px solid var(--line); }
+.docs-toc a:hover { color: var(--text); border-left-color: var(--text); }
+.docs-body { max-width: 74ch; }
+.docs-body section { padding: 4px 0 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+.docs-body section:last-child { border-bottom: 0; }
+.docs-body h2 { font-size: 22px; font-weight: 500; margin: 0 0 12px; }
+.docs-body p, .docs-body li { color: var(--text-2); line-height: 1.65; }
+.docs-body strong { color: var(--text); font-weight: 500; }
+.docs-body em { color: var(--text); font-style: normal; }
+.docs-steps { padding-left: 20px; display: grid; gap: 8px; }
+.docs-defs { margin: 14px 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.docs-defs > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.docs-defs dt { color: var(--text); font-weight: 500; }
+.docs-defs dd { margin: 0; color: var(--text-2); line-height: 1.6; }
+.docs-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.docs-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--text-2); }
+.docs-table td:first-child { white-space: nowrap; color: var(--text); }
+@media (max-width: 900px) { .docs { grid-template-columns: 1fr; } .docs-toc { display: none; } .docs-defs > div { grid-template-columns: 1fr; gap: 4px; } }
+
 /* the desktop app's own title bar (the window has no system one) */
 .titlebar { position: fixed; inset: 0 0 auto; height: 34px; z-index: 100; display: flex; align-items: center; justify-content: space-between;
   padding-left: 14px; background: var(--canvas); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none; }
@@ -308,4 +330,4 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .titlebar-buttons button.close:hover { background: #c42b1c; color: #fff; }
 .titlebar-buttons button:focus-visible { outline: 1px solid var(--text); outline-offset: -3px; }
 html.desktop body { height: 100vh; overflow: hidden; }
-html.desktop #root { position: fixed; inset: 34px 0 0; overflow: auto; }
+html.desktop #root { position: fixed; inset: 34px 0 0; height: auto; overflow: auto; }

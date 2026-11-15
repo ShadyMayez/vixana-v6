@@ -9,6 +9,8 @@ Routes (under ``/api`` when the Studio is served by ``backend.serve``):
 ``GET  /auth/google/callback``     Google redirects here; sets the ``vixana_session`` cookie, back to the Studio
 ``POST /auth/dev``                 ``dev`` mode only, from this machine only: local test sign-in, no Google
 ``GET  /auth/me``                  the signed-in user (``off`` mode: a local user)
+``GET  /auth/picture``             that user's Google profile picture, fetched here (the desktop window's web engine
+                                   may not reach Google's image servers itself)
 ``POST /auth/logout``              ends this session (cookie or bearer token)
 ``GET  /auth/users``               admins only
 =================================  ==============================================================================
@@ -27,7 +29,7 @@ from http.cookies import SimpleCookie
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
 from . import config as auth_config
@@ -141,6 +143,30 @@ def _session_response(identity: dict[str, Any], *, client: str, provider: str, s
     return response
 
 
+_PICTURES: dict[str, tuple[bytes, str]] = {}
+
+
+def _picture(url: str) -> tuple[bytes, str] | None:
+    """A Google profile picture (only Google's image hosts, at most 2 MB), kept in memory once fetched."""
+    from urllib.parse import urlparse
+    from urllib.request import Request as UrlRequest, urlopen
+
+    host = urlparse(url).hostname or ""
+    if not url.startswith("https://") or not (host == "googleusercontent.com" or host.endswith(".googleusercontent.com")):
+        return None
+    if url not in _PICTURES:
+        try:
+            with urlopen(UrlRequest(url, headers={"User-Agent": "Vixana"}), timeout=10) as resp:
+                kind = resp.headers.get_content_type()
+                body = resp.read(2_000_001)
+        except OSError:
+            return None
+        if not kind.startswith("image/") or len(body) > 2_000_000:
+            return None
+        _PICTURES[url] = (body, kind)
+    return _PICTURES[url]
+
+
 def build_auth_router() -> APIRouter:
     router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -203,6 +229,17 @@ def build_auth_router() -> APIRouter:
         if user is None:
             raise HTTPException(status_code=401, detail="Sign in required")
         return {"user": user, "mode": auth_config.load().mode}
+
+    @router.get("/picture")
+    def picture(request: Request) -> Any:
+        user = request.scope.get("state", {}).get("user")
+        if user is None:
+            raise HTTPException(status_code=401, detail="Sign in required")
+        got = _picture(str(user.get("picture") or ""))
+        if got is None:
+            raise HTTPException(status_code=404, detail="No picture")
+        body, media_type = got
+        return Response(content=body, media_type=media_type, headers={"Cache-Control": "private, max-age=86400"})
 
     @router.post("/logout")
     def logout(request: Request) -> Any:

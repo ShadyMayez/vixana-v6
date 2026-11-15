@@ -102,6 +102,43 @@ def wordmark(cap_px: float, dx: float = 0.0, baseline: float = 0.0) -> tuple[str
     return " ".join(parts), (x - track) * k
 
 
+def squircle(x: float, y: float, size: float, n: float = 5.0, steps: int = 360) -> str:
+    """A superellipse |x|^n + |y|^n = 1 (the smooth rounded square of app icons), as SVG path data."""
+    import math
+
+    r = size / 2
+    cx, cy = x + r, y + r
+    pts = []
+    for i in range(steps):
+        t = 2 * math.pi * i / steps
+        c, s_ = math.cos(t), math.sin(t)
+        pts.append((cx + r * math.copysign(abs(c) ** (2 / n), c), cy + r * math.copysign(abs(s_) ** (2 / n), s_)))
+    return "M" + " L".join(f"{px:.2f} {py:.2f}" for px, py in pts) + "Z"
+
+
+def rounded_icon() -> str:
+    """The app icon as desktops show it: a dark rounded square on a transparent canvas (as macOS and most Linux
+    themes draw app icons), lit from above, with the tine V. 1024 canvas, 832 body."""
+    body, off = 832.0, 96.0
+    shape = squircle(off, off, body)
+    s = 0.54 * body / MARK_H
+    mark = mark_path(s, 512 - MARK_W * s / 2, 512 - MARK_H * s / 2 - 4)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">'
+            '<defs>'
+            '<linearGradient id="face" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#262626"/><stop offset="0.55" stop-color="#0b0b0b"/>'
+            '<stop offset="1" stop-color="#000"/></linearGradient>'
+            '<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.5" stop-color="#fff" '
+            'stop-opacity="0.06"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>'
+            '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient>'
+            '</defs>'
+            f'<path d="{shape}" fill="url(#face)"/>'
+            f'<path d="{shape}" fill="none" stroke="url(#rim)" stroke-width="4"/>'
+            f'<path d="{mark}" fill="url(#v)"/></svg>\n')
+
+
 def svg(body: str, w: float, h: float, bg: str | None = None) -> str:
     rect = f'<rect width="{w:.0f}" height="{h:.0f}" fill="{bg}"/>' if bg else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" '
@@ -155,10 +192,12 @@ def main() -> None:
                            ("mark-on-black", "#fff", "#000")):
         body = f'<path fill="{fill}" d="{mark_path(1, pad, pad)}"/>'
         write(name, svg(body, w, h, bg), (256, 1024) if bg else (512,))
-    # app icon: full-bleed black square (platforms round the corners themselves); mark at 62% of the side
+    # app icon: full-bleed black square (for platforms that round the corners themselves); mark at 62% of the side
     s = 0.62 * 1024 / MARK_H
     body = f'<path fill="#fff" d="{mark_path(s, 512 - MARK_W * s / 2, 512 - MARK_H * s / 2 - 6)}"/>'
     write("app-icon", svg(body, 1024, 1024, "#000"), (32, 128, 256, 512, 1024))
+    # the same, rounded with a margin, for desktops that show the icon as it is (Linux, Windows; the desktop app)
+    write("app-icon-rounded", rounded_icon(), (32, 64, 128, 256, 512, 1024))
     # wordmark: cap height 120, clear space 0.5 cap on every side
     cap = 120.0
     d, ww = wordmark(cap, cap / 2, cap * 1.5)

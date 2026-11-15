@@ -28,6 +28,19 @@ export function setSessionToken(token: string | null): void {
   }
 }
 
+/** The signed-in user's picture, fetched through the backend (with the session) as an object URL; null if none. */
+export async function pictureUrl(): Promise<string | null> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  try {
+    const response = await fetch(`${API}/auth/picture`, { headers, credentials: "include" });
+    return response.ok ? URL.createObjectURL(await response.blob()) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Fired when the server says the session is gone, so the Studio can send the user to the sign-in page. */
 export const SIGNED_OUT_EVENT = "vixana:signed-out";
 
