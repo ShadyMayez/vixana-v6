@@ -4,9 +4,8 @@ White lines on black, so it sits on the page with no box.
 
     python3 website/art/make_art.py      # needs numpy, pillow, cairosvg; writes website/assets/art/*.png
 
-Pictures (all generated here, nothing traced):
-- hero.png      a Roman arch with the Vixana mark carved inside it
-- frieze-1..5   the five steps of a Vixana run: screen, validate, stack, select, calibrate
+Its own pictures (an arch with the mark, five step panels) are no longer on the site; make_backgrounds.py uses its
+lighting and engraving routines (lit, engrave) for the footer.
 """
 
 from __future__ import annotations

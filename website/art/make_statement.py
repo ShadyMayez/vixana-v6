@@ -139,7 +139,15 @@ def main() -> None:
     geom = " ".join(f"{g:.2f}" for g in st["geom"])
     inline = (f'<!-- statement: written by website/art/make_statement.py -->'
               f'<svg class="statement-word" viewBox="0 0 {w:.1f} {h:.0f}" data-v="{geom}" aria-hidden="true">'
-              f'<path class="word-v" d="{st["v"]}"/><path class="word-rest" d="{st["rest"]}"/></svg>'
+              # a band of light that crosses the name now and then (SVG animation; hidden without motion)
+              f'<defs><linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="-180" y1="0" x2="-40" y2="60">'
+              f'<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" '
+              f'stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
+              f'<animateTransform id="sheen-run" attributeName="gradientTransform" type="translate" from="0 0" '
+              f'to="{w + 240:.0f} 0" dur="1.8s" begin="4.4s; sheen-run.end + 7s" fill="freeze"/>'
+              f'</linearGradient></defs>'
+              f'<g id="word-shape"><path class="word-v" d="{st["v"]}"/><path class="word-rest" d="{st["rest"]}"/></g>'
+              f'<use class="word-sheen" href="#word-shape" fill="url(#sheen)"/></svg>'
               f'<!-- /statement -->')
     page = SITE / "index.html"
     text = page.read_text()

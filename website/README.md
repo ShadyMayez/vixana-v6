@@ -33,35 +33,40 @@ The desktop workflow tests the scripts:
 
 ## Artwork
 
-Two scripts draw every picture as a white line engraving on black.
+Every picture is drawn from code as white lines on black. Nothing is traced or downloaded.
 
-- `art/make_art.py` draws the arch with the mark and the five step panels from geometry.
-- `art/engrave_photos.py` redraws public-domain museum photographs of Roman sculpture:
-  - The Art Institute of Chicago: Hadrian, Antinous, the falling-warrior relief;
-  - The Metropolitan Museum of Art: two portrait busts, a column, a sarcophagus relief.
-
-  Both collections are CC0. The script downloads each photo once into `art/.sources/` (not in Git), cuts the
-  sculpture out of its studio backdrop, and engraves it. The footer credits the museums.
+- `hero.js`: the hero, live on a canvas. Lines flow in from every side and gather into the V; then the name
+  completes. Visitors who ask for less motion see the finished picture, still.
+- `art/make_statement.py`: VIXANA in Archivo Expanded with the logo's tines cut into every letter. It writes
+  `assets/img/statement.svg` and the inline copy in `index.html`.
+- `art/make_backgrounds.py`: the section backgrounds, each a field drawn as its level lines:
+  - lines gathering into one beam (how a run works);
+  - field lines between two poles (the engines);
+  - contour lines of a landscape (the results);
+  - rings rising from below (install);
+  - flowing silk (the footer).
+- `art/make_art.py`: the engraving routine those backgrounds use.
 
 ```bash
-python3 website/art/make_art.py && python3 website/art/engrave_photos.py
+python3 website/art/make_statement.py && python3 website/art/make_backgrounds.py
 ```
 
 The product shot (`assets/img/studio.webp`) is a screenshot of the Studio.
 
 ## Design
 
-The look takes its mood from classical engraving: pure black and white, with no accent colour.
+Pure black and white, with no accent colour.
 
 | Face | Use |
 |---|---|
-| Cormorant Garamond | Carved headings (the wordmark's face) |
+| Archivo Expanded | The name and section titles |
+| Courier Prime | Labels, buttons and commands |
+| Cormorant Garamond | The softer lines: tagline, subtitles, questions |
 | Instrument Sans | Reading text |
-| Geist Mono | Commands only |
 
 All fonts are self-hosted under the SIL OFL.
 
-The direction was studied from hermes-ai.net/desktop with REA (`rea inspect-web-page`). No code, image or text
+The first layout was studied from hermes-ai.net/desktop with REA (`rea inspect-web-page`). No code, image or text
 was taken from it.
 
 ## Deploy
