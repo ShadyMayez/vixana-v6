@@ -40,24 +40,77 @@ describe("csv helpers", () => {
   });
 });
 
+type Route = [string, number, unknown];
+
+/** fetch stub answering by path; unknown paths fail with 404. */
+function stubServer(routes: Route[]) {
+  const fetchMock = vi.fn(async (url: string) => {
+    const hit = routes.find(([path]) => url.startsWith(`/api${path}`));
+    if (!hit) return new Response(JSON.stringify({ detail: "not found" }), { status: 404 });
+    return new Response(JSON.stringify(hit[2]), { status: hit[1] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+const devConfig = { mode: "dev", google: false, browser_signin: false, dev_signin: true, client_ids: [], web_client_id: "", restricted: false };
+const qa = { id: "u1", email: "qa@vixana.test", display_name: "QA" };
+
 describe("studio shell", () => {
-  it("sends signed-out users to the login page", () => {
+  it("sends signed-out users to the Google sign-in page", async () => {
+    stubServer([["/auth/me", 401, { detail: "Sign in required" }], ["/auth/config", 200, { ...devConfig, mode: "google", dev_signin: false, browser_signin: true, google: true }]]);
     renderAt("/automl");
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Sign in with Google/ })).toBeEnabled());
+    expect(screen.queryByRole("button", { name: /Local test sign-in/ })).toBeNull();
   });
 
-  it("signs in and shows the home page with applications and workflows", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "u1", email: "qa@vixana.test", display_name: "QA" })));
-    vi.stubGlobal("fetch", fetchMock);
+  it("disables Google sign-in when the server has no client", async () => {
+    stubServer([["/auth/me", 401, {}], ["/auth/config", 200, devConfig]]);
     renderAt("/login");
-    await userEvent.type(screen.getByLabelText("Email"), "qa@vixana.test");
-    await userEvent.type(screen.getByLabelText("Password"), "secret-pass");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() => expect(screen.getByText(/not set up/)).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Sign in with Google/ })).toBeDisabled();
+  });
+
+  it("signs in with the local test sign-in and shows the home page", async () => {
+    const fetchMock = stubServer([
+      ["/auth/me", 401, {}],
+      ["/auth/config", 200, devConfig],
+      ["/auth/dev", 200, { token: "vx_t", user: qa, expires_at: 0 }],
+    ]);
+    renderAt("/login");
+    await userEvent.click(await screen.findByRole("button", { name: /Local test sign-in/ }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument());
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/signin", expect.objectContaining({ method: "POST" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/dev", expect.objectContaining({ method: "POST", credentials: "include" }));
     expect(screen.getAllByRole("link", { name: /JupyterLab/ })[0]).toHaveAttribute("href", "/jupyterlab");
     expect(screen.getByText("Prebuilt and automated solutions")).toBeInTheDocument();
     expect(screen.getByText("Workflows and tasks")).toBeInTheDocument();
+  });
+
+  it("restores the session from the server cookie", async () => {
+    stubServer([["/auth/me", 200, { user: qa, mode: "google" }]]);
+    renderAt("/");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument());
+  });
+
+  it("signs in through the desktop bridge", async () => {
+    const invoke = vi.fn(async () => ({ id_token: "google-id-token" }));
+    (window as unknown as { __TAURI__?: unknown }).__TAURI__ = { core: { invoke } };
+    const fetchMock = stubServer([
+      ["/auth/me", 401, {}],
+      ["/auth/config", 200, { ...devConfig, mode: "google", google: true, dev_signin: false }],
+      ["/auth/google", 200, { token: "vx_d", user: qa, expires_at: 0 }],
+    ]);
+    try {
+      renderAt("/login");
+      await userEvent.click(await screen.findByRole("button", { name: /Sign in with Google/ }));
+      await waitFor(() => expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument());
+      expect(invoke).toHaveBeenCalledWith("google_sign_in");
+      const call = fetchMock.mock.calls.find(([u]) => u === "/api/auth/google") as unknown as [string, RequestInit];
+      expect(JSON.parse(call[1].body as string)).toEqual({ id_token: "google-id-token", client: "desktop" });
+    } finally {
+      delete (window as unknown as { __TAURI__?: unknown }).__TAURI__;
+    }
   });
 });
 

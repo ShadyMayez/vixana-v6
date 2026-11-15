@@ -86,7 +86,7 @@ export function Shell() {
         </Link>
         <Breadcrumbs />
         <span className="spacer" />
-        <span className="badge warn" title="Research build: no production or Gate 6 claim">Research</span>
+        <span className="badge" title="Vixana 6.0: CPU engine V5.7.1, GPU engine G-final">v6.0</span>
         <button className="icon-btn" aria-label="Notifications" title="No new notifications">
           <Bell size={17} />
         </button>
@@ -104,8 +104,7 @@ export function Shell() {
                 className="item"
                 role="menuitem"
                 onClick={() => {
-                  signOut();
-                  navigate("/login");
+                  void signOut().then(() => navigate("/login"));
                 }}
               >
                 Sign out

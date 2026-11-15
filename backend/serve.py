@@ -1,0 +1,97 @@
+"""Production entry point: the Studio (built web app) and the API on one origin.
+
+    python -m backend.serve --host 0.0.0.0 --port 8765
+
+- ``/api/*``  the backend (``backend.main:app``), behind the sign-in guard;
+- ``/*``      the Studio build (``VIXANA_STUDIO_DIST``, default ``vixana/dist``); unknown paths get ``index.html`` so
+              the Studio's own routes (``/automl/…``) work on reload;
+- ``/healthz`` a cheap liveness check for Docker and the desktop app (no Ollama call, no sign-in).
+
+The Docker image and the desktop app both run this. Sign-in is configured by ``VIXANA_AUTH_MODE`` and friends
+(``backend/auth/config.py``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+
+from starlette.applications import Starlette
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
+from starlette.types import Scope
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SECURITY_HEADERS = {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "SAMEORIGIN",
+}
+
+
+class SpaFiles(StaticFiles):
+    """Static files with an ``index.html`` fallback for client-side routes."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            response = await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code != 404 or path.startswith("api/"):
+                raise
+            response = await super().get_response("index.html", scope)
+        if path in ("", ".", "index.html") or not Path(path).suffix:
+            response.headers["cache-control"] = "no-cache"
+        return response
+
+
+def studio_dist() -> Path:
+    return Path(os.environ.get("VIXANA_STUDIO_DIST") or REPO_ROOT / "vixana" / "dist")
+
+
+async def healthz(_request: object) -> JSONResponse:
+    from .auth import load
+
+    return JSONResponse({"ok": True, "auth_mode": load().mode, "studio": (studio_dist() / "index.html").exists()})
+
+
+def build_app() -> Starlette:
+    from .main import app as api
+
+    routes = [Route("/healthz", healthz), Mount("/api", app=api)]
+    dist = studio_dist()
+    if (dist / "index.html").exists():
+        routes.append(Mount("/", app=SpaFiles(directory=dist, html=True)))
+    else:
+        async def no_studio(_request: object) -> JSONResponse:
+            return JSONResponse({"detail": f"Studio build not found at {dist}; run `npm run build` in vixana/"},
+                                status_code=503)
+        routes.append(Route("/", no_studio))
+    outer = Starlette(routes=routes)
+
+    @outer.middleware("http")
+    async def security_headers(request, call_next):  # type: ignore[no-untyped-def]
+        response = await call_next(request)
+        for key, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(key, value)
+        return response
+
+    return outer
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Serve the Vixana Studio and API")
+    ap.add_argument("--host", default=os.environ.get("VIXANA_HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("VIXANA_PORT", "8765")))
+    ap.add_argument("--log-level", default="info")
+    a = ap.parse_args()
+    import uvicorn
+
+    uvicorn.run(build_app(), host=a.host, port=a.port, log_level=a.log_level, proxy_headers=True,
+                forwarded_allow_ips=os.environ.get("VIXANA_FORWARDED_ALLOW_IPS", "127.0.0.1"))
+
+
+if __name__ == "__main__":
+    main()

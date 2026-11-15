@@ -87,6 +87,7 @@ except Exception:
         pass
 from .agents.target_not_met_controller import TargetNotMetController
 from .user_store import UserStore, UserStoreError
+from .auth import install as auth_install, load as auth_settings
 from .portable_export import export_native_formats, validate_export, write_predict_scripts
 from .portable_notebook import finalize_portable_bundle
 from .model_registry import ModelRegistry
@@ -194,6 +195,7 @@ def _gate5_resume_checkpoint(stage: str) -> None:
         raise ValueError("Gate 5 resume stage is required")
 
 app = FastAPI(title="Vixana Backend")
+auth_install(app)  # before CORS, so CORS stays the outer layer and 401s carry its headers
 allowed_origins = ["*"]
 allowed_origins_env = os.environ.get("VIXANA_ALLOWED_ORIGINS")
 if allowed_origins_env:
@@ -8489,6 +8491,8 @@ async def get_startup_alerts():
 
 @app.post("/auth/signup")
 async def signup(payload: SignupPayload):
+    if auth_settings().enforced:
+        raise HTTPException(status_code=410, detail="Password sign-in is replaced by Google sign-in.")
     if USER_STORE is None or not USER_STORE.available():
         # Return a deterministic mock user when no persistent store is configured
         mock_id = "signup-mock-" + str(uuid.uuid4())
@@ -8513,6 +8517,8 @@ async def signup(payload: SignupPayload):
 
 @app.post("/auth/signin")
 async def signin(payload: SigninPayload):
+    if auth_settings().enforced:
+        raise HTTPException(status_code=410, detail="Password sign-in is replaced by Google sign-in.")
     if USER_STORE is None or not USER_STORE.available():
         # Mock successful login
         return {

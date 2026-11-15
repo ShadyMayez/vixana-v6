@@ -7,8 +7,36 @@ export class ApiError extends Error {
   }
 }
 
+// Session token for clients that cannot use the cookie (the desktop app). The browser Studio uses the
+// HttpOnly `vixana_session` cookie set by the server, so it never sees a token.
+const TOKEN_KEY = "vixana.studio.token";
+
+export function sessionToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Fired when the server says the session is gone, so the Studio can send the user to the sign-in page. */
+export const SIGNED_OUT_EVENT = "vixana:signed-out";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API}${path}`, init);
+  const token = sessionToken();
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API}${path}`, { ...init, headers, credentials: "include" });
+  if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   const text = await response.text();
   let body: unknown = null;
   try {
@@ -32,7 +60,19 @@ const json = (method: string, data: unknown): RequestInit => ({
   body: JSON.stringify(data),
 });
 
-export type User = { id: string; email: string; display_name: string };
+export type User = { id: string; email: string; display_name: string; picture?: string; provider?: string; is_admin?: boolean };
+
+export type AuthConfig = {
+  mode: "off" | "google" | "dev";
+  google: boolean;
+  browser_signin: boolean;
+  dev_signin: boolean;
+  client_ids: string[];
+  web_client_id: string;
+  restricted: boolean;
+};
+
+export type SessionGrant = { token: string; user: User; expires_at: number };
 
 export type LeaderboardRow = {
   model: string;
@@ -172,9 +212,12 @@ export type BatchPrediction = {
 };
 
 export const api = {
-  signIn: (email: string, password: string) => request<User>("/auth/signin", json("POST", { email, password })),
-  signUp: (email: string, password: string, display_name: string) =>
-    request<User>("/auth/signup", json("POST", { email, password, display_name })),
+  authConfig: () => request<AuthConfig>("/auth/config"),
+  me: () => request<{ user: User; mode: AuthConfig["mode"] }>("/auth/me"),
+  googleSignIn: (idToken: string, client: string) =>
+    request<SessionGrant>("/auth/google", json("POST", { id_token: idToken, client })),
+  devSignIn: () => request<SessionGrant>("/auth/dev", json("POST", {})),
+  logout: () => request<{ ok: boolean }>("/auth/logout", { method: "POST" }),
   capabilities: () => request<Capabilities>("/architecture/capabilities"),
   jobs: () => request<{ jobs: JobSummary[] }>("/studio/jobs"),
   job: (runId: string) => request<JobDetail>(`/studio/jobs/${encodeURIComponent(runId)}`),
@@ -194,6 +237,9 @@ export const api = {
   startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
   stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),
 };
+
+/** Browser sign-in on a server: the backend redirects to Google and back. */
+export const googleStartUrl = (returnTo: string) => `${API}/auth/google/start?return_to=${encodeURIComponent(returnTo)}`;
 
 export const downloadUrl = (runId: string, file: string) =>
   `${API}/download/${encodeURIComponent(runId)}/${file.split("/").map(encodeURIComponent).join("/")}`;
