@@ -63,4 +63,5 @@ docker compose --profile https up -d --build           # with Caddy and automati
 
 - The CLI cannot send training jobs to a server yet; `fit` runs locally. Use the Studio on the server instead.
 - Installers are not code-signed. Windows SmartScreen and some Linux desktops will warn.
+- The Windows installer is built by CI but has not been run on Windows yet; the Linux bundles were built and the app was started and checked on Fedora.
 - The desktop app's GPU engine uses the GPU environment if it is installed; the app does not install it.

@@ -1,100 +1,77 @@
-# Vixana
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-white-1200.png">
+    <img alt="Vixana" src="brand/logo/lockup-black-1200.png" width="340">
+  </picture>
+</p>
 
-Vixana is a local-first multi-agent AutoML desktop application for Project OneWorld. This repository contains a backend-first implementation with FastAPI, local model search and training agents, SQLite-backed run memory, skill-based pipeline recommendations, and a React/Electron desktop scaffold aligned to the planned Vixana UI.
+<p align="center">Local-first AutoML for tabular data. Train a strong model on the laptop where your data already lives.</p>
 
-## Repository map
+---
 
-- `backend/` — API, orchestration, agents, and AutoML pipelines.
-- `vixana/` — canonical React/Vite application.
-- `tests/` — canonical automated tests and fixtures.
-- `scripts/` — operator, diagnostic, benchmark, and experiment entry points.
-- `docs/` — active architecture, evidence, and preserved legacy material.
-- `map/` — ICM system map for orientation and change-impact analysis.
+Give Vixana a table and a time budget. It trains gradient-boosted trees, linear models, nearest neighbours and small
+neural networks, checks every one on rows it has not seen, stacks and joins the best into one calibrated predictor,
+and returns within the budget. With a small NVIDIA GPU (4 GB is enough) it also runs an open-weight tabular
+foundation model in a parallel lane. Your data never leaves the machine.
 
-Start with [`CONTEXT.md`](CONTEXT.md) for the source/product boundary or [`map/CLAUDE.md`](map/CLAUDE.md) when planning a change.
+## Results
 
-## Backend
+Pre-registered evaluation on 30 OpenML tables that were never used during development (100 to 90,000 rows), 300 s
+budget, one laptop (2 CPU threads, GTX 1650 4 GB):
 
-1. Create a Python 3.11-3.13 environment.
-2. Install dependencies:
+| Vixana | vs AutoGluon 1.6.3 best | vs AutoGluon extreme (GPU) | FLAML | H2O | LightAutoML | MLJAR |
+|---|---|---|---|---|---|---|
+| **G-final** (GPU) | 25–3–1, +3.9% | 24–4–1, +9.1% | 24–4–1 | 26–2–1 | 26–2–1 | 25–3–1 |
+| **V5.7.1** (CPU only) | 18–11–1, +0.2% (not significant) | 18–11–1 | 22–6–2 | 25–4–1 | 24–6–0 | 20–9–1 |
 
-```bash
-cd backend
-python3.12 -m venv .venv312   # once, if missing
-source .venv312/bin/activate
-pip install -r requirements.txt
-cd ..
-backend/.venv312/bin/uvicorn backend.main:app --reload --port 8765
-```
+Won–lost–tied tables and median relative improvement. G-final beats all six under the registered rule. The CPU-only
+engine is more accurate than FLAML, H2O, LightAutoML and MLJAR, but it does not beat AutoGluon and missed the
+registered time limit by 1.3 s on one table. Full protocol, caveats and per-task scores: [`docs/research/V2_RESULTS.md`](docs/research/V2_RESULTS.md),
+the verdict in [`docs/research/vs_autogluon_v2_verdict.md`](docs/research/vs_autogluon_v2_verdict.md), and the
+paper in [`paper/`](paper/).
 
-Run uvicorn from the **repo root** as `backend.main:app` (not `main:app` inside `backend/`). `npm run dev` does this and uses `backend/.venv312` (avoid system Python 3.14).
+## Use it
 
-Canonical backend test command:
+| | |
+|---|---|
+| **Command line** | `vixana login`, then `vixana` for the interactive session or `vixana fit train.csv -t target --time 5m` |
+| **Desktop app** | Linux (`.AppImage`, `.deb`, `.rpm`) and Windows (`.msi`, `.exe`) from the `desktop` workflow |
+| **Server** | `docker compose up -d` with Google sign-in for your team |
+| **Python** | `from backend.vixana_engine import VixanaPredictor` — `fit`, `predict`, `predict_proba`, `save`, `load` |
 
-```bash
-backend/.venv312/bin/python -m pytest
-```
-
-From the repo root you can also use:
-
-```bash
-npm run test:backend
-```
-
-3. Open `http://localhost:8765/health` to confirm service health.
-
-Note: the current workspace machine exposes `Python 3.14.4`, and at least `ydata-profiling` in the requested stack is not currently installable on that interpreter. Use Python 3.11-3.13 for backend setup.
-
-## Vixana Studio (web app)
-
-The app is **Vixana Studio** in `vixana/`: a SageMaker-Studio-style workspace with sign-in, a Home launcher,
-a JupyterLab space (open-source JupyterLab 4, embedded), AutoML experiments, jobs, a model registry and batch
-predictions. The old `frontend/` scaffold and the Electron desktop shell were removed on 2026-11-03.
-
-The backend runs on Python 3.14 (Fedora 45's `python3` is 3.15 and has none of the project packages):
+Install and setup: [`docs/release/README.md`](docs/release/README.md). Google sign-in: [`docs/release/SETUP_GOOGLE_SIGNIN.md`](docs/release/SETUP_GOOGLE_SIGNIN.md).
 
 ```bash
-python3.14 -m venv --system-site-packages backend/.venv-jupyter
-backend/.venv-jupyter/bin/pip install "jupyterlab==4.4.*" ipykernel
-python3.14 -m uvicorn backend.main:app --port 8765
+ln -s "$PWD/bin/vixana" ~/.local/bin/vixana
+vixana doctor
+vixana fit train.csv -t churn --time 5m
+vixana predict train.vixana new.csv
 ```
 
-```bash
-cd vixana && npm install && npm run dev
-```
+## Engines
 
-Open **http://localhost:5173**. Vite proxies `/api` to the backend and `/jupyter/` to the JupyterLab space.
+Both engines are frozen ([`docs/release/v6.0.0_freeze.json`](docs/release/v6.0.0_freeze.json)) and share all code.
 
-AutoML experiments run one of two Vixana engines (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED; `backend/automl/vixana_engines.py`):
-**Vixana Core V5.7.1** on the CPU (`core_v5_7`, the default) or **Vixana G-final** on the GPU (`g_final`; needs the GPU venv
-and the Kumo-Tabular weights, set with `VIXANA_GPU_PYTHON` and `VIXANA_MODELS_DIR`; it needs the GPU to predict too). Runs are admitted
-through Gate 5 like every architecture; V5 stays selectable as a fallback. A finished job writes to
-`backend/outputs/<run_id>/`: `model/vixana_core_v5_7_model.pkl`, `model_bundle/deployable.joblib` (registry),
-`leaderboard.json/.csv`, `metrics.json` and `vixana_core_v5_7_setup.ipynb` (the setup Vixana used, the results,
-and code to load the model or reproduce the run). **Compare with other AutoML systems:** in the wizard's Training method step, tick AutoGluon 1.6.3, H2O AutoML,
-FLAML, LightAutoML and mljar (or "Select all"). Every system trains on the same 80% of the rows with the same
-budget and CPU threads and is scored on the same held-out 20%; the job's Comparison tab ranks them and
-`comparison.json/.csv` keep the results. Each comparator runs with its frozen benchmark options in its own Python
-environment under `VIXANA_COMPARATOR_VENVS` (default `artifacts/venvs/<autogluon163|h2o|flaml270|lightautoml|mljar>`;
-H2O also needs Java). The comparator list is bound into the Gate 5 admission. TabICL needs its checkpoint at
-`artifacts/models/tabicl/tabicl-classifier-v2-20260212.ckpt`; without it the run continues without TabICL.
+- **V5.7.1** (CPU): screening, bagged cross-validation, a learned portfolio, two-level stacking, greedy ensemble
+  selection, temperature calibration, and a TabICLv2 blend for classification.
+- **G-final** (GPU): the same pipeline plus Kumo-Tabular in a GPU lane whose out-of-fold predictions compete for
+  ensemble weight like any other model.
 
-Checks:
+Every component and pretrained weight in both engines allows commercial use.
 
-```bash
-cd vixana && npm test && npm run build
-```
+## Repository
 
-## Output artifacts
+| Path | Contents |
+|---|---|
+| `backend/vixana_engine/` | The engine (both frozen configurations) and its predictor API |
+| `backend/` | API server, sign-in, notebooks, the Studio's backend |
+| `vixana/` | Vixana Studio, the web app (experiments, notebooks, models, predictions) |
+| `vixana_cli/` | The `vixana` command-line tool |
+| `desktop/` | Desktop app (Tauri) for Linux and Windows |
+| `deploy/server/` | Server image and compose files |
+| `docs/research/` | Registrations, freezes, results and analysis scripts of every evaluation |
+| `paper/` | The paper, its figures and its verified bibliography |
+| `brand/` | Logo, wordmark and identity guide |
+| `tests/` | Tests |
 
-Each run writes outputs into `backend/outputs/<run_id>/`, including:
-
-- `model.joblib`
-- `validation_metrics.json`
-- `training_curve.png`
-- `confusion_matrix.png` when applicable
-- `shap_summary.png`
-- `report.ipynb`
-- `report.html`
-
-Run outputs, datasets, model weights, local databases, dependency trees, and cloned reference repositories are intentionally excluded from Git. They are reproducible products, not repository source.
+Developer notes (environments, test commands, internal architecture): [`docs/development/DEVELOPER_README.md`](docs/development/DEVELOPER_README.md).
