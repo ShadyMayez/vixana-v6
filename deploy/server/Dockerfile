@@ -22,6 +22,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     VIXANA_AUTH_MODE=google \
     VIXANA_STUDIO_DIST=/app/studio \
     VIXANA_SESSION_CONTAINERS_ENABLED=false \
+    VIXANA_SESSION_WORKSPACE_ROOT=/data/sessions \
+    MLFLOW_TRACKING_URI=file:///data/mlruns \
     VIXANA_HOST=0.0.0.0 \
     VIXANA_PORT=8765
 
@@ -36,12 +38,13 @@ RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/r
 COPY backend /app/backend
 COPY vixana_cli /app/vixana_cli
 COPY bin /app/bin
-COPY docs/release/v6.0.0_freeze.json docs/research/core_v5_7_1_final_freeze.json docs/research/core_g1_final_freeze.json /app/docs/research/
+# the engines' frozen configuration (read at run time)
+COPY docs/release/v6.0.0_freeze.json docs/research/amlb_unseen_options.json docs/research/core_v5_7_freeze.json docs/research/core_v5_7_1_freeze.json docs/research/core_v5_7_1_final_freeze.json docs/research/v5_2_portfolio.json docs/research/vs_autogluon_v2_options.json docs/research/core_g1_final_freeze.json /app/docs/research/
 COPY --from=studio /studio/dist /app/studio
 
 RUN useradd --create-home --uid 10001 vixana \
- && mkdir -p /data /app/backend/outputs /app/backend/data \
- && chown -R vixana:vixana /data /app/backend/outputs /app/backend/data \
+ && mkdir -p /data /app/backend/outputs /app/backend/data /app/mlruns /app/.vixana_runtime /app/artifacts \
+ && chown -R vixana:vixana /data /app/backend/outputs /app/backend/data /app/mlruns /app/.vixana_runtime /app/artifacts \
  && ln -s /app/bin/vixana /usr/local/bin/vixana
 
 USER vixana

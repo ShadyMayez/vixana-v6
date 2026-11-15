@@ -27,6 +27,9 @@ OUT = REPO / "desktop" / "src-tauri" / "resources"
 PBS_TAG = "20260929"
 PBS_PYTHON = "3.12.14"
 PBS_TRIPLE = {"linux": "x86_64-unknown-linux-gnu", "windows": "x86_64-pc-windows-msvc"}
+RUNTIME_RECORDS = ("docs/release/v6.0.0_freeze.json", *(f"docs/research/{n}.json" for n in (
+    "amlb_unseen_options", "core_v5_7_freeze", "core_v5_7_1_freeze", "core_v5_7_1_final_freeze", "v5_2_portfolio",
+    "vs_autogluon_v2_options", "core_g1_final_freeze")))  # the engines' frozen configuration, read at run time
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "outputs", "data", "*.sqlite3", "*.db", ".pytest_cache")
 
 
@@ -39,8 +42,7 @@ def copy_app() -> None:
     (app / "backend" / "data").mkdir(exist_ok=True)
     research = app / "docs" / "research"
     research.mkdir(parents=True)
-    for rec in ("docs/release/v6.0.0_freeze.json", "docs/research/core_v5_7_1_final_freeze.json",
-                "docs/research/core_g1_final_freeze.json"):
+    for rec in RUNTIME_RECORDS:
         shutil.copy2(REPO / rec, research / Path(rec).name)
     req = app / "requirements"
     req.mkdir()

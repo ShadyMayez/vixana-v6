@@ -19,6 +19,7 @@ from pathlib import Path
 
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware import Middleware
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
@@ -30,6 +31,26 @@ SECURITY_HEADERS = {
     "referrer-policy": "strict-origin-when-cross-origin",
     "x-frame-options": "SAMEORIGIN",
 }
+
+
+class SecurityHeaders:
+    """Adds ``SECURITY_HEADERS`` to every HTTP response that does not set them (plain ASGI, any Starlette)."""
+
+    def __init__(self, app: object) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: object, send: object) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)  # type: ignore[operator]
+
+        async def send_with_headers(message: dict) -> None:
+            if message["type"] == "http.response.start":
+                present = {k.lower() for k, _ in message.get("headers", [])}
+                extra = [(k.encode(), v.encode()) for k, v in SECURITY_HEADERS.items() if k.encode() not in present]
+                message = {**message, "headers": list(message.get("headers", [])) + extra}
+            await send(message)  # type: ignore[operator]
+
+        return await self.app(scope, receive, send_with_headers)  # type: ignore[operator]
 
 
 class SpaFiles(StaticFiles):
@@ -69,16 +90,7 @@ def build_app() -> Starlette:
             return JSONResponse({"detail": f"Studio build not found at {dist}; run `npm run build` in vixana/"},
                                 status_code=503)
         routes.append(Route("/", no_studio))
-    outer = Starlette(routes=routes)
-
-    @outer.middleware("http")
-    async def security_headers(request, call_next):  # type: ignore[no-untyped-def]
-        response = await call_next(request)
-        for key, value in SECURITY_HEADERS.items():
-            response.headers.setdefault(key, value)
-        return response
-
-    return outer
+    return Starlette(routes=routes, middleware=[Middleware(SecurityHeaders)])
 
 
 def watch_parent() -> None:

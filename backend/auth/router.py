@@ -188,10 +188,11 @@ def build_auth_router() -> APIRouter:
                                  redirect_to=pending["return_to"])
 
     @router.post("/dev")
-    def dev_signin(payload: DevPayload, request: Request) -> Any:
+    def dev_signin(request: Request, payload: DevPayload | None = None) -> Any:
         cfg = auth_config.load()
         if cfg.mode != "dev" or not _is_loopback(request):
             raise HTTPException(status_code=404, detail="Not found")
+        payload = payload or DevPayload()
         identity = {"subject": "dev:" + payload.email.lower(), "email": payload.email,
                     "display_name": payload.display_name}
         return _session_response(identity, client="dev", provider="dev", set_cookie=True)
