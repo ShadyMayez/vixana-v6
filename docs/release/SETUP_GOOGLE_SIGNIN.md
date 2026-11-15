@@ -77,3 +77,28 @@ In the desktop app, click **Sign in with Google**. On a server, open `https://YO
   Session tokens are stored only as SHA-256 hashes. No Google access or refresh token is kept.
 - **CLI:** who you are, the session end date, and the server session token (if any). The token goes in the OS
   keychain when there is one, otherwise in `credentials.json` (mode 0600).
+
+## What is set up for Vixana (2026-11-15)
+
+- **Google Cloud project:** `Vixana` (ID `vixana-514808`), owned by the Vixana Google account.
+- **Consent screen:** app name Vixana, audience External, status **Testing**. The only test user is the owner's
+  account. Add people under **Audience → Test users** (up to 100), or choose **Publish app** to let anyone sign in.
+- **Clients:**
+
+  | Name in Console | Type | Used by |
+  |---|---|---|
+  | Vixana desktop and CLI | Desktop | desktop app, `vixana login` |
+  | Vixana CLI device sign-in | TVs and Limited Input | `vixana login --device` |
+  | Vixana server | Web application | a Vixana server; redirect URI `http://localhost:8765/api/auth/google/callback` |
+
+  For a real server, add `https://YOUR-SERVER/api/auth/google/callback` to the **Vixana server** client and set
+  `VIXANA_PUBLIC_URL` to match.
+- **Where the IDs are** (none of them in Git):
+  - this computer: `~/.config/vixana/google_client.json` (Desktop and device clients) and
+    `~/.config/vixana/server.env` (a copy of the server settings);
+  - the server: `deploy/server/.env` (Web client, accepted client IDs, allowed account);
+  - GitHub: repository secrets `GOOGLE_DESKTOP_CLIENT_ID` and `GOOGLE_DESKTOP_CLIENT_SECRET`, which the desktop
+    workflow puts into the installers.
+- **Checked on 2026-11-15** with the owner's account: `vixana login` (this computer), Studio sign-in on a local
+  server in `google` mode (unsigned API calls get 401), and `vixana login --server http://localhost:8765` followed
+  by `vixana jobs`.
