@@ -73,7 +73,8 @@ def arch_shape(h: int, w: int, cx: float, top: float, half: float, bottom: float
     return (disc & (yy <= spring)) | rect
 
 
-def hero(w=1600, h=1240) -> Image.Image:
+def hero(w=1600, h=1240, mark_cy=190 + 400 + 175) -> Image.Image:
+    """The arch with the mark; ``mark_cy`` is the mark's centre (by default it stands on the floor of the opening)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
     cx = w / 2
     outer = arch_shape(h, w, cx, 70, 520, h, yy, xx)
@@ -93,7 +94,7 @@ def hero(w=1600, h=1240) -> Image.Image:
     # the mark, carved in relief inside the arch, standing on the floor of the opening
     m = mark_mask(520)
     mark = np.zeros((h, w))
-    place(mark, m, int(cx), 190 + 400 + 175)
+    place(mark, m, int(cx), mark_cy)
     relief = blur(mark, 6.0) * 0.9 + mark * 0.1
     height = height + relief
     tone = lit(height, strength=9.0)
