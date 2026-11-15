@@ -93,8 +93,6 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: desktop/scripts
 
       - uses: actions/download-artifact@v4
         with:
@@ -110,3 +108,35 @@ jobs:
         with:
           name: windows-smoke
           path: smoke
+
+      - name: Command line installer (website/install.ps1)
+        shell: pwsh
+        env:
+          VIXANA_SOURCE: ${{ github.workspace }}
+          VIXANA_HOME: ${{ runner.temp }}\vixana-cli
+        run: |
+          ./website/install.ps1
+          & "$env:VIXANA_HOME\bin\vixana.cmd" --version
+          & "$env:VIXANA_HOME\bin\vixana.cmd" doctor
+
+  # The website's install command for Linux and macOS, run from this checkout.
+  cli-installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install.sh
+        env:
+          VIXANA_SOURCE: ${{ github.workspace }}
+          VIXANA_HOME: ${{ runner.temp }}/vixana-cli
+          VIXANA_BIN_DIR: ${{ runner.temp }}/bin
+        run: |
+          sh website/install.sh
+          "$VIXANA_BIN_DIR/vixana" --version
+          "$VIXANA_BIN_DIR/vixana" doctor

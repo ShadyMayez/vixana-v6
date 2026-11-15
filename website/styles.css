@@ -1,0 +1,206 @@
+/* Vixana website. Pure black and white, like the brand: no accent colour.
+   Cormorant Garamond for carved headings (the wordmark's face), Instrument Sans for reading, Geist Mono for commands. */
+
+@font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/cormorant-garamond-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/cormorant-garamond-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("assets/fonts/instrument-sans-var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --ink: #000000;      /* page */
+  --marble: #ffffff;   /* text, lines of the engravings, primary buttons */
+  --stone: #8c8c8c;    /* secondary text */
+  --chalk: #d4d4d4;    /* body text on black */
+  --vein: #262626;     /* hairlines */
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 62ch;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--ink); color: var(--chalk); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--marble); }
+code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
+:focus-visible { outline: 2px solid var(--marble); outline-offset: 3px; }
+
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--marble); color: var(--ink); padding: 8px 14px; z-index: 100; }
+.skip:focus { left: 8px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 46px; padding: 0 24px; border: 1px solid var(--marble);
+  background: var(--marble); color: var(--ink); text-decoration: none;
+  font: 600 15px/1 var(--sans); letter-spacing: 0.01em; cursor: pointer;
+}
+.btn:hover { background: var(--ink); color: var(--marble); }
+.btn-ghost { background: transparent; color: var(--marble); border-color: #5c5c5c; }
+.btn-ghost:hover { border-color: var(--marble); }
+.btn-small { min-height: 36px; padding: 0 16px; font-size: 14px; }
+.text-link { color: var(--chalk); text-underline-offset: 4px; }
+.text-link:hover { color: var(--marble); }
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 32px;
+  padding: 14px var(--gutter); background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--vein);
+}
+.bar-brand img { height: 20px; width: auto; }
+.bar-nav { display: flex; gap: 28px; margin-left: auto; }
+.bar-nav a { color: var(--stone); text-decoration: none; font-size: 15px; }
+.bar-nav a:hover { color: var(--marble); }
+
+/* ---------- hero: the arch is the page's one bold moment ---------- */
+.hero { position: relative; display: grid; justify-items: center; padding: 24px var(--gutter) 64px; text-align: center; overflow: hidden; }
+.hero-art { width: min(860px, 100%); margin-bottom: -9%; }
+.hero > * { min-width: 0; max-width: 100%; }
+.hero-text::before { /* a black plinth so the name reads cleanly over the arch's fading piers */
+  content: ""; position: absolute; inset: -28px -48px auto; height: 140px; z-index: -1;
+  background: radial-gradient(closest-side, #000 72%, transparent);
+}
+.hero-art img { width: 100%; animation: carve 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes carve { from { clip-path: inset(0 0 100% 0); opacity: 0.4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+.hero-text { position: relative; max-width: 760px; }
+.hero h1 { margin: 0; }
+.hero-wordmark { width: min(640px, 84vw); margin: 0 auto; }
+.hero-line { margin: 22px 0 0; font: 500 clamp(28px, 4vw, 44px)/1.1 var(--serif); color: var(--marble); }
+.hero-sub { margin: 16px auto 0; max-width: 56ch; color: var(--chalk); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.hero-note { margin: 18px 0 0; font-size: 14px; color: var(--stone); }
+
+/* ---------- product shot ---------- */
+.shot { padding: 24px var(--gutter) 96px; }
+.shot figure { margin: 0 auto; max-width: 1180px; }
+.shot img { border: 1px solid #333; box-shadow: 0 0 0 10px #0a0a0a, 0 0 0 11px var(--vein); }
+.shot figcaption { margin-top: 28px; text-align: center; color: var(--stone); font-size: 15px; }
+
+/* ---------- section heads: inscriptions ---------- */
+.inscription {
+  margin: 0; font: 500 clamp(40px, 6vw, 76px)/1 var(--serif); color: var(--marble);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; margin-bottom: 48px; }
+.section-head p { margin: 0; max-width: 48ch; color: var(--chalk); }
+
+/* ---------- download: an arcade of three arches ---------- */
+.download { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.arcade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.arch {
+  position: relative; border: 1px solid #3a3a3a; border-radius: 999px 999px 0 0;
+  padding: 18px; min-height: 460px; display: flex;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0 1.5px, transparent 1.5px 6px);
+}
+.arch-inner {
+  flex: 1; border: 1px solid #2c2c2c; border-radius: 999px 999px 0 0;
+  /* engraved lines in the vault, fading to plain black where the text sits */
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, var(--ink) 58%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 6px),
+    var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
+  padding: 96px 22px 32px; text-align: center;
+}
+.arch h3 { margin: 0; font: 500 44px/1 var(--serif); color: var(--marble); letter-spacing: 0.02em; }
+.arch-meta { margin: 0; color: var(--stone); font-size: 15px; line-height: 1.5; }
+.arch .btn { width: 100%; max-width: 260px; }
+.arch-terminal .arch-inner { justify-content: flex-end; }
+
+.tabs { display: flex; border: 1px solid #3a3a3a; }
+.tabs button {
+  flex: 1; min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--stone);
+  font: 500 13px/1 var(--sans); cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--marble); color: var(--ink); }
+.cmd { width: 100%; display: flex; align-items: stretch; border: 1px solid #3a3a3a; background: #050505; text-align: left; }
+.cmd[hidden] { display: none; }
+.cmd code { flex: 1; min-width: 0; padding: 12px 12px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.copy { border: 0; border-left: 1px solid #3a3a3a; background: transparent; color: var(--marble); padding: 0 14px; font: 600 13px/1 var(--sans); cursor: pointer; }
+.copy:hover { background: var(--marble); color: var(--ink); }
+.fine { margin: 28px 0 0; color: var(--stone); font-size: 14px; }
+
+/* ---------- how a run works: a frieze, read left to right ---------- */
+.how { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.frieze { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #3a3a3a; border-bottom: 1px solid #3a3a3a; }
+.frieze li { position: relative; padding: 0 18px 28px; border-left: 1px solid var(--vein); }
+.frieze li:first-child { border-left: 0; }
+.frieze img { width: 100%; aspect-ratio: 1; margin: 0 auto; }
+.numeral { display: block; margin-top: 4px; font: 500 22px/1 var(--serif); color: var(--stone); letter-spacing: 0.08em; }
+.frieze h3 { margin: 6px 0 8px; font: 600 28px/1.1 var(--serif); color: var(--marble); }
+.frieze p { margin: 0; font-size: 15px; color: var(--chalk); }
+
+/* ---------- engines ---------- */
+.engines { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.engine-pair { display: grid; grid-template-columns: 1fr 1fr; margin-top: 48px; border-top: 1px solid #3a3a3a; }
+.engine-pair > div { padding: 32px 40px 8px 0; }
+.engine-pair > div + div { padding-left: 40px; border-left: 1px solid var(--vein); }
+.engine-pair h3 { margin: 0; font: 500 64px/1 var(--serif); color: var(--marble); letter-spacing: 0.04em; }
+.engine-name { margin: 10px 0 14px; color: var(--stone); }
+.engine-pair p:last-child { max-width: 46ch; }
+
+/* ---------- results: one inscribed tablet ---------- */
+.results { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.tablet {
+  margin: 48px 0 0; padding: 48px clamp(20px, 5vw, 72px); border: 1px solid #3a3a3a; outline: 1px solid var(--vein); outline-offset: 8px;
+}
+.tablet p { margin: 0; max-width: 34ch; font: 500 clamp(26px, 3.4vw, 42px)/1.25 var(--serif); color: var(--marble); }
+.tablet strong { font-weight: 600; }
+.results-note { margin: 40px 0 0; max-width: var(--measure); }
+.results-links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
+
+/* ---------- questions ---------- */
+.faq { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.faq .inscription { margin-bottom: 40px; }
+.faq details { border-top: 1px solid var(--vein); max-width: 860px; }
+.faq details:last-of-type { border-bottom: 1px solid var(--vein); }
+.faq summary {
+  list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative;
+  font: 500 26px/1.25 var(--serif); color: var(--marble);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 20px; font: 400 26px/1 var(--sans); color: var(--stone); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 24px; max-width: var(--measure); }
+
+/* ---------- footer ---------- */
+.foot { border-top: 1px solid var(--vein); padding: 72px var(--gutter) 48px; display: grid; justify-items: center; gap: 28px; text-align: center; }
+.foot-mark { width: min(420px, 70vw); opacity: 0.9; }
+.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+.foot nav a { color: var(--stone); text-decoration: none; }
+.foot nav a:hover { color: var(--marble); }
+.foot p { margin: 0; color: #5f5f5f; font-size: 14px; }
+
+/* the font shorthand above resets figures; serif text uses lining figures so a 1 never reads as a Roman I */
+.tablet p, .inscription, .hero-line, .arch h3, .frieze h3, .engine-pair h3, .faq summary { font-variant-numeric: lining-nums; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1000px) {
+  .arcade { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+  .frieze { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 0; }
+  .frieze li { border-left: 0; border-bottom: 1px solid var(--vein); padding: 0 12px 24px; }
+  .frieze li:last-child { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; }
+  .section-head { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .bar { gap: 16px; }
+  .bar-nav { display: none; }
+  .bar .btn-small { margin-left: auto; }
+  .engine-pair { grid-template-columns: 1fr; }
+  .engine-pair > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--vein); }
+  .engine-pair h3 { font-size: 48px; }
+  .frieze { grid-template-columns: 1fr; }
+  .frieze li:last-child { max-width: none; }
+  .frieze img { max-width: 320px; }
+  .arch { min-height: 400px; }
+  .download, .how, .engines, .results, .faq { padding-top: 72px; padding-bottom: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-art img { animation: none; }
+}

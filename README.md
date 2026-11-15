@@ -72,6 +72,7 @@ Every component and pretrained weight in both engines allows commercial use.
 | `docs/research/` | Registrations, freezes, results and analysis scripts of every evaluation |
 | `paper/` | The paper, its figures and its verified bibliography |
 | `brand/` | Logo, wordmark and identity guide |
+| `website/` | Product website, with the desktop downloads and the command-line install scripts |
 | `tests/` | Tests |
 
 Developer notes (environments, test commands, internal architecture): [`docs/development/DEVELOPER_README.md`](docs/development/DEVELOPER_README.md).
