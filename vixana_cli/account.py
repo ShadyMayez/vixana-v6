@@ -1,6 +1,13 @@
-"""``vixana login`` / ``logout`` / ``whoami``: sign in with a Google account from the terminal.
+"""``vixana login`` / ``logout`` / ``whoami``: sign in from the terminal.
 
-Two ways to reach Google, both standard OAuth for installed apps:
+**Your Vixana account** (the default once the accounts server is set up: ``VIXANA_ACCOUNTS_URL``, ``"accounts"`` in
+``google_client.json``, or ``ACCOUNTS_URL`` below): like Claude Code, the CLI asks the accounts server for a one-time
+code and opens ``<website>/login.html?code=…``; you sign in on the website (with Google) and press Allow; the CLI
+then receives an app token (kept like any session token, below) and an account token signed by the server, which it
+checks offline against ``ACCOUNTS_PUBLIC_KEYS``. Without a browser here, open the printed link on any device.
+
+**Google directly** (``--google``, and the default until the accounts server exists), two ways to reach Google, both
+standard OAuth for installed apps:
 
 - **browser** (default): ``google-auth-oauthlib``'s ``InstalledAppFlow`` (Apache-2.0) opens the system browser and
   catches Google's answer on a temporary ``127.0.0.1`` port; PKCE protects the code. Needs the "Desktop app" client.
@@ -25,8 +32,10 @@ config folder with permissions 0600.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
+import platform
 import time
 import webbrowser
 from dataclasses import dataclass
@@ -40,6 +49,13 @@ TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 KEYRING_SERVICE = "vixana"
 ISSUERS = ("accounts.google.com", "https://accounts.google.com")
+
+
+# The Vixana accounts server (deploy/accounts) and the public keys of the keys it signs account tokens with (Ed25519,
+# base64url; newest first, so a new key can be added before the old one is retired).
+ACCOUNTS_URL = ""
+ACCOUNTS_PUBLIC_KEYS = ("n0vNZMJMSTPOtdW7qO30vXZGoA6jODd7YbiAG4VzZPo",)
+ACCOUNT_REFRESH_AFTER = 86_400  # renew the account token once a day when online
 
 
 class AccountError(Exception):
@@ -245,8 +261,12 @@ def session_days() -> int:
 
 
 # -------------------------------------------------------------------------------------------- operations
-def login(*, server: str = "", device: bool = False, open_browser: bool = True,
+def login(*, server: str = "", device: bool = False, open_browser: bool = True, google: bool = False,
           say: Callable[[str], None] = print) -> dict[str, Any]:
+    if not server and not google and accounts_url():
+        account = website_login(accounts_url(), open_browser=open_browser and not device, say=say)
+        save(account)
+        return account
     client = device_client() if device else desktop_client()
     if client is None:
         kind = "TVs and Limited Input devices" if device else "Desktop app"
@@ -284,9 +304,128 @@ def server_exchange(server: str, id_token: str) -> dict[str, Any]:
             "expires_at": body["expires_at"]}
 
 
+# ------------------------------------------------------------------------- the Vixana account (website)
+def accounts_url() -> str:
+    return (os.environ.get("VIXANA_ACCOUNTS_URL") or _client_file().get("accounts") or ACCOUNTS_URL).rstrip("/")
+
+
+def _b64url(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def _public_keys() -> tuple[str, ...]:
+    extra = os.environ.get("VIXANA_ACCOUNTS_PUBLIC_KEY")  # a test server's key
+    return ((extra,) if extra else ()) + ACCOUNTS_PUBLIC_KEYS
+
+
+def check_account_token(token: str) -> dict[str, Any]:
+    """The claims of an account token, after checking it was signed by the Vixana accounts server."""
+    from . import ed25519
+
+    parts = token.split(".")
+    if len(parts) != 3 or parts[0] != "v1":
+        raise AccountError("the account token is not one Vixana understands")
+    try:
+        message, signature = f"v1.{parts[1]}".encode(), _b64url(parts[2])
+        signed = any(ed25519.verify(_b64url(key), message, signature) for key in _public_keys())
+        claims = json.loads(_b64url(parts[1]))
+    except (ValueError, TypeError):
+        raise AccountError("the account token is damaged") from None
+    if not signed or claims.get("iss") != "vixana-accounts":
+        raise AccountError("the account token is not signed by Vixana")
+    return claims
+
+
+def _app_label() -> str:
+    return f"Vixana CLI on {platform.node() or 'this computer'}"[:120]
+
+
+def website_login(api: str, *, open_browser: bool = True, say: Callable[[str], None] = print,
+                  post: Callable[..., Any] | None = None, sleep: Callable[[float], None] = time.sleep,
+                  opener: Callable[[str], Any] = webbrowser.open) -> dict[str, Any]:
+    """Sign in on the website and link this CLI to that account (a one-time code the person allows there)."""
+    if post is None:
+        import requests
+
+        def post(url: str, **kw: Any) -> Any:
+            return requests.post(url, timeout=20, **kw)
+
+    def answer(path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            resp = post(f"{api}{path}", json=payload)
+        except Exception as exc:  # noqa: BLE001 - requests raises many types; the class name is enough
+            raise AccountError(f"cannot reach {api}: {exc.__class__.__name__}") from None
+        try:
+            body = resp.json()
+        except ValueError:
+            body = {}
+        if resp.status_code >= 400:
+            raise AccountError(body.get("error") or f"{api} answered {resp.status_code}")
+        return body
+
+    start = answer("/api/cli/start", {"label": _app_label()})
+    url, code = start["verification_url"], start["code"]
+    say(f"Your code: {code}  (check that the website shows the same one)")
+    if open_browser and opener(url):
+        say(f"Opened {url} in your browser. Sign in there and press Allow.")
+    else:
+        say(f"Open this link on any device, sign in and press Allow:\n{url}")
+    deadline = time.time() + float(start.get("expires_in", 600))
+    while time.time() < deadline:
+        sleep(float(start.get("interval", 2)))
+        got = answer("/api/cli/poll", {"device_secret": start["device_secret"]})
+        status = got.get("status")
+        if status == "pending":
+            continue
+        if status == "denied":
+            raise AccountError("the sign-in was refused on the website")
+        if status == "expired":
+            break
+        if status == "approved":
+            claims = check_account_token(got["account"]["token"])
+            user = got["user"]
+            if claims.get("sub") != user["id"]:
+                raise AccountError("the account token does not match the account")
+            return {"mode": "vixana", "server": api,
+                    "user": {"id": user["id"], "email": user["email"], "display_name": user.get("name") or user["email"],
+                             "picture": user.get("picture", ""), "provider": "vixana"},
+                    "token": got["app_token"], "account_token": got["account"]["token"],
+                    "account_refreshed_at": time.time(), "expires_at": got["app_token_expires_at"]}
+        raise AccountError(f"unexpected answer from {api}: {status!r}")
+    raise AccountError("the code expired before sign-in finished; run vixana login again")
+
+
+def refresh_account(account: dict[str, Any], *, force: bool = False) -> dict[str, Any]:
+    """Renew the account token (once a day; quietly keeps the old one when the server cannot be reached)."""
+    if account.get("mode") != "vixana" or not account.get("token"):
+        return account
+    if not force and time.time() - float(account.get("account_refreshed_at", 0)) < ACCOUNT_REFRESH_AFTER:
+        return account
+    import requests
+
+    try:
+        resp = requests.post(f"{account['server']}/api/token/refresh", timeout=10,
+                             headers={"Authorization": f"Bearer {account['token']}"})
+    except requests.RequestException:
+        return account
+    if resp.status_code == 401:
+        clear()
+        raise AccountError("your Vixana sign-in has ended (signed out on the website?); run vixana login")
+    if not resp.ok:
+        return account
+    body = resp.json()
+    check_account_token(body["account"]["token"])
+    account = {**account, "account_token": body["account"]["token"], "account_refreshed_at": time.time(),
+               "user": {**account["user"], "email": body["user"]["email"],
+                        "display_name": body["user"].get("name") or body["user"]["email"],
+                        "picture": body["user"].get("picture", "")}}
+    save(account)
+    return account
+
+
 def logout() -> dict[str, Any] | None:
     account = load()
-    if account and account.get("mode") == "server" and account.get("token"):
+    if account and account.get("mode") in ("server", "vixana") and account.get("token"):
         import requests
 
         try:

@@ -28,7 +28,7 @@ COMMANDS = (
     ("evaluate", "MODEL DATA", "score a model on rows that have the target"),
     ("info", "MODEL", "show a model's summary and leaderboard"),
     ("doctor", "", "check this machine and the engine install"),
-    ("login", "[--server URL] [--device]", "sign in with your Google account"),
+    ("login", "[--google] [--server URL] [--device]", "sign in to your Vixana account"),
     ("logout", "", "sign out"),
     ("whoami", "", "show who is signed in"),
     ("jobs", "", "list the jobs on the Vixana server you signed in to"),
@@ -664,11 +664,12 @@ def cmd_login(args: argparse.Namespace, ui: UI) -> int:
     from rich.markup import escape
 
     server = (args.server or "").rstrip("/") if args.server != "local" else ""
-    where = server or "this computer"
-    ui.print(f"Signing in to [bold]{escape(where)}[/bold] with Google…")
+    website = not server and not args.google and bool(account.accounts_url())
+    where = "your Vixana account" if website else server or "this computer"
+    ui.print(f"Signing in to [bold]{escape(where)}[/bold]{'' if website else ' with Google'}…")
     try:
         acct = account.login(server=server, device=args.device, open_browser=not args.no_browser,
-                             say=lambda m: ui.print(escape(m)))
+                             google=args.google, say=lambda m: ui.print(escape(m)))
     except account.AccountError as exc:
         raise CliError(str(exc)) from None
     if ui.json:
@@ -698,7 +699,12 @@ def cmd_whoami(args: argparse.Namespace, ui: UI) -> int:
         return 1
     from rich.markup import escape
 
-    where = acct.get("server") or "this computer"
+    if acct.get("mode") == "vixana":
+        try:
+            acct = account.refresh_account(acct)
+        except account.AccountError as exc:
+            raise CliError(str(exc)) from None
+    where = "Vixana account" if acct.get("mode") == "vixana" else acct.get("server") or "this computer"
     days = max(0, int((float(acct["expires_at"]) - time.time()) / 86400))
     ui.print(f"[bold]{escape(acct['user']['display_name'])}[/bold] <{escape(acct['user']['email'])}> · "
              f"{escape(where)} · session ends in {days} day(s)")
@@ -820,13 +826,17 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", parents=[common, as_json], help="check this machine and the engine install")
     doctor.set_defaults(handler=cmd_doctor)
 
-    login = sub.add_parser("login", parents=[common, as_json], help="sign in with your Google account",
-                           description="Sign in with Google. Default: this computer; --server: a Vixana server.")
+    login = sub.add_parser("login", parents=[common, as_json], help="sign in to your Vixana account",
+                           description="Sign in on the Vixana website and link this computer to your account (like "
+                                       "Claude Code). --google: sign in with Google on this computer only; --server: "
+                                       "a Vixana server.")
     login.add_argument("--server", metavar="URL", default=account.default_server(),
                        help="Vixana server to sign in to (default: VIXANA_SERVER, else this computer; 'local' forces it)")
     login.add_argument("--device", action="store_true",
                        help="no browser here (SSH): show a code to enter at google.com/device on another device")
     login.add_argument("--no-browser", action="store_true", help="print the sign-in link instead of opening it")
+    login.add_argument("--google", action="store_true",
+                       help="sign in with Google directly, on this computer only (no Vixana account)")
     login.set_defaults(handler=cmd_login)
     logout = sub.add_parser("logout", parents=[common, as_json], help="sign out")
     logout.set_defaults(handler=cmd_logout)

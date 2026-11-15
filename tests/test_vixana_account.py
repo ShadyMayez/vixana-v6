@@ -18,8 +18,10 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setenv("VIXANA_NO_KEYRING", "1")
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     for k in ("VIXANA_GOOGLE_CLIENT_ID", "VIXANA_GOOGLE_CLIENT_SECRET", "VIXANA_GOOGLE_DEVICE_CLIENT_ID",
-              "VIXANA_GOOGLE_DEVICE_CLIENT_SECRET", "VIXANA_SERVER", "VIXANA_REQUIRE_LOGIN", "VIXANA_RELEASE"):
+              "VIXANA_GOOGLE_DEVICE_CLIENT_SECRET", "VIXANA_SERVER", "VIXANA_REQUIRE_LOGIN", "VIXANA_RELEASE",
+              "VIXANA_ACCOUNTS_URL", "VIXANA_ACCOUNTS_PUBLIC_KEY"):
         monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(account, "ACCOUNTS_URL", "")  # these tests cover the Google flows
     return tmp_path
 
 

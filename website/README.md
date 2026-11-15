@@ -8,12 +8,15 @@ python3 -m http.server 4321 --directory website     # http://localhost:4321
 
 ## What is on it
 
-- The hero: a carved Roman arch with the Vixana mark, and the wordmark on its threshold.
-- **Download:** an arcade of three arches.
-  - Linux and Windows link to the latest GitHub release.
+- **The hero:** a canvas where lines from every side gather into the V of VIXANA, with the tagline "The model that
+  builds your models."
+- **The Studio**, then Why Vixana, how a run works, the two engines, the registered result against AutoGluon
+  (worded as in the paper) and questions, each over a line-field background.
+- **Download:** three gates.
+  - Windows and Linux link to the latest release.
   - Terminal shows the install command for Linux and macOS (`install.sh`) and for Windows (`install.ps1`).
-- **How a run works:** five frieze panels (screen, validate, stack, select, calibrate).
-- The two engines, the registered result vs AutoGluon (worded as in the paper), and questions.
+- **Sign in** (`login.html`, `account.html`, `account.js`): the Vixana account, and the page where `vixana login`
+  is allowed. It stays hidden until the accounts server is live. See `docs/release/ACCOUNTS.md`.
 
 ## Install commands
 
