@@ -97,10 +97,17 @@ pub fn ensure_runtime(paths: &Paths, say: &dyn Fn(&str)) -> Result<(), String> {
         let status = cmd.stdout(Stdio::from(out)).stderr(Stdio::from(err)).status().map_err(|e| e.to_string())?;
         if status.success() { Ok(()) } else { Err(format!("{what} failed ({status}); log: {}", log.display())) }
     };
-    run("Preparing Python (first start only)…", Command::new(bundled).args(["-m", "venv", "--clear"]).arg(&venv))?;
+    // An AppImage's launcher points PYTHONHOME and PYTHONPATH at its own folder; any Python started from here must
+    // not see them, or it cannot find its standard library ("No module named 'encodings'").
+    let python = |exe: &Path| {
+        let mut c = Command::new(exe);
+        c.env_remove("PYTHONHOME").env_remove("PYTHONPATH");
+        c
+    };
+    run("Preparing Python (first start only)…", python(bundled).args(["-m", "venv", "--clear"]).arg(&venv))?;
     let req = paths.app_root.join("requirements").join("requirements-server.txt");
     run("Installing the training engine (first start only, a few minutes)…",
-        Command::new(venv_python(&venv)).args(["-m", "pip", "install", "--disable-pip-version-check", "--extra-index-url",
+        python(&venv_python(&venv)).args(["-m", "pip", "install", "--disable-pip-version-check", "--extra-index-url",
             "https://download.pytorch.org/whl/cpu", "-r"]).arg(&req))?;
     fs::write(venv.join(RUNTIME_MARK), b"ok").map_err(|e| e.to_string())
 }
@@ -121,6 +128,7 @@ pub fn spawn(paths: &Paths, port: u16, google_client_id: Option<&str>) -> Result
     let err = out.try_clone().map_err(|e| e.to_string())?;
     let origin = format!("http://127.0.0.1:{port}");
     let mut cmd = Command::new(&paths.python);
+    cmd.env_remove("PYTHONHOME"); // see ensure_runtime: an AppImage launcher sets it
     cmd.args(["-m", "backend.serve", "--host", "127.0.0.1", "--port", &port.to_string()])
         .current_dir(&paths.app_root)
         .env("PYTHONPATH", &paths.app_root)

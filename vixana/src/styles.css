@@ -297,3 +297,15 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .cell { grid-template-columns: 30px minmax(0, 1fr); }
   .nb-scroll { padding: 16px 8px 96px; }
 }
+
+/* the desktop app's own title bar (the window has no system one) */
+.titlebar { position: fixed; inset: 0 0 auto; height: 34px; z-index: 100; display: flex; align-items: center; justify-content: space-between;
+  padding-left: 14px; background: var(--canvas); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none; }
+.titlebar-name { font-size: 12px; letter-spacing: .08em; color: var(--text-3); }
+.titlebar-buttons { display: flex; height: 100%; }
+.titlebar-buttons button { width: 44px; height: 100%; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-2); cursor: default; }
+.titlebar-buttons button:hover { background: var(--hover); color: var(--text); }
+.titlebar-buttons button.close:hover { background: #c42b1c; color: #fff; }
+.titlebar-buttons button:focus-visible { outline: 1px solid var(--text); outline-offset: -3px; }
+html.desktop body { height: 100vh; overflow: hidden; }
+html.desktop #root { position: fixed; inset: 34px 0 0; overflow: auto; }
