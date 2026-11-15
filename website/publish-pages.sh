@@ -9,7 +9,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
 git clone -q "https://github.com/$REPO.git" "$TMP/site" 2>/dev/null || { mkdir -p "$TMP/site"; git -C "$TMP/site" init -q -b main; }
 find "$TMP/site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-cp -R "$HERE/index.html" "$HERE/styles.css" "$HERE/site.js" "$HERE/install.sh" "$HERE/install.ps1" "$HERE/assets" "$TMP/site/"
+cp -R "$HERE/index.html" "$HERE/privacy.html" "$HERE/terms.html" "$HERE/styles.css" "$HERE/site.js" "$HERE/install.sh" "$HERE/install.ps1" "$HERE/assets" "$TMP/site/"
 cp "$HERE/../LICENSE.md" "$TMP/site/"
 touch "$TMP/site/.nojekyll"
 [ -n "${CNAME_DOMAIN:-}" ] && printf '%s\n' "$CNAME_DOMAIN" > "$TMP/site/CNAME"
