@@ -1,71 +1,54 @@
-# Hosting Vixana for free: Oracle Always Free, Coolify, vixana.is-a.dev
+# Hosting Vixana for free
 
-The plan costs nothing:
+What runs today, with no server and no card:
 
-- **Server:** Oracle Cloud's Always Free tier gives one ARM machine (Ampere A1). In 2026 the free allowance is reported
-  as 2 OCPU and 12 GB RAM; it was 4 OCPU and 24 GB before August 2026. It also gives up to 200 GB of disk.
-  Oracle asks for a card at sign-up to check identity and does not charge it while you stay on Always Free.
-- **Deploys and HTTPS:** [Coolify](https://coolify.io), a self-hosted platform like Heroku, runs on the server. It
-  needs 2 CPUs, 2 GB RAM and 30 GB of disk, and works on arm64.
-- **Domain:** `vixana.is-a.dev`, free and reviewed by the is-a.dev volunteers. is-a.dev is on the Public Suffix List,
-  so Google sign-in accepts it as an authorised domain.
+| What | Where | How |
+|---|---|---|
+| Website | <https://shadymayez.github.io/vixana-website/>, later `https://vixana.is-a.dev` | GitHub Pages from the public repository `ShadyMayez/vixana-website` |
+| Desktop installers (Windows, Linux) | Releases of `ShadyMayez/vixana-website` | Copied from the desktop workflow's draft release |
+| Command-line install | `install.sh` / `install.ps1` on the website | Download `vixana-cli-<version>.tar.gz` / `.zip` from the same release |
 
-| Address | What |
-|---|---|
-| `https://vixana.is-a.dev` | The website (`website/`, container from `website/Dockerfile`) |
-| `https://app.vixana.is-a.dev` | The Vixana server: Studio and API with Google sign-in (`deploy/server/Dockerfile`) |
+The main repository stays private. The public repository holds only:
 
-Until the domain is granted, Coolify serves both on free `sslip.io` names built from the server's IP address, for
-example `http://vixana.203.0.113.7.sslip.io`.
+- the site, which `website/publish-pages.sh` copies from `website/`;
+- the release files.
 
-## 1. Oracle account (owner)
+The desktop app and the command line train on the user's own computer, so the product needs no server.
 
-1. Sign up at <https://signup.cloud.oracle.com>:
-   - choose a home region close to you (it cannot be changed later);
-   - give the card for the identity check.
-2. Stay on the Always Free tier. Do not upgrade to Pay As You Go.
-
-## 2. The machine
-
-**Compute → Instances → Create instance:**
-
-- **Image:** Canonical Ubuntu 24.04 (aarch64).
-- **Shape:** Ampere `VM.Standard.A1.Flex`, 2 OCPU and 12 GB (or whatever the account's Always Free limit shows).
-- **Boot volume:** 100 GB.
-- **SSH key:** paste the public key `~/.ssh/vixana_oracle.pub`.
-
-The region may report "Out of capacity". Retry later, or try another availability domain.
-
-**Networking → the instance's subnet → Security list → Add ingress rules.** Allow TCP 22, 80 and 443 from
-`0.0.0.0/0`. During setup only, also allow TCP 8000 for the Coolify dashboard.
-
-**On the machine:** Oracle's Ubuntu image also blocks ports in iptables. Coolify's installer handles Docker. Open
-80 and 443 yourself:
+## Publish the website
 
 ```bash
-sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443,8000 -j ACCEPT && sudo netfilter-persistent save
+sh website/publish-pages.sh                                    # copies website/ to ShadyMayez/vixana-website
+CNAME_DOMAIN=vixana.is-a.dev sh website/publish-pages.sh       # once is-a.dev has granted the domain
 ```
 
-## 3. Coolify
+## Publish a release
 
-```bash
-curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash
-```
+1. Tag the main repository (`v6.0.1`, for example). The `desktop` workflow then:
+   - builds the installers;
+   - checks them on Windows;
+   - attaches them to a draft release in the main repository.
+2. Build the command-line bundle from the same commit:
 
-1. Open `http://SERVER-IP:8000` and create the admin account.
-2. Add the GitHub repository through Coolify's GitHub App. The repository can stay private.
-3. Create two resources from the repository:
-   - **Website:** build pack Dockerfile, base directory `/website`, port 80, domain `https://vixana.is-a.dev`.
-   - **Server:** build pack Dockerfile, Dockerfile `deploy/server/Dockerfile`, port 8765,
-     domain `https://app.vixana.is-a.dev`. Add a persistent volume at `/data`, and add the variables from
-     `~/.config/vixana/server.env` with `VIXANA_PUBLIC_URL=https://app.vixana.is-a.dev`.
-4. Coolify's proxy (Traefik) gets Let's Encrypt certificates once the domains point at the server.
-5. When everything works, close port 8000 again. Coolify can serve its own dashboard on a domain instead.
+   ```bash
+   FILES="backend vixana_cli bin LICENSE.md deploy/server/requirements-server.txt docs/release/v6.0.0_freeze.json \
+     docs/research/{amlb_unseen_options,core_v5_7_freeze,core_v5_7_1_freeze,core_v5_7_1_final_freeze,v5_2_portfolio,vs_autogluon_v2_options,core_g1_final_freeze}.json"
+   git archive --format=tar.gz --prefix=vixana-X.Y.Z/ -o vixana-cli-X.Y.Z.tar.gz HEAD $FILES
+   git archive --format=zip    --prefix=vixana-X.Y.Z/ -o vixana-cli-X.Y.Z.zip    HEAD $FILES
+   ```
 
-## 4. The domain (owner)
+3. Download the draft's installers, write `SHA256SUMS.txt`, and create the release on `ShadyMayez/vixana-website`
+   with all of them (`gh release create vX.Y.Z -R ShadyMayez/vixana-website …`).
+4. Update the version in three places:
+   - `website/site.js`: `DOWNLOADS`, the direct Windows link;
+   - `install.sh`: `VERSION`;
+   - `install.ps1`: `$version`.
 
-is-a.dev takes requests only by pull request, from your GitHub account, written by you: their rules reject
-generated requests.
+   Then republish the site.
+
+## The domain: vixana.is-a.dev (owner)
+
+is-a.dev takes requests only by pull request from your own GitHub account. Its rules reject requests written by AI.
 
 1. Fork <https://github.com/is-a-dev/register>.
 2. Add `domains/vixana.json`:
@@ -73,26 +56,34 @@ generated requests.
    ```json
    {
      "owner": { "username": "ShadyMayez", "email": "YOUR-EMAIL" },
-     "records": { "A": ["SERVER-IP"] }
+     "records": { "CNAME": "shadymayez.github.io" }
    }
    ```
 
-3. Open the pull request. Fill in the whole template:
-   - the website link: the `sslip.io` address from Coolify;
-   - the purpose: Vixana is a noncommercial, open AutoML tool for developers.
-4. After it is merged, add `domains/app.vixana.json` with the same A record in a second pull request.
+3. Open the pull request. Fill in their whole template:
+   - give `https://shadymayez.github.io/vixana-website/` as the website link;
+   - describe the purpose in your own words.
+4. After the merge, run `CNAME_DOMAIN=vixana.is-a.dev sh website/publish-pages.sh`.
+5. In the repository's Pages settings, tick **Enforce HTTPS** once GitHub has issued the certificate.
 
-## 5. After the domain works
+## Google sign-in for everyone
 
-- In Google Cloud (project `vixana-514808`), open **Auth Platform → Clients → Vixana server** and add the redirect URI
-  `https://app.vixana.is-a.dev/api/auth/google/callback`.
-- On the **Branding** page, add `is-a.dev` as an authorised domain if Google asks for it.
-- In `website/site.js`, set `PUBLIC_SITE = "https://vixana.is-a.dev"`. The install commands then show the real
-  address even when the page is opened as a file.
+The desktop installers include the Google client (repository secrets `GOOGLE_DESKTOP_CLIENT_*`). While the consent
+screen in project `vixana-514808` is in **Testing**, only its test users can sign in. To let anyone sign in, choose
+**Audience → Publish app**. The app asks only for `openid`, `email` and `profile`. Those scopes are not sensitive, so
+Google does not need to verify the app first.
 
-## Keep it free
+## A server later (optional)
 
-- Oracle may reclaim an Always Free machine that stays idle for 7 days, under about 20% CPU, network and memory.
-  A running Vixana server with Coolify is usually above that.
-- Snapshots of the boot volume count against the 200 GB of free block storage.
-- Outbound mail (port 25) is blocked on the free tier. Vixana sends no mail.
+The Studio as a shared server (`deploy/server`, `docker compose up`) needs a machine. We tried two free options:
+
+- Oracle Always Free: the card check failed.
+- Azure for Students: did not work out.
+
+When a machine is available:
+
+1. Install [Coolify](https://coolify.io) or plain Docker and Caddy.
+2. Point `app.vixana.is-a.dev` at the machine with a second is-a.dev pull request.
+3. In the Google client "Vixana server", add the redirect `https://app.vixana.is-a.dev/api/auth/google/callback`.
+
+`website/Dockerfile` serves the website from such a machine too.
