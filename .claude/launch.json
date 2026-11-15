@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vixana-backend",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "VIXANA_AUTH_MODE=dev VIXANA_CORE_THREADS=2 exec nice python3.14 -m uvicorn backend.main:app --host 127.0.0.1 --port 8765"],
+      "port": 8765
+    },
+    {
+      "name": "vixana-studio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "vixana", "run", "dev", "--", "--host", "127.0.0.1"],
+      "port": 5173
+    }
+  ]
+}

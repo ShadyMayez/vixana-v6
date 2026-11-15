@@ -92,6 +92,7 @@ from .portable_export import export_native_formats, validate_export, write_predi
 from .portable_notebook import finalize_portable_bundle
 from .model_registry import ModelRegistry
 from .studio_api import build_studio_router
+from .notebooks import build_notebook_router
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
     UnsupportedArchitectureModeRefused,
@@ -8291,6 +8292,13 @@ STUDIO_ROUTER, STUDIO_JUPYTER = build_studio_router(
 )
 app.include_router(STUDIO_ROUTER)
 atexit.register(STUDIO_JUPYTER.stop)  # the JupyterLab space never outlives the backend process
+NOTEBOOK_ROUTER, NOTEBOOK_KERNELS = build_notebook_router(OUTPUTS_DIR)
+app.include_router(NOTEBOOK_ROUTER, prefix="/studio")  # the Studio's own notebooks (no JupyterLab)
+
+
+@app.on_event("shutdown")
+async def _stop_notebook_kernels() -> None:
+    await NOTEBOOK_KERNELS.shutdown_all()
 
 
 @app.get("/health")

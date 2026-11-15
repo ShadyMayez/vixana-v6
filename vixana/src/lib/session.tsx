@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, setSessionToken, SIGNED_OUT_EVENT, type AuthConfig, type User } from "./api";
+import { ApiError, api, setSessionToken, SIGNED_OUT_EVENT, type AuthConfig, type User } from "./api";
 
 const KEY = "vixana.studio.user";
 
@@ -61,21 +61,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [forget]);
 
   // Ask the server who we are: it knows about the session cookie, which the page cannot read.
+  // Only a 401 means signed out; while the server is starting or unreachable, keep the user and ask again.
   useEffect(() => {
     let live = true;
-    api
-      .me()
-      .then((me) => {
-        if (!live) return;
-        setMode(me.mode);
-        setUser(me.user);
-        writeUser(me.user);
-      })
-      .catch(() => {
-        if (live) forget();
-      });
+    let timer: number | undefined;
+    const ask = (delay: number) => {
+      api
+        .me()
+        .then((me) => {
+          if (!live) return;
+          setMode(me.mode);
+          setUser(me.user);
+          writeUser(me.user);
+        })
+        .catch((exc) => {
+          if (!live) return;
+          if (exc instanceof ApiError && exc.status === 401) forget();
+          else timer = window.setTimeout(() => ask(Math.min(delay * 2, 10000)), delay);
+        });
+    };
+    ask(1000);
     return () => {
       live = false;
+      window.clearTimeout(timer);
     };
   }, [forget]);
 

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, googleStartUrl, type AuthConfig } from "../lib/api";
 import { desktopGoogleSignIn, isDesktop } from "../lib/desktop";
 import { useSession } from "../lib/session";
+import { Lockup, Mark } from "../components/Brand";
 
 function GoogleMark() {
   return (
@@ -15,6 +16,8 @@ function GoogleMark() {
   );
 }
 
+const UNREACHABLE = "Cannot reach the Vixana server yet. Retrying…";
+
 export function Login() {
   const { user, mode, signIn } = useSession();
   const navigate = useNavigate();
@@ -22,28 +25,47 @@ export function Login() {
   const from = (location.state as { from?: string } | null)?.from ?? "/";
   const [config, setConfig] = useState<AuthConfig | null>(null);
   const [error, setError] = useState<string | null>(() => new URLSearchParams(location.search).get("error"));
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"google" | "dev" | null>(null);
 
   useEffect(() => {
-    api.authConfig().then(setConfig).catch((exc) => setError(exc instanceof Error ? exc.message : String(exc)));
+    let live = true;
+    let timer: number | undefined;
+    const load = () =>
+      api
+        .authConfig()
+        .then((c) => {
+          if (!live) return;
+          setConfig(c);
+          setError((e) => (e === UNREACHABLE ? null : e));
+        })
+        .catch(() => {
+          if (!live) return;
+          setError(UNREACHABLE);
+          timer = window.setTimeout(load, 2000);
+        });
+    void load();
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   if (user && mode !== null) return <Navigate to={from} replace />;
 
-  const run = async (step: () => Promise<void>) => {
-    setBusy(true);
+  const run = async (which: "google" | "dev", step: () => Promise<void>) => {
+    setBusy(which);
     setError(null);
     try {
       await step();
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : String(exc));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   const google = () =>
-    run(async () => {
+    run("google", async () => {
       if (isDesktop()) {
         const idToken = await desktopGoogleSignIn();
         const grant = await api.googleSignIn(idToken, "desktop");
@@ -55,7 +77,7 @@ export function Login() {
     });
 
   const dev = () =>
-    run(async () => {
+    run("dev", async () => {
       const grant = await api.devSignIn();
       signIn(grant.user);
       navigate(from, { replace: true });
@@ -65,39 +87,35 @@ export function Login() {
 
   return (
     <div className="login">
-      <div className="login-card" role="form" aria-label="Sign in">
-        <div className="brand">
-          <span className="brand-mark">V</span>
-          Vixana Studio
-        </div>
-        <h2>Sign in</h2>
-        <p className="muted" style={{ marginTop: 0 }}>
-          Use your Google account. Training runs on {isDesktop() ? "this computer" : "this Vixana server"}.
-        </p>
-        {error && <div className="notice error" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
-        <button
-          className="btn primary"
-          type="button"
-          onClick={google}
-          disabled={busy || !googleAvailable}
-          style={{ width: "100%", justifyContent: "center", gap: 10 }}
-        >
-          <GoogleMark />
-          {busy ? "Waiting for Google…" : "Sign in with Google"}
-        </button>
-        {config && !googleAvailable && (
-          <p className="muted" style={{ fontSize: 13 }}>
-            Google sign-in is not set up on this {isDesktop() ? "computer" : "server"} yet.
-            {" See docs/release/SETUP_GOOGLE_SIGNIN.md."}
+      <aside className="login-art" aria-hidden>
+        <Lockup className="lockup" />
+        <Mark className="big-mark" />
+        <p>Many models, checked against data they have not seen, joined into one answer.</p>
+      </aside>
+      <main className="login-pane">
+        <div className="login-card" role="form" aria-label="Sign in">
+          <h2>Sign in</h2>
+          <p className="lead">
+            Use your Google account. Training runs on {isDesktop() ? "this computer" : "this Vixana server"}.
           </p>
-        )}
-        {config?.dev_signin && (
-          <button className="btn" type="button" onClick={dev} disabled={busy} style={{ width: "100%", justifyContent: "center", marginTop: 8 }}>
-            Local test sign-in (no Google)
+          {error && <div className="notice error" role="alert" style={{ marginBottom: 14 }}>{error}</div>}
+          <button className="btn primary google-btn" type="button" onClick={google} disabled={busy !== null || !googleAvailable}>
+            <GoogleMark />
+            {busy === "google" ? "Waiting for Google…" : "Sign in with Google"}
           </button>
-        )}
-        {config?.restricted && <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>Only approved accounts can sign in to this server.</p>}
-      </div>
+          {config && !googleAvailable && (
+            <p className="faint" style={{ fontSize: 13 }}>
+              Google sign-in is not set up on this {isDesktop() ? "computer" : "server"} yet. See docs/release/SETUP_GOOGLE_SIGNIN.md.
+            </p>
+          )}
+          {config?.dev_signin && (
+            <button className="btn google-btn" type="button" onClick={dev} disabled={busy !== null} style={{ marginTop: 10 }}>
+              Local test sign-in (no Google)
+            </button>
+          )}
+          {config?.restricted && <p className="faint" style={{ fontSize: 12.5 }}>Only approved accounts can sign in to this server.</p>}
+        </div>
+      </main>
     </div>
   );
 }

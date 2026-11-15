@@ -72,6 +72,34 @@ export type AuthConfig = {
   restricted: boolean;
 };
 
+export type NotebookEntry = { path: string; name: string; area: "notebooks" | "jobs"; folder: string; modified: number; size: number; kernel: string | null };
+
+export type NotebookFile = { path: string; name: string; content: NotebookDoc; modified: number; writable: boolean };
+
+export type NbOutput = {
+  output_type: "stream" | "execute_result" | "display_data" | "error";
+  name?: string;
+  text?: string | string[];
+  data?: Record<string, string | string[]>;
+  metadata?: Record<string, unknown>;
+  execution_count?: number | null;
+  ename?: string;
+  evalue?: string;
+  traceback?: string[];
+};
+
+export type NbCell = {
+  id?: string;
+  cell_type: "code" | "markdown" | "raw";
+  source: string | string[];
+  metadata: Record<string, unknown>;
+  outputs?: NbOutput[];
+  execution_count?: number | null;
+  attachments?: unknown;
+};
+
+export type NotebookDoc = { cells: NbCell[]; metadata: Record<string, unknown>; nbformat: number; nbformat_minor: number };
+
 export type SessionGrant = { token: string; user: User; expires_at: number };
 
 export type LeaderboardRow = {
@@ -165,17 +193,6 @@ export type JobDetail = JobSummary & {
   notebook_path: string | null;
 };
 
-export type JupyterStatus = {
-  app: string;
-  space: string;
-  installed: boolean;
-  status: "InService" | "Pending" | "Stopped";
-  base_url: string;
-  token: string;
-  root_dir: string;
-  started_at: number | null;
-};
-
 export type ArchitectureCapability = {
   architecture: string;
   selectable: boolean;
@@ -233,13 +250,30 @@ export const api = {
   },
   systems: () => request<{ systems: SystemInfo[] }>("/studio/systems"),
   engines: () => request<{ engines: EngineInfo[] }>("/studio/engines"),
-  jupyter: () => request<JupyterStatus>("/studio/jupyter"),
-  startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
-  stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),
+  notebooks: () => request<{ notebooks: NotebookEntry[] }>("/studio/notebooks"),
+  createNotebook: (name: string) => request<{ path: string; name: string }>("/studio/notebooks", json("POST", { name })),
+  notebook: (path: string) => request<NotebookFile>(`/studio/notebooks/file/${encodePath(path)}`),
+  saveNotebook: (path: string, content: unknown) =>
+    request<{ path: string; modified: number }>(`/studio/notebooks/file/${encodePath(path)}`, json("PUT", { content })),
+  renameNotebook: (path: string, name: string) =>
+    request<{ path: string; name: string }>(`/studio/notebooks/rename/${encodePath(path)}`, json("POST", { name })),
+  trashNotebook: (path: string) => request<{ trashed: boolean }>(`/studio/notebooks/file/${encodePath(path)}`, { method: "DELETE" }),
+  kernels: () => request<{ kernels: { path: string; state: string; last_used: number }[] }>("/studio/notebooks/kernels"),
 };
 
 /** Browser sign-in on a server: the backend redirects to Google and back. */
 export const googleStartUrl = (returnTo: string) => `${API}/auth/google/start?return_to=${encodeURIComponent(returnTo)}`;
+
+export const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/** The live kernel connection for one notebook (same origin, so the session cookie goes along). */
+export function notebookSocketUrl(path: string): string {
+  const url = new URL(`${API}/studio/notebooks/ws/${encodePath(path)}`, window.location.href);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  const token = sessionToken();
+  if (token) url.searchParams.set("token", token);
+  return url.toString();
+}
 
 export const downloadUrl = (runId: string, file: string) =>
   `${API}/download/${encodeURIComponent(runId)}/${file.split("/").map(encodeURIComponent).join("/")}`;
@@ -247,7 +281,3 @@ export const downloadUrl = (runId: string, file: string) =>
 export const predictionUrl = (outputPath: string) =>
   `${API}/studio/predictions/${encodeURIComponent(outputPath.split(/[\\/]/).pop() ?? "")}`;
 
-export const jupyterUrl = (status: JupyterStatus, path?: string) => {
-  const base = `${status.base_url.replace(/\/$/, "")}/lab${path ? `/tree/${path.split("/").map(encodeURIComponent).join("/")}` : ""}`;
-  return `${base}?token=${encodeURIComponent(status.token)}`;
-};
