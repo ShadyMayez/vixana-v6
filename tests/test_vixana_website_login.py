@@ -156,3 +156,15 @@ def test_refresh_once_a_day_and_signed_out_on_the_website(key, monkeypatch):
 def test_google_flag_skips_the_website(key):
     with pytest.raises(account.AccountError, match="no Google Desktop app client"):
         account.login(google=True)
+
+
+def test_logout_ends_the_session_on_the_accounts_server(monkeypatch):
+    account.save({"mode": "vixana", "server": API, "token": "app-token", "expires_at": time.time() + 99,
+                  "user": {"id": "u_1", "email": "ada@example.com", "display_name": "Ada"}})
+    import requests
+
+    calls = []
+    monkeypatch.setattr(requests, "post", lambda url, **kw: calls.append((url, kw["headers"])) or Resp(200, {}))
+    assert account.logout()["user"]["email"] == "ada@example.com"
+    assert calls == [(f"{API}/api/logout", {"Authorization": "Bearer app-token"})]
+    assert account.load() is None

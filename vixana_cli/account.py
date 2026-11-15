@@ -53,7 +53,7 @@ ISSUERS = ("accounts.google.com", "https://accounts.google.com")
 
 # The Vixana accounts server (deploy/accounts) and the public keys of the keys it signs account tokens with (Ed25519,
 # base64url; newest first, so a new key can be added before the old one is retired).
-ACCOUNTS_URL = ""
+ACCOUNTS_URL = "https://atwozbhkjbuvqzdbpgam.supabase.co/functions/v1/accounts"
 ACCOUNTS_PUBLIC_KEYS = ("n0vNZMJMSTPOtdW7qO30vXZGoA6jODd7YbiAG4VzZPo",)
 ACCOUNT_REFRESH_AFTER = 86_400  # renew the account token once a day when online
 
@@ -429,7 +429,8 @@ def logout() -> dict[str, Any] | None:
         import requests
 
         try:
-            requests.post(f"{account['server']}/api/auth/logout", timeout=10,
+            path = "/api/logout" if account["mode"] == "vixana" else "/api/auth/logout"
+            requests.post(f"{account['server']}{path}", timeout=10,
                           headers={"Authorization": f"Bearer {account['token']}"})
         except requests.RequestException:
             pass  # the local copy is removed anyway

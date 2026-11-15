@@ -1,18 +1,10 @@
 {
   "name": "vixana-accounts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Vixana accounts: sign in on the website, and link the command line to that account (Cloudflare Worker + D1)",
+  "description": "Vixana accounts: sign in on the website (Supabase Auth, Google) and link the command line to that account (a Supabase Edge Function)",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --local --port 8787",
-    "deploy": "wrangler deploy",
-    "check": "tsc --noEmit",
     "test": "node --test test/flow.test.mjs"
-  },
-  "devDependencies": {
-    "@cloudflare/workers-types": "4.20251014.0",
-    "typescript": "5.9.3",
-    "wrangler": "4.45.0"
   }
 }

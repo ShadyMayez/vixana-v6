@@ -10,8 +10,8 @@ Vixana trains machine-learning models on tables. The engines are frozen (`v6.0.0
 You can use Vixana in three ways, and all three sign in with a Google account
 (see [SETUP_GOOGLE_SIGNIN.md](SETUP_GOOGLE_SIGNIN.md)).
 
-A Vixana account on the website is coming. `vixana login` will then sign in through the website, the way Claude Code
-does. It is built and tested but not live yet; see [ACCOUNTS.md](ACCOUNTS.md).
+The website has a Vixana account. `vixana login` signs in through the website, the way Claude Code does; see
+[ACCOUNTS.md](ACCOUNTS.md).
 
 ## Desktop app (Linux, Windows)
 

@@ -16,7 +16,7 @@ python3 -m http.server 4321 --directory website     # http://localhost:4321
   - Windows and Linux link to the latest release.
   - Terminal shows the install command for Linux and macOS (`install.sh`) and for Windows (`install.ps1`).
 - **Sign in** (`login.html`, `account.html`, `account.js`): the Vixana account, and the page where `vixana login`
-  is allowed. It stays hidden until the accounts server is live. See `docs/release/ACCOUNTS.md`.
+  is allowed. See `docs/release/ACCOUNTS.md`.
 
 ## Install commands
 
