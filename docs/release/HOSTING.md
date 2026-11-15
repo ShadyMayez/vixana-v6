@@ -68,10 +68,15 @@ is-a.dev takes requests only by pull request from your own GitHub account. Its r
 
 ## Google sign-in for everyone
 
-The desktop installers include the Google client (repository secrets `GOOGLE_DESKTOP_CLIENT_*`). While the consent
-screen in project `vixana-514808` is in **Testing**, only its test users can sign in. To let anyone sign in, choose
-**Audience → Publish app**. The app asks only for `openid`, `email` and `profile`. Those scopes are not sensitive, so
-Google does not need to verify the app first.
+Done on 2026-11-15: in project `vixana-514808`, the sign-in app is **In production**. Branding lists:
+
+- home page `https://shadymayez.github.io/vixana-website/`;
+- `privacy.html` and `terms.html`;
+- the authorised domain `shadymayez.github.io`.
+
+Any Google account can sign in. The app asks only for `openid`, `email` and `profile`, which are not sensitive, so it
+needs no Google review and has no user cap. Uploading a logo would require brand verification, so there is none.
+When the site moves to `vixana.is-a.dev`, add that domain and update the three links.
 
 ## A server later (optional)
 
