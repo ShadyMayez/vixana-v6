@@ -75,3 +75,11 @@ Every component and pretrained weight in both engines allows commercial use.
 | `tests/` | Tests |
 
 Developer notes (environments, test commands, internal architecture): [`docs/development/DEVELOPER_README.md`](docs/development/DEVELOPER_README.md).
+
+## Licence
+
+Vixana is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change
+and share it for any noncommercial purpose: personal use, research, study, teaching, and use by charities,
+schools and public bodies. Commercial use needs a separate licence from the author. Third-party parts keep their
+own licences: the fonts in `brand/fonts/` are under the SIL Open Font License, and the pretrained models the
+engines download (TabICLv2, Kumo-Tabular) are under their publishers' terms (see the paper's licence appendix).

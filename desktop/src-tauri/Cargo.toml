@@ -3,7 +3,7 @@ name = "vixana-desktop"
 version = "6.0.0"
 description = "Vixana desktop app: the Studio with a local training backend and Google sign-in"
 edition = "2021"
-license = "Proprietary"
+license = "PolyForm-Noncommercial-1.0.0"
 publish = false
 
 [lib]
