@@ -90,12 +90,11 @@ def test_banner_fallbacks():
     assert banner.use_logo(width=100, streams=(io.StringIO(), _Tty()), env={}) is False  # stdout not a TTY
 
 
-def test_banner_render_and_gradient():
+def test_banner_render_monochrome():
     assert banner.render(False).plain == "VIXANA"
-    assert banner.render(True).plain == banner.LOGO
-    width = max(len(line) for line in banner.LOGO.splitlines())
-    assert banner.gradient_color(0, width) == "#00d4ff"
-    assert banner.gradient_color(width - 1, width) == "#7a5cff"
+    logo = banner.render(True)
+    assert logo.plain == banner.LOGO
+    assert {str(span.style) for span in logo.spans} <= {"bold", "dim"}  # no hard-coded colours
     assert banner.LOGO.splitlines()[0] == "██╗   ██╗██╗██╗  ██╗ █████╗ ███╗   ██╗ █████╗"
 
 

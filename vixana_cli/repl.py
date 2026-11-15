@@ -63,7 +63,7 @@ def welcome(ui: Any) -> None:
         body.append("account ", style="dim")
         body.append("not signed in — /login\n", style="yellow")
     body.append("\n/help for commands · /fit DATA -t COLUMN to train · Ctrl-D to leave", style="dim")
-    ui.print(Panel(body, border_style="#7a5cff", expand=False))
+    ui.print(Panel(body, border_style="dim", expand=False))
 
 
 def show_help(ui: Any) -> None:
@@ -185,7 +185,7 @@ def run(ui: Any) -> int:
             if session is not None:
                 from prompt_toolkit.formatted_text import HTML
 
-                line = session.prompt(HTML("<ansibrightmagenta><b>›</b></ansibrightmagenta> "))
+                line = session.prompt(HTML("<b>›</b> "))
             else:
                 line = input("› ")
         except KeyboardInterrupt:

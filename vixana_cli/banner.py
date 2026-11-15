@@ -1,4 +1,5 @@
-"""The VIXANA logo (FIGlet "ANSI Shadow") with a cyan -> violet gradient, and its plain one-line fallback."""
+"""The VIXANA logo (FIGlet "ANSI Shadow") in the brand's monochrome (the terminal's own foreground, so it reads on
+dark and light themes; the box-drawing shadow is dimmed), and its plain one-line fallback."""
 
 from __future__ import annotations
 
@@ -14,8 +15,7 @@ LOGO = """\
 ╚██╗ ██╔╝██║ ██╔██╗ ██╔══██║██║╚██╗██║██╔══██║
  ╚████╔╝ ██║██╔╝ ██╗██║  ██║██║ ╚████║██║  ██║
   ╚═══╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝"""
-START = (0x00, 0xD4, 0xFF)  # cyan  #00d4ff
-END = (0x7A, 0x5C, 0xFF)    # violet #7a5cff
+SHADOW = set("╗╔╝╚═║")  # the FIGlet shadow strokes, dimmed under the solid blocks
 MIN_WIDTH = 50
 FOOTER = "research build — RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
 TAGLINE = "local-first AutoML · your data never leaves this machine"
@@ -37,24 +37,16 @@ def use_logo(width: int | None = None, streams: tuple[TextIO, ...] | None = None
     return width >= MIN_WIDTH
 
 
-def gradient_color(i: int, n: int) -> str:
-    t = 0.0 if n <= 1 else i / (n - 1)
-    r, g, b = (round(a + (z - a) * t) for a, z in zip(START, END))
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
 def render(fancy: bool):
-    """A rich ``Text``: the gradient logo, or ``VIXANA`` on one line."""
+    """A rich ``Text``: the monochrome logo, or ``VIXANA`` on one line."""
     from rich.text import Text
 
     if not fancy:
         return Text("VIXANA", style="bold")
-    lines = LOGO.splitlines()
-    width = max(len(line) for line in lines)
     text = Text()
-    for k, line in enumerate(lines):
-        for i, ch in enumerate(line):
-            text.append(ch, style=gradient_color(i, width) if ch != " " else None)
-        if k < len(lines) - 1:
-            text.append("\n")
+    for line in LOGO.splitlines():
+        for ch in line:
+            text.append(ch, style="dim" if ch in SHADOW else ("bold" if ch != " " else None))
+        text.append("\n")
+    text.rstrip()
     return text
