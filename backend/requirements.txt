@@ -34,3 +34,7 @@ duckdb
 rfc8785==0.1.4
 cryptography
 jsonschema
+google-auth>=2.40
+google-auth-oauthlib>=1.2
+keyring>=25
+prompt_toolkit>=3.0

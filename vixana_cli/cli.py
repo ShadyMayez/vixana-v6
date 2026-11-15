@@ -20,6 +20,7 @@ from typing import Any, Iterator
 from . import __version__, banner, data
 from .release import release_mode, scrub, scrub_obj
 from . import engine as E
+from . import account
 
 COMMANDS = (
     ("fit", "DATA -t TARGET", "train a model and save it as a .vixana file"),
@@ -27,8 +28,13 @@ COMMANDS = (
     ("evaluate", "MODEL DATA", "score a model on rows that have the target"),
     ("info", "MODEL", "show a model's summary and leaderboard"),
     ("doctor", "", "check this machine and the engine install"),
+    ("login", "[--server URL] [--device]", "sign in with your Google account"),
+    ("logout", "", "sign out"),
+    ("whoami", "", "show who is signed in"),
+    ("jobs", "", "list the jobs on the Vixana server you signed in to"),
     ("version", "", "print version information"),
 )
+NO_LOGIN_NEEDED = {"login", "logout", "whoami", "doctor", "version", None}
 LEADERBOARD_ROWS = 8
 DOCTOR_LIBRARIES = ("pandas", "numpy", "scikit-learn", "lightgbm", "catboost", "xgboost", "torch", "tabicl",
                     "cloudpickle", "rich", "pyarrow", "openpyxl", "psutil")
@@ -654,6 +660,71 @@ def cmd_version(args: argparse.Namespace, ui: UI) -> int:
     return 0
 
 
+def cmd_login(args: argparse.Namespace, ui: UI) -> int:
+    from rich.markup import escape
+
+    server = (args.server or "").rstrip("/") if args.server != "local" else ""
+    where = server or "this computer"
+    ui.print(f"Signing in to [bold]{escape(where)}[/bold] with Google…")
+    try:
+        acct = account.login(server=server, device=args.device, open_browser=not args.no_browser,
+                             say=lambda m: ui.print(escape(m)))
+    except account.AccountError as exc:
+        raise CliError(str(exc)) from None
+    if ui.json:
+        ui.emit({"signed_in": True, "mode": acct["mode"], "server": acct.get("server"), "user": acct["user"]})
+    else:
+        ui.print(f"[green]✓[/green] Signed in as [bold]{escape(acct['user']['email'])}[/bold] ({escape(where)})")
+    return 0
+
+
+def cmd_logout(args: argparse.Namespace, ui: UI) -> int:
+    acct = account.logout()
+    if ui.json:
+        ui.emit({"signed_out": bool(acct)})
+    else:
+        ui.print("Signed out." if acct else "You were not signed in.")
+    return 0
+
+
+def cmd_whoami(args: argparse.Namespace, ui: UI) -> int:
+    acct = account.load()
+    if ui.json:
+        ui.emit({"signed_in": bool(acct), **({"mode": acct["mode"], "server": acct.get("server"),
+                                               "user": acct["user"], "expires_at": acct["expires_at"]} if acct else {})})
+        return 0 if acct else 1
+    if not acct:
+        ui.print("Not signed in. Run [bold]vixana login[/bold].")
+        return 1
+    from rich.markup import escape
+
+    where = acct.get("server") or "this computer"
+    days = max(0, int((float(acct["expires_at"]) - time.time()) / 86400))
+    ui.print(f"[bold]{escape(acct['user']['display_name'])}[/bold] <{escape(acct['user']['email'])}> · "
+             f"{escape(where)} · session ends in {days} day(s)")
+    return 0
+
+
+def cmd_jobs(args: argparse.Namespace, ui: UI) -> int:
+    try:
+        jobs = account.server_get("/studio/jobs").get("jobs", [])
+    except account.AccountError as exc:
+        raise CliError(str(exc)) from None
+    if ui.json:
+        ui.emit({"jobs": jobs})
+        return 0
+    from rich.table import Table
+
+    table = Table(title=f"{len(jobs)} job(s)", title_justify="left")
+    for col in ("run", "name", "status", "target", "metric"):
+        table.add_column(col)
+    for j in jobs[:50]:
+        table.add_row(str(j.get("run_id", ""))[:12], str(j.get("name") or ""), str(j.get("status", "")),
+                      str(j.get("target") or ""), str(j.get("best_score") or j.get("metric") or ""))
+    ui.print(table)
+    return 0
+
+
 def show_home(ui: UI) -> int:
     fancy = banner.use_logo()
     ui.print(banner.render(fancy), soft_wrap=True, crop=False)
@@ -749,6 +820,21 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", parents=[common, as_json], help="check this machine and the engine install")
     doctor.set_defaults(handler=cmd_doctor)
 
+    login = sub.add_parser("login", parents=[common, as_json], help="sign in with your Google account",
+                           description="Sign in with Google. Default: this computer; --server: a Vixana server.")
+    login.add_argument("--server", metavar="URL", default=account.default_server(),
+                       help="Vixana server to sign in to (default: VIXANA_SERVER, else this computer; 'local' forces it)")
+    login.add_argument("--device", action="store_true",
+                       help="no browser here (SSH): show a code to enter at google.com/device on another device")
+    login.add_argument("--no-browser", action="store_true", help="print the sign-in link instead of opening it")
+    login.set_defaults(handler=cmd_login)
+    logout = sub.add_parser("logout", parents=[common, as_json], help="sign out")
+    logout.set_defaults(handler=cmd_logout)
+    whoami = sub.add_parser("whoami", parents=[common, as_json], help="show who is signed in")
+    whoami.set_defaults(handler=cmd_whoami)
+    jobs = sub.add_parser("jobs", parents=[common, as_json], help="list the jobs on the Vixana server you signed in to")
+    jobs.set_defaults(handler=cmd_jobs)
+
     version = sub.add_parser("version", parents=[common, as_json], help="print version information")
     version.set_defaults(handler=cmd_version)
     return parser
@@ -766,7 +852,12 @@ def main(argv: list[str] | None = None) -> int:
         args.command, args.handler = "version", cmd_version
     try:
         if not args.command:
+            if interactive_ok():
+                from .repl import run as run_repl
+                return run_repl(ui)
             return show_home(ui)
+        if account.login_required() and args.command not in NO_LOGIN_NEEDED and account.load() is None:
+            raise CliError("sign in first: vixana login")
         return args.handler(args, ui)
     except KeyboardInterrupt:
         ui.print("[yellow]interrupted[/yellow]")
@@ -777,6 +868,17 @@ def main(argv: list[str] | None = None) -> int:
         return fail(ui, f"missing Python package {exc.name!r}; run vixana doctor")
     except Exception as exc:  # noqa: BLE001 - short message unless --debug
         return fail(ui, f"{type(exc).__name__}: {exc}", hint=True)
+
+
+def interactive_ok() -> bool:
+    """``vixana`` with no command opens the interactive session on a real terminal (``VIXANA_NO_REPL=1`` turns it
+    off); in pipes and scripts it prints the command list."""
+    if os.environ.get("VIXANA_NO_REPL") == "1":
+        return False
+    try:
+        return sys.stdin.isatty() and sys.stdout.isatty()
+    except (AttributeError, ValueError):
+        return False
 
 
 def fail(ui: UI, message: str, hint: bool = False) -> int:
