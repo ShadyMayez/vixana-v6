@@ -106,3 +106,4 @@ obsidian_vault/.obsidian/
 
 # graphify knowledge graph (runtime product; rebuilt from the sources)
 graphify-out/
+!deploy/server/.env.example

@@ -81,12 +81,46 @@ def build_app() -> Starlette:
     return outer
 
 
+def watch_parent() -> None:
+    """Desktop app: stop this backend (and what it started) if the app that launched it goes away, even when the
+    app was killed and could not stop us itself. The app passes its PID in ``VIXANA_PARENT_PID``."""
+    raw = os.environ.get("VIXANA_PARENT_PID")
+    if not raw:
+        return
+    import signal
+    import threading
+    import time
+
+    parent = int(raw)
+
+    def alive() -> bool:
+        try:
+            import psutil
+
+            return psutil.pid_exists(parent) and os.getppid() == parent if os.name != "nt" else psutil.pid_exists(parent)
+        except ModuleNotFoundError:
+            return os.getppid() == parent
+
+    def loop() -> None:
+        while alive():
+            time.sleep(2.0)
+        if os.name != "nt":
+            try:
+                os.killpg(os.getpgrp(), signal.SIGTERM)
+            except OSError:
+                pass
+        os._exit(0)
+
+    threading.Thread(target=loop, name="vixana-parent-watch", daemon=True).start()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Serve the Vixana Studio and API")
     ap.add_argument("--host", default=os.environ.get("VIXANA_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("VIXANA_PORT", "8765")))
     ap.add_argument("--log-level", default="info")
     a = ap.parse_args()
+    watch_parent()
     import uvicorn
 
     uvicorn.run(build_app(), host=a.host, port=a.port, log_level=a.log_level, proxy_headers=True,

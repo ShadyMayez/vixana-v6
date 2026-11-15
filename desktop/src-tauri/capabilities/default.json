@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window, on the splash page and on the local Studio served by the bundled backend.",
+  "windows": ["main"],
+  "remote": { "urls": ["http://127.0.0.1:*/*", "http://127.0.0.1:*"] },
+  "permissions": ["core:default"]
+}

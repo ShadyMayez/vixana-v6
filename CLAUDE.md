@@ -12,6 +12,7 @@ Vixana is a local-first AutoML desktop application. This file is a catalog, not 
 | V5 AutoML pipeline work | `backend/brain/v5/v5_pipeline.py` |
 | Studio UI work (SageMaker-style web app) | `vixana/README.md`, then `vixana/src/` |
 | Core V5.7 AutoML in the app | `backend/automl/vixana_core_v5_7.py`, `backend/studio_api.py` |
+| Release 6.0: sign-in, desktop app, CLI, Docker server | `docs/release/README.md`, `backend/auth/`, `backend/serve.py`, `desktop/`, `vixana_cli/`, `deploy/server/` |
 | Tests and acceptance evidence | `tests/`, `pytest.ini` |
 | Architecture and research history | `docs/`; old root material is in `docs/legacy/root-material/` |
 | Agent workflow details | `docs/development/agent-workflow.md` |

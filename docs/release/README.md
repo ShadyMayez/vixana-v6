@@ -1,0 +1,66 @@
+# Vixana 6.0
+
+Vixana trains machine-learning models on tables. The engines are frozen (`v6.0.0_freeze.json`):
+
+| Engine | Name | Runs on |
+|---|---|---|
+| `cpu` (default) | Vixana Core V5.7.1 | any computer |
+| `gpu` | Vixana G-final | NVIDIA GPU with the GPU environment (`~/.local/share/vixana/venvs/gpu`, `…/models`) |
+
+You can use Vixana in three ways, and all three sign in with a Google account
+(see [SETUP_GOOGLE_SIGNIN.md](SETUP_GOOGLE_SIGNIN.md)).
+
+## Desktop app (Linux, Windows)
+
+The Studio runs in its own window, and training runs on this computer.
+
+- **Install:** Linux `.AppImage`, `.deb` or `.rpm`; Windows `.msi` or `-setup.exe`. Installers come from the
+  `desktop` GitHub workflow, which runs on a `v*` tag or by hand.
+- **First start:** the app creates its Python environment and installs the engine. This takes a few minutes and
+  needs internet once. Later starts take seconds.
+- **Sign in:** **Sign in with Google** opens your browser, and you come back to the app signed in.
+- **Logs:** `~/.local/share/vixana/logs/desktop-backend.log` (Windows: `%LOCALAPPDATA%\Vixana\logs`).
+- **Development run (from a checkout):**
+
+  ```bash
+  cd vixana && npm run build && cd ../desktop && npm install && npx tauri dev
+  ```
+
+  Building on Linux needs the WebKitGTK dev packages. Without root, use the container:
+  `podman build -t vixana-desktop-build -f desktop/Containerfile.linux-build desktop`.
+
+## Command line (`vixana`)
+
+```bash
+ln -s "$PWD/bin/vixana" ~/.local/bin/vixana
+vixana login                 # Google in the browser (--device over SSH, --server URL for a Vixana server)
+vixana                       # interactive session: /fit, /predict, /models, /engine, /help …
+vixana fit train.csv -t churn --time 10m
+vixana predict train.vixana new.csv
+```
+
+- **Interactive session:** `vixana` with no command opens it, like Claude Code. Commands work with or without
+  the slash. Tab completes commands and file names, and history is kept.
+- **Sign-in:** release builds (`VIXANA_RELEASE=1`) ask you to sign in before training (`VIXANA_REQUIRE_LOGIN=0`
+  turns this off). A checkout asks only when `VIXANA_REQUIRE_LOGIN=1`.
+
+## Server (Docker)
+
+```bash
+cp deploy/server/.env.example deploy/server/.env      # Google web client, allowed accounts, public URL
+docker compose up -d --build                           # http://localhost:8765
+docker compose --profile https up -d --build           # with Caddy and automatic HTTPS
+```
+
+- **What runs:** one container (`deploy/server/Dockerfile`) holds the Studio and the API (`python -m backend.serve`).
+  Every API call needs a Google session (`VIXANA_AUTH_MODE=google`).
+- **Data:** users, sessions, jobs and models live in the `vixana-data` volume.
+- **TabICL weights:** copy them to `/data/models/tabicl/` in that volume.
+- **Health check:** `GET /healthz`.
+- **CLI:** `vixana login --server https://…` signs the CLI in to the server, then `vixana jobs` lists the server's jobs.
+
+## Not in 6.0
+
+- The CLI cannot send training jobs to a server yet; `fit` runs locally. Use the Studio on the server instead.
+- Installers are not code-signed. Windows SmartScreen and some Linux desktops will warn.
+- The desktop app's GPU engine uses the GPU environment if it is installed; the app does not install it.
