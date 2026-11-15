@@ -70,9 +70,17 @@ benchmark claim depends on them. Each notebook runs its own Python kernel on the
 kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
 Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
 
+## 6.0.1 (command line only, 2026-11-15)
+
+- `vixana login` signs in through the website and links the terminal to your Vixana account, the way Claude Code does.
+  See [ACCOUNTS.md](ACCOUNTS.md).
+- `vixana login --google` keeps the direct Google sign-in.
+- `whoami` shows the Vixana account and renews its token once a day; `logout` also ends the session on the server.
+- The desktop app and the engines are unchanged. Release v6.0.1 carries the same 6.0.0 installers.
+
 ## Not in 6.0
 
 - The CLI cannot send training jobs to a server yet; `fit` runs locally. Use the Studio on the server instead.
 - Installers are not code-signed. Windows SmartScreen and some Linux desktops will warn.
-- The Windows installer is built by CI but has not been run on Windows yet; the Linux bundles were built and the app was started and checked on Fedora.
+- The Windows installer is checked on Windows by CI (install, first start, the command-line installer), not by hand; the Linux bundles were built and the app was started and checked on Fedora.
 - The desktop app's GPU engine uses the GPU environment if it is installed; the app does not install it.
