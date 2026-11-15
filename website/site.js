@@ -5,9 +5,12 @@
   "use strict";
 
   // Where the install scripts live: this site when it is served over http(s), else the public address.
-  var PUBLIC_SITE = "https://vixana.example";
+  var PUBLIC_SITE = "https://vixana.is-a.dev";
   var REPO = "https://github.com/ShadyMayez/vixana-v6";
-  var site = /^https?:$/.test(location.protocol) ? location.origin : PUBLIC_SITE;
+  // the folder this page is served from, so a site under a path (user.github.io/vixana-website/) works too
+  var site = /^https?:$/.test(location.protocol)
+    ? (location.origin + location.pathname.replace(/[^/]*$/, "")).replace(/\/$/, "")
+    : PUBLIC_SITE;
 
   var commands = {
     unix: "curl -fsSL " + site + "/install.sh | sh",
