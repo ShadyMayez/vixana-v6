@@ -109,6 +109,10 @@ jobs:
           name: windows-smoke
           path: smoke
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Command line installer (website/install.ps1)
         shell: pwsh
         env:

@@ -28,18 +28,24 @@ $bin = Join-Path $vhome "bin"
 Write-Host "Installing the Vixana command line into $vhome"
 
 # ---- Python 3.11 to 3.13 ----
+# A Python command is an executable plus its arguments, e.g. "py -3.12" (the Windows launcher) or "python".
+function Invoke-Python([string[]]$cmd, [string[]]$arguments) {
+    $exe = $cmd[0]
+    $pre = @($cmd | Select-Object -Skip 1)
+    & $exe @pre @arguments
+}
 function Test-Python([string[]]$cmd) {
     try {
-        $exe, $rest = $cmd
-        & $exe @rest -c "import sys, venv; sys.exit(0 if (3, 11) <= sys.version_info[:2] <= (3, 13) else 1)" 2>$null
+        Invoke-Python $cmd @("-c", "import sys, venv; sys.exit(0 if (3, 11) <= sys.version_info[:2] <= (3, 13) else 1)") 2>$null | Out-Null
         return $LASTEXITCODE -eq 0
     } catch { return $false }
 }
 $python = $null
 if ($env:VIXANA_PYTHON) { $python = @($env:VIXANA_PYTHON) }
 else {
-    foreach ($candidate in @(@("py", "-3.12"), @("py", "-3.13"), @("py", "-3.11"), @("python"))) {
-        if (Test-Python $candidate) { $python = $candidate; break }
+    foreach ($candidate in "py -3.12", "py -3.13", "py -3.11", "python") {
+        $cmd = $candidate -split " "
+        if (Test-Python $cmd) { $python = $cmd; break }
     }
 }
 $useUv = $false
@@ -88,8 +94,10 @@ $venvPython = Join-Path $venv "Scripts\python.exe"
 New-Item -ItemType Directory -Force -Path (Split-Path $venv) | Out-Null
 if (-not (Test-Path $venvPython)) {
     Write-Host "Making the Python environment"
-    if ($useUv) { uv venv --quiet --python 3.12 $venv } else { $exe, $rest = $python; & $exe @rest -m venv $venv }
-    if ($LASTEXITCODE -ne 0) { Stop-Install "could not make a Python environment" }
+    if ($useUv) { uv venv --quiet --python 3.12 $venv } else { Invoke-Python $python @("-m", "venv", $venv) }
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $venvPython)) {
+        Stop-Install "could not make a Python environment with '$($python -join ' ')' in $venv"
+    }
 }
 Write-Host "Installing the engine's packages (a few minutes the first time)"
 $req = Join-Path $app "requirements\requirements-server.txt"
