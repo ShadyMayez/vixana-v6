@@ -83,13 +83,14 @@ _status_lock = threading.Lock()
 
 
 def _other_gpu_processes() -> list[str]:
-    """Compute processes on the GPU that are not this app's predict worker (``nvidia-smi``)."""
+    """Compute processes on the GPU other than this app (its own small CUDA context, from importing torch) and its
+    predict worker (``nvidia-smi``)."""
     try:
         out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.SubprocessError):
         return []
-    mine = {_CLIENT.pid} if _CLIENT.pid else set()
+    mine = {os.getpid()} | ({_CLIENT.pid} if _CLIENT.pid else set())
     busy = []
     for line in out.strip().splitlines():
         pid, _, mem = (part.strip() for part in line.partition(","))
