@@ -33,10 +33,18 @@ The desktop workflow tests the scripts:
 
 ## Artwork
 
-`art/make_art.py` draws every picture as a line engraving from geometry. Nothing is traced or downloaded.
+Two scripts draw every picture as a white line engraving on black.
+
+- `art/make_art.py` draws the arch with the mark and the five step panels from geometry.
+- `art/engrave_photos.py` redraws public-domain museum photographs of Roman sculpture:
+  - The Art Institute of Chicago: Hadrian, Antinous, the falling-warrior relief;
+  - The Metropolitan Museum of Art: two portrait busts, a column, a sarcophagus relief.
+
+  Both collections are CC0. The script downloads each photo once into `art/.sources/` (not in Git), cuts the
+  sculpture out of its studio backdrop, and engraves it. The footer credits the museums.
 
 ```bash
-python3 website/art/make_art.py
+python3 website/art/make_art.py && python3 website/art/engrave_photos.py
 ```
 
 The product shot (`assets/img/studio.webp`) is a screenshot of the Studio.

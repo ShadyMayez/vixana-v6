@@ -45,19 +45,29 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 .text-link { color: var(--chalk); text-underline-offset: 4px; }
 .text-link:hover { color: var(--marble); }
 
-/* ---------- top bar ---------- */
-.bar {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 32px;
-  padding: 14px var(--gutter); background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--vein);
+/* ---------- top bar: one centred strip, the name with its line, then the sections ---------- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; padding: 14px var(--gutter); pointer-events: none; }
+.bar-inner {
+  pointer-events: auto; display: flex; align-items: center; gap: 28px; padding: 8px 8px 8px 22px;
+  background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(12px); border: 1px solid #333; border-radius: 999px;
 }
-.bar-brand img { height: 20px; width: auto; }
-.bar-nav { display: flex; gap: 28px; margin-left: auto; }
-.bar-nav a { color: var(--stone); text-decoration: none; font-size: 15px; }
+.bar-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; padding-right: 24px; border-right: 1px solid #333; }
+.bar-brand img { height: 15px; width: auto; }
+.bar-tag { font: 500 17px/1 var(--serif); color: var(--chalk); white-space: nowrap; }
+.bar-nav { display: flex; gap: 24px; }
+.bar-nav a { color: var(--stone); text-decoration: none; font-size: 14px; }
 .bar-nav a:hover { color: var(--marble); }
+.bar .btn-small { border-radius: 999px; }
 
 /* ---------- hero: the arch is the page's one bold moment ---------- */
-.hero { position: relative; display: grid; justify-items: center; padding: 24px var(--gutter) 64px; text-align: center; overflow: hidden; }
+.hero { position: relative; display: grid; justify-items: center; padding: 8px var(--gutter) 64px; text-align: center; overflow: hidden; }
+/* Antinous and Hadrian face each other across the arch, fading into the dark */
+.hero-bust { position: absolute; top: 40px; width: min(30vw, 470px); pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%); mask-image: linear-gradient(to bottom, #000 55%, transparent 96%); }
+.hero-bust img { width: 100%; opacity: 0.85; }
+.hero-bust-left { left: max(-60px, calc(50% - 760px)); transform: scaleX(-1); }
+.hero-bust-right { right: max(-60px, calc(50% - 760px)); }
+.hero-art, .hero-text { position: relative; z-index: 1; }
 .hero-art { width: min(860px, 100%); margin-bottom: -9%; }
 .hero > * { min-width: 0; max-width: 100%; }
 .hero-text::before { /* a black plinth so the name reads cleanly over the arch's fading piers */
@@ -90,7 +100,8 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 
 /* ---------- download: an arcade of three arches ---------- */
 .download { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
-.arcade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.arcade { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; gap: 20px; align-items: end; }
+.column { height: 470px; width: auto; }
 .arch {
   position: relative; border: 1px solid #3a3a3a; border-radius: 999px 999px 0 0;
   padding: 18px; min-height: 460px; display: flex;
@@ -104,11 +115,11 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 6px),
     var(--ink);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
-  padding: 96px 22px 32px; text-align: center;
+  padding: 96px 16px 32px; text-align: center;
 }
 .arch h3 { margin: 0; font: 500 44px/1 var(--serif); color: var(--marble); letter-spacing: 0.02em; }
 .arch-meta { margin: 0; color: var(--stone); font-size: 15px; line-height: 1.5; }
-.arch .btn { width: 100%; max-width: 260px; }
+.arch .btn { width: 100%; max-width: 260px; padding: 0 14px; white-space: nowrap; }
 .arch-terminal .arch-inner { justify-content: flex-end; }
 
 .tabs { display: flex; border: 1px solid #3a3a3a; }
@@ -126,6 +137,8 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 
 /* ---------- how a run works: a frieze, read left to right ---------- */
 .how { padding: 96px var(--gutter); border-top: 1px solid var(--vein); max-width: 1280px; margin: 0 auto; }
+.relief { margin: 0 auto 48px; max-width: 820px; }
+.relief img { width: 100%; }
 .frieze { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #3a3a3a; border-bottom: 1px solid #3a3a3a; }
 .frieze li { position: relative; padding: 0 18px 28px; border-left: 1px solid var(--vein); }
 .frieze li:first-child { border-left: 0; }
@@ -139,6 +152,7 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 .engine-pair { display: grid; grid-template-columns: 1fr 1fr; margin-top: 48px; border-top: 1px solid #3a3a3a; }
 .engine-pair > div { padding: 32px 40px 8px 0; }
 .engine-pair > div + div { padding-left: 40px; border-left: 1px solid var(--vein); }
+.engine-bust { width: min(300px, 70%); margin: 0 0 8px -24px; }
 .engine-pair h3 { margin: 0; font: 500 64px/1 var(--serif); color: var(--marble); letter-spacing: 0.04em; }
 .engine-name { margin: 10px 0 14px; color: var(--stone); }
 .engine-pair p:last-child { max-width: 46ch; }
@@ -148,9 +162,15 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 .tablet {
   margin: 48px 0 0; padding: 48px clamp(20px, 5vw, 72px); border: 1px solid #3a3a3a; outline: 1px solid var(--vein); outline-offset: 8px;
 }
-.tablet p { margin: 0; max-width: 34ch; font: 500 clamp(26px, 3.4vw, 42px)/1.25 var(--serif); color: var(--marble); }
+.tablet p { margin: 0; max-width: 30ch; font: 500 clamp(26px, 3.4vw, 42px)/1.25 var(--serif); color: var(--marble); }
 .tablet strong { font-weight: 600; }
-.results-note { margin: 40px 0 0; max-width: var(--measure); }
+.results-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.results-art { width: 100%; }
+.facts { margin: 40px 0 0; display: grid; gap: 0; border-top: 1px solid var(--vein); }
+.facts > div { display: grid; grid-template-columns: 9ch 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--vein); align-items: baseline; }
+.facts dt { font: 500 34px/1 var(--serif); color: var(--marble); font-variant-numeric: lining-nums; white-space: nowrap; }
+.facts dd { margin: 0; color: var(--chalk); }
+.results-note { margin: 32px 0 0; max-width: var(--measure); color: var(--stone); font-size: 15px; }
 .results-links { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
 
 /* ---------- questions ---------- */
@@ -174,13 +194,20 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 .foot nav a { color: var(--stone); text-decoration: none; }
 .foot nav a:hover { color: var(--marble); }
 .foot p { margin: 0; color: #5f5f5f; font-size: 14px; }
+.foot .credits { max-width: 60ch; font-size: 13px; }
 
 /* the font shorthand above resets figures; serif text uses lining figures so a 1 never reads as a Roman I */
 .tablet p, .inscription, .hero-line, .arch h3, .frieze h3, .engine-pair h3, .faq summary { font-variant-numeric: lining-nums; }
 
 /* ---------- smaller screens ---------- */
+@media (max-width: 1100px) {
+  .bar-nav { display: none; }
+}
 @media (max-width: 1000px) {
   .arcade { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+  .column { display: none; }
+  .results-grid { grid-template-columns: 1fr; }
+  .results-art { max-width: 520px; margin: 0 auto; }
   .frieze { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 0; }
   .frieze li { border-left: 0; border-bottom: 1px solid var(--vein); padding: 0 12px 24px; }
   .frieze li:last-child { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; }
@@ -188,9 +215,11 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--marble); }
 }
 @media (max-width: 720px) {
   body { font-size: 16px; }
-  .bar { gap: 16px; }
-  .bar-nav { display: none; }
-  .bar .btn-small { margin-left: auto; }
+  .bar-tag { display: none; }
+  .bar-brand { border-right: 0; padding-right: 0; }
+  .bar-inner { gap: 16px; }
+  .hero-bust { display: none; }
+  .facts > div { grid-template-columns: 1fr; gap: 6px; }
   .engine-pair { grid-template-columns: 1fr; }
   .engine-pair > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--vein); }
   .engine-pair h3 { font-size: 48px; }
