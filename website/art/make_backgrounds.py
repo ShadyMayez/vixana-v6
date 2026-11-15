@@ -2,7 +2,6 @@
 
     python3 website/art/make_art.py && python3 website/art/engrave_photos.py && python3 website/art/make_backgrounds.py
 
-(make_art draws the hero's gate again here, with the mark placed higher.)
 
 Writes website/assets/bg/*.webp (small files: the blur removes detail, so they compress well). Text sits on top of
 them, so each is darkened to keep white text above 4.5:1 contrast.
@@ -14,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
-import make_art
+import make_art  # the engraving routine, reused for the footer's flowing lines
 
 ART = Path(__file__).resolve().parents[1] / "assets" / "art"
 OUT = Path(__file__).resolve().parents[1] / "assets" / "bg"
@@ -43,14 +42,6 @@ def finish(canvas: Image.Image, name: str, blur: float, light: float, width: int
 
 
 def main() -> None:
-    # hero, two layers the page blends (lighten): the gate, large and only a little soft, its crown at the top and
-    # the mark high in the opening, behind the statement; and the two heads, small, far out at the edges, softer
-    gate = make_art.hero(mark_cy=190 + 330).crop((236, 40, 1364, 1240))
-    finish(gate, "gate", blur=4.5, light=0.66, width=1400)
-    c = Image.new("L", (2400, 1350), 0)
-    paste(c, load("photo-antinous", 580, mirror=True), 205, 320)
-    paste(c, load("photo-hadrian", 540), 2195, 345)
-    finish(c, "heads", blur=8, light=0.5, width=2000)
     # the run: a sarcophagus relief, many figures carrying one body
     c = Image.new("L", (2200, 1300), 0)
     paste(c, load("photo-relief", 1200), 1100, 50)

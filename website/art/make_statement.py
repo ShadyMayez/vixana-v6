@@ -103,8 +103,12 @@ def tined(glyph: pathops.Path, cap: float, depth: float) -> pathops.Path:
     return pathops.op(glyph, cuts, pathops.PathOp.DIFFERENCE)
 
 
-def statement(cap_px: float) -> tuple[str, float, float]:
-    """VIXANA, cap height ``cap_px``, baseline at y = cap_px. Returns (path data, width, height) in px."""
+def statement(cap_px: float) -> dict:
+    """VIXANA, cap height ``cap_px``, baseline at y = cap_px, in px.
+
+    Returns the V and the rest (IXANA) as separate path data, the total width and height, and the V's geometry
+    (left edge, width, arm width, slit width), which the hero animation draws its lines into.
+    """
     font = TTFont(FONT)
     upm, cap = font["head"].unitsPerEm, font["OS/2"].sCapHeight
     k = cap_px / cap
@@ -116,21 +120,26 @@ def statement(cap_px: float) -> tuple[str, float, float]:
     (l1, r1), (l2, r2) = runs(pen.polys, cap - 1.0)
     width, arm = r2 - l1, ((r1 - l1) + (r2 - l2)) / 2
     v = tine_v(width, cap, arm, GAP * arm)
-    parts = [_d(v, k, l1 * k, cap_px)]
+    rest = []
     x = v_adv + track
     for ch in "IXANA":
         glyph, adv = _letter(font, ch)
-        parts.append(_d(tined(glyph, cap, CUTS[ch]), k, x * k, cap_px))
+        rest.append(_d(tined(glyph, cap, CUTS[ch]), k, x * k, cap_px))
         x += adv + track
-    return " ".join(parts), (x - track) * k, cap_px
+    return {"v": _d(v, k, l1 * k, cap_px), "rest": " ".join(rest), "w": (x - track) * k, "h": cap_px,
+            "geom": (l1 * k, width * k, arm * k, GAP * arm * k)}
 
 
 def main() -> None:
-    d, w, h = statement(100.0)
+    st = statement(100.0)
+    w, h = st["w"], st["h"]
     (SITE / "assets" / "img" / "statement.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.0f}" fill="#fff"><path d="{d}"/></svg>\n')
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.0f}" fill="#fff">'
+        f'<path d="{st["v"]} {st["rest"]}"/></svg>\n')
+    geom = " ".join(f"{g:.2f}" for g in st["geom"])
     inline = (f'<!-- statement: written by website/art/make_statement.py -->'
-              f'<svg class="statement-word" viewBox="0 0 {w:.1f} {h:.0f}" aria-hidden="true"><path d="{d}"/></svg>'
+              f'<svg class="statement-word" viewBox="0 0 {w:.1f} {h:.0f}" data-v="{geom}" aria-hidden="true">'
+              f'<path class="word-v" d="{st["v"]}"/><path class="word-rest" d="{st["rest"]}"/></svg>'
               f'<!-- /statement -->')
     page = SITE / "index.html"
     text = page.read_text()
@@ -138,7 +147,7 @@ def main() -> None:
                      lambda _: inline, text, flags=re.S)
     if n:
         page.write_text(new)
-    print(f"statement {w:.0f} x {h:.0f}; index.html markers replaced: {n}")
+    print(f"statement {w:.0f} x {h:.0f}, V {geom}; index.html markers replaced: {n}")
 
 
 if __name__ == "__main__":
