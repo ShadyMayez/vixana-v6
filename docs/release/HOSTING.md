@@ -46,6 +46,11 @@ CNAME_DOMAIN=vixana.is-a.dev sh website/publish-pages.sh       # once is-a.dev h
 
    Then republish the site.
 
+A command-line-only release (6.0.1, 2026-11-15) skips step 1:
+- it carries the previous installers again, checked against their old checksums;
+- the "latest" release keeps the website's download links working;
+- only `install.sh` and `install.ps1` change version.
+
 ## The domain: vixana.is-a.dev (owner)
 
 is-a.dev takes requests only by pull request from your own GitHub account. Its rules reject requests written by AI.
