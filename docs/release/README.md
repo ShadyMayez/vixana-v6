@@ -70,6 +70,22 @@ benchmark claim depends on them. Each notebook runs its own Python kernel on the
 kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
 Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
 
+## 6.1.0 (2026-11-15)
+
+- **Vixana account**: sign in on the website. `vixana login` links the terminal to that account through the website
+  ([ACCOUNTS.md](ACCOUNTS.md)).
+- **Desktop app, fixes**:
+  - Sign in with Google works (6.0.0 refused it: "Command google_sign_in not allowed by ACL").
+  - The Linux AppImage starts its Python (6.0.0 failed on first start because its launcher sets `PYTHONHOME`).
+  - Your Google profile picture shows.
+  - The account row is no longer cut off.
+- **Desktop app, new**:
+  - Its own slim title bar: move, minimize, maximize, close.
+  - A rounded app icon.
+  - Content centred when the window is large.
+  - A **Docs** page explaining how to use Vixana and how a run works.
+- **Unchanged**: the engines (frozen, `v6.0.0_freeze.json`).
+
 ## 6.0.1 (command line only, 2026-11-15)
 
 - `vixana login` signs in through the website and links the terminal to your Vixana account, the way Claude Code does.
