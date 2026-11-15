@@ -112,3 +112,70 @@ def test_restart_clears_state_and_runs_again(client):
         status, _, outs = _run(ws, "c", "import matplotlib.pyplot as plt\nplt.plot([1, 2]); plt.show()")
         assert status == "ok" and any("image/png" in (o.get("data") or {}) for o in outs)
         ws.send_json({"op": "shutdown"})
+
+
+def test_other_origins_cannot_open_a_kernel(client):
+    from starlette.websockets import WebSocketDisconnect
+
+    path = client.post("/studio/notebooks", json={"name": "o"}).json()["path"]
+    with pytest.raises(WebSocketDisconnect) as info:
+        with client.websocket_connect(f"/studio/notebooks/ws/{path}", headers={"origin": "https://evil.example"}) as ws:
+            ws.receive_json()
+    assert info.value.code == 4403
+    with client.websocket_connect(f"/studio/notebooks/ws/{path}", headers={"origin": "http://testserver"}) as ws:
+        assert ws.receive_json()["type"] == "status"  # the server's own page is fine
+        ws.send_json({"op": "shutdown"})
+
+
+def test_dead_kernel_is_reported(client, monkeypatch):
+    import backend.notebooks as nbmod
+
+    monkeypatch.setattr(nbmod, "WATCH_SECONDS", 0.3)
+    path = client.post("/studio/notebooks", json={"name": "d"}).json()["path"]
+    with client.websocket_connect(f"/studio/notebooks/ws/{path}") as ws:
+        for _ in range(20):
+            if ws.receive_json() == {"type": "status", "state": "idle"}:
+                break
+        ws.send_json({"op": "execute", "cell_id": "k", "code": "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"})
+        seen = []
+        for _ in range(100):
+            m = ws.receive_json()
+            seen.append(m)
+            if m.get("type") == "status" and m.get("state") == "dead":
+                break
+        assert any(m.get("type") == "done" and m.get("status") == "aborted" for m in seen)
+        assert seen[-1]["state"] == "dead"
+
+
+def test_kernel_cap_stops_idle_kernels(client, monkeypatch):
+    import backend.notebooks as nbmod
+
+    monkeypatch.setattr(nbmod, "MAX_KERNELS", 1)
+    a = client.post("/studio/notebooks", json={"name": "a"}).json()["path"]
+    b = client.post("/studio/notebooks", json={"name": "b"}).json()["path"]
+    for path in (a, b):  # the second open stops the first (idle, nobody watching)
+        with client.websocket_connect(f"/studio/notebooks/ws/{path}") as ws:
+            for _ in range(20):
+                if ws.receive_json() == {"type": "status", "state": "idle"}:
+                    break
+    running = [k["path"] for k in client.get("/studio/notebooks/kernels").json()["kernels"]]
+    assert running == [b]
+
+
+def test_new_kernel_after_crash(client, monkeypatch):
+    import backend.notebooks as nbmod
+
+    monkeypatch.setattr(nbmod, "WATCH_SECONDS", 0.3)
+    path = client.post("/studio/notebooks", json={"name": "c"}).json()["path"]
+    with client.websocket_connect(f"/studio/notebooks/ws/{path}") as ws:
+        for _ in range(20):
+            if ws.receive_json() == {"type": "status", "state": "idle"}:
+                break
+        ws.send_json({"op": "execute", "cell_id": "k", "code": "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"})
+        for _ in range(100):
+            m = ws.receive_json()
+            if m.get("type") == "status" and m.get("state") == "dead":
+                break
+        status, _, outs = _run(ws, "after", "print(6 * 7)")
+        assert status == "ok" and outs[0]["text"] == "42\n"
+        ws.send_json({"op": "shutdown"})

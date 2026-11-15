@@ -4,7 +4,7 @@
     {
       "name": "vixana-backend",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "VIXANA_AUTH_MODE=dev VIXANA_CORE_THREADS=2 exec nice python3.14 -m uvicorn backend.main:app --host 127.0.0.1 --port 8765"],
+      "runtimeArgs": ["-c", "VIXANA_AUTH_MODE=dev VIXANA_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173 VIXANA_CORE_THREADS=2 exec nice python3.14 -m uvicorn backend.main:app --host 127.0.0.1 --port 8765"],
       "port": 8765
     },
     {

@@ -61,6 +61,7 @@ REFS: dict[str, tuple[str, str]] = {
     "hollmann2025tabpfn": ("Accurate predictions on small data with a tabular foundation model", "doi:10.1038/s41586-024-08328-6"),
     "qu2025tabicl": ("TabICL: A Tabular Foundation Model for In-Context Learning on Large Data", "arxiv"),
     "ma2024tabdpt": ("TabDPT: Scaling Tabular Foundation Models on Real Data", "arxiv"),
+    "zhang2025mitra": ("Mitra: Mixed Synthetic Priors for Enhancing Tabular Foundation Models", "arxiv:2510.21204"),
     "qu2026tabiclv2": ("TabICLv2: A better, faster, scalable, and open tabular foundation model", "arxiv:2602.11139"),
     # Calibration, statistics, methodology
     "guo2017calibration": ("On Calibration of Modern Neural Networks", "arxiv"),

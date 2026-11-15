@@ -66,7 +66,7 @@ good model without expert tuning
 \citep{thornton2013autoweka,feurer2019autosklearn,erickson2020autogluon,ledell2020h2o,wang2021flaml}, and benchmark
 suites now compare them systematically \citep{gijsbers2024amlb,erickson2025tabarena}. Their strongest presets,
 however, assume long budgets and server hardware. AutoGluon's \texttt{extreme\_quality} preset, for example, adds
-tabular foundation models and is meant for machines with large GPUs; on a 4\,GB laptop GPU it failed on 5 of our 30
+tabular foundation models and is meant for machines with large GPUs; on our 4\,GB laptop GPU it failed on 5 of the 30
 test tables (Section~\ref{sec:results}).
 
 Vixana starts from the opposite end. Its target machine is the laptop, its default budget is minutes, and its
@@ -108,7 +108,8 @@ improvements failed their registered checks and were not adopted; we list them i
 
 \paragraph{Local first.} Training and prediction run on the user's machine. The desktop application starts its own
 backend on \texttt{127.0.0.1}, and the server edition is self-hosted. This follows the local-first argument that users
-should keep control of their data and their tools \citep{kleppmann2019localfirst}. It also fixes the hardware we
+should keep control of their data and their tools \citep{kleppmann2019localfirst}. We state this as a design property:
+no code path sends training data elsewhere, but we have not run a network-egress test. It also fixes the hardware we
 design for: two CPU threads by default, a few gigabytes of memory, and at most a small GPU.
 
 \paragraph{The budget is part of the specification.} A user gives a time budget, and the system is expected to return
@@ -189,7 +190,9 @@ then applies its own encoding of categorical columns.
 The first level contains five default learners (LightGBM, CatBoost, scikit-learn's histogram gradient boosting,
 extra trees and a regularised linear model), XGBoost, two $k$-nearest-neighbour models, a LightGBM variant with
 randomised splits, a compact MLP trained with PyTorch, and a learned portfolio of twelve further gradient-boosting and
-tree configurations. The portfolio was built offline by greedy selection on design
+tree configurations. For mean absolute error, three squared-error variants of LightGBM, CatBoost and histogram
+boosting are added as surrogate candidates, and the $k$NN models are skipped when the neighbour search would be too
+large. The portfolio was built offline by greedy selection on design
 datasets, minimising normalised error across them, in the spirit of zero-shot AutoML
 \citep{wistuba2015sequential,ozturk2022zeroshot,feurer2022autosklearn2,salinas2024tabrepo}.
 
@@ -204,8 +207,10 @@ family is not among the three best learners so far. Above 30,000 rows it uses a 
 \subsection{Budget planning}
 \label{sec:budget}
 
-Let $B$ be the user's budget. Vixana works to an internal limit $T=1.2B$ and divides it into phases: screening uses
-the first 15\% of $T$, first-level cross-validation ends at $0.6T$, and the second level at $0.97T$. Before a candidate starts,
+Let $B$ be the user's budget. Vixana works to an internal limit $T=1.2B$ and divides it into phases. For
+classification, screening uses 15\% of the time left after preparation, first-level cross-validation ends at $0.6T$
+and the second level at $0.97T$. For regression, screening uses 25\% and cross-validation ends at $0.7T$; the stackers
+follow within the remaining time. Final refits and extra seeds must end by the raw budget $B$. Before a candidate starts,
 its cost is projected from the measured fold time of its family; if $1.5\times$ that projection would cross the phase
 deadline, the candidate is skipped and recorded as such. During cross-validation each fold has a wall-time cap equal to
 the remaining phase time divided by the remaining folds, and gradient-boosting learners stop adding trees when the
@@ -238,8 +243,9 @@ The ensemble is then chosen by greedy forward selection with replacement over al
 When the metric is log loss, the ensemble's probabilities are temperature-scaled on its out-of-fold predictions
 \citep{guo2017calibration}. With fewer than 400 training rows, out-of-fold predictions are too few to fit a
 temperature reliably: on a perfectly separable fold the fitted temperature collapses and every probability is
-sharpened. Below that size, Vixana turns calibration off and shrinks the predicted probabilities towards the training
-class frequencies $\pi$ with one pseudo-row, $p' = (n p + \pi)/(n + 1)$.
+sharpened. For every classification task below that size, whatever its metric, Vixana turns calibration off and
+shrinks the predicted probabilities towards the training class frequencies $\pi$ with one pseudo-row,
+$p' = (n p + \pi)/(n + 1)$, where $n$ is the number of training rows. Regression is not affected.
 
 On the CPU configuration, classification also uses TabICLv2 \citep{qu2026tabiclv2}, an in-context foundation model,
 run on the CPU. It is not cross-validated. Instead it predicts a stratified 20\% holdout from the
@@ -253,7 +259,7 @@ half points), the final predictions are rounded to the lattice when that lowers 
 \subsection{The GPU lane}
 \label{sec:lane}
 
-The GPU configuration adds one lane: Kumo-Tabular (small, 28M parameters) \citep{nvidia2026kumo}, a tabular foundation
+The GPU configuration adds one lane: Kumo-Tabular (small) \citep{nvidia2026kumo}, a tabular foundation
 model pretrained on synthetic tables that predicts new rows from labelled context rows without gradient updates,
 similar in spirit to TabPFN and TabICL \citep{hollmann2023tabpfn,hollmann2025tabpfn,qu2025tabicl}. The lane starts in its
 own process as soon as the CPU has drawn its folds. For each fold it predicts the held-out rows using the other folds
@@ -264,10 +270,10 @@ on a 4\,GB card that is the small model and 8,000 context rows.
 
 The lane has three guards. Context above the limit is subsampled (stratified for classification), and columns above
 300 are cut by LightGBM gain. If the GPU runs out of memory, the context is halved and the prediction retried. And
-before the run, the lane's time is projected from the table's size ($30 + 1.8\times10^{-4}\cdot\text{rows}\cdot
-\text{columns}$ seconds on the GTX~1650); if the projection exceeds 90\% of the lane's share, the context is cut until
-it fits. Regression uses the model's predictive distribution: its median for mean absolute error, its mean otherwise.
-With more than ten classes the lane uses error-correcting output codes.
+before the run, the lane's time is projected as $30 + 1.8\times10^{-4}\cdot r\cdot c$ seconds on the GTX~1650, with
+$r=\min(0.8n, 8000)$ context rows and $c=\min(p, 300)$ columns; if the projection exceeds $0.9\times0.6B$, the context
+is cut until it fits. Regression uses the model's predictive distribution: its median for mean absolute error, its
+mean otherwise.
 
 The CPU configuration and the GPU configuration share all code. The GPU configuration differs only by turning the lane
 on and turning the CPU TabICLv2 blend off.
@@ -346,7 +352,9 @@ non-AutoGluon comparators.
 
 \paragraph{Decision rule.} Vixana ``beats'' a comparator only if (i) in each of the three strata it wins more tasks
 than it loses and the median relative difference is positive, (ii) the Wilcoxon test over all tasks gives $p<0.05$,
-and (iii) it passes the time rule: no run above 360\,s and a median run time of at most 315\,s.
+and (iii) it passes the time rule: no run above 360\,s and a median run time of at most 315\,s. Against AutoGluon
+\texttt{extreme\_quality}, which failed on several tables, the stratum rule must also hold on the tasks it completed
+(at least eight).
 
 \subsection{Results}
 \label{sec:results}
@@ -403,13 +411,19 @@ tasks won, tied and lost. Both are drawn directly from the registered result fil
 The CPU configuration tells a different story. It is more accurate than FLAML, H2O, LightAutoML and MLJAR on every
 stratum and in the overall test, but two of its 90 runs took 361.3\,s, which is 1.3\,s over the registered limit, so
 by our own rule it does not beat them. Against AutoGluon it wins 18 of 30 tasks but loses the M stratum (5 wins, 5
-losses) and the overall test ($p=0.21$). The difference between the two Vixana configurations is therefore the GPU
+losses) and the overall test ($p=0.21$). Both overruns were on one M table (employee\_salaries, 42125); the runs
+finished with valid scores, but the registered time rule scores them as failures with the 10\% penalty. Without that
+table the M stratum against \texttt{best\_quality} would be 5--4 (median $+0.08\%$); against
+\texttt{extreme\_quality} it stays a loss (3--6). The registered verdict does not change, because the time rule
+fails either way. The difference between the two Vixana configurations is therefore the GPU
 lane: the same CPU pipeline with Kumo-Tabular added moves the comparison with AutoGluon from a tie to a clear win.
 
 \paragraph{The GPU lane as an ablation.} The two configurations share all code and differ only in the GPU lane and in
 the CPU TabICLv2 blend, which the GPU configuration turns off. Comparing them directly on the 29 tables both scored
 isolates that change: \gfinal{} won 19, lost 7 and tied 3 against \cpu{}, with a median relative difference of
-$+0.49\%$ (Wilcoxon $p=0.003$; this comparison is descriptive and was not part of the registered rules).
+$+0.49\%$ (Wilcoxon $p=0.003$; this comparison is descriptive and was not part of the registered rules). Because the
+\cpu{} value on employee\_salaries includes the time penalty, we also report it without that table: 18--7--3,
+$+0.45\%$, $p=0.005$.
 
 \paragraph{Where the margin comes from.} Table~\ref{tab:types} breaks the result down by task type. The lead of
 \gfinal{} is large on regression and on multiclass log loss and close to zero on binary ROC AUC, where all strong
@@ -436,8 +450,8 @@ Pair & Regression (16) & Binary (7) & Multiclass \\
 \paragraph{Runtime and failures.} Table~\ref{tab:accounting} lists run times and failures. Vixana's median run is well
 under the budget (116\,s and 103\,s), because small tables finish early instead of filling the budget. AutoGluon
 \texttt{extreme\_quality} failed on 5 of 30 tables: its logs show TabICLv2 either taking the whole budget or failing
-its memory estimate on this machine. Four of its losses are decided by the failure penalty; on the 25 tables it
-completed, \gfinal{} still passes every stratum. \gfinal{} itself hit the 8\,GiB memory cap on two folds of one L
+its memory estimate on this machine. Four of \gfinal{}'s 24 wins against it are decided by the failure penalty; on the
+25 tables it completed, \gfinal{} still passes every stratum. \gfinal{} itself hit the 8\,GiB memory cap on two folds of one L
 table (46026); following the registration, that table is excluded from its pairs as machine-limited. Counting it as a
 failure instead, every \gfinal{} pair still passes (for example, against AutoGluon best: 25/4/1, $+3.04\%$, $p=0.0006$).
 
@@ -462,8 +476,9 @@ MLJAR                            & 0  & 0 & 321 & 351 & 521 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Independent check.} An independent re-analysis recomputed all twelve pairs from the raw cell receipts and
-matched every win--loss count, median and $p$ value.
+\paragraph{Second check.} A separate review session (an AI assistant working apart from the one that ran the
+analysis, not a human reviewer) recomputed all twelve pairs from the per-cell receipts and matched every win--loss
+count, median and $p$ value of the registered script.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}
@@ -486,7 +501,8 @@ remain strong defaults, and several studies found them hard to beat with deep ne
 \citep{grinsztajn2022trees,shwartz2022tabular,mcelfresh2023neural}, although well-tuned networks are competitive
 \citep{kadra2021simple,gorishniy2021revisiting,holzmuller2024realmlp,gorishniy2025tabm}. Tabular foundation models
 changed this picture on small and medium tables: TabPFN \citep{hollmann2023tabpfn,hollmann2025tabpfn}, TabICL
-\citep{qu2025tabicl,qu2026tabiclv2}, TabDPT \citep{ma2024tabdpt} and Kumo-Tabular \citep{nvidia2026kumo} predict with a
+\citep{qu2025tabicl,qu2026tabiclv2}, TabDPT \citep{ma2024tabdpt}, Mitra \citep{zhang2025mitra} and Kumo-Tabular
+\citep{nvidia2026kumo} predict with a
 single forward pass over labelled context rows. Vixana uses them as members of a larger ensemble, where they receive
 weight only when their out-of-fold predictions improve it.
 
@@ -512,11 +528,16 @@ benchmarks \citep{bouthillier2021variance,kapoor2023leakage}. Our statistics fol
         GPUs, and four of its losses come from failures on this machine. Against the CPU-only comparators, \gfinal{}
         also had a GPU, which is part of what we evaluate but is not an equal-hardware comparison; the equal-hardware
         comparison is \texttt{extreme\_quality}.
-  \item \textbf{Overlap with pretraining.} Whether any evaluation table, or a table like it, appeared in the
-        pretraining data of the foundation models or in the meta-learning data of AutoGluon's portfolio is unknown.
-        The latter could favour AutoGluon; the former could favour any system that uses foundation models.
-  \item \textbf{Memory.} The frozen GPU configuration has no memory guard for the CPU learners and exceeded 8\,GiB on one
-        table. The CPU configuration's time overrun is 1.3\,s on one table.
+  \item \textbf{Overlap with pretraining.} AutoGluon's default portfolio was meta-learned on OpenML data; whether any
+        drawn table was among it was not checked, which could favour AutoGluon and never Vixana (registered wording).
+        Whether a drawn table, or one like it, informed the foundation models' pretraining is also unknown; this could
+        favour any system that uses them, including Vixana's GPU configuration.
+  \item \textbf{One benchmark.} One benchmark, one machine and one budget (300\,s).
+  \item \textbf{Memory and time.} Every system ran under the same memory caps (6\,GiB for S and M, 8\,GiB for L). The
+        frozen GPU configuration has no memory guard for the CPU learners and exceeded 8\,GiB on one L multiclass
+        table. The CPU configuration's time overrun is 1.3\,s, on one table.
+  \item \textbf{Built after earlier evidence.} The frozen versions were built after an earlier reserve evaluation and its
+        loss review had been seen. The evaluation tables in this paper were drawn after the freeze.
   \item \textbf{Ablations.} The only ablation measured on the fresh tables is the GPU lane. The effect of the other
         components (screening, the learned portfolio, stacking, calibration, the small-data guard) was measured on
         design tables during development, and those measurements are not fresh evidence.
@@ -563,7 +584,10 @@ evaluation is described in \texttt{docs/research/vs\_autogluon\_v2\_registration
 Option & \cpu{} (CPU) & \gfinal{} (GPU) \\
 \midrule
 Internal time limit $T$ & $1.2B$ & same \\
-Phase ends (screen, level 1, level 2) & $0.15T$, $0.6T$, $0.97T$ & same \\
+Screening share (classification, regression) & 15\%, 25\% of time after preparation & same \\
+Level-1 end (classification, regression) & $0.6T$, $0.7T$ & same \\
+Level-2 end (classification) & $0.97T$ & same \\
+Final refits end by & $B$ & same \\
 Folds & 8 up to 5k rows, 3 above, one 80/20 split above 30k & same \\
 Final members, classification & bagged fold models & same \\
 Final members, regression & refit with 2 extra seeds, plus fold models & same \\
@@ -572,6 +596,27 @@ Small-data guard & below 400 rows: no temperature, prior $s=1$ & same \\
 TabICLv2 holdout blend (CPU) & on, classification & off \\
 GPU lane & off & Kumo-Tabular small, collected at $0.6T$ \\
 Lane guards & -- & context 8k rows (4\,GB), 300 columns, time projection \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Licences of shipped components}
+\label{app:licences}
+
+\begin{table}[h]
+\centering
+\caption{Learning libraries and pretrained weights used by the frozen configurations.}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & Used for & Licence \\
+\midrule
+LightGBM, XGBoost & gradient boosting & MIT, Apache-2.0 \\
+CatBoost & gradient boosting & Apache-2.0 \\
+scikit-learn & linear, $k$NN, extra trees, histogram boosting & BSD-3-Clause \\
+PyTorch & MLP (trained per task) & BSD-3-Clause \\
+TabICLv2 weights & CPU holdout blend (classification) & BSD-3-Clause \\
+Kumo-Tabular v1.0.1 weights & GPU lane & OpenMDW-1.1 \\
 \bottomrule
 \end{tabular}
 \end{table}

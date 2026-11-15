@@ -10,8 +10,11 @@ The Studio has its own notebook editor (``vixana/src/pages/Notebook.tsx``). This
 - **Execution** over one websocket per open notebook: the Studio sends ``execute`` / ``interrupt`` / ``restart``, the
   backend streams outputs in nbformat's own shapes (``stream``, ``execute_result``, ``display_data``, ``error``).
 
-Running a cell runs code as the backend's OS user. Every route sits behind the sign-in guard, and each user only
-sees their own ``notebooks/`` folder. On a shared server, run it only for people you trust with that account.
+Running a cell runs code as the backend's OS user. Every route sits behind the sign-in guard, each user only sees
+their own ``notebooks/`` folder, and the websocket refuses pages from other origins (a web page the user visits
+cannot open a kernel on their machine). At most ``MAX_KERNELS`` kernels run at once (idle ones are stopped first),
+a kernel that dies is reported as stopped, and each cell's output is capped at ``MAX_CELL_OUTPUT`` characters.
+On a shared server, run it only for people you trust with the server's account.
 """
 
 from __future__ import annotations
@@ -32,6 +35,9 @@ from pydantic import BaseModel
 
 NB_SUFFIX = ".ipynb"
 IDLE_SHUTDOWN_SECONDS = 3600.0
+MAX_KERNELS = int(os.environ.get("VIXANA_MAX_KERNELS", "4"))  # each kernel holds its own memory
+MAX_CELL_OUTPUT = 2_000_000  # characters of output kept per cell run; the rest is dropped with a note
+WATCH_SECONDS = 3.0
 SAFE_NAME = re.compile(r"[^\w .()\-]+", re.UNICODE)
 
 
@@ -45,6 +51,21 @@ def _user_id(scope_or_request: Any) -> str:
     scope = getattr(scope_or_request, "scope", scope_or_request)
     user = (scope.get("state") or {}).get("user") or {}
     return re.sub(r"[^\w\-]", "_", str(user.get("id") or "local"))
+
+
+def same_origin(websocket: Any) -> bool:
+    """Browsers always send Origin on websockets; only this server's own pages (or VIXANA_ALLOWED_ORIGINS) may
+    open a kernel. Non-browser clients send no Origin and are covered by the sign-in guard."""
+    from urllib.parse import urlparse
+
+    origin = websocket.headers.get("origin")
+    if not origin:
+        return True
+    allowed = {o.strip().rstrip("/") for o in os.environ.get("VIXANA_ALLOWED_ORIGINS", "").split(",") if o.strip()}
+    if origin.rstrip("/") in allowed:
+        return True
+    host = websocket.headers.get("x-forwarded-host") or websocket.headers.get("host", "")
+    return urlparse(origin).netloc == host
 
 
 def new_notebook(title: str = "") -> dict[str, Any]:
@@ -125,7 +146,9 @@ class KernelSession:
         self.subscribers: set[asyncio.Queue] = set()
         self.cells: dict[str, str] = {}  # execute request msg_id -> cell id
         self.errored: set[str] = set()
+        self.out_chars: dict[str, int] = {}
         self.reader: asyncio.Task | None = None
+        self.watcher: asyncio.Task | None = None
         self.last_used = time.time()
 
     async def start(self) -> None:
@@ -143,7 +166,31 @@ class KernelSession:
         await self.kc.wait_for_ready(timeout=60)
         self.state = "idle"
         self.reader = asyncio.create_task(self._read_iopub())
+        self.watcher = asyncio.create_task(self._watch())
         await self.broadcast({"type": "status", "state": "idle"})
+
+    async def _watch(self) -> None:
+        """Reports a kernel that died (killed for memory, crashed) instead of leaving cells waiting forever."""
+        while self.state != "dead":
+            await asyncio.sleep(WATCH_SECONDS)
+            if self.state == "restarting":
+                continue
+            try:
+                alive = await self.km.is_alive()
+            except Exception:  # noqa: BLE001
+                alive = False
+            if not alive:
+                for cell in list(self.cells.values()):
+                    await self.broadcast({"type": "done", "cell_id": cell, "status": "aborted"})
+                self.cells.clear()
+                self.state = "dead"
+                await self.broadcast({"type": "status", "state": "dead",
+                                      "detail": "Python stopped unexpectedly (for example out of memory)."})
+
+    def _room(self, cell: str, text_len: int) -> bool:
+        used = self.out_chars.get(cell, 0)
+        self.out_chars[cell] = used + text_len
+        return used + text_len <= MAX_CELL_OUTPUT
 
     async def broadcast(self, message: dict[str, Any]) -> None:
         for q in list(self.subscribers):
@@ -177,9 +224,18 @@ class KernelSession:
                 await self.broadcast({"type": "execute_input", "cell_id": cell,
                                       "execution_count": content.get("execution_count")})
             elif mtype == "stream":
+                text = content.get("text", "")
+                if not self._room(cell, len(text)):
+                    if self.out_chars[cell] - len(text) <= MAX_CELL_OUTPUT:  # first overflow: say so once
+                        await self.broadcast({"type": "output", "cell_id": cell, "output": {
+                            "output_type": "stream", "name": "stderr",
+                            "text": f"\n[output limit reached: {MAX_CELL_OUTPUT:,} characters; the rest is not shown]\n"}})
+                    continue
                 await self.broadcast({"type": "output", "cell_id": cell, "output": {
-                    "output_type": "stream", "name": content.get("name", "stdout"), "text": content.get("text", "")}})
+                    "output_type": "stream", "name": content.get("name", "stdout"), "text": text}})
             elif mtype in ("execute_result", "display_data"):
+                if not self._room(cell, len(json.dumps(content.get("data", {})))):
+                    continue
                 out = {"output_type": mtype, "data": content.get("data", {}), "metadata": content.get("metadata", {})}
                 if mtype == "execute_result":
                     out["execution_count"] = content.get("execution_count")
@@ -196,6 +252,7 @@ class KernelSession:
         self.last_used = time.time()
         msg_id = self.kc.execute(code, store_history=True, allow_stdin=False)
         self.cells[msg_id] = cell_id
+        self.out_chars[cell_id] = 0
 
     async def interrupt(self) -> None:
         await self.km.interrupt_kernel()
@@ -222,8 +279,9 @@ class KernelSession:
         await self.broadcast({"type": "status", "state": "idle"})
 
     async def shutdown(self) -> None:
-        if self.reader:
-            self.reader.cancel()
+        for task in (self.reader, self.watcher):
+            if task:
+                task.cancel()
         with contextlib.suppress(Exception):
             self.kc.stop_channels()
         with contextlib.suppress(Exception):
@@ -241,6 +299,14 @@ class KernelPool:
         async with self.lock:
             s = self.sessions.get(key)
             if s is None or s.state == "dead":
+                self.sessions.pop(key, None)
+                if len(self.sessions) >= MAX_KERNELS:  # stop the longest-idle unwatched kernel to make room
+                    idle = sorted((k for k, v in self.sessions.items() if not v.subscribers and v.state != "busy"),
+                                  key=lambda k: self.sessions[k].last_used)
+                    if not idle:
+                        raise RuntimeError(f"{MAX_KERNELS} notebooks are already running; stop one first "
+                                           "(Activity page) or set VIXANA_MAX_KERNELS")
+                    await self._drop_locked(idle[0])
                 s = KernelSession(key, cwd)
                 self.sessions[key] = s
                 try:
@@ -251,6 +317,9 @@ class KernelPool:
             return s
 
     async def drop(self, key: str) -> None:
+        await self._drop_locked(key)
+
+    async def _drop_locked(self, key: str) -> None:
         s = self.sessions.pop(key, None)
         if s:
             await s.shutdown()
@@ -379,6 +448,9 @@ def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None)
     async def notebook_socket(websocket: WebSocket, rel: str) -> None:
         user = _user_id(websocket)
         rel = rel.strip("/")
+        if not same_origin(websocket):
+            await websocket.close(code=4403)
+            return
         try:
             path = files.resolve(user, rel)
         except HTTPException:
@@ -406,9 +478,14 @@ def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None)
             while True:
                 msg = await websocket.receive_json()
                 op = msg.get("op")
-                if session is None and op in ("execute", "restart", "interrupt"):
-                    session = await pool.get(key, path.parent)
+                if (session is None or session.state == "dead") and op in ("execute", "restart", "interrupt"):
+                    if session is not None:
+                        session.subscribers.discard(queue)
+                    session = await pool.get(key, path.parent)  # a fresh kernel after a crash or a shutdown
                     session.subscribers.add(queue)
+                    await websocket.send_json({"type": "status", "state": session.state})
+                    if op != "execute":
+                        continue
                 if op == "execute":
                     session.execute(str(msg.get("cell_id", "")), str(msg.get("code", "")))
                 elif op == "interrupt":

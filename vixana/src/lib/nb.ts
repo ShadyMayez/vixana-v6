@@ -73,7 +73,10 @@ export function applyCarriageReturns(s: string): string {
     .join("\n");
 }
 
+/** Notebook HTML is untrusted (a downloaded notebook can carry anything): scripts, frames, forms, event handlers and
+ * javascript: links are removed before it is shown. */
 export const safeHtml = (html: string) =>
-  DOMPurify.sanitize(html, { USE_PROFILES: { html: true, svg: true }, FORBID_TAGS: ["style", "script", "iframe", "form"] });
+  DOMPurify.sanitize(html, { USE_PROFILES: { html: true, svg: true }, FORBID_TAGS: ["style", "script", "iframe", "form", "object", "embed", "base", "link", "meta", "input", "button"],
+  });
 
 export const renderMarkdown = (md: string) => safeHtml(marked.parse(md, { async: false, gfm: true }) as string);

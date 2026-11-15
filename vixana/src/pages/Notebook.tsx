@@ -127,7 +127,8 @@ export function Notebook() {
         const msg = JSON.parse(ev.data);
         if (msg.type === "status") {
           setKernel(msg.state as KernelState);
-          if (msg.state === "dead" && msg.detail) setError(`Python could not start: ${msg.detail}`);
+          if (msg.state === "dead" && msg.detail) setError(`${msg.detail} Run a cell to start Python again.`);
+          if (msg.state === "idle") setError((e) => (e && e.includes("Run a cell to start Python again") ? null : e));
           if (msg.state === "restarting" || msg.state === "dead") setCells((cs) => cs.map((c) => ({ ...c, state: "idle" })));
           return;
         }

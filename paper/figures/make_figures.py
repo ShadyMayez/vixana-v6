@@ -147,6 +147,23 @@ def _fmt(v: float | None) -> str:
 def per_task_table() -> None:
     """Appendix table: mean score over folds per task and system, from the registered pair rows."""
     data = json.loads(RESULT.read_text())
+    clean = {s for s, a in data["accounting"].items() if a.get("failed", 0) == 0}
+    penalised: set[tuple[int, str]] = set()  # (task, system) whose shown value includes failure-penalty folds
+    for p in data["pairs"]:
+        a, b = p["pooled"]["a"], p["pooled"]["b"]
+        for r in p["pooled"]["rows"]:
+            if r.get("failure_penalty_folds"):
+                if a in clean and b not in clean:
+                    penalised.add((r["did"], b))
+                elif b in clean and a not in clean:
+                    penalised.add((r["did"], a))
+    for p in data["pairs"]:  # both partners failed somewhere: the penalty is the one not known to fail on this task
+        a, b = p["pooled"]["a"], p["pooled"]["b"]
+        if a in clean or b in clean:
+            continue
+        for r in p["pooled"]["rows"]:
+            if r.get("failure_penalty_folds") and (r["did"], a) not in penalised:
+                penalised.add((r["did"], b))
     scores: dict[int, dict] = {}
     for p in data["pairs"]:
         for r in p["pooled"]["rows"]:
@@ -161,7 +178,9 @@ def per_task_table() -> None:
     lines = [
         "\\begin{table}[h]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{3pt}",
         "\\caption{Mean score over the three folds per task (registered result). AUC: higher is better; log loss (LL)"
-        " and MAE: lower is better. Best per row in bold. G-final has no score on 46026 (memory cap, machine-limited).}",
+        " and MAE: lower is better. Best per row in bold. $\\dagger$: includes failure-penalty folds (the other system's"
+        " score worsened by 10\\%, from the first registered pair that contains the task), so the value depends on the"
+        " pair. G-final has no score on 46026 (memory cap, machine-limited).}",
         "\\label{tab:pertask}",
         "\\resizebox{\\linewidth}{!}{%", "\\begin{tabular}{@{}lll" + "r" * len(cols) + "@{}}", "\\toprule",
         "Task (OpenML id) & S & Metric & " + " & ".join(SHORT[c] for c in cols) + " \\\\", "\\midrule",
@@ -171,6 +190,7 @@ def per_task_table() -> None:
         present = [v for v in vals if v is not None]
         best = (max if t["metric"] == "roc_auc" else min)(present) if present else None
         cells = [("\\textbf{" + _fmt(v) + "}") if v is not None and v == best else _fmt(v) for v in vals]
+        cells = [c + ("$^\\dagger$" if (did, col) in penalised else "") for c, col in zip(cells, cols)]
         name = t["name"].replace("_", "\\_")
         if len(name) > 26:
             name = name[:24] + "\\ldots"
