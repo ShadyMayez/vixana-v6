@@ -70,6 +70,29 @@ benchmark claim depends on them. Each notebook runs its own Python kernel on the
 kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
 Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
 
+## 6.1.1 (2026-11-16)
+
+- **Notebooks run.** 6.1.0's installed app lacked the WebSocket library, so a notebook never connected to Python and
+  no cell could run.
+- **The results notebook reproduces the scores.**
+  - Every experiment saves its out-of-fold predictions (`oof_predictions.csv`).
+  - The notebook loads the trained model from its own folder and predicts with it.
+  - It recomputes the reported out-of-fold and test scores with scikit-learn, ending with a check that they match.
+  - It no longer retrains or points at a developer's folders.
+- **A redesigned notebook editor in the Jupyter way**:
+  - `In` / `Out` prompts;
+  - a Jupyter toolbar with a cell-type switch;
+  - a Python 3 status circle;
+  - muted syntax colours;
+  - tinted errors.
+- **Your experiments are kept in your Vixana folder** (`~/.local/share/vixana/studio`; `%LOCALAPPDATA%\Vixana\studio`;
+  the Docker server's `/data` volume), not inside the program folder, which may be read-only and is replaced on
+  updates.
+- **Fixes**:
+  - after an update the Studio could show its old page;
+  - after a restart a finished experiment's log, target, dataset, budget and duration were blank;
+  - consistent page names (Experiments, Predictions).
+
 ## 6.1.0 (2026-11-15)
 
 - **Vixana account**: sign in on the website. `vixana login` links the terminal to that account through the website
