@@ -77,6 +77,9 @@ mkdir -p "$NEW/docs/release" "$NEW/docs/research" "$NEW/requirements"
 for d in backend vixana_cli; do
   cp -R "$SRC/$d" "$NEW/$d"
 done
+# a local checkout may hold its own runs and databases: never copy them into an install
+rm -rf "$NEW/backend/outputs" "$NEW/backend/data" "$NEW/backend/mlruns"
+find "$NEW" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$SRC/docs/release/v6.0.0_freeze.json" "$NEW/docs/release/"
 for n in amlb_unseen_options core_v5_7_freeze core_v5_7_1_freeze core_v5_7_1_final_freeze v5_2_portfolio \
          vs_autogluon_v2_options core_g1_final_freeze; do

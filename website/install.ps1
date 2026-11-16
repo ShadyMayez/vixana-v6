@@ -76,6 +76,11 @@ try {
     if (Test-Path $new) { Remove-Item -Recurse -Force $new }
     New-Item -ItemType Directory -Force -Path "$new\docs\release", "$new\docs\research", "$new\requirements" | Out-Null
     foreach ($d in "backend", "vixana_cli") { Copy-Item -Recurse (Join-Path $src $d) (Join-Path $new $d) }
+    # a local checkout may hold its own runs and databases: never copy them into an install
+    foreach ($d in "outputs", "data", "mlruns") {
+        $p = Join-Path $new "backend\$d"
+        if (Test-Path $p) { Remove-Item -Recurse -Force $p }
+    }
     Copy-Item (Join-Path $src "docs\release\v6.0.0_freeze.json") "$new\docs\release\"
     foreach ($n in "amlb_unseen_options", "core_v5_7_freeze", "core_v5_7_1_freeze", "core_v5_7_1_final_freeze",
                    "v5_2_portfolio", "vs_autogluon_v2_options", "core_g1_final_freeze") {

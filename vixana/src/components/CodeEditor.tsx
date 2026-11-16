@@ -7,14 +7,14 @@ import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap, placeholder as placeholderExt } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 
-/** Monochrome syntax colouring in the brand's greys: structure by weight and tone, not hue. */
+/** Syntax colouring close to a classic notebook, in muted tones that sit in the black-and-white Studio. */
 const monochrome = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], fontWeight: "600", color: "var(--text)" },
-  { tag: [t.string, t.special(t.string)], color: "var(--text-2)" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--text-3)", fontStyle: "italic" },
-  { tag: [t.number, t.bool, t.null], color: "var(--text)" },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "var(--text)", textDecoration: "none" },
-  { tag: [t.definition(t.variableName), t.definition(t.function(t.variableName)), t.className], fontWeight: "600" },
+  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], fontWeight: "600", color: "var(--syn-keyword)" },
+  { tag: [t.string, t.special(t.string)], color: "var(--syn-string)" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--syn-comment)", fontStyle: "italic" },
+  { tag: [t.number, t.bool, t.null], color: "var(--syn-number)" },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "var(--syn-function)" },
+  { tag: [t.definition(t.variableName), t.definition(t.function(t.variableName)), t.className], fontWeight: "600", color: "var(--text)" },
   { tag: [t.propertyName, t.attributeName], color: "var(--text)" },
   { tag: [t.punctuation, t.bracket, t.operator], color: "var(--text-2)" },
   { tag: t.heading, fontWeight: "600" },

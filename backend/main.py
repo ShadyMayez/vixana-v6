@@ -162,14 +162,19 @@ from .session_containers import (
 from .llm import AgentModelRole, SharedOllamaClient, get_default_coder_model, get_default_reasoning_model
 
 BASE_DIR = Path(__file__).resolve().parent
-OUTPUTS_DIR = BASE_DIR / "outputs"
-DATA_DIR = BASE_DIR / "data"
+# Where experiments and the Studio's databases live. An installed app (the desktop app, the Docker server) sets
+# VIXANA_HOME, and they go in <VIXANA_HOME>/studio: the program folder may be read-only (/usr/lib on a .deb or .rpm)
+# and is replaced on every update, and the server's /data volume is the part that survives. A checkout keeps them
+# next to the code, as research runs expect.
+STUDIO_HOME = Path(os.environ["VIXANA_HOME"]) / "studio" if os.environ.get("VIXANA_HOME") else BASE_DIR
+OUTPUTS_DIR = STUDIO_HOME / "outputs"
+DATA_DIR = STUDIO_HOME / "data"
 RUFLO_CONFIG_PATH = BASE_DIR / "ruflo" / "swarm_config.json"
 DEFAULT_AGENT_BRAIN_MODEL = get_default_reasoning_model()
 DEFAULT_CODER_BRAIN_MODEL = get_default_coder_model()
 OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-mlflow.set_tracking_uri("file:./mlruns")
+mlflow.set_tracking_uri((STUDIO_HOME / "mlruns").resolve().as_uri() if os.environ.get("VIXANA_HOME") else "file:./mlruns")
 logger = logging.getLogger(__name__)
 
 GATE5_MIGRATION_LEDGER = MigrationEventLedger(OUTPUTS_DIR / "_migration")
@@ -2692,6 +2697,7 @@ def _run_core_v5_7_pipeline(
         set_stage(run_id, "report", active_agents=1)
         paths = write_outputs(run_dir, model, dataset_path=csv_path, target_col=target_col, run_id=run_id,
                               test_metrics=test_metrics,
+                              test_path=Path(final_test_path) if test_metrics is not None else None,
                               comparison=comparison.to_dict() if comparison is not None else None)
         summary = model.summary()
         board = model.leaderboard()

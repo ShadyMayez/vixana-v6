@@ -23,11 +23,11 @@ type KernelState = "connecting" | "starting" | "idle" | "busy" | "restarting" | 
 
 const KERNEL_LABEL: Record<KernelState, string> = {
   connecting: "Connecting",
-  starting: "Starting Python",
-  idle: "Python ready",
-  busy: "Running",
+  starting: "Starting",
+  idle: "Idle",
+  busy: "Busy",
   restarting: "Restarting",
-  dead: "Python stopped",
+  dead: "Stopped",
 };
 
 function Output({ output }: { output: NbOutput }) {
@@ -36,7 +36,7 @@ function Output({ output }: { output: NbOutput }) {
     return <pre className={`out-text${output.name === "stderr" ? " stderr" : ""}`}>{text}</pre>;
   }
   if (output.output_type === "error") {
-    return <pre className="out-text err">{stripAnsi((output.traceback ?? [`${output.ename}: ${output.evalue}`]).join("\n"))}</pre>;
+    return <pre className="out-text err" role="alert">{stripAnsi((output.traceback ?? [`${output.ename}: ${output.evalue}`]).join("\n"))}</pre>;
   }
   const data = (output.data ?? {}) as Record<string, string>;
   if (data["text/html"]) return <OutputFrame html={safeHtml(data["text/html"])} />;
@@ -230,6 +230,9 @@ export function Notebook() {
     setDirty(true);
   };
 
+  const selectedCell = cells.find((c) => c.id === selected) ?? null;
+  const moveSelected = (by: -1 | 1) => selected && move(selected, by);
+
   const runAll = () => cellsRef.current.filter((c) => c.type === "code").forEach((c) => runCell(c.id));
 
   const rename = async () => {
@@ -264,14 +267,32 @@ export function Notebook() {
         />
         <span className="faint" style={{ fontSize: 12.5 }}>{location}</span>
         <span className="spacer" />
-        <span className="faint" style={{ fontSize: 12.5, marginRight: 6 }}>{saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}</span>
-        <button className="btn small" onClick={() => void save()} title="Save (Ctrl+S)"><Save size={14} /> Save</button>
-        <button className="btn small" onClick={runAll} disabled={kernel === "dead" || kernel === "connecting"} title="Run every code cell from the top">
-          <FastForward size={14} /> Run all
+        <span className="faint nb-saved">{saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}</span>
+        <span className={`nb-kernel ${kernelClass}`} role="status" title={`Python 3: ${KERNEL_LABEL[kernel] ?? kernel}`}>
+          Python 3 <span className="dot" aria-hidden />
+        </span>
+      </div>
+      <div className="nb-tools" role="toolbar" aria-label="Notebook">
+        <button className="tool" onClick={() => void save()} title="Save (Ctrl+S)" aria-label="Save"><Save size={15} /></button>
+        <span className="tool-sep" />
+        <button className="tool" onClick={() => insertAfter(selected, "code")} title="Insert a code cell below" aria-label="Insert cell"><Plus size={16} /></button>
+        <button className="tool" onClick={() => selected && moveSelected(-1)} disabled={!selected} title="Move cell up" aria-label="Move cell up"><ArrowUp size={15} /></button>
+        <button className="tool" onClick={() => selected && moveSelected(1)} disabled={!selected} title="Move cell down" aria-label="Move cell down"><ArrowDown size={15} /></button>
+        <span className="tool-sep" />
+        <button className="tool" onClick={() => selected && runAndAdvance(selected)} disabled={!selected || kernel === "connecting" || kernel === "dead"}
+          title="Run this cell and select the next (Shift+Enter)" aria-label="Run cell"><Play size={15} /><span>Run</span></button>
+        <button className="tool" onClick={() => send({ op: "interrupt" })} disabled={!busy} title="Stop the running cell" aria-label="Stop"><Square size={13} /></button>
+        <button className="tool" onClick={() => send({ op: "restart" })} title="Restart Python (clears all variables)" aria-label="Restart"><RotateCcw size={15} /></button>
+        <button className="tool" onClick={runAll} disabled={kernel === "dead" || kernel === "connecting"} title="Run every code cell from the top" aria-label="Run all">
+          <FastForward size={15} /><span>Run all</span>
         </button>
-        <button className="btn small" onClick={() => send({ op: "interrupt" })} disabled={!busy} title="Stop the running cell"><Square size={13} /> Stop</button>
-        <button className="btn small" onClick={() => send({ op: "restart" })} title="Restart Python (clears all variables)"><RotateCcw size={14} /> Restart</button>
-        <span className={`nb-kernel ${kernelClass}`} role="status"><span className="dot" />{KERNEL_LABEL[kernel] ?? kernel}</span>
+        <span className="tool-sep" />
+        <select className="tool-select" aria-label="Cell type" disabled={!selectedCell}
+          value={selectedCell?.type ?? "code"}
+          onChange={(e) => selectedCell && update(selectedCell.id, { type: e.target.value as Cell["type"], outputs: [], count: null })}>
+          <option value="code">Code</option>
+          <option value="markdown">Markdown</option>
+        </select>
       </div>
       <div className="nb-scroll" onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "s") {
@@ -284,10 +305,12 @@ export function Notebook() {
           {cells.map((c) => {
             const isSel = selected === c.id;
             const isEditing = editing === c.id || (c.type === "code");
-            const prompt = c.state === "running" ? "[*]" : c.state === "queued" ? "[ ]" : c.type === "code" ? `[${c.count ?? " "}]` : "";
+            const count = c.state === "running" ? "*" : c.state === "queued" ? " " : (c.count ?? " ");
+            const hasResult = c.outputs.some((o) => o.output_type === "execute_result");
             return (
-              <div key={c.id} className={`cell${isSel ? " selected" : ""}`} onMouseDown={() => setSelected(c.id)} data-testid="cell">
-                <div className="cell-prompt" aria-hidden>{prompt}</div>
+              <div key={c.id} className={`cell ${c.type}${isSel ? " selected" : ""}${c.state === "running" ? " running" : ""}`}
+                onMouseDown={() => setSelected(c.id)} data-testid="cell">
+                <div className="cell-prompt" aria-hidden>{c.type === "code" ? `In [${count}]:` : ""}</div>
                 <div className="cell-body">
                   {c.type === "markdown" && editing !== c.id ? (
                     <div
@@ -312,23 +335,26 @@ export function Notebook() {
                       />
                     )
                   )}
-                  {c.type === "code" && c.outputs.length > 0 && (
-                    <div className="outputs">{c.outputs.map((o, i) => <Output key={i} output={o} />)}</div>
-                  )}
-                  <div className="cell-tools">
-                    {c.type === "code" && (
-                      <button className="icon-btn" aria-label="Run cell" title="Run (Shift+Enter)" onClick={() => runCell(c.id)}><Play size={14} /></button>
-                    )}
-                    <button className="icon-btn" aria-label={c.type === "code" ? "Change to text" : "Change to code"} title={c.type === "code" ? "Change to text" : "Change to code"}
-                      onClick={() => update(c.id, { type: c.type === "code" ? "markdown" : "code", outputs: [], count: null })}>
-                      {c.type === "code" ? <Type size={14} /> : <CodeXml size={14} />}
-                    </button>
-                    <button className="icon-btn" aria-label="Move up" onClick={() => move(c.id, -1)}><ArrowUp size={14} /></button>
-                    <button className="icon-btn" aria-label="Move down" onClick={() => move(c.id, 1)}><ArrowDown size={14} /></button>
-                    <button className="icon-btn" aria-label="Add code below" title="Add code below" onClick={() => insertAfter(c.id)}><Plus size={14} /></button>
-                    <button className="icon-btn" aria-label="Delete cell" onClick={() => remove(c.id)}><Trash2 size={14} /></button>
-                  </div>
                 </div>
+                <div className="cell-tools" onMouseDown={(e) => e.stopPropagation()}>
+                  {c.type === "code" && (
+                    <button className="icon-btn" aria-label="Run cell" title="Run (Shift+Enter)" onClick={() => runCell(c.id)}><Play size={13} /></button>
+                  )}
+                  <button className="icon-btn" aria-label={c.type === "code" ? "Change to text" : "Change to code"} title={c.type === "code" ? "Change to text" : "Change to code"}
+                    onClick={() => update(c.id, { type: c.type === "code" ? "markdown" : "code", outputs: [], count: null })}>
+                    {c.type === "code" ? <Type size={13} /> : <CodeXml size={13} />}
+                  </button>
+                  <button className="icon-btn" aria-label="Move up" title="Move up" onClick={() => move(c.id, -1)}><ArrowUp size={13} /></button>
+                  <button className="icon-btn" aria-label="Move down" title="Move down" onClick={() => move(c.id, 1)}><ArrowDown size={13} /></button>
+                  <button className="icon-btn" aria-label="Add code below" title="Add code below" onClick={() => insertAfter(c.id)}><Plus size={13} /></button>
+                  <button className="icon-btn" aria-label="Delete cell" title="Delete" onClick={() => remove(c.id)}><Trash2 size={13} /></button>
+                </div>
+                {c.type === "code" && c.outputs.length > 0 && (
+                  <>
+                    <div className="cell-prompt out" aria-hidden>{hasResult ? `Out[${c.count ?? " "}]:` : ""}</div>
+                    <div className="outputs">{c.outputs.map((o, i) => <Output key={i} output={o} />)}</div>
+                  </>
+                )}
               </div>
             );
           })}

@@ -106,8 +106,11 @@ export function Docs() {
           <section id="notebooks">
             <h2>Notebooks</h2>
             <p>Notebooks are Python next to your experiments: load a table, inspect a trained model, try an idea. They are
-              standard <code>.ipynb</code> files. Experiments also write notebooks into their output folders; you find
-              them under <em>From experiments</em>.</p>
+              standard <code>.ipynb</code> files.</p>
+            <p>Every experiment also writes a results notebook, found under <em>From experiments</em> or in the experiment's
+              <em>Outputs</em>. It loads the model the experiment trained, predicts with it, and recomputes the scores the
+              experiment reported, using only scikit-learn. Press <em>Run all</em>: the last cell shows the same numbers, with
+              a check that they match.</p>
           </section>
 
           <section id="cli">

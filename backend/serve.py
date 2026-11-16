@@ -61,13 +61,16 @@ class SpaFiles(StaticFiles):
     """Static files with an ``index.html`` fallback for client-side routes."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        page = path in ("", ".", "index.html")
         try:
             response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:
             if exc.status_code != 404 or path.startswith("api/"):
                 raise
             response = await super().get_response("index.html", scope)
-        if path in ("", ".", "index.html") or not Path(path).suffix:
+            page = True  # a Studio route (it may end in .ipynb): the page itself
+        if page or not Path(path).suffix:
+            # the page must be checked on every load, so an update shows at once; its assets are content-hashed
             response.headers["cache-control"] = "no-cache"
         return response
 

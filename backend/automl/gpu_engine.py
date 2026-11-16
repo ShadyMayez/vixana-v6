@@ -386,6 +386,7 @@ def model_meta(model: Any) -> dict[str, Any]:
     attributes = {name: getattr(model, name) for name in (
         "target_col", "task_type", "metric_id", "class_order", "positive_class", "feature_names", "route",
         "oof_metrics", "prep_report", "prep_seconds", "fit_seconds", "budget_seconds", "seed", "threads")}
+    attributes["oof_table"] = getattr(model, "oof_table", None)  # for the experiment notebook's score check
     return json.loads(json.dumps({"attributes": attributes, "summary": model.summary(),
                                   "leaderboard": model.leaderboard(), "python": sys.version.split()[0]},
                                  default=lambda o: o.item() if hasattr(o, "item") else str(o)))
