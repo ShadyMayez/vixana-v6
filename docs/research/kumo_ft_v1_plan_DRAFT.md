@@ -56,13 +56,13 @@ The cached OpenML datasets with data files, excluding v2's 30 test tables, numbe
 
 | Licence field | Tables |
 |---|---|
-| CC BY (4.0, unversioned, "CC-BY"), CC0 in any spelling, Public Domain, DbCL | about 92 |
+| CC BY (4.0, unversioned, "CC-BY"), CC0 in any spelling, Public Domain, DbCL | 103 by the exact allow-list below (2 CC BY-ND excluded) |
 | "Public" / "public" / "Publicly available" (OpenML's default; it does not name a licence) | 290 |
 | Missing, or no description | 78 |
 | CC BY-NC, Kaggle-only, "See source", "Unknown", "NA", company names | about 25 |
 
 **Two options** (owner question Q1, §10):
-- **(a) Shippable weights:** train only on the clear-licence tables, about 92. The pool shrinks by 83%.
+- **(a) Shippable weights:** train only on the allow-listed tables, **103** (exact list below). The pool shrinks by 80%.
 - **(b) Research-only weights:** add the "Public" tables, about 380. The fine-tuned weights are then **research-only**
   and never ship in the app; a later shippable version would retrain on (a).
 
@@ -77,7 +77,7 @@ Either way, NC, unknown and missing licences are excluded. The 78 missing or bla
 3. **Upgrading "Public" tables, one by one, before the pool is frozen.** Where a table's OpenML description cites a
    source with a stated licence (for example UCI's CC BY 4.0), that licence is read from the source's page and
    recorded with the URL and date. Only what can be verified moves to the shippable pool; the rest stays
-   research-only. This may make the shippable pool larger than 92.
+   research-only. This may make the shippable pool larger than 103.
 4. **If gate A fails with the research pool, stop.** The smaller shippable pool will not do better.
 
 **Then:**
@@ -98,9 +98,26 @@ Either way, NC, unknown and missing licences are excluded. The 78 missing or bla
 | Pool | Below 4k rows | 4k–8k rows | 8k rows or more | Unknown |
 |---|---|---|---|---|
 | Research pool (b), clear licences plus "Public" | 208 | 54 | **143** | 16 |
-| Clear licences only (a), by the regex rule | 47 | 14 | **44** | 2 |
+| Clear licences only (a), before the ND correction | 47 | 14 | **44** | 2 |
 
-(The regex rule finds 107 clear-licence tables; the earlier hand count of 92 was looser.)
+**Licence classes: an exact allow-list, not a pattern** (reviewer, fourth review). A loose pattern matched
+"CC BY-ND", so the pool now uses a full-string match of each raw licence string against this table. Raw strings
+measured 2026-11-17 in the pool (tables with a parquet file, v2 excluded):
+
+| Class | Raw strings (tables) |
+|---|---|
+| CC0 / public domain | 'CC0' (14), 'CC0: Public Domain' (12), 'Public Domain' (6), 'CC 0: Public Domain' (2), 'Kaggle, CC0: Public Domain' (2), 'Public Domain (CC0)' (1), 'Kaggle CC0: Public Domain' (1), 'CC0 1.0' (1); **39 in all** |
+| CC BY | 'CC BY 4.0' (44), 'CC-BY' (7), 'CC BY' (3), 'Attribution (CC BY)' (1), 'Kaggle Attribution 4.0 International (CC BY 4.0)' (1), 'Kaggle, Attribution 4.0 International (CC BY 4.0)' (1); **57** |
+| CC BY-SA (share-alike, allowed as in fresh_source_v1 §3) | 'CC BY-SA' (1), 'CC-BY-SA-4.0' (1), 'CC-BY-SA' (1), 'CC BY-SA 4.0' (1); **4** |
+| DbCL / ODbL | 'Database Contents License (DbCL) v1.0' (2), 'Open Database License (ODbL) + Database Content License(DbCL)' (1); **3** |
+| **Excluded: no-derivatives** | 'Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)' (1), 'Attribution NoDerivatives 4.0 International (CC BY-ND 4.0)' (1) |
+
+- **Shippable pool (a): 103 tables.** The earlier figures were wrong: the hand count of 92 missed spellings, and the
+  regex count of 107 let in ND tables.
+- **NC and ND are excluded.** SA is allowed, stated the same way as in fresh_source_v1.
+- **Any raw string not in this table** is unclassified and excluded until it is added by an amendment before the
+  freeze.
+- **The pool manifest stores, for every table,** the raw licence string next to its class.
 
 The split draws validation-select **stratified so that at least 8 of its tables have 8k rows or more** (reviewer
 point 3).
@@ -281,7 +298,7 @@ uncertain.** It is better odds than E1, not a likely pass.
 ## 10. Questions for the owner
 
 - **Q1. Training data licence.**
-  - (a) About 92 clear-licence tables, shippable weights.
+  - (a) 103 allow-listed tables, shippable weights.
   - (b) About 380 including OpenML's "Public" label, research-only weights.
   - [The reviewer has no objection to (b) under the §2 conditions and recommends (b) for gates A and B, then the
     shippable retrain tested on the fresh set only. My suggestion is the same. **The owner decides.**]
