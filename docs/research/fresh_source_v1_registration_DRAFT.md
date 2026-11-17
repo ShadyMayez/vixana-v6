@@ -187,6 +187,36 @@ failure; a miss only costs supply.
 structurally valid dataset. All 121 such authors are in the 125 cards. The test pool is open for the reviewer's
 ruling.
 
+**Second test pool (reviewer ruling 2026-11-18, option A).** Committed before any card from it is drawn or read.
+- **Listing:** the Hugging Face listing `filter=modality:tabular`, 261,694 datasets (262 pages, metadata only).
+- **Pool rule:**
+  - in neither catalogue task category;
+  - not by any of the 125 dev-card authors;
+  - not gated;
+  - no image, audio, video, 3d or document modality;
+  - no task category other than time-series-forecasting.
+- **Pool:** 104,918 datasets. Skipped (a dataset counts under the first rule it fails):
+  - 39,955 in a catalogue category;
+  - 295 by a dev-card author;
+  - 12,347 gated;
+  - 85,859 with a non-tabular modality;
+  - 18,320 with a non-tabular task.
+- **Seeded order:** ids sorted ascending, shuffled with seed 20261119. Saved in
+  `docs/research/fresh_source_v1_extractor_pool2.json` (sha256
+  `c9e3f1b1fa5a5239359cf58da3d75f8058354bced07658da26eacf2a16fc8b62`).
+- **Draw** (`pool2_sample`):
+  - one dataset per author, in order;
+  - the structural checks of the first test;
+  - byte-identical cards, including copies of dev cards, count once.
+- **Human reading:** cards a reader judges non-tabular are recorded as `non_tabular`, counted and not used.
+  Readability uses the first test's criterion. Reading continues until 20 cards are readable.
+- **Limitation of the test:** this pool is not the catalogue pool. Its cards may phrase targets differently, so the
+  test measures the extractor on a different card style. The pass rule stays (wrong ≤ 1 of 20, found ≥ 10 of 20).
+- **Second check, on the catalogue itself** (reviewer): after the build and before the freeze, a seeded sample of
+  10 extractor-accepted Hugging Face catalogue cards is read by a human against the extracted target.
+  - Any wrong one removes the rule that produced it, or drops the affected cards.
+  - The result is recorded here.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.
