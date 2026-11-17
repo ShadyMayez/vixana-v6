@@ -1,0 +1,334 @@
+# fresh_source_v1: a non-OpenML fresh table set (registration DRAFT, revision 2)
+
+**DRAFT, not registered.** Revision 2, written 2026-11-17 after the reviewer's ten objections; §11 lists them and
+where each is fixed. No catalogue has been built, no table downloaded, and no cell has run.
+
+Before anything below happens it needs:
+
+1. the owner's answers to §10;
+2. the reviewer's sign-off on this revision;
+3. the owner's approval.
+
+RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED.
+
+## 0. Why
+
+**Owner, 2026-11-17:** *"spend the weeks on E1 and the fresh source first and aim at a Q2-level journal"* (confirmed
+in this session). The paper needs fresh tables that no Vixana decision has seen, including medium and large
+regression tables.
+
+The OpenML pool for fresh tables is spent:
+- above 1,000 rows it is exhausted;
+- v2's regression fill already drew the M and L regression pools.
+
+**Agreed order of work** (reviewer, 2026-11-17):
+
+1. budget_fill_v1 (registered, waiting for memory);
+2. this source;
+3. E2 log mining;
+4. the E1 sweep.
+
+## 1. What a quick survey found (2026-11-17, metadata only, no downloads)
+
+**UCI Machine Learning Repository** (`archive.ics.uci.edu/api`). 210 datasets can be imported by script. Single-target
+counts:
+
+| Task | S (<1k rows) | M (1k–10k) | L (10k–100k) | above 100k |
+|---|---|---|---|---|
+| classification | 75 | 34 | 24 | 10 |
+| regression | 9 | 5 | 6 | — |
+
+The 11 M and L regression tables are almost all on OpenML. **UCI cannot supply the regression part.**
+
+**Hugging Face Hub.**
+- Licence tags are mostly `other`.
+- With an allow-listed licence and 1k–100k rows: about 66 regression and 130 classification sets in the first page
+  of 1,000. That is only a sample of the listing: the catalogue (§2) enumerates all of it.
+- There is no structured target field.
+
+**Kaggle datasets.** This is the largest CC0 and CC BY pool. It needs the owner's API token and is reached through
+the Kaggle CLI. Many Kaggle tables were re-uploaded to OpenML, so expect heavy copy-audit losses.
+
+## 2. Protocol: catalogue first, then a mechanical draw
+
+### 2.1 The catalogue
+
+**A full, ordered enumeration**, not a search sample. For each source, one fixed query, run over every page:
+
+| Source | Query | Sort |
+|---|---|---|
+| Hugging Face | `task_categories:tabular-classification` and `task_categories:tabular-regression` | dataset id, ascending |
+| Kaggle | `kaggle datasets list` with `--file-type csv` and each allow-listed `--license` | dataset ref, ascending |
+| UCI | every id in `api/datasets/list` | UCI id |
+
+- The run records its start and end timestamps and the page count per query.
+- **Sorting.** The Kaggle CLI cannot sort by ref. Every source's pages are stored in the order they arrived; then the
+  enumeration is re-sorted locally by id or ref before eligibility and the draw. Both orders are kept with the
+  frozen catalogue.
+- **Metadata only.** No table file is downloaded while the catalogue is built.
+
+**Each entry is pinned** (reviewer objection 1):
+- source and id;
+- the Hugging Face **commit revision** (sha), the Kaggle **dataset version number**, or the UCI `last_updated`;
+- the licence as read **at that pinned revision**;
+- the stated row and column counts;
+- the declared target, with the text or field it came from;
+- the task type;
+- whether the dataset is gated or needs terms acceptance. **Gated, or terms required beyond the licence: ineligible.**
+
+### 2.2 The target extractor (objection 4)
+
+The extractor tries these in order and takes the first that gives exactly one column:
+
+1. **A structured field:**
+   - UCI `target_col` with exactly one entry;
+   - Hugging Face card YAML `train-eval-index[].col_mapping` mapping one column to `target`/`label`, or a
+     `dataset_info.features` field explicitly named `target`;
+   - Kaggle: none; Kaggle has no structured target, so step 2 only.
+2. **One frozen regex** over the description. It must name a column that exists in the stated schema:
+   ```
+   (?i)\b(?:the\s+)?(?:target(?:\s+(?:variable|column))?|response(?:\s+variable)?|dependent\s+variable|column\s+to\s+predict|we\s+(?:want|aim)\s+to\s+predict)\s*(?:is|:|=)\s*[`'"]?(?P<col>[A-Za-z0-9_ .\-]{1,64})[`'"]?
+   ```
+   "label" and "predict" alone are **not** cues.
+3. **Otherwise:** ineligible. Ineligible also covers several matches that name different columns, and a match whose
+   column is not in the schema.
+
+**Matching a capture to a column** (frozen with the regex):
+1. Trim the captured text and strip trailing punctuation (`.,;:!?)` and quotes).
+2. Accept it if it equals a schema column exactly (case-insensitive, after trimming).
+3. Otherwise, accept the **longest** schema column that is a prefix of the capture and ends at a word boundary. So
+   "Price. The data…" gives `Price`.
+4. Otherwise: ineligible.
+
+**The extractor is tested before the freeze** on 20 datasets that look like the ones it will run on. Most catalogue
+entries go through the regex, so the test set is:
+- Kaggle and Hugging Face datasets **outside** the catalogue (NC, "other" or unknown licence);
+- each one's target readable by a human from its description;
+- not mainly UCI, which has `target_col`.
+
+The human-read targets are recorded first. Then the extractor runs, and the confusion table is recorded here
+**before the catalogue freeze**. If more than 2 of the 20 come out wrong, the regex or matching is revised once and
+the test is re-run on 20 new datasets. After that the extractor is frozen.
+
+### 2.3 Eligibility, then ruling, then freeze
+
+**Eligibility** (§3) is applied mechanically, from metadata.
+
+**Reviewer ruling on the catalogue** (objection 4). The reviewer session rules:
+- from metadata only;
+- by removal only, never addition;
+- with a recorded reason for every removal, in `fresh_source_v1_catalogue_rulings.json`.
+
+No Vixana or competitor cell runs on any catalogue table before the seal.
+
+**Freeze** the catalogue, the rulings file and the OpenML listing (§4). Their sha256 values are recorded in §9. None of
+them is edited after this point.
+
+### 2.4 Draw and seal
+
+**The draw** works like v2 §2:
+- a seeded permutation of each stratum/type pool, taken in a fixed order (S, M, L; binary, multiclass, regression);
+- candidates are taken in that order until the quota is filled;
+- each candidate is downloaded at its pinned revision, and the **file's sha256** is recorded;
+- the file is then checked against §3's data rules and copy-audited (§4);
+- any failure drops the candidate, and the next one in order replaces it;
+- there is no manual ruling between the draw and the seal.
+
+**The seal:** the manifest (pins plus file sha256 values) is committed and its sha256 recorded. It is never rewritten;
+a defect found later becomes an amendment that names the table.
+
+**What the paper ships:** the manifest and the download script, not the data.
+
+## 3. Eligibility
+
+**Licence allow-list** (§10 Q1):
+- CC0-1.0, PDDL;
+- CC-BY-2.0/3.0/4.0, ODC-BY;
+- MIT, Apache-2.0, BSD-3-Clause;
+- CC-BY-SA-3.0/4.0, ODbL.
+
+These are excluded:
+- non-commercial licences (NC), "other", "unknown" and missing licences;
+- gated datasets;
+- Kaggle competition data.
+
+**One data file.** After README, licence and metadata files are removed, the dataset must hold **exactly one** data
+file (csv, tsv or parquet). Otherwise it is ineligible. Kaggle datasets often hold several files.
+
+**Task and data rules** (as vs_autogluon_v1/v2):
+- a single table, 2–500 features, at most 20M cells, 100–100,000 rows;
+- classification: 2–30 classes, at least 20 rows in the smallest class;
+- regression: a numeric target with more than 20 distinct values;
+- one table per name family, and one per rows × features shape.
+
+**No derived siblings** (objection 3). If two catalogue entries come from the same publisher family (the same owner
+and a name stem after normalisation), or one is a subset of the other (rows or columns), only the earliest by the
+draw order can enter. The later one is dropped when drawn.
+
+**Time-series exclusion, mechanical** (objection 5). A candidate is ineligible if either holds:
+
+- **(a)** its tags or description match
+  `(?i)\b(time[\s-]?series|forecast(?:ing)?|panel\s+data|per\s+(?:day|hour|minute)|daily\s+(?:prices|values)|tick\s+data)\b`;
+- **(b)** after download, the file has a date or time column that is **strictly increasing over the row order** and
+  is the only key (unique per row).
+
+**A date column alone is not a reason.** Bike Sharing-style tables have dates and stay eligible; the date
+preparation handles them.
+
+**Also excluded:**
+- molecules, images or audio given as raw strings or arrays;
+- simulations tagged as synthetic;
+- benchmark subsamples;
+- anything named `test`.
+
+## 4. Unseen and copy audit (objection 3)
+
+A candidate is excluded if any of these matches.
+
+**v2 §2's four sources:**
+- `gpu_unseen.used()`;
+- every `did` in `docs/research/*.json`;
+- every `artifacts/research_runs/*/dev_<did>`;
+- the local OpenML cache.
+
+**The whole OpenML catalogue.** The listing `/api/v1/json/data/list` (every dataset, about 5 MB) is downloaded once
+and frozen with the catalogue. It includes NumberOfInstances and NumberOfFeatures. Two tests run against all of it:
+
+- **Name.** Normalised-name containment, or the same name family, is a COPY.
+- **Shape.**
+  - The same rows (±0) and columns (±1, for a dropped ID or target) as **any** OpenML dataset means that dataset's
+    feature list is fetched (metadata only).
+  - At least 60% shared named columns is a COPY.
+  - A shape match with fewer shared names is a REVIEW: renamed copies are the main risk for re-uploaded Kaggle
+    tables.
+
+**Siblings.** The §3 derived-sibling rule applies inside the catalogue.
+
+As in v2, **any COPY or REVIEW flag drops the candidate.** The audit extends the registered two-tier check
+(`gen_suite.audit`); the extension is code, committed with the registration.
+
+## 5. Strata, quotas, folds
+
+| Stratum | Rows | Tasks (binary / multiclass / regression) | Outer folds |
+|---|---|---|---|
+| S | 100–999 | 6 (2 / 2 / 2) | seeded 5-fold, folds 0–2 |
+| M | 1,000–9,999 | 15 (5 / 4 / 6) | seeded 10-fold, folds 0–2 |
+| L | 10,000–100,000 | 15 (5 / 4 / 6) | seeded 10-fold, folds 0–2 |
+
+That is 36 tables. The seed is new, one not used before, recorded at registration.
+
+**Folds** (objection 6). This is the v2 scheme unchanged: v2 §2 also used seeded 5-fold for S and 10-fold for M and L,
+folds 0–2. Training sets are 80% (S) and 90% (M, L) of the rows, as in v2, so results compare across the two sets.
+
+**Shortfall:** reported. No redraw, no fill from other strata, no relaxed rules.
+
+## 6. Stop rule (objection 7)
+
+After the audit, the sealed set must hold **at least 24 tables in total**, including:
+- **at least 12 regression tables**;
+- **at least 8 tables in each of M and L**.
+
+Otherwise the work stops and is reported. Nothing is filled by relaxing the rules, and the owner decides what
+happens next.
+
+Any later claim registration states its own statistics (Wilcoxon over tasks, Holm correction, a per-stratum rule).
+**This registration fixes now that a stratum with fewer than 8 tables is reported descriptively only.**
+
+**The set is void if:**
+- any cell (Vixana or competitor) runs on a catalogue table before the seal;
+- the catalogue, the rulings or the manifest change after their sha is recorded.
+
+## 7. Known limits, stated in any paper that uses the set (objections 2 and 10)
+
+**Popularity bias.** The catalogue is an enumeration of public Hugging Face, Kaggle and UCI tabular sets. Popular
+sets are more likely to have appeared in someone's model portfolio or pretraining data.
+
+**Foundation-model overlap.**
+- Kumo-Tabular and TabICL are pretrained on synthetic data.
+- Overlap with models pretrained on real tables (TabDPT- and Mitra-type) cannot be excluded for Hugging Face and
+  Kaggle tables. The OpenML copy audit does not cover it.
+- AutoGluon's portfolio was meta-learned on OpenML; the audit lowers that risk but does not remove it.
+
+**No large-table claim.** No table has more than 100,000 rows.
+
+## 8. What the set is for, and the cost
+
+**First use:** E1's registered fresh check, the learned budget policy against frozen V5.7.1.
+
+E1 is changed per the reviewer:
+- consistency is measured only on budget-bound tables (C0 wall at least 0.8 × the budget);
+- its baseline is fixed after budget_fill_v1 decides;
+- it pre-registers a minimum share of non-default picks;
+- it says honestly that a pass is about a coin flip.
+
+**Then the paper benchmark:**
+- frozen V5.7.1 and G-final;
+- AutoGluon 1.6.3, FLAML 2.7.0, H2O 3.46, LightAutoML 0.4.2 and MLJAR 1.3.2;
+- at 60 s and 300 s, with 1 h on a pre-registered subset.
+
+Each use has its own registration.
+
+**Cost:**
+
+| Work | Size | Time |
+|---|---|---|
+| Building the set | catalogue, extractor test, audit code | about 2–3 days of agent work; the draw and downloads about 1–3 h with nothing else running; no cells |
+| 60 s and 300 s, all CPU systems | 1,296 cells | about 90 lane-hours, about 30 h on 3 lanes |
+| G-final on the single GPU lane | 216 cells | about 12 h |
+| 1 h subset (about 10 tables, fold 0, 4–5 systems, one memory cap for every system) | — | about 50–75 lane-hours |
+| E1 sweep on the design tables | 1,160 cells | about 61 lane-hours, about 20 h on 3 lanes |
+
+Three lanes need 10.5 GiB free. A cap of at least 6 GiB per cell for the 1 h subset (reviewer's suggestion) means 2
+lanes and the owner freeing memory.
+
+## 9. Seal record
+
+(empty until the freeze and the draw)
+
+## 10. Questions for the owner
+
+The reviewer's recommendation is in brackets.
+
+- **Q1. Licence list.** Accept the §3 allow-list, including share-alike, and exclude NC, other and unknown?
+  [accept]
+- **Q2. Size.** 36 tables (6 / 15 / 15)? [yes]
+- **Q3. Row cap.** Keep 100k, with no large-table claim? [keep]
+- **Q4. The 1 h subset.** About 10 tables, fold 0, 4–5 systems, the same memory cap of at least 6 GiB for every
+  system? This needs you to free memory. [yes]
+- **Q5. Kaggle.** Will you create a Kaggle API token and save it as `~/.kaggle/kaggle.json`?
+  - Without it the catalogue may fail §6.
+  - The downloader reads the token as the Kaggle CLI does; the agent never reads, prints or stores its content.
+  - Accepting any terms is yours.
+
+  [yes]
+
+## 11. Reviewer objections (2026-11-17) and where each is fixed
+
+| # | Objection | Where |
+|---|---|---|
+| 1 | Pin every entry and every downloaded file; licence at the pinned revision; exclude gated datasets | §2.1, §2.4, §3 |
+| 2 | A full, ordered enumeration, not the first 1,000 results; state the popularity bias | §2.1, §7 |
+| 3 | Shape audit against the whole OpenML listing; feature lists for every shape match; drop derived siblings | §3, §4 |
+| 4 | A frozen target regex with a structured-field preference; test on 20 datasets; ambiguous = ineligible; removal-only rulings with reasons | §2.2, §2.3 |
+| 5 | A mechanical time-series rule; a date column alone is not a reason | §3 |
+| 6 | Fold scheme. **Premise check:** the draft already used v2's scheme (S 5-fold, M/L 10-fold, folds 0–2); now stated explicitly | §5 |
+| 7 | Stronger stop rule (≥24 tables, ≥12 regression, ≥8 in each of M and L); strata under 8 tables descriptive only | §6 |
+| 8 | Quotas 6 / 15 / 15, no redraw: kept | §5 |
+| 9 | The Kaggle token is owner-side, never read by the agent; competition data excluded | §3, §10 Q5 |
+| 10 | Foundation-model pretraining overlap stated | §7 |
+
+**Second review (2026-11-17).** The reviewer accepted revision 2 (objection 6 withdrawn) and asked for four small
+fixes, all made:
+
+| # | Fix | Where |
+|---|---|---|
+| a | A procedure for matching a capture to a column (strip punctuation, exact match, else the longest prefix column) | §2.2 |
+| b | The extractor test set drawn from Kaggle and Hugging Face datasets outside the catalogue, with the confusion table recorded before the freeze | §2.2 |
+| c | Exactly one data file per dataset | §3 |
+| d | Pages stored in arrival order, then re-sorted locally by ref (the Kaggle CLI cannot sort) | §2.1 |
+
+**What comes next:**
+1. The owner answers §10.
+2. The extractor test result is recorded.
+3. Registration.
+4. The reviewer checks the registration text and the code identity before any table file is downloaded.

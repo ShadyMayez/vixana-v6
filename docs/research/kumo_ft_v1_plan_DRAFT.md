@@ -1,0 +1,260 @@
+# kumo_ft_v1: fine-tune Kumo-Tabular small on real tables (plan DRAFT, revision 2)
+
+**DRAFT, not registered.** Revision 2, written 2026-11-17 after the reviewer's ten objections; §11 maps each one to
+where it is fixed. RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED.
+
+**Nothing has trained, and v2's tables are untouched.**
+
+## 0. Why, and the role of each table set
+
+**Owner, 2026-11-17:** *"Kumo fine-tune first"*, before E1. Earlier tables may be used for training.
+
+**The table rule:** a table may not be both in the training and in the test of the same model.
+
+**The roles of the table sets** (reviewer ruling, objection 1):
+
+| Set | Role |
+|---|---|
+| Training pool | Cached OpenML tables, after the licence filter (§2) and the copy guard (§3). |
+| Validation tables | Held out from the pool. Used for early stopping and for **gate A** (§5). |
+| v2's 30 tables | **Gate B only**: a second use of a spent set. One candidate, a rule registered before training, read once. **A failed gate B means any retry must go to the fresh set; v2 is never used to choose a second variant.** |
+| The fresh non-OpenML set (`fresh_source_v1`) | **The claim set.** The fine-tuned model's claim in the paper rests on it. It is required for the claim, not an optional confirmation. |
+
+**What the paper says:**
+- The headline "G-final beats AutoGluon" stays v2's registered result for the frozen G-final.
+- The fine-tuned version is reported on v2 as *"second use of a spent set, pre-specified rule, no training decision
+  used it"*.
+- Its claim is made on the fresh set.
+
+## 1. Feasibility (measured 2026-11-17, random data, no benchmark)
+
+**Probe:** `tools/research/kumo_probe.py`. Kumo small has 27.5M float32 parameters. It ran on the GTX 1650 with full
+fine-tuning, AdamW and fp16 autocast (the 1650 has no bf16).
+
+| Rows (75% context, 25% query) × columns | Time per step | Peak GPU memory |
+|---|---|---|
+| 256 × 10 | 0.41 s | 0.63 GiB |
+| 512 × 10 | 0.52 s | 0.83 GiB |
+| 1,024 × 10 | 1.04 s | 1.26 GiB |
+| 1,024 × 30 | 1.63 s | 2.30 GiB |
+| 2,048 × 20 | 2.79 s | 3.07 GiB |
+
+**Gradients** flow through the whole network, including the Triton RMSNorm kernel and SDPA attention.
+
+**Licences:**
+- the weights are OpenMDW-1.1 (modification and redistribution allowed, keeping the agreement and NVIDIA's notices);
+- the `sdm` code is Apache-2.0;
+- the training data has its own licences (§2).
+
+**Where it plugs in:** on 4 GB, G-final's lane uses `kumo:small` with 8,000 context rows, and the new weights replace
+that checkpoint.
+
+## 2. Training pool and its licences (objection 2)
+
+The cached OpenML datasets with data files, excluding v2's 30 test tables, number **528**. Their licence field (from
+`description.xml`, counted 2026-11-17):
+
+| Licence field | Tables |
+|---|---|
+| CC BY (4.0, unversioned, "CC-BY"), CC0 in any spelling, Public Domain, DbCL | about 92 |
+| "Public" / "public" / "Publicly available" (OpenML's default; it does not name a licence) | 290 |
+| Missing, or no description | 78 |
+| CC BY-NC, Kaggle-only, "See source", "Unknown", "NA", company names | about 25 |
+
+**Two options** (owner question Q1, §10):
+- **(a) Shippable weights:** train only on the clear-licence tables, about 92. The pool shrinks by 83%.
+- **(b) Research-only weights:** add the "Public" tables, about 380. The fine-tuned weights are then **research-only**
+  and never ship in the app; a later shippable version would retrain on (a).
+
+Either way, NC, unknown and missing licences are excluded. The 78 missing or blank are excluded from both pools.
+
+**Conditions, if option (b) is chosen** (reviewer, 2026-11-17):
+
+1. **Labelling.** The research weights are labelled **research-only** in the freeze record, the paper and the README.
+   The paper may report their result but never describes them as a shipped Vixana component.
+2. **The shippable retrain is a second candidate,** so v2's gate B is **not** used for it. **The shippable model is
+   tested only on the fresh set.** This is decided now, so nobody reopens v2.
+3. **Upgrading "Public" tables, one by one, before the pool is frozen.** Where a table's OpenML description cites a
+   source with a stated licence (for example UCI's CC BY 4.0), that licence is read from the source's page and
+   recorded with the URL and date. Only what can be verified moves to the shippable pool; the rest stays
+   research-only. This may make the shippable pool larger than 92.
+4. **If gate A fails with the research pool, stop.** The smaller shippable pool will not do better.
+
+**Then:**
+- the v1/v2 size, target and task rules;
+- deduplication of OpenML versions and name families, keeping one per family;
+- removal of synthetic BNG/friedman-style variants.
+
+**Split, by name family, seeded:** about 80% train and 20% validation, so near-duplicates never straddle the two.
+
+The pool manifest (ids, versions, licences, file sha256 values) is frozen and its sha recorded before training
+(objection 10).
+
+## 3. Copy guard (objection 6)
+
+These run between every pool table and every test table: v2's 30 tables, and the fresh_source tables once drawn.
+
+- **Name family, shape and named columns:** `gen_suite.audit`.
+- **Row hashes.** Each numeric row is rounded to 6 significant digits and hashed, over a seeded sample of 2,000 rows
+  per table (all rows if fewer). Any overlap above 1% of the sampled rows flags the pair.
+- **What a flag does:** a flagged pool table is removed from training. If the flag is found after training, that
+  test table's result is reported separately and the guard is fixed.
+
+The fresh set's own audit already excludes OpenML copies by name and shape. The row-hash check adds content-level
+cover.
+
+## 4. Training method (objections 7 and 9)
+
+**Episodes.** Each step:
+1. picks a training table;
+2. samples a **random context length from 256 to 2,048 rows** (log-uniform) plus a query of 25% of that, stratified
+   for classification;
+3. feeds it through Kumo's own `sdm` recipe on Vixana's prepared table, exactly as at inference.
+
+**If memory blocks longer contexts:**
+- gradient checkpointing;
+- fp16 autocast;
+- freezing the lower row-embedding layers.
+
+**Losses:**
+- **Classification:** cross-entropy on the query rows, with ECOC above 10 classes as at inference.
+- **Regression:** pinball loss over the 999 quantiles, plus **extra weight on q500**. v2's regression metric is MAE,
+  and inference uses the median.
+- Targets are normalised per table.
+
+**Keeping the original's knowledge:**
+- learning rate 1e-5, with warm-up and cosine decay;
+- L2-SP weight decay toward the original weights;
+- gradient clipping.
+
+**Heads:** the classifier and regressor checkpoints are trained separately.
+
+**Step budget:** about 15–25k steps per head, about one night each.
+
+**Validation**, every 1,000 steps, on the validation tables. Inference only, at **1k, 4k and 8k context rows**, per task
+type:
+- log loss (classification);
+- MAE at the median (regression).
+
+The kept checkpoint is the best by the **8k-context** validation score, with no task type worse than the original by
+more than the floor.
+
+**Output shift.** After training, a check on validation tables confirms that G-final's stacking and temperature still
+behave with the changed member outputs: calibration (ECE) and ensemble weights are compared with the original's.
+
+**Timing (objection 8).** Training never runs beside counted benchmark cells: not beside budget_fill_v1, not beside
+gate runs. It runs in a `systemd-run --user` unit when no counted cell runs, and is stopped while one runs.
+
+**Freeze record (objection 10)**, written before any gate:
+- the pool manifest sha;
+- seeds and step counts;
+- the validation curves;
+- the checkpoint sha256 values;
+- the training script.
+
+## 5. Gates
+
+### Gate A: end to end on validation tables (objection 3), before v2 is touched
+
+| Item | Setting |
+|---|---|
+| Arms | G-final (original small) against G-final (fine-tuned small) |
+| Tables | about 20 validation tables, fold 0, 300 s, paired and interleaved |
+| Cost | about 40 cells, a few hours on the GPU lane |
+| Rule | §6, on validation tables |
+
+If gate A fails: stop. v2 stays untouched, and the result is reported as negative.
+
+### Gate B: v2 second use (objections 1 and 4), registered before training
+
+| Item | Setting |
+|---|---|
+| Arms | the original and the fine-tuned G-final, **both rerun**, paired and interleaved on each table |
+| Tables | v2's 30 tables, folds as in v2, 300 s |
+| Comparison | stored v2 results are not the comparison, because machine state and week differ |
+| Cost | about 2 × 90 runs, about 2 × 9 h on the GPU lane |
+| Reading | once |
+
+**Noise floor:** before gate B, the original G-final is rerun on 5 validation tables, twice each, to measure the
+run-to-run noise per metric. The floors join the keep rule.
+
+**Stored results** are reported side by side, descriptively only.
+
+### Claim: the fresh set
+
+The same two arms, on fresh_source_v1, with its own registration.
+
+## 6. Keep rule (objection 5): the same for gate A, gate B and the claim
+
+Gain is per task, relative, fine-tuned against original; positive means better. Gains inside the noise floor count
+as ties.
+
+**Keep:**
+- **non-tied median ≥ +0.5%** (a minimum effect, so noise is not approved);
+- wins ≥ 2 × losses (non-tied);
+- no task below −1% beyond the floor (−3% under 1k rows);
+- 0 failures;
+- the time rule (max ≤ 1.2 × budget, median ≤ 1.05 × budget).
+
+A one-sided Wilcoxon test is reported descriptively.
+
+**Honest expectation.** The whole GPU lane moved G-final over the CPU engine by **+0.49% median** overall. A better
+Kumo can add only part of that, mostly on the tables where the lane carries weight. **Passing a +0.5% minimum effect is
+uncertain.** It is better odds than E1, not a likely pass.
+
+## 7. Stop rules
+
+- **Validation:** the 8k-context validation score is not better than the original's by the end of the step budget,
+  or the gain exists only at contexts of 2k or fewer. Stop and report.
+- **Gate A fails.** Stop; v2 stays untouched.
+- **Contact with the test sets.** Any contact with v2 or fresh test tables before their gate voids that gate.
+- **One candidate only.** No second variant is selected using v2.
+
+## 8. Cost and order
+
+| Step | Time |
+|---|---|
+| Pool, licence filter, copy guard, manifest | about half a day of agent work |
+| Training code and smoke run | about 1 day |
+| Training | 1–2 nights per head, GPU, no counted cells running |
+| Gate A | a few hours |
+| Noise floor | about 2 hours |
+| Gate B | about 18 hours |
+| Claim run on the fresh set | after fresh_source_v1 is sealed |
+
+**Order:**
+1. budget_fill_v1 (CPU lanes, waiting for memory);
+2. kumo_ft_v1: pool, code, registration (including gate B's rule), review, owner approval, training, gate A, gate B;
+3. fresh_source_v1 (build alongside, no runs), then the claim run;
+4. E1, later.
+
+## 9. Risks
+
+- **The context shift** (training on short contexts, inference at 8k) is checked by validation at 8k, as a stop rule.
+- **Forgetting** on rare table types: validation is per task type, and the floors apply.
+- **Licence choice:** option (a) may be too small to help; option (b) gives research-only weights.
+- **Odds:** the minimum effect may not be reached (§6).
+
+## 10. Questions for the owner
+
+- **Q1. Training data licence.**
+  - (a) About 92 clear-licence tables, shippable weights.
+  - (b) About 380 including OpenML's "Public" label, research-only weights.
+  - [The reviewer has no objection to (b) under the §2 conditions and recommends (b) for gates A and B, then the
+    shippable retrain tested on the fresh set only. My suggestion is the same. **The owner decides.**]
+- **Q2.** Accept that the fine-tuned model's paper claim waits for the fresh set, with v2 used only as gate B?
+
+## 11. Reviewer objections (2026-11-17) and where each is fixed
+
+| # | Objection | Where |
+|---|---|---|
+| 1 | v2 is a second-use gate only; one candidate, rule registered before training; fresh set = claim set | §0, §5, §7 |
+| 2 | Licences of the training data | §2, §10 Q1 |
+| 3 | End-to-end gate A on validation tables before v2 | §5 |
+| 4 | No reliance on stored results; noise floor; paired, interleaved rerun of the original | §5, §6 |
+| 5 | Non-tied median ≥ +0.5% minimum effect; honest expectation (+0.49% lane effect) | §6 |
+| 6 | Row-hash copy guard; dedup by family; family-level split | §2, §3 |
+| 7 | Random context lengths 256–2,048; validation at 4k and 8k; 8k gain as a stop rule | §4, §7 |
+| 8 | No training beside counted cells | §4 |
+| 9 | Extra weight on the median for MAE; check that the ensemble and calibration still behave | §4 |
+| 10 | Pool manifest, seeds, curves, checkpoint hash, script, freeze record before any gate | §2, §4 |
