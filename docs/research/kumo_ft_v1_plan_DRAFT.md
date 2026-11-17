@@ -26,6 +26,46 @@ where it is fixed. RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED.
   used it"*.
 - Its claim is made on the fresh set.
 
+## 0.1 Owner answers (2026-11-17)
+
+- **Q1: (b).** Research pool first. The weights are research-only under the §2 conditions. The shippable retrain
+  (Q1b undecided) is tested on the fresh set only.
+- **Q2: yes.** The fine-tuned model's claim rests on fresh_source_v1; v2 is gate B only.
+- **Q3: leave OpenML benchmark sets out** of the fine-tuned model's tests. The full pool stays. The frozen engines
+  may still be reported on TabArena and AMLB.
+
+## 0.2 The pool as built (draft manifest, not frozen)
+
+Built by `tools/research/kumo_ft_pool.py build` into `docs/research/kumo_ft_v1_pool.json`; draft sha256 `ec20b16a…`.
+
+**Candidates:** 485 cached datasets with a parquet file, after removing v2's 30. Of these, 156 were dropped:
+
+| Reason | Tables |
+|---|---|
+| Licence not on the allow-list (NC, ND, missing, unlisted) | 92 |
+| Duplicate family or shape | 25 |
+| Smallest class under 20 rows | 16 |
+| Synthetic generator | 6 |
+| Over 500 features, or over 20M cells | 16 |
+| **Copy guard** (43079 Code_Smells_Data_Class shares 74 named columns with v2 test 43078) | **1** |
+
+**Pool: 329 tables.**
+
+| By part | train 260 | validation-select 49 (**17 with 8k rows or more**; at least 8 needed) | gate-A holdout 20 (8 binary / 6 multiclass / 6 regression) |
+|---|---|---|---|
+
+| By licence | public_default 237 | cc_by 47 | cc0_pd 38 | cc_by_sa 4 | dbcl 2 | odbl_sa 1 |
+|---|---|---|---|---|---|---|
+
+- **By task:** 216 classification, 113 regression.
+- **Shippable without share-alike:** 87 of the pooled tables. Rules and dedup removed some of the 98.
+
+**Row-hash guard check.** A renamed, shuffled 40% subsample of v2 test 203 is flagged (76 sampled rows); an unrelated
+pool table is not.
+
+**Limit:** the guard compares 2,000-row samples. A copy of a very large table that keeps less than a few percent of
+its rows can pass. The name, column and shape checks cover those cases.
+
 ## 1. Feasibility (measured 2026-11-17, random data, no benchmark)
 
 **Probe:** `tools/research/kumo_probe.py`. Kumo small has 27.5M float32 parameters. It ran on the GTX 1650 with full
