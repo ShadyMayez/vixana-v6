@@ -5,3 +5,4 @@
 | 2026-11-13 | db0316e research: log v2 disk-gate pause and its fix | 511 | 503 | 8 |
 | 2026-11-14 | 783e5f2 research: cpu_screen_v1 code identity registered (Amendment B) | 720 | 703 | 17 |
 | 2026-11-15 | ff6bf7f Vixana account: sign in on the website and link the command li | 720 | 703 | 17 |
+| 2026-11-17 | adcc06a release 6.1.1: version everywhere, the website's download link | 720 | 703 | 17 |
