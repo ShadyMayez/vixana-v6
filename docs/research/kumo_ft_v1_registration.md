@@ -129,3 +129,54 @@ free memory; none of its cells has run.
 - after training: the trainer's `summary.json` (steps, failures, best step, α, sha256 of best and WiSE weights) and
   `log.jsonl`;
 - the weights' sha added to the model-file audit.
+
+## 9. Reviewer sign-off and amendments (2026-11-17)
+
+**Sign-off.** The reviewer signed off on starting training after verifying four things:
+- the pool sha;
+- that the code at HEAD is byte-identical to 4d28286;
+- the base weight shas;
+- the full training loop.
+
+**Training started** 2026-11-17 under `systemd-run --user --unit=vixana-kumo-ft-v1`:
+- from the detached clean worktree `/home/shady/Vixana-V6-automl/.local-worktrees/kumo-ft-v1` at 4d28286 (clean
+  `tools/`, `backend/` and pool file; pool sha checked again at launch);
+- classification first, then regression, 20,000 steps each;
+- no other GPU job and no counted cell running; budget_fill_v1's launcher is stopped (owner: "Train first"; none of
+  its cells had run);
+- log at `artifacts/research_runs/kumo_ft_v1_train.log` in that worktree.
+
+**The classification run's data event:**
+- 143 training tables; 8 tables with more than 10 classes excluded (6, 184, 201, 307, 1483, 1509, 40499, 46737);
+- 33 validation tables, 11 of them with at least 8k + 512 rows.
+
+**Amendments, binding before the first gate cell:**
+
+1. **Input mismatch, a stated limitation.** Training reads raw OpenML columns:
+   - numerics as floats;
+   - categoricals as codes;
+   - object columns with more than 200 levels dropped;
+   - no date or text expansion.
+
+   G-final feeds Kumo the Vixana-prepared table:
+   - dates expanded;
+   - text features;
+   - numeric text parsed;
+   - the LightGBM-gain column cut.
+
+   §4's "Vixana's prepared table" is corrected to that. The gates test the real inference path, so this is a risk to
+   the gain, not to validity.
+2. **Heads.**
+   - If only one head passes its model-level stop rule, gate A runs the fine-tuned head with the **original** other
+     head, and the claim is labelled by head.
+   - If neither head passes: stop.
+3. **Gate A minimum evidence.** At least 8 of the 20 tasks must be non-tied. Fewer means "undecided", not a pass.
+4. **Same loading path for both arms.** Both gate arms load Kumo through the same mirror-folder code path; the
+   original arm uses a mirror of the original files. The mirror contents' shas and the gate runner's code identity
+   are recorded here before the first gate cell.
+5. **Noise floor reporting.** All ten |run 2 − run 1| values are reported with the floors. The max rule stays as
+   registered.
+
+**Freeze record at the end of training:**
+- `log.jsonl` and `summary.json` of each head are copied to `docs/research/kumo_ft_v1_freeze/`;
+- each head's `summary.json` goes to the reviewer before gate A.
