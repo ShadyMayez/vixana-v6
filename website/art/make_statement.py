@@ -27,6 +27,7 @@ from build_brand import _d, _letter, _poly, tine_v  # noqa: E402  (same geometry
 
 FONT = SITE / "assets" / "fonts" / "archivo-expanded-800.woff2"
 TRACKING = 0.02    # em, as the CSS statement
+REST_SCALE = 0.8   # IXANA at 80% of the V's height
 GAP = 0.15         # slit width at the stroke end, as a share of the stroke's end
 SPLIT = 0.56       # how far into the letter the slits close, as a share of the cap height (the logo: 0.58)
 # per letter: how deep the slits go (shallower where strokes meet: X's cross, A's counter)
@@ -120,13 +121,15 @@ def statement(cap_px: float) -> dict:
     (l1, r1), (l2, r2) = runs(pen.polys, cap - 1.0)
     width, arm = r2 - l1, ((r1 - l1) + (r2 - l2)) / 2
     v = tine_v(width, cap, arm, GAP * arm)
+    # IXANA a little smaller than the V (owner, 2026-11-17), on the same baseline: the V leads the name
+    kr = k * REST_SCALE
     rest = []
-    x = v_adv + track
+    x_px = (v_adv + track) * k
     for ch in "IXANA":
         glyph, adv = _letter(font, ch)
-        rest.append(_d(tined(glyph, cap, CUTS[ch]), k, x * k, cap_px))
-        x += adv + track
-    return {"v": _d(v, k, l1 * k, cap_px), "rest": " ".join(rest), "w": (x - track) * k, "h": cap_px,
+        rest.append(_d(tined(glyph, cap, CUTS[ch]), kr, x_px, cap_px))
+        x_px += (adv + track) * kr
+    return {"v": _d(v, k, l1 * k, cap_px), "rest": " ".join(rest), "w": x_px - track * kr, "h": cap_px,
             "geom": (l1 * k, width * k, arm * k, GAP * arm * k)}
 
 
