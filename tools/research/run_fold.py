@@ -41,7 +41,8 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
                     "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1k": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON",
                     "vixana_next_g": "VIXANA_CORE_V5_7", "vixana_next_cpu": "VIXANA_CORE_V5_7",  # compressed cycle: frozen arms' slot seeds
                     **{s_: "VIXANA_CORE_V5_7" for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la",
-                                                         "vixana_stack_cpu2", "vixana_stack_g2")}}  # stacking cycle
+                                                         "vixana_stack_cpu2", "vixana_stack_g2")},  # stacking cycle
+                    "vixana_fill_cpu": "VIXANA_CORE_V5_7"}  # budget_fill_v1: frozen V5.7.1's slot seeds
 INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" / "python",
                 "autogluon163": REPO / "artifacts" / "venvs" / "autogluon163" / "bin" / "python",
                 **{s: REPO / "artifacts" / "venvs" / s / "bin" / "python" for s in ("flaml270", "flaml280", "h2o", "lightautoml", "mljar")},

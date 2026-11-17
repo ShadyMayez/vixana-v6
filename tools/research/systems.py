@@ -1343,7 +1343,7 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "vixana_next_cpu": lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("next_cpu", b),
     # stacking cycle (stacking_cycle_levers.md): the frozen arms' runners; each arm's levers come from its options block
     **{s_: (lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("best_cpu", b))
-       for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la", "vixana_stack_cpu2")},
+       for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la", "vixana_stack_cpu2", "vixana_fill_cpu")},
     "vixana_stack_g2": lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("best_gpu", b),
     "tuned_rf": run_tuned_rf,
     "flaml": run_flaml,
