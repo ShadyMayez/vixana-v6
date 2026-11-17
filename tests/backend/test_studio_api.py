@@ -60,13 +60,12 @@ def test_core_v5_7_runner_writes_model_notebook_and_registers(tmp_path, monkeypa
             assert (run_dir / name).is_file(), name
         notebook = json.loads((run_dir / "vixana_core_v5_7_setup.ipynb").read_text())
         code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
-        assert any("load_model(" in c for c in code)
-        # the notebook uses only its own folder (no checkout path) and never retrains
-        assert all("/home/" not in c and ".fit(" not in c and "get_engine" not in c for c in code)
-        # it recomputes the reported out-of-fold score from the saved predictions
+        # the notebook rebuilds the model in plain code: it never imports Vixana and uses only its own folder
+        assert all("backend" not in c and "vixana_engines" not in c and "/home/" not in c for c in code)
+        assert any("def prepare(" in c for c in code) and any("def make_models(" in c for c in code)
+        assert any("StratifiedKFold" in c for c in code) and any("vixana_scores(" in c for c in code)
         oof = pd.read_csv(run_dir / "oof_predictions.csv", dtype={"target": str})
         assert {"row", "target", "prediction", "prob_buy", "prob_skip"} <= set(oof.columns)
-        assert any("vixana_scores(" in c for c in code)
         saved = json.loads((run_dir / "core_v5_7_summary.json").read_text())
         assert saved["target_col"] == "label" and saved["dataset"] == "shop.csv"
         model_id = state["registry_model_id"]

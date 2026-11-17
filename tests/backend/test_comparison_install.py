@@ -84,3 +84,32 @@ def test_cli_compare_parser():
     assert run.normalize_systems("h2o, flaml270") == ["h2o", "flaml270"]
     with pytest.raises(ValueError):
         run.normalize_systems("autosklearn")
+
+
+def test_plain_notebook_renders_estimators_as_code():
+    """The results notebook writes fitted models as constructor code with only their non-default settings."""
+    from lightgbm import LGBMClassifier
+    from sklearn.compose import make_column_selector, make_column_transformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+
+    from backend.automl.plain_notebook import Unrenderable, render
+
+    imports: set[str] = set()
+    code = render(LGBMClassifier(n_estimators=3000, learning_rate=0.05, verbose=-1), imports)
+    assert eval(code, {"LGBMClassifier": LGBMClassifier}).get_params() == \
+        LGBMClassifier(n_estimators=3000, learning_rate=0.05, verbose=-1).get_params()
+    assert "from lightgbm import LGBMClassifier" in imports and "num_leaves" not in code
+    pipe = make_pipeline(make_column_transformer((SimpleImputer(strategy="median"),
+                                                  make_column_selector(dtype_include="number"))),
+                         LogisticRegression(max_iter=2000))
+    imports = set()
+    code = render(pipe, imports)
+    assert "missing_values" not in code and "make_column_selector(dtype_include='number')" in code
+    ns: dict = {}
+    exec("\n".join(sorted(imports)), ns)
+    rebuilt = eval(code, ns)
+    assert repr(rebuilt.steps[-1][1]) == "LogisticRegression(max_iter=2000)"
+    with pytest.raises(Unrenderable):
+        render(lambda x: x, set())

@@ -111,9 +111,11 @@ export function Docs() {
             <p>Notebooks are Python next to your experiments: load a table, inspect a trained model, try an idea. They are
               standard <code>.ipynb</code> files.</p>
             <p>Every experiment also writes a results notebook, found under <em>From experiments</em> or in the experiment's
-              <em>Outputs</em>. It loads the model the experiment trained, predicts with it, and recomputes the scores the
-              experiment reported, using only scikit-learn. Press <em>Run all</em>: the last cell shows the same numbers, with
-              a check that they match.</p>
+              <em>Outputs</em>. It starts with what Vixana found, then redoes the work in ordinary code without Vixana: the
+              same data preparation in pandas, the chosen models with their exact settings in scikit-learn, LightGBM,
+              CatBoost or XGBoost, and a five-fold cross-validated evaluation. Press <em>Run all</em>: it shows its own
+              score next to Vixana's, with the difference. Members it cannot write as plain code (Vixana's own neural
+              network, the pretrained TabICL model) are listed and left out.</p>
           </section>
 
           <section id="cli">

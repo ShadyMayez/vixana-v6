@@ -7,8 +7,9 @@ Like an Autopilot job, a finished run leaves in its output folder:
 - ``leaderboard.json`` / ``leaderboard.csv`` — every candidate with its CV score and ensemble weight;
 - ``metrics.json`` — out-of-fold metrics (and test metrics when a test file was given);
 - ``oof_predictions.csv`` — every training row's out-of-fold prediction (from models that never saw the row);
-- ``vixana_core_v5_7_setup.ipynb`` — the results notebook: it loads the trained model from this folder, predicts
-  with it, and recomputes the reported scores with scikit-learn alone, so Run all ends on the same numbers.
+- ``vixana_core_v5_7_setup.ipynb`` — the results notebook: Vixana's results, then the same preparation and models
+  rebuilt in plain pandas / scikit-learn / LightGBM / CatBoost code (``plain_notebook.py``), cross-validated, with its
+  score next to Vixana's. It never imports Vixana.
 """
 
 from __future__ import annotations
@@ -177,10 +178,16 @@ def _score_code(task_type: str, classes: list[str]) -> str:
 def write_setup_notebook(run_dir: Path, model: Any, *, dataset_path: Path, target_col: str,
                          run_id: str, metrics: dict[str, Any], comparison: dict[str, Any] | None = None,
                          test_path: Path | None = None, oof_written: bool = False) -> Path:
-    """The results notebook. It uses only this folder: the trained model, the data and the saved predictions; it
-    never retrains. Run all ends on the scores Vixana reported, recomputed here, with a check that they match."""
+    """The results notebook: Vixana's results, then a plain-code rebuild that never imports Vixana.
+
+    It shows what Vixana reported, then redoes the work the way any ML engineer would: the same data preparation in
+    pandas, the blend's members with their exact hyperparameters (read from the fitted models), five-fold
+    cross-validation with scikit-learn, LightGBM, CatBoost and XGBoost, and its own scores next to Vixana's with the
+    difference (owner, 2026-11-17: "close is fine, show the gap")."""
     import nbformat
     from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
+
+    from .plain_notebook import build
 
     summary = model.summary()
     engine = summary.get("engine", "cpu")
@@ -191,8 +198,6 @@ def write_setup_notebook(run_dir: Path, model: Any, *, dataset_path: Path, targe
         routes, options_key = frozen_routes(), "vixana_core_v5_7_1"
     system = summary["system"]
     regression = model.task_type == "REGRESSION"
-    classes = [str(c) for c in model.class_order]
-    board = [r for r in model.leaderboard() if r["status"] == "COMPLETED"]
     oof = metrics.get("oof", {})
     test = metrics.get("test") or {}
     primary = model.metric_id
@@ -200,119 +205,66 @@ def write_setup_notebook(run_dir: Path, model: Any, *, dataset_path: Path, targe
     lower_better = primary not in ("roc_auc", "accuracy", "balanced_accuracy", "r2", "f1", "f1_macro")
     route_key = "regression" if regression else "classification"
     prep_options = {**routes.get("prep", {}), **(routes.get("prep_regression", {}) if regression else {})}
-    data_file = _relative(dataset_path, run_dir)
     task = {"REGRESSION": "regression", "BINARY": "binary classification"}.get(model.task_type, "multiclass classification")
+    board = [r for r in model.leaderboard() if r["status"] == "COMPLETED"]
+    plain, facts = build(model, target_col=target_col, data_file=_relative(dataset_path, run_dir),
+                         test_file=_relative(test_path, run_dir) if test and test_path is not None else None,
+                         reported=metrics, seed=int(summary["seed"]), threads=int(summary.get("threads") or 2))
+    libraries = sorted({m["family"] for m in facts["kept"]})
 
     cells = [
         new_markdown_cell(
             f"# {system}: results\n\n"
             f"Vixana trained a model to predict **`{target_col}`** from `{dataset_path.name}` "
-            f"({task}, judged by **{primary}**). This notebook uses only what is in this folder: it loads the model "
-            "Vixana kept, predicts with it, and recomputes the scores Vixana reported, so **Run all** ends on the same "
-            "numbers.\n\n"
-            f"- Engine: {system} ({'GPU' if engine == 'gpu' else 'CPU'}), time budget {budget:.0f} s, seed {summary['seed']}\n"
+            f"({task}, judged by **{primary}**, " + ("lower is better" if lower_better else "higher is better") + ").\n\n"
+            "This notebook has two parts. First, what Vixana found. Then the same work redone in ordinary code, the way "
+            "any ML engineer would write it: the data preparation in pandas, the chosen models with their exact "
+            "settings, and a cross-validated evaluation with scikit-learn" + "".join(
+                f", {n}" for n in ("LightGBM", "CatBoost", "XGBoost")
+                if n.lower() in libraries) + ". It does not use Vixana, so you can check the result and reuse the "
+            "models anywhere.\n\n"
+            f"- Engine: {system} ({'GPU' if engine == 'gpu' else 'CPU'}), time budget {budget:.0f} s "
+            f"(used {summary.get('fit_seconds') or 0:.0f} s), seed {summary['seed']}\n"
             f"- Run: `{run_id}`"),
         new_markdown_cell(
-            "## Scores Vixana reported\n\n"
+            "## 1. What Vixana found\n\n"
             "**Out-of-fold**: every training row was predicted by models that never trained on it."
             + (" **Test**: the separate test file." if test else "") + "\n\n"
             + _markdown_table([{"metric": k, "out_of_fold": v, **({"test": test.get(k)} if test else {})}
                                for k, v in oof.items() if k not in ("rows_scored", "rows_unseen_class")],
-                              ["metric", "out_of_fold"] + (["test"] if test else []))),
-        new_markdown_cell("## 1. Load the trained model"),
-        new_code_cell(
-            "from pathlib import Path\n"
-            "import json\n"
-            "import pandas as pd\n"
-            "from backend.automl.vixana_engines import load_model\n\n"
-            "RUN_DIR = Path.cwd()  # this notebook's folder: the experiment's output folder\n"
-            f"model = load_model(RUN_DIR / {MODEL_FILE.as_posix()!r})\n"
-            "reported = json.loads((RUN_DIR / 'metrics.json').read_text())\n"
-            "print(model.summary()['system'], '|', len(model.leaderboard()), 'candidates')"),
-        new_markdown_cell("The models that finished, best first. The final model is the weighted blend of the ones with an "
-                          f"ensemble weight above zero (CV score = {primary}, "
-                          + ("lower is better)." if lower_better else "higher is better).")),
-        new_code_cell("board = pd.DataFrame([r for r in model.leaderboard() if r['status'] == 'COMPLETED'])\n"
-                      "board[['model', 'cv_score', 'ensemble_weight', 'seconds']]"),
-        new_markdown_cell("## 2. Predict\n\nThe model takes rows with the same columns as the training table "
-                          f"(without `{target_col}`). Here, the first ten training rows:"),
-        new_code_cell(
-            f"data = pd.read_csv(RUN_DIR / {data_file!r})\n"
-            f"X = data.drop(columns=[{target_col!r}])\n"
-            f"pd.DataFrame({{'{target_col}': data[{target_col!r}].head(10), 'prediction': model.predict(X.head(10))}})"),
-    ]
-    if not regression:
-        cells.append(new_code_cell(
-            f"pd.DataFrame(model.predict_proba(X.head(5)), columns={classes!r}).round(4)  # class probabilities"))
-    cells.append(new_markdown_cell(
-        "## 3. Check the reported scores\n\n"
-        "The same scoring Vixana uses, written with scikit-learn only."))
-    cells.append(new_code_cell(_score_code(model.task_type, classes)))
-    checks: list[str] = []
-    if oof_written:
-        cells.append(new_markdown_cell(
-            "**Out-of-fold.** `oof_predictions.csv` holds each training row's prediction from the models that did not "
-            "see it, saved when the run finished."))
-        if regression:
-            cells.append(new_code_cell(
-                f"oof = pd.read_csv(RUN_DIR / {OOF_FILE!r})\n"
-                "oof_scores = vixana_scores(oof['target'], oof['prediction'])\n"
-                "oof_scores"))
-        else:
-            cells.append(new_code_cell(
-                f"oof = pd.read_csv(RUN_DIR / {OOF_FILE!r}, dtype={{'target': str}})\n"
-                "oof_scores = vixana_scores(oof['target'], oof[[f'prob_{c}' for c in CLASSES]].to_numpy())\n"
-                "oof_scores"))
-        checks.append("('out-of-fold', oof_scores, reported['oof'])")
-    if test and test_path is not None:
-        test_file = _relative(test_path, run_dir)
-        labels = ("t = t.astype(float)" if regression else
-                  "t = t.map(lambda v: str(int(v)) if isinstance(v, float) and float(v).is_integer() else str(v))")
-        cells.append(new_markdown_cell(f"**Test.** The model predicts the test file `{test_path.name}` now."))
-        cells.append(new_code_cell(
-            f"test = pd.read_csv(RUN_DIR / {test_file!r})\n"
-            f"test = test[test[{target_col!r}].notna()].reset_index(drop=True)\n"
-            f"t = test[{target_col!r}]\n{labels}\n"
-            f"X_test = test.drop(columns=[{target_col!r}])\n"
-            + ("test_scores = vixana_scores(t, model.predict(X_test))\n" if regression else
-               "test_scores = vixana_scores(t, model.predict_proba(X_test))\n")
-            + "test_scores"))
-        checks.append("('test', test_scores, reported['test'])")
-    if checks:
-        cells.append(new_markdown_cell("### Same numbers as Vixana reported?"))
-        cells.append(new_code_cell(
-            "rows = []\n"
-            f"for kind, mine, theirs in [{', '.join(checks)}]:\n"
-            "    for metric, value in mine.items():\n"
-            "        if metric in theirs:\n"
-            "            rows.append({'scores': kind, 'metric': metric, 'recomputed': value, 'reported': theirs[metric],\n"
-            "                         'same': abs(float(value) - float(theirs[metric])) < 1e-9})\n"
-            "check = pd.DataFrame(rows)\n"
-            f"headline = check[check.metric == {primary!r}].iloc[0]\n"
-            "print(f\"{headline.metric} ({headline.scores}) = {headline.recomputed:.6f}; Vixana reported \"\n"
-            "      f\"{headline.reported:.6f}: {'same' if check.same.all() else 'DIFFERENT'}\")\n"
-            "check"))
-    else:
-        cells.append(new_markdown_cell("This run was saved without its out-of-fold predictions (a model from before "
-                                       "Vixana 6.2), so its scores cannot be recomputed here."))
-    cells += [
+                              ["metric", "out_of_fold"] + (["test"] if test else []))
+            + "\n\n**Models that finished**, best first (CV score = " + primary + "; the final model blends the ones "
+            "with a weight above zero):\n\n"
+            + _markdown_table([{"model": r["model"], "cv_score": r["cv_score"], "blend weight": r["ensemble_weight"],
+                                "seconds": r["seconds"]} for r in board[:15]],
+                              ["model", "cv_score", "blend weight", "seconds"])),
         *([new_markdown_cell(_comparison_markdown(comparison))] if comparison else []),
-        new_markdown_cell("## How Vixana built it\n\n"
-                          f"- Route: `{summary['route']}` ({summary['core_identity']})\n"
-                          f"- Frozen settings: `{summary['freeze_record']}` (options key `{options_key}`)\n\n"
-                          "### Table preparation (fitted on the training rows only)\n\n```json\n"
-                          + json.dumps(prep_options, indent=1) + "\n```\n\nWhat it did on this dataset:\n\n```json\n"
-                          + json.dumps(summary["prep_report"], indent=1) + "\n```\n\n"
-                          f"### Core options (`{route_key}` route, frozen)\n\n```json\n"
-                          + json.dumps({**routes[route_key], **routes.get("gpu", {})}, indent=1) + "\n```\n\n"
-                          + _guard_markdown(summary) + "### Core notes\n\n"
-                          + "\n".join(f"- {n}" for n in summary["notes"])
-                          + f"\n\n*{EXECUTION_CLASS}: research build; no production claim.*"),
+        new_markdown_cell("## 2. Load the data\n\nThe training table, the target, and the scores Vixana reported "
+                          "(`metrics.json` in this folder)."),
     ]
+    for kind, source in plain:
+        cells.append(new_code_cell(source) if kind == "code" else new_markdown_cell(source))
+    cells.append(new_markdown_cell(
+        "## About the difference\n\n"
+        "Small differences are expected: Vixana uses its own fold splits and repeats, refits, and blend members this "
+        "notebook leaves out (listed in section 4). The trained Vixana model itself is in "
+        f"`{MODEL_FILE.as_posix()}` for the Vixana app and command line.\n\n"
+        "### Vixana's settings for this run\n\n"
+        f"- Route: `{summary['route']}` ({summary['core_identity']})\n"
+        f"- Frozen settings: `{summary['freeze_record']}` (options key `{options_key}`)\n\n"
+        "Table preparation options:\n\n```json\n" + json.dumps(prep_options, indent=1) + "\n```\n\n"
+        "What the preparation did on this dataset:\n\n```json\n"
+        + json.dumps(summary["prep_report"], indent=1) + "\n```\n\n"
+        f"Core options (`{route_key}` route, frozen):\n\n```json\n"
+        + json.dumps({**routes[route_key], **routes.get("gpu", {})}, indent=1) + "\n```\n\n"
+        + _guard_markdown(summary) + "### Core notes\n\n"
+        + "\n".join(f"- {n}" for n in summary["notes"])
+        + f"\n\n*{EXECUTION_CLASS}: research build; no production claim.*"))
     nb = new_notebook(cells=cells, metadata={
         "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
         "vixana": {"run_id": run_id, "execution_class": EXECUTION_CLASS, "freeze_record": summary["freeze_record"],
-                   "engine": engine},
+                   "engine": engine, "plain_members": [m["name"] for m in facts["kept"]],
+                   "left_out": [m["name"] for m in facts["left"]]},
     })
     path = run_dir / NOTEBOOK_NAME
     nbformat.write(nb, str(path))
