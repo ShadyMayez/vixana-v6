@@ -114,7 +114,15 @@ measured 2026-11-17 in the pool (tables with a parquet file, v2 excluded):
 
 - **Shippable pool (a): 103 tables.** The earlier figures were wrong: the hand count of 92 missed spellings, and the
   regex count of 107 let in ND tables.
-- **NC and ND are excluded.** SA is allowed, stated the same way as in fresh_source_v1.
+- **NC and ND are excluded.**
+- **Share-alike: an open legal question, decided by the owner (Q1b).** In fresh_source_v1 only manifests and scripts
+  ship, so share-alike is harmless there. **Here the trained weights ship.** Whether model weights are an "adaptation"
+  of CC BY-SA or ODbL data is legally unsettled, and those licences could require the weights to carry the same
+  terms. The 5 share-alike tables (4 CC BY-SA, plus the 1 'ODbL + DbCL' table) are therefore:
+  - **(i) excluded from the shippable pool and kept research-only: 98 tables remain** (the reviewer's
+    recommendation); or
+  - **(ii) kept in the shippable pool: 103 tables,** accepting that risk.
+  - DbCL alone has no share-alike term, so its 2 tables stay shippable either way.
 - **Any raw string not in this table** is unclassified and excluded until it is added by an amendment before the
   freeze.
 - **The pool manifest stores, for every table,** the raw licence string next to its class.
@@ -298,7 +306,8 @@ uncertain.** It is better odds than E1, not a likely pass.
 ## 10. Questions for the owner
 
 - **Q1. Training data licence.**
-  - (a) 103 allow-listed tables, shippable weights.
+  - (a) Allow-listed tables, shippable weights. **Q1b:** without the share-alike tables (98, recommended) or with
+    them (103, legal risk).
   - (b) About 380 including OpenML's "Public" label, research-only weights.
   - [The reviewer has no objection to (b) under the §2 conditions and recommends (b) for gates A and B, then the
     shippable retrain tested on the fresh set only. My suggestion is the same. **The owner decides.**]
