@@ -36,26 +36,68 @@
   48184
  ],
  "counts": {
-  "train": 260,
-  "validation_select": 49,
+  "train": 242,
+  "validation_select": 46,
   "gate_a_holdout": 20,
-  "pool": 329,
-  "dropped": 156,
-  "validation_select_8k_rows": 17,
-  "shippable_no_sa": 87,
+  "pool": 308,
+  "dropped": 177,
+  "validation_select_8k_rows": 15,
+  "shippable_no_sa": 84,
   "by_licence": {
-   "cc0_pd": 38,
-   "cc_by": 47,
-   "cc_by_sa": 4,
+   "cc0_pd": 37,
+   "cc_by": 45,
+   "cc_by_sa": 3,
    "dbcl": 2,
    "odbl_sa": 1,
-   "public_default": 237
+   "public_default": 220
   },
   "by_task": {
-   "classification": 216,
-   "regression": 113
+   "classification": 198,
+   "regression": 110
+  },
+  "by_part": {
+   "train": {
+    "kind": {
+     "binary": 90,
+     "multiclass": 61,
+     "regression": 91
+    },
+    "rows": {
+     "<1k": 56,
+     "1k-4k": 64,
+     "4k-8k": 31,
+     ">=8k": 91
+    }
+   },
+   "validation_select": {
+    "kind": {
+     "binary": 18,
+     "multiclass": 15,
+     "regression": 13
+    },
+    "rows": {
+     "<1k": 13,
+     "1k-4k": 12,
+     "4k-8k": 6,
+     ">=8k": 15
+    }
+   },
+   "gate_a_holdout": {
+    "kind": {
+     "binary": 8,
+     "multiclass": 6,
+     "regression": 6
+    },
+    "rows": {
+     "<1k": 2,
+     "1k-4k": 8,
+     "4k-8k": 6,
+     ">=8k": 4
+    }
+   }
   }
  },
+ "gate_rule": "8/6/6 by type, <=100k rows, <=500 features; seeded order; passes: >=4k rows until 5, >=1k until 12, any",
  "entries": [
   {
    "did": 3,
@@ -69,6 +111,8 @@
    "columns": 37,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9567,
    "file_sha256": "f1fcae85ccef273e8c7b4c98dd61ef80041a13da865d60a09ba5da3905633d20"
   },
   {
@@ -83,6 +127,8 @@
    "columns": 17,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8989,
    "file_sha256": "8333f0264359c5d8a83a2ec3a9b230d429c202267b66f40102cd1cf9c9b84b08"
   },
   {
@@ -97,6 +143,8 @@
    "columns": 5,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5289,
    "file_sha256": "ff6000f4086ffc8540a891c2eecd5692080c85226e30f5aa6e54ed6d7905ea2c"
   },
   {
@@ -111,6 +159,8 @@
    "columns": 217,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9665,
    "file_sha256": "13d4c14a2e2ca20c39204696617737a80fe085e1acea543b801d125f8689a490"
   },
   {
@@ -124,7 +174,9 @@
    "rows": 2000,
    "columns": 77,
    "target": "class",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.8325,
    "file_sha256": "e3034c769342d369736dea8cebb5165db93fc92669073503996ce30ac147a1e0"
   },
   {
@@ -139,6 +191,8 @@
    "columns": 10,
    "target": "Class",
    "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.9433,
    "file_sha256": "4ec569c70d5e3beb79245c480571603b0bc2ee177dcb589ffc7fa2e733fa649e"
   },
   {
@@ -152,7 +206,9 @@
    "rows": 2000,
    "columns": 65,
    "target": "class",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.9545,
    "file_sha256": "a6b19eb064154ffa15ea1a20f3f64f843c8edf8d44fb2ae931fa8ddfa6aabf37"
   },
   {
@@ -167,6 +223,8 @@
    "columns": 7,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.6936,
    "file_sha256": "9b2383850f9b976dfd1db58a3bf469972c2955d035b9eeffb8388cfd10b4d578"
   },
   {
@@ -181,6 +239,8 @@
    "columns": 48,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7851,
    "file_sha256": "735f2c82caeca741b6953bddbd0f3afc98a38a0fe3482fa96beff7563d959b52"
   },
   {
@@ -195,21 +255,9 @@
    "columns": 10,
    "target": "Contraceptive_method_used",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4938,
    "file_sha256": "e27aa2f656cddac85adabdc4d2d4398656b9d499b4efce447640b15549cd5640"
-  },
-  {
-   "did": 24,
-   "name": "mushroom",
-   "version": "1",
-   "family": "mushroom",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 8124,
-   "columns": 23,
-   "target": "class",
-   "part": "train",
-   "file_sha256": "fcec88801f0566ce423e12d0d902b559bc8da96ef035b915170b2509cc5b189f"
   },
   {
    "did": 25,
@@ -222,7 +270,9 @@
    "rows": 368,
    "columns": 28,
    "target": "surgical_lesion",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8442,
    "file_sha256": "2963e7e90c165dd46dd56de6d6009e4d256050ac82674e69f6a2379092d98f80"
   },
   {
@@ -237,6 +287,8 @@
    "columns": 65,
    "target": "class",
    "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.9812,
    "file_sha256": "6670237fe31e17afe557e08ba747f09dff60d2b827aa1ffd9f37ebf0069a3be6"
   },
   {
@@ -250,7 +302,9 @@
    "rows": 690,
    "columns": 16,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.8387,
    "file_sha256": "8bff33cb729a53ce1f3f8095b84b79a4a14efea4feb0bca4e17099b460ca12a9"
   },
   {
@@ -265,6 +319,8 @@
    "columns": 11,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8021,
    "file_sha256": "e5ab93e18918ad73e5cee057ff953e5045a45308812ed8c15e3e70e8967ec012"
   },
   {
@@ -279,6 +335,8 @@
    "columns": 21,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6795,
    "file_sha256": "5855869a10f25163c983e29b48bd11d5c3b2bddebe53cd305573083d23c8078f"
   },
   {
@@ -293,6 +351,8 @@
    "columns": 17,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9847,
    "file_sha256": "8b8caf4bccf4d02594f941129e477f0fcc97c8802bdc7778afc062c698a74608"
   },
   {
@@ -307,6 +367,8 @@
    "columns": 35,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9563,
    "file_sha256": "4e48377df514202deb5e5b7348a0685936e5d8a3d5f0d8e25bc6da5d0401fc8a"
   },
   {
@@ -321,6 +383,8 @@
    "columns": 9,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7064,
    "file_sha256": "4afd14f6318d2954a00fbd58ebe8427b73aa6b7ef9a1aac1ec1b88372b4a5cef"
   },
   {
@@ -335,6 +399,8 @@
    "columns": 30,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9125,
    "file_sha256": "be1206080af1fcccb5851ce31b9aab27c8e38631be6458a4e302301a6384158d"
   },
   {
@@ -349,6 +415,8 @@
    "columns": 4,
    "target": "Survival_status",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5928,
    "file_sha256": "0c54ab5966a492c442049521a5cebe8613da617f14852a8d7e01806859e57695"
   },
   {
@@ -363,6 +431,8 @@
    "columns": 58,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9311,
    "file_sha256": "29278bca8c20ebcef7ce5e7e52f56ad18c5753fe5ec8355e981071ba139bfa54"
   },
   {
@@ -377,6 +447,8 @@
    "columns": 62,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9227,
    "file_sha256": "d8648d8a09ef1116872ff274e9caaf4d3d2f15389a18a3a28432326d618356ba"
   },
   {
@@ -391,6 +463,8 @@
    "columns": 10,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8741,
    "file_sha256": "a9f22be92a8643e27a252d909f965a29e96b6cd3b364a202a9d7175c08fdb293"
   },
   {
@@ -404,7 +478,9 @@
    "rows": 846,
    "columns": 19,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7837,
    "file_sha256": "240c7d30b152b614a514e07303e86d502486230e69aef60efcf52d4fa9e4ed65"
   },
   {
@@ -418,7 +494,9 @@
    "rows": 5000,
    "columns": 41,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.8503,
    "file_sha256": "edbf4f2e7c6d04f7b14e34496f4d94ffb4826db6a364570176eb4c91bfac652e"
   },
   {
@@ -433,6 +511,8 @@
    "columns": 9,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8356,
    "file_sha256": "b51cffb5e05c5d0849af5156b4ca3a3cab8d837008f0723f7b136bd162c25c79"
   },
   {
@@ -447,6 +527,8 @@
    "columns": 55,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4616,
    "file_sha256": "83bb362917e1d507093722c14c07069bf4550b3ebd97838119ab420a13c9fbd2"
   },
   {
@@ -461,6 +543,8 @@
    "columns": 37,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8862,
    "file_sha256": "ec067ed842eab703200e3531fb5a490c081e656c13837a7bfbfa828bc7e34e17"
   },
   {
@@ -475,6 +559,8 @@
    "columns": 7,
    "target": "game",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5712,
    "file_sha256": "fae34291e25853f7c71fa008ec68a6c5d0dcee135ce7a3ac587fb9b033965731"
   },
   {
@@ -488,7 +574,9 @@
    "rows": 1340,
    "columns": 18,
    "target": "Hall_of_Fame",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.616,
    "file_sha256": "b9f3472279e7b96f05d0234d342bf531aba5cc06ab26d0c23bb14cbeddf81546"
   },
   {
@@ -502,7 +590,9 @@
    "rows": 736,
    "columns": 20,
    "target": "Utility",
-   "part": "gate_a_holdout",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.4471,
    "file_sha256": "40d70a65201f73b1000552323048c7a80816693a4f8cdde66c2ce3971d80a8b8"
   },
   {
@@ -516,7 +606,9 @@
    "rows": 125,
    "columns": 5,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": -0.0772,
    "file_sha256": "bf469a5aee7e2415c72c67021b952f99f21053de01f71b870dec5f8e064c90e0"
   },
   {
@@ -530,7 +622,9 @@
    "rows": 15000,
    "columns": 49,
    "target": "foo",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4186,
    "file_sha256": "5d323b7fcb5f310c59334daca8b7ccbc7596523bc2b9e35871bf9ed84085468c"
   },
   {
@@ -544,7 +638,9 @@
    "rows": 16599,
    "columns": 19,
    "target": "Goal",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.8534,
    "file_sha256": "27f6f0f99fa9248d45ec0b916ac402ff4cc98569712f292402ac121f5ca30066"
   },
   {
@@ -559,6 +655,8 @@
    "columns": 9,
    "target": "price",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6198,
    "file_sha256": "acb69cb9763da20ade71f9457ca699f0dcb8f6f05484f242301290062911fda7"
   },
   {
@@ -573,6 +671,8 @@
    "columns": 13,
    "target": "usr",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9723,
    "file_sha256": "2adebaee9860963e21501ddf560c6bda1673e6d3dba02bdde63eb8e8422c3a7c"
   },
   {
@@ -587,6 +687,8 @@
    "columns": 7,
    "target": "class",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6768,
    "file_sha256": "586eed74168a82163e3eb3ab142d7c51e5d92b5dc56bd567d5939c8c87f360d9"
   },
   {
@@ -600,7 +702,9 @@
    "rows": 990,
    "columns": 13,
    "target": "Class",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5818,
    "file_sha256": "4bc383f7d2cdcb9f53ee53e88783e63d9e7b83b65a5c34d32276354065f85ebe"
   },
   {
@@ -614,7 +718,9 @@
    "rows": 11183,
    "columns": 7,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.7479,
    "file_sha256": "ece9c88d96ce7d6db14dacdc68df42cd5009b2ac57df4ffa773c53b0cfa71def"
   },
   {
@@ -628,22 +734,26 @@
    "rows": 2407,
    "columns": 300,
    "target": "Urban",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9626,
    "file_sha256": "7d15413e6c1f60ef772d06750915d28d6a73fcaad43f351e20b576eb14936d2c"
   },
   {
-   "did": 333,
-   "name": "monks-problems-1",
+   "did": 334,
+   "name": "monks-problems-2",
    "version": "1",
    "family": "monksproblems",
    "licence_raw": "Public",
    "licence_class": "public_default",
    "task": "classification",
-   "rows": 556,
+   "rows": 601,
    "columns": 7,
    "target": "class",
-   "part": "train",
-   "file_sha256": "ff426d7c77270812f19bb4fbf3c6e4b40db1ceeffe1c59aecfd03d234364453b"
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.8639,
+   "file_sha256": "4e97d7b0dec7390d482f171baed355a75c4898416bde0f3c0dae852b588b4070"
   },
   {
    "did": 373,
@@ -657,6 +767,8 @@
    "columns": 3,
    "target": "user",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.3791,
    "file_sha256": "93c72fb1d162295f6858d93579ba5f4f8b6e657ff4458d750ceace4c66906aa0"
   },
   {
@@ -671,6 +783,8 @@
    "columns": 61,
    "target": "movedin",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4946,
    "file_sha256": "7aa213bbe266a6bf4c438b8426a95e64dc06c6d57934a9d13e92658cd2d6a211"
   },
   {
@@ -684,7 +798,9 @@
    "rows": 7485,
    "columns": 61,
    "target": "movedin",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4262,
    "file_sha256": "9745a9a9b4a49aba0a08520fb6d585c047bbe2681126edf63eda35d3069a4f5c"
   },
   {
@@ -699,6 +815,8 @@
    "columns": 203,
    "target": "oz203",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -4.5516,
    "file_sha256": "1b7c45d8878d2c149a7b216ab4ca2f7c55ffa320b037cbe26594378c3da4723c"
   },
   {
@@ -713,6 +831,8 @@
    "columns": 252,
    "target": "oz252",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.0502,
    "file_sha256": "8377af7b6769984ba885b160878893cb4a788db6cd1b37f1b0e2ea4b9fdbc29f"
   },
   {
@@ -727,6 +847,8 @@
    "columns": 267,
    "target": "oz267",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.0089,
    "file_sha256": "dbfd717e9eb8dbda900654b212624cf8e07b88c46f6e52bd17598fa82915d8c3"
   },
   {
@@ -741,6 +863,8 @@
    "columns": 33,
    "target": "oz33",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.1017,
    "file_sha256": "f9c9313c723196475ae7bee3deca149bd6c56bc206dfe1ab607e843529925ea7"
   },
   {
@@ -755,6 +879,8 @@
    "columns": 6,
    "target": "Leaving_Certificate",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.991,
    "file_sha256": "eb9fbcc3d028ec59785694bbbb64b6155f62f96843f2dd3380532fbbc2b46261"
   },
   {
@@ -769,6 +895,8 @@
    "columns": 71,
    "target": "Author",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9502,
    "file_sha256": "253fe3ef7808becbafeecd5d8279f44d73bd6d1d037ff76e65c0ed30e0a52006"
   },
   {
@@ -782,7 +910,9 @@
    "rows": 180,
    "columns": 33,
    "target": "col_33",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5529,
    "file_sha256": "bc882bca7b602299486356f3f784b98eba1be392026dad5ec321b938b7b6ddd0"
   },
   {
@@ -796,7 +926,9 @@
    "rows": 797,
    "columns": 5,
    "target": "Prevention",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.2027,
    "file_sha256": "e0202b33dad1fb0463b77327f08332afe35596a108918488a945c91ae54be70e"
   },
   {
@@ -811,6 +943,8 @@
    "columns": 10,
    "target": "Home/Away",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5614,
    "file_sha256": "ef7aa80cb4c747ed93777cab1b23ee7ed3d25dde3e0de39c215612f8f797ab07"
   },
   {
@@ -825,6 +959,8 @@
    "columns": 4,
    "target": "cells_percentage",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.4435,
    "file_sha256": "8de8918adcb09addeb02c24b53d281d6f4a19a609623f110106ddb6e415b3ab5"
   },
   {
@@ -839,6 +975,8 @@
    "columns": 15,
    "target": "MAL",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7849,
    "file_sha256": "4f62ef8691d7b711f24e260949251a5ca2d3a91f894f56f705a101b1941678d8"
   },
   {
@@ -853,6 +991,8 @@
    "columns": 125,
    "target": "fat",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9633,
    "file_sha256": "ff28e1ace12b5b7c4457c5a47b90c0414c09c0b6059df67b97081f3a8d6282fc"
   },
   {
@@ -867,6 +1007,8 @@
    "columns": 10,
    "target": "Economics",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.0347,
    "file_sha256": "e1a7b760a9c30f5b9779d7ea1bbfc6c462f5482379af2e49069af2a54bb69943"
   },
   {
@@ -881,6 +1023,8 @@
    "columns": 14,
    "target": "MEDV",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.617,
    "file_sha256": "04de31f1d874691e383f155d202a486a79b5146ed4f9c92a841a38257e45f3b6"
   },
   {
@@ -895,6 +1039,8 @@
    "columns": 11,
    "target": "CL",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -3.2127,
    "file_sha256": "beaf02fc646bfc098df3c8b42e41d8e675162cd1b64022e5f95ceb41454d4539"
   },
   {
@@ -909,6 +1055,8 @@
    "columns": 7,
    "target": "strike_volume",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.5301,
    "file_sha256": "355341164ff0f32f2795ad3d48b46fbedc1c747469cdf05ec68027a47e51cef5"
   },
   {
@@ -923,6 +1071,8 @@
    "columns": 33,
    "target": "rej",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.529,
    "file_sha256": "c384752d593be963e28e8cd8affa54426d28274afdc5d4120d27e1e0f2c3ac9d"
   },
   {
@@ -937,6 +1087,8 @@
    "columns": 15,
    "target": "class",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9483,
    "file_sha256": "c113655a1201785bb8416fc20a0bffc7f51befb6251335c96f780f1217d751ab"
   },
   {
@@ -951,6 +1103,8 @@
    "columns": 11,
    "target": "Y",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9363,
    "file_sha256": "69a159d9597e54a97bfc863fb813bce32c34bc2259e029c94d8b5eadbc223bbd"
   },
   {
@@ -965,6 +1119,8 @@
    "columns": 9,
    "target": "rej",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9568,
    "file_sha256": "7add543651848a5c00a7f1f2ef43af8f072988be505bad8a2c40900d684213ab"
   },
   {
@@ -979,6 +1135,8 @@
    "columns": 17,
    "target": "price",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6106,
    "file_sha256": "777ed53ab24d5a5d2e0c5a7779207218529f1a24f95a988c53b4423c5c88b9c3"
   },
   {
@@ -993,6 +1151,8 @@
    "columns": 4,
    "target": "Income",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.3896,
    "file_sha256": "6122041c4dbe3d78fd128e67f0c7f21ee1ee05fdefce7aa68c4feb6e412575aa"
   },
   {
@@ -1006,7 +1166,9 @@
    "rows": 1024,
    "columns": 3,
    "target": "sleep_state",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.2609,
    "file_sha256": "40ef80b526d4077dea1208b979679df6fcc7ee184e960699d28e9049a91eddcc"
   },
   {
@@ -1021,21 +1183,9 @@
    "columns": 8,
    "target": "binaryClass",
    "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.7355,
    "file_sha256": "f33561a20292a3521b1d75f0cf8b3795e9f41ce459989d984a149c24553a2965"
-  },
-  {
-   "did": 959,
-   "name": "nursery",
-   "version": "2",
-   "family": "nursery",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 12960,
-   "columns": 9,
-   "target": "binaryClass",
-   "part": "train",
-   "file_sha256": "5e0c7fd4d5adbf121d4c2f75e7f97166700cd38f9523b885d0d361827bc19236"
   },
   {
    "did": 973,
@@ -1049,6 +1199,8 @@
    "columns": 14,
    "target": "binaryClass",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9441,
    "file_sha256": "ce853a5a636a39ab5368bcf613f6132a8615571879f78759499f0a8642c720c5"
   },
   {
@@ -1063,6 +1215,8 @@
    "columns": 69,
    "target": "Who_Pays_for_Access_Work",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8521,
    "file_sha256": "248f71bdb6aafb5348725a44f3d06bc6ab0daf9bc035b6a6f372764ab722135d"
   },
   {
@@ -1077,6 +1231,8 @@
    "columns": 24,
    "target": "binaryClass",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8417,
    "file_sha256": "f5b22a1ed9d54fd4a70eae0db1a5ba878258a7074c454f6c7b0607d3a8b9d400"
   },
   {
@@ -1091,6 +1247,8 @@
    "columns": 61,
    "target": "binaryClass",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9825,
    "file_sha256": "abd37be360aeb08a00a2cf8d229f0306a01bf16503118f8375ad685f5a784cb5"
   },
   {
@@ -1105,6 +1263,8 @@
    "columns": 30,
    "target": "binaryClass",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9834,
    "file_sha256": "dc245db72fcb25b5b7f4dcea1235b16dc19e66cf7d9bbab398116e45b58da5ef"
   },
   {
@@ -1119,6 +1279,8 @@
    "columns": 217,
    "target": "label",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9686,
    "file_sha256": "c82985fbbd5448a8118607693fd56446720ca7ae7409a8b32c7f31920d86b651"
   },
   {
@@ -1132,7 +1294,9 @@
    "rows": 14395,
    "columns": 109,
    "target": "label",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9718,
    "file_sha256": "4f169877cf9e81c7799c65e08717a3d959826ad3efd6d147f069eefd7ea4d991"
   },
   {
@@ -1146,7 +1310,9 @@
    "rows": 15545,
    "columns": 6,
    "target": "state",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9254,
    "file_sha256": "bd563a95e880c320b582fa2c907b20f0c0304df2128f7a3e647ab128e9f07a1a"
   },
   {
@@ -1160,7 +1326,9 @@
    "rows": 1458,
    "columns": 38,
    "target": "c",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.7082,
    "file_sha256": "fbdfaa3edd34eef6a064b9ec37429b8de01947de1d095495a55361d98cd295da"
   },
   {
@@ -1174,22 +1342,10 @@
    "rows": 10885,
    "columns": 22,
    "target": "defects",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.5807,
    "file_sha256": "f042e8d153b19a9b5c2bae7677afbe863928fde46a909e996adc9dbe63f29a51"
-  },
-  {
-   "did": 1056,
-   "name": "mc1",
-   "version": "1",
-   "family": "mc",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 9466,
-   "columns": 39,
-   "target": "c",
-   "part": "train",
-   "file_sha256": "443646c3ec6ec6f9b54bf476244846ab69ff7f3e658f88a2b723b820937108d8"
   },
   {
    "did": 1061,
@@ -1203,6 +1359,8 @@
    "columns": 30,
    "target": "defects",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7451,
    "file_sha256": "c74fbd93c8799f2dd09e6f8b038e37bcb0cfe25c67852bff5b328e41f68699ed"
   },
   {
@@ -1217,6 +1375,8 @@
    "columns": 22,
    "target": "problems",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.64,
    "file_sha256": "cfa7830c7fb34a9282efff30119dcafc57e6865fa70c7a7be8a91d4efb199f01"
   },
   {
@@ -1231,6 +1391,8 @@
    "columns": 11,
    "target": "Goals",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.3648,
    "file_sha256": "e94dac020a090faa481ebbbdcaaa1d050d82a3890e7ccb8cfabea19f4bcc6794"
   },
   {
@@ -1244,7 +1406,9 @@
    "rows": 50000,
    "columns": 231,
    "target": "UPSELLING",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6755,
    "file_sha256": "a8be2a61e4f70a0bd0c370cc3fd4c100105be48af3d1a93be42ce6438af3ee15"
   },
   {
@@ -1258,22 +1422,10 @@
    "rows": 19020,
    "columns": 12,
    "target": "class:",
-   "part": "gate_a_holdout",
-   "file_sha256": "2f697b3e6b4ebd90db3c3f242da1cc434918686999e8e5a705138ecbd68ba5a7"
-  },
-  {
-   "did": 1121,
-   "name": "badges2",
-   "version": "1",
-   "family": "badges",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 294,
-   "columns": 12,
-   "target": "class",
    "part": "train",
-   "file_sha256": "66b519dee5a32ed1928e005d0521e457afe9c6d201dad2ece0f8bb378f810d12"
+   "kind": "binary",
+   "quick_score": null,
+   "file_sha256": "2f697b3e6b4ebd90db3c3f242da1cc434918686999e8e5a705138ecbd68ba5a7"
   },
   {
    "did": 1442,
@@ -1287,6 +1439,8 @@
    "columns": 38,
    "target": "def",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.603,
    "file_sha256": "2a4996551baac7d624f66edeb12a9bc5076f3ed81ce05d1c53dddc22a7f410de"
   },
   {
@@ -1300,7 +1454,9 @@
    "rows": 661,
    "columns": 38,
    "target": "def",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.5944,
    "file_sha256": "f4bc2f6b39ea89669742df822d6a2ffcd4edae85fcc8d300447121a26f906ab7"
   },
   {
@@ -1314,7 +1470,9 @@
    "rows": 5300,
    "columns": 3,
    "target": "Class",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.8919,
    "file_sha256": "661eec499e58c1c415e2f1b1ebaba2388731374f9938364e9056a4b67f8d1928"
   },
   {
@@ -1328,22 +1486,10 @@
    "rows": 45211,
    "columns": 17,
    "target": "Class",
-   "part": "validation_select",
-   "file_sha256": "8a8bc2a12d8151da589f24d01e990a3690fc4259727a9797a24be4ae748b056c"
-  },
-  {
-   "did": 1462,
-   "name": "banknote-authentication",
-   "version": "1",
-   "family": "banknoteauthentication",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 1372,
-   "columns": 5,
-   "target": "Class",
    "part": "train",
-   "file_sha256": "94ae64cb943d0bfe292167ce3dfb562f7c0dea707da055a904948d9cd1a2aa17"
+   "kind": "binary",
+   "quick_score": 0.672,
+   "file_sha256": "8a8bc2a12d8151da589f24d01e990a3690fc4259727a9797a24be4ae748b056c"
   },
   {
    "did": 1463,
@@ -1357,6 +1503,8 @@
    "columns": 6,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5838,
    "file_sha256": "1c56f0fce9e4926b0aca924eebcca5d203c213900f07a741faf63234e8cce203"
   },
   {
@@ -1371,6 +1519,8 @@
    "columns": 5,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5871,
    "file_sha256": "55e955ebdbcefd066706a822b3d06d7d7b0d9a48b547ff3033d93562a2fbe60f"
   },
   {
@@ -1385,6 +1535,8 @@
    "columns": 15,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8808,
    "file_sha256": "a8d1bb3e7ae0458907c7ede2c83010fee8ef9a2828bc38e1dd6252d83d9519d4"
   },
   {
@@ -1398,7 +1550,9 @@
    "rows": 6118,
    "columns": 52,
    "target": "Class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.4823,
    "file_sha256": "ab9dbb6a5eb95e1fe632244cbe7e71e91d6b7eaf2c4a524da999c5633664a73e"
   },
   {
@@ -1413,6 +1567,8 @@
    "columns": 129,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.986,
    "file_sha256": "0a5b123e8e3fc616269aa53132037eabc1119b5421e7698fb26672f2fdad7586"
   },
   {
@@ -1427,6 +1583,8 @@
    "columns": 101,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5693,
    "file_sha256": "fd973d093ac6250cb514df157ea036787d3018074105bf7ea5d87c3c93bbd28d"
   },
   {
@@ -1440,7 +1598,9 @@
    "rows": 583,
    "columns": 11,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6003,
    "file_sha256": "ce67c4d13f864458bac48fa9b126c20e00060c60883c2c1d0d91c01aca853bf7"
   },
   {
@@ -1455,6 +1615,8 @@
    "columns": 8,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.3909,
    "file_sha256": "12d794add0c11194996a173bd84e7b94d372213e7a41390becff7378c736e606"
   },
   {
@@ -1469,6 +1631,8 @@
    "columns": 501,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8081,
    "file_sha256": "ef9c7814be11aaa833e0ca5398ea075b40c38593313b712fc9ae7ccd0fac48a0"
   },
   {
@@ -1482,7 +1646,9 @@
    "rows": 34465,
    "columns": 119,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9425,
    "file_sha256": "09fafbe01f22d04b93844c54c0598a5436c45505737420a7f931e4a6b830690b"
   },
   {
@@ -1497,6 +1663,8 @@
    "columns": 73,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.571,
    "file_sha256": "59b128ef05e4862dbff65c0bc7e937aef5949261fdba9e5e04f8c5cb2a5a4d6a"
   },
   {
@@ -1510,7 +1678,9 @@
    "rows": 5404,
    "columns": 6,
    "target": "Class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.8634,
    "file_sha256": "35ff4070f59b86a45fa21c6ce16a49ace015f8633cc36fc6b795a6b918bba55d"
   },
   {
@@ -1524,7 +1694,9 @@
    "rows": 182,
    "columns": 13,
    "target": "Class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.4383,
    "file_sha256": "3ccf0150b28e540790c862fc13385e8adbde5e215cbf73e3607d04fbaf076cd3"
   },
   {
@@ -1539,6 +1711,8 @@
    "columns": 42,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8305,
    "file_sha256": "f05e986f475346d3142dcac8a22ccbcf0c63666517e9f5ce7cded692ca2df7d3"
   },
   {
@@ -1552,7 +1726,9 @@
    "rows": 7400,
    "columns": 21,
    "target": "Class",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.9704,
    "file_sha256": "cb8d40d9f16edaf3a5d456ea26214655ba528285f5cac90e3a4f1699768c9dc1"
   },
   {
@@ -1567,6 +1743,8 @@
    "columns": 25,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9932,
    "file_sha256": "5f112f30c4cd2fed607c0a0d2ea4bf985c3859a49456aca8f2deb9b86289bc08"
   },
   {
@@ -1581,6 +1759,8 @@
    "columns": 8,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8718,
    "file_sha256": "00c8fc9886112c1b2536bc02a797f908ea5e15e4a70ab095bab8cd135a7048e9"
   },
   {
@@ -1594,7 +1774,9 @@
    "rows": 1593,
    "columns": 257,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9289,
    "file_sha256": "27093bef8a994a731063cbc36a3a4d034e1216a3291e9ea40a0889843ba6ab9e"
   },
   {
@@ -1608,7 +1790,9 @@
    "rows": 403,
    "columns": 6,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7491,
    "file_sha256": "70bd372e1ba106db64c83628b877c512b1365be1217b40e1793d642de89f02e6"
   },
   {
@@ -1622,7 +1806,9 @@
    "rows": 149332,
    "columns": 5,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4187,
    "file_sha256": "c4abf459db0906e31672036df5049a3fef1ee8781d3880f3adb9b10185d9d43e"
   },
   {
@@ -1637,6 +1823,8 @@
    "columns": 31,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9581,
    "file_sha256": "b41bfce7a29ebccca5603afe64a82b669ddfd4845e2a9085f2fbdeed757fd528"
   },
   {
@@ -1651,6 +1839,8 @@
    "columns": 9,
    "target": "Channel",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8893,
    "file_sha256": "5d8484b5842e86583781f81f18ac37214fd5339b3199df2b228d24831a6bd459"
   },
   {
@@ -1664,7 +1854,9 @@
    "rows": 117,
    "columns": 91,
    "target": "Class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.6673,
    "file_sha256": "0cfecbdce21c0799968cf395094561954e5866ed39466f64832a2dbdc366b387"
   },
   {
@@ -1678,22 +1870,26 @@
    "rows": 310,
    "columns": 7,
    "target": "Class",
-   "part": "validation_select",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.7832,
    "file_sha256": "217b6908de6d04f2376d10a40ceeb52b50372487c46438ea693de3e2300c738a"
   },
   {
-   "did": 1527,
-   "name": "volcanoes-a1",
+   "did": 1528,
+   "name": "volcanoes-a2",
    "version": "1",
    "family": "volcanoesa",
    "licence_raw": "Public",
    "licence_class": "public_default",
    "task": "classification",
-   "rows": 3252,
+   "rows": 1623,
    "columns": 4,
    "target": "Class",
-   "part": "train",
-   "file_sha256": "c3c2cc40505856582136287fcc0a5e24a212deb28272dca7e3f4333e7738b10e"
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.2971,
+   "file_sha256": "00a74f15f82a5c1c923aea104c65b344f04f16dbf8029a5e4fecf2a67f6ae0c6"
   },
   {
    "did": 1548,
@@ -1706,7 +1902,9 @@
    "rows": 2500,
    "columns": 101,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4729,
    "file_sha256": "06c86769590cd6f12f0c57e34969ef4d58af209e1b0eb4d90398fd0f1f72e37d"
   },
   {
@@ -1721,6 +1919,8 @@
    "columns": 41,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.1863,
    "file_sha256": "323fe541dbb2e0ade3d03c70a800f152b831876607a9f4992d72b32ed8c25472"
   },
   {
@@ -1734,7 +1934,9 @@
    "rows": 48842,
    "columns": 15,
    "target": "class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7695,
    "file_sha256": "01f7570bc4c800d473e9381615e6a5b0eca53900196bbf9f751439545c909263"
   },
   {
@@ -1748,7 +1950,9 @@
    "rows": 180,
    "columns": 68,
    "target": "Activity",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.9722,
    "file_sha256": "f021eb7cde0759793f269d7d6d5003eb8cec4921025fbf29e936d4715f8c12de"
   },
   {
@@ -1763,6 +1967,8 @@
    "columns": 31,
    "target": "Result",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9535,
    "file_sha256": "d5b01bf07cd91017571175d347679d7804a06a7ded6857b7cd38b204f3c9fdbb"
   },
   {
@@ -1776,7 +1982,9 @@
    "rows": 9873,
    "columns": 33,
    "target": "Phase",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.5583,
    "file_sha256": "7aebe87b1f3ee103cff5ace757c6e1cdc62e579e455ee8a6fa04e363b0104ff7"
   },
   {
@@ -1791,6 +1999,8 @@
    "columns": 40,
    "target": "band_type",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.463,
    "file_sha256": "73229849bf329e65467d2f34f853ae992aebb0a57c0aafb9ded3173fbd4863ca"
   },
   {
@@ -1804,7 +2014,9 @@
    "rows": 2796,
    "columns": 35,
    "target": "TR",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.8033,
    "file_sha256": "0b6ab86b75d328e292d2766dbae8a0b2ced591c8ff00da07a5dc0b9f05b89a1e"
   },
   {
@@ -1818,7 +2030,9 @@
    "rows": 500,
    "columns": 13,
    "target": "Class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.5288,
    "file_sha256": "da9d4fb331b68337e362a0222bb03c6af1fcd50c6c2f11d25655a5b93688ac27"
   },
   {
@@ -1833,6 +2047,8 @@
    "columns": 29,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6802,
    "file_sha256": "945dcec513d93f9a51d4382cb151a09072c29c6367f7c9a68e751cf00400b7b0"
   },
   {
@@ -1846,7 +2062,9 @@
    "rows": 2394,
    "columns": 8,
    "target": "y",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": -0.4627,
    "file_sha256": "166e5587625f469ff47734d179854388cb8c0985fa8a26ea139286a54c79386b"
   },
   {
@@ -1860,7 +2078,9 @@
    "rows": 96320,
    "columns": 22,
    "target": "attribute_21",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.511,
    "file_sha256": "e64dac68c2a612179e5ae33ee5b67368513544960adee1334e19127f36260785"
   },
   {
@@ -1874,7 +2094,9 @@
    "rows": 2800,
    "columns": 27,
    "target": "Class",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4435,
    "file_sha256": "505fc40735ed1470a447e152f9803c111574d04fafe2a54de78ec2c233e709b5"
   },
   {
@@ -1889,6 +2111,8 @@
    "columns": 8,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7103,
    "file_sha256": "04dbadde2e46f7fa79740dbc63b107a3935f4b1d9ee4ee5a79f515d5d49e674e"
   },
   {
@@ -1903,21 +2127,9 @@
    "columns": 41,
    "target": "Class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9824,
    "file_sha256": "b5fe3cb03b1bcde66ace4e2a2903e00bb78e5c95bd589cfa7b546ae18d9181de"
-  },
-  {
-   "did": 40536,
-   "name": "SpeedDating",
-   "version": "1",
-   "family": "speeddating",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 8378,
-   "columns": 123,
-   "target": "match",
-   "part": "validation_select",
-   "file_sha256": "de32f4eb8b448ebdb2b765c362c5073fbdf3c34f64bf5a6bc3058857b7776df0"
   },
   {
    "did": 40646,
@@ -1931,6 +2143,8 @@
    "columns": 21,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6131,
    "file_sha256": "2b3abacd58504e35abf0e70ef6a3b971a3ed553553ab5d598487cd42c40c3408"
   },
   {
@@ -1945,21 +2159,9 @@
    "columns": 43,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5467,
    "file_sha256": "566b4d9e08b4bb3a3b3f4b6ee11087c77926bfde1b410a2ded28dd4f049973d0"
-  },
-  {
-   "did": 40669,
-   "name": "corral",
-   "version": "1",
-   "family": "corral",
-   "licence_raw": "public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 160,
-   "columns": 7,
-   "target": "class",
-   "part": "train",
-   "file_sha256": "d29a5f18c88155f20c39fb7604d511ea2407139239dd3320ed782b3eb6f5ec8a"
   },
   {
    "did": 40670,
@@ -1973,6 +2175,8 @@
    "columns": 181,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9584,
    "file_sha256": "46e300afe9f71214b396f69de08a8e6c1e6b4f5b84b2f2090e6ea7042aabca05"
   },
   {
@@ -1987,21 +2191,9 @@
    "columns": 25,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.6897,
    "file_sha256": "ab996748c6a4badf6e4885f68bf0a45e3ae169142458dff5a96d58e5fe1e5cbe"
-  },
-  {
-   "did": 40680,
-   "name": "mofn-3-7-10",
-   "version": "1",
-   "family": "mofn37",
-   "licence_raw": "public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 1324,
-   "columns": 11,
-   "target": "class",
-   "part": "train",
-   "file_sha256": "0172b4ac5006e380955f19207265cfb38c5f43da137be7cae0ca08f90cbf825d"
   },
   {
    "did": 40701,
@@ -2015,6 +2207,8 @@
    "columns": 21,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8664,
    "file_sha256": "88e0922fd98825cd4a1fc7acb8a9a7730d9b30aac7c6c3418f77b3c42cbfd89b"
   },
   {
@@ -2029,6 +2223,8 @@
    "columns": 4,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6832,
    "file_sha256": "a25ba6144430e50635aee2eb9f4f29f8624a125b06c1c6326d1bc5415e4f50ff"
   },
   {
@@ -2043,6 +2239,8 @@
    "columns": 45,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9268,
    "file_sha256": "512357ae801725b0cdf3bc9eb8df6157543d9f371e164fe8852d1d1f34967bdd"
   },
   {
@@ -2057,35 +2255,9 @@
    "columns": 11,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7787,
    "file_sha256": "da50d05af467d4750bc98b150b333ccf8ee1bc37e25286b7bcbe8da3223e731e"
-  },
-  {
-   "did": 40900,
-   "name": "Satellite",
-   "version": "1",
-   "family": "satellite",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 5100,
-   "columns": 37,
-   "target": "Target",
-   "part": "train",
-   "file_sha256": "7d345ce0ba63e9846cb724ba47912804d2a7ad3e07a5f3ae5ed0f2967149424f"
-  },
-  {
-   "did": 40910,
-   "name": "Speech",
-   "version": "1",
-   "family": "speech",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 3686,
-   "columns": 401,
-   "target": "Target",
-   "part": "validation_select",
-   "file_sha256": "db4ded8fc56cdf2360cb7842f6440dfa3ef9f26488f83971674dba0cc9eca5ce"
   },
   {
    "did": 40966,
@@ -2098,7 +2270,9 @@
    "rows": 1080,
    "columns": 82,
    "target": "class",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.868,
    "file_sha256": "7ced21880af8755dcbb7a11c8da181361b2948426151241a435a05b6f0cb07a9"
   },
   {
@@ -2112,7 +2286,9 @@
    "rows": 1728,
    "columns": 7,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.5942,
    "file_sha256": "e0d79e12921ad5070e169628ad8711d698141b54a619626b5d0149143f2fb310"
   },
   {
@@ -2127,6 +2303,8 @@
    "columns": 241,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9665,
    "file_sha256": "21170a2a16c3d7b7cfa2536c42ccb655eb9fa73baade99d1c15481517672c6d3"
   },
   {
@@ -2140,7 +2318,9 @@
    "rows": 690,
    "columns": 15,
    "target": "A15",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8592,
    "file_sha256": "ac9e079d7f2864cd5d629f3455ac60cae86114fcc45a7c656d326070775042be"
   },
   {
@@ -2155,6 +2335,8 @@
    "columns": 28,
    "target": "target",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5566,
    "file_sha256": "48f4debddabbc8243ac4657ecd6a94b2e0dba80566beb73c2678d64f377e48ca"
   },
   {
@@ -2169,6 +2351,8 @@
    "columns": 6,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8923,
    "file_sha256": "382052803b0b6c7746231791bea569ba841d4538735f97ac685d3f0dfd410a70"
   },
   {
@@ -2183,6 +2367,8 @@
    "columns": 20,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9805,
    "file_sha256": "48c14392b51e6f54fc994c02d636109e95568e2f49aea1e350a084d30758e373"
   },
   {
@@ -2197,6 +2383,8 @@
    "columns": 21,
    "target": "outcome",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7156,
    "file_sha256": "d370be13a3f747c9a37f61f5b4f8d857c2db21765e5c7b91a00d52fa472445c7"
   },
   {
@@ -2211,6 +2399,8 @@
    "columns": 47,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.77,
    "file_sha256": "1ed3db3c7267d64cbbc5aca727234fa9148c024a51dbe6f726419e1e4ba28b49"
   },
   {
@@ -2224,7 +2414,9 @@
    "rows": 1232,
    "columns": 15,
    "target": "RS",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.8968,
    "file_sha256": "f7bc09cd985081f20386c06bd148cb53f4c6bcaee6a9fca02f9cb7f92f5e6ba6"
   },
   {
@@ -2239,6 +2431,8 @@
    "columns": 27,
    "target": "Time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9597,
    "file_sha256": "ddf6154bde03303a38c8eddfbdbfd3bce5872d7226501654118f217d2d240cee"
   },
   {
@@ -2253,6 +2447,8 @@
    "columns": 7,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7775,
    "file_sha256": "64c739429fea003f8cdf646441bb42a8e881316a5c3aadb01c46ae9954177fc0"
   },
   {
@@ -2267,6 +2463,8 @@
    "columns": 257,
    "target": "int0",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9525,
    "file_sha256": "3a5a94a668adf8006ae7eaf3ab6099ac6ae4a5f33bd4330d6478cab7dea7ee76"
   },
   {
@@ -2280,7 +2478,9 @@
    "rows": 2984,
    "columns": 145,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.8063,
    "file_sha256": "135cf80247de7320372ced2fa41e898790f9877007c5c1d1e6cdd0c1a449d992"
   },
   {
@@ -2294,7 +2494,9 @@
    "rows": 3140,
    "columns": 260,
    "target": "class",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8341,
    "file_sha256": "958989cbd807d04ed7b8fbbadb8cf32a2b300f63414106fb5058471dd24c994e"
   },
   {
@@ -2308,7 +2510,9 @@
    "rows": 5832,
    "columns": 309,
    "target": "class",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7502,
    "file_sha256": "d68178a4e2945df609d24099986871b019fbd03faa63ec746272d4728b3531f5"
   },
   {
@@ -2323,6 +2527,8 @@
    "columns": 21,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9473,
    "file_sha256": "9983091a2bef47f0062693013faad4dda5b0cead85056b5ddec94a3656890fa3"
   },
   {
@@ -2336,7 +2542,9 @@
    "rows": 130064,
    "columns": 51,
    "target": "signal",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.9077,
    "file_sha256": "d6e1dd4c395e1ef456a048b55e10ed662e30203e8ebab2f3216f680c9d439646"
   },
   {
@@ -2351,6 +2559,8 @@
    "columns": 49,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7965,
    "file_sha256": "43516097238c40d63ab8a77c98248d53df53807f83d6b85b56dc98c3be133cce"
   },
   {
@@ -2364,7 +2574,9 @@
    "rows": 58310,
    "columns": 181,
    "target": "class",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.4252,
    "file_sha256": "83fa9d2b03b9954a3f7fd56f0208a153e7ee67a6e4102ccbcfba30291c129379"
   },
   {
@@ -2379,6 +2591,8 @@
    "columns": 55,
    "target": "class",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.49,
    "file_sha256": "67c0583843715eb45c65e3f4a8a4196067c3a4d7100c792e14c4f4a1372093d1"
   },
   {
@@ -2392,7 +2606,9 @@
    "rows": 281,
    "columns": 98,
    "target": "TYPE",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9579,
    "file_sha256": "7f0ec542c8128ad2527ec81ed8dd7f22fe9af6b0bab30d2b676d15cc0ae4ba2f"
   },
   {
@@ -2407,6 +2623,8 @@
    "columns": 4,
    "target": "Rainfall",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6537,
    "file_sha256": "a60e3261b65a141ac23fc318674af88b565754d08dc7e0f8b5909789310176a2"
   },
   {
@@ -2420,7 +2638,9 @@
    "rows": 2108,
    "columns": 27,
    "target": "runtime",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.887,
    "file_sha256": "5aa1599615c5f231f91cd38f40a0266251099a88c2f24f5a732ad41fc16d7023"
   },
   {
@@ -2435,6 +2655,8 @@
    "columns": 143,
    "target": "runtime",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8988,
    "file_sha256": "5ee08e5b3f11cd8a4b7f418ab04d5766925221b671bc2183215e3cd87868ea3d"
   },
   {
@@ -2449,6 +2671,8 @@
    "columns": 12,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": null,
    "file_sha256": "1874a722225b9512d7068175de6cecbe8907145f5df29c224420fbc9ece5944a"
   },
   {
@@ -2463,6 +2687,8 @@
    "columns": 12,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.4955,
    "file_sha256": "1ceb8a1a45da4be8695c47af04b802f59f9a4bf3eebfc4d12d8026eec60c7504"
   },
   {
@@ -2477,6 +2703,8 @@
    "columns": 146,
    "target": "PAR10",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.009,
    "file_sha256": "076e63ddb731fc8ecdc34707c7c532bdf33c3aad8a8749a16ddd0efa05d856a5"
   },
   {
@@ -2490,7 +2718,9 @@
    "rows": 1994,
    "columns": 127,
    "target": "state",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.5554,
    "file_sha256": "189ec937e72ce008eb3ff63ff451ca285b8239343ca905f264f319cd8050978d"
   },
   {
@@ -2505,6 +2735,8 @@
    "columns": 118,
    "target": "runtime",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.0105,
    "file_sha256": "f87bd8db464fdc11e98abb98f48a5d8908d3cb864b3a9605a0a0bc9d5a8c3a8a"
   },
   {
@@ -2519,21 +2751,9 @@
    "columns": 15,
    "target": "sales",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7904,
    "file_sha256": "537ebf3671dd0dc84e98039027b0b244c7dc5f8706e1392c25090cea49e89490"
-  },
-  {
-   "did": 42252,
-   "name": "Asteroid_Dataset",
-   "version": "1",
-   "family": "asteroiddataset",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 126131,
-   "columns": 35,
-   "target": "pha",
-   "part": "validation_select",
-   "file_sha256": "948ff58cc5f8a7f4f13abf607d4a58d966bb0571ceded44b7c4f3261e22989d2"
   },
   {
    "did": 42361,
@@ -2547,6 +2767,8 @@
    "columns": 3,
    "target": "Length",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6172,
    "file_sha256": "81da9e7a71aa22d9655f3e6d8c0817fb07d6cb4e342a6919dced8de86cea8764"
   },
   {
@@ -2561,6 +2783,8 @@
    "columns": 109,
    "target": "Output_V.9",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8643,
    "file_sha256": "115d5e5f46495111ae5591f4b87cf84ffbd6c7a0038c9712098748550c2bf978"
   },
   {
@@ -2575,6 +2799,8 @@
    "columns": 8,
    "target": "Delay",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5903,
    "file_sha256": "741be2959607957aa3a52036610a4472d5ec06eacdb9213b49cea7fc9190ebf7"
   },
   {
@@ -2589,6 +2815,8 @@
    "columns": 28,
    "target": "Location_(Census_Region)",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": null,
    "file_sha256": "aac1ff3f4d98f5f4b0b6e0d4aac5471ffd0111b285db1390135f25ea323a5b8f"
   },
   {
@@ -2603,6 +2831,8 @@
    "columns": 81,
    "target": "SalePrice",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8685,
    "file_sha256": "a9feddbb2451a81d42934d311586e268e5cc92e0e9de03350bde6329baec64cb"
   },
   {
@@ -2617,6 +2847,8 @@
    "columns": 378,
    "target": "y",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.5225,
    "file_sha256": "9c49eeef507de5c290f34ba0de90f466f9d5144f8ed8d1c21db563c2e2a88b7a"
   },
   {
@@ -2631,6 +2863,8 @@
    "columns": 31,
    "target": "relevantImg",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9479,
    "file_sha256": "475d7cbab183991f1f51947ac24162d54dfb92bdacad92b075f990cf45d8f541"
   },
   {
@@ -2645,6 +2879,8 @@
    "columns": 61,
    "target": "shares",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.1667,
    "file_sha256": "5988dac16bff5942545ac3a195b7c34408d7464f7879a5f6b39d5a5874858971"
   },
   {
@@ -2658,7 +2894,9 @@
    "rows": 1994,
    "columns": 128,
    "target": "ViolentCrimesPerPop",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": 0.6582,
    "file_sha256": "11228dcf15b59431276ef6fa62c8fa4ed815b8df0e392736ddb21fefdbdc7b50"
   },
   {
@@ -2673,6 +2911,8 @@
    "columns": 12,
    "target": "click",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5355,
    "file_sha256": "8904ac5fda29ed793fb06c83ffb17907c3b331df1444192badbae84d1a683bca"
   },
   {
@@ -2686,7 +2926,9 @@
    "rows": 50789,
    "columns": 20,
    "target": "job",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.5039,
    "file_sha256": "0abfcf1a1c83360fc4016c95ff08d66448a80652c2c25641e95b8d628122c2a4"
   },
   {
@@ -2700,7 +2942,9 @@
    "rows": 73558,
    "columns": 6,
    "target": "status",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.6147,
    "file_sha256": "474b927fc64cdf18de8bcc1220ec7bfb6edeba25bbd1e3e7841273467fdbc8fc"
   },
   {
@@ -2714,7 +2958,9 @@
    "rows": 100000,
    "columns": 15,
    "target": "UltimateIncurredClaimCost",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": -0.0383,
    "file_sha256": "9e35a854fce0447912c31c20fdca7e51f47cf56d6ca9438b6d6b4323ba642582"
   },
   {
@@ -2729,21 +2975,9 @@
    "columns": 3,
    "target": "Class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.4988,
    "file_sha256": "bce5f8940985a8c679833a23dbe3a965fd591cdf343aff823da12501248e54b4"
-  },
-  {
-   "did": 43071,
-   "name": "MIP-2016-regression",
-   "version": "3",
-   "family": "mip2016regression",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "regression",
-   "rows": 1090,
-   "columns": 148,
-   "target": "PAR10",
-   "part": "validation_select",
-   "file_sha256": "4b839ec90050e20f74b6c05a4b8f634eb01b92d4775326b6fcafbc0669eab235"
   },
   {
    "did": 43090,
@@ -2757,6 +2991,8 @@
    "columns": 26,
    "target": "target",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.0234,
    "file_sha256": "dff8b75f4d1340c69e6725ecbff826c40da0259fc245963a2dbaeb4f8d443ed5"
   },
   {
@@ -2771,6 +3007,8 @@
    "columns": 8,
    "target": "gender",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8645,
    "file_sha256": "d56adb3832c60e5cee5f0ef8b05f872333902234f111386539319522d07f184d"
   },
   {
@@ -2785,6 +3023,8 @@
    "columns": 21,
    "target": "metacritic",
    "part": "train",
+   "kind": "regression",
+   "quick_score": null,
    "file_sha256": "dedbee1175c2a94cbc6850e09bc873682b2d1846749ccbedfafc788184ea5f5c"
   },
   {
@@ -2799,6 +3039,8 @@
    "columns": 19,
    "target": "M",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9393,
    "file_sha256": "c3f15d90b67925a1972ae475bb0350320c648d9ac4c2db2f26a88e4d1cccfcf1"
   },
   {
@@ -2813,6 +3055,8 @@
    "columns": 10,
    "target": "Rating",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4333,
    "file_sha256": "a8a055c009e531f49aab1317ae9addb3b534f323d6f14587dcd1081a4ee1e3eb"
   },
   {
@@ -2826,7 +3070,9 @@
    "rows": 4689,
    "columns": 13,
    "target": "price",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": 0.8549,
    "file_sha256": "c80af5e30a3dfb0d028908e43e013bc51b8ef341e917e237a350afb91cabab5c"
   },
   {
@@ -2841,6 +3087,8 @@
    "columns": 13,
    "target": "Legendary",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6212,
    "file_sha256": "3889d37d911409f878551dcc57b698562d8cb7dfa506b2f6099072349837a315"
   },
   {
@@ -2854,7 +3102,9 @@
    "rows": 5021,
    "columns": 24,
    "target": "Class",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5076,
    "file_sha256": "a0c36fab518ea40da7b54fdb9b11988d9b4ff76b2f9391e7c2883153ea8aaa62"
   },
   {
@@ -2869,21 +3119,9 @@
    "columns": 10,
    "target": "Avg_Rating",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.3851,
    "file_sha256": "89af563a48757b94efdb16d310107a5d7ee8cdbf29b20ef59727ccedf9205350"
-  },
-  {
-   "did": 43892,
-   "name": "national-longitudinal-survey-binary",
-   "version": "1",
-   "family": "nationallongitudinalsurveybinary",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 4908,
-   "columns": 17,
-   "target": "income96gt17",
-   "part": "validation_select",
-   "file_sha256": "a0af79eed2e924530d3e9d2b66ce3ee20cd4860eded5e964814df1c3e71d5b77"
   },
   {
    "did": 43893,
@@ -2897,6 +3135,8 @@
    "columns": 35,
    "target": "Attrition",
    "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.619,
    "file_sha256": "ae27f41c8e4d7c7877d089d52c660b7a03018f1da88c382f63e501db066863d8"
   },
   {
@@ -2911,6 +3151,8 @@
    "columns": 14,
    "target": "AveragePrice",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8341,
    "file_sha256": "cf558f8e4318581af36e8317e808ff29c1490e065bf419541205e4cc2cedd103"
   },
   {
@@ -2924,22 +3166,10 @@
    "rows": 4052,
    "columns": 8,
    "target": "Log_exposure",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.8794,
    "file_sha256": "db6231a5a598cd198185ed8aecd9c484ebd66ee8eaed6d7c4f7ede5a6e67c1d3"
-  },
-  {
-   "did": 44056,
-   "name": "visualizing_soil",
-   "version": "4",
-   "family": "visualizingsoil",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "regression",
-   "rows": 8641,
-   "columns": 5,
-   "target": "track",
-   "part": "train",
-   "file_sha256": "cecd4c15cd3ca3b873bfe9d520f183afbf25604a060311b722d6d2ea53f80624"
   },
   {
    "did": 44137,
@@ -2953,6 +3183,8 @@
    "columns": 34,
    "target": "goal",
    "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.8317,
    "file_sha256": "a443cf0dfde90444067279865b9a8ca7873af887a2d0ef83417fde3cbd18ea0b"
   },
   {
@@ -2967,6 +3199,8 @@
    "columns": 7,
    "target": "y1",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7543,
    "file_sha256": "1f9ff6f778b0b43f94243883700f9dbb12783c768b694d6f613d45cc60430ab4"
   },
   {
@@ -2980,7 +3214,9 @@
    "rows": 7608,
    "columns": 24,
    "target": "label",
-   "part": "validation_select",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.6168,
    "file_sha256": "a155c8346f988cb53024eb76f99ceed8abdb1939396da537d6edf0d9a2df8144"
   },
   {
@@ -2994,7 +3230,9 @@
    "rows": 1000,
    "columns": 29,
    "target": "upstream",
-   "part": "validation_select",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": -0.2968,
    "file_sha256": "98bdb6080e1caf17cfa73f1a20c82d43a703712d43018fff41ca53c2ffcfe017"
   },
   {
@@ -3009,6 +3247,8 @@
    "columns": 9,
    "target": "rings",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.5072,
    "file_sha256": "fdc6dae726ca82b9e72c882886fc003e7de5d5dc595afc7ca8e7078d633a2fac"
   },
   {
@@ -3023,6 +3263,8 @@
    "columns": 6,
    "target": "sound_pressure",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6673,
    "file_sha256": "20ce7442ec184bc13802cdbefc43cc9a5a8cec0e5fb039dd6ea28a3789ce255d"
   },
   {
@@ -3037,6 +3279,8 @@
    "columns": 9,
    "target": "verification.time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -474.3989,
    "file_sha256": "aa9699ec108717ef89584f2533048ba957626bb5d1416dfe5b61f68214559150"
   },
   {
@@ -3050,7 +3294,9 @@
    "rows": 1030,
    "columns": 9,
    "target": "strength",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.4828,
    "file_sha256": "ab13da392e5f9e2723bca35c3a835246d08cf6592b6cef71c3eba99a51386c91"
   },
   {
@@ -3065,6 +3311,8 @@
    "columns": 10,
    "target": "heating_load",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9131,
    "file_sha256": "2372901f9210207d9e6d98aa3e5b819bc4a4b6fd40439d2938d4c9719245adac"
   },
   {
@@ -3079,6 +3327,8 @@
    "columns": 13,
    "target": "area",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -1504.6076,
    "file_sha256": "ab189460ac8f4f45e6d77cb1a45e8955efa46b0168a50507d5f7eea3708d39aa"
   },
   {
@@ -3093,6 +3343,8 @@
    "columns": 10,
    "target": "RMSD",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.4939,
    "file_sha256": "8dec019ca95e818d0ba232a8a56da3e80e97df6d1e92984e8671ea18b3d8adee"
   },
   {
@@ -3107,6 +3359,8 @@
    "columns": 82,
    "target": "critical_temp",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8836,
    "file_sha256": "4b49f014079c0a7d9aa8d26cc1d483b788d82efdfc31e5532f5333c6a6c34058"
   },
   {
@@ -3121,6 +3375,8 @@
    "columns": 118,
    "target": "latitude",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8812,
    "file_sha256": "0592a3b32701f54184162507418a66987be73c150f5cc74e514ec3f08051f0fb"
   },
   {
@@ -3135,6 +3391,8 @@
    "columns": 5,
    "target": "excitation_current",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9743,
    "file_sha256": "5f9190f61b7d68ede228306f245292eecfb4a13faaeba6bb7149d9a45881d217"
   },
   {
@@ -3149,6 +3407,8 @@
    "columns": 16,
    "target": "gt_compressor_decay_state_coefficient",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9898,
    "file_sha256": "c6d54fc6df414bcdd05d1e37979c4ab0b9da46722a668323f81d675e2c4fe9d3"
   },
   {
@@ -3163,6 +3423,8 @@
    "columns": 7,
    "target": "LC50",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.5721,
    "file_sha256": "37a4d5b1d2ecbdf478222d2fefc0dc0e34a5f8c103199994bbca3657ac9cc951"
   },
   {
@@ -3176,7 +3438,9 @@
    "rows": 10000,
    "columns": 14,
    "target": "stab",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9382,
    "file_sha256": "b2880dc35533465b4145c374806f90b5e3856de4faf473e43adb069a6e39ec6b"
   },
   {
@@ -3191,6 +3455,8 @@
    "columns": 21,
    "target": "utime",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9433,
    "file_sha256": "2f616f1217d05f6efd91cbe01ec88b627921d2c2dc654a7a70b7d0576bfc3651"
   },
   {
@@ -3205,6 +3471,8 @@
    "columns": 49,
    "target": "energy_total",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8986,
    "file_sha256": "89a009e1fc10a12e910a57b4c8d558ebf4615129c67f61723d0533337b84135d"
   },
   {
@@ -3219,6 +3487,8 @@
    "columns": 28,
    "target": "V22",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.959,
    "file_sha256": "b49cde3b0190d948d0ebfa7ea1ab1bad9c00964c88d0bef56b7e01ddbf374fbf"
   },
   {
@@ -3233,6 +3503,8 @@
    "columns": 22,
    "target": "usr",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9786,
    "file_sha256": "c5c039e21376bd6745c78f393cda20963e4d01af4f3c7f5a81f00ca6d4b89637"
   },
   {
@@ -3246,7 +3518,9 @@
    "rows": 53940,
    "columns": 10,
    "target": "price",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.9771,
    "file_sha256": "46503db4126cee8e626f497c19051f9b7bddb7b8fcdcad4c3174d788390b3de7"
   },
   {
@@ -3261,6 +3535,8 @@
    "columns": 9,
    "target": "y",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7477,
    "file_sha256": "f5a5a1ac2fba8ff5364671fa2cce2441220840166b81a54fc0bf37eded060a75"
   },
   {
@@ -3275,6 +3551,8 @@
    "columns": 33,
    "target": "thetadd6",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6222,
    "file_sha256": "ff39ebf53234388cb50ced5ea6778e36c0bbed073b6c1e36ad1a657b11af5e11"
   },
   {
@@ -3289,6 +3567,8 @@
    "columns": 17,
    "target": "SALE_PRC",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8987,
    "file_sha256": "e79bd366559e23de3472bbeeef74b1a818b081d5e42d57b95bfcf7123883e055"
   },
   {
@@ -3302,7 +3582,9 @@
    "rows": 28155,
    "columns": 7,
    "target": "wage",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.2505,
    "file_sha256": "823c50b089016402b8133f9f53ce391e129ec0f2a92328efdb86d701db17fd4a"
   },
   {
@@ -3316,7 +3598,9 @@
    "rows": 21613,
    "columns": 22,
    "target": "price",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8005,
    "file_sha256": "8a129f136c339324454a60179c2fec5ebcba1ca6451bfef46237607b97b8745f"
   },
   {
@@ -3331,6 +3615,8 @@
    "columns": 13,
    "target": "total",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.6692,
    "file_sha256": "e1c34cceaca135cdf3618aa917ee01701271336070b5e90e761888eb702fcda4"
   },
   {
@@ -3345,6 +3631,8 @@
    "columns": 44,
    "target": "FPS",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.989,
    "file_sha256": "89b001f7f618e33b26b40ee1674521eb86fb0022820c1149ac24cada400fdd30"
   },
   {
@@ -3358,7 +3646,9 @@
    "rows": 804,
    "columns": 18,
    "target": "Price",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.906,
    "file_sha256": "eb6f68449c8722a4d4848cbbb9fdddd34fad4211483c182906d8dcdff32b8c28"
   },
   {
@@ -3373,6 +3663,8 @@
    "columns": 29,
    "target": "wage_eur",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7378,
    "file_sha256": "7a673e0d938ac72a4226f3f013a653e8cae040ba57d34c3355b85c4608558325"
   },
   {
@@ -3386,7 +3678,9 @@
    "rows": 58252,
    "columns": 32,
    "target": "class",
-   "part": "validation_select",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.6471,
    "file_sha256": "f42a971e21fff59e65dc47ff7d5d4bcfd1eebd253c6d9c15935c232dabb7cd2e"
   },
   {
@@ -3400,7 +3694,9 @@
    "rows": 24780,
    "columns": 8,
    "target": "label",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.8512,
    "file_sha256": "8e89663c4acb56119e03f96dd4d0433eba5615ba12916ef7fa7cbb40766877e4"
   },
   {
@@ -3415,6 +3711,8 @@
    "columns": 33,
    "target": "SexofDriver",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7458,
    "file_sha256": "c5f6e47b3220bd9ea10cb85e8e2d391fa9aed61838d16744c16a7ca7fbd77ce0"
   },
   {
@@ -3429,6 +3727,8 @@
    "columns": 12,
    "target": "twoyearrecid",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6615,
    "file_sha256": "bf86b082ca96dbe8ec81662fe2233f88ce5bb7f5c5ef388c019601f3aec8c23e"
   },
   {
@@ -3443,6 +3743,8 @@
    "columns": 5,
    "target": "ReportedTime",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.1442,
    "file_sha256": "671656d9653f3267ecf6b0dbf4e3e3ee20637ec62d6f5134aabfeaca21c49a2e"
   },
   {
@@ -3457,6 +3759,8 @@
    "columns": 11,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7298,
    "file_sha256": "e3af2f53709ffd72f5d8de8474cb936f85ed72d6b045d1d5fd834a032772cd3a"
   },
   {
@@ -3471,6 +3775,8 @@
    "columns": 70,
    "target": "class",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5044,
    "file_sha256": "227995edf8a7701f71f6f6b9f2b3f9eb615c798c26a03d9d0655700cb7052dbc"
   },
   {
@@ -3484,7 +3790,9 @@
    "rows": 307014,
    "columns": 22,
    "target": "height_m",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.8296,
    "file_sha256": "36e4aa88ac2f4f051f301008b138a40e8b643f848291edc2a44b3afcd35f59ea"
   },
   {
@@ -3499,6 +3807,8 @@
    "columns": 7,
    "target": "ln_votes_pop",
    "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.5244,
    "file_sha256": "fe3c645707d846932c7e7df37f44ad9a700a7715dbc66a51a71e87190e2d6849"
   },
   {
@@ -3513,6 +3823,8 @@
    "columns": 117,
    "target": "Team_won",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5581,
    "file_sha256": "6b2265eb9d69ce62caf40cc6b4a1e12f112f1500a1e7b41d03cb8164d13b8e95"
   },
   {
@@ -3526,22 +3838,10 @@
    "rows": 1000,
    "columns": 7,
    "target": "y",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8871,
    "file_sha256": "27dcc2f87c654019fb3c6a762b272426b474461413fe94289ff0f1e4f9177c79"
-  },
-  {
-   "did": 45968,
-   "name": "BraidFlowSessionLevel",
-   "version": "1",
-   "family": "braidflowsessionlevel",
-   "licence_raw": "CC-BY-SA",
-   "licence_class": "cc_by_sa",
-   "task": "classification",
-   "rows": 2364,
-   "columns": 124,
-   "target": "flow_state",
-   "part": "validation_select",
-   "file_sha256": "3d0274123e0a26e79240d50293d96cac9dca57ecf23ef316abc333ca945397c8"
   },
   {
    "did": 46130,
@@ -3555,6 +3855,8 @@
    "columns": 7,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.3706,
    "file_sha256": "446f82c80e0a4d7cdfbf479e329729feab6d2c594303de7b5e0ebfdb44a8326b"
   },
   {
@@ -3568,7 +3870,9 @@
    "rows": 2232,
    "columns": 9,
    "target": "time",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": -0.3675,
    "file_sha256": "426995707e43a2c2f9fd9cd505291aace2ddb58b4ca114385a935bd8f566063f"
   },
   {
@@ -3583,6 +3887,8 @@
    "columns": 11,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.15,
    "file_sha256": "98abbdde783307b3d8067bc665c9f11d68860f2aff16a8f331bfb5f6dbb02a86"
   },
   {
@@ -3596,7 +3902,9 @@
    "rows": 4000,
    "columns": 16,
    "target": "time",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.5096,
    "file_sha256": "c465671847ed605fa331dce0c4a12f123e2eda8427d20fd4e3202e2277a8a285"
   },
   {
@@ -3611,6 +3919,8 @@
    "columns": 7,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6615,
    "file_sha256": "1cb398f1190437e0225c00ffbeb7f7ce2f249fc5a8eb3eedbecea661d5a4e91e"
   },
   {
@@ -3625,6 +3935,8 @@
    "columns": 4,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.0261,
    "file_sha256": "307976031e8296d62b9671f3058a54869d1b3a4a4c1a913775031504cc68de64"
   },
   {
@@ -3638,7 +3950,9 @@
    "rows": 190,
    "columns": 4,
    "target": "time",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": -0.8429,
    "file_sha256": "78682c4798578c8b20e7aa13430dd61af6ef5c53fe982a55ecb1f0719828bfdb"
   },
   {
@@ -3653,6 +3967,8 @@
    "columns": 5,
    "target": "time",
    "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.6751,
    "file_sha256": "80a95fd804d74800debe23213eebb992202fce07f415e511e9abfe2b859c17ac"
   },
   {
@@ -3666,7 +3982,9 @@
    "rows": 4000,
    "columns": 9,
    "target": "time",
-   "part": "validation_select",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": 0.5481,
    "file_sha256": "f52a0443f9d6051a3fad56ab0768b2eb9a1f02a611556044a52e5e62173efd51"
   },
   {
@@ -3681,6 +3999,8 @@
    "columns": 10,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -2.1758,
    "file_sha256": "5f874eb1ee7fb3bc0787d457d8ef865ff62f7866e23eab70af59aed39255e1a8"
   },
   {
@@ -3695,6 +4015,8 @@
    "columns": 9,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.1641,
    "file_sha256": "5f47e79df65d913c2938d995c5b325dacef392ab6a7ef298fcc0a9e09b99a8e4"
   },
   {
@@ -3709,6 +4031,8 @@
    "columns": 7,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.0338,
    "file_sha256": "9099bf7922146f7ce19644ab3e83af3b2ead100829d4a64b1a5c6ef8f563a460"
   },
   {
@@ -3723,6 +4047,8 @@
    "columns": 5,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -4.9248,
    "file_sha256": "4329fa36ae3a12adc7f8cbf16d73ebe6ade92778952737564fe6ef0d579b0678"
   },
   {
@@ -3737,6 +4063,8 @@
    "columns": 7,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8157,
    "file_sha256": "e9f2f712fa3b6b73f916f571f6254c33b2cc150ceecb0ab6530bf68cab13edac"
   },
   {
@@ -3751,6 +4079,8 @@
    "columns": 8,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.5381,
    "file_sha256": "f6e75d71eb4dc5cda14257b2a25fca51703e0ed43271b0fb000bb31c3edd47c7"
   },
   {
@@ -3765,21 +4095,9 @@
    "columns": 11,
    "target": "time",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.7144,
    "file_sha256": "e912b920755073777fb0be8ae6afafa6c7c096efbeb31a56cd5a02cb049569d9"
-  },
-  {
-   "did": 46170,
-   "name": "patient",
-   "version": "2",
-   "family": "patient",
-   "licence_raw": "Publicly available",
-   "licence_class": "public_default",
-   "task": "regression",
-   "rows": 1985,
-   "columns": 9,
-   "target": "time",
-   "part": "train",
-   "file_sha256": "040d43189a0cd9f9f7e9c751d0500617e47963dcc61f5611bfe58e5e2ebf31cd"
   },
   {
    "did": 46171,
@@ -3792,7 +4110,9 @@
    "rows": 776,
    "columns": 9,
    "target": "time",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": -0.0774,
    "file_sha256": "73749ad80c4d7445d87f43bdb663107cda3ce69d80e7df53eee4e649b1c5d65a"
   },
   {
@@ -3807,6 +4127,8 @@
    "columns": 46,
    "target": "DiagonalCMA",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.2139,
    "file_sha256": "b8b39f20b6ada4c1ea3755fb2919a268e3ec4381e17728e46340ce914d7f4507"
   },
   {
@@ -3821,6 +4143,8 @@
    "columns": 46,
    "target": "DifferentialEvolution",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.4691,
    "file_sha256": "dfcea700f7899561b26126f9578564d1c7f6cbc94ed227aa05316223b596a14b"
   },
   {
@@ -3835,6 +4159,8 @@
    "columns": 46,
    "target": "modcma",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.203,
    "file_sha256": "e4417384072f5c5f9a847457a06fd89f9a12318fb102f58f9feda51362506aac"
   },
   {
@@ -3848,7 +4174,9 @@
    "rows": 1120,
    "columns": 46,
    "target": "modde",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.5121,
    "file_sha256": "da246cdce48f47b32f558feafe6aba1ae784790430655a279014bb83e7327183"
   },
   {
@@ -3862,7 +4190,9 @@
    "rows": 1120,
    "columns": 46,
    "target": "RCobyla",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.443,
    "file_sha256": "3da6f1064b6fbdbae74ca98c0dcf7c3f64c7d5ef6a899af1efd672022f165e6d"
   },
   {
@@ -3876,7 +4206,9 @@
    "rows": 4156,
    "columns": 29,
    "target": "bad_flag",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.5583,
    "file_sha256": "466fc5f38f5c36593a9ca4c2d18f3a6b414400fb125186fe855e3ffdc502392a"
   },
   {
@@ -3891,6 +4223,8 @@
    "columns": 8,
    "target": "rating",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8062,
    "file_sha256": "788abe8fd9a142607bbeda5d7698c56a2147d15496497581e0313d48e9711483"
   },
   {
@@ -3904,7 +4238,9 @@
    "rows": 719,
    "columns": 11,
    "target": "total_score",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.7136,
    "file_sha256": "72240b4aaa5490811ba5193e9dbdaf1f5edbfd3e3c396533d62cbbb859147fad"
   },
   {
@@ -3919,6 +4255,8 @@
    "columns": 30,
    "target": "action_taken",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.548,
    "file_sha256": "a5f086ee857904129164703015a43943184e71083bbfeb487fa5a0b60cbac7f2"
   },
   {
@@ -3933,6 +4271,8 @@
    "columns": 20,
    "target": "risk_rating",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.3339,
    "file_sha256": "3eda5f629a25b968b9b14daef34a34abd08e4eb0005dbaa836477b4a175ce9cc"
   },
   {
@@ -3947,6 +4287,8 @@
    "columns": 13,
    "target": "Interest_Rate",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.4605,
    "file_sha256": "1a3784fa92630339d090f3a61b684a59ee613ea35b963aaf4850e2dc42d1a1f3"
   },
   {
@@ -3960,7 +4302,9 @@
    "rows": 45000,
    "columns": 24,
    "target": "loan_status",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8759,
    "file_sha256": "dc8f775f7f5163cebaf77031ebde74ea3aeaf63993e6566fcb195633af1c8673"
   },
   {
@@ -3975,21 +4319,9 @@
    "columns": 30,
    "target": "action_taken",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.5356,
    "file_sha256": "c8c0d73f5367429bf474d1fca66cc54d2811118baf1b600a4e8788a38bed00c5"
-  },
-  {
-   "did": 46722,
-   "name": "Phishing_Legitimate_full",
-   "version": "1",
-   "family": "phishinglegitimate",
-   "licence_raw": "Kaggle Attribution 4.0 International (CC BY 4.0)",
-   "licence_class": "cc_by",
-   "task": "classification",
-   "rows": 10000,
-   "columns": 50,
-   "target": "CLASS_LABEL",
-   "part": "train",
-   "file_sha256": "e267150c1d629601d5b13ed357e0f315d7c00593dafc8938263b389a979d26a0"
   },
   {
    "did": 46729,
@@ -4003,6 +4335,8 @@
    "columns": 9,
    "target": "Sea_Level_Rise",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.1488,
    "file_sha256": "d79a7824efef162f1828dcc8c03adb76a030cc03e4028dbcbb2c5b4fa26837ff"
   },
   {
@@ -4017,21 +4351,9 @@
    "columns": 12,
    "target": "Crops",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.2786,
    "file_sha256": "626199dd21ef1632bb78e37f30cbbc79e867f865370f851ef18968f76ce169d5"
-  },
-  {
-   "did": 46758,
-   "name": "PostPartum_Depression",
-   "version": "1",
-   "family": "postpartumdepression",
-   "licence_raw": "Kaggle, CC0: Public Domain",
-   "licence_class": "cc0_pd",
-   "task": "classification",
-   "rows": 1503,
-   "columns": 11,
-   "target": "Feeling_anxious",
-   "part": "train",
-   "file_sha256": "9418a0db244592a71ee831a64a27efb3a39ba88f8b79a692af0488aa79bfef45"
   },
   {
    "did": 46760,
@@ -4045,6 +4367,8 @@
    "columns": 14,
    "target": "Indicator",
    "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.6892,
    "file_sha256": "20bd050cc27b66eb927007ade19460e1eb935b9f29cf63a471edcd060fd758d9"
   },
   {
@@ -4059,6 +4383,8 @@
    "columns": 10,
    "target": "ResourceApproved",
    "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.5716,
    "file_sha256": "d1be0e14e9f48fd596aa5767fbd6b0f0d4b430902ffdf06b0e78e9e29a805f63"
   },
   {
@@ -4073,21 +4399,9 @@
    "columns": 8,
    "target": "price",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8446,
    "file_sha256": "fdef3ec544a9bf6c4c877afaa182af308a9e48ecbea9b37d22d9dc8fd6c1249e"
-  },
-  {
-   "did": 46908,
-   "name": "APSFailure",
-   "version": "2",
-   "family": "apsfailure",
-   "licence_raw": "CC BY 4.0",
-   "licence_class": "cc_by",
-   "task": "classification",
-   "rows": 76000,
-   "columns": 171,
-   "target": "AirPressureSystemFailure",
-   "part": "validation_select",
-   "file_sha256": "b43f3448ca335258b2b813adea6104daa8cd3e18d5ed62243da43065a4fb4504"
   },
   {
    "did": 46911,
@@ -4101,6 +4415,8 @@
    "columns": 11,
    "target": "churn",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7104,
    "file_sha256": "6f3d4f9bd184d860799df33d8101fcc708dd54bc4e07e27ab810b84c2f821611"
   },
   {
@@ -4115,6 +4431,8 @@
    "columns": 86,
    "target": "MobileHomePolicy",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5133,
    "file_sha256": "0ee5db0a99138321d9384ffc3db18e068da6a9f215ab7922bc7f0bc2f18b6796"
   },
   {
@@ -4128,7 +4446,9 @@
    "rows": 30000,
    "columns": 24,
    "target": "DefaultOnPaymentNextMonth",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "binary",
+   "quick_score": 0.6504,
    "file_sha256": "b49c5ab1e36de1a512f30523be95e996070327acf79d503745686bcdf2fc6e77"
   },
   {
@@ -4142,7 +4462,9 @@
    "rows": 129880,
    "columns": 22,
    "target": "satisfaction",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.9285,
    "file_sha256": "fe1e17384dba5214792d92b2a32786374730726f9fcf384cfd55b37f7912990b"
   },
   {
@@ -4157,6 +4479,8 @@
    "columns": 48,
    "target": "EarlyReadmission",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5018,
    "file_sha256": "ef4db493d52450dec9e3dbb9e633c8b735a5ab459ba446cfff7e8d1c752b4e18"
   },
   {
@@ -4171,6 +4495,8 @@
    "columns": 11,
    "target": "ArrivedLate",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6747,
    "file_sha256": "a66d12fb54521e405bd98321a1b89bd0c076144a609e0bb56059b15309ba932e"
   },
   {
@@ -4185,6 +4511,8 @@
    "columns": 7,
    "target": "attended",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.6794,
    "file_sha256": "24ad1662eeaa9ebf3f269dd86631d2466cc136075a0af6de8b7b18384459e617"
   },
   {
@@ -4199,6 +4527,8 @@
    "columns": 10,
    "target": "Time_taken(min)",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.3136,
    "file_sha256": "6e0c67b2857816548bee0cb159893443ad1a575a5af133cd1505696e75b12e54"
   },
   {
@@ -4213,6 +4543,8 @@
    "columns": 11,
    "target": "FinancialDistressNextTwoYears",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5549,
    "file_sha256": "bd4eeb5341b179a4caaa48a6e673f8198014455608f5afe21a3f6f1a900498f9"
   },
   {
@@ -4227,6 +4559,8 @@
    "columns": 31,
    "target": "Contaminated",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9146,
    "file_sha256": "e77e8942836e009170196386614de7e378cde967787bef2445e241aaaa98791e"
   },
   {
@@ -4240,7 +4574,9 @@
    "rows": 1338,
    "columns": 7,
    "target": "charges",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.8325,
    "file_sha256": "39ae8fca2934ba3e31d8176ae1ea2dd5eed0e5c0c77fbfe146317876286c1521"
   },
   {
@@ -4254,7 +4590,9 @@
    "rows": 10459,
    "columns": 24,
    "target": "RiskPerformance",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.7138,
    "file_sha256": "65cec2870c8bebfcd83c3923a3486155955faf5d64e3fc5b8e0ff6630eb85531"
   },
   {
@@ -4269,6 +4607,8 @@
    "columns": 9,
    "target": "LnMedianHouseValue",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.7942,
    "file_sha256": "450e15e660005e5f286d69a1651e99aab276420bc8557c82bad86a3d1d084090"
   },
   {
@@ -4283,6 +4623,8 @@
    "columns": 13,
    "target": "LookingForJobChange",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.676,
    "file_sha256": "78a3794c05892d9af21223e83d3ee797a2feae80a4bd0c1bd501a6c8b504e998"
   },
   {
@@ -4297,6 +4639,8 @@
    "columns": 25,
    "target": "AcceptCoupon",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7183,
    "file_sha256": "283ffe518c4d0f7ff119896002716d64de4962c4346aec752a128bc92d644962"
   },
   {
@@ -4311,21 +4655,9 @@
    "columns": 14,
    "target": "bad_client_target",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5631,
    "file_sha256": "3aaa17c39e531131573284fcdcf511c1a763d4593ff9d8b87f61536af912ddcf"
-  },
-  {
-   "did": 46939,
-   "name": "kddcup09_appetency",
-   "version": "2",
-   "family": "kddcup09appetency",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 50000,
-   "columns": 213,
-   "target": "appetency",
-   "part": "train",
-   "file_sha256": "a09221ace7ce4cff48b0c795ca46ce6a13dece2c2c62bf2337b4628ab3ab7e0e"
   },
   {
    "did": 46940,
@@ -4338,7 +4670,9 @@
    "rows": 2240,
    "columns": 26,
    "target": "Response",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "binary",
+   "quick_score": 0.6895,
    "file_sha256": "e468d6379be297953dac8780594ccdd98af606a6c5bd7ee43408365a27a360a6"
   },
   {
@@ -4352,7 +4686,9 @@
    "rows": 1014,
    "columns": 7,
    "target": "RiskLevel",
-   "part": "train",
+   "part": "validation_select",
+   "kind": "multiclass",
+   "quick_score": 0.8201,
    "file_sha256": "d9697e031fb0e3db02f3f62445ebbfdb15baff56c8cc2bc75520a4deaba83bc4"
   },
   {
@@ -4367,6 +4703,8 @@
    "columns": 21,
    "target": "price_range",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8975,
    "file_sha256": "383f824dcd6a8f850bf954fe164833c393e99d85d33fea80869dbb287bd97473"
   },
   {
@@ -4381,6 +4719,8 @@
    "columns": 8,
    "target": "age",
    "part": "train",
+   "kind": "regression",
+   "quick_score": 0.2443,
    "file_sha256": "bccc3c57878e9dc3fec18b1a8f9ce64338dbe31a832f5f7f685de9358d6bda41"
   },
   {
@@ -4395,6 +4735,8 @@
    "columns": 18,
    "target": "Revenue",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7761,
    "file_sha256": "0c2e251ee858a9fade1822ba109f9e1ae70fdf0c7ebd76e5ff5d290d0b48e580"
   },
   {
@@ -4409,6 +4751,8 @@
    "columns": 65,
    "target": "company_bankrupt",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.7995,
    "file_sha256": "afe5fcf497e005cd4da0e6c36ce87e899f8b3080abe53b0e52f6e6d92f3d24e1"
   },
   {
@@ -4423,6 +4767,8 @@
    "columns": 13,
    "target": "SeedType",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.8773,
    "file_sha256": "93e2f2c52a141a2b594e77287f9ae48454ea28141e2c5a189032909f92eefbed"
   },
   {
@@ -4436,7 +4782,9 @@
    "rows": 78053,
    "columns": 12,
    "target": "ObjectType",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.9692,
    "file_sha256": "668a363a27266198aa6c0da81e338e52aa91d1ca0f06a3bfc487f041f392f042"
   },
   {
@@ -4451,6 +4799,8 @@
    "columns": 16,
    "target": "HighEnergySeismicBump",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5378,
    "file_sha256": "907dfa3a1301742a86bd6d3e2901814d8f50489567530ce99429a4002c426a4b"
   },
   {
@@ -4465,6 +4815,8 @@
    "columns": 37,
    "target": "AcademicOutcome",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.6975,
    "file_sha256": "37fb1767ab33ed77c316eae266e9f868f90d923af0ce68a4137e5e80b71c14ec"
   },
   {
@@ -4479,6 +4831,8 @@
    "columns": 95,
    "target": "Bankrupt",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5813,
    "file_sha256": "0c39553394605c0807d94797ec59b9ac7cb1ab88be24b31bfe2f284a752ba55d"
   },
   {
@@ -4493,6 +4847,8 @@
    "columns": 10,
    "target": "WebsiteType",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.8742,
    "file_sha256": "c7879d5e9acb671441ad4014ca09ebd40ef5b74edee740b31fbde7f593312a0a"
   },
   {
@@ -4507,6 +4863,8 @@
    "columns": 87,
    "target": "Malware",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.9311,
    "file_sha256": "8f328b5d8912578b7bbf702e0eeeba46a3891ba3e858bba920603dddf7292885"
   },
   {
@@ -4521,6 +4879,8 @@
    "columns": 27,
    "target": "TRS",
    "part": "train",
+   "kind": "binary",
+   "quick_score": 0.5284,
    "file_sha256": "3d7f128a6d381658df8e623f287cd47bca7eb279e216cf6ed35a5d6c78aeb812"
   },
   {
@@ -4535,6 +4895,8 @@
    "columns": 19,
    "target": "SOC_target",
    "part": "train",
+   "kind": "regression",
+   "quick_score": -0.3221,
    "file_sha256": "128261656a545e816ab6df481a87e855f20a6d4a1ebd370a511e7f3d13fd9e7e"
   },
   {
@@ -4548,7 +4910,9 @@
    "rows": 1797,
    "columns": 65,
    "target": "target",
-   "part": "validation_select",
+   "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.927,
    "file_sha256": "b7172edd4a49c9db1f7d278e44fe0f458265a399a779a67e7bfd9c19ccd466fd"
   },
   {
@@ -4562,22 +4926,10 @@
    "rows": 5956,
    "columns": 23,
    "target": "y",
-   "part": "gate_a_holdout",
-   "file_sha256": "cf97c5a996e9a4374ded369cb95cb533f5fc309c8e6274723c140ff9144fd688"
-  },
-  {
-   "did": 47171,
-   "name": "Uber_Ride_Analytics",
-   "version": "1",
-   "family": "uberrideanalytics",
-   "licence_raw": "Public",
-   "licence_class": "public_default",
-   "task": "classification",
-   "rows": 150000,
-   "columns": 25,
-   "target": "BOOKING_STATUS",
    "part": "train",
-   "file_sha256": "1c5b16ab47d27a865e6938eb214365cf4bf12664b7c9d113bfff7726b670e4db"
+   "kind": "binary",
+   "quick_score": 0.9749,
+   "file_sha256": "cf97c5a996e9a4374ded369cb95cb533f5fc309c8e6274723c140ff9144fd688"
   },
   {
    "did": 47247,
@@ -4590,7 +4942,9 @@
    "rows": 1337,
    "columns": 7,
    "target": "price_gbp",
-   "part": "gate_a_holdout",
+   "part": "train",
+   "kind": "regression",
+   "quick_score": 0.6522,
    "file_sha256": "623e86b1a36ca64a1efd4597627e6d2c4c742b19e68fbf553de563d05346cdf1"
   },
   {
@@ -4604,7 +4958,9 @@
    "rows": 21559,
    "columns": 8,
    "target": "price_gbp",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "regression",
+   "quick_score": 0.4683,
    "file_sha256": "428a6563ca492f66952e2e484d6cc598d4c256bad062887746c2569d36691df9"
   },
   {
@@ -4619,6 +4975,8 @@
    "columns": 82,
    "target": "SalePrice",
    "part": "validation_select",
+   "kind": "regression",
+   "quick_score": 0.9029,
    "file_sha256": "c682ea39e824a28e00976df964c86c0249f4e6bb01d2d986e262c7ef2ddfb424"
   },
   {
@@ -4633,6 +4991,8 @@
    "columns": 14,
    "target": "Income",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.2686,
    "file_sha256": "919f95377b40a0bcecc7e7b970e4cf8f4564ee7b612b2372941786f83b9a9698"
   },
   {
@@ -4646,7 +5006,9 @@
    "rows": 1000,
    "columns": 65,
    "target": "reference_label",
-   "part": "train",
+   "part": "gate_a_holdout",
+   "kind": "multiclass",
+   "quick_score": 0.9313,
    "file_sha256": "5688c0fe94c16fbf3bab374403c86e37bb753407aaa8908675937cec91c43540"
   },
   {
@@ -4661,10 +5023,21 @@
    "columns": 7,
    "target": "reference_label",
    "part": "train",
+   "kind": "multiclass",
+   "quick_score": 0.6942,
    "file_sha256": "1ce52e1e4dc2821d571c3896d05fe366b5a522a80b887d569cd0cf975e6002bb"
   }
  ],
  "dropped": [
+  {
+   "did": 24,
+   "name": "mushroom",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 8124,
+   "target": "class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
   {
    "did": 41,
    "name": "glass",
@@ -4747,6 +5120,15 @@
    "why": "smallest class under 20 rows"
   },
   {
+   "did": 333,
+   "name": "monks-problems-1",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 556,
+   "target": "class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 344,
    "name": "mv",
    "version": "1",
@@ -4810,6 +5192,42 @@
    "why": "synthetic generator"
   },
   {
+   "did": 959,
+   "name": "nursery",
+   "version": "2",
+   "licence_raw": "Public",
+   "rows": 12960,
+   "target": "binaryClass",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
+   "did": 1056,
+   "name": "mc1",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 9466,
+   "target": "c",
+   "why": "near-constant target (majority class >= 98%)"
+  },
+  {
+   "did": 1121,
+   "name": "badges2",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 294,
+   "target": "class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
+   "did": 1462,
+   "name": "banknote-authentication",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 1372,
+   "target": "Class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 0.9957 >= 0.995"
+  },
+  {
    "did": 1468,
    "name": "cnae-9",
    "version": "1",
@@ -4828,6 +5246,15 @@
    "why": "561 features"
   },
   {
+   "did": 1527,
+   "name": "volcanoes-a1",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 3252,
+   "target": "Class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 4134,
    "name": "Bioresponse",
    "version": "1",
@@ -4837,6 +5264,33 @@
    "why": "1776 features"
   },
   {
+   "did": 40536,
+   "name": "SpeedDating",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 8378,
+   "target": "match",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
+   "did": 40669,
+   "name": "corral",
+   "version": "1",
+   "licence_raw": "public",
+   "rows": 160,
+   "target": "class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
+   "did": 40680,
+   "name": "mofn-3-7-10",
+   "version": "1",
+   "licence_raw": "public",
+   "rows": 1324,
+   "target": "class",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 40685,
    "name": "shuttle",
    "version": "1",
@@ -4844,6 +5298,24 @@
    "rows": 58000,
    "target": "class",
    "why": "smallest class under 20 rows"
+  },
+  {
+   "did": 40900,
+   "name": "Satellite",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 5100,
+   "target": "Target",
+   "why": "near-constant target (majority class >= 98%)"
+  },
+  {
+   "did": 40910,
+   "name": "Speech",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 3686,
+   "target": "Target",
+   "why": "near-constant target (majority class >= 98%)"
   },
   {
    "did": 40923,
@@ -4945,6 +5417,15 @@
    "why": "licence not on the allow-list: 'NA'"
   },
   {
+   "did": 42252,
+   "name": "Asteroid_Dataset",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 126131,
+   "target": "pha",
+   "why": "near-constant target (majority class >= 98%)"
+  },
+  {
    "did": 42332,
    "name": "SoilKsatDB",
    "version": "1",
@@ -4990,13 +5471,22 @@
    "why": "licence not on the allow-list: 'CC_BY'"
   },
   {
+   "did": 43071,
+   "name": "MIP-2016-regression",
+   "version": "3",
+   "licence_raw": "Public",
+   "rows": 1090,
+   "target": "PAR10",
+   "why": "trivial or leaky: quick LightGBM r2 0.9983 >= 0.995"
+  },
+  {
    "did": 43079,
    "name": "Code_Smells_Data_Class",
    "version": "1",
    "licence_raw": "Public",
    "rows": 86467,
    "target": "severity",
-   "why": "shares 74 named columns with test 43078"
+   "why": "near-constant target (one value >= 50% of rows)"
   },
   {
    "did": 43180,
@@ -5017,6 +5507,15 @@
    "why": "licence not on the allow-list: 'CC BY-NC-SA 4.0'"
   },
   {
+   "did": 43892,
+   "name": "national-longitudinal-survey-binary",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 4908,
+   "target": "income96gt17",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 44025,
    "name": "california",
    "version": "3",
@@ -5024,6 +5523,15 @@
    "rows": 20640,
    "target": "price",
    "why": "licence not on the allow-list: 'See source'"
+  },
+  {
+   "did": 44056,
+   "name": "visualizing_soil",
+   "version": "4",
+   "licence_raw": "Public",
+   "rows": 8641,
+   "target": "track",
+   "why": "trivial or leaky: quick LightGBM r2 0.9999 >= 0.995"
   },
   {
    "did": 44089,
@@ -5143,6 +5651,15 @@
    "why": "licence not on the allow-list: 'Open Database License (ODbL)'"
   },
   {
+   "did": 45968,
+   "name": "BraidFlowSessionLevel",
+   "version": "1",
+   "licence_raw": "CC-BY-SA",
+   "rows": 2364,
+   "target": "flow_state",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 46030,
    "name": "Stylized_Meta_Album_AWA_STY_Mini",
    "version": "1",
@@ -5150,6 +5667,15 @@
    "rows": 16000,
    "target": "CATEGORY",
    "why": "licence not on the allow-list: 'Type license() to see the full license text'"
+  },
+  {
+   "did": 46170,
+   "name": "patient",
+   "version": "2",
+   "licence_raw": "Publicly available",
+   "rows": 1985,
+   "target": "time",
+   "why": "near-constant target (one value >= 50% of rows)"
   },
   {
    "did": 46289,
@@ -5341,6 +5867,15 @@
    "why": "licence not on the allow-list: 'Open Sourcing Mental Illness, LTD (Owner)'"
   },
   {
+   "did": 46722,
+   "name": "Phishing_Legitimate_full",
+   "version": "1",
+   "licence_raw": "Kaggle Attribution 4.0 International (CC BY 4.0)",
+   "rows": 10000,
+   "target": "CLASS_LABEL",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 1.0000 >= 0.995"
+  },
+  {
    "did": 46724,
    "name": "cybersecurity_attacks",
    "version": "1",
@@ -5404,6 +5939,15 @@
    "why": "licence not on the allow-list: 'U.S. Government Works'"
   },
   {
+   "did": 46758,
+   "name": "PostPartum_Depression",
+   "version": "1",
+   "licence_raw": "Kaggle, CC0: Public Domain",
+   "rows": 1503,
+   "target": "Feeling_anxious",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 0.9980 >= 0.995"
+  },
+  {
    "did": 46879,
    "name": "mental_health_detection",
    "version": "2",
@@ -5422,6 +5966,15 @@
    "why": "smallest class under 20 rows"
   },
   {
+   "did": 46908,
+   "name": "APSFailure",
+   "version": "2",
+   "licence_raw": "CC BY 4.0",
+   "rows": 76000,
+   "target": "AirPressureSystemFailure",
+   "why": "near-constant target (majority class >= 98%)"
+  },
+  {
    "did": 46933,
    "name": "hiva_agnostic",
    "version": "2",
@@ -5429,6 +5982,15 @@
    "rows": 3845,
    "target": "CompoundActivity",
    "why": "1617 features"
+  },
+  {
+   "did": 46939,
+   "name": "kddcup09_appetency",
+   "version": "2",
+   "licence_raw": "Public",
+   "rows": 50000,
+   "target": "appetency",
+   "why": "near-constant target (majority class >= 98%)"
   },
   {
    "did": 46953,
@@ -5465,6 +6027,15 @@
    "rows": 780,
    "target": "Management",
    "why": "licence not on the allow-list: 'UCI and ETH Zurich'"
+  },
+  {
+   "did": 47171,
+   "name": "Uber_Ride_Analytics",
+   "version": "1",
+   "licence_raw": "Public",
+   "rows": 150000,
+   "target": "BOOKING_STATUS",
+   "why": "trivial or leaky: quick LightGBM balanced_accuracy 0.9951 >= 0.995"
   },
   {
    "did": 47176,
@@ -5845,22 +6416,13 @@
    "why": "licence not on the allow-list: ''"
   },
   {
-   "did": 334,
-   "name": "monks-problems-2",
-   "version": "1",
-   "licence_raw": "Public",
-   "rows": 601,
-   "target": "class",
-   "why": "duplicate of 333 in the pool"
-  },
-  {
    "did": 335,
    "name": "monks-problems-3",
    "version": "1",
    "licence_raw": "Public",
    "rows": 554,
    "target": "class",
-   "why": "duplicate of 333 in the pool"
+   "why": "duplicate of 334 in the pool"
   },
   {
    "did": 454,
@@ -5926,22 +6488,13 @@
    "why": "duplicate of 1496 in the pool"
   },
   {
-   "did": 1528,
-   "name": "volcanoes-a2",
-   "version": "1",
-   "licence_raw": "Public",
-   "rows": 1623,
-   "target": "Class",
-   "why": "duplicate of 1527 in the pool"
-  },
-  {
    "did": 1529,
    "name": "volcanoes-a3",
    "version": "1",
    "licence_raw": "Public",
    "rows": 1521,
    "target": "Class",
-   "why": "duplicate of 1527 in the pool"
+   "why": "duplicate of 1528 in the pool"
   },
   {
    "did": 1547,

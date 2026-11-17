@@ -435,3 +435,18 @@ real preparation.
   runs after it, about 3 h later.
 - **Option B:** pause the budget_fill_v1 launcher, train first (one to two nights), then resume budget_fill_v1.
 - The smoke run (minutes, not a counted cell) runs before either.
+
+## 13. Expectations and limits (reviewer, 2026-11-17; for the owner)
+
+- **"Our Kumo" may stay research-only.** The research weights train on 329 tables, 237 of them under OpenML's "Public"
+  default, so they cannot ship. A shippable retrain would use only the about 87 clear-licence, non-share-alike
+  tables. **That retrain is likely to be weaker than the research model and may not pass its own test on the fresh
+  set.** If it fails, the research result cannot become a shipped Vixana model.
+- **No OpenML benchmark tests (Q3).** The pool contains the cached AMLB/TabArena tables, so they cannot test the
+  fine-tuned model. The paper tests it on v2 (gate B, second use) and fresh_source_v1 only. This goes in the
+  limitations of the registration and the paper.
+- **The gate-A holdout is size-stratified** (reviewer point 1). At least 5 of its 20 tables have 4,000 rows or more
+  and at least 12 have 1,000 or more. They are drawn mechanically in the seeded order in three passes; the rule is
+  recorded in the manifest (`gate_rule`). The reason: the GPU lane, and so any Kumo change, matters mainly on tables
+  of 1k rows or more.
+- The manifest carries per-part counts by type and by size band (`counts.by_part`) for the freeze record.

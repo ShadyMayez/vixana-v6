@@ -117,6 +117,42 @@ def task_of(t: dict) -> tuple[str | None, str]:
     return None, f"target has {distinct} distinct values"
 
 
+def quality(t: dict) -> str:
+    """Plan §12 item 1 (Real-TabPFN: curate by quality). Drop near-constant targets and tables a quick model solves
+    almost perfectly (trivial or leaky). The quick model: LightGBM, 100 trees, 3-fold CV on at most 5,000 rows.
+    Balanced accuracy or R² of at least 0.995 drops the table."""
+    import lightgbm as lgb
+    import pandas as pd
+    from sklearn.model_selection import cross_val_score
+
+    df = pd.read_parquet(t["file"])
+    df = df[df[t["target"]].notna()]
+    if len(df) > 5000:
+        df = df.sample(5000, random_state=SEED)
+    y = df.pop(t["target"])
+    if t["task"] == "classification":
+        if y.value_counts(normalize=True).iloc[0] >= 0.98:
+            return "near-constant target (majority class >= 98%)"
+    elif y.value_counts(normalize=True).iloc[0] >= 0.5:
+        return "near-constant target (one value >= 50% of rows)"
+    for c in df.columns:
+        if not pd.api.types.is_numeric_dtype(df[c]):
+            df[c] = df[c].astype("category")
+    if t["task"] == "classification":
+        y = pd.Categorical(y.astype(str)).codes
+        est, scoring = lgb.LGBMClassifier(n_estimators=100, verbose=-1, n_jobs=2), "balanced_accuracy"
+    else:
+        y = pd.to_numeric(y, errors="coerce").to_numpy(float)
+        est, scoring = lgb.LGBMRegressor(n_estimators=100, verbose=-1, n_jobs=2), "r2"
+    try:
+        score = float(np.mean(cross_val_score(est, df, y, cv=3, scoring=scoring)))
+    except Exception as exc:  # noqa: BLE001 - a table the quick model cannot fit is kept (not evidence of triviality)
+        t["quick_score"] = None
+        return ""
+    t["quick_score"] = round(score, 4)
+    return f"trivial or leaky: quick LightGBM {scoring} {score:.4f} >= 0.995" if score >= 0.995 else ""
+
+
 def row_hashes(file: str, n: int = 2000) -> tuple[set[str], int]:
     """Hashes of rounded numeric rows (seeded sample) and the numeric column count."""
     import pandas as pd
@@ -208,6 +244,8 @@ def build() -> None:
             task, why = task_of(t)
             t["task"] = task
         if not why:
+            why = quality(t)
+        if not why:
             why = guard(t, tests)
         row = {k: t[k] for k in ("did", "name", "version", "licence_raw", "rows", "target")}
         if why:
@@ -237,25 +275,33 @@ def build() -> None:
     val = big[:8]
     val += [t for t in order if t not in val][: n_val - len(val)]
     rest = [t for t in order if t not in val]
-    gate, quota = [], {"binary": 8, "multiclass": 6, "regression": 6}
-    for t in rest:
-        kind = "regression" if t["task"] == "regression" else None
-        if kind is None:
-            import pandas as pd
+    import pandas as pd
+
+    for t in pool:  # binary / multiclass / regression, for quotas and counts
+        if t["task"] == "regression":
+            t["kind"] = "regression"
+        else:
             k = pd.read_parquet(t["file"], columns=[t["target"]])[t["target"]].nunique()
-            kind = "binary" if k == 2 else "multiclass"
-        t["kind"] = kind
-        if t["rows"] <= 100_000 and len(t["cols"]) - 1 <= 500 and quota.get(kind, 0) > 0:
-            gate.append(t)
-            quota[kind] -= 1
-        if sum(quota.values()) == 0:
-            break
+            t["kind"] = "binary" if k == 2 else "multiclass"
+    # gate-A holdout (reviewer, 2026-11-17): 8 binary / 6 multiclass / 6 regression, at most 100k rows and 500
+    # features, drawn in the seeded order in three passes: first tables with >= 4,000 rows until 5 are taken, then
+    # tables with >= 1,000 rows until 12 are taken, then any table, each pass within the type quotas
+    gate, quota = [], {"binary": 8, "multiclass": 6, "regression": 6}
+    ok = [t for t in rest if t["rows"] <= 100_000 and len(t["cols"]) - 1 <= 500]
+    for min_rows, until in ((4000, 5), (1000, 12), (0, 20)):
+        for t in ok:
+            if len(gate) >= until:
+                break
+            if t not in gate and t["rows"] >= min_rows and quota[t["kind"]] > 0:
+                gate.append(t)
+                quota[t["kind"]] -= 1
     for t in pool:
         t["part"] = "validation_select" if t in val else "gate_a_holdout" if t in gate else "train"
 
     entries = [{"did": t["did"], "name": t["name"], "version": t["version"], "family": t["family"],
                 "licence_raw": t["licence_raw"], "licence_class": t["licence_class"], "task": t["task"],
                 "rows": t["rows"], "columns": len(t["cols"]), "target": t["target"], "part": t["part"],
+                "kind": t["kind"], "quick_score": t.get("quick_score"),
                 "file_sha256": sha256(t["file"])} for t in sorted(pool, key=lambda t: t["did"])]
     counts = {p: sum(e["part"] == p for e in entries) for p in ("train", "validation_select", "gate_a_holdout")}
     rec = {
@@ -266,7 +312,14 @@ def build() -> None:
                    "validation_select_8k_rows": sum(e["part"] == "validation_select" and e["rows"] >= 8000 for e in entries),
                    "shippable_no_sa": sum(e["licence_class"] in SHIPPABLE_NO_SA for e in entries),
                    "by_licence": {c: sum(e["licence_class"] == c for e in entries) for c in sorted(set(LICENCES.values()))},
-                   "by_task": {k: sum(e["task"] == k for e in entries) for k in ("classification", "regression")}},
+                   "by_task": {k: sum(e["task"] == k for e in entries) for k in ("classification", "regression")},
+                   "by_part": {p: {"kind": {k: sum(e["part"] == p and e["kind"] == k for e in entries)
+                                            for k in ("binary", "multiclass", "regression")},
+                                   "rows": {b: sum(e["part"] == p and lo <= e["rows"] < hi for e in entries)
+                                            for b, lo, hi in (("<1k", 0, 1000), ("1k-4k", 1000, 4000),
+                                                              ("4k-8k", 4000, 8000), (">=8k", 8000, 10**12))}}
+                               for p in ("train", "validation_select", "gate_a_holdout")}},
+        "gate_rule": "8/6/6 by type, <=100k rows, <=500 features; seeded order; passes: >=4k rows until 5, >=1k until 12, any",
         "entries": entries, "dropped": dropped,
     }
     OUT.write_text(json.dumps(rec, indent=1))
