@@ -85,7 +85,29 @@ Either way, NC, unknown and missing licences are excluded. The 78 missing or bla
 - deduplication of OpenML versions and name families, keeping one per family;
 - removal of synthetic BNG/friedman-style variants.
 
-**Split, by name family, seeded:** about 80% train and 20% validation, so near-duplicates never straddle the two.
+**Split, by name family, seeded, into three parts** (reviewer point 1). Near-duplicates never straddle two parts.
+
+| Part | Share | Used for |
+|---|---|---|
+| Train | about 70% | gradient steps |
+| Validation-select | about 15% | early stopping and choosing the checkpoint; never trained on |
+| Gate-A holdout | about 20 tables | gate A only; never trained on, never used to select |
+
+**Table sizes** (counted 2026-11-17, before the size rules and dedup):
+
+| Pool | Below 4k rows | 4k–8k rows | 8k rows or more | Unknown |
+|---|---|---|---|---|
+| Research pool (b), clear licences plus "Public" | 208 | 54 | **143** | 16 |
+| Clear licences only (a), by the regex rule | 47 | 14 | **44** | 2 |
+
+(The regex rule finds 107 clear-licence tables; the earlier hand count of 92 was looser.)
+
+The split draws validation-select **stratified so that at least 8 of its tables have 8k rows or more** (reviewer
+point 3).
+- With (b), about 20 such tables are expected.
+- With (a), it is tight: 44 tables in all.
+- If fewer than 8 are available, the 8k stop rule is under-powered. The claim then narrows to contexts of 4k or fewer,
+  and the plan says so.
 
 The pool manifest (ids, versions, licences, file sha256 values) is frozen and its sha recorded before training
 (objection 10).
@@ -95,8 +117,12 @@ The pool manifest (ids, versions, licences, file sha256 values) is frozen and it
 These run between every pool table and every test table: v2's 30 tables, and the fresh_source tables once drawn.
 
 - **Name family, shape and named columns:** `gen_suite.audit`.
-- **Row hashes.** Each numeric row is rounded to 6 significant digits and hashed, over a seeded sample of 2,000 rows
-  per table (all rows if fewer). Any overlap above 1% of the sampled rows flags the pair.
+- **Row hashes** (reviewer point 5).
+  - Each numeric row is rounded to 6 significant digits and hashed, over a seeded sample of 2,000 rows per table (all
+    rows if fewer).
+  - A pair is flagged only when **both tables have at least 3 numeric columns** (tables with fewer collide by
+    chance) **and** the overlap is **at least 20 sampled rows or at least 0.5%**.
+  - Per-pair counts are recorded.
 - **What a flag does:** a flagged pool table is removed from training. If the flag is found after training, that
   test table's result is reported separately and the guard is fixed.
 
@@ -110,6 +136,15 @@ cover.
 2. samples a **random context length from 256 to 2,048 rows** (log-uniform) plus a query of 25% of that, stratified
    for classification;
 3. feeds it through Kumo's own `sdm` recipe on Vixana's prepared table, exactly as at inference.
+
+**Wide tables** (reviewer point 4):
+- columns are capped at 300, as at inference;
+- context plus query rows are then reduced so that **rows × columns ≤ 40,960** (the measured 2,048 × 20 point, 3.07
+  GiB);
+- the drawn context length is the lower of the random draw and that cap.
+
+So a 300-column table trains with about 136 rows per step instead of running out of memory. These are exactly the
+wide tables where the lane hurt in B1b. Their validation results are reported separately.
 
 **If memory blocks longer contexts:**
 - gradient checkpointing;
@@ -154,12 +189,19 @@ gate runs. It runs in a `systemd-run --user` unit when no counted cell runs, and
 
 ## 5. Gates
 
-### Gate A: end to end on validation tables (objection 3), before v2 is touched
+### First: the noise floor (reviewer point 2)
+
+The keep rule's floors must exist before gate A:
+- the original G-final is rerun on 5 validation-select tables, twice each, at 300 s;
+- that takes about 2 hours;
+- the per-metric floors are registered before gate A runs.
+
+### Gate A: end to end on the gate-A holdout (objection 3), before v2 is touched
 
 | Item | Setting |
 |---|---|
 | Arms | G-final (original small) against G-final (fine-tuned small) |
-| Tables | about 20 validation tables, fold 0, 300 s, paired and interleaved |
+| Tables | the about 20 **gate-A holdout** tables (never used for training or selection), fold 0, 300 s, paired and interleaved |
 | Cost | about 40 cells, a few hours on the GPU lane |
 | Rule | §6, on validation tables |
 
@@ -175,8 +217,9 @@ If gate A fails: stop. v2 stays untouched, and the result is reported as negativ
 | Cost | about 2 × 90 runs, about 2 × 9 h on the GPU lane |
 | Reading | once |
 
-**Noise floor:** before gate B, the original G-final is rerun on 5 validation tables, twice each, to measure the
-run-to-run noise per metric. The floors join the keep rule.
+**Noise floor:** the floors measured before gate A (above) apply.
+
+**Scored tables:** gate B scores **29 of the 30 tables**. Table 46026 is machine-limited for G-final, as in v2.
 
 **Stored results** are reported side by side, descriptively only.
 
@@ -243,6 +286,16 @@ uncertain.** It is better odds than E1, not a likely pass.
   - [The reviewer has no objection to (b) under the §2 conditions and recommends (b) for gates A and B, then the
     shippable retrain tested on the fresh set only. My suggestion is the same. **The owner decides.**]
 - **Q2.** Accept that the fine-tuned model's paper claim waits for the fresh set, with v2 used only as gate B?
+- **Q3. Future OpenML test sets** (reviewer point 6).
+  - The pool is every cached OpenML table. After training, the only valid test sets for the fine-tuned model are v2
+    (gate B only) and non-OpenML sets (fresh_source_v1).
+  - If the Q2 paper also wants OpenML benchmark tasks (TabArena or AMLB), **those tables must be removed from the pool
+    before training**. That is decided now, not later.
+  - [My suggestion: no OpenML benchmark tasks for the fine-tuned model's claim; the fresh set carries it. The frozen
+    engines can still be reported on TabArena/AMLB, since they never trained on the pool.]
+
+**Model-file audit (minor point).** Once frozen, the fine-tuned checkpoints' sha256 values are added to the model-file
+audit next to the original Kumo checkpoints.
 
 ## 11. Reviewer objections (2026-11-17) and where each is fixed
 
@@ -258,3 +311,18 @@ uncertain.** It is better odds than E1, not a likely pass.
 | 8 | No training beside counted cells | §4 |
 | 9 | Extra weight on the median for MAE; check that the ensemble and calibration still behave | §4 |
 | 10 | Pool manifest, seeds, curves, checkpoint hash, script, freeze record before any gate | §2, §4 |
+
+**Third review (2026-11-17).** The reviewer accepted points 1–10 and raised six more, all now in the plan:
+
+| # | Point | Where |
+|---|---|---|
+| 1 | Gate A on a holdout separate from the tables that select the checkpoint | §2, §5 |
+| 2 | Noise floor measured and registered before gate A | §5 |
+| 3 | At least 8 validation-select tables with 8k rows or more, or the 8k rule is under-powered (counts given) | §2 |
+| 4 | Wide-table training view (300 columns, rows × columns ≤ 40,960) | §4 |
+| 5 | Row-hash flag only with at least 3 numeric columns and at least 20 rows or 0.5%; per-pair counts | §3 |
+| 6 | Later OpenML test sets overlap the pool, so decide now (Q3); gate B scores 29 of 30 tables | §5, §10 |
+| minor | Fine-tuned checkpoint sha added to the model-file audit | §10 |
+
+**Next:** the owner answers Q1–Q3. Then the registration, with the pool manifest sha and the code identity, goes to
+the reviewer. No training before the reviewer's review and the owner's approval.
