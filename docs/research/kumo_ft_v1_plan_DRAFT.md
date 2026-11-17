@@ -392,3 +392,46 @@ audit next to the original Kumo checkpoints.
 
 **Next:** the owner answers Q1–Q3. Then the registration, with the pool manifest sha and the code identity, goes to
 the reviewer. No training before the reviewer's review and the owner's approval.
+
+## 12. Raising the odds (owner, 2026-11-17)
+
+**Owner** (relayed by the reviewer session): *"start kumo_ft_v1 now, and add whatever raises the chance that the
+fine-tuned Kumo beats G-final."* It is a bet, not a guarantee. The reviewer's research proposals, as adopted:
+
+| # | Proposal | Adopted as |
+|---|---|---|
+| 1 | Real-TabPFN (arXiv 2507.03971): a curated set of larger real tables beat broad noisy corpora | **A quality filter before the freeze.** Drop tables a quick 3-fold LightGBM solves almost perfectly (balanced accuracy or R² ≥ 0.995: trivial or leaky), and tables whose target is nearly constant. **Size weighting:** episodes draw tables with probability ∝ √rows. Every drop is logged with its reason. |
+| 2 | Kumo-Tabular is pretrained on synthetic tables only, so real-data adaptation can help, and forgetting is the risk | **Weight interpolation (WiSE-FT).** Blends α·fine-tuned + (1−α)·original for α ∈ {0.25, 0.5, 0.75, 1.0} are scored on validation-select at 8k context, and the best α is kept. L2-SP stays. |
+| 3 | NVIDIA's official fine-tuning example (`examples/tabular/finetune.py`, sdm 0.2.1, which is installed) | **Reused** (see below). |
+| 4 | TabPFN-family augmentations | Random context/query splits and sizes; random feature order; column dropout (each feature dropped with probability p ~ U(0, 0.3), at least one kept); class-label permutation (NVIDIA's `ShuffleCategories`). |
+| 5 | Long-context transfer | 8k validation stays a stop rule. **Optional last phase:** contexts up to 4k on narrow tables, with gradient checkpointing, only if it fits in 4 GB (measured in the smoke run). |
+| 6 | Regression is the risk | Separate heads with separate selection. Extra weight on the q500 term. Per-type validation is reported. |
+| 7 | Per-table fine-tuning at test time | **Not planned.** It is not feasible inside 300 s on the 1650. |
+| 8 | A model gain can vanish inside the ensemble | Model-level validation loss (per task type and context) is reported **separately** from gate A's end-to-end result. |
+
+**What is reused from NVIDIA's example, and how we differ:**
+
+| Item | NVIDIA's example | kumo_ft_v1 |
+|---|---|---|
+| Training mode | `model.train()`, then the normal call is differentiable (`requires_grad = self.training`) | same |
+| Training recipe | `default_recipe()` with target = `AlignCategories` + `ShuffleCategories(shift)` / `Standardize`, output = `Identity` | same |
+| Classification loss | cross-entropy via `to_class_indices` | same |
+| Regression loss | pinball over 999 levels on the standardised target | same, plus extra weight on q500 |
+| Optimiser | AdamW, lr 1e-5 | AdamW, lr 1e-5, with warm-up, cosine decay, clipping and L2-SP |
+| Data | one table, fixed 256 context / 128 query | many tables, random sizes, augmentations, size-weighted sampling, mixed-precision fp16 |
+| Checkpoint choice | by validation metric | by 8k-context validation, then the WiSE-FT α |
+
+**Input format (deviation, stated).** Training feeds Kumo the same table form as the G-final lane's `_kumo`:
+- numeric columns as numbers;
+- categorical columns flagged categorical;
+- object columns with more than 200 distinct values dropped as text or ID.
+
+It does not run Vixana's full date and text preparation per episode. Gate A measures the result end to end with the
+real preparation.
+
+**Scheduling (owner to choose).** Training must not overlap counted cells.
+- **Now:** budget_fill_v1's launcher is waiting at its 10.5 GiB gate (9 GiB is free; no cell has run).
+- **Option A:** budget_fill_v1 first. The owner frees memory (Docker/Coolify and AnyDesk need sudo), then training
+  runs after it, about 3 h later.
+- **Option B:** pause the budget_fill_v1 launcher, train first (one to two nights), then resume budget_fill_v1.
+- The smoke run (minutes, not a counted cell) runs before either.
