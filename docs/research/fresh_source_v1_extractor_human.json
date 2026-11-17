@@ -1,0 +1,667 @@
+{
+ "recorded": "2026-11-18, before the extractor ran on any of these datasets",
+ "reader": "the main ML session (Claude). It knows the frozen regex; it read each card in full or skimmed it for target statements, never ran the extractor first.",
+ "criterion": "Readable when the card names exactly one column of the schema as the target, label, class, output or the quantity to predict, or names the predicted quantity with a column of exactly that name. Cards naming several targets or tasks, or a task without a column, are 'unreadable' and are not counted. Byte-identical cards count once (the first in order).",
+ "datasets": [
+  {
+   "order": 0,
+   "id": "electricsheepafrica/Prevalence-Of-Obesity-Among-Children-And-Adolescents-for-African-Countries",
+   "target": "unreadable"
+  },
+  {
+   "order": 1,
+   "id": "SpringWang08/hanoi-hcmc-real-estate",
+   "target": "unreadable",
+   "note": "price prediction named, column not (Price, price_vnd, current_price)"
+  },
+  {
+   "order": 2,
+   "id": "beamstation/all-restaurants-in-chino-hills-california-us-590806",
+   "target": "unreadable"
+  },
+  {
+   "order": 3,
+   "id": "juliensimon/henry-draper-catalog",
+   "target": "unreadable",
+   "note": "spectral_type or spectral_class, not stated"
+  },
+  {
+   "order": 4,
+   "id": "King-8/academic-history-dataset",
+   "target": "GPA_value"
+  },
+  {
+   "order": 5,
+   "id": "iaac-maai/day3-team1-nyc-facade-typologies",
+   "target": "unreadable"
+  },
+  {
+   "order": 6,
+   "id": "claritystorm/nhtsa-vehicle-complaints",
+   "target": "unreadable"
+  },
+  {
+   "order": 7,
+   "id": "4verburga/peru-web-tech-stacks",
+   "target": "unreadable"
+  },
+  {
+   "order": 8,
+   "id": "foundry-ml/dataset_metallicglass_rc_llm",
+   "target": "log(Rc)"
+  },
+  {
+   "order": 9,
+   "id": "xpertsystems/hc-end-006-sample",
+   "target": "unreadable",
+   "note": "several prediction tasks"
+  },
+  {
+   "order": 10,
+   "id": "mstz/pums",
+   "target": "unreadable",
+   "note": "'classify the income'; no column named"
+  },
+  {
+   "order": 11,
+   "id": "AsukaWasHere/noaa-storm-events",
+   "target": "unreadable"
+  },
+  {
+   "order": 12,
+   "id": "drb348/opm-fedscope-employment-202602",
+   "target": "unreadable"
+  },
+  {
+   "order": 13,
+   "id": "hpestrellag/engagement_minutes",
+   "target": "unreadable"
+  },
+  {
+   "order": 14,
+   "id": "Vivameda/longitudinal_503companies_1950_2020",
+   "target": "unreadable"
+  },
+  {
+   "order": 15,
+   "id": "podongchip/kospi-daily-stock-features-2021-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 16,
+   "id": "nuasense/east-africa-cropland-ndvi",
+   "target": "unreadable"
+  },
+  {
+   "order": 17,
+   "id": "lakshitha1629/Crop-Disorder-Symptom-Questions",
+   "target": "Output"
+  },
+  {
+   "order": 18,
+   "id": "toolathon123/project_20260813_014211_7bc5183f",
+   "target": "unreadable"
+  },
+  {
+   "order": 19,
+   "id": "NathanaelPivot/usgs-earthquakes",
+   "target": "unreadable"
+  },
+  {
+   "order": 20,
+   "id": "achrafgasmi/spotify-tracks-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 21,
+   "id": "saarantras1/mpac-mpra",
+   "target": "unreadable"
+  },
+  {
+   "order": 22,
+   "id": "FreshCrawl/rednote-xiaohongshu-notes",
+   "target": "unreadable",
+   "note": "four targets"
+  },
+  {
+   "order": 23,
+   "id": "imedslab/mrkr-knee-alignment",
+   "target": "unreadable"
+  },
+  {
+   "order": 24,
+   "id": "sandeep-shaw10/mendeley_knee_dxa",
+   "target": "label",
+   "note": "'label' is the raw diagnosis code; card: predict diagnosis"
+  },
+  {
+   "order": 25,
+   "id": "rahin-c/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 26,
+   "id": "GildasLeDrogoff/spotify-huge-track-analysis-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 27,
+   "id": "KTHESAT/european-used-car-market-2m-listings",
+   "target": "unreadable"
+  },
+  {
+   "order": 28,
+   "id": "DKU-STATS201-Autumn2026/yuanjun-du-robot-metrics-pilot",
+   "target": "unreadable"
+  },
+  {
+   "order": 29,
+   "id": "FinzData/point-in-time-gex-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 30,
+   "id": "MikeKuykendall/ethereum-signals-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 31,
+   "id": "sfiore/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 32,
+   "id": "dotiendat711/real-estate-batdongsan.com.vn",
+   "target": "unreadable"
+  },
+  {
+   "order": 33,
+   "id": "pradnyap/iot-23-preprocessed",
+   "target": "label"
+  },
+  {
+   "order": 34,
+   "id": "mnemoraorg/wisconsin-breast-cancer-diagnostic",
+   "target": "diagnosis"
+  },
+  {
+   "order": 35,
+   "id": "vancenceho/spotify-tracks",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 36,
+   "id": "apple31082/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 37,
+   "id": "SkyLeopard/breast-cancer",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 34"
+  },
+  {
+   "order": 38,
+   "id": "blobxiaoyao/quantalpha-nasdaq100-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 39,
+   "id": "PiriPiri71/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 40,
+   "id": "landrecords/us-parcel-layer",
+   "target": "unreadable"
+  },
+  {
+   "order": 41,
+   "id": "thaeky/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 42,
+   "id": "samy129/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 43,
+   "id": "PABannier/HistoAtlas",
+   "target": "unreadable"
+  },
+  {
+   "order": 44,
+   "id": "oliviersportsdata/MLB-Multi-Market-Opening-Closing-Odds",
+   "target": "unreadable"
+  },
+  {
+   "order": 45,
+   "id": "GioGarcia/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 46,
+   "id": "fport/super-lig-fantasy",
+   "target": "unreadable"
+  },
+  {
+   "order": 47,
+   "id": "Saelarien/saelarien-constraint-experiment-03-recovery-collapse-mismatch",
+   "target": "collapse"
+  },
+  {
+   "order": 48,
+   "id": "MiaGarza/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 49,
+   "id": "Jesusrodriguezf90/brfss2015-diabetes-detection",
+   "target": "DIABETE3"
+  },
+  {
+   "order": 50,
+   "id": "joshsgoldstein/atp-players",
+   "target": "unreadable"
+  },
+  {
+   "order": 51,
+   "id": "IshaanS779/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 52,
+   "id": "Mr-Bridge/nfl-games-team-stats-2024-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 53,
+   "id": "5dollarfootballapi/premier-league-2025-26-football-api-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 54,
+   "id": "hardestmarket/japan-human-capital-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 55,
+   "id": "Osama-Ansar/pakistani-fashion-catalogue",
+   "target": "unreadable"
+  },
+  {
+   "order": 56,
+   "id": "gajarthan/sl-disaster-alerts",
+   "target": "unreadable"
+  },
+  {
+   "order": 57,
+   "id": "TAJI42/synthetic-redteam-logs-v1",
+   "target": "unreadable"
+  },
+  {
+   "order": 58,
+   "id": "pohonmaple/pihps-harga-pangan-harian",
+   "target": "unreadable"
+  },
+  {
+   "order": 59,
+   "id": "olafuraron/tracker-radar-ml",
+   "target": "label"
+  },
+  {
+   "order": 60,
+   "id": "bhamedani/musk",
+   "target": "unreadable",
+   "note": "'is the molecule a musk'; no column named"
+  },
+  {
+   "order": 61,
+   "id": "Faizasb/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 62,
+   "id": "aniket-curlscape/pii-masking-english-5k",
+   "target": "unreadable"
+  },
+  {
+   "order": 63,
+   "id": "Abdulmajeedyahya/3Million-Enterprise-Bank-Records-Ultimate-Fraud",
+   "target": "unreadable",
+   "note": "two target columns"
+  },
+  {
+   "order": 64,
+   "id": "harishb00/daily-oil-prices",
+   "target": "Price",
+   "note": "pretty_name 'Oil Price Prediction'; the predicted quantity is the column 'Price'"
+  },
+  {
+   "order": 65,
+   "id": "dchip95/diw_rheology",
+   "target": "is_printable"
+  },
+  {
+   "order": 66,
+   "id": "shreyaskal3/crime-stats-mumbai-2018-2025",
+   "target": "unreadable"
+  },
+  {
+   "order": 67,
+   "id": "maharshipandya/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 68,
+   "id": "baobabtech/water-conflict-classifier-evals",
+   "target": "unreadable"
+  },
+  {
+   "order": 69,
+   "id": "fangmingdong/chicago-roof-replacement-permits",
+   "target": "unreadable"
+  },
+  {
+   "order": 70,
+   "id": "sam-bha/un-general-assembly-votes-2000-2023",
+   "target": "unreadable"
+  },
+  {
+   "order": 71,
+   "id": "LH2-data-labs/longitudinal-dermatology-atlas",
+   "target": "unreadable"
+  },
+  {
+   "order": 72,
+   "id": "simadzu/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 73,
+   "id": "kpubdata/weather-village-forecast",
+   "target": "unreadable"
+  },
+  {
+   "order": 74,
+   "id": "yashika0998/iot-23-preprocessed-allcolumns",
+   "target": "label"
+  },
+  {
+   "order": 75,
+   "id": "AsciiMAster/uke-mobile-network-permits-poland",
+   "target": "unreadable"
+  },
+  {
+   "order": 76,
+   "id": "unlistedcareers/jobs-sample-2026-09",
+   "target": "unreadable"
+  },
+  {
+   "order": 77,
+   "id": "avtarklwmjdiukjma/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 78,
+   "id": "FreshData-Research/us-local-business-website-audit-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 79,
+   "id": "deburky/home-credit-credit-risk-model-stability",
+   "target": "target"
+  },
+  {
+   "order": 80,
+   "id": "jalvart/avalanche-tick-level-trade-data-free-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 81,
+   "id": "Tsunnami/Manga-Popularis-EN",
+   "target": "unreadable"
+  },
+  {
+   "order": 82,
+   "id": "ChicoPanama/pokedao-mew1a-training-data-layered",
+   "target": "unreadable",
+   "note": "price or price tier"
+  },
+  {
+   "order": 83,
+   "id": "chuuhtetnaing/stravl-travel-preference-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 84,
+   "id": "labs-barkley/synthetic-doggraph-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 85,
+   "id": "Georphin/hc-end-007-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 86,
+   "id": "itsmebatuhan/SpotifyGlobalChartTotalsLyrics",
+   "target": "unreadable"
+  },
+  {
+   "order": 87,
+   "id": "roseking/openclaw-exposure-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 88,
+   "id": "deekshirao/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 89,
+   "id": "rtemis/tcga-brca-hiseq",
+   "target": "unreadable"
+  },
+  {
+   "order": 90,
+   "id": "emmjab/apogee-dr17",
+   "target": "unreadable"
+  },
+  {
+   "order": 91,
+   "id": "ScoutieAutoML/Investments_shares_stock_exchange_dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 92,
+   "id": "CrystalReasoner/CrystalReasoner-MP",
+   "target": "unreadable"
+  },
+  {
+   "order": 93,
+   "id": "TohidA/MONA",
+   "target": "unreadable"
+  },
+  {
+   "order": 94,
+   "id": "Taylor658/stereotactic-radiosurgery-k1-with-segmentation",
+   "target": "unreadable"
+  },
+  {
+   "order": 95,
+   "id": "DivyanshuSingh96/aimi-anime-rag-dataset-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 96,
+   "id": "SiriusQuantum/SQMolecular95k",
+   "target": "unreadable",
+   "note": "several energy labels"
+  },
+  {
+   "order": 97,
+   "id": "fridriik/mental-health-arg-post-quarantine-covid19-dataset",
+   "target": "unreadable",
+   "note": "three outcomes"
+  },
+  {
+   "order": 98,
+   "id": "abidlabs/synthetic-fraud-100",
+   "target": "is_fraud"
+  },
+  {
+   "order": 99,
+   "id": "ishitaaaa288888/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 100,
+   "id": "Eralfe/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 101,
+   "id": "dy77777/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 102,
+   "id": "t22000t/house-prices-tabular",
+   "target": "SalePrice"
+  },
+  {
+   "order": 103,
+   "id": "OlashileShine/africa-synth-energy-oilgas-gas-production-nigeria",
+   "target": "unreadable"
+  },
+  {
+   "order": 104,
+   "id": "luxury-lakehouse/psxg-predictions",
+   "target": "unreadable"
+  },
+  {
+   "order": 105,
+   "id": "19kmunz/iot-23-preprocessed",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 33"
+  },
+  {
+   "order": 106,
+   "id": "mliliu/dime-recipients",
+   "target": "unreadable"
+  },
+  {
+   "order": 107,
+   "id": "jaifar/oman-government-statistics",
+   "target": "unreadable"
+  },
+  {
+   "order": 108,
+   "id": "asafi/customs-container-screening-50k",
+   "target": "risk_channel"
+  },
+  {
+   "order": 109,
+   "id": "louisbrulenaudet/obis",
+   "target": "unreadable"
+  },
+  {
+   "order": 110,
+   "id": "Akram18/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 111,
+   "id": "marco1988/saudescope-pns-sp",
+   "target": "unreadable"
+  },
+  {
+   "order": 112,
+   "id": "JobVision/JobVision_Jobposts_Dataset",
+   "target": "unreadable",
+   "note": "salary prediction, column not named"
+  },
+  {
+   "order": 113,
+   "id": "showlcw/china-70-city-home-prices",
+   "target": "unreadable"
+  },
+  {
+   "order": 114,
+   "id": "quailrobot/credit-risk-v1-sample",
+   "target": "unreadable",
+   "note": "four labels"
+  },
+  {
+   "order": 115,
+   "id": "ffelizzix/nhanes-accel-cardiometabolic-benchmark",
+   "target": "unreadable"
+  },
+  {
+   "order": 116,
+   "id": "flwrlabs/synthetic",
+   "target": "y",
+   "note": "'5 unique labels (y)'"
+  },
+  {
+   "order": 117,
+   "id": "eldieguinpo/criteo-1M",
+   "target": "label"
+  },
+  {
+   "order": 118,
+   "id": "odedf2001/heart2",
+   "target": "target"
+  },
+  {
+   "order": 119,
+   "id": "dlfkd0810/spotify-tracks-dataset",
+   "target": "duplicate_card",
+   "note": "byte-identical card to order 20"
+  },
+  {
+   "order": 121,
+   "id": "beamstation/top-30-active-restaurant-review-whales-in-jacksonville-fl-metro-110452-110452",
+   "target": "unreadable"
+  },
+  {
+   "order": 122,
+   "id": "electricsheepafrica/underweight-prevalence-among-adults-bmi-18-5by-sex-for-african-countries",
+   "target": "unreadable"
+  },
+  {
+   "order": 123,
+   "id": "juliensimon/rocket-lab-launches",
+   "target": "unreadable",
+   "note": "orbit or status, not stated"
+  },
+  {
+   "order": 124,
+   "id": "foundry-ml/dataset_perovskite_conductivity",
+   "target": "Conductivity (S/cm)",
+   "note": "schema table marks it 'target'"
+  }
+ ],
+ "second_pass": "Orders 121-124 are the second pass (a second dataset per author); reading stopped at the 20th readable dataset (order 124)."
+}
