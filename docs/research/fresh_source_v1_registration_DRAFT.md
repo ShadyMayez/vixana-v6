@@ -110,6 +110,40 @@ The human-read targets are recorded first. Then the extractor runs, and the conf
 **before the catalogue freeze**. If more than 2 of the 20 come out wrong, the regex or matching is revised once and
 the test is re-run on 20 new datasets. After that the extractor is frozen.
 
+### 2.2a Extractor test result (2026-11-18, recorded before any freeze)
+
+**Test set.**
+- Hugging Face tabular datasets outside the allow-list (licence "other", NC, unknown or missing), not gated, exactly
+  one csv/tsv/parquet file, one config with one split, README body of at least 300 characters.
+- Seeded order (20261119), at most one per author first, then a second pass. Byte-identical cards count once.
+- 125 cards read; 20 readable. The human-read targets and the readability criterion were committed (07b5818) before
+  the extractor ran: `docs/research/fresh_source_v1_extractor_human.json`.
+- Code: `tools/research/fresh_extractor_test.py`. Kaggle is not in the test (no token yet).
+
+**Confusion table (frozen extractor, §2.2):**
+
+| Outcome | Count |
+|---|---|
+| correct | 3 (2 structured `target` column, 1 regex) |
+| wrong | **0** |
+| abstained (ineligible) | **17** |
+
+**Reading.** The registered rule (more than 2 wrong triggers one revision) is **not** triggered: 0 wrong. But the
+extractor finds 3 of 20 human-readable targets. Its misses are Markdown forms the frozen regex does not cover:
+- emphasis around the cue: `**Target:** \`Output\``;
+- table rows: `| Target | \`SalePrice\` (USD) |`, `| \`risk_channel\` | string | **target**: ... |`;
+- column-first wording: `` `diagnosis`: The target variable ``, `` `label` — binary target ``;
+- a schema table marking the column's role: `| log(Rc) | target |`.
+
+**Consequence.** Hugging Face entries reach eligibility mainly through this extractor, so the frozen version will make
+most of them ineligible. That threatens §6's stop rule (≥24 tables, ≥12 regression, ≥8 each in M and L), before any
+copy audit. UCI is unaffected (`target_col`).
+
+**Open for the reviewer's ruling.** Whether the extractor may be revised for **recall** (not covered by the registered
+trigger), and if so how it is tested. This test set is now spent for that purpose. A revision would be tested on 20
+new datasets (the rest of the second pass, or Kaggle out-of-catalogue datasets once the token exists), with the same
+"more than 2 wrong" rule plus a pre-stated minimum recall.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.

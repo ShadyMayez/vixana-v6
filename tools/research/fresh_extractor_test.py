@@ -94,7 +94,7 @@ def score() -> None:
     human = json.loads(HUMAN.read_text())
     rows, wrong = [], 0
     for h in human["datasets"]:
-        if h["target"] == "unreadable":
+        if h["target"] in ("unreadable", "duplicate_card"):
             continue
         c = cands[h["id"]]
         got, how = fc.extract_target(fc.card_yaml_target(c["card"] or {}, c["columns"]), c["readme_body"], c["columns"])
