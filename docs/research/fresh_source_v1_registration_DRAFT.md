@@ -302,6 +302,15 @@ The reviewer's recommendation is in brackets.
 
   [yes]
 
+**Owner answers (2026-11-17, given directly):**
+- **Q1:** accept the §3 allow-list, share-alike included.
+- **Q2 and Q3:** 36 tables (6 / 15 / 15), 100k-row cap, no large-table claim.
+- **Q4:** yes to the 1 h subset (about 10 tables, fold 0, 4–5 systems, one memory cap of at least 6 GiB). The owner
+  frees memory before it runs.
+- **Q5:** "later". The Kaggle token is not there yet. The catalogue and extractor work can start on Hugging Face and
+  UCI. **The catalogue is not frozen until the owner has either added the token or chosen to go without Kaggle**,
+  because which sources are enumerated changes the draw.
+
 ## 11. Reviewer objections (2026-11-17) and where each is fixed
 
 | # | Objection | Where |
