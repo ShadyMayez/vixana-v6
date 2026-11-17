@@ -144,6 +144,49 @@ trigger), and if so how it is tested. This test set is now spent for that purpos
 new datasets (the rest of the second pass, or Kaggle out-of-catalogue datasets once the token exists), with the same
 "more than 2 wrong" rule plus a pre-stated minimum recall.
 
+**Reviewer ruling (2026-11-18).** The extractor may be revised once, for recall. A wrong target is the harmful
+failure; a miss only costs supply.
+- **Development set:** the 125 cards already read. The regex is fixed on them only, and the revised regex and its
+  code hash are committed before the test set is drawn or read. No edits after the test set is seen.
+- **Test set:** 20 new cards that a human found readable, disjoint from the 125 and drawn by a seeded rule from
+  authors not yet used. The human targets and criterion are committed before the extractor runs. Recall is measured
+  among readable cards only.
+- **Pass rule:** wrong ≤ 1 of 20 **and** found ≥ 10 of 20. Ambiguity still abstains.
+- **If found < 10 but wrong = 0:** the revision is kept as a safe extractor; there is no second revision.
+- **If wrong > 1:** revert to the frozen regex, with no further revision on Hugging Face cards. The owner is told
+  that Hugging Face supplies only what the frozen regex reads. The catalogue then leans on UCI and Kaggle, and §6 is
+  judged on that count. **The stop rule is not lowered to fit the supply.**
+- The full confusion table (per card, with the matched cue) is committed before any freeze.
+- The mechanical rules in `tools/research/fresh_catalogue.py` stay frozen and are not loosened for supply:
+  - the time-series rule on the listing;
+  - a single exact licence string;
+  - `extra_gated*` counts as terms required;
+  - any non-document file counts as a data file;
+  - the exclusions;
+  - every cue occurrence counts.
+
+**Extractor v2 (frozen 2026-11-18, before any test card is drawn).** `regex_target_v2` in
+`tools/research/fresh_catalogue.py`, file sha256 `a3df0382781bcc1fdf18381ae12e0fbf86bf4205c859ef4f8c43988328164e8d`.
+- Markdown normalisation: drop `*` and backticks.
+- Then the v1 cue regex unchanged.
+- Plus two row patterns:
+  - a table row whose first cell is a target key (`target`, `target variable`, `target column`, `response`,
+    `response variable`, `dependent variable`, `column to predict`), with the column read from the next cell by the
+    frozen capture matching;
+  - a table row whose first cell is exactly a column name and another cell starts with `target` (`target`,
+    `target:`, `target variable`, `target column`).
+- Plus a column-first line: `col: [the/a/binary/...] target [variable/column]`, where col is exactly a column name.
+- All hits are pooled; exactly one distinct column is accepted, otherwise the extractor abstains.
+- "label" is still not a cue.
+
+**On the development set** (the 125 cards; fit, not evidence):
+- readable 20: 10 correct, 0 wrong, 10 abstained;
+- the 100 unreadable cards: 0 columns named.
+
+**Premise note (sent to the reviewer):** the out-of-catalogue Hugging Face pool has no unused author with a
+structurally valid dataset. All 121 such authors are in the 125 cards. The test pool is open for the reviewer's
+ruling.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.
@@ -194,6 +237,10 @@ file (csv, tsv or parquet). Otherwise it is ineligible. Kaggle datasets often ho
 - classification: 2–30 classes, at least 20 rows in the smallest class;
 - regression: a numeric target with more than 20 distinct values;
 - one table per name family, and one per rows × features shape.
+
+**One table per author** (reviewer, 2026-11-18). At most one table per Hugging Face author, Kaggle owner or UCI
+donor (or per repackager family) in the whole catalogue: the first in draw order. One repackager cannot supply a quota
+(12,860 of about 15,900 Hugging Face entries that pass the listing checks come from one account).
 
 **No derived siblings** (objection 3). If two catalogue entries come from the same publisher family (the same owner
 and a name stem after normalisation), or one is a subset of the other (rows or columns), only the earliest by the
@@ -284,6 +331,9 @@ sets are more likely to have appeared in someone's model portfolio or pretrainin
 - AutoGluon's portfolio was meta-learned on OpenML; the audit lowers that risk but does not remove it.
 
 **No large-table claim.** No table has more than 100,000 rows.
+
+**Documentation bias** (reviewer, 2026-11-18). A Hugging Face or Kaggle table enters only if its card states the
+target in a form the extractor reads. This favours documented, cleaner tables.
 
 ## 8. What the set is for, and the cost
 

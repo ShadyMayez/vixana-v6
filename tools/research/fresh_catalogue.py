@@ -280,10 +280,71 @@ def regex_target(text: str, columns: list[str]) -> tuple[str | None, str]:
     return None, ("regex_ambiguous" if found else "regex_none")
 
 
-def extract_target(structured: str | None, text: str, columns: list[str]) -> tuple[str | None, str]:
+# ---- extractor v2 (reviewer ruling 2026-11-18: one revision for recall, fixed on the 125 development cards only)
+# The v1 regex (TARGET_RE) still runs, on Markdown-normalised text. Two row patterns are added. All hits from all
+# patterns are pooled; exactly one distinct column is accepted, anything else abstains.
+TABLE_KEYS = {"target", "target variable", "target column", "response", "response variable", "dependent variable",
+              "column to predict"}
+ROLE_CELL = re.compile(r"(?i)^target(?:\s+(?:variable|column))?\s*(?::|$)")
+COLUMN_FIRST = re.compile(
+    r"(?i)^\s*(?:[-+]\s+)?(?P<col>[^:\u2014\u2013|]{1,64}?)\s*(?::|\u2014|\u2013|\s-\s)\s*"
+    r"(?:(?:the|a|an|binary|numeric|numerical|categorical|continuous)\s+)*target(?:\s+(?:variable|column))?\b")
+
+
+def normalise_markdown(text: str) -> str:
+    """Drop emphasis asterisks and backticks; keep everything else (underscores are common in column names)."""
+    return (text or "").replace("*", "").replace("`", "")
+
+
+def table_cells(line: str) -> list[str] | None:
+    line = line.strip()
+    if not (line.startswith("|") and line.endswith("|")) or set(line) <= set("|-: "):
+        return None
+    return [c.strip() for c in line.strip("|").split("|")]
+
+
+def exact_column(cell: str, columns: list[str]) -> str | None:
+    low = {c.strip().lower(): c for c in columns}
+    return low.get(cell.strip().lower())
+
+
+def regex_target_v2(text: str, columns: list[str]) -> tuple[str | None, str]:
+    norm = normalise_markdown(text)
+    found: dict[str, str] = {}
+    pos = 0
+    while (m := TARGET_RE.search(norm, pos)) is not None:                      # v1 cue, after normalisation
+        col = match_capture(m.group("col"), columns)
+        if col is not None:
+            found.setdefault(col, "cue: " + m.group(0))
+        pos = m.start() + 1
+    for line in norm.split("\n"):
+        cells = table_cells(line)
+        if cells and len(cells) >= 2:
+            if cells[0].lower() in TABLE_KEYS:                                 # | Target | SalePrice (USD) |
+                col = match_capture(cells[1], columns)
+                if col is not None:
+                    found.setdefault(col, "table key: " + line.strip()[:120])
+            col = exact_column(cells[0], columns)                              # | log(Rc) | target | ... |
+            if col is not None and any(ROLE_CELL.match(c) for c in cells[1:]):
+                found.setdefault(col, "table role: " + line.strip()[:120])
+        elif (m := COLUMN_FIRST.match(line)) is not None:                      # - diagnosis: The target variable
+            col = exact_column(m.group("col"), columns)
+            if col is not None:
+                found.setdefault(col, "column first: " + line.strip()[:120])
+    if len(found) == 1:
+        col, how = next(iter(found.items()))
+        return col, how
+    return None, ("v2_ambiguous: " + ", ".join(sorted(found))) if found else "v2_none"
+
+
+EXTRACTOR_VERSION = "v2"
+
+
+def extract_target(structured: str | None, text: str, columns: list[str], version: str | None = None
+                   ) -> tuple[str | None, str]:
     if structured is not None:
         return structured, "structured"
-    return regex_target(text, columns)
+    return (regex_target_v2 if (version or EXTRACTOR_VERSION) == "v2" else regex_target)(text, columns)
 
 
 def strip_yaml(readme: str | None) -> str:
