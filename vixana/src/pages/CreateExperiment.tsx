@@ -197,6 +197,7 @@ export function CreateExperiment() {
               <TrainingMethods methods={methods} selected={architecture} onSelect={setArchitecture} />
               {vixana && (
                 <CompareSystems systems={systems} selected={compare} onChange={setCompare} minutes={minutes}
+                  onSystems={setSystems}
                   vixanaLabel={ARCHITECTURES[architecture]?.short ?? "Vixana"} />
               )}
               <div className="grid-2" style={{ marginTop: 10 }}>
@@ -285,19 +286,38 @@ export function TrainingMethods({ methods, selected, onSelect }: {
   );
 }
 
-export function CompareSystems({ systems, selected, onChange, minutes, vixanaLabel = "Core V5.7.1" }: {
+export function CompareSystems({ systems, selected, onChange, minutes, vixanaLabel = "Core V5.7.1", onSystems }: {
   systems: SystemInfo[];
   selected: string[];
   onChange: (next: string[]) => void;
   minutes: number;
   vixanaLabel?: string;
+  onSystems?: (next: SystemInfo[]) => void;
 }) {
   const others = systems.filter((s) => !s.vixana);
   const installed = others.filter((s) => s.installed).map((s) => s.system);
   const allOn = installed.length > 0 && installed.every((s) => selected.includes(s));
   const toggle = (name: string) => onChange(selected.includes(name) ? selected.filter((s) => s !== name) : [...selected, name]);
+  const [error, setError] = useState<string | null>(null);
+  const installing = others.some((s) => s.install?.state === "installing");
+  // while something installs, refresh the list every 2 s so its progress and the finished state show
+  useEffect(() => {
+    if (!installing || !onSystems) return;
+    const t = window.setInterval(() => void api.systems().then((r) => onSystems(r.systems)).catch(() => undefined), 2000);
+    return () => window.clearInterval(t);
+  }, [installing, onSystems]);
+  const install = async (name: string) => {
+    setError(null);
+    try {
+      await api.installSystem(name);
+      const r = await api.systems();
+      onSystems?.(r.systems);
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : String(exc));
+    }
+  };
   return (
-    <div className="panel" style={{ background: "var(--bg)", marginTop: 6 }}>
+    <div className="panel" style={{ marginTop: 6 }}>
       <div className="row" style={{ marginBottom: 8 }}>
         <h3 style={{ margin: 0 }}>Compare with other AutoML systems</h3>
         <span className="spacer" />
@@ -308,22 +328,41 @@ export function CompareSystems({ systems, selected, onChange, minutes, vixanaLab
       <p className="muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
         Vixana {vixanaLabel} always runs. Every selected system trains on the same 80% of the rows with the same budget
         and CPU threads, and all are scored on the same held-out 20%. They run one after another
-        {selected.length > 0 && <> (about {minutes * (selected.length + 1)} min in total)</>}.
+        {selected.length > 0 && <> (about {minutes * (selected.length + 1)} min in total)</>}. A system that is not
+        installed yet can be added here; each is downloaded once into its own environment.
       </p>
+      {error && <div className="notice error" style={{ marginBottom: 10 }}>{error}</div>}
       <div className="grid-3">
         <label className="choice selected" style={{ cursor: "default" }}>
           <input type="checkbox" checked disabled />
           <span><strong>Vixana {vixanaLabel}</strong><br /><span className="muted" style={{ fontSize: 12.5 }}>always included</span></span>
         </label>
-        {others.map((s) => (
-          <label key={s.system} className={`choice${selected.includes(s.system) ? " selected" : ""}`} style={{ opacity: s.installed ? 1 : 0.55 }}>
-            <input type="checkbox" aria-label={s.label} disabled={!s.installed} checked={selected.includes(s.system)} onChange={() => toggle(s.system)} />
-            <span>
-              <strong>{s.label}</strong><br />
-              <span className="muted" style={{ fontSize: 12.5 }}>{s.installed ? s.license : "not installed on this machine"}</span>
-            </span>
-          </label>
-        ))}
+        {others.map((s) => {
+          const job = s.install?.state === "installing" ? s.install : null;
+          return (
+            <label key={s.system} className={`choice${selected.includes(s.system) ? " selected" : ""}`}>
+              <input type="checkbox" aria-label={s.label} disabled={!s.installed} checked={selected.includes(s.system)} onChange={() => toggle(s.system)} />
+              <span style={{ minWidth: 0 }}>
+                <strong>{s.label}</strong><br />
+                {s.installed ? (
+                  <span className="muted" style={{ fontSize: 12.5 }}>{s.license} · installed</span>
+                ) : job ? (
+                  <span className="muted" style={{ fontSize: 12.5 }}>Installing… {job.log[job.log.length - 1] ?? ""}</span>
+                ) : s.needs ? (
+                  <span className="muted" style={{ fontSize: 12.5 }}>{s.needs}</span>
+                ) : (
+                  <>
+                    {s.install?.state === "failed" && <span style={{ fontSize: 12.5, color: "var(--bad)" }}>Install failed: {s.install.log[s.install.log.length - 1]}<br /></span>}
+                    <button type="button" className="btn small" style={{ marginTop: 6 }}
+                      onClick={(e) => { e.preventDefault(); void install(s.system); }}>
+                      Install{s.size_gb ? ` (≈ ${s.size_gb} GB)` : ""}
+                    </button>
+                  </>
+                )}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </div>
   );

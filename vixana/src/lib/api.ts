@@ -170,7 +170,10 @@ export type JobSummary = {
 
 export type EngineInfo = { engine: "cpu" | "gpu"; system: string; architecture: string; available: boolean; reason: string };
 
-export type SystemInfo = { system: string; label: string; installed: boolean; license: string; vixana: boolean };
+export type SystemInfo = {
+  system: string; label: string; installed: boolean; license: string; vixana: boolean;
+  size_gb?: number | null; needs?: string; install?: { state: "installing" | "failed" | "done"; log: string[] };
+};
 
 export type ComparisonRow = {
   system: string;
@@ -262,6 +265,7 @@ export const api = {
     return request<BatchPrediction>(`/registry/models/${encodeURIComponent(modelId)}/batch-predict`, { method: "POST", body: form });
   },
   systems: () => request<{ systems: SystemInfo[] }>("/studio/systems"),
+  installSystem: (name: string) => request<{ state: string }>(`/studio/systems/${encodeURIComponent(name)}/install`, { method: "POST" }),
   engines: () => request<{ engines: EngineInfo[] }>("/studio/engines"),
   notebooks: () => request<{ notebooks: NotebookEntry[] }>("/studio/notebooks"),
   createNotebook: (name: string) => request<{ path: string; name: string }>("/studio/notebooks", json("POST", { name })),

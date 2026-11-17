@@ -258,10 +258,50 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         (run_dir / JOB_LABEL_FILE).write_text(json.dumps({"name": name}), encoding="utf-8")
         return {"run_id": run_id, "name": name}
 
+    installs: dict[str, dict[str, Any]] = {}  # system -> {"state": installing|failed|done, "log": [...]}
+
     @router.get("/systems")
     def list_systems() -> dict[str, Any]:
         from .automl.comparison.run import available_systems
-        return {"systems": available_systems()}
+        systems = available_systems()
+        for s in systems:
+            job = installs.get(s["system"])
+            if job:
+                s["install"] = {"state": job["state"], "log": job["log"][-6:]}
+        return {"systems": systems}
+
+    @router.post("/systems/{name}/install")
+    def install_system(name: str) -> dict[str, Any]:
+        """Install a comparison system in its own environment (install.py), in the background; poll /systems."""
+        import threading
+        from .automl.comparison.install import SPECS, install, missing_requirement
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        need = missing_requirement(name)
+        if need:
+            raise HTTPException(status_code=409, detail=need)
+        if installs.get(name, {}).get("state") == "installing":
+            return {"state": "installing"}
+        job = installs[name] = {"state": "installing", "log": []}
+
+        def work() -> None:
+            try:
+                install(name, say=lambda m: job["log"].append(str(m)))
+                job["state"] = "done"
+            except Exception as exc:  # noqa: BLE001 - shown to the user as is
+                job["log"].append(f"{type(exc).__name__}: {exc}")
+                job["state"] = "failed"
+
+        threading.Thread(target=work, daemon=True, name=f"install-{name}").start()
+        return {"state": "installing"}
+
+    @router.delete("/systems/{name}")
+    def remove_system(name: str) -> dict[str, Any]:
+        from .automl.comparison.install import SPECS, remove
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        installs.pop(name, None)
+        return {"removed": remove(name)}
 
     @router.get("/engines")
     def list_engines(refresh: bool = False) -> dict[str, Any]:

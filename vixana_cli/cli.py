@@ -32,6 +32,8 @@ COMMANDS = (
     ("logout", "", "sign out"),
     ("whoami", "", "show who is signed in"),
     ("jobs", "", "list the jobs on the Vixana server you signed in to"),
+    ("compare", "list | install NAME | remove NAME | run DATA -t TARGET --with NAMES",
+     "run AutoGluon, H2O, FLAML, LightAutoML or MLJAR next to Vixana on the same rows"),
     ("version", "", "print version information"),
 )
 NO_LOGIN_NEEDED = {"login", "logout", "whoami", "doctor", "version", None}
@@ -731,6 +733,111 @@ def cmd_jobs(args: argparse.Namespace, ui: UI) -> int:
     return 0
 
 
+def _comparison() -> tuple[Any, Any]:
+    E.shared()  # sets up the engine's environment (user GPU environment, pretrained model) before the backend import
+    import importlib
+
+    return (importlib.import_module("backend.automl.comparison.run"),
+            importlib.import_module("backend.automl.comparison.install"))
+
+
+def cmd_compare(args: argparse.Namespace, ui: UI) -> int:
+    run, inst = _comparison()
+    action = args.compare_action or "list"
+    if action == "list":
+        systems = [s for s in run.available_systems() if not s.get("vixana")]
+        if ui.json:
+            ui.emit({"systems": systems, "folder": str(inst.compare_root())})
+            return 0
+        from rich.table import Table
+
+        table = Table(title="Comparison systems", title_justify="left", title_style="bold", box=None,
+                      padding=(0, 2))
+        for col in ("name", "system", "installed", "size", "license"):
+            table.add_column(col)
+        for s in systems:
+            state = "[green]yes[/green]" if s["installed"] else (f"[yellow]no[/yellow] [dim]({s['needs']})[/dim]"
+                                                                  if s.get("needs") else "[dim]no[/dim]")
+            table.add_row(f"[cyan]{s['system']}[/cyan]", s["label"], state,
+                          f"≈ {s['size_gb']} GB" if s.get("size_gb") else "", s["license"])
+        ui.print(table)
+        ui.print()
+        ui.print("[dim]Install one:[/dim] vixana compare install flaml270   [dim]· all of them:[/dim] "
+                 "vixana compare install all")
+        ui.print("[dim]Then:[/dim] vixana compare run data.csv -t TARGET --with flaml270,h2o --time 5m")
+        return 0
+    if action in ("install", "remove"):
+        names = list(inst.SPECS) if args.names == ["all"] else args.names
+        unknown = [n for n in names if n not in inst.SPECS]
+        if unknown:
+            raise CliError(f"unknown comparison system {unknown[0]!r}; choose from {', '.join(inst.SPECS)} or all")
+        done = []
+        for name in names:
+            if action == "remove":
+                if inst.remove(name):
+                    ui.print(f"[green]✓[/green] removed {name}")
+                    done.append(name)
+                continue
+            lacking = inst.missing_requirement(name)
+            if lacking:
+                ui.print(f"[yellow]skipped {name}:[/yellow] {lacking}")
+                continue
+            try:
+                inst.install(name, say=lambda m: ui.print(f"  [dim]{m}[/dim]"))
+            except Exception as exc:  # noqa: BLE001 - pip or venv failure; report and go on to the next system
+                ui.print(f"[red]✗[/red] {name}: {exc}")
+                continue
+            done.append(name)
+        if ui.json:
+            ui.emit({action: done})
+        return 0 if len(done) == len(names) or action == "remove" else 1
+    # run
+    data_path = Path(args.data)
+    systems = run.normalize_systems(args.with_systems or "")
+    if not systems:
+        raise CliError("choose the systems to run with --with, for example --with flaml270,h2o "
+                       "(vixana compare list shows them)")
+    missing = [s for s in systems if not run.interpreter(s).is_file()]
+    if missing:
+        raise CliError(f"{', '.join(missing)} not installed; run: vixana compare install {' '.join(missing)}")
+    E.require(args.engine)
+    df = read_data(ui, args.data)
+    if args.target not in df.columns:
+        raise CliError(missing_column(args.target, df.columns))
+    out = Path(args.output) if args.output else Path(f"{data_path.stem}.compare")
+    out.mkdir(parents=True, exist_ok=True)
+    threads = args.threads or E.default_threads()
+    labels = ", ".join(run.LABELS[s] for s in systems)
+    ui.print(f"[bold]Comparing[/bold] Vixana with {labels} on [cyan]{data_path.name}[/cyan]: one 80/20 split, "
+             f"{data.format_duration(args.time)} each")
+    status = FitStatus(ui, None)
+    with status, engine_quiet(ui.debug), stop_flag(args.engine == "gpu") as should_stop:
+        result = run.run_comparison(df=df, target_col=args.target, systems=systems, budget_seconds=args.time,
+                                    threads=threads, seed=args.seed, run_dir=out,
+                                    task_hint=None if args.task == "auto" else args.task, progress=status.say,
+                                    should_stop=should_stop, engine=args.engine)
+    board = result.to_dict()
+    if ui.json:
+        ui.emit({**board, "folder": str(out)})
+        return 0
+    from rich.table import Table
+
+    metric = result.metric_id
+    table = Table(title=f"Held-out {metric} on {result.holdout_rows:,} rows", title_justify="left",
+                  title_style="bold", box=None, padding=(0, 2))
+    for col in ("rank", "system", metric, "time", "status"):
+        table.add_column(col)
+    for r in sorted(result.results, key=lambda r: (r.rank is None, r.rank or 0)):
+        table.add_row(str(r.rank or ""), r.label, "" if r.primary is None else f"{r.primary:.4f}",
+                      data.format_duration(r.seconds) if r.seconds else "",
+                      r.status if r.status == "COMPLETED" else f"[yellow]{r.status}[/yellow] {r.error[:60]}")
+    ui.print()
+    ui.print(table)
+    ui.print()
+    ui.print(f"Saved [bold cyan]{out}/comparison.csv[/bold cyan] and comparison.json")
+    return 0
+
+
 def show_home(ui: UI) -> int:
     fancy = banner.use_logo()
     ui.print(banner.render(fancy), soft_wrap=True, crop=False)
@@ -844,6 +951,28 @@ def build_parser() -> argparse.ArgumentParser:
     whoami.set_defaults(handler=cmd_whoami)
     jobs = sub.add_parser("jobs", parents=[common, as_json], help="list the jobs on the Vixana server you signed in to")
     jobs.set_defaults(handler=cmd_jobs)
+
+    compare = sub.add_parser("compare", parents=[common, as_json],
+                             help="run other AutoML systems next to Vixana on the same rows",
+                             description="Install AutoGluon, H2O, FLAML, LightAutoML or MLJAR (each in its own "
+                                         "environment) and run them next to Vixana on one held-out split.")
+    csub = compare.add_subparsers(dest="compare_action", metavar="<action>")
+    csub.add_parser("list", parents=[common, as_json], help="show the systems and whether they are installed")
+    for verb, text in (("install", "install systems (NAME ..., or all)"), ("remove", "remove installed systems")):
+        p = csub.add_parser(verb, parents=[common, as_json], help=text)
+        p.add_argument("names", nargs="+", metavar="NAME", help="system name from vixana compare list, or all")
+    crun = csub.add_parser("run", parents=[common, as_json], help="train Vixana and the chosen systems, then rank them")
+    crun.add_argument("data", metavar="DATA", help="table with the target column")
+    crun.add_argument("-t", "--target", required=True, metavar="COL", help="the column to predict")
+    crun.add_argument("--with", dest="with_systems", metavar="NAMES", help="comma-separated systems, e.g. flaml270,h2o")
+    crun.add_argument("--time", type=time_budget, default=time_budget("5m"), metavar="BUDGET",
+                      help="budget per system (default 5m)")
+    crun.add_argument("--task", choices=("auto", "classification", "regression"), default="auto")
+    crun.add_argument("--threads", type=positive_int, default=None, metavar="N")
+    crun.add_argument("--seed", type=int, default=42)
+    crun.add_argument("--engine", choices=E.engine_names(), default=E.engine_default())
+    crun.add_argument("-o", "--output", metavar="DIR", help="folder for the results (default <data stem>.compare)")
+    compare.set_defaults(handler=cmd_compare, compare_action=None)
 
     version = sub.add_parser("version", parents=[common, as_json], help="print version information")
     version.set_defaults(handler=cmd_version)

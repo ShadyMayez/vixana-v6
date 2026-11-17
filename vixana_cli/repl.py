@@ -17,7 +17,7 @@ from typing import Any, Callable
 from . import __version__, account, banner
 from . import engine as E
 
-RUN_COMMANDS = ("fit", "predict", "evaluate", "info", "doctor", "login", "logout", "whoami", "jobs", "version")
+RUN_COMMANDS = ("fit", "predict", "evaluate", "info", "compare", "doctor", "login", "logout", "whoami", "jobs", "version")
 LOCAL_COMMANDS: dict[str, str] = {
     "help": "show this list",
     "engine": "show or set the engine: /engine cpu | gpu",
