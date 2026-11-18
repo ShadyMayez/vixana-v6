@@ -1,0 +1,689 @@
+{
+ "label": "budget_fill_v1",
+ "budget_s": 300,
+ "tasks": 57,
+ "won": 29,
+ "lost": 17,
+ "tied": 11,
+ "median_gain": 0.00013020833333347214,
+ "mean_gain": 0.003320768633012705,
+ "worst": {
+  "did": 44958,
+  "name": "auction_verification",
+  "n": 2043,
+  "metric": "mae",
+  "type": "regression",
+  "band": "M",
+  "CF": 380.0721721115509,
+  "C0": 320.4871186131468,
+  "gain": -0.18592027584836568
+ },
+ "worst_ok": false,
+ "failures": {
+  "C0": 3,
+  "CF": 1
+ },
+ "groups": {
+  "classification": {
+   "tasks": 41,
+   "median": 0.0,
+   "tested": true,
+   "ok": true
+  },
+  "regression": {
+   "tasks": 16,
+   "median": 0.0011706901173607264,
+   "tested": true,
+   "ok": true
+  },
+  "M+L": {
+   "tasks": 45,
+   "median": 0.0,
+   "tested": true,
+   "ok": true
+  }
+ },
+ "cap_limited": [
+  46939
+ ],
+ "unfinished": [],
+ "wall_CF": {
+  "median": 257.88945427900035,
+  "max": 354.5283020539937
+ },
+ "wall_C0": {
+  "median": 152.77605490300266
+ },
+ "keep": false,
+ "time_ok": true,
+ "ship": false,
+ "rows": [
+  {
+   "did": 6,
+   "name": "letter",
+   "n": 20000,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.08040182024023133,
+   "C0": 0.07254382988420492,
+   "gain": -0.10832058865060479
+  },
+  {
+   "did": 11,
+   "name": "balance-scale",
+   "n": 625,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.03491792438834592,
+   "C0": 0.03689618941667501,
+   "gain": 0.0536170553004323
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "n": 2000,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.05528652876650118,
+   "C0": 0.05528652876650118,
+   "gain": 0.0
+  },
+  {
+   "did": 16,
+   "name": "mfeat-karhunen",
+   "n": 2000,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.04859019069384372,
+   "C0": 0.04875567060314451,
+   "gain": 0.0033940648801191525
+  },
+  {
+   "did": 32,
+   "name": "pendigits",
+   "n": 10992,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.00556306451736114,
+   "C0": 0.00556306451736114,
+   "gain": 0.0
+  },
+  {
+   "did": 38,
+   "name": "sick",
+   "n": 3772,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9976137325840968,
+   "C0": 0.9976467224562059,
+   "gain": -3.306768956035798e-05
+  },
+  {
+   "did": 44,
+   "name": "spambase",
+   "n": 4601,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9929738721988453,
+   "C0": 0.9939506623135159,
+   "gain": -0.0009827350106061542
+  },
+  {
+   "did": 50,
+   "name": "tic-tac-toe",
+   "n": 958,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "S",
+   "CF": 1.0,
+   "C0": 1.0,
+   "gain": 0.0
+  },
+  {
+   "did": 54,
+   "name": "vehicle",
+   "n": 846,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.2782377731528424,
+   "C0": 0.2782377731528424,
+   "gain": 0.0
+  },
+  {
+   "did": 300,
+   "name": "isolet",
+   "n": 7797,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.11059806734528617,
+   "C0": 0.1115555073035266,
+   "gain": 0.008582632820048753
+  },
+  {
+   "did": 458,
+   "name": "analcatdata_authorship",
+   "n": 841,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.00038910313251626366,
+   "C0": 0.00038910313251626366,
+   "gain": 0.0
+  },
+  {
+   "did": 469,
+   "name": "analcatdata_dmft",
+   "n": 797,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "S",
+   "CF": 1.76161920503422,
+   "C0": 1.7610642904651794,
+   "gain": -0.0003151018233945829
+  },
+  {
+   "did": 1049,
+   "name": "pc4",
+   "n": 1458,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9754693764140833,
+   "C0": 0.9746755051006232,
+   "gain": 0.000814498065567099
+  },
+  {
+   "did": 1053,
+   "name": "jm1",
+   "n": 10885,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.7892095598791875,
+   "C0": 0.7890270562802164,
+   "gain": 0.00023130207959089406
+  },
+  {
+   "did": 1063,
+   "name": "kc2",
+   "n": 522,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.8295991778006168,
+   "C0": 0.8170606372045222,
+   "gain": 0.015345911949685598
+  },
+  {
+   "did": 1462,
+   "name": "banknote-authentication",
+   "n": 1372,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 1.0,
+   "C0": 1.0,
+   "gain": 0.0
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "n": 1080,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.11613047949138679,
+   "C0": 0.1184398808213354,
+   "gain": 0.019498511092157434
+  },
+  {
+   "did": 1485,
+   "name": "madelon",
+   "n": 2600,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9232713572652482,
+   "C0": 0.9239897404242186,
+   "gain": -0.0007774795839621604
+  },
+  {
+   "did": 1487,
+   "name": "ozone-level-8hr",
+   "n": 2534,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9149275776634268,
+   "C0": 0.9148084619782733,
+   "gain": 0.00013020833333347214
+  },
+  {
+   "did": 1590,
+   "name": "adult",
+   "n": 48842,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.9268247134416923,
+   "C0": 0.9266542333202631,
+   "gain": 0.0001839738224886012
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "n": 11055,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.9980089026403526,
+   "C0": 0.9980089026403526,
+   "gain": 0.0
+  },
+  {
+   "did": 6332,
+   "name": "cylinder-bands",
+   "n": 540,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.8885374493927126,
+   "C0": 0.8892965587044535,
+   "gain": -0.0008536064874092421
+  },
+  {
+   "did": 23381,
+   "name": "dresses-sales",
+   "n": 500,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.5731958762886599,
+   "C0": 0.5712812960235641,
+   "gain": 0.003351379221448815
+  },
+  {
+   "did": 40499,
+   "name": "texture",
+   "n": 5500,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 9.426883328011366e-05,
+   "C0": 9.426883328011366e-05,
+   "gain": 0.0
+  },
+  {
+   "did": 40966,
+   "name": "MiceProtein",
+   "n": 1080,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 7.303451481506209e-06,
+   "C0": 7.303451481506209e-06,
+   "gain": 0.0
+  },
+  {
+   "did": 40982,
+   "name": "steel-plates-fault",
+   "n": 1941,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.5037294565735478,
+   "C0": 0.4579358696123162,
+   "gain": -0.10000000000000006
+  },
+  {
+   "did": 40984,
+   "name": "segment",
+   "n": 2310,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.051759771849668894,
+   "C0": 0.05421556268141359,
+   "gain": 0.04529678768023924
+  },
+  {
+   "did": 40994,
+   "name": "climate-model-simulation-crashes",
+   "n": 540,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "S",
+   "CF": 0.9576981707317074,
+   "C0": 0.9496951219512194,
+   "gain": 0.008426966292135001
+  },
+  {
+   "did": 44958,
+   "name": "auction_verification",
+   "n": 2043,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 380.0721721115509,
+   "C0": 320.4871186131468,
+   "gain": -0.18592027584836568
+  },
+  {
+   "did": 44962,
+   "name": "forest_fires",
+   "n": 517,
+   "metric": "mae",
+   "type": "regression",
+   "band": "S",
+   "CF": 7.772780219577271,
+   "C0": 7.835433526011556,
+   "gain": 0.007996150592853964
+  },
+  {
+   "did": 44963,
+   "name": "physiochemical_protein",
+   "n": 45730,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 2.2717581448206667,
+   "C0": 2.3010371928024216,
+   "gain": 0.012724282803137154
+  },
+  {
+   "did": 44965,
+   "name": "geographical_origin_of_music",
+   "n": 1059,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 11.280273086347547,
+   "C0": 11.22709326137739,
+   "gain": -0.004736740288165374
+  },
+  {
+   "did": 44966,
+   "name": "solar_flare",
+   "n": 1066,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 0.2808988764044944,
+   "C0": 0.27808988764044945,
+   "gain": -0.010101010101010124
+  },
+  {
+   "did": 44970,
+   "name": "QSAR_fish_toxicity",
+   "n": 908,
+   "metric": "mae",
+   "type": "regression",
+   "band": "S",
+   "CF": 0.6073807837395276,
+   "C0": 0.6075225952514589,
+   "gain": 0.00023342590553783406
+  },
+  {
+   "did": 44971,
+   "name": "white_wine",
+   "n": 4898,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 0.3668095529699939,
+   "C0": 0.3668095529699939,
+   "gain": 0.0
+  },
+  {
+   "did": 44973,
+   "name": "grid_stability",
+   "n": 10000,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 0.0026989408839013587,
+   "C0": 0.0029017157443167827,
+   "gain": 0.06988102153443976
+  },
+  {
+   "did": 44975,
+   "name": "wave_energy",
+   "n": 72000,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 32216.59415531943,
+   "C0": 32216.59415531943,
+   "gain": 0.0
+  },
+  {
+   "did": 44976,
+   "name": "sarcos",
+   "n": 48933,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 1.4396601464518695,
+   "C0": 1.5836261610970566,
+   "gain": 0.090909090909091
+  },
+  {
+   "did": 44983,
+   "name": "miami_housing",
+   "n": 13932,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 39858.493916285086,
+   "C0": 39730.49234249173,
+   "gain": -0.0032217464784965594
+  },
+  {
+   "did": 44987,
+   "name": "socmob",
+   "n": 1156,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 5.131486761010516,
+   "C0": 5.6446354371115675,
+   "gain": 0.09090909090909094
+  },
+  {
+   "did": 44990,
+   "name": "brazilian_houses",
+   "n": 10692,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 1572.1530448165822,
+   "C0": 1633.8463597000043,
+   "gain": 0.03775955708268052
+  },
+  {
+   "did": 44994,
+   "name": "cars",
+   "n": 804,
+   "metric": "mae",
+   "type": "regression",
+   "band": "S",
+   "CF": 1504.1491545632773,
+   "C0": 1508.6854797291699,
+   "gain": 0.003006806406532714
+  },
+  {
+   "did": 45402,
+   "name": "space_ga",
+   "n": 3107,
+   "metric": "mae",
+   "type": "regression",
+   "band": "M",
+   "CF": 0.07732967576363242,
+   "C0": 0.07749302752648843,
+   "gain": 0.0021079543291836187
+  },
+  {
+   "did": 46911,
+   "name": "Bank_Customer_Churn",
+   "n": 10000,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.8745990142809992,
+   "C0": 0.8748991121872477,
+   "gain": -0.0003430085847250149
+  },
+  {
+   "did": 46919,
+   "name": "credit_card_clients_default",
+   "n": 30000,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.7810518814125873,
+   "C0": 0.7804016832591709,
+   "gain": 0.0008331583175230685
+  },
+  {
+   "did": 46924,
+   "name": "E-CommereShippingData",
+   "n": 10999,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.7389399181471744,
+   "C0": 0.7452386426423308,
+   "gain": -0.00845195637309342
+  },
+  {
+   "did": 46927,
+   "name": "Fitness_Club",
+   "n": 1500,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.8234460072595281,
+   "C0": 0.823200241984271,
+   "gain": 0.0002985485945250726
+  },
+  {
+   "did": 46928,
+   "name": "Food_Delivery_Time",
+   "n": 45451,
+   "metric": "mae",
+   "type": "regression",
+   "band": "L",
+   "CF": 5.805425384463072,
+   "C0": 5.800013200448816,
+   "gain": -0.0009331330511174048
+  },
+  {
+   "did": 46932,
+   "name": "heloc",
+   "n": 10459,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.8058847571145111,
+   "C0": 0.8056375538079197,
+   "gain": 0.0003068418365343311
+  },
+  {
+   "did": 46935,
+   "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+   "n": 19158,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.7989339820713915,
+   "C0": 0.7982056061492275,
+   "gain": 0.000912516670583046
+  },
+  {
+   "did": 46947,
+   "name": "online_shoppers_intention",
+   "n": 12330,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.9342817986624811,
+   "C0": 0.9335712190829993,
+   "gain": 0.0007611412658797434
+  },
+  {
+   "did": 46950,
+   "name": "polish_companies_bankruptcy",
+   "n": 5910,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9780654628263519,
+   "C0": 0.9794606774007313,
+   "gain": -0.0014244722698638572
+  },
+  {
+   "did": 46955,
+   "name": "SDSS17",
+   "n": 78053,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "L",
+   "CF": 0.07139851784098801,
+   "C0": 0.07128477399499936,
+   "gain": -0.0015956261009768056
+  },
+  {
+   "did": 46956,
+   "name": "seismic-bumps",
+   "n": 2584,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.8273073989321129,
+   "C0": 0.8327775961643238,
+   "gain": -0.006568617188317698
+  },
+  {
+   "did": 46960,
+   "name": "students_dropout_and_academic_success",
+   "n": 4424,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.5420449123515834,
+   "C0": 0.545801763629742,
+   "gain": 0.0068831790743482555
+  },
+  {
+   "did": 46962,
+   "name": "taiwanese_bankruptcy_prediction",
+   "n": 6819,
+   "metric": "roc_auc",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.9347011207970112,
+   "C0": 0.84123100871731,
+   "gain": 0.11111111111111113
+  },
+  {
+   "did": 46963,
+   "name": "website_phishing",
+   "n": 1353,
+   "metric": "log_loss",
+   "type": "classification",
+   "band": "M",
+   "CF": 0.20067877369363316,
+   "C0": 0.2065352476728745,
+   "gain": 0.028355808731094962
+  }
+ ]
+}

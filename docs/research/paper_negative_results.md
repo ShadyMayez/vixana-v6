@@ -37,3 +37,11 @@ foundation model pretrained on synthetic data, even on held-out tables from the 
   for selection and for a gate subset of at least 8 tables.
 - **Regression head:** stopped by the owner after under 1,000 steps (no validation check reached, no result), once
   amendment 6 had made gate A undecidable.
+
+## budget_fill_v1: use the whole time budget on CPU (2026-11-18)
+
+V5.7.1 with `fill_budget` (more CV repeat rounds) and focus off, against frozen V5.7.1, 57 design tables, 300 s, fold 0.
+Keep failed: median +0.013%, 29 wins / 17 losses (rule needs 2:1), worst task auction_verification −18.6% MAE and
+letter −10.8% log loss. Wall time rose from a 153 s to a 258 s median. C0 rerun-vs-void noise: none beyond ±1%.
+More search time on the same portfolio does not buy accuracy at the median and adds heavy-tailed losses.
+Receipt: `docs/research/budget_fill_v1_result.md`.
