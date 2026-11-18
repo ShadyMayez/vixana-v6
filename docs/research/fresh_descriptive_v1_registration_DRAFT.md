@@ -133,3 +133,90 @@ difference X%)."
 - **Q2.** Budgets: 300 s only, or also 60 s for G-final, V5.7.1 and AutoGluon `best_quality`?
   [proposed: 300 s; 60 s optional]
 - **Q3.** S cap of 10? [proposed: yes]
+
+## 10. Reviewer amendments (2026-11-18, review of 1c1143d; written before any download)
+
+The reviewer signed off on registering this draft and on running the draw and audit, once these nine amendments
+are written in and the owner has approved. Cells wait for the reviewer's manifest check (A7). Where an amendment
+conflicts with §1–§9, the amendment wins.
+
+**A1. Spent set.**
+- Once read, this set is spent.
+- No engine, default or option changes after seeing it, and it is never used again as a decision set.
+- It is reported in full whatever the outcome, losses included, in the paper's **main text**, not only in an
+  appendix.
+
+**A2. Ties, machine-limited cells and failures.** These follow v2 (registration §5, Amendment 3 item 2, Amendment 4
+addendum 3 item 1; `docs/research/analysis/v2_analysis.py`):
+- **Tie:** a task whose relative difference (mean over the used folds) has |d| ≤ 1e-12 (`EPS`).
+- **Machine-limited:** a cell whose cgroup shows `oom_kill > 0`, or whose system log shows an out-of-memory error.
+  Any machine-limited or runner-fault fold, after one rerun, limits the whole task for that pair. No fold is dropped
+  on its own.
+- **One arm fails:** the failed fold takes the other arm's score worsened by 10%, and counts as a failure (§4).
+- **Both arms fail on a fold** (reviewer rule): that fold is a tie and counts as a failure for both arms.
+  - This differs from v2's code, which skips such a fold.
+  - The sensitivity row (next item) also reports the v2 handling.
+- **Sensitivity row:** every pair is also reported with every failed cell excluded (fold dropped; a task with no
+  fold left is dropped), because imputation moves the numbers.
+
+**A3. UCI targets.**
+- "UCI's own metadata" means the dataset API's `target_col`, which lists the variables with role Target.
+- A table is eligible only if that list has **exactly one** entry and it is a column of the table.
+- A table with more than one target column, or none, is ineligible. No text fallback is used for UCI. All 137
+  eligible UCI entries in catalogue_DRAFT have `target_how = structured`.
+- The time-series exclusion applies to UCI too, in both parts:
+  - (a) the regex `TIME_SERIES` in `fresh_catalogue.py` on UCI's area, abstract and summary text, which the build
+    already applies;
+  - (b) at download, a strictly increasing unique date or time column (fresh_source_v1 §3).
+- At download the data rules of vs_autogluon_v2 §2 apply ("size, class and target rules: those of vs_autogluon_v1"),
+  plus fresh_source_v1 §3 (one data file, siblings, the time-series rule):
+  - rows with a missing target are dropped, as in v1 and v2;
+  - columns UCI marks with role ID are dropped.
+
+**A4. Dedupe across sources.**
+- After download, every table gets a shape (rows × columns) and a content hash: sha256 of the CSV after the columns
+  are sorted by name and the rows sorted.
+- The same table appearing in UCI and Hugging Face, or twice under different names, is detected by an equal shape
+  **and** an equal content hash.
+- The copy earlier in the seeded order is kept. The later one is dropped and recorded.
+
+**A5. Task type.**
+- A numeric target with more than 20 distinct values is regression.
+- A target with 3 to 20 distinct values, or a non-numeric target, is classification only if the v2 class rules pass
+  (2–30 classes, at least 20 rows in the smallest class). Otherwise it is ineligible.
+- No table is turned into a regression to rescue it.
+- Each table's type is recorded with its distinct-value count.
+
+**A6. Budgets (Q2), decided now, before any 300 s cell.**
+- 300 s for all eight arms.
+- Then a 60 s pass for G-final, V5.7.1 and AutoGluon `best_quality`, on the same tables and folds.
+- The whole 300 s set runs first, then the 60 s set. Nothing is interleaved between budgets.
+- If the owner declines the 60 s pass, that is recorded here before the first cell.
+
+**A7. Manifest gate.**
+- After the draw and audit, commit:
+  - the manifest;
+  - every candidate's audit result (kept, skipped, and why);
+  - each kept table's rows, columns, type, distinct-value count and stratum.
+- The reviewer checks it before the **first** cell, including the counts against the earlier figures (UCI 52,
+  Hugging Face about 6, pool 13 excluded).
+- The seal record gives the runner code identity and confirms it is identical to v2's:
+  - the v2 harness commit (`tools/research/v2_run.py`);
+  - the G-final and V5.7.1 tree shas;
+  - the version of every system and its venv.
+
+**A8. No per-table peeking.**
+- Nobody reads any table's model scores until every cell of the set (both budgets) has finished.
+- Progress checks look only at completed and failed counts, and at wall times.
+
+**A9. Hugging Face human check.**
+- The record names who did it, the agent session with the owner's approval, and states that it used card text
+  only.
+- The verdicts are committed before any Hugging Face download.
+- An entry removed there is never re-added.
+
+**Answers to §9:**
+- **Q1:** leave out the 13 pool tables (reviewer: agreed).
+- **Q2:** include the 60 s pass. This is the reviewer's recommendation; it needs the owner's approval before any
+  cell.
+- **Q3:** S cap of 10 (reviewer: agreed).
