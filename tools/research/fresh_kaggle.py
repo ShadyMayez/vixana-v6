@@ -45,6 +45,85 @@ def get(path: str, params: dict | None = None, tries: int = 4):
     return None, -1
 
 
+OUT = Path("artifacts/research_runs/fresh_source_v1/kaggle")
+GROUPS = ("cc", "odb", "other")          # the Kaggle licence groups that can hold allow-listed licences
+TOP = 10 ** 13                           # above any dataset size
+SORT = "published"                       # newest first: entries published during the pass show up twice, not lost
+
+
+def _page(group: str, page: int, lo: int | None = None, hi: int | None = None) -> list[dict]:
+    q = {"filetype": "csv", "license": group, "sortBy": SORT, "page": page}
+    if hi is not None:          # lo None: no minimum (the API then also lists entries of unknown size)
+        q["maxSize"] = hi
+    if lo is not None:
+        q["minSize"] = lo
+    for _ in range(3):
+        data, code = get("/datasets/list", q)
+        if code == 200 and isinstance(data, list):
+            return data
+        time.sleep(30)
+    raise RuntimeError(f"listing failed: group={group} page={page} range={lo}-{hi} status={code}")
+
+
+def _slim(x: dict) -> dict:
+    return {k: x.get(k) for k in ("ref", "title", "subtitle", "licenseName", "totalBytes", "lastUpdated",
+                                  "currentVersionNumber", "ownerRef", "isPrivate")} | {
+        "tags": [t.get("name") or t.get("nameNullable") for t in x.get("tags") or []]}
+
+
+def enumerate_all() -> None:
+    """Amendment K1: control query first, then contiguous size ranges bisected only while page 500 is non-empty."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    pages = (OUT / "pages.jsonl").open("a")
+    log = {"started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sort": SORT, "groups": {}}
+    for g in GROUPS:
+        control = []
+        for p in range(1, 501):
+            d = _page(g, p)
+            control += [x["ref"] for x in d]
+            pages.write(json.dumps({"group": g, "kind": "control", "page": p, "rows": [_slim(x) for x in d]}) + "\n")
+            if not d:
+                break
+        # (None, 1): the explicit zero/unknown-size range (no minimum, maximum 1); then [1, TOP] bisected.
+        ranges, stack, seen, listed = [], [(None, 1), (1, TOP)], {}, 0
+        while stack:
+            lo, hi = stack.pop(0)
+            if lo is not None and hi > lo and _page(g, 500, lo, hi):
+                mid = int((lo * hi) ** 0.5) if hi > 4 * lo else (lo + hi) // 2
+                mid = min(max(mid, lo), hi - 1)
+                stack[:0] = [(lo, mid), (mid + 1, hi)]
+                continue
+            n, full = 0, False
+            for p in range(1, 501):
+                d = _page(g, p, lo, hi)
+                if not d:
+                    break
+                n += len(d)
+                pages.write(json.dumps({"group": g, "kind": "range", "range": [lo, hi], "page": p,
+                                        "rows": [_slim(x) for x in d]}) + "\n")
+                for x in d:
+                    seen[x["ref"]] = seen.get(x["ref"], 0) + 1
+            else:
+                full = True
+            ranges.append({"range": [lo, hi], "listed": n, "overfull": full})
+            listed += n
+            pages.flush()
+            print(f"{g} [{lo},{hi}] {n}{' OVERFULL' if full else ''} | union {len(seen)}", flush=True)
+        missing = sorted(set(control) - set(seen))
+        log["groups"][g] = {"ranges": ranges, "listed": listed, "unique": len(seen), "duplicates": listed - len(seen),
+                            "control": len(control), "control_missing": missing,
+                            "overfull_ranges": sum(r["overfull"] for r in ranges)}
+        (OUT / "enumeration_log.json").write_text(json.dumps(log, indent=1))
+    log["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    log["void"] = any(v["control_missing"] or v["overfull_ranges"] for v in log["groups"].values())
+    (OUT / "enumeration_log.json").write_text(json.dumps(log, indent=1))
+    print(json.dumps({g: {k: v for k, v in x.items() if k not in ("ranges", "control_missing")} | {
+        "control_missing": len(x["control_missing"])} for g, x in log["groups"].items()}, indent=1), "void", log["void"])
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["enumerate"]:
+    enumerate_all()
+
 if __name__ == "__main__" and sys.argv[1:] == ["probe"]:
     data, code = get("/datasets/list", {"page": 1, "filetype": "csv", "license": "cc", "sortBy": "published"})
     print("status", code, "type", type(data).__name__, "n", len(data) if isinstance(data, list) else None)
