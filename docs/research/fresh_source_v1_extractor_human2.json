@@ -2,7 +2,7 @@
  "recorded": "2026-11-18, before the extractor ran on any pool-2 card",
  "reader": "the main ML session (Claude); knows the v2 extractor; never ran it on these cards",
  "criterion": "As the first test: readable when the card names exactly one schema column as the target, label, class, output or quantity to predict, or names the predicted quantity with a column of exactly that name. Several targets, or a task without a column, is 'unreadable'. Text corpora, QA, LLM logs, embeddings, code and other non-tabular data are 'non_tabular' (reviewer condition 3). Byte-identical cards are removed at draw time.",
- "status": "in progress: cards 0-139 read",
+ "status": "complete: cards 0-481 read in committed order; reading stopped at the 20th readable card (order 481), as registered (read to 20 readable, cap 700). Extractor never run on pool-2 cards before this file was committed.",
  "datasets": [
   {
    "order": 0,
@@ -710,6 +710,1982 @@
    "order": 139,
    "id": "IndigoDawn/excellent-farm-fa74c6",
    "target": "unreadable"
+  },
+  {
+   "order": 140,
+   "id": "shijithpk/ncert-history-ocr-2022-ovis-ocr2",
+   "target": "non_tabular",
+   "note": "OCR text"
+  },
+  {
+   "order": 141,
+   "id": "UniqueDomains/oneword-domains",
+   "target": "unreadable"
+  },
+  {
+   "order": 142,
+   "id": "ai-metrology-lab/MathBode-SimilarTriangles",
+   "target": "non_tabular",
+   "note": "LLM benchmark prompts"
+  },
+  {
+   "order": 143,
+   "id": "DNivalis/multi-complexity-med-qa",
+   "target": "non_tabular",
+   "note": "medical QA text"
+  },
+  {
+   "order": 144,
+   "id": "ndamulelonemakh/zabantu-news",
+   "target": "non_tabular",
+   "note": "news text"
+  },
+  {
+   "order": 145,
+   "id": "GENIAC-Team-Ozaki/Evol-hh-rlhf-gen3-1k_cleaned",
+   "target": "non_tabular",
+   "note": "instruction data"
+  },
+  {
+   "order": 146,
+   "id": "avfattakhova/ll_ru_evaluation",
+   "target": "non_tabular",
+   "note": "LLM output scores"
+  },
+  {
+   "order": 147,
+   "id": "Frost-Brian/legal-mode-afbeae",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 148,
+   "id": "barbaraClark/special-construction-82ed5c",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 149,
+   "id": "aaronzeller/small-aml-data",
+   "target": "unreadable",
+   "note": "is_laundering present but never named a target"
+  },
+  {
+   "order": 150,
+   "id": "Rapid-Glade/dead-degree-bd4720",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 151,
+   "id": "Bitquery/solana-stablecoin-transfers-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 152,
+   "id": "rsher60/resume-gen-benchmark",
+   "target": "non_tabular",
+   "note": "prompts"
+  },
+  {
+   "order": 153,
+   "id": "AhmadAlBajes/Assignment_2",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 154,
+   "id": "BoostedJonP/league_of_legends_match_data",
+   "target": "unreadable",
+   "note": "win described as an outcome field, no prediction task"
+  },
+  {
+   "order": 155,
+   "id": "ivanovaml/CHOP_inhibitors_SMILES_13C_NMR_spectrosopy_extensive",
+   "target": "target",
+   "note": "'The column \"target\" contains the labels'"
+  },
+  {
+   "order": 156,
+   "id": "naigo-ai/syntec-index-france",
+   "target": "unreadable"
+  },
+  {
+   "order": 157,
+   "id": "itotaichi/broad-bake-d3859f",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 158,
+   "id": "dwb2023/family-target-interaction-ligand-gtopdb",
+   "target": "unreadable"
+  },
+  {
+   "order": 159,
+   "id": "codelion/finepdfs-100M",
+   "target": "non_tabular",
+   "note": "PDF text"
+  },
+  {
+   "order": 160,
+   "id": "LARK-Lab/CodeScalerPair-51K",
+   "target": "non_tabular",
+   "note": "code pairs"
+  },
+  {
+   "order": 161,
+   "id": "joshuarg007/state-of-small-business-websites-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 162,
+   "id": "SF-Corpus/EF_Chapters_and_Chunks",
+   "target": "non_tabular",
+   "note": "book text"
+  },
+  {
+   "order": 163,
+   "id": "ihounie/LIMO-KD-lightR1V2",
+   "target": "non_tabular",
+   "note": "SFT text"
+  },
+  {
+   "order": 164,
+   "id": "Knowlify/fablify-remotion-refine1-sft",
+   "target": "non_tabular",
+   "note": "SFT messages"
+  },
+  {
+   "order": 165,
+   "id": "derenrich/enwiki-image-content-moderation",
+   "target": "unreadable",
+   "note": "model scores, no task"
+  },
+  {
+   "order": 166,
+   "id": "jjliddle/ai-authority-index-hydrogen-edition-1",
+   "target": "unreadable"
+  },
+  {
+   "order": 167,
+   "id": "nanotron/needle_in_a_hay_stack_finetune_dataset",
+   "target": "non_tabular",
+   "note": "prompts"
+  },
+  {
+   "order": 168,
+   "id": "QuantScenarioBench/qsb-heston",
+   "target": "unreadable",
+   "note": "simulation paths"
+  },
+  {
+   "order": 169,
+   "id": "raca-workspace-v1/sdc-all-responses-v1",
+   "target": "non_tabular",
+   "note": "LLM responses"
+  },
+  {
+   "order": 170,
+   "id": "keenpage-ai/ai-task-map",
+   "target": "unreadable"
+  },
+  {
+   "order": 171,
+   "id": "trl-lab/tabular-reasoning",
+   "target": "non_tabular",
+   "note": "QA over tables"
+  },
+  {
+   "order": 172,
+   "id": "samhouliston/Math20-WBON-Study",
+   "target": "non_tabular",
+   "note": "math solutions"
+  },
+  {
+   "order": 173,
+   "id": "jackf857/llama-3-8b-base-margin-dpo-4xh100-margin",
+   "target": "unreadable",
+   "note": "training log"
+  },
+  {
+   "order": 174,
+   "id": "aimosprite/high-reasoning-eval-type-labels",
+   "target": "non_tabular",
+   "note": "QA"
+  },
+  {
+   "order": 175,
+   "id": "HughMungus420/usda-fdc-foods-cleaned",
+   "target": "unreadable"
+  },
+  {
+   "order": 176,
+   "id": "cradle-bio/FLIP_clusters",
+   "target": "non_tabular",
+   "note": "protein sequence only feature; card names target = melting point"
+  },
+  {
+   "order": 177,
+   "id": "arushram/blackbox-baselines-2026-09-argminn-apa-sweep-v1",
+   "target": "unreadable",
+   "note": "experiment log; target named in text is not a column"
+  },
+  {
+   "order": 178,
+   "id": "Kubermatic/stackoverflow_QAs",
+   "target": "non_tabular",
+   "note": "QA text"
+  },
+  {
+   "order": 179,
+   "id": "Harindham/Video_Detections",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 180,
+   "id": "acforvs/persona_tuning_completion_test",
+   "target": "non_tabular",
+   "note": "LLM outputs"
+  },
+  {
+   "order": 181,
+   "id": "AlightSoulmate/data_sample_1000",
+   "target": "unreadable",
+   "note": "label column is an array of action dicts"
+  },
+  {
+   "order": 182,
+   "id": "dbn4/anpdb-admet-ai",
+   "target": "unreadable",
+   "note": "many predicted properties, no single target"
+  },
+  {
+   "order": 183,
+   "id": "ysharma/agate-002-4step-pairs-24k",
+   "target": "non_tabular",
+   "note": "image latents"
+  },
+  {
+   "order": 184,
+   "id": "Indigo-Flow/consistent-fruit-509671",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 185,
+   "id": "gfhayworth/wiki_mini_embed",
+   "target": "non_tabular",
+   "note": "embeddings"
+  },
+  {
+   "order": 186,
+   "id": "Prompt48/AIME_Problem_Set_1983-2024",
+   "target": "non_tabular",
+   "note": "math problems"
+  },
+  {
+   "order": 187,
+   "id": "interneuronai/companyx_customer_support_ticket_routing_distilbert_dataset",
+   "target": "non_tabular",
+   "note": "text classification"
+  },
+  {
+   "order": 188,
+   "id": "JasonYan777/PersonaSignal-PerceivabilityTest-Planning-Horizon-DPO-Tinker",
+   "target": "non_tabular",
+   "note": "LLM persona data"
+  },
+  {
+   "order": 189,
+   "id": "ZycckZ/HandGesture_LandmarkCoordinates_Skeleton",
+   "target": "label",
+   "note": "'8 different labels (...)' and a column named label"
+  },
+  {
+   "order": 190,
+   "id": "aj11anuj/bite-pref",
+   "target": "unreadable",
+   "note": "survey, no task"
+  },
+  {
+   "order": 191,
+   "id": "jryan-pol/flags",
+   "target": "non_tabular",
+   "note": "text predictions"
+  },
+  {
+   "order": 192,
+   "id": "robikuet56/meetingbank-extracted-segments",
+   "target": "non_tabular",
+   "note": "transcripts"
+  },
+  {
+   "order": 193,
+   "id": "NeuML/neuml-linkedin-202501",
+   "target": "unreadable"
+  },
+  {
+   "order": 194,
+   "id": "ajagota71/pythia-1b-p3-gt",
+   "target": "non_tabular",
+   "note": "LLM outputs"
+  },
+  {
+   "order": 195,
+   "id": "lucy3/aftermath_predictions",
+   "target": "non_tabular",
+   "note": "VLM predictions"
+  },
+  {
+   "order": 196,
+   "id": "NilayR/pairrm-preferences-llama32",
+   "target": "non_tabular",
+   "note": "preference pairs"
+  },
+  {
+   "order": 197,
+   "id": "Hsemih/TrainingPropKNN",
+   "target": "unreadable",
+   "note": "template card"
+  },
+  {
+   "order": 198,
+   "id": "hlzhang109/proteus-selected",
+   "target": "unreadable"
+  },
+  {
+   "order": 199,
+   "id": "LeonLiu0204/rav4-video-detections",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 200,
+   "id": "nijatzeynalov/az-school-graduate-enrollment",
+   "target": "unreadable",
+   "note": "'forecast acceptance rates', no column of that name"
+  },
+  {
+   "order": 201,
+   "id": "Isomorfismo/bitcoin_1-min_2026-01-25",
+   "target": "unreadable",
+   "note": "price time series"
+  },
+  {
+   "order": 202,
+   "id": "becklabash/rectangular-patch-antenna-freq-response",
+   "target": "unreadable"
+  },
+  {
+   "order": 203,
+   "id": "arthurmluz/wikilingua_data-xlsum_results",
+   "target": "non_tabular",
+   "note": "summaries"
+  },
+  {
+   "order": 204,
+   "id": "salt5122/data_sample_1000",
+   "target": "unreadable",
+   "note": "two label columns (label_type, label_time)"
+  },
+  {
+   "order": 205,
+   "id": "pushpita002/delhi_air_quality_feature_store_processed.csv",
+   "target": "unreadable"
+  },
+  {
+   "order": 206,
+   "id": "LydiaHub2016/mulch-coverage-tables",
+   "target": "unreadable"
+  },
+  {
+   "order": 207,
+   "id": "aakashk99/CS370_Assignment_2_Video_Detections",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 208,
+   "id": "JobOpportunitiesAPI/joa-job-market-2026-09",
+   "target": "unreadable"
+  },
+  {
+   "order": 209,
+   "id": "smankarious/carma",
+   "target": "non_tabular",
+   "note": "posts text"
+  },
+  {
+   "order": 210,
+   "id": "tamarabanaim/facebook-users-data",
+   "target": "unreadable"
+  },
+  {
+   "order": 211,
+   "id": "CampAIgn/DDD_French_version",
+   "target": "non_tabular",
+   "note": "forum text"
+  },
+  {
+   "order": 212,
+   "id": "rubricreward/R3-Dataset-20K",
+   "target": "non_tabular",
+   "note": "reward-model data"
+  },
+  {
+   "order": 213,
+   "id": "seantrott/cs_norms",
+   "target": "unreadable",
+   "note": "word norms, no task"
+  },
+  {
+   "order": 214,
+   "id": "kshitijthakkar/smoltrace-metrics-20251210_113657",
+   "target": "unreadable"
+  },
+  {
+   "order": 215,
+   "id": "Granite-Minghao/eastern-card-de9183",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 216,
+   "id": "jumonsen/MSWEP",
+   "target": "non_tabular",
+   "note": "paraphrase text"
+  },
+  {
+   "order": 217,
+   "id": "ceselder/cot-oracle-eval-sycophancy-v2-riya",
+   "target": "non_tabular",
+   "note": "LLM eval"
+  },
+  {
+   "order": 218,
+   "id": "RummageLabs/jpm_summer_reading_list_2012-2024",
+   "target": "unreadable"
+  },
+  {
+   "order": 219,
+   "id": "OkayestProgrammer/MTR-BENCH",
+   "target": "non_tabular",
+   "note": "retrieval benchmark"
+  },
+  {
+   "order": 220,
+   "id": "Matessane/pt_ch",
+   "target": "non_tabular",
+   "note": "text pairs"
+  },
+  {
+   "order": 221,
+   "id": "aladinDJ/ultrafeedback-DPO-annotated",
+   "target": "non_tabular",
+   "note": "preference data"
+  },
+  {
+   "order": 222,
+   "id": "jonathanli/human-essays-reddit",
+   "target": "non_tabular",
+   "note": "essay text"
+  },
+  {
+   "order": 223,
+   "id": "extreme-weather-impacts/classified_data_8K",
+   "target": "non_tabular",
+   "note": "filing paragraphs"
+  },
+  {
+   "order": 224,
+   "id": "wlopez-nlp/misty-meadow-2ac6fb",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 225,
+   "id": "fdaudens/us-presidential-elections",
+   "target": "unreadable"
+  },
+  {
+   "order": 226,
+   "id": "SecureFinAI-Lab/FinRL_BTC_news_signals",
+   "target": "non_tabular",
+   "note": "news text"
+  },
+  {
+   "order": 227,
+   "id": "kridu/credit-scoring-training-dataset",
+   "target": "target",
+   "note": "'79 features in total, including the target label' and a column named target"
+  },
+  {
+   "order": 228,
+   "id": "rhesis/Telecom-Chatbot-Landline-and-Internet-Services-Harmless",
+   "target": "non_tabular",
+   "note": "chatbot test prompts"
+  },
+  {
+   "order": 229,
+   "id": "xDAN-datasets/Maggen-Reflection-3.1-70b-50k-filtered-scored",
+   "target": "non_tabular",
+   "note": "instruction data"
+  },
+  {
+   "order": 230,
+   "id": "scikit-learn/adult-census-income",
+   "target": "unreadable",
+   "note": "'determine whether a person makes over $50K'; column is income, not that name"
+  },
+  {
+   "order": 231,
+   "id": "therna/Penta-47x27K",
+   "target": "non_tabular",
+   "note": "nucleotide sequences, 47 outputs"
+  },
+  {
+   "order": 232,
+   "id": "RajiniNaveen/breast-cancer-wisconsin",
+   "target": "unreadable",
+   "note": "diagnosis listed as an attribute, never named the target"
+  },
+  {
+   "order": 233,
+   "id": "InstaDeepAI/PXD009449",
+   "target": "non_tabular",
+   "note": "mass spectra"
+  },
+  {
+   "order": 234,
+   "id": "kulyatinakatya/HSE_DH_VKR",
+   "target": "non_tabular",
+   "note": "thesis text"
+  },
+  {
+   "order": 235,
+   "id": "Yuki5177/owt-ngrams",
+   "target": "non_tabular",
+   "note": "n-grams"
+  },
+  {
+   "order": 236,
+   "id": "RLHFlow/Orca-distibalel-standard",
+   "target": "non_tabular",
+   "note": "preference pairs"
+  },
+  {
+   "order": 237,
+   "id": "prithivMLmods/Airbnb-Data-Map-Nyc",
+   "target": "unreadable"
+  },
+  {
+   "order": 238,
+   "id": "lamm-mit/protein_secondary_structure_from_PDB",
+   "target": "non_tabular",
+   "note": "protein sequences"
+  },
+  {
+   "order": 239,
+   "id": "duvas07/githubissues",
+   "target": "non_tabular",
+   "note": "issue text"
+  },
+  {
+   "order": 240,
+   "id": "ghanaopenai/ghana-public-sector-corpus",
+   "target": "non_tabular",
+   "note": "document corpus"
+  },
+  {
+   "order": 241,
+   "id": "ytekol/go-published-module-count-daily",
+   "target": "unreadable"
+  },
+  {
+   "order": 242,
+   "id": "pushbuild/us-federal-open-bids",
+   "target": "unreadable"
+  },
+  {
+   "order": 243,
+   "id": "chen196473/amazon_vector_database",
+   "target": "non_tabular",
+   "note": "embeddings"
+  },
+  {
+   "order": 244,
+   "id": "pngwn/github-issues-4class-blinded-review",
+   "target": "non_tabular",
+   "note": "issue text"
+  },
+  {
+   "order": 245,
+   "id": "driesaster/pravda-sk-text",
+   "target": "non_tabular",
+   "note": "article text"
+  },
+  {
+   "order": 246,
+   "id": "Ozarihealth/glp1-clinical-trials-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 247,
+   "id": "MonlamAI/Bo-bench-v1.0.0",
+   "target": "non_tabular",
+   "note": "MCQ benchmark"
+  },
+  {
+   "order": 248,
+   "id": "connections-dev/hard_queries",
+   "target": "non_tabular",
+   "note": "LLM outputs"
+  },
+  {
+   "order": 249,
+   "id": "Azure-Ivan98/eastern-reputation-a1327d",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 250,
+   "id": "LLMsForHepth/jina_scores_hep-ph_gr-qc",
+   "target": "non_tabular",
+   "note": "paper abstracts and LLM completions"
+  },
+  {
+   "order": 251,
+   "id": "healthparse/us-healthcare-wages-oews",
+   "target": "unreadable"
+  },
+  {
+   "order": 252,
+   "id": "seoyeongsun/heavy-player-b6f566",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 253,
+   "id": "shiv96/steered_llama_helpless_activations_metrics",
+   "target": "non_tabular",
+   "note": "LLM responses and activations"
+  },
+  {
+   "order": 254,
+   "id": "astro-legacy-archive/dasi-released-products",
+   "target": "unreadable"
+  },
+  {
+   "order": 255,
+   "id": "psabino/precios_de_viviendas_madrid",
+   "target": "precio",
+   "note": "'predecir el precio de una vivienda' and a column named precio"
+  },
+  {
+   "order": 256,
+   "id": "orbitMika/poor-practice-7b7cc2",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 257,
+   "id": "ArrojoeDrigoLab/quantem-base-model-sources",
+   "target": "unreadable"
+  },
+  {
+   "order": 258,
+   "id": "ntorres434/yellow-speed-141f23",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 259,
+   "id": "shoheikimura77/certain-shot-50356d",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 260,
+   "id": "Sandeep026/ci-repair-bench",
+   "target": "non_tabular",
+   "note": "CI logs"
+  },
+  {
+   "order": 261,
+   "id": "as-cle-bert/VirBiCla-training",
+   "target": "unreadable",
+   "note": "Domain column never named the target"
+  },
+  {
+   "order": 262,
+   "id": "EuroScrape/uk-sold-house-prices-by-town-2026-11",
+   "target": "unreadable"
+  },
+  {
+   "order": 263,
+   "id": "PaulGonzalez/eastern-death-7ee4cd",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 264,
+   "id": "wadifainfo/morocco-religious-holidays-2000-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 265,
+   "id": "almogtavor/open-stock-reports-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 266,
+   "id": "xmarva/tfs-translations-en-ru",
+   "target": "non_tabular",
+   "note": "translations"
+  },
+  {
+   "order": 267,
+   "id": "TianfuXinqu/github_fetch_huggingface_terminal_9134_x9v2m6_derived_emotion_classifier",
+   "target": "non_tabular",
+   "note": "review text"
+  },
+  {
+   "order": 268,
+   "id": "avsolatorio/mteb-emotion-avs_triplets",
+   "target": "non_tabular",
+   "note": "text triplets"
+  },
+  {
+   "order": 269,
+   "id": "antoniojn/omlx-mtp-benchmarks-apple-silicon",
+   "target": "unreadable",
+   "note": "'target' column is a benchmark machine, not a prediction target"
+  },
+  {
+   "order": 270,
+   "id": "jettisonthenet/timeseries_trending_youtube_videos_2019-04-15_to_2020-04-15",
+   "target": "unreadable"
+  },
+  {
+   "order": 271,
+   "id": "Rendy45/scrapegraphai-100k",
+   "target": "non_tabular",
+   "note": "LLM extraction outputs"
+  },
+  {
+   "order": 272,
+   "id": "BlackAether/Frameworks-and-Controls",
+   "target": "non_tabular",
+   "note": "control-framework text"
+  },
+  {
+   "order": 273,
+   "id": "if001/aozorabunko-chunked",
+   "target": "non_tabular",
+   "note": "book text"
+  },
+  {
+   "order": 274,
+   "id": "drproduck/deepscaler_preference",
+   "target": "non_tabular",
+   "note": "math preference data"
+  },
+  {
+   "order": 275,
+   "id": "Perfectyash/ai_self_reflection_decision_trace",
+   "target": "non_tabular",
+   "note": "reasoning traces"
+  },
+  {
+   "order": 276,
+   "id": "datonic/spain_aemet_historical_weather",
+   "target": "unreadable"
+  },
+  {
+   "order": 277,
+   "id": "NormReact/NormReact",
+   "target": "unreadable",
+   "note": "survey, no task"
+  },
+  {
+   "order": 278,
+   "id": "Torch-Trade/trxusdt_spot_1m_05_2021_to_03_2026",
+   "target": "unreadable",
+   "note": "price time series"
+  },
+  {
+   "order": 279,
+   "id": "jomarie04/smartphone-specifications-2020-2024",
+   "target": "unreadable",
+   "note": "task categories only, no target column"
+  },
+  {
+   "order": 280,
+   "id": "Ba2han/databricks-dolly_rated",
+   "target": "non_tabular",
+   "note": "instruction data"
+  },
+  {
+   "order": 281,
+   "id": "vectorJoseph/frequent-stock-fccb17",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 282,
+   "id": "LiveOIBenchAnon2026/LiveOIBench_contestants",
+   "target": "unreadable"
+  },
+  {
+   "order": 283,
+   "id": "kellychen0608/rav4-video-detections",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 284,
+   "id": "derekwilliams282/western-trick-649aa1",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 285,
+   "id": "gft/ttm4hvac-target-heat-test",
+   "target": "unreadable"
+  },
+  {
+   "order": 286,
+   "id": "reinthal/dev-varied-deception-Qwen3.5-27B-a-mo-qwen3.5-27b-7-relabel-v5",
+   "target": "non_tabular",
+   "note": "chat messages"
+  },
+  {
+   "order": 287,
+   "id": "appear-everywhere/celebrants-online-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 288,
+   "id": "Ya-boi-ana/cs370-assignment-2-detections",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 289,
+   "id": "todopueblos/h2obuddy-water-filter-troubleshooting-guides",
+   "target": "non_tabular",
+   "note": "page summaries"
+  },
+  {
+   "order": 290,
+   "id": "HayatoHongoEveryonesAI/test_qa-TIR",
+   "target": "non_tabular",
+   "note": "math solutions"
+  },
+  {
+   "order": 291,
+   "id": "Fllamber/TCGA-PANCAN-HiSeq-2770x20530",
+   "target": "unreadable",
+   "note": "gene expression; cancer column never named the target"
+  },
+  {
+   "order": 292,
+   "id": "KnutJaegersberg/orca-wizardlm-v1-clustered",
+   "target": "non_tabular",
+   "note": "instruction data"
+  },
+  {
+   "order": 293,
+   "id": "odyn-network/benchmark-dpo-hyperparameters-v1",
+   "target": "unreadable"
+  },
+  {
+   "order": 294,
+   "id": "aequa-tech/information-disorder-network",
+   "target": "non_tabular",
+   "note": "nested web-crawl records"
+  },
+  {
+   "order": 295,
+   "id": "Gonen8/Ski_Resorts_World_Wide",
+   "target": "unreadable",
+   "note": "'quality ratings' predictors; no column of that name"
+  },
+  {
+   "order": 296,
+   "id": "parksanthony/desperate-closet-995825",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 297,
+   "id": "FastDOLz/OSHA_Citations_Q1_2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 298,
+   "id": "hazemessam/fireprot_db",
+   "target": "unreadable",
+   "note": "two label columns (ddG, dTm)"
+  },
+  {
+   "order": 299,
+   "id": "disco-eth/FMA-rank",
+   "target": "unreadable"
+  },
+  {
+   "order": 300,
+   "id": "kokul/bank-marketing-propensity",
+   "target": "y",
+   "note": "'predict whether the client will subscribe a term deposit (variable y)'"
+  },
+  {
+   "order": 301,
+   "id": "Cedar-Steven/electrical-protection-99393b",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 302,
+   "id": "Code-TREAT/PrimeVul-Paired_original",
+   "target": "non_tabular",
+   "note": "code functions"
+  },
+  {
+   "order": 303,
+   "id": "Pradipta/tagore_songs",
+   "target": "non_tabular",
+   "note": "song lyrics"
+  },
+  {
+   "order": 304,
+   "id": "sotaroyoshida/quick-plastic-ac79aa",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 305,
+   "id": "dnacx/reclamacao-por-cliente",
+   "target": "unreadable"
+  },
+  {
+   "order": 306,
+   "id": "K-University-AIED/hallym_coding_hard",
+   "target": "non_tabular",
+   "note": "student code"
+  },
+  {
+   "order": 307,
+   "id": "Raj6/Credit_Card_Fraud_Analysis_Project",
+   "target": "unreadable",
+   "note": "'predictors of fraud'; column is Class, not that name"
+  },
+  {
+   "order": 308,
+   "id": "jangel97/en-es-tatoeba",
+   "target": "non_tabular",
+   "note": "translation pairs"
+  },
+  {
+   "order": 309,
+   "id": "Goyochin/qb-eval-1500",
+   "target": "non_tabular",
+   "note": "quiz questions"
+  },
+  {
+   "order": 310,
+   "id": "stephantulkens/msmarco-vocab",
+   "target": "non_tabular",
+   "note": "vocabulary counts"
+  },
+  {
+   "order": 311,
+   "id": "0tizm0/video-games",
+   "target": "Global_Sales",
+   "note": "'predicting `Global_Sales` based on scores'"
+  },
+  {
+   "order": 312,
+   "id": "lucasnil/repro",
+   "target": "non_tabular",
+   "note": "review text"
+  },
+  {
+   "order": 313,
+   "id": "TroyDoesAI/Cobol",
+   "target": "non_tabular",
+   "note": "code files"
+  },
+  {
+   "order": 314,
+   "id": "advit/fuma",
+   "target": "unreadable"
+  },
+  {
+   "order": 315,
+   "id": "introvoyz041/qm9",
+   "target": "unreadable",
+   "note": "many molecular properties, no single target"
+  },
+  {
+   "order": 316,
+   "id": "thor1/LLMForge",
+   "target": "unreadable"
+  },
+  {
+   "order": 317,
+   "id": "Dras10/rav4-retrieval-index",
+   "target": "unreadable",
+   "note": "detection results"
+  },
+  {
+   "order": 318,
+   "id": "cedarBridge/immediate-bend-54d6cd",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 319,
+   "id": "aslan-ng/CMU_TechSpark_Map_Edges",
+   "target": "unreadable"
+  },
+  {
+   "order": 320,
+   "id": "Exgentic/results",
+   "target": "unreadable"
+  },
+  {
+   "order": 321,
+   "id": "Elizabeth-Miller/big-drama-b23ef6",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 322,
+   "id": "JiamingLiu666/HSE_LING_VKR",
+   "target": "non_tabular",
+   "note": "thesis text"
+  },
+  {
+   "order": 323,
+   "id": "OrbitRidge23/exciting-library-21ed94",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 324,
+   "id": "ron-the-code/Telangana_time_series_2023-2025",
+   "target": "unreadable"
+  },
+  {
+   "order": 325,
+   "id": "Reeya112/expresso_speaker_2_tags",
+   "target": "non_tabular",
+   "note": "speech annotations"
+  },
+  {
+   "order": 326,
+   "id": "counselling-fyi/smart-career-compass-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 327,
+   "id": "datahabibi/dubai-community-rental-yields-2026-06",
+   "target": "unreadable"
+  },
+  {
+   "order": 328,
+   "id": "lunta/MagAssistTrajectories",
+   "target": "unreadable"
+  },
+  {
+   "order": 329,
+   "id": "SableFox/vast-election-afeebe",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 330,
+   "id": "nreHieW/longwriter-sentences-paraphrased",
+   "target": "non_tabular",
+   "note": "paraphrase text"
+  },
+  {
+   "order": 331,
+   "id": "lmarena-ai/PPE-MBPP-Plus-Best-of-K",
+   "target": "non_tabular",
+   "note": "code responses"
+  },
+  {
+   "order": 332,
+   "id": "Mohith007/synthetic-servicenow-incidents",
+   "target": "non_tabular",
+   "note": "ticket text"
+  },
+  {
+   "order": 333,
+   "id": "smartcat/Amazon_Baby_Products_2023",
+   "target": "unreadable"
+  },
+  {
+   "order": 334,
+   "id": "bisectgroup/Leak-CURBER-kcat",
+   "target": "log10_value",
+   "note": "'`log10_value` | double | Target: log10 of `value`'"
+  },
+  {
+   "order": 335,
+   "id": "carolyn13/extreme-maximum-26e011",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 336,
+   "id": "allenai/BenchMIRT-model-statistics",
+   "target": "unreadable"
+  },
+  {
+   "order": 337,
+   "id": "Engrima18/cayley-graphs-1-to-383-wo-256",
+   "target": "non_tabular",
+   "note": "graph classification (adjacency data); card names IsMonolithic as label"
+  },
+  {
+   "order": 338,
+   "id": "mammut/mammut-corpus-venezuela",
+   "target": "non_tabular",
+   "note": "sentence corpus"
+  },
+  {
+   "order": 339,
+   "id": "jungsoon/MCQA_Evaluation_Data",
+   "target": "non_tabular",
+   "note": "MCQ"
+  },
+  {
+   "order": 340,
+   "id": "nitishkumar729/InventoryAnomalies",
+   "target": "unreadable",
+   "note": "label column never named a target"
+  },
+  {
+   "order": 341,
+   "id": "jpacifico/comparia-dpo-pairs-bt-13k",
+   "target": "non_tabular",
+   "note": "preference pairs"
+  },
+  {
+   "order": 342,
+   "id": "ToxicityPrompts/PolyGuardPrompts",
+   "target": "non_tabular",
+   "note": "safety prompts"
+  },
+  {
+   "order": 343,
+   "id": "emberloom/creative-alarm-b33fc0",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 344,
+   "id": "oowens/TMDB-box-office",
+   "target": "revenue",
+   "note": "'predicting box office revenue'; column revenue"
+  },
+  {
+   "order": 345,
+   "id": "Columbia-NLP/DPO-distilabel-capybara-dpo-7k-binarized",
+   "target": "non_tabular",
+   "note": "preference pairs"
+  },
+  {
+   "order": 346,
+   "id": "hrluo/ModelAtlasData",
+   "target": "unreadable"
+  },
+  {
+   "order": 347,
+   "id": "rosubramanian/probe-validity-followup-results-v1",
+   "target": "unreadable"
+  },
+  {
+   "order": 348,
+   "id": "yukumohunter/booster-k1-amp-trap_and_intercept",
+   "target": "non_tabular",
+   "note": "motion clips"
+  },
+  {
+   "order": 349,
+   "id": "PhdYoda/steel_266_LIBS",
+   "target": "non_tabular",
+   "note": "spectra arrays"
+  },
+  {
+   "order": 350,
+   "id": "AIHero123/Text2Vis",
+   "target": "non_tabular",
+   "note": "text-to-vis benchmark"
+  },
+  {
+   "order": 351,
+   "id": "sachiniyer/schwinn-dpo-data",
+   "target": "non_tabular",
+   "note": "DPO data"
+  },
+  {
+   "order": 352,
+   "id": "deindexing-services/deindexing-automation-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 353,
+   "id": "bryanchrist/EDUMATH_annotations",
+   "target": "non_tabular",
+   "note": "math problems"
+  },
+  {
+   "order": 354,
+   "id": "MonarchInit/dragon-ai-definition-evals",
+   "target": "non_tabular",
+   "note": "definition evaluations"
+  },
+  {
+   "order": 355,
+   "id": "adegoke655/Insurance",
+   "target": "charges",
+   "note": "'Predicting insurance charges'; column charges"
+  },
+  {
+   "order": 356,
+   "id": "boapps/jowiki",
+   "target": "non_tabular",
+   "note": "wiki text"
+  },
+  {
+   "order": 357,
+   "id": "hxyscott/math-sft-dataset",
+   "target": "non_tabular",
+   "note": "math solutions"
+  },
+  {
+   "order": 358,
+   "id": "JerMa88/BMC_Gastroenterology_Peer_Reviews",
+   "target": "non_tabular",
+   "note": "peer reviews"
+  },
+  {
+   "order": 359,
+   "id": "jensenkimberly4/safe-church-67814b",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 360,
+   "id": "frostglade/flat-birthday-cf2c09",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 361,
+   "id": "sxj1024/electricity_load_2011_2014",
+   "target": "unreadable",
+   "note": "load time series"
+  },
+  {
+   "order": 362,
+   "id": "MatanKriel/Matan-Kriel-Customer-Churn-dataset",
+   "target": "unreadable",
+   "note": "churn analysis, never a prediction target"
+  },
+  {
+   "order": 363,
+   "id": "Lunar-Scope/eastern-value-5f70d6",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 364,
+   "id": "sanchezjennifer/fit-success-47e8a5",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 365,
+   "id": "momentarek1/hotel_booking_data",
+   "target": "is_canceled",
+   "note": "'The primary target variable ... is: is_canceled'"
+  },
+  {
+   "order": 366,
+   "id": "AGRARIAN/vineyards-yield-dataset",
+   "target": "TCH",
+   "note": "'The models predict: TCH (Tons of Grapes per Hectare)'"
+  },
+  {
+   "order": 367,
+   "id": "preference-team/dataset-for-annotation-v2-annotated",
+   "target": "non_tabular",
+   "note": "preference annotations"
+  },
+  {
+   "order": 368,
+   "id": "RLAIF/genrm-uf-qwen3-4b-angel-judge-llama-3.2-3b-jt07-j200-n200-20250729-121511",
+   "target": "non_tabular",
+   "note": "judge outputs"
+  },
+  {
+   "order": 369,
+   "id": "JenniferHernandez/financial-inside-dfba4a",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 370,
+   "id": "hayleybrown/impressive-service-c26cb0",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 371,
+   "id": "fibonacciai/iran-war-fuel-market-crisis-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 372,
+   "id": "Lunar-Star/aware-police-5c70c3",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 373,
+   "id": "iBlessi/home-assistant-local-llm-voice-benchmark",
+   "target": "unreadable"
+  },
+  {
+   "order": 374,
+   "id": "AxiomResearch/synthetic-dataset-v3",
+   "target": "non_tabular",
+   "note": "synthetic text"
+  },
+  {
+   "order": 375,
+   "id": "Mamoo85/developer-signals-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 376,
+   "id": "oxschaos/tts_copy_jenny",
+   "target": "non_tabular",
+   "note": "speech annotations"
+  },
+  {
+   "order": 377,
+   "id": "aai530-group6/sleep-score-fitbit",
+   "target": "unreadable"
+  },
+  {
+   "order": 378,
+   "id": "alextsiak/cc26-cards-300",
+   "target": "non_tabular",
+   "note": "claims text"
+  },
+  {
+   "order": 379,
+   "id": "DukeCEICenter/Safety_Reasoning_Multi_Turn_Dialogue",
+   "target": "non_tabular",
+   "note": "dialogues"
+  },
+  {
+   "order": 380,
+   "id": "pietrolesci/joci",
+   "target": "non_tabular",
+   "note": "NLI text"
+  },
+  {
+   "order": 381,
+   "id": "Vishalzxxx6/pancards-india-prefered-dataset-prep-small",
+   "target": "non_tabular",
+   "note": "response ratings"
+  },
+  {
+   "order": 382,
+   "id": "useonyeong1/realistic-guy-c28ded",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 383,
+   "id": "JetBrains/git_good_bench-train",
+   "target": "unreadable"
+  },
+  {
+   "order": 384,
+   "id": "borabozdogan/bbq_swapped_metadata",
+   "target": "unreadable",
+   "note": "benchmark metadata"
+  },
+  {
+   "order": 385,
+   "id": "PolskiAgentW/dziennik-ustaw-2000-2011-md",
+   "target": "non_tabular",
+   "note": "legal text"
+  },
+  {
+   "order": 386,
+   "id": "lsalsi/5utr_af",
+   "target": "non_tabular",
+   "note": "DNA sequences"
+  },
+  {
+   "order": 387,
+   "id": "Echo-William/temporary-midnight-a9dc10",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 388,
+   "id": "marin-community/open-thoughts-4-128-math-qwen3-32b-annotated-32768-tokens-n8-reformatted",
+   "target": "non_tabular",
+   "note": "math responses"
+  },
+  {
+   "order": 389,
+   "id": "lumetix-ai/itorgov-sn97-albedo-eval-traces-v6",
+   "target": "non_tabular",
+   "note": "eval traces"
+  },
+  {
+   "order": 390,
+   "id": "greencalculus/emission-factor-licences",
+   "target": "unreadable"
+  },
+  {
+   "order": 391,
+   "id": "azureTrail/fine-shoulder-41fd34",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 392,
+   "id": "samder03/Project1",
+   "target": "unreadable",
+   "note": "three targets (importance, duration, due date)"
+  },
+  {
+   "order": 393,
+   "id": "Zakariae-drabech/code-route-maroc-dataset",
+   "target": "non_tabular",
+   "note": "legal text"
+  },
+  {
+   "order": 394,
+   "id": "MarKos29/Music_Metadata_and_Lyrics_Dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 395,
+   "id": "NimbusLens/foreign-emotion-f4d40c",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 396,
+   "id": "ChicagoHAI/openaireview-perturbation",
+   "target": "non_tabular",
+   "note": "papers"
+  },
+  {
+   "order": 397,
+   "id": "prteek/ratings-compare",
+   "target": "unreadable"
+  },
+  {
+   "order": 398,
+   "id": "XythicK/Titanic",
+   "target": "unreadable",
+   "note": "Survived never named"
+  },
+  {
+   "order": 399,
+   "id": "Dennishk/btcusdt_perp_metrics_5m_09_2020_to_04_2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 400,
+   "id": "jiejin/enough-street-6616ce",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 401,
+   "id": "Yuvalos/stroke-prediction-eda-yuval-malka",
+   "target": "stroke",
+   "note": "'The target variable is: stroke'"
+  },
+  {
+   "order": 402,
+   "id": "artefactory/WMT22-23-Test-Metrics",
+   "target": "non_tabular",
+   "note": "translation metrics"
+  },
+  {
+   "order": 403,
+   "id": "investmentllm/recast-figures-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 404,
+   "id": "NYUAD-ComNets/Spanish_Text_False_Data",
+   "target": "non_tabular",
+   "note": "text"
+  },
+  {
+   "order": 405,
+   "id": "pennydata/hn-hiring-2026-10-sample",
+   "target": "unreadable"
+  },
+  {
+   "order": 406,
+   "id": "deephkhatri/SolarPanel",
+   "target": "unreadable"
+  },
+  {
+   "order": 407,
+   "id": "Kiy-K/smoltrace-results-20251125_131628",
+   "target": "non_tabular",
+   "note": "agent traces"
+  },
+  {
+   "order": 408,
+   "id": "michael-smith/worth-church-eaf4de",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 409,
+   "id": "Maxstan/trager_coef_by_date",
+   "target": "unreadable"
+  },
+  {
+   "order": 410,
+   "id": "williegeodev/dga-compliance-dataset",
+   "target": "unreadable",
+   "note": "binary task stated, two label columns (label, binary_label)"
+  },
+  {
+   "order": 411,
+   "id": "mlfoundations-dev/REASONING_evalchemy_gpt-4o-mini",
+   "target": "non_tabular",
+   "note": "model outputs"
+  },
+  {
+   "order": 412,
+   "id": "zect7/Russian_apartment_price",
+   "target": "real_price",
+   "note": "'**Target variable**: `real_price`'"
+  },
+  {
+   "order": 413,
+   "id": "rhan721/human-jury-afd4ba",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 414,
+   "id": "Jawatus/nls_place_names",
+   "target": "unreadable"
+  },
+  {
+   "order": 415,
+   "id": "graniteGlade/wide-eye-b24176",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 416,
+   "id": "sayurifujii/entire-type-7c074e",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 417,
+   "id": "Farmaanaa/iran_hs_customs_classification",
+   "target": "unreadable"
+  },
+  {
+   "order": 418,
+   "id": "alexandrainst/danish-citizen-tests",
+   "target": "non_tabular",
+   "note": "MCQ"
+  },
+  {
+   "order": 419,
+   "id": "We-Bears/Individual-Carbon-Footprint-Calculation",
+   "target": "CarbonEmission",
+   "note": "\"'CarbonEmission': Dependent variable\""
+  },
+  {
+   "order": 420,
+   "id": "kanakobayashi/middle-trust-c95b8b",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 421,
+   "id": "sysmlv2research/tutorials_questions",
+   "target": "non_tabular",
+   "note": "questions"
+  },
+  {
+   "order": 422,
+   "id": "adibvafa/CodonTransformer",
+   "target": "non_tabular",
+   "note": "DNA/protein sequences"
+  },
+  {
+   "order": 423,
+   "id": "ArabovMK/tjk-exchange-rates",
+   "target": "unreadable",
+   "note": "exchange-rate series"
+  },
+  {
+   "order": 424,
+   "id": "kellyhongg/cleaned-longmemeval-s",
+   "target": "non_tabular",
+   "note": "QA"
+  },
+  {
+   "order": 425,
+   "id": "makora-ai/KernelHacks",
+   "target": "non_tabular",
+   "note": "code"
+  },
+  {
+   "order": 426,
+   "id": "nkasmanoff/huggingface-datasets",
+   "target": "non_tabular",
+   "note": "dataset descriptions"
+  },
+  {
+   "order": 427,
+   "id": "MattiaBonfanti-CS/IN5000-MB-TUD-Forecasting",
+   "target": "unreadable",
+   "note": "time series"
+  },
+  {
+   "order": 428,
+   "id": "midah/model-dataset-licenses",
+   "target": "unreadable"
+  },
+  {
+   "order": 429,
+   "id": "Thuisvester/woningwaardering",
+   "target": "unreadable"
+  },
+  {
+   "order": 430,
+   "id": "Kalyvoxai/kalyvox-voice-benchmark-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 431,
+   "id": "happy8825/mmlongbench_summary",
+   "target": "non_tabular",
+   "note": "page summaries"
+  },
+  {
+   "order": 432,
+   "id": "factanker/factanker-us-nonprofit-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 433,
+   "id": "cds-jb/ph1-policy-forks",
+   "target": "non_tabular",
+   "note": "LLM outputs"
+  },
+  {
+   "order": 434,
+   "id": "FayeZC/SkillMD-138K",
+   "target": "non_tabular",
+   "note": "skill files"
+  },
+  {
+   "order": 435,
+   "id": "Zaynes/sdc-responses-reasoning-v1",
+   "target": "non_tabular",
+   "note": "LLM responses"
+  },
+  {
+   "order": 436,
+   "id": "ismielabir/blindspots-analysis",
+   "target": "non_tabular",
+   "note": "model outputs"
+  },
+  {
+   "order": 437,
+   "id": "Synthyra/AdaptyvBioRound2EGFR",
+   "target": "non_tabular",
+   "note": "protein sequences"
+  },
+  {
+   "order": 438,
+   "id": "ChengsenWang/GenoJEPA-Pretraining",
+   "target": "non_tabular",
+   "note": "DNA sequences"
+  },
+  {
+   "order": 439,
+   "id": "moorelaura49/long-nature-21beb2",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 440,
+   "id": "matthew3991/commercial-toe-97003e",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 441,
+   "id": "lair-nyu/icl-canonical-sanity15k-proprio-viz",
+   "target": "unreadable",
+   "note": "robot trajectories"
+  },
+  {
+   "order": 442,
+   "id": "Sable-Robert/fast-gift-532182",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 443,
+   "id": "kylelovesllms/grammar-v2-frames",
+   "target": "non_tabular",
+   "note": "grammar frames"
+  },
+  {
+   "order": 444,
+   "id": "mansaripo/NEWS-FACTOR",
+   "target": "non_tabular",
+   "note": "text completions"
+  },
+  {
+   "order": 445,
+   "id": "Ha1200/amazon-reviews-sentiment-analysis",
+   "target": "non_tabular",
+   "note": "review text"
+  },
+  {
+   "order": 446,
+   "id": "cicero-im/modified",
+   "target": "non_tabular",
+   "note": "text"
+  },
+  {
+   "order": 447,
+   "id": "shree0910/AI-and-Data-Science-Job-Market-Dataset",
+   "target": "unreadable",
+   "note": "two tasks (salary prediction, unnamed classification)"
+  },
+  {
+   "order": 448,
+   "id": "chaosskill/toulouse-sections-preview",
+   "target": "unreadable"
+  },
+  {
+   "order": 449,
+   "id": "areeba-sloth/qwen3.5-temporal-blindspot",
+   "target": "non_tabular",
+   "note": "model outputs"
+  },
+  {
+   "order": 450,
+   "id": "turmex2/pgc-autism",
+   "target": "unreadable",
+   "note": "GWAS summary statistics"
+  },
+  {
+   "order": 451,
+   "id": "federicomoreno/marketing-campaign-performance-200k",
+   "target": "unreadable",
+   "note": "'targets' plural, none named"
+  },
+  {
+   "order": 452,
+   "id": "Siegfried25/svrp-bench",
+   "target": "unreadable",
+   "note": "routing instances"
+  },
+  {
+   "order": 453,
+   "id": "Deminik/MLM_POST_DATA",
+   "target": "non_tabular",
+   "note": "social posts"
+  },
+  {
+   "order": 454,
+   "id": "overwatchdominion/base-merkl-campaign-apr",
+   "target": "unreadable"
+  },
+  {
+   "order": 455,
+   "id": "azurecore/dangerous-culture-2bb34e",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 456,
+   "id": "ASSERT-KTH/stack-smol-docstrings",
+   "target": "non_tabular",
+   "note": "code"
+  },
+  {
+   "order": 457,
+   "id": "beanjar/sp500-business-description-sentence-bert-embeddings",
+   "target": "non_tabular",
+   "note": "embeddings"
+  },
+  {
+   "order": 458,
+   "id": "livebench/model_judgment",
+   "target": "unreadable"
+  },
+  {
+   "order": 459,
+   "id": "johnlockejrr/dicta-il_wordlist",
+   "target": "non_tabular",
+   "note": "lexicon"
+  },
+  {
+   "order": 460,
+   "id": "mdsajjadullah/explainDepression-social-media-xai",
+   "target": "non_tabular",
+   "note": "post text"
+  },
+  {
+   "order": 461,
+   "id": "hideki12/dark-sky-373c63",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 462,
+   "id": "chao0317/basic-length-935243",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 463,
+   "id": "taichisato/hot-topic-be618a",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 464,
+   "id": "RafaelJaime/coches-market",
+   "target": "unreadable"
+  },
+  {
+   "order": 465,
+   "id": "lodestones/booru-essence-v2",
+   "target": "non_tabular",
+   "note": "image captions"
+  },
+  {
+   "order": 466,
+   "id": "tanviv27/churn-prediction",
+   "target": "Churn",
+   "note": "'churn prediction dataset' and 'the column is called Churn'"
+  },
+  {
+   "order": 467,
+   "id": "Pixel-John655/calm-coach-81ac5b",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 468,
+   "id": "nicher92/CASP_dataset",
+   "target": "non_tabular",
+   "note": "code"
+  },
+  {
+   "order": 469,
+   "id": "get-on-techbullion/press-release-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 470,
+   "id": "LeData/media-metadata-wikidata-entities",
+   "target": "unreadable",
+   "note": "entity metadata"
+  },
+  {
+   "order": 471,
+   "id": "Kanika0110/PPE-Human-Preference-V1",
+   "target": "non_tabular",
+   "note": "preference data"
+  },
+  {
+   "order": 472,
+   "id": "Tiagodfs/hsk-3.0-dataset",
+   "target": "non_tabular",
+   "note": "vocabulary list"
+  },
+  {
+   "order": 473,
+   "id": "keenanpepper/gpqa-misleading-hints",
+   "target": "non_tabular",
+   "note": "hints text"
+  },
+  {
+   "order": 474,
+   "id": "tomerpo5/tomerpomerantz_nyc2019_airbnb_eda",
+   "target": "unreadable"
+  },
+  {
+   "order": 475,
+   "id": "frasalvi/debategpt",
+   "target": "non_tabular",
+   "note": "debate text"
+  },
+  {
+   "order": 476,
+   "id": "tresor2k/us-dental-cost-by-city-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 477,
+   "id": "JoinLuma/GLP1-Telehealth-Pricing-2026",
+   "target": "unreadable"
+  },
+  {
+   "order": 478,
+   "id": "Moreza009/AAVGen-dataset-out",
+   "target": "non_tabular",
+   "note": "generated sequences"
+  },
+  {
+   "order": 479,
+   "id": "charlesthompson/environmental-reception-470832",
+   "target": "unreadable",
+   "note": "synthetic loader test"
+  },
+  {
+   "order": 480,
+   "id": "z2215380647/law-school-admissions",
+   "target": "unreadable",
+   "note": "'law school acceptance'; column is admit, not that name"
+  },
+  {
+   "order": 481,
+   "id": "Samarth-27/Crop-Recommendation-Parameters",
+   "target": "label",
+   "note": "'Target Variable: Crop label' and the column label ('Recommended crop')"
   }
- ]
+ ],
+ "reading_method_140_481": "Per card: id, schema columns, the first 240-500 characters of the README body, and every later line matching a broad reader cue list (target, label, predict, class, outcome, response, dependent, forecast, estimate, regress, goal); the full body was opened for every card that could plausibly be readable. The cue list is a reading aid, not the v2 extractor. Precedents from test 1 and cards 0-139 applied: a predicted quantity whose head noun is exactly one column name counts (as test 1 Oil Price -> Price); several targets or tasks, or a task without such a column, is unreadable."
 }
