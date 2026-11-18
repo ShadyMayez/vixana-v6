@@ -321,6 +321,16 @@ frozen listing.
   only at that most generous reading. Totals and the M/L counts are not the binding constraint; regression is.
   The rule is not lowered.
 
+**Status (reviewer ruling, 2026-11-18): stop rule not met — fresh_source_v1 is not a decision set.** The counts rest
+on the completeness of the used list. Its sources: `gpu_unseen.used()` (DEV_DATASETS, G1_DEV_IDS, corpus_v1
+datasets, excluded ids and aliases, corpus_fe_v1, beyondarena_v1, amlb_unseen_v1 tasks and exclusions); every `did`
+(also `data_id`/`dataset_id`) and its `name` in every `docs/research/*.json` except `kumo_ft_v1*` and
+`fresh_source_v1*`; bare id lists under `dids`/`ids`/`data_ids`/`datasets`; and every
+`artifacts/research_runs/*/dev_<did>` folder. Entries found only in `rejected_draws` were not counted as free. Any
+later descriptive set is built mechanically from the free tables only, runs once, has no keep/ship rule, and is
+reported as "descriptive confirmation, not a decision set". The 13 pool tables (licence "Public") stay out or are
+labelled research-only; the allow-list is not extended. Nothing counted starts without a reviewed registration.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.
