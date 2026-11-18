@@ -1,0 +1,1095 @@
+{
+ "schema": "vixana.research.fresh-descriptive/1",
+ "label": "fresh_descriptive_v1",
+ "status": "DRAWN; cells wait for the reviewer's manifest check (A7)",
+ "registration": "docs/research/fresh_descriptive_v1_registration_DRAFT.md",
+ "started": "2026-11-18T14:14:04+0200",
+ "written": "2026-11-18T14:14:56+0200",
+ "seed": 20261120,
+ "s_cap": 10,
+ "folds": {
+  "S": [
+   5,
+   [
+    0,
+    1,
+    2
+   ]
+  ],
+  "M": [
+   10,
+   [
+    0,
+    1,
+    2
+   ]
+  ],
+  "L": [
+   10,
+   [
+    0,
+    1,
+    2
+   ]
+  ]
+ },
+ "freeze": {
+  "catalogue_DRAFT.json": "5653a9a0acc1518ff553e47fe13af5be1fe3809d0d4286923e51bab62753f680",
+  "openml_list_frozen.json": "27000be4bfc3725fb24d8ab5c6dc9f804f3aaff79d79f76ca7f40798df7931ab",
+  "fresh_descriptive_v1_hf_check.json": "0caacd320c6f96b4f05544b2b1190c5e6521363200b45bae4fd2c0dde007b687",
+  "fresh_descriptive_v1_uci_check.json": "50c85cab8160e79eaa1148b0983d1468d53440281a00fcab3273a985e340a101"
+ },
+ "exclusion_sources": {
+  "used()": 193,
+  "docs json dids": 850,
+  "research_runs dirs": 0,
+  "local cache": 12
+ },
+ "used_ids": 1055,
+ "used_names": 985,
+ "counts": {
+  "tasks": 17,
+  "skipped": 26,
+  "by_stratum": {
+   "S": 10,
+   "M": 5,
+   "L": 2
+  },
+  "by_group": {
+   "binary": 12,
+   "multiclass": 3,
+   "regression": 2
+  },
+  "on_openml": 10
+ },
+ "tasks": [
+  {
+   "did": 9000001,
+   "name": "Combined Cycle Power Plant",
+   "source": "uci",
+   "source_id": "294",
+   "target": "PE",
+   "stratum": "M",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "n": 9568,
+   "p": 4,
+   "distinct_target_values": 4836,
+   "type_rule": "numeric target with more than 20 distinct values",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "a811c3ed17fd397b791979f52a423268d6a0416d445d10134b9aa75759415498",
+   "file_sha256": "76af3defae3224d0d9ba5719ac43a22a34bc4e330bb2469ae40cbdaa27b9e3c4",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/294/data.csv",
+    "bytes_sha256": "3c1fc11025f8424f8d95802d8b7086dffd3f73a552c6dcab3d973620986194b2",
+    "donor": [
+     "heysemkaya",
+     "pnartfekci"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 1
+  },
+  {
+   "did": 9000002,
+   "name": "Raisin",
+   "source": "uci",
+   "source_id": "850",
+   "target": "Class",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 900,
+   "p": 7,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "2fcc190b5b503669b5548840d8c935a7512fc72ed81e894f6bb80b7b1493446b",
+   "file_sha256": "4bf2568a7b3c020d257140ef05ba29c923d3ff33993874ce09bcdd79672eeb6b",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/850/data.csv",
+    "bytes_sha256": "175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab",
+    "donor": [
+     "ilkayinar",
+     "muratkoklu",
+     "sakirtasdemir"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 3
+  },
+  {
+   "did": 9000003,
+   "name": "SPECT Heart",
+   "source": "uci",
+   "source_id": "95",
+   "target": "OVERALL_DIAGNOSIS",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 267,
+   "p": 22,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    336,
+    32733
+   ],
+   "openml_match": {
+    "name": [],
+    "shape": [
+     336,
+     32733
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "e02312a19869e7d5b622c45c76cb7e6a388bf9f5f63d9250aa9424b3b5d1b281",
+   "file_sha256": "e3e514da0545489b2325a9169b424c89348f6e2f2c183b8922744fc56c238a03",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/95/data.csv",
+    "bytes_sha256": "b0c4461deecdd969be08bc583fdc6648cce57b2bb3dacd13cc5653e027a40e82",
+    "donor": [
+     "krzysztofcios",
+     "lucygoodenday",
+     "lukaszkurgan"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 5
+  },
+  {
+   "did": 9000004,
+   "name": "Differentiated Thyroid Cancer Recurrence",
+   "source": "uci",
+   "source_id": "915",
+   "target": "Recurred",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 383,
+   "p": 16,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    46082,
+    46605,
+    46847,
+    46848
+   ],
+   "openml_match": {
+    "name": [
+     46605,
+     46847,
+     46848
+    ],
+    "shape": [
+     46082,
+     46605,
+     46847,
+     46848
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "710b55ef216cca6114c123ac5d184d9ec49620fd3b29a8d59de1361d9184c866",
+   "file_sha256": "eb05c3024884f50b2ef6bd9bbc977072ab633d8c2611954a8986a16453595b21",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/915/data.csv",
+    "bytes_sha256": "a2c65f7c8fa0e78a65aa4946961aafd45218c92760d10375fe2c778045c97b44",
+    "donor": [
+     "aidintarokhian",
+     "shivaborzooei"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 7
+  },
+  {
+   "did": 9000005,
+   "name": "Autistic Spectrum Disorder Screening Data for Children",
+   "source": "uci",
+   "source_id": "419",
+   "target": "class",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 292,
+   "p": 20,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "2fa168d123b8a95d96e1fd7e005c7d5b3784d9ba4cec330f7febc25b77a7ea3a",
+   "file_sha256": "c01700ed38bb007737267492240b8c63f59e26cc82647477f7e63a710bac2735",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/419/data.csv",
+    "bytes_sha256": "80a52358c31d4e7b640ddf6678f31c5e222396445b431426eb4a4165d53d6638",
+    "donor": [
+     "fadithabtah"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 8
+  },
+  {
+   "did": 9000006,
+   "name": "Student Performance on an Entrance Examination",
+   "source": "uci",
+   "source_id": "582",
+   "target": "Performance",
+   "stratum": "S",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "n": 666,
+   "p": 11,
+   "distinct_target_values": 4,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    41448,
+    46584,
+    46838,
+    46839
+   ],
+   "openml_match": {
+    "name": [
+     41448,
+     46584,
+     46838,
+     46839
+    ],
+    "shape": [
+     46584,
+     46838,
+     46839
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "daca23d6d004b5574753c6144fab1d33bd8189c05b24e455fbc7a22ded1e6f23",
+   "file_sha256": "6878d86f3cacc1e2e3b5babc568fe1727897a1ff6c66de2b21a21f9630f1d4ac",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/582/data.csv",
+    "bytes_sha256": "24822d2bc9ca1aa62bc7df47f6da5fc2688c65b7d85ec3886b9577cc1622d3e1",
+    "donor": [],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 9
+  },
+  {
+   "did": 9000007,
+   "name": "Thoracic Surgery Data",
+   "source": "uci",
+   "source_id": "277",
+   "target": "Risk1Yr",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 470,
+   "p": 16,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    1506,
+    4329,
+    46595
+   ],
+   "openml_match": {
+    "name": [
+     1506,
+     4329,
+     46595
+    ],
+    "shape": [
+     1506,
+     4329,
+     46595
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "d97ed928cc55d79eb67b99898f9df6b80f09dc57ea8bbefc7af00b77ac8af1c3",
+   "file_sha256": "a3ce66a99dde8734e967bed077edf6f77d6b4a0861cc549048b2f015931105dc",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/277/data.csv",
+    "bytes_sha256": "d7856924d2410ab479ae43f38dc62fe0e84d4e428625ceeeb6b269b9233500c9",
+    "donor": [
+     "adamrzechonek",
+     "jerzykolodziej",
+     "konradpawelczyk",
+     "mareklubicz"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 10
+  },
+  {
+   "did": 9000008,
+   "name": "mdulcer10/landmine-detection",
+   "source": "huggingface",
+   "source_id": "mdulcer10/landmine-detection",
+   "target": "mines_outcome",
+   "stratum": "L",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 26761,
+   "p": 66,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "44e465c11969e1eb991d61a7bacf4083af6a65909c855d29e51833c84b0dacd9",
+   "file_sha256": "093e9ef69d03b0f1fb87bd2d615b7647ee39161526c7d117facc18806732393b",
+   "download": {
+    "url": "https://huggingface.co/datasets/mdulcer10/landmine-detection/resolve/30710e43dc447ee95bce30e9ed264f68e454e00c/data/train-00000-of-00001.parquet",
+    "bytes_sha256": "e18e6a278cc62336ff13a68342f5d8a848aebb5e4b35e0cc64dc654160090337",
+    "donor": [
+     "mdulcer10"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 11
+  },
+  {
+   "did": 9000009,
+   "name": "Rice (Cammeo and Osmancik)",
+   "source": "uci",
+   "source_id": "545",
+   "target": "Class",
+   "stratum": "M",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 3810,
+   "p": 7,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "8f324efbbd0c694e52318a31a96fb89b8607331837850a73a885a80b7a1e41c5",
+   "file_sha256": "ce0dec24b8c2774b02a78db2dab51742efb6981c76e89e5bc578fe32dcdf7ce1",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/545/data.csv",
+    "bytes_sha256": "a0d9b19693f0bde9a59a6a6e886df0456008fab1c3a406178a76e7c4440e95b3",
+    "donor": [],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 12
+  },
+  {
+   "did": 9000010,
+   "name": "Mammographic Mass",
+   "source": "uci",
+   "source_id": "161",
+   "target": "Severity",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 961,
+   "p": 5,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    43343,
+    45557
+   ],
+   "openml_match": {
+    "name": [
+     43343,
+     45557
+    ],
+    "shape": [
+     45557
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "a6c76025bede692a3ba5198f3ae6014206911665bfd5efe8c4d0126764cdb12d",
+   "file_sha256": "d63641b85163ccdfad85d156c75dc8b4cdce021c817a4fd3060c681136b3a341",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/161/data.csv",
+    "bytes_sha256": "51b86255a47927b721e09f119630be746beb9fd3e729f9c3c86630382a03352f",
+    "donor": [
+     "matthiaselter"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 15
+  },
+  {
+   "did": 9000011,
+   "name": "Glioma Grading Clinical and Mutation Features",
+   "source": "uci",
+   "source_id": "759",
+   "target": "Grade",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 839,
+   "p": 23,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    46604,
+    46846
+   ],
+   "openml_match": {
+    "name": [
+     46604,
+     46846
+    ],
+    "shape": [
+     46604,
+     46846
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "845dc2ff80770968a9124d1edd6a5fa8184dd34870e1259d8c3af3619fe15f3a",
+   "file_sha256": "7e26f135fdf58008340f4f422f90ed0d7be187ff0d57d9ec332100c269d9507a",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/759/data.csv",
+    "bytes_sha256": "5d1ebd8485790b691744e756774bd00f810b545d0c754bfa42996c5e56d0ad25",
+    "donor": [
+     "andravalentinakrauze",
+     "erdaltasci",
+     "kevincamphausen",
+     "yingzhuge"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 16
+  },
+  {
+   "did": 9000012,
+   "name": "Ionosphere",
+   "source": "uci",
+   "source_id": "52",
+   "target": "Class",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 351,
+   "p": 34,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    59,
+    146,
+    40518,
+    48193
+   ],
+   "openml_match": {
+    "name": [
+     59,
+     146,
+     40518
+    ],
+    "shape": [
+     59,
+     48193
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "42af4e206d29ed54f1293e83bc1fce7f6ab2f28a708f49399ed451ce667be768",
+   "file_sha256": "013408953dce4ab5ab7b8a2b11e6124bb546321a3232028f82f344e3a00c7c02",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/52/data.csv",
+    "bytes_sha256": "04f2023ba4b9ff438d76d4d236762981795772d4f75f3bca1c8db0fcf26c83c1",
+    "donor": [
+     "kbaker",
+     "lhutton",
+     "swing",
+     "vsigillito"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 17
+  },
+  {
+   "did": 9000013,
+   "name": "Dry Bean",
+   "source": "uci",
+   "source_id": "602",
+   "target": "Class",
+   "stratum": "L",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "n": 13611,
+   "p": 16,
+   "distinct_target_values": 7,
+   "type_rule": "class rules pass",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "9d602911a719c91a581f6e59e8b3e64d4d5570c20278eb9c856025b375407220",
+   "file_sha256": "7688ab4fe7e873a3aeb429895633c964568028cda52786fec079c1788826d69b",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/602/data.csv",
+    "bytes_sha256": "c91a086bb4357e69409d23287ec22be1be9512145cead1d8ca988c918be38fcb",
+    "donor": [],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 18
+  },
+  {
+   "did": 9000014,
+   "name": "Statlog (Heart)",
+   "source": "uci",
+   "source_id": "145",
+   "target": "heart-disease",
+   "stratum": "S",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 270,
+   "p": 13,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    53,
+    1574,
+    37787,
+    42642,
+    42643,
+    42644,
+    42645,
+    42653,
+    43823,
+    46590
+   ],
+   "openml_match": {
+    "name": [],
+    "shape": [
+     53,
+     1574,
+     37787,
+     42642,
+     42643,
+     42644,
+     42645,
+     42653,
+     43823,
+     46590
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "37d7a83777b0d66913ae73e67cab3a341df65d0fca30a61ffc4ed846a61dea0d",
+   "file_sha256": "90914e113ba615ffcf839e5c54d9205626d82325824d8b4b45279955418851ec",
+   "download": {
+    "url": "https://archive.ics.uci.edu/static/public/145/data.csv",
+    "bytes_sha256": "440ab32cedbc4c3e0587439e48cccf1792a99323df35611b17f33adb140f6baf",
+    "donor": [],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 5,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 19
+  },
+  {
+   "did": 9000015,
+   "name": "tarekmasryo/cancer-risk-factors-data",
+   "source": "huggingface",
+   "source_id": "tarekmasryo/cancer-risk-factors-data",
+   "target": "Cancer_Type",
+   "stratum": "M",
+   "group": "multiclass",
+   "metric": "log_loss",
+   "positive": null,
+   "n": 2000,
+   "p": 20,
+   "distinct_target_values": 5,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    44392,
+    44393,
+    44394,
+    44395,
+    44396,
+    44423,
+    44424,
+    44425,
+    44426,
+    44427
+   ],
+   "openml_match": {
+    "name": [],
+    "shape": [
+     44392,
+     44393,
+     44394,
+     44395,
+     44396,
+     44423,
+     44424,
+     44425,
+     44426,
+     44427
+    ]
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "d1a6119d163e8613280a9950e708283845de6780ad66e3dc43b95dd7e1647616",
+   "file_sha256": "00a325395d1947a0b336ccea9cf273fd0c6ca3adc13caa380412ef6e392d8bdc",
+   "download": {
+    "url": "https://huggingface.co/datasets/tarekmasryo/cancer-risk-factors-data/resolve/1dcca257ff285847dc8b43365616a7dab3b652ec/data/cancer-risk-factors.csv",
+    "bytes_sha256": "01291f8babc1b1e5d8e8af5a4fcfd307b7ea5a2ed5255927c2d0ecc97ccb82a5",
+    "donor": [
+     "tarekmasryo"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 33
+  },
+  {
+   "did": 9000016,
+   "name": "foundry-ml/double_perovskite_bandgap_v1-1",
+   "source": "huggingface",
+   "source_id": "foundry-ml/double_perovskite_bandgap_v1-1",
+   "target": "gap gllbsc",
+   "stratum": "M",
+   "group": "regression",
+   "metric": "mae",
+   "positive": null,
+   "n": 1306,
+   "p": 5,
+   "distinct_target_values": 1306,
+   "type_rule": "numeric target with more than 20 distinct values",
+   "on_openml": false,
+   "openml_dids": [],
+   "openml_match": {
+    "name": [],
+    "shape": []
+   },
+   "licence": "cc-by-4.0",
+   "content_sha256": "e58e95eeded5bbdbea55a5480625a0690de019ac327de823c1d8dd13b4d101c2",
+   "file_sha256": "5b130a48e07a4a9f8164228b749ec212a39afffc454e8014c1678f4092499581",
+   "download": {
+    "url": "https://huggingface.co/datasets/foundry-ml/double_perovskite_bandgap_v1-1/resolve/69cbcc9d583bdb3b51f965336f71e12210f226db/data/train-00000-of-00001.parquet",
+    "bytes_sha256": "9721fb87743ba25cade8d55d2c9181ed5aaeea7a802729486eb4acca8eb5d912",
+    "donor": [
+     "foundryml"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 37
+  },
+  {
+   "did": 9000017,
+   "name": "bosaj/stroke-prediction-dataset",
+   "source": "huggingface",
+   "source_id": "bosaj/stroke-prediction-dataset",
+   "target": "stroke",
+   "stratum": "M",
+   "group": "binary",
+   "metric": "roc_auc",
+   "positive": "MINORITY",
+   "n": 5110,
+   "p": 11,
+   "distinct_target_values": 2,
+   "type_rule": "class rules pass",
+   "on_openml": true,
+   "openml_dids": [
+    42460
+   ],
+   "openml_match": {
+    "name": [
+     42460
+    ],
+    "shape": []
+   },
+   "licence": "mit",
+   "content_sha256": "8a4354608bd1d21d5ffdea1dbec41505fceb4ccdbe9158a22077682df154a86c",
+   "file_sha256": "97a5ecf4b8c88cd6397509f67d5702ee86f56f51766d1b5d4d885d6a58b3a07c",
+   "download": {
+    "url": "https://huggingface.co/datasets/bosaj/stroke-prediction-dataset/resolve/13aed7e37aa2117235c06e7aeb91f0ab8b9498be/stroke_prediction.csv",
+    "bytes_sha256": "644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420",
+    "donor": [
+     "bosaj"
+    ],
+    "dropped_id_columns": []
+   },
+   "split": {
+    "k": 10,
+    "folds": [
+     0,
+     1,
+     2
+    ],
+    "seed": 20261120
+   },
+   "order": 39
+  }
+ ],
+ "skipped": [
+  {
+   "order": 0,
+   "source": "uci",
+   "id": "9",
+   "name": "Auto MPG",
+   "reason": "audit (A10): name matches a table Vixana used (['autompg'])"
+  },
+  {
+   "order": 2,
+   "source": "uci",
+   "id": "60",
+   "name": "Liver Disorders",
+   "reason": "task type (A5): not regression and class rules fail (16 classes, smallest 1)"
+  },
+  {
+   "order": 4,
+   "source": "uci",
+   "id": "329",
+   "name": "Diabetic Retinopathy Debrecen",
+   "reason": "duplicate column names in the file ['exudate3']"
+  },
+  {
+   "order": 6,
+   "source": "uci",
+   "id": "78",
+   "name": "Page Blocks Classification",
+   "reason": "audit (A10): name matches a table Vixana used (['pageblocks'])"
+  },
+  {
+   "order": 13,
+   "source": "uci",
+   "id": "151",
+   "name": "Connectionist Bench (Sonar, Mines vs. Rocks)",
+   "reason": "audit (A10): shape match to used table 40 with 0 shared names; not cached (REVIEW unsettled)"
+  },
+  {
+   "order": 14,
+   "source": "uci",
+   "id": "468",
+   "name": "Online Shoppers Purchasing Intention Dataset",
+   "reason": "audit (A10): alias of used table 43218: same shape and 18 shared named columns (100%)"
+  },
+  {
+   "order": 20,
+   "source": "uci",
+   "id": "212",
+   "name": "Vertebral Column",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 21,
+   "source": "uci",
+   "id": "571",
+   "name": "HCV data",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 22,
+   "source": "uci",
+   "id": "14",
+   "name": "Breast Cancer",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 23,
+   "source": "uci",
+   "id": "936",
+   "name": "National Poll on Healthy Aging (NPHA)",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 24,
+   "source": "uci",
+   "id": "96",
+   "name": "SPECTF Heart",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 25,
+   "source": "uci",
+   "id": "105",
+   "name": "Congressional Voting Records",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 26,
+   "source": "uci",
+   "id": "39",
+   "name": "Ecoli",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 27,
+   "source": "uci",
+   "id": "42",
+   "name": "Glass Identification",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 28,
+   "source": "uci",
+   "id": "10",
+   "name": "Automobile",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 29,
+   "source": "uci",
+   "id": "519",
+   "name": "Heart Failure Clinical Records",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 30,
+   "source": "uci",
+   "id": "244",
+   "name": "Fertility",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 31,
+   "source": "uci",
+   "id": "80",
+   "name": "Optical Recognition of Handwritten Digits",
+   "reason": "audit (A10): alias of used table 28: same content under other column names"
+  },
+  {
+   "order": 32,
+   "source": "uci",
+   "id": "17",
+   "name": "Breast Cancer Wisconsin (Diagnostic)",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 34,
+   "source": "uci",
+   "id": "45",
+   "name": "Heart Disease",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 35,
+   "source": "uci",
+   "id": "451",
+   "name": "Breast Cancer Coimbra",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 36,
+   "source": "uci",
+   "id": "16",
+   "name": "Breast Cancer Wisconsin (Prognostic)",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 38,
+   "source": "uci",
+   "id": "46",
+   "name": "Hepatitis",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 40,
+   "source": "uci",
+   "id": "763",
+   "name": "Land Mines",
+   "reason": "S cap reached (10)"
+  },
+  {
+   "order": 41,
+   "source": "uci",
+   "id": "81",
+   "name": "Pen-Based Recognition of Handwritten Digits",
+   "reason": "audit (A10): alias of used table 32: same content under other column names"
+  },
+  {
+   "order": 42,
+   "source": "huggingface",
+   "id": "foundry-ml/diffusion_v1-4",
+   "name": "foundry-ml/diffusion_v1-4",
+   "reason": "S cap reached (10)"
+  }
+ ]
+}
