@@ -1,0 +1,149 @@
+# v2_budget_sensitivity_v1: 60 s and 1 h on the v2 tables (registration)
+
+**Status: DRAFT for the reviewer, written 2026-11-18 before any 60 s or 1 h cell.**
+- The plan is the reviewer's recommendation (option C, in this order).
+- Owner, 2026-11-18: "only do the things that make the Vixana Q2 paper approved, by using the same tables and
+  different resources like 300 seconds, 60 seconds, and maybe 1 hour ... just do the recommended".
+- No cell runs before the reviewer has reviewed this text.
+
+## 0. What this is
+
+**Label:** "budget sensitivity on the v2 tables, run after v2 was read; descriptive; no engine, default or option
+changes".
+- v2 (300 s, 30 tables, 8 arms, read once on 2026-11-14) stays the paper's held-out result.
+- This adds the same tables at 60 s (all 30) and at 1 h (a fixed subset of 10, fold 0), in the same environment.
+- It is a second use of a spent set. It decides nothing, and no engine, default or option changes after it.
+
+## 1. Code and environment: the v2 harness, unchanged
+
+- **Every cell runs from a detached worktree at the v2 code record's commit** `fb5060400221a88e15a3939792326f7cd85fc0ee`
+  (`vs_autogluon_v2_code.json`: backend tree `2d1d719d…`, tools tree `6414580b…`, backend/automl tree `265377f6…`).
+- One commit is added on top. It holds only the new driver file `tools/research/v2_budget_run.py`, plus the
+  fresh_descriptive_v1 data branch if the reviewer allows both sets to share the branch (§7).
+- The seal record gives:
+  - `git diff --stat fb50604 <branch head>`, which must list only added files;
+  - the backend tree sha, which must equal `2d1d719d…`.
+- This is stronger than checking engine files one by one: the engines, the harness, the runner and the
+  kill-record code are byte-identical to v2's.
+- The harness changes made after v2 do not enter: the journal kill fallback (ac092e8), the CPU-set lanes (2cdfd16)
+  and the C3k and budget_fill arms.
+- **The same as v2:**
+  - the 8 arms and the options file (`vs_autogluon_v2_options.json`, sha recorded);
+  - the folds and seeds (the seed comes from the base name, did and fold, so each cell has the seed of its v2 cell);
+  - caps of 6 GiB (S, M) and 8 GiB (L), with H2O heap 4,096 / 4,096 / 5,376 MB;
+  - 2 CPUs, one cell at a time, the final-evaluation gates, `OOMPolicy=continue` with kill records;
+  - v2's failure imputation (10%), ties (|d| ≤ 1e-12), machine-limited and runner-fault rules (v2 §5,
+    Amendment 3 item 2, Amendment 4 addendum 3).
+- **The only change is the budget:** `spec["budget"]` is 60 or 3600. `final_eval.prepare` already overrides
+  `framework_budget` with it.
+- **Hard wall:** 1,800 s at 60 s (as v2); 5,400 s at 3,600 s (the budget plus 1,800 s).
+
+## 2. The 60 s pass
+
+- **Scope:** all 8 arms, all 30 v2 tables, folds as in v2, 720 cells. Seeded arm order per task and fold, seed
+  20261122.
+- **Time rule,** v2's scaled to B = 60: max wall ≤ 1.2 B and median ≤ 1.05 B, reported pass or fail per system.
+  Fixed overhead is a larger share at 60 s, so failures are expected for some systems. They are reported, never
+  hidden.
+- **Pilot (uncounted), before the first counted cell:**
+  - every arm runs at 60 s on two dev tables (dev suite 1464 blood-transfusion and 44959 concrete, fold 0);
+  - this confirms the harness and every system run at a 60 s limit;
+  - pilot cells go under the label `v2_budget_pilot` and are never reported as evidence;
+  - any harness fix is committed and hashed before the first counted cell, and recorded here as an amendment.
+
+## 3. The 1 h subset
+
+**Draw rule (reviewer, fixed before the draw):**
+- 10 v2 tables, fold 0, seed 20261121.
+- **Candidates:** the v2 tables except did 46026, whose G-final cell hit the machine limit in v2.
+- **Cells and quotas:** (stratum, type) with S 1 classification + 1 regression, M 2 + 2, L 2 + 2.
+- Within each cell the candidates are sorted by did and permuted with the seed; the first q are taken.
+- **Shortfall:** go to the other type of the same stratum, then to the next stratum in the order M, L, S.
+
+**Draw result** (computed before any 1 h cell; no shortfall; pool sizes S 7+3, M 3+7, L 3+6):
+
+| Stratum | Type | did | Table | Rows |
+|---|---|---|---|---|
+| S | multiclass | 42585 | penguins | 344 |
+| S | regression | 203 | lowbwt | 189 |
+| M | multiclass | 41972 | Indian_pines | 9,144 |
+| M | binary | 48184 | NovAsia_Property_Listing_Dedup_Synthetic | 4,800 |
+| M | regression | 43714 | 1000-Cameras-Dataset | 1,038 |
+| M | regression | 41187 | mauna-loa-atmospheric-co2 | 2,225 |
+| L | multiclass | 42345 | Traffic_violations | 70,340 |
+| L | binary | 40922 | Run_or_walk_information | 88,588 |
+| L | regression | 42821 | NASA_PHM2008 | 45,918 |
+| L | regression | 43078 | Code_Smells_Blob | 83,943 |
+
+**Arms (5):**
+- G-final;
+- V5.7.1;
+- AutoGluon 1.6.3 `best_quality` (CPU, raw strings);
+- AutoGluon 1.6.3 `extreme_quality` (GPU, raw strings);
+- **MLJAR 1.3.2 (Compete).** The rule is "the non-AutoGluon system with the best mean per-task rank in v2 Table 4,
+  FLAML if tied". Over Table 4's 29 rows (average ranks of 8 systems), the means are MLJAR 4.97, FLAML 5.17,
+  LightAutoML 5.88 and H2O 5.91.
+
+**Settings:**
+- 3,600 s budget, 5,400 s hard wall, caps of 6 GiB (S, M) and 8 GiB (L), the same folds and seeds;
+- 50 cells, seeded arm order per task, seed 20261121;
+- time rule: max ≤ 1.2 B, median ≤ 1.05 B, reported;
+- **cost:** about 50–55 h.
+
+**Memory:** G-final had 6 OOM-kill events at 300 s in v2, 4 of which finished with a score. More are possible at
+1 h. They are recorded as results under v2's rules, not retried. That is part of what the paper says about the 4 GB
+GPU.
+
+## 4. Pairing and what is reported
+
+- **60 s:** every pair as in v2 (each Vixana line against each comparator), on 30 tasks. Reported: wins, losses
+  and ties, the median relative difference, failures, machine-limited tasks, wall time and the time-rule result.
+- **1 h:** the same pairs on the 10 tasks, fold 0. The 1 h cells are set beside **the v2 300 s cells of the same
+  tasks and fold 0**, so the budget trend reads on identical cells.
+- **Side by side, per system and comparator:**
+  - 60 s, all 30 tasks;
+  - 300 s, v2, all 30 tasks, plus its fold-0 subset of the 10;
+  - 1 h, the 10 tasks, fold 0.
+- **No significance claim:** no p-value from the 1 h subset (n = 10, fold 0). A Wilcoxon p for 60 s may appear only
+  in a table labelled descriptive.
+- **Budgets:** only 60, 300 and 3,600 s. No budget is added or chosen after the fact.
+- **One run per cell.** There are no reruns except for a documented runner fault (v2 rule).
+
+## 5. Predictions (written before any cell; results are reported against them)
+
+1. At 60 s the GPU lane is mostly skipped by its guard, so G-final is close to V5.7.1 on most tables.
+   - The frozen guard runs the lane only if 30 + 1.8e-4 × rows × cols ≤ 0.9 × 0.6 × 60 = 32.4 s, which means
+     rows × cols ≤ about 13,300 (context capped at 8k rows).
+   - So the lane is skipped on every M and L table and on the larger S tables.
+2. At 60 s some comparators fail the time rule or do not complete.
+3. How the margins against AutoGluon move with the budget is **unknown**. No prediction is made.
+
+## 6. Wording the paper must carry
+
+- "On the v2 tables, after their first read" for both passes.
+- "1 h on a fixed subset of 10 tables, fold 0; no significance claim".
+- "60 s is the full set".
+- "The budget trend is descriptive. All arms and failures are reported."
+- The v2 limitations: one laptop, 2 CPUs and a 4 GB GPU; AutoGluon extreme is designed for larger GPUs; AutoGluon's
+  portfolio was meta-learned on OpenML.
+
+## 7. Order on the machine (serial, nothing else beside counted cells)
+
+1. fresh_descriptive_v1 draw and audit (done; manifest f2fe7c9, waiting for the A7 check). Nothing downloads after
+   it.
+2. **This registration, reviewed.** Then the 60 s pilot, then the 60 s pass (about 1 day).
+3. The 1 h subset (about 2.1 days).
+4. fresh_descriptive_v1 main: 300 s for all arms, then 60 s for 3 arms (about 3.5 days).
+5. fresh_descriptive_v1 ablations plus the V5.7.1 control, last (about 1.9 days). They can be dropped if the owner
+   needs the machine; the text says so.
+
+Total about 8.5 days serial. If something breaks, the most valuable evidence is already done.
+
+**fresh_descriptive_v1 on the v2 harness:** the reviewer asked that its harness be v2's (A7). The fd1 data branch (6
+lines in `final_eval.prepare`) and `fresh_descriptive.py` would be added to the same branch on top of `fb50604`, so
+both sets run on the v2 harness byte for byte, plus their own added files. The seal record gives the diff stat.
+
+## 8. Seal record
+
+(filled before the first counted cell: branch head, diff stat against fb50604, backend tree sha, options-file sha,
+system versions and venvs, pilot result summary (status only))
