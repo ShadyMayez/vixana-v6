@@ -12,7 +12,7 @@ times are local (+0200), 2026-11.
 | cpu_screen_v1 (B1) | 98c4064 11-14 14:16, amended 01c9702 14:17 | d54fcfa 11-14 15:22 (code identity) | 11-14 18:04 | What did not work |
 | cpu_screen_v1 B1 correction | post-hoc, marked so (`cpu_screen_v1_b1_correction.md`); first result file c778ff8 kept unchanged | — | — | Reproducibility |
 | budget_fill_v1 | 46cedcd 11-17 11:44 (registration, options, runner) | 46cedcd (frozen worktree `.local-worktrees/budget-fill-v1`) | void run 11-17; registered rerun 11-18 03:39 | What did not work |
-| kumo_ft_v1 | 6ed9cc0 11-17 17:56 | 4d28286 (frozen worktree) | training log t=1794931198 (11-17) | What did not work |
+| kumo_ft_v1 | 6ed9cc0 11-17 17:56 | 4d28286 (frozen worktree) | 11-17 17:59:58 (training log, first event) | What did not work |
 | fresh_source_v1 | draft only; stop rule not met (91a4ebc) | — | no cells | What did not work |
 | fresh_descriptive_v1 | 838148c 11-18 (registered); A10 9a81dda, owner d8b942c | draw code 895af81, 2861a16, 7d4f815; run branch `research/fd1-runs` 8169ba8 | not started | Evaluation (descriptive) |
 | v2_budget_sensitivity_v1 (60 s, 1 h) | 09dd6f2 11-18 + review amendments bdafbf7 | `research/v2-harness-runs` 9acd0ec (driver only, on fb50604); gate 3090ef6; seal 22f8db5, 48bcdf7, 0f39367 | 11-18 14:40 | Evaluation (budget) |
