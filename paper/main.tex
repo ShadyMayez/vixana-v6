@@ -517,6 +517,70 @@ preregistration, sealed table draws and a time rule, in response to known proble
 benchmarks \citep{bouthillier2021variance,kapoor2023leakage}. Our statistics follow \citet{demsar2006statistical}.
 
 % ---------------------------------------------------------------------------------------------------------------
+\section{What did not work}
+\label{sec:negative}
+
+Every change below was registered with a keep rule before its cells ran, and each failed that rule. We report them
+because they bound what the frozen versions can be expected to gain from more of the same, and because a field that
+reports only successes overstates them. No result here was rerun or retuned. The records are listed in
+Section~\ref{sec:repro}.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{A next GPU and CPU version (compressed cycle).} The keep rule was a $+1\%$ median and 10 of 14 wins
+        against the frozen version. \textsc{G-next} against \gfinal{}: 7 won, 5 lost, 2 tied, median $+0.002\%$. Neither
+        line passed.
+  \item \textbf{More stacking levers (stacking cycle, round 1).} Three lever arms on \cpu{} were screened on the
+        design tables. None was kept; the strongest fired on 50 tasks and won 15, lost 9, tied 26, with a median of 0.
+  \item \textbf{Three CPU candidates (cpu\_screen\_v1, 58 design tables).} V5.7.5 (numbers read from text): 14 won,
+        3 lost, 38 tied, median 0, so it fails ``median $>0$''. V5.8 (a regression Extra-Trees member): 11 won, 9 lost.
+        \cpu{} with a CPU Kumo-Tabular lane: it fails the wins and worst-task checks, and it hit the memory cap on 10
+        tables against \cpu{}'s 1. The CPU line stays \cpu{}.
+  \item \textbf{Using the whole budget (budget\_fill\_v1, 57 design tables).} Extra cross-validation rounds until the
+        budget is spent, with no focus skip. Median $+0.013\%$, 29 wins and 17 losses (the rule needs $2{:}1$), and two
+        large losses ($-18.6\%$ MAE on auction\_verification, $-10.8\%$ log loss on letter). The median wall time rose
+        from 153\,s to 258\,s. The same frozen run repeated differs by at most $0.46\%$ on any table, so the losses are
+        effects, not noise. Vixana instead tells the user when a run finishes early because every candidate finished.
+  \item \textbf{Fine-tuning the GPU foundation model (kumo\_ft\_v1).} Full fine-tuning of Kumo-Tabular small on 143
+        real OpenML tables on the 4\,GB GPU. No checkpoint beat the original weights at any of 20 checks: the relative
+        log-loss gain at step 20{,}000 was $-0.68\%$ at an 8k context, $-1.04\%$ at 4k and $-0.03\%$ at 1k. The rule
+        kept the original weights. A regression head could not reach its gate: the pool held too few large regression
+        tables.
+  \item \textbf{A larger fresh, non-OpenML table set (fresh\_source\_v1).} We tried to recruit at least 24 tables
+        (12 regression) from Hugging Face, UCI and Kaggle under a mechanical licence and target rule. Kaggle yielded
+        none of 644 datasets checked (no machine-readable schema, a licence outside the allow-list, or several data
+        files). Hugging Face and UCI could not supply the regression part. The set was not built as a decision set; a
+        small descriptive set (Section~\ref{sec:eval}) replaces it.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Reproducibility}
+\label{sec:repro}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Registrations before results.} Every experiment has a registration committed before its first cell:
+        table draw, systems, budgets, folds, seeds, memory caps, keep rules, predictions and wording. Amendments are
+        dated and say whether any result existed when they were written.
+  \item \textbf{Sealed table draws.} Table manifests are written once by a seeded, mechanical draw and an audit against
+        every table an earlier study used (by OpenML id, normalised name, shape and content). The manifest's sha256 is
+        recorded before any cell. A draw that crashed or was fixed before any result was read is archived as void and
+        listed.
+  \item \textbf{Code identity per cell.} Each cell records the git commit, the source tree hashes and a clean-tree
+        check. The budget-sensitivity runs use the evaluation's own code commit, with only a driver file added, so
+        the engines and the harness are byte-identical to the 300\,s evaluation. A seal file records the comparison of
+        engine source hashes, library versions, environment dates and the one difference (the OS kernel).
+  \item \textbf{Receipts.} Each cell writes a receipt: input bundle hash, independent score, wall time, peak memory,
+        cgroup out-of-memory record, power state, and the stderr tail. Machine-limited cells, runner faults and time-rule
+        failures are classified from the receipts by registered rules.
+  \item \textbf{Analysis.} The analysis scripts are committed before they are run, and their outputs are committed
+        with sha256 values.
+  \item \textbf{Environment.} One laptop (Intel i5-11300H, 4 cores and 8 threads, 16\,GB RAM, GTX 1650 4\,GB), 2 CPUs per cell, one cell at a time,
+        6\,GiB caps for S and M and 8\,GiB for L, and swap disabled per cell. Each comparator runs in its own pinned
+        virtual environment.
+  \item \textbf{Release.} The repository (\repo) contains the code, the registrations, the manifests, the receipts'
+        summaries and the analysis outputs.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
 \label{sec:limits}
 
