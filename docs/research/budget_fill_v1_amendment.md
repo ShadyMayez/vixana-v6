@@ -14,3 +14,33 @@ So the run moves to its own checkout of the registered commit:
 - results go to that checkout's `artifacts/research_runs/budget_fill_v1/`, and `decide` runs there.
 
 Nothing else changes: options, rule, tasks, lanes and regime are as registered.
+
+## Amendment 2 (2026-11-18 03:40): first run void for the CF arm (infrastructure)
+
+**What happened.** The 3 lanes started at 02:19 from the frozen worktree (`.local-worktrees/budget-fill-v1` at 46cedcd)
+and ended at 03:27.
+- C0: 57 PASS, 1 cap-limited (dev 46939, 318 s).
+- **CF: 58 of 58 FAILED in about 0.4 s each** with `FileNotFoundError: backend/vixana_engine/data/v5_2_portfolio.json`.
+
+**Cause.**
+- The CF arm runs through the `backend.vixana_engine` package, which reads its packaged copy of the portfolio from
+  `backend/vixana_engine/data/`.
+- That directory is matched by `.gitignore` (`data/`, line 92), so the copy was never in git and is absent from any
+  clean checkout, including the frozen worktree.
+- The packaged copy is byte-identical to the tracked `docs/research/v5_2_portfolio.json` (sha256
+  `d6f7ee4520a93d0ff90fb17dd7e111ee1af59265a560232b0a5bee9703acb8f2`, checked in this worktree and in the frozen one).
+- C0 (`vixana_core_v5_7_1`) reads the tracked path, which is why it ran.
+
+**Consequence.** No CF cell ran, so there is no CF result. `decide` is not run on this attempt. The C0 scores were
+seen; they are the frozen baseline and carry no information about CF.
+
+**Proposed fix, for the reviewer's ruling:**
+1. Copy the tracked file into the frozen worktree at `backend/vixana_engine/data/v5_2_portfolio.json` and verify its
+   sha256 equals `d6f7ee45…acb8f2`. No code changes; the git-tree code-identity check is unaffected.
+2. Archive the void run's directory and lane logs as `budget_fill_v1_void1`.
+3. Rerun all 116 cells, both arms, in the registered order and conditions, so C0 and CF stay paired and
+   interleaved.
+4. Report both attempts.
+
+**Product follow-up (separate).** Any clean checkout lacks `backend/vixana_engine/data/v5_2_portfolio.json`.
+Release builds must be checked for it before 6.2.0.
