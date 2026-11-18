@@ -384,3 +384,43 @@ the freeze.
 - The set adds little evidence on regression. This is said in the paper next to the regression rows.
 
 **Owner approval:** "Approve, full run", 2026-11-18. This approves A10 and keeps the full registered run: all arms at 300 s, the 60 s pass, and the four ablations plus the control (about 5.4 days serial). Asked after the owner was told that the set is about 18–20 tables, mostly S, with 2–3 regression.
+
+## 13. Draw record and A7 sign-off (2026-11-18)
+
+**The registered draw is draw 3.** Manifest `docs/research/fresh_descriptive_v1.json` (f2fe7c9, sha256 a50f1180…).
+The reviewer gave the A7 sign-off, with this record as its condition.
+
+**Void draws** (archived under `artifacts/research_runs/fresh_descriptive_v1/void_draw1` and `void_draw2`):
+- **Draw 1** crashed on UCI Diabetic Retinopathy (duplicate column `exudate3`) before it wrote any manifest.
+  - Fix 2861a16: duplicate column names make a table ineligible.
+- **Draw 2** kept UCI "Optical Recognition of Handwritten Digits", an alias of used OpenML 28 (optdigits). The cell
+  formats differed (0 against 0.0).
+  - Fix 7d4f815: the content hash and the alias signature compare cells in a format-free form.
+- Both fixes were made after a manifest had been seen, but **only in the dropping direction**: they remove tables and
+  never add them. No score existed, and the seed and order were unchanged.
+- A third change, the reviewer's proposed used-set fix (leaving the kumo_ft pool JSON out), was tried and reverted.
+  The pool tables are in the local OpenML cache, a registered source (v2 §4 (d)), so the used set is identical either
+  way (1,055 ids, 985 names). There was no draw 4.
+
+**Accounting, replacing the "52" baseline of §0 and A7.**
+- The earlier counts (UCI 52 never used, kumo_ft pool 13 unused) were made **without the local-cache source**. With
+  it, the pool tables and some UCI names (Auto MPG, Page Blocks) are used.
+- The real chain:
+  - the frozen catalogue had 43 candidates (UCI 38 after the text check, Hugging Face 5 after its check);
+  - 17 were kept and 26 skipped;
+  - the skips are S cap 18; A10 audit 6 (Auto MPG and Page Blocks by name; Sonar unsettled REVIEW against used 40;
+    Online Shoppers alias of used 43218; optdigits content alias of 28; pendigits content alias of 32); A5 1 (Liver
+    Disorders); duplicate columns 1 (Diabetic Retinopathy).
+- **Supply statement for the paper:** 17 tables (S 10, M 5, L 2), of which **2 are regression**.
+
+**Dev-folder check.** Every `dev_<did>` id under `artifacts/research_runs` (345 distinct ids below 9,000,000) is in the
+used set the draw used. There are none missing (`docs/research/fresh_descriptive_v1_devdir_check.json`). The
+manifest's "research_runs dirs: 0" counts only ids not already added by `used()` and the docs JSON.
+
+**Limitations the paper states with this set:**
+- **Shared research group (donor rule).** Rice, Dry Bean and Raisin are morphological features from one research
+  group's grain images. UCI's creator metadata does not link Rice and Dry Bean, so the registered donor rule kept all
+  three. It is not amended after seeing the manifest.
+- **landmine-detection:** spatial dependence (latitude and longitude, random folds).
+- **stroke-prediction:** a re-upload of a known table, also on OpenML 42460 (never used by Vixana, so labelled).
+- **cancer-risk-factors:** possibly synthetic in origin.
