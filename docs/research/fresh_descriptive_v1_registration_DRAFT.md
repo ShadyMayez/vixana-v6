@@ -383,4 +383,4 @@ the freeze.
 - **M gets per-table rows only if it has fewer than 8 tables** (the registered <8 rule).
 - The set adds little evidence on regression. This is said in the paper next to the regression rows.
 
-**Owner approval:** (pending)
+**Owner approval:** "Approve, full run", 2026-11-18. This approves A10 and keeps the full registered run: all arms at 300 s, the 60 s pass, and the four ablations plus the control (about 5.4 days serial). Asked after the owner was told that the set is about 18–20 tables, mostly S, with 2–3 regression.
