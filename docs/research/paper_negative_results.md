@@ -35,3 +35,5 @@ foundation model pretrained on synthetic data, even on held-out tables from the 
 - Any model-level regression number is listed here or under limitations only, **never as an improvement**.
 - **For a next attempt, if any:** register it only with a pool that has enough regression tables of 8k+ rows, both
   for selection and for a gate subset of at least 8 tables.
+- **Regression head:** stopped by the owner after under 1,000 steps (no validation check reached, no result), once
+  amendment 6 had made gate A undecidable.

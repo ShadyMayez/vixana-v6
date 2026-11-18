@@ -210,3 +210,14 @@ free memory; none of its cells has run.
   impossible, so **gate A for a regression-only head is "undecided" and is not run.**
 - kumo_ft_v1 therefore cannot reach gate A or gate B. Its outcome is the model-level result of each head, reported
   as such.
+
+**Regression head: stopped by the owner (2026-11-18, about 02:10 local).** Owner, directly: "Stop it now".
+- **Reason:** amendment 6 made gate A undecidable. The remaining run could only add a model-level entry, and the owner
+  chose to free the machine for budget_fill_v1 and release 6.2.0.
+- **What it left:** the run had started at about 01:58 and trained about 12 minutes, **fewer than 1,000 steps**.
+  - **No validation check was reached.**
+  - **There is no model-level regression result**, and no partial gain exists or is reported.
+- **Kept** in `docs/research/kumo_ft_v1_freeze/regression/`:
+  - the partial `log.jsonl` (data event and baseline only);
+  - the sha of `best.pt`, which is the step-0 save of the original weights.
+- **kumo_ft_v1 is closed** with no shippable or claimable result.
