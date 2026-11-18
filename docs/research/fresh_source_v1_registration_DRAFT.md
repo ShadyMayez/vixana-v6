@@ -217,6 +217,24 @@ ruling.
   - Any wrong one removes the rule that produced it, or drops the affected cards.
   - The result is recorded here.
 
+**Supply estimate (reviewer item 4; preliminary, 2026-11-18 02:30, before any copy audit or the one-per-author
+rule).** From the draft build (`catalogue_DRAFT.json`, extractor v2):
+- **Hugging Face:** 15,871 entries pass the listing checks; details were fetched for 5,017 (ids sorted, up to
+  `electricsheepafrica/africa-g…`). That covers most of the about 3,000 entries not from the bulk repackager.
+  - 4,692 of those 5,017 fail "one data file", 15 have no schema, and 303 have no readable target.
+  - **4 are eligible:** S/regression 1, M/regression 1, M/classification 1, L/classification 1. One of them is a
+    100k-row synthetic table not tagged synthetic; one is a well-known Kaggle table, likely an OpenML copy.
+  - Expected Hugging Face total after the fetch: under 10 before the audit.
+- **UCI:** 137 eligible before the audit (S 73, M 36, L 28; regression or ambiguous: S 14, M 9, L 8). Most UCI tables
+  are on OpenML, so the copy audit is expected to remove most of them (§1).
+- **Readable rate of out-of-catalogue Hugging Face cards:**
+  - test 1 (tabular task categories): 20 readable of 125 read (16%);
+  - test 2 (tabular modality, other categories): 4 of 140 (3%).
+- **Plainly:** the stop rule (≥24 tables, ≥12 regression, ≥8 each in M and L) is **out of reach from Hugging Face
+  alone**, and very likely from Hugging Face plus UCI after the audit, above all for M and L regression. Kaggle (owner
+  Q5) is the only remaining source that can plausibly supply it. If Kaggle is not added, §6 is expected to stop the
+  set. The rule is not lowered.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.

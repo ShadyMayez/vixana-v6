@@ -386,7 +386,7 @@ def hf_build_entry(e: dict, d: dict) -> dict:
     rows = int(next(iter(splits.values())).get("num_examples") or 0)
     columns = list(feats)
     ent.update(rows=rows, columns=len(columns), column_names=columns,
-               dtypes={k: (v.get("dtype") or v.get("_type")) for k, v in feats.items()})
+               dtypes={k: ((v.get("dtype") or v.get("_type")) if isinstance(v, dict) else "list") for k, v in feats.items()})
     target, how = extract_target(card_yaml_target(card, columns), text, columns)
     ent.update(target=target, target_how=how)
     ent["reason"] = common_rules(ent, name=e["id"], tags=tags, text=text, feats=feats)
@@ -443,7 +443,7 @@ def common_rules(ent: dict, *, name: str, tags: str, text: str, feats: dict) -> 
         return "named_test"
     if any(MOLECULE_COL.match(c) for c in ent["column_names"]):
         return "molecule_or_sequence"
-    if any(isinstance(v, dict) and v.get("_type") in RAW_MEDIA_TYPES for v in feats.values()):
+    if any((isinstance(v, dict) and v.get("_type") in RAW_MEDIA_TYPES) or isinstance(v, list) for v in feats.values()):
         return "raw_media"
     return None
 
