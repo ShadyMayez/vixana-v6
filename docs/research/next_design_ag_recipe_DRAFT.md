@@ -125,3 +125,36 @@ for any single lever.
 
 **Next:** the draft becomes a registration and goes to the reviewer before the smoke code is hashed. No cell runs
 before that.
+
+## 7. Amendment: the neural members (owner idea; reviewer ruling 2026-11-18). Both default off
+
+**Owner:** "can we get a neural net owns from Vixana, like AutoGluon have their own neural net? ... use something
+already exists ... make it bigger ... and at the same time we don't have to recreate it from scratch."
+
+V5.7.1 already has its own PyTorch net, `_TorchMLP` in `research_core_v5_7`. It has a plain MLP and a TabM-style
+ensemble, both with RealMLP-style preprocessing.
+
+**(a) Inside item 2: map AutoGluon's neural configs onto `_TorchMLP`.**
+- NN_TORCH (21 configs) is mapped where the parameters correspond: layers, width, dropout, learning rate, epochs and
+  embedding size.
+- FASTAI (23 configs) is mapped only where `_TorchMLP` has an equivalent.
+- The source record gives the AutoGluon version and file, the config ids taken, the parameter mapping table, and each
+  dropped config with its reason. The Apache-2.0 attribution stays.
+- **Only hyperparameter values are taken; no AutoGluon code or weights are copied.**
+
+**(b) Item 5b, N-gpu only: a TabM-style `_TorchMLP` member on the GPU, used only when the Kumo lane guard skips the
+lane.**
+- It sits behind the same time and memory projection.
+- It runs only on an otherwise idle GPU, never beside Kumo on the 4 GB card.
+- GPU nondeterminism is recorded (seed, deterministic flags set or not), so a smoke cell's score is not taken as
+  bit-for-bit reproducible.
+- The firing report counts 5b separately from 5.
+
+**Not done:** no fine-tuning of a pretrained net (kumo_ft_v1 was negative on this GPU). "Bigger" means width and
+depth in the portfolio, which is (a). TabM and RealMLP serve as architecture references only; their licences are
+recorded before anything is reused.
+
+**Expected value, stated before the smoke:**
+- Per-table nets on 2 CPUs at 300 s rarely beat GBDTs alone. Their value is ensemble diversity.
+- G-final's large wins came from the pretrained member, not from per-table nets.
+- This adds one more lever, so §3 stands: a pass says the combination is runnable, not which lever matters.
