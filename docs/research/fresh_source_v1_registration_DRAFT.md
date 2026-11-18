@@ -76,6 +76,50 @@ the Kaggle CLI. Many Kaggle tables were re-uploaded to OpenML, so expect heavy c
 - the task type;
 - whether the dataset is gated or needs terms acceptance. **Gated, or terms required beyond the licence: ineligible.**
 
+### 2.1a Kaggle amendment (2026-11-18; reviewer rulings on three API premises, written before any counted Kaggle enumeration)
+
+Measured with the owner's token (plain HTTP to the documented API, `tools/research/fresh_kaggle.py`; the token is
+read only inside the request code and never printed, logged, stored or put in a URL):
+- `datasets/list` returns 20 entries per page and nothing after page 500, so one query reaches at most 10,000 entries;
+- no API response gives a row count;
+- file column schemas and descriptions are often empty.
+
+**K1. Size bisection replaces the single query (reviewer ruling 1).**
+- One snapshot: the enumeration records its start and end time and runs as one pass.
+- For each licence group (`cc`, `odb`, `other`), the size axis is split into **contiguous** ranges that cover every
+  size, with an explicit range for zero or unknown size; no entry is dropped.
+- A range is bisected only when its page 500 is non-empty. Every range boundary and its listed count are recorded.
+- Inclusive boundaries can list an entry twice; entries are deduplicated by ref and the number of duplicates is recorded.
+- **Control:** the unsplit newest-first query (pages 1–500) is run in the same pass. Every ref it returns must appear
+  in the union of the ranges. **Any missing ref voids the enumeration.**
+- Then the union is re-sorted by ref, as §2.1 registers. Earlier counts made while measuring are estimates only.
+
+**K2. Kaggle strata are formed at draw time (reviewer ruling 2, option a).**
+- **File-size cap, registered now:** a Kaggle entry whose listed `totalBytes` is above **250,000,000 bytes** is
+  ineligible from metadata. Reason: §3 allows at most 20M cells; a CSV cell rarely needs more than about 12 bytes, so
+  a larger file cannot hold an eligible table. Entries with zero or unknown size stay in. No other use of size
+  metadata may reorder or filter Kaggle entries.
+- **One merged seeded order** for all sources (Hugging Face, UCI, Kaggle) is committed before any Kaggle download.
+- The draw downloads in that order. At download, rows, columns and stratum are computed and §3's data rules applied.
+  A table that fails, or whose stratum quota (6/15/15 with the §5 type split) is already full, is **skipped and
+  recorded** (ref and reason); the next entry in order is taken, never a chosen one.
+- The draw stops when every quota is met or the list is exhausted. The shortfall is reported as is; §6 is never relaxed.
+- No model, score or target-versus-feature look before a table is accepted; acceptance uses only §3's data rules.
+- At download, a duplicate or overlap check runs against OpenML (§4) and against the other sources by name, shape and
+  file content hash; matches are skipped and recorded.
+
+**K3. Empty schema or description stays ineligible (reviewer ruling 3).** The extractor must name a column of the
+stated file schema; an entry without one is mechanically ineligible. No loosening.
+
+**Extractor version for Kaggle:** entries enter only through the version test 2 confirms (v2 if it passes, the frozen
+v1 otherwise). A metadata-only yield probe (seeded, about 900 listed datasets) is an estimate, may use v2, and is
+never used to tune it.
+
+**Limitations added to §7:**
+- Kaggle strata are formed at draw time from the downloaded file; Hugging Face and UCI strata come from metadata.
+- Documentation bias is stronger on Kaggle: only datasets with a file schema in the API and a description naming the
+  target enter.
+
 ### 2.2 The target extractor (objection 4)
 
 The extractor tries these in order and takes the first that gives exactly one column:
