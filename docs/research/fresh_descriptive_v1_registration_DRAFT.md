@@ -46,7 +46,7 @@ listing are frozen, and their sha256 values recorded in §8 before the draw.
 
 ## 2. Eligibility and audit
 
-These are unchanged from the fresh_source_v1 draft:
+These are unchanged from the fresh_source_v1 draft, **except that A10 (§12) replaces the drop on OpenML overlap**:
 - the §3 licence allow-list, one data file, the task and data rules of v1 and v2, one table per author or donor, no
   derived siblings, and the time-series exclusion;
 - the §4 unseen and copy audit: `gpu_unseen.used()`, every `did` in `docs/research/*.json`, every
@@ -117,8 +117,8 @@ difference X%)."
   Pretrained tabular models (TabDPT or Mitra type) may have seen them.
 - **AutoGluon.** Its portfolio was meta-learned on OpenML. The OpenML copy audit lowers that risk but does not remove
   it.
-- **Free tables only.** Many UCI tables also exist on OpenML; only those never used by Vixana enter. They are fresh to
-  Vixana, not fresh to the field.
+- **Free tables only** (A10). Many tables are also on OpenML (labelled per table); only those never used by Vixana
+  enter. They are fresh to Vixana, not fresh to the field.
 - **One laptop.** 2 CPUs and a 4 GB GPU; AutoGluon extreme is designed for large GPUs.
 - There is no large-table claim.
 
@@ -307,3 +307,80 @@ regression runs `research_core_v5_7`.
   code.
 
 **Cost.** 5 ablation-phase arms × about 0.4 days is about 2 days. The total is about 5.4 days serial.
+
+## 12. Amendment A10: audit scope "fresh to Vixana" (reviewer ruling 2026-11-18; before any download; needs the owner's approval)
+
+**Why.** The registered text disagreed with itself.
+- §2 said the audit was "unchanged from fresh_source_v1 §4", including "drop on any overlap with the whole OpenML
+  listing".
+- §0, §6 and A7 assume tables "never used by Vixana": "fresh to Vixana, not fresh to the field", counted as UCI 52
+  plus about 6 from Hugging Face.
+
+The reviewer resolved it toward the clauses that the counts, the owner's approval and the set's label all assume.
+**A10 replaces the drop-on-OpenML-overlap rule of §2.**
+
+**1. The audit**, in order:
+- **Name and shape tests against the whole frozen OpenML listing** (sha 27000be4…). A match is a **label**, not a
+  drop, unless it falls under one of the two drop cases below.
+  - The label reads: "on OpenML (did N), never used by Vixana".
+- **Drop case (a): a table Vixana used.** Matched by did or name against `gpu_unseen.used()`, every
+  `docs/research/*.json`, the `dev_<did>` folders and the local OpenML cache, or by shape plus content hash.
+- **Drop case (b): a derived sibling or version of a used table**, meaning the same source data re-uploaded or
+  re-versioned.
+- **Alias shape test against every dataset Vixana used.** This is approved by the reviewer and catches renamed
+  aliases such as optdigits, pendigits and vertebra-column:
+  - the same rows (±0) and columns (±1), then the feature names (≥60% shared named columns = COPY);
+  - each hit is dropped and listed with the used table's did and name.
+- **A REVIEW flag that cannot be settled** from metadata or content hash is still a drop.
+- Otherwise the audit is removal-only, as before.
+
+**2. Manifest.** Every row carries its label (`on_openml` true/false) and the OpenML did, if any.
+
+**3. Results.** A descriptive row splits every comparison by label: on OpenML, not on OpenML. It is reported
+whichever way it goes. Wording, fixed now:
+- the overlap **can favour AutoGluon** and other systems that meta-learned on OpenML;
+- it **cannot favour Vixana through tuning**, because Vixana never used these tables;
+- whether the tables appear in other systems' foundation-model pretraining is **unknown**. The GPU lane's Kumo is
+  pretrained on synthetic data only, per its card.
+
+It is not claimed as a fact that the bias "runs against Vixana".
+
+**4. Wording.**
+- §2's "unchanged from fresh_source_v1 §4" now carries this exception.
+- §6's "Free tables only" item now reads: "Many tables are also on OpenML (labelled per table); only those never
+  used by Vixana enter. They are fresh to Vixana, not fresh to the field."
+
+**5. Manifest check (A7).** The check still compares against UCI 52 plus about 6 from Hugging Face, and lists:
+- the UCI text-check removals (14);
+- the Hugging Face check removals (9, heusler included);
+- the dedupe, alias, sibling and donor losses;
+- the S-cap skips.
+
+No table enters that is not in the frozen catalogue (`fresh_descriptive_v1_freeze.json`, 8c99c86).
+
+**6. The text checks** (Hugging Face c3e6b5c with erratum 42930a1; UCI 41919c8 and c47dc0f) stand. They ran before
+the freeze.
+
+**Build defect, recorded** (found by the UCI text check):
+- The first catalogue build applied the time-series regex to UCI's `area` field and abstract or summary only, not to
+  the `characteristics` field.
+- Six UCI entries tagged "Time-Series" passed: Ozone Level Detection, Gas Sensor Array Drift at Different
+  Concentrations, Dow Jones Index, Absenteeism at work, Productivity Prediction of Garment Employees, and Room
+  Occupancy Estimation.
+- The text check removed all six.
+- The same kind of defect could have affected Hugging Face entries. Every Hugging Face candidate was read on its full
+  card text in the human check (14 of 14), so no listing-prefix rule was relied on alone.
+- The build code is not changed after the freeze. The defect is recorded here.
+
+**Supply, stated before any result** (estimate from the frozen catalogue):
+- about 18–20 tables, mostly S;
+- regression **2–3 tables**;
+- M about 5–6, L about 3.
+
+**Results wording template, fixed now:**
+- Overall counts are given.
+- **L gets per-table rows only, with no stratum summary.**
+- **M gets per-table rows only if it has fewer than 8 tables** (the registered <8 rule).
+- The set adds little evidence on regression. This is said in the paper next to the regression rows.
+
+**Owner approval:** (pending)
