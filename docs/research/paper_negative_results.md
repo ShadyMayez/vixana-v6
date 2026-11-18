@@ -24,3 +24,14 @@ and where the evidence is. Results are not retuned or rerun.
 
 **Reading.** At this scale (143 tables, short contexts, a 4 GB GPU), fine-tuning on real tables did not improve a
 foundation model pretrained on synthetic data, even on held-out tables from the same pool.
+
+## kumo_ft_v1, why no gate could be reached (design limit, 2026-11-18)
+
+- kumo_ft_v1 ends with **no shippable or claimable result**.
+- The classification head stopped at model level.
+- A regression-only gate A was undecidable by design:
+  - the gate-A holdout holds 6 regression tables, and the registered minimum is 8 non-tied tasks;
+  - the regression head's 8k checkpoint selection rests on 4 validation tables.
+- Any model-level regression number is listed here or under limitations only, **never as an improvement**.
+- **For a next attempt, if any:** register it only with a pool that has enough regression tables of 8k+ rows, both
+  for selection and for a gate subset of at least 8 tables.
