@@ -147,3 +147,55 @@ both sets run on the v2 harness byte for byte, plus their own added files. The s
 
 (filled before the first counted cell: branch head, diff stat against fb50604, backend tree sha, options-file sha,
 system versions and venvs, pilot result summary (status only))
+
+## 9. Reviewer review (2026-11-18): approved to run once the seal is in; amendments written before any counted cell
+
+**a. Separate branches.**
+- The v2-budget cells run from `.local-worktrees/v2-harness` (branch `research/v2-harness-runs`): fb50604 plus **one
+  commit that adds only** `tools/research/v2_budget_run.py`. There is no change to `final_eval.py`.
+- fresh_descriptive_v1 runs from its own worktree: fb50604 plus the fd1 lines and `fresh_descriptive.py`. So no v2
+  cell ever runs through edited code.
+- Each seal records its own `git diff --name-status fb50604..head` and backend tree `2d1d719d…`.
+- The driver checks both before every cell and refuses a modified file or a dirty tree.
+
+**b. Kill detection** (v2's code, without ac092e8, runs every cell here).
+- ac092e8 added, for cells run under `OOMPolicy=stop` (cpu_screen_v1's lanes):
+  - a journal fallback (the systemd unit result and the kernel victim lines), because under `stop` the in-scope
+    recording shell dies with the scope and the kill was read as "no kill";
+  - a main-or-worker victim role.
+- v2-kind cells run under `OOMPolicy=continue` (Amendment 4 addendum 3). The recording shell survives the kill and
+  reads `memory.events` and `memory.peak`, and v2 classes a missing record as unknown, never as zero kills.
+- **So ac092e8 covers a case that cannot arise in these cells, and nothing is added.**
+
+**c. Disclosures.**
+- The 1 h subset contains `NovAsia_Property_Listing_Dedup_Synthetic` (M, a synthetic table) and
+  `mauna-loa-atmospheric-co2` (M, a time series).
+- Both are v2 tables, so they pass v2's rules by construction. The draw rule is mechanical and is not changed; the
+  paper's text states both.
+
+**d. Restarts and machine state.**
+- Each pass runs as a systemd user unit under `systemd-inhibit` (no sleep or idle).
+- The driver keeps a cell ledger: a cell with a code-identity record but no cell record was interrupted.
+  - On restart it runs **that cell once more**, logged in `restarts.jsonl` as a runner fault, under the v2 rule.
+- The available RAM, the GPU state (memory used, utilisation) and the power state are recorded at the start of each
+  pass in `pass_start.json`.
+- No other job runs on the machine.
+
+**e. No peeking.** Nobody reads any score until the whole pass is complete: 60 s, then 1 h. Progress checks use only
+counts, failures and wall times.
+
+**f. Time rule, v2's exact wording.**
+- v2 registration §4: "**Time rule:** for Vixana, max wall ≤ 1.2 × budget and median ≤ 1.05 × budget. A cell over
+  1.2 × counts as a loss."
+- v2 analysis (`docs/research/analysis/v2_analysis.py`): "a Vixana cell over 1.2 x 300 s wall is a failure (score
+  None)".
+- Here the budget B is 60 or 3,600 s, so a Vixana cell over 1.2 × B is a time-rule failure, scored as a failure
+  under v2's imputation and reported.
+- Comparators have no time rule in v2. Their only limit is the hard wall (1,800 s or 5,400 s), and a cell killed at
+  the wall is a failure. Their walls against 1.2 × B are reported descriptively.
+
+**g. Pilot additions** (status only, never reported as evidence):
+- one cell each of MLJAR and AutoGluon extreme (GPU) on dev table 1464, fold 0, at **the 1 h settings** (5,400 s hard
+  wall and the 6 GiB cap) with a 60 s budget;
+- this shows the harness accepts the 1 h wall and caps;
+- kind `pilot1h` in the driver.
