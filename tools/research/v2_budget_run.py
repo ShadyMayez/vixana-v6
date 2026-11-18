@@ -25,9 +25,9 @@ from tools.research import v2_run, vs_ag_v2
 
 V2_HEAD = "fb5060400221a88e15a3939792326f7cd85fc0ee"
 V2_BACKEND_TREE = "2d1d719d7bde3256a9e41ea77f9f2e8237c15d0a"
-LABELS = {"pilot": "v2_budget_pilot", "60": "v2_budget_60", "3600": "v2_budget_3600"}
-BUDGET = {"pilot": 60, "60": 60, "3600": 3600}
-WALL = {"pilot": 1800, "60": 1800, "3600": 5400}
+LABELS = {"pilot": "v2_budget_pilot", "pilot1h": "v2_budget_pilot1h", "60": "v2_budget_60", "3600": "v2_budget_3600"}
+BUDGET = {"pilot": 60, "pilot1h": 60, "60": 60, "3600": 3600}
+WALL = {"pilot": 1800, "pilot1h": 5400, "60": 1800, "3600": 5400}
 SEED_60 = 20261122
 SEED_3600 = 20261121
 SUBSET = [42585, 203, 41972, 48184, 43714, 41187, 42345, 40922, 42821, 43078]  # registration §3 draw
@@ -70,6 +70,8 @@ def specs(kind: str) -> list[dict]:
         rng, arms = np.random.default_rng(SEED_3600), ARMS_3600
     elif kind == "60":
         rows, rng, arms = vs_ag_v2.v2_rows(), np.random.default_rng(SEED_60), v2_run.ARMS
+    elif kind == "pilot1h":  # review item g: the 1 h wall and caps, a 60 s budget, two arms, one dev table
+        rows, rng, arms = PILOT_ROWS[:1], np.random.default_rng(SEED_3600), ["mljar", "autogluon163gpu@raw"]
     else:
         rows, rng, arms = PILOT_ROWS, np.random.default_rng(SEED_60), v2_run.ARMS
     out = []
@@ -81,20 +83,44 @@ def specs(kind: str) -> list[dict]:
                         "memory_mb": v2_run.CAP_MB[r["stratum"]], "time_limit": WALL[kind],
                         "cap_gib": v2_run.CAP_MB[r["stratum"]] / 1024, "options_file": str(v2_run.OPTIONS_FILE),
                         "bundle_extra": extra, "stratum": r["stratum"]}
-                if kind in ("pilot", "3600"):
+                if kind in ("pilot", "pilot1h", "3600"):
                     spec["row"] = r  # the dev rows (pilot) and the fold-0 restriction (3600) travel with the spec
                 out.append(spec)
     return out
+
+
+def _machine() -> dict:
+    """Review item d: available RAM, GPU state and power state at the start of a pass."""
+    mem = {k: int(v.split()[0]) for k, v in (x.split(":", 1) for x in open("/proc/meminfo")) if k in ("MemTotal", "MemAvailable", "SwapFree")}
+    try:
+        gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu",
+                              "--format=csv,noheader"], capture_output=True, text=True, timeout=30).stdout.strip()
+    except Exception as exc:  # noqa: BLE001
+        gpu = f"unavailable: {exc}"
+    try:
+        power = fe._power_state([2, 3])
+    except Exception as exc:  # noqa: BLE001
+        power = f"unavailable: {exc}"
+    return {"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "meminfo_kb": mem, "gpu": gpu, "power": power}
 
 
 def run(kind: str) -> None:
     label = LABELS[kind]
     root = fe.REPO / "artifacts" / "research_runs" / label
     (root / "code_identity").mkdir(parents=True, exist_ok=True)
+    with (root / "pass_start.jsonl").open("a") as fh:  # one line per (re)start of the pass
+        fh.write(json.dumps({**_machine(), "identity": identity()}) + "\n")
     for spec in specs(kind):
         name = f"dev_{spec['did']}_fold{spec['fold']}__{spec['system']}.json"
         if (root / "cell_env" / name).exists():
             continue
+        if (root / "code_identity" / name).exists():  # started before, never finished: interrupted (runner fault)
+            with (root / "restarts.jsonl").open("a") as fh:
+                fh.write(json.dumps({"cell": name, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                                     "rule": "an interrupted cell runs once more, logged as a runner fault (v2)"}) + "\n")
+            prior = sum(json.loads(x)["cell"] == name for x in (root / "restarts.jsonl").read_text().splitlines())
+            if prior > 1:
+                raise SystemExit(f"{name} was interrupted twice: stop and report")
         ident = identity()
         _check(ident)
         (root / "code_identity" / name).write_text(json.dumps({**ident, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}))
