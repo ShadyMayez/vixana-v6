@@ -235,6 +235,25 @@ rule).** From the draft build (`catalogue_DRAFT.json`, extractor v2):
   Q5) is the only remaining source that can plausibly supply it. If Kaggle is not added, §6 is expected to stop the
   set. The rule is not lowered.
 
+**Supply estimate, full Hugging Face fetch (2026-11-18 11:10; an estimate, not the §4 audit).** Details were fetched for
+all 15,871 Hugging Face entries; the draft build (`catalogue_DRAFT.json`, sha256 5653a9a0…, extractor v2) gives:
+- **Hugging Face: 14 eligible** (S 3, M 5, L 6), up from 4 at the preliminary count.
+- **UCI: 137 eligible**, unchanged.
+
+To see whether the stop rule is reachable before asking for Kaggle, the OpenML listing (`/api/v1/json/data/list`,
+25,253 datasets, status all; downloaded 2026-11-18, not the frozen copy §4 names) was matched against these 151 entries
+with §4's name and shape tests only (no feature-list fetch, no siblings, no one-per-author):
+
+| Reading | Clear | S / M / L | Regression (incl. classification-or-regression) |
+|---|---|---|---|
+| Name containment (close to §4) | 18 (HF 6, UCI 12) | 5 / 5 / 8 | 3 (7) |
+| Exact normalised name only (generous upper bound) | 31 | 11 / 9 / 11 | 5 (10) |
+
+The name test flags 112 of 137 UCI tables (most are on OpenML). Under either reading the stop rule fails on
+regression (≥12 needed) and, under the close reading, on total (≥24) and M (≥8). **Without Kaggle §6 stops the set.**
+The rule is not lowered. The script is in the session scratchpad; the §4 audit itself runs only at draw time, on the
+frozen listing.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.
