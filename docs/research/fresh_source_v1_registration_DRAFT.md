@@ -301,6 +301,26 @@ regression (≥12 needed) and, under the close reading, on total (≥24) and M (
 The rule is not lowered. The script is in the session scratchpad; the §4 audit itself runs only at draw time, on the
 frozen listing.
 
+**Kaggle stopped, and the two reviewer counts (2026-11-18 14:00; estimates, metadata only, no downloads).**
+- Kaggle: the counted enumeration was stopped with the owner's OK ("Yes, do both") after the reviewer ruling. The
+  yield probe accepted 0 of 321 datasets checked by then (no_schema 135, licence 123, not_one_data_file 48,
+  many_files 15). K3 is kept. Record: `artifacts/research_runs/fresh_source_v1/kaggle/enumeration_stopped.json`.
+- kumo_ft pool, tables never used in any Vixana study (by did or normalised name in `gpu_unseen.used()`, every
+  `docs/research/*.json` except kumo_ft_v1/fresh_source_v1, and `dev_<did>` folders): **13 of 308**. All 20 gate-A
+  tables and 45 of 46 validation tables were already used. The 13 are 12 kumo training tables plus autoMpg (S). By
+  type and stratum: regression M 2 (bank8FM, SAT11-HAND-runtime-regression), L 1 (house_8L); classification S 2,
+  M 6, L 2. bank8FM and house_8L are Delve family members and are likely dropped by the sibling rule. All carry the
+  OpenML "Public" licence, which is not on this registration's allow-list. Pool tables that appear only in
+  rejected_draws were not counted as free: each was rejected there by a copy audit.
+- UCI, 137 eligible: on OpenML and used 85; on OpenML but never used 38; not on OpenML by name 14. The 52 not used:
+  S 35 / M 10 / L 7; regression S 5, M 1 (Combined Cycle Power Plant), L 1 (Steel Industry Energy Consumption);
+  classification-or-regression a further M 2, L 1.
+- Combined with Hugging Face (close reading: regression L 1, classification-or-regression M 1, L 1):
+  M and L regression is **4 to 6** for certain tables and **at most 11** if every ambiguous table is regression and
+  no sibling is dropped. With the S regression quota of 2, the total is at most 13 against the ≥12 needed, and
+  only at that most generous reading. Totals and the M/L counts are not the binding constraint; regression is.
+  The rule is not lowered.
+
 ### 2.3 Eligibility, then ruling, then freeze
 
 **Eligibility** (§3) is applied mechanically, from metadata.
