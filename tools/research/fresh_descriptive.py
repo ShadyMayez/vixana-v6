@@ -98,16 +98,24 @@ def download(c: dict) -> tuple[pd.DataFrame, str, dict]:
                              "donor": [norm(c["id"].split("/")[0])], "dropped_id_columns": []}
 
 
+def _canon(s: pd.Series) -> pd.Series:
+    """Format-free cell text: a numeric column as '%.10g' floats (1 and 1.0 agree), missing as '', other text stripped."""
+    num = pd.to_numeric(s, errors="coerce")
+    if s.notna().sum() and num[s.notna()].notna().all():
+        return num.map(lambda v: "" if pd.isna(v) else f"{float(v):.10g}")
+    return s.map(lambda v: "" if pd.isna(v) else str(v).strip())
+
+
 def content_hash(df: pd.DataFrame) -> str:
-    """A4: sha256 of the CSV with columns sorted by name and rows sorted."""
-    x = df[sorted(df.columns, key=str)].astype(str)
+    """A4: sha256 of the CSV with columns sorted by name and rows sorted (cells in the format-free form of _canon)."""
+    x = pd.DataFrame({str(c): _canon(df[c]) for c in sorted(df.columns, key=str)})
     x = x.sort_values(list(x.columns)).reset_index(drop=True)
     return hashlib.sha256(x.to_csv(index=False).encode()).hexdigest()
 
 
 def column_signature(df: pd.DataFrame) -> str:
     """Name-free content signature: the sorted multiset of per-column sorted-value hashes (settles a shape REVIEW)."""
-    sigs = sorted(hashlib.sha256("\n".join(sorted(df[c].astype(str))).encode()).hexdigest() for c in df.columns)
+    sigs = sorted(hashlib.sha256("\n".join(sorted(_canon(df[c]))).encode()).hexdigest() for c in df.columns)
     return hashlib.sha256("".join(sigs).encode()).hexdigest()
 
 
