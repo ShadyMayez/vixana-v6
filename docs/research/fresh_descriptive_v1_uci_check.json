@@ -108,7 +108,7 @@
    "rows": 345,
    "target": "drinks",
    "verdict": "keep",
-   "reason": "keep; target  (the card warns that  is not a target; it is not one here)"
+   "reason": "keep; target 'drinks' (the card warns that the 'selector' field is not a target; it is not one here)"
   },
   {
    "id": "78",
