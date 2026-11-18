@@ -70,6 +70,19 @@ benchmark claim depends on them. Each notebook runs its own Python kernel on the
 kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
 Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
 
+## 6.2.0 (2026-11-18)
+
+- **Compare with other AutoML systems.** AutoGluon, H2O, FLAML, LightAutoML and MLJAR install on demand, from the
+  Studio's comparison page or `vixana compare`, and run on the same table and budget as Vixana.
+- **The results notebook rebuilds the model in plain code.** It repeats the preparation in pandas and refits the
+  blend's plain members (scikit-learn, LightGBM, CatBoost) with their exact settings, then shows that score beside
+  Vixana's. Members that are not plain library models are listed and left out.
+- **Early finishes are explained.** A run that ends well inside its time budget now says so: every candidate model
+  finished, and more time would not change the result. Making the engine fill the whole budget was tested on 57
+  tables and rejected (`docs/research/budget_fill_v1_result.md`), so the CPU engine is still Core V5.7.1.
+- **A friendlier look** for the Studio and the website.
+- **Fix:** clean checkouts and builds now include the engine's packaged portfolio file.
+
 ## 6.1.1 (2026-11-16)
 
 - **Notebooks run.** 6.1.0's installed app lacked the WebSocket library, so a notebook never connected to Python and
