@@ -215,6 +215,10 @@ def prepare(spec: dict) -> dict:
         row = spec.get("row") or next(r for r in vs_ag_v2.v2_rows() if r["did"] == did)  # "row": design-table smoke
         data = load_dev(did, vs_ag.specs([row])[did])
         tr, te = vs_ag.make_splits([row])(data)[f]
+    elif kind == "fd1":  # fresh_descriptive_v1: stored tables (fresh_descriptive.load), v2's seeded split rule and MINORITY rule
+        from tools.research import fresh_descriptive as fd
+        data = fd.load(did)
+        tr, te = vs_ag.make_splits([fd.row(did)])(data)[f]
     elif kind in ("XL", "S"):
         row = next(r for r in vs_ag._rows(kind) if r["did"] == did)
         data = load_dev(did, vs_ag.specs([row])[did])
@@ -422,7 +426,7 @@ def _one_cell(spec: dict) -> dict:
     start = _meminfo()
     ex = _execute_prepared(run_dir, spec["system"], cpus=2, memory_mb=spec["memory_mb"], time_limit=spec["time_limit"],
                            cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2,
-                           spec_kill_record=spec["kind"] == "v2" or bool(spec.get("kill_record")),
+                           spec_kill_record=spec["kind"] in ("v2", "fd1") or bool(spec.get("kill_record")),
                            cpu_set=spec.get("cpu_set"), oom_policy=spec.get("oom_policy"))
     end = _meminfo()
     scored, err = score_output(ex["output"], meta["eval_row_ids"], meta["truth"], meta["metric"], meta["class_order"],
@@ -494,7 +498,7 @@ def run_cells(specs: list[dict], label: str) -> None:
             valid = swapped <= SWAP_OUT_MAX_PAGES and peak < start["mem_available_kb"] * 1024 and power_same
             ag_mem = _memory_skip(cell, spec["cap_gib"], gpu) if spec["system"].startswith("autogluon") else None
             mem_skip = bool(ag_mem and ag_mem["limited"])
-            v2c = _classify_v2(spec, rec, cell) if spec["kind"] == "v2" else None
+            v2c = _classify_v2(spec, rec, cell) if spec["kind"] in ("v2", "fd1") else None
             mem_skip = mem_skip or bool(v2c and v2c["machine_limited"])
             disk = rec["status"] != "PASS" and _disk_error(cell, rec)
             attempts.append({"attempt": attempt, "waited_seconds": waited, "tmp_removed": cleaned, "start": start,
