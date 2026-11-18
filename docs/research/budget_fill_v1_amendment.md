@@ -42,5 +42,10 @@ seen; they are the frozen baseline and carry no information about CF.
    interleaved.
 4. Report both attempts.
 
-**Product follow-up (separate).** Any clean checkout lacks `backend/vixana_engine/data/v5_2_portfolio.json`.
-Release builds must be checked for it before 6.2.0.
+**Product check (separate, done 03:50).** Any clean checkout lacks `backend/vixana_engine/data/v5_2_portfolio.json`,
+and the desktop CI workflow builds from a clean checkout.
+- No product path imports `backend.vixana_engine` today: the app and CLI use `backend.automl.vixana_engines`, which
+  reads the tracked file.
+- The local installs (`~/.local/opt/vixana-desktop`, `~/.local/share/vixana/cli`) do contain the copy.
+- So the bug is **latent**. It must be fixed (track the file, or exempt the directory from `data/`) before any
+  product path uses `backend.vixana_engine`, which includes shipping the fill arm.
