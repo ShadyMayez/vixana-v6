@@ -116,6 +116,9 @@ v1 otherwise). A metadata-only yield probe (seeded, about 900 listed datasets) i
 never used to tune it.
 
 **Limitations added to §7:**
+- The extractor (v2) did not meet its recall floor (5 of 20 readable cards in test 2); it is kept as a safe extractor.
+  Tables enter only when their card states the target in a form v2 reads, so the set favours a narrow documentation
+  style, and precision rests on a per-entry human check rather than on the test.
 - Kaggle strata are formed at draw time from the downloaded file; Hugging Face and UCI strata come from metadata.
 - Documentation bias is stronger on Kaggle: only datasets with a file schema in the API and a description naming the
   target enter.
@@ -343,6 +346,20 @@ a defect found later becomes an amendment that names the table.
 **Rule applied (§2.2a ruling):** pass needs wrong ≤ 1 and found ≥ 10. Found is 5, so v2 **does not pass**. Wrong is 0,
 so the registered branch is: "the revision is kept as a safe extractor; there is no second revision." Across both
 tests the extractors named 0 wrong columns among 40 human-readable cards.
+
+**Reviewer ruling (2026-11-18, after scoring).** v2 is the extractor for Hugging Face and Kaggle under the §2.2a
+safe-extractor clause. Recorded as: **v2 did NOT meet the recall floor (5 of 20); kept under the registered
+safe-extractor clause.** It is not a pass. (An earlier paraphrase, "v2 if it passes, frozen v1 otherwise", was withdrawn
+by the reviewer.)
+- **Precision evidence is weak:** 0 wrong among only 5 found in test 2; the development set does not count (v2 was
+  fitted on it). The 95% upper bound on the error rate among accepted cards is large (about 45% for 0 of 5).
+- **New rule before freeze, replacing the 10-card check:** a human checks **every** accepted catalogue entry's
+  extracted target against its card or metadata. Any mismatch drops that table, with the reason recorded. The check
+  can only remove tables, never add one or change a target. Its verdicts are committed before any download or score.
+- **Recall among readable cards is about 25%** (v2 5 of 20 in test 2; v1 3 of 20 in test 1). Supply is smaller than
+  listing counts suggest. The yield probe and the §6 re-estimate use this recall for Hugging Face and report Kaggle
+  yield measured the same way. If §6 is out of reach, that is reported plainly; neither the rule nor the extractor is
+  adjusted.
 
 **Why it abstains (reading of the 15 misses, not a revision):** the cards state the target in prose that names the
 quantity rather than the column (e.g. "predicting insurance charges", "churn prediction dataset … the column is called
