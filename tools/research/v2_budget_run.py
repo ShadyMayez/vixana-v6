@@ -127,9 +127,45 @@ def run(kind: str) -> None:
         fe.run_cells([spec], label)
 
 
+ENV_PROBLEM = ("failed to execute", "venvs/", "No module named")  # the void pilot's class: missing links or venvs
+
+
+def gate(kind: str = "60") -> int:
+    """Seal check (reviewer 2026-11-18): a counts-only gate between passes. Pauses (exit 4) if runner faults or
+    harness failures exceed 5 of the cells, if any arm has 0 completed cells, or if any cell shows the void pilot's
+    new-environment class. Reads verdicts, statuses and error text only; never a score (A8)."""
+    root = fe.REPO / "artifacts" / "research_runs" / LABELS[kind]
+    recs = [json.loads(p.read_text()) for p in sorted((root / "cell_env").glob("*.json"))]
+    arms = sorted({r["system"] for r in recs})
+    faults = harness = 0
+    completed = {a: 0 for a in arms}
+    env_cells = []
+    for r in recs:
+        last = r["attempts"][-1]
+        faults += r["verdict"] == "runner-fault"
+        harness += bool((last.get("v2_class") or {}).get("runner_fault"))
+        completed[r["system"]] += r["verdict"] == "valid" and last["status"] == "PASS"
+        rp = root / f"dev_{r['did']}" / f"fold{r['fold']}" / r["system"] / "receipt.json"
+        if rp.exists():
+            d = json.loads(rp.read_text())
+            text = str(d.get("stderr_tail", "")) + str((d.get("system_output") or {}).get("error", ""))
+            if d["status"] != "PASS" and any(k in text for k in ENV_PROBLEM):
+                env_cells.append(f"dev_{r['did']}_fold{r['fold']}__{r['system']}")
+    expected = len(specs(kind))
+    out = {"pass": kind, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cells_recorded": len(recs), "cells_expected": expected,
+           "runner_faults": faults, "harness_failures": harness, "completed_per_arm": completed,
+           "new_environment_class": env_cells}
+    pause = (len(recs) < expected or faults > 5 or harness > 5 or any(v == 0 for v in completed.values())
+             or bool(env_cells))
+    out["decision"] = "PAUSE" if pause else "CONTINUE"
+    (root / "gate.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out), flush=True)
+    return 4 if pause else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["plan", "identity", "run"])
+    ap.add_argument("cmd", choices=["plan", "identity", "run", "gate"])
     ap.add_argument("kind", nargs="?", choices=list(LABELS), default="60")
     a = ap.parse_args()
     if a.cmd == "identity":
@@ -139,6 +175,8 @@ def main() -> int:
         print(len(sp), "cells")
         for s in sp[:12]:
             print(s["did"], s["fold"], s["system"], s["budget"], s["time_limit"], s["stratum"])
+    elif a.cmd == "gate":
+        return gate(a.kind)
     else:
         run(a.kind)
     return 0
