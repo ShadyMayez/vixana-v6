@@ -6,3 +6,4 @@
 | 2026-11-14 | 783e5f2 research: cpu_screen_v1 code identity registered (Amendment B) | 720 | 703 | 17 |
 | 2026-11-15 | ff6bf7f Vixana account: sign in on the website and link the command li | 720 | 703 | 17 |
 | 2026-11-17 | adcc06a release 6.1.1: version everywhere, the website's download link | 720 | 703 | 17 |
+| 2026-11-18 | bb256a1 research: next_design_ag_recipe §7 neural members (reviewer-ac | 720 | 703 | 17 |
