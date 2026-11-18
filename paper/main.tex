@@ -526,9 +526,14 @@ gain from more of the same, and because reporting only successes overstates them
 retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{A next GPU and CPU version (compressed cycle, 14 tasks).} The rule was a $+1\%$ median and 10 of 14
-        wins against the frozen version. \textsc{G-next} against \gfinal{}: 7 won, 5 lost, 2 tied, median $+0.002\%$.
-        Neither line passed.
+  \item \textbf{A next GPU and CPU version (compressed cycle).} The cycle ran on the 14 reserve tasks of an earlier
+        evaluation. Its plan calls that set contaminated and diagnostic only, because the levers had been ranked on
+        its losses. The rule was a $+1\%$ median and 10 of 14 wins against each line's frozen version. Neither line
+        passed:
+        \begin{itemize}
+          \item \textsc{G-next} against \gfinal{}: 7 won, 5 lost, 2 tied, median $+0.002\%$;
+          \item the next CPU version against \cpu{}: 7 won, 4 lost, 3 tied, median $+0.001\%$.
+        \end{itemize}
   \item \textbf{More stacking levers (stacking cycle, round 1, design tables).} The rule per unit: median $>0$ on the
         tasks where the lever fires, wins $\geq 2\times$ losses, and no task worse than $-1\%$ ($-3\%$ under 1{,}000
         rows). Five units were tested; none was kept.
@@ -543,7 +548,8 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         the correction described in Section~\ref{sec:repro}, with a cap-killed unit removed for every candidate. The
         rule: median $>0$, wins $\geq 2\times$ losses, the worst-task limit, no failures.
         \begin{itemize}
-          \item V5.7.5 (numbers read from text), 46 tasks: 9 won, 3 lost, 34 tied, median 0. It fails only
+          \item V5.7.5, which adds a step that parses numbers written inside text columns (units, ranges, lists) into numeric
+                features. On 46 tasks it won 9, lost 3 and tied 34, median 0. It fails only
                 ``median $>0$'', which the ties decide.
           \item V5.8 (a regression Extra-Trees member), 45 tasks: 8 won, 6 lost, 31 tied, median 0. It fails the
                 median, the wins and the worst-task checks (white\_wine $-1.0\%$).
