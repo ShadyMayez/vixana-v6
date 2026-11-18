@@ -1,0 +1,150 @@
+{
+ "extractor": "v2",
+ "n": 20,
+ "correct": 5,
+ "wrong": 0,
+ "abstain": 15,
+ "rows": [
+  {
+   "id": "lihicarmeli/lihi_caremeli.life_expectancy_who_eda",
+   "human": "Life expectancy",
+   "extractor": "Life expectancy",
+   "how": "cue: The target variable is Life expectancy",
+   "verdict": "correct"
+  },
+  {
+   "id": "josh23415612/cfb-boiler-synthetic-fault-dataset",
+   "human": "fault_label",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "zaai-ai/time_series_datasets",
+   "human": "visits",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "neuralsorcerer/geographic-product-demand",
+   "human": "Sales Revenue",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "ivanovaml/CHOP_inhibitors_SMILES_13C_NMR_spectrosopy_extensive",
+   "human": "target",
+   "extractor": "target",
+   "how": "structured",
+   "verdict": "correct"
+  },
+  {
+   "id": "ZycckZ/HandGesture_LandmarkCoordinates_Skeleton",
+   "human": "label",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "kridu/credit-scoring-training-dataset",
+   "human": "target",
+   "extractor": "target",
+   "how": "structured",
+   "verdict": "correct"
+  },
+  {
+   "id": "psabino/precios_de_viviendas_madrid",
+   "human": "precio",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "kokul/bank-marketing-propensity",
+   "human": "y",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "0tizm0/video-games",
+   "human": "Global_Sales",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "bisectgroup/Leak-CURBER-kcat",
+   "human": "log10_value",
+   "extractor": "log10_value",
+   "how": "table role: | log10_value | double | Target: log10 of value. |",
+   "verdict": "correct"
+  },
+  {
+   "id": "oowens/TMDB-box-office",
+   "human": "revenue",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "adegoke655/Insurance",
+   "human": "charges",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "momentarek1/hotel_booking_data",
+   "human": "is_canceled",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "AGRARIAN/vineyards-yield-dataset",
+   "human": "TCH",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "Yuvalos/stroke-prediction-eda-yuval-malka",
+   "human": "stroke",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "zect7/Russian_apartment_price",
+   "human": "real_price",
+   "extractor": "real_price",
+   "how": "cue: Target variable: real_price ",
+   "verdict": "correct"
+  },
+  {
+   "id": "We-Bears/Individual-Carbon-Footprint-Calculation",
+   "human": "CarbonEmission",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "tanviv27/churn-prediction",
+   "human": "Churn",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  },
+  {
+   "id": "Samarth-27/Crop-Recommendation-Parameters",
+   "human": "label",
+   "extractor": null,
+   "how": "v2_none",
+   "verdict": "abstain"
+  }
+ ],
+ "pass": false
+}

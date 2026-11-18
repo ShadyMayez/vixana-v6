@@ -327,6 +327,50 @@ a defect found later becomes an amendment that names the table.
 
 **What the paper ships:** the manifest and the download script, not the data.
 
+
+### 2.2b Extractor test 2 result (2026-11-18; scored once, after the human verdicts were committed in 5232201)
+
+- Reading: 482 pool-2 cards read in committed order; 20 readable, 252 unreadable, 210 non-tabular. Reading stopped at
+  the 20th readable card (order 481). The sampler's final list (700 kept of 20,157 tried) matches the read order.
+- Scored by `pool2_score` once: `docs/research/fresh_source_v1_extractor_score2.json`.
+
+| Outcome | Count |
+|---|---|
+| correct | **5** (2 structured `target` column, 2 cue lines, 1 table-role row) |
+| wrong | **0** |
+| abstained | **15** |
+
+**Rule applied (§2.2a ruling):** pass needs wrong ≤ 1 and found ≥ 10. Found is 5, so v2 **does not pass**. Wrong is 0,
+so the registered branch is: "the revision is kept as a safe extractor; there is no second revision." Across both
+tests the extractors named 0 wrong columns among 40 human-readable cards.
+
+**Why it abstains (reading of the 15 misses, not a revision):** the cards state the target in prose that names the
+quantity rather than the column (e.g. "predicting insurance charges", "churn prediction dataset … the column is called
+Churn"), or with `label`, which is not a cue. Supply from documented cards is therefore a fraction of the readable ones.
+
+| # | Card | Human | v2 | Verdict | Matched by |
+|---|---|---|---|---|---|
+| 1 | `lihicarmeli/lihi_caremeli.life_expectancy_who_eda` | `Life expectancy` | `Life expectancy` | correct | cue: The target variable is Life expectancy |
+| 2 | `josh23415612/cfb-boiler-synthetic-fault-dataset` | `fault_label` | — | abstain | v2_none |
+| 3 | `zaai-ai/time_series_datasets` | `visits` | — | abstain | v2_none |
+| 4 | `neuralsorcerer/geographic-product-demand` | `Sales Revenue` | — | abstain | v2_none |
+| 5 | `ivanovaml/CHOP_inhibitors_SMILES_13C_NMR_spectrosopy_extensive` | `target` | `target` | correct | structured |
+| 6 | `ZycckZ/HandGesture_LandmarkCoordinates_Skeleton` | `label` | — | abstain | v2_none |
+| 7 | `kridu/credit-scoring-training-dataset` | `target` | `target` | correct | structured |
+| 8 | `psabino/precios_de_viviendas_madrid` | `precio` | — | abstain | v2_none |
+| 9 | `kokul/bank-marketing-propensity` | `y` | — | abstain | v2_none |
+| 10 | `0tizm0/video-games` | `Global_Sales` | — | abstain | v2_none |
+| 11 | `bisectgroup/Leak-CURBER-kcat` | `log10_value` | `log10_value` | correct | table role: / log10_value / double / Target: log10 of value. / |
+| 12 | `oowens/TMDB-box-office` | `revenue` | — | abstain | v2_none |
+| 13 | `adegoke655/Insurance` | `charges` | — | abstain | v2_none |
+| 14 | `momentarek1/hotel_booking_data` | `is_canceled` | — | abstain | v2_none |
+| 15 | `AGRARIAN/vineyards-yield-dataset` | `TCH` | — | abstain | v2_none |
+| 16 | `Yuvalos/stroke-prediction-eda-yuval-malka` | `stroke` | — | abstain | v2_none |
+| 17 | `zect7/Russian_apartment_price` | `real_price` | `real_price` | correct | cue: Target variable: real_price  |
+| 18 | `We-Bears/Individual-Carbon-Footprint-Calculation` | `CarbonEmission` | — | abstain | v2_none |
+| 19 | `tanviv27/churn-prediction` | `Churn` | — | abstain | v2_none |
+| 20 | `Samarth-27/Crop-Recommendation-Parameters` | `label` | — | abstain | v2_none |
+
 ## 3. Eligibility
 
 **Licence allow-list** (§10 Q1):
