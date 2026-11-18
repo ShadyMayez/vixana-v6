@@ -1,8 +1,14 @@
-# fresh_descriptive_v1: a small descriptive set from the free tables (registration DRAFT)
+# fresh_descriptive_v1: a small descriptive set from the free tables (registration)
 
-**DRAFT, not registered.** Written 2026-11-18. No table has been downloaded for it and no cell has run. Nothing
-counted starts until the reviewer has reviewed this registration and the owner has approved it.
-
+**REGISTERED 2026-11-18.**
+- Reviewer sign-off: on 1c1143d, with amendments A1–A9 (§10), the ablation ruling (§11) and the pairing ruling
+  (§11a).
+- Owner approval: "Yes, approve", 2026-11-18. This covers 300 s for all arms, the 60 s pass (A6), and the four
+  ablations plus the control (§11, §11a).
+- The file name keeps `_DRAFT` so that earlier commits stay linked. The registered text is this file at the commit
+  that adds this header.
+- No table has been downloaded and no cell has run.
+- Downloads and the audit may start. Cells wait for the reviewer's manifest check (A7).
 ## 0. Why, and what it is not
 
 - fresh_source_v1 did not meet its stop rule (reviewer ruling, 91a4ebc): M and L regression is 4–6 certain and at
