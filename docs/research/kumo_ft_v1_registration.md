@@ -180,3 +180,33 @@ free memory; none of its cells has run.
 **Freeze record at the end of training:**
 - `log.jsonl` and `summary.json` of each head are copied to `docs/research/kumo_ft_v1_freeze/`;
 - each head's `summary.json` goes to the reviewer before gate A.
+
+## 10. Classification result and amendment 6 (2026-11-18, before any gate cell)
+
+**Classification head: stopped by the registered rule.** Freeze record in `docs/research/kumo_ft_v1_freeze/classification/`
+(commit 94f25d4); the reviewer confirmed it from the committed files.
+- 20,000 steps; 17 failed steps were skipped.
+- Best step 0, gain 0.0; α = 0. The original, best and WiSE weights have the same state sha (`8164bbaa…`).
+- The 8k-context gain (11 tables) was negative at all 20 checks. At step 20,000: 8k −0.68%, 4k −1.04%, 1k −0.03%.
+- Training loss stayed flat at about 0.42.
+- Not retuned, not rerun. Listed in `docs/research/paper_negative_results.md`.
+
+**Regression head (reviewer rulings, stated before its result):**
+1. Selection at 8k rests on **4 validation tables**, as registered.
+2. The model-level stop rule is applied literally: the 8k gain must be > 0 and α ≠ 0, otherwise the head stops.
+3. A model-level pass only earns gate A. It is not evidence of improvement: the 4 tables and a checkpoint picked as
+   the best of 20 checks carry a winner's curse. This is stated in the freeze record and in the paper.
+4. The regression `summary.json` goes to the reviewer with:
+   - the per-table 8k gains of the 4 tables;
+   - the 1k and 4k gains;
+   - the number of checks with an 8k gain > 0.
+
+**Amendment 6: gate A for a regression-only head.**
+- Under amendment 2 the original classification head stays.
+- Gate A is scored on the **regression subset** of the 20 gate-A tables only. The classification tables are
+  unchanged by construction and are not counted as ties.
+- Amendment 3 (at least 8 non-tied tasks) is evaluated on that subset.
+- **The subset has 6 tables** (dids 42730, 43462, 44212, 46131, 46161, 47248). At least 8 non-tied tasks is
+  impossible, so **gate A for a regression-only head is "undecided" and is not run.**
+- kumo_ft_v1 therefore cannot reach gate A or gate B. Its outcome is the model-level result of each head, reported
+  as such.
