@@ -90,6 +90,8 @@ vendor-reference/
 # Local keys, workspaces, and datasets
 .vixana_workspace/
 data/
+# The engine's packaged portfolio copy is source, not a dataset (budget_fill_v1 amendment 2).
+!backend/vixana_engine/data/
 obsidian_vault/.obsidian/
 
 # Scratch runs and model outputs
