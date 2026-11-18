@@ -269,3 +269,35 @@ regression runs `research_core_v5_7`.
    rule (A1).
 6. **Reported in full.** Every arm is reported whatever it shows, including arms that change nothing. An arm that
    cannot run for a technical reason is reported as not run and never silently replaced.
+
+### 11a. Reviewer ruling on pairing (2026-11-18; replaces §11's pairing and order 4)
+
+**Control arm.** `vixana_core_v5_7_1@control` runs in the ablation phase:
+- its options entry is byte-identical to `vixana_core_v5_7_1`'s;
+- it has its own run folder, and the same seed, derived from the base name.
+
+**Rules:**
+1. **Comparator, fixed now.** The comparator for every ablation is the control cell of the same task, fold, seed,
+   budget and caps. The control runs in the same seeded, interleaved order as the four arms: seed 20261120, a
+   per-task-and-fold permutation of the five ablation-phase arms.
+2. **Noise check, descriptive.**
+   - The main-phase V5.7.1 cells are reported next to the control: per cell, control against main-phase V5.7.1,
+     giving the median, the maximum and the count beyond ±1%.
+   - That noise figure is descriptive.
+   - No arm is called different from V5.7.1 unless it is reported with the noise figure beside it.
+3. The main-phase V5.7.1 cells are **not** a comparator for any ablation.
+
+**Wording, fixed now for the paper:**
+- **(i)** `@nostack` is a **compound ablation**: `stack` off, L2 off for classification, and level 1's deadline moved
+  from 0.6 to 0.7 of the budget. It is named that way, and its effect is never called "the effect of stacking".
+- **(ii)** `@noens` is "a single Caruana round (best single candidate)", not "no ensemble".
+- **(iii)** `@noportfolio` is "each learner's default configuration only (no meta-learned portfolio)".
+- **(iv)** The ablations are of the CPU line only. G-final is covered by the main G-final against V5.7.1 pair, and by
+  v2's 19 / 7 / 3 (median +0.49%).
+
+**Seal record additions:**
+- the options file's sha256;
+- a statement that no code path is new: the arms and the control are options entries only, run by the v2 harness
+  code.
+
+**Cost.** 5 ablation-phase arms × about 0.4 days is about 2 days. The total is about 5.4 days serial.
