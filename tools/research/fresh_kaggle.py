@@ -5,6 +5,7 @@ www.kaggle.com. It is never printed, logged, stored, or put in a URL; error text
 """
 from __future__ import annotations
 
+import http.client
 import json
 import sys
 import time
@@ -27,21 +28,26 @@ def _redact(text: str) -> str:
     return text.replace(tok, "<redacted>") if tok else text
 
 
-def get(path: str, params: dict | None = None, tries: int = 4):
-    """GET API path; returns (json or None, http status). Never raises with the token in the message."""
+PAUSE = 0.25                             # seconds between requests (be gentle; Kaggle drops bursts)
+
+
+def get(path: str, params: dict | None = None, tries: int = 8):
+    """GET API path; returns (json or None, http status). Retries rate limits, server errors and dropped
+    connections with backoff; never raises with the token in the message."""
     url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
     for attempt in range(tries):
+        time.sleep(PAUSE)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=_headers()), timeout=60) as r:
                 return json.load(r), r.status
         except urllib.error.HTTPError as e:
             if e.code == 429 or e.code >= 500:
-                time.sleep(15 * (attempt + 1))
+                time.sleep(min(300, 15 * 2 ** attempt))
                 continue
             return None, e.code
-        except (urllib.error.URLError, TimeoutError) as e:
-            time.sleep(10 * (attempt + 1))
-            last = _redact(str(e))
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, OSError,
+                ValueError):
+            time.sleep(min(300, 10 * 2 ** attempt))
     return None, -1
 
 
