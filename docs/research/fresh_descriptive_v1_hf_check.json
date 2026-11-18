@@ -1,0 +1,155 @@
+{
+ "label": "fresh_descriptive_v1_hf_check",
+ "status": "complete, committed before any Hugging Face download",
+ "registration": "docs/research/fresh_descriptive_v1_registration_DRAFT.md \u00a71.2, A9",
+ "who": "Claude agent session local_dcf81214 (Opus 5.5), with the owner's approval of the registration ('Yes, approve', 2026-11-18)",
+ "method": "card text only: the cached README of the pinned revision (catalogue_raw/hf_details, rev sha below); no data file, data value or model output was read. Removal only; a removed entry is never re-added. 'keep_flag' = kept, with a question for the reviewer's catalogue ruling.",
+ "catalogue_sha256": "5653a9a0acc1518ff553e47fe13af5be1fe3809d0d4286923e51bab62753f680",
+ "verdicts": [
+  {
+   "id": "GabrielDasilva/entrepreneur-readiness-dataset",
+   "rev": "f350628d4a4850c1e50a810e99e94c6a1e447e41",
+   "readme_sha256": "7d7edeb899476f39681c1da87072e37c912f3454c4384f0a8706bc447cd61e13",
+   "extractor_target": "entrepreneur_readiness",
+   "target_how": "cue: Target: entrepreneur_readiness ",
+   "rows": 210,
+   "verdict": "remove",
+   "reason": "card: 'Synthetic dataset' (fresh_source_v1 \u00a73: simulations/synthetic excluded)"
+  },
+  {
+   "id": "LHUThacSi/synthetic_dropout_dataset_vietnam_100k_final_lhu",
+   "rev": "48142f4fabee52f2ac57cad0e9dcbfc4b20088fa",
+   "readme_sha256": "fef5c4521714f3edb411ae7ebb525013eaeb61475727bc515c61ca87f7305321",
+   "extractor_target": "Dropout",
+   "target_how": "column first: - Dropout: Target label (1 = high dropout risk, 0 = low risk)",
+   "rows": 100000,
+   "verdict": "remove",
+   "reason": "card: 'synthetically generated dataset' (\u00a73 synthetic)"
+  },
+  {
+   "id": "Mahammad42/miami-housing-cleaned",
+   "rev": "9b34d13e71db11bb48c9896f2b445cbed9bebc0c",
+   "readme_sha256": "e249f1466766c00175f8f82ca8035bbb48c7eab61fb3bee2201aaaf990381e2d",
+   "extractor_target": "Price",
+   "target_how": "cue: Target variable: Price ",
+   "rows": 5105,
+   "verdict": "remove",
+   "reason": "card lists Price_Per_SqFt = Price / Size as a column: the target is computable from two features (leakage); also a cleaned repackage of Denisijcu/miami_real_estate_data.csv (\u00a73 derived sibling)"
+  },
+  {
+   "id": "bosaj/stroke-prediction-dataset",
+   "rev": "13aed7e37aa2117235c06e7aeb91f0ab8b9498be",
+   "readme_sha256": "5a368c73442b1a545cd0f49a6a3f1be034d6282dea145748acf35f6c0b7a9753",
+   "extractor_target": "stroke",
+   "target_how": "table role: | stroke | int64 | 0 (No), 1 (Event) | Target variable: Cerebrovascular incident occurrence |",
+   "rows": 5110,
+   "verdict": "keep",
+   "reason": "card names `stroke` as the target variable; possible re-upload of a known table is left to the \u00a74 copy audit at download"
+  },
+  {
+   "id": "foundry-ml/diffusion_v1-4",
+   "rev": "41bb2875fc05663ff5544aba68c181a01f563d61",
+   "readme_sha256": "c1cccb5a23d9f5f95f59effff7f78ab5c67d8a83be8d88ea45fd9c87442ee2a0",
+   "extractor_target": "E_regression_shift",
+   "target_how": "table role: | E_regression_shift | target | DFT-calculated solute migration barrier, given rel | eV |",
+   "rows": 408,
+   "verdict": "keep",
+   "reason": "card Fields table gives E_regression_shift role 'target'; DOI 10.18126/uppe-p8p1"
+  },
+  {
+   "id": "foundry-ml/double_perovskite_bandgap_v1-1",
+   "rev": "69cbcc9d583bdb3b51f965336f71e12210f226db",
+   "readme_sha256": "607bb4d514a30e0f2ab09ae17db68f95cee5a4b1e7e29ed004f6af6a4028c89d",
+   "extractor_target": "gap gllbsc",
+   "target_how": "table role: | gap gllbsc | target | DFT-calculated bandgap | eV |",
+   "rows": 1306,
+   "verdict": "keep",
+   "reason": "card Fields table gives 'gap gllbsc' role 'target'; DOI 10.18126/lss6-o5x4"
+  },
+  {
+   "id": "foundry-ml/heusler_magnetization_v1-1",
+   "rev": "44580124ac251fe3bc95b797c33fa5e6d16b1b09",
+   "readme_sha256": "75bcefb007a729d944bf662c435fbd5017439fa68e533c9a854d7e06fa9f9524",
+   "extractor_target": "mu_b saturation",
+   "target_how": "table role: | mu_b saturation | target | Saturation magnetization | emu/cc |",
+   "rows": 1153,
+   "verdict": "keep_flag",
+   "reason": "card Fields table gives 'mu_b saturation' role 'target'. FLAG for the reviewer: the card also lists inputs mu_b (moment) and latt const; saturation magnetization is physically about moment / cell volume, so the target may be near-deterministic from two inputs (BMI-type). Not removed by the human check; the reviewer rules"
+  },
+  {
+   "id": "geethanjali-cv/stock-technical-indicators",
+   "rev": "6b5f6e21ffe6451315f783dbc3fa745f4974600c",
+   "readme_sha256": "33fcd2b6b09a99faea98a2269df24f24c14710033f2cdff085186cc1cb379bd1",
+   "extractor_target": "Target",
+   "target_how": "structured",
+   "rows": 500,
+   "verdict": "remove",
+   "reason": "card: 'Historical technical indicators' (RSI, SMA_20, EMA_50, MACD) for directional stock movement: an ordered price series (\u00a73 time-series exclusion)"
+  },
+  {
+   "id": "juliensimon/cassini-saturn-observations",
+   "rev": "e48b1165651afe84cd6cee16221e86f37b412450",
+   "readme_sha256": "8ba3829dde596b0c562c3e710e506514ac97748784c94f12074772d88f606556",
+   "extractor_target": "target",
+   "target_how": "structured",
+   "rows": 63022,
+   "verdict": "remove",
+   "reason": "card: an observation schedule ordered by start_time_utc 2004-2017 (\u00a73 time series); `target` is the observed body with 46 values (> 30 classes, v2 class rule) and is restated in the free-text title/description columns"
+  },
+  {
+   "id": "juliensimon/mars-chemcam-compositions",
+   "rev": "b1037b57a6a35a5e30d2bb7fb408926b036f5d8b",
+   "readme_sha256": "64138bf606b269feb503db7c7900e2832f7ca2ff3290e046e638d91c4dd709f1",
+   "extractor_target": "target",
+   "target_how": "structured",
+   "rows": 30458,
+   "verdict": "remove",
+   "reason": "card does not name a prediction target: `target` is 'Named target on the Martian surface' (4,184 rock names), an identifier, not a stated prediction goal (A9/(b): the target must be the one the source names)"
+  },
+  {
+   "id": "kasunUdayanga/Tea_Yield_Prediction",
+   "rev": "71356526168f7f124f7909595ba549c1cfeb49b1",
+   "readme_sha256": "fa50a023338c0b8d3be3dcf30ed209a147709cd12ae9c601010882abbdb43cda",
+   "extractor_target": "Yield_kg_per_hectare",
+   "target_how": "table role: | Yield_kg_per_hectare | float64 | 300-7000 kg/ha | Target variable |",
+   "rows": 53264,
+   "verdict": "remove",
+   "reason": "card: 'A synthetic dataset ... simulates real-world conditions' (\u00a73 synthetic)"
+  },
+  {
+   "id": "mdulcer10/landmine-detection",
+   "rev": "30710e43dc447ee95bce30e9ed264f68e454e00c",
+   "readme_sha256": "14f6a301c09913006c6bff5f1de2cbb6a356711a24e78169a486d19d51595323",
+   "extractor_target": "mines_outcome",
+   "target_how": "table key: | Target | mines_outcome (binary: 0 = no mines, 1 = mines found) |",
+   "rows": 26761,
+   "verdict": "keep",
+   "reason": "card names `mines_outcome` as the target variable; real demining labels, paper arXiv 2311.03115"
+  },
+  {
+   "id": "sarimahsan101/hpc-dataset",
+   "rev": "3b7a0e3c8a34141a77d492ab4d96eace8d73d0e4",
+   "readme_sha256": "09eeacbf7d01132f102d1dbf36d6068b76ae86ca23ecf5006c9514fea473755a",
+   "extractor_target": "label",
+   "target_how": "cue: Target Variable: label ",
+   "rows": 100000,
+   "verdict": "remove",
+   "reason": "card: consecutive 200 ms windows with timestamp, change-from-previous-window and rolling 5-window features (\u00a73 time-series exclusion)"
+  },
+  {
+   "id": "tarekmasryo/cancer-risk-factors-data",
+   "rev": "1dcca257ff285847dc8b43365616a7dab3b652ec",
+   "readme_sha256": "5124865db161e0dc5407b1deebb78989bc5e24dacb942772cb169313c27e2a1c",
+   "extractor_target": "Cancer_Type",
+   "target_how": "cue: target: Cancer_Type ",
+   "rows": 2000,
+   "verdict": "keep",
+   "reason": "card names `Cancer_Type` as the primary target (multiclass)"
+  }
+ ],
+ "counts": {
+  "keep": 5,
+  "keep_flag": 1,
+  "remove": 8
+ }
+}
