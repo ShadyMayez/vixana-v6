@@ -100,7 +100,7 @@
   "pilot1h": "2 of 2 PASS, valid (mljar and autogluon163gpu@raw, dev 1464, 5,400 s wall, 6 GiB cap)",
   "void": "first pilot attempt failed 16/16 at 0 s: venv links missing in the new worktree; archived as artifacts/void_runs/v2_budget_pilot_noenv"
  },
- "kernel_difference": "v2 cells ran on Linux 7.2.15-300.fc45; these cells run on 7.3.3-300.fc45 (OS updated since v2). Everything else in the receipt environment (engine source sha256s, host library versions) is identical to the v2 receipt.",
+ "kernel_difference": "v2 cells ran on Linux 7.2.15-300.fc45; these cells run on 7.3.3-300.fc45 (OS updated since v2). Everything else in the receipt environment (engine source sha256s, host library versions) is identical to the v2 receipt. Any wall-time shift against v2 at the same arm is a recorded environment difference, not hidden (reviewer seal check).",
  "venvs_unchanged_since_v2": {
   "rule": "newest dist-info in each venv's site-packages predates v2's first cell (2026-11-12)",
   "newest": {
@@ -112,5 +112,7 @@
    "mljar": "2026-11-01",
    "gpu": "2026-11-03"
   }
- }
+ },
+ "reviewer_seal_check": "OK 2026-11-18 (driver 9acd0ec); gate added before the 1 h pass (3090ef6): pause if runner faults or harness failures > 5, any arm with 0 completed cells, or the void pilot's new-environment class; counts only, never scores",
+ "driver_sha256_with_gate": "63e1067d2b4aeea04f9d054c6f9abaa6c453c9916038baee7fd9e7b671ee488a"
 }
