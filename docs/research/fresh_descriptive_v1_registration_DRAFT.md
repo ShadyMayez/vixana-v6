@@ -1,0 +1,135 @@
+# fresh_descriptive_v1: a small descriptive set from the free tables (registration DRAFT)
+
+**DRAFT, not registered.** Written 2026-11-18. No table has been downloaded for it and no cell has run. Nothing
+counted starts until the reviewer has reviewed this registration and the owner has approved it.
+
+## 0. Why, and what it is not
+
+- fresh_source_v1 did not meet its stop rule (reviewer ruling, 91a4ebc): M and L regression is 4–6 certain and at
+  most 11, against at least 12 needed. **fresh_source_v1 is not a decision set.**
+- **Owner, 2026-11-18:** "Small set plus paper". That is the reviewer's recommendation: an optional small descriptive
+  set, plus the paper on the existing evidence (v2 held-out, read once).
+- **This set is descriptive confirmation, not a decision set.**
+  - It has no keep or ship rule.
+  - It supports no claim that Vixana is better than anything.
+  - No engine, default or option changes because of it.
+  - The paper reports it next to v2 as "a second, smaller set of tables new to Vixana, reported descriptively".
+
+**Already known before this draft (stated so it cannot look like tuning).** The aggregate counts of free tables were
+seen when the stop rule was checked (fresh_source_v1 draft, "Kaggle stopped, and the two reviewer counts"):
+- UCI never used: 52 (S 35, M 10, L 7);
+- Hugging Face, close reading: about 6;
+- kumo_ft pool never used: 13.
+
+No table in this set has been scored by any system. The per-table audit result is not known yet.
+
+## 1. Sources
+
+1. **UCI**: the 137 eligible entries of the fresh_source_v1 catalogue. The target comes from UCI's own metadata.
+2. **Hugging Face**: the eligible entries of the fresh_source_v1 catalogue, with the target read by extractor v2.
+   Every accepted Hugging Face entry is checked by a human before the freeze: removal only, from the card text only,
+   blind to data values and model output. The verdicts are committed before any download (as fresh_source_v1 §2.2b).
+3. **Kaggle: dropped.** The yield probe accepted 0 of 321. The counted enumeration was stopped with the owner's OK.
+4. **kumo_ft pool, 13 unused tables: excluded by default.**
+   - Their OpenML licence is "Public", which is not on the §3 allow-list.
+   - The allow-list is not extended.
+   - **Q1** asks whether to add them as a separately labelled research-only block.
+
+The catalogue (catalogue_DRAFT.json, after the human check), the reviewer's removal-only rulings and the OpenML
+listing are frozen, and their sha256 values recorded in §8 before the draw.
+
+## 2. Eligibility and audit
+
+These are unchanged from the fresh_source_v1 draft:
+- the §3 licence allow-list, one data file, the task and data rules of v1 and v2, one table per author or donor, no
+  derived siblings, and the time-series exclusion;
+- the §4 unseen and copy audit: `gpu_unseen.used()`, every `did` in `docs/research/*.json`, every
+  `artifacts/research_runs/*/dev_<did>`, the local OpenML cache, and the name and shape tests against the whole
+  OpenML listing;
+- **any COPY or REVIEW flag drops the candidate.** A drop is never replaced by relaxing a rule.
+
+**Task type is decided by the data, mechanically.** A numeric target with more than 20 distinct values is
+regression. Otherwise it is classification if it meets the class rules (2–30 classes, at least 20 rows in the
+smallest class), and ineligible if not. A "classification or regression" catalogue entry gets its type this way at
+download.
+
+## 3. Draw (no type quotas)
+
+- **Seed 20261120.** It is new: earlier seeds were 20261104, 20261105–07, 20261110, 20261111, 20261118 and 20261119.
+- One merged order: candidates sorted by (source, id) and permuted by one seeded generator.
+- In that order each candidate is downloaded, checked against §2 and audited. Failures are skipped and recorded; the
+  next candidate follows.
+- **Caps, fixed now:**
+  - **S: at most 10 tables**, so the free S pool (35 from UCI alone) cannot dominate the set;
+  - **M and L: every candidate that passes.**
+- There are no type quotas. The binary, multiclass and regression counts are whatever the free tables give, and are
+  reported as they are.
+- **No minimum size.** If a stratum ends with fewer than 8 tables, it is reported per table only, with no stratum
+  summary (fresh_source_v1 §6).
+- The manifest is written once and never redrawn. A defect found later is an amendment that names the table.
+
+## 4. Folds, metrics, systems, regime
+
+These are those of vs_autogluon_v2, so the two sets read side by side:
+- **Folds:** seeded 5-fold for S, 10-fold for M and L, folds 0–2.
+- **Metrics:** ROC AUC (binary, minority class positive), log loss (multiclass), MAE (regression).
+- **Systems (frozen, unchanged):**
+  - G-final (`vixana_g1_2@final`) on the GPU lane;
+  - CPU V5.7.1 (`vixana_core_v5_7_1`);
+  - AutoGluon 1.6.3 `best_quality` (CPU) and `extreme_quality` (GPU);
+  - FLAML 2.8.0, H2O 3.46.0.12, LightAutoML 0.4.2 and MLJAR 1.3.2, with v2's settings.
+- **Regime:** v2 §4 and its amendments:
+  - 300 s, 2 CPUs, one cell at a time, the final-evaluation gates;
+  - memory caps of 6 GiB (S, M) and 8 GiB (L);
+  - kill records from cgroup memory.events.
+- **Budgets (Q2):** 300 s for every system. A 60 s pass for G-final, V5.7.1 and AutoGluon `best_quality` only is
+  optional (Q2).
+
+**Failed cell:** it takes the other system's score worsened by 10% and counts as a failure (v2 §5). **A failed
+Vixana cell is IMPUTED this way, not excluded**, in every pair. That is the reviewer's rule for registrations that
+reuse the penalty.
+
+## 5. What is reported
+
+For each pair (Vixana line against each comparator), per stratum and overall:
+- wins, losses and ties (per task, mean over 3 folds);
+- the median relative difference;
+- failures and machine-limited tasks, with reasons;
+- wall time per system.
+
+**Not reported:** a pass or fail, a keep or ship result, or a "beats" sentence. A Wilcoxon p value may appear only in
+a table labelled descriptive, never in a claim.
+
+**Wording, filled in from results only:** "On N further tables new to Vixana (UCI and Hugging Face, 100 to 100,000
+rows), reported descriptively, Vixana <line> won W, lost L and tied T against <system> at 300 s (median relative
+difference X%)."
+
+## 6. Limitations, stated with the set
+
+- It is small, and its types are uneven: regression is short, and S is capped.
+- **Popularity and documentation bias.** UCI and well-documented Hugging Face tables are cleaner and better known.
+  Pretrained tabular models (TabDPT or Mitra type) may have seen them.
+- **AutoGluon.** Its portfolio was meta-learned on OpenML. The OpenML copy audit lowers that risk but does not remove
+  it.
+- **Free tables only.** Many UCI tables also exist on OpenML; only those never used by Vixana enter. They are fresh to
+  Vixana, not fresh to the field.
+- **One laptop.** 2 CPUs and a 4 GB GPU; AutoGluon extreme is designed for large GPUs.
+- There is no large-table claim.
+
+## 7. Cost
+
+- Draw, downloads and audit: about 1–2 h, with nothing else running.
+- About 30 tables × 3 folds × 8 arms at 300 s (v2 took about 3 days serial for 30 tables): **about 3 days**.
+- The optional 60 s pass (3 systems) adds about half a day.
+
+## 8. Seal record
+
+(empty until the freeze and the draw)
+
+## 9. Questions
+
+- **Q1.** Leave out the 13 kumo_ft pool tables (licence "Public")? Or add them as a separately labelled
+  research-only block? [proposed: leave out]
+- **Q2.** Budgets: 300 s only, or also 60 s for G-final, V5.7.1 and AutoGluon `best_quality`?
+  [proposed: 300 s; 60 s optional]
+- **Q3.** S cap of 10? [proposed: yes]
