@@ -220,3 +220,52 @@ addendum 3 item 1; `docs/research/analysis/v2_analysis.py`):
 - **Q2:** include the 60 s pass. This is the reviewer's recommendation; it needs the owner's approval before any
   cell.
 - **Q3:** S cap of 10 (reviewer: agreed).
+
+## 11. Ablation arms (reviewer ruling (a), 2026-11-18; fixed before any download or cell)
+
+The ablations run inside this set, so there is one sealed draw and the tables are read once. They are descriptive,
+like the rest of the set. A second registration on the same tables (option b) was rejected. Ablations on tuning
+tables (option c) may be reported as an extra, labelled "on tuning tables", and are no substitute.
+
+**Line and pairing.** Every arm is the CPU line, V5.7.1 (`vixana_core_v5_7_1`), with **one switch changed**. Each arm
+is paired with the main-set V5.7.1 cell of the same task and fold, which has:
+- the same folds;
+- the same seed (the seed is derived from the base name `vixana_core_v5_7_1`, `final_eval.py`);
+- the same 300 s budget and memory caps.
+
+G-final shares every switched component, so its ablation would repeat these. "G-final without the GPU lane" is
+V5.7.1 itself. That pair is the main set's G-final against V5.7.1, and v2 already has it on 30 tables (19 / 7 / 3,
+median +0.49%), which is cited. The small-data guard is not ablated: it acts only on classification under 400
+training rows.
+
+**Arms.** These are option entries only, with no new code path. The option set is V5.7.1's (`core_v5_7` in
+`vs_autogluon_v2_options.json`) with exactly these keys changed. Classification runs `research_core_v5_5_1`;
+regression runs `research_core_v5_7`.
+
+| Arm | Switch | What it turns off |
+|---|---|---|
+| `vixana_core_v5_7_1@nostack` | classification: `l2: false`, `stack: false`; regression: `stack: false` | the second level (L2 on features plus level-1 out-of-fold predictions; regression: second-level candidates on the best level-1 out-of-fold predictions). With `l2` off, level 1 runs to `cv_fraction` (0.7) of the budget instead of `l1_fraction` (0.6), because the code ties the phase split to L2. |
+| `vixana_core_v5_7_1@noens` | both routes: `ensemble_rounds: 1` | Caruana ensemble selection. One round of `_caruana` picks the single best candidate by out-of-fold score. |
+| `vixana_core_v5_7_1@noscreen` | both routes: `screen: false` | the screening phase (every default family fit once on one fold, then CV in screening order with budget shares). CV then runs in the fixed learner order. |
+| `vixana_core_v5_7_1@noportfolio` | both routes: `portfolio_file` and `lodo` removed | the meta-learned portfolio (`v5_2_portfolio.json`). Only the default configuration of each learner remains. |
+
+**Rules** (reviewer conditions 1–6):
+1. **Fixed list.** The arm list is fixed by this section. No arm is added, swapped or dropped after any data is
+   seen.
+2. **Frozen code.** The arms are entries in the set's options file, committed with the registration and hashed in
+   the seal record with the runner's tree sha. No new code path is added after the first cell.
+3. **Reporting.**
+   - Each arm is reported against V5.7.1 on the same cells: wins, losses and ties, the median relative difference,
+     failures and wall time.
+   - Failure imputation, ties and the sensitivity row follow A2.
+   - There is no keep rule, and no "important component" claim from a single arm.
+4. **Order.** First the main arms at 300 s, then the 60 s pass, then the ablations.
+   - Within the ablation phase the four arms run in a seeded order per task and fold, seed 20261120.
+   - They pair with the main-phase V5.7.1 cells, which are not rerun. budget_fill_v1's rerun check found V5.7.1
+     close to deterministic: 52 tasks, none beyond ±1%, largest 0.46%. That rerun-noise figure is reported next to
+     the ablation table.
+5. **Cost.** 4 arms × about 0.4 days is about 1.6 days. With the main arms (about 3 days) and the 60 s pass (about
+   half a day), the total is about 5 days serial. The ablation results change neither the label nor the spent-set
+   rule (A1).
+6. **Reported in full.** Every arm is reported whatever it shows, including arms that change nothing. An arm that
+   cannot run for a technical reason is reported as not run and never silently replaced.
