@@ -87,3 +87,41 @@ decide nothing.
    right reading of "use the four points", or should N-cpu call AutoGluon's own trainers? Calling them would make it
    AutoGluon inside Vixana, which the paper would have to say.
 4. Item (5): C3k2's guard or TabICL-v2 on CPU first?
+
+## 6. Reviewer review (2026-11-18): accepted as a smoke-only, engineering-readiness draft, with conditions
+
+1. **Smoke only.**
+   - One smoke run, with engineering fixes only.
+   - Any change motivated by the smoke's scores (tuning a lever, choosing a preset because it scored well) needs a
+     new registration.
+   - Scores stay "design, smoke, no claim" and never enter the paper. The paper may say only: "a combined design is
+     runnable on the same laptop; accuracy not evaluated".
+2. **Placement: after the whole chain** (v2 60 s, 1 h, fresh_descriptive_v1 main and ablations).
+   - The only acceptable earlier slot is after the 1 h pass and before fresh_descriptive_v1, and only if the owner
+     asks. Never beside a counted cell.
+   - While the chain runs, there is code and light editing only. Anything that loads a model or runs an engine
+     waits, or runs on at most 1 core and 1 GiB.
+   - Development happens on a separate research branch: not the 6.2.0 branch, not PR #1, not the frozen worktrees.
+   - After the code lands, a tree-hash check confirms that V5.7.1 (fb50604 trees) and G-final are byte-identical.
+3. **Item 2: map AutoGluon's zero-shot configs onto Vixana's learners; never call AutoGluon's trainers.**
+   - The record states:
+     - the exact source: AutoGluon version, file, config ids, and the Apache-2.0 attribution;
+     - what was dropped for lack of a family.
+   - **Risk the paper must carry:** AutoGluon's portfolio was meta-learned on TabRepo/OpenML datasets, some of which
+     may be Vixana design or v2 tables. Any later evaluation of N-cpu needs an overlap audit of the portfolio against
+     the decision tables, on top of Vixana's own used set.
+4. **Item 5: the C3k2 guard first.**
+   - It has a registered design, measured B1b data, and a rows × columns projection of time and memory.
+   - If the guard cannot fit 6 GiB on a table, the lane is skipped there, never run into the cap.
+   - TabICL-v2 on CPU is the fallback. Before any code for it:
+     - one uncounted pilot on 3–4 tables (memory, time per fold, 2 threads);
+     - a check of its weights licence (v1 is BSD; v2 must be checked, not assumed).
+
+**Added to §2's pass criteria:** any cell with a cgroup OOM kill or a time-rule failure is a FAIL of that arm for the
+smoke. It is recorded, not rerun. Each lever's firing share is reported.
+
+**Added to §3:** five levers are switched on at once, so a pass cannot say which lever matters. No pass is evidence
+for any single lever.
+
+**Next:** the draft becomes a registration and goes to the reviewer before the smoke code is hashed. No cell runs
+before that.
