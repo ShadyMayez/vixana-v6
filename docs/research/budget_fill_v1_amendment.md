@@ -49,3 +49,41 @@ and the desktop CI workflow builds from a clean checkout.
 - The local installs (`~/.local/opt/vixana-desktop`, `~/.local/share/vixana/cli`) do contain the copy.
 - So the bug is **latent**. It must be fixed (track the file, or exempt the directory from `data/`) before any
   product path uses `backend.vixana_engine`, which includes shipping the fill arm.
+
+### Amendment 2: reviewer ruling and execution (2026-11-18)
+
+**Ruling.** Approved: a full rerun of all 116 cells, both arms, in the registered order and conditions. The void run
+is archived as `budget_fill_v1_void1`, and both attempts are reported.
+- The void run's C0 scores **were seen before the rerun**. C0 is the frozen baseline, its code is unchanged, and no CF
+  output existed.
+- The rerun's C0 values are the registered ones. The void-run C0 is reported separately and never substituted into
+  `decide`.
+
+**Condition 1: every ignored or untracked file the engine and the CF path can read.** I compared
+`git status --ignored` in the working checkout (where the CF code works) with the frozen worktree, and grepped
+`backend/vixana_engine` for file reads.
+- Only in the working checkout, and read by the engine: **`backend/vixana_engine/data/v5_2_portfolio.json`** (the
+  directory holds only that file).
+- Read through the existing symlinks in the frozen worktree's `artifacts/` (not missing):
+  - `artifacts/models` (ICL and GPU weights);
+  - `artifacts/research_data` (tables);
+  - `artifacts/venvs`.
+- Ignored but not read by the engine or the cell path:
+  - `backend/data/` (the app's sqlite stores);
+  - `backend/outputs/`;
+  - `outputs/`, `mlruns/`, `catboost_info/` (written, not read);
+  - `dataset_benchmarks/*/data/`.
+
+**Condition 2: the copy, recorded.** The run's code identity includes this untracked file:
+- `backend/vixana_engine/data/v5_2_portfolio.json`, copied from the tracked `docs/research/v5_2_portfolio.json`;
+- sha256 `d6f7ee4520a93d0ff90fb17dd7e111ee1af59265a560232b0a5bee9703acb8f2`, checked after the copy.
+
+The git-tree identity check is unchanged; the file is git-ignored, so it does not make the tree dirty.
+
+**Condition 3: uncounted smoke.** One CF cell on corpus_v1 confirmation table 1510 (569 rows, not among the 58),
+budget 60 s, label `budget_fill_v1_smoke`, ran outside the counted directory. Result: PASS, 53 s wall. It shows only
+that the CF arm starts and finishes; it is not evidence.
+
+**Condition 4:** nothing else is changed: thresholds, order, caps, timeout and `decide` are as registered.
+
+**Condition 5:** the fresh_source_v1 fetchers stay paused during the rerun.
