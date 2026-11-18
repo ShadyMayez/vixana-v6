@@ -60,6 +60,13 @@ function Pending({ job, what }: { job: Job; what: string }) {
   return <div className="panel empty">{["running", "queued"].includes(job.status) ? `${what} appears when the job completes.` : `${what} is not available for this job.`}</div>;
 }
 
+// A completed run that used under 90% of its budget did not stop short: every candidate finished. Filling the
+// budget with more search was tested and rejected (docs/research/budget_fill_v1_result.md).
+export function finishedEarly(job: Job): boolean {
+  const seconds = job.core_v5_7?.fit_seconds ?? job.elapsed_seconds;
+  return job.status === "completed" && !!job.budget_minutes && seconds != null && seconds < 0.9 * job.budget_minutes * 60;
+}
+
 function Overview({ job }: { job: Job }) {
   const core = job.core_v5_7;
   const best = core?.leaderboard.find((r) => r.ensemble_weight > 0);
@@ -71,6 +78,9 @@ function Overview({ job }: { job: Job }) {
         <div className="stat"><div className="label">Problem type</div><div className="value" style={{ fontSize: 17 }}>{TASK_LABELS[core?.task_type ?? job.task_type] ?? "Detecting…"}</div><div className="faint" style={{ fontSize: 12 }}>target <span className="mono">{job.target}</span></div></div>
         <div className="stat"><div className="label">Duration</div><div className="value">{duration(core?.fit_seconds ?? job.elapsed_seconds)}</div><div className="faint" style={{ fontSize: 12 }}>budget {job.budget_minutes ?? "—"} min</div></div>
       </div>
+      {finishedEarly(job) && (
+        <div className="notice">Finished before the time budget: every candidate model finished, and more time would not change the result.</div>
+      )}
       {core && (
         <div className="panel">
           <h2>Best model</h2>

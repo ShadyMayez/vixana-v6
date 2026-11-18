@@ -394,6 +394,8 @@ def cmd_fit(args: argparse.Namespace, ui: UI) -> int:
     ui.print()
     ui.print(f"[bold green]✓[/bold green] Trained in [bold]{data.format_duration(fit_seconds)}[/bold]"
              f" → [bold cyan]{out}[/bold cyan] [dim]({file_size(out)})[/dim]")
+    if args.time and fit_seconds < EARLY_FINISH * args.time:
+        ui.print(f"[dim]{EARLY_FINISH_NOTE}[/dim]")
     ui.print()
     ui.print(key_values(_model_pairs(model, summary)))
     ui.print()
@@ -863,6 +865,13 @@ def show_home(ui: UI) -> int:
 
 
 # ---------------------------------------------------------------- parser
+# A run that ends well inside its budget did not stop short: every candidate finished. Filling the rest of the
+# budget with more search was tested and rejected (docs/research/budget_fill_v1_result.md).
+EARLY_FINISH = 0.9
+EARLY_FINISH_NOTE = ("Finished before the time budget: every candidate model finished, "
+                     "and more time would not change the result.")
+
+
 def time_budget(text: str) -> float:
     try:
         return data.parse_duration(text)

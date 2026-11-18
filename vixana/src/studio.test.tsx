@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { SessionProvider } from "./lib/session";
 import { inferColumnType, parseCsv } from "./lib/format";
-import { Leaderboard } from "./pages/JobDetail";
+import { Leaderboard, finishedEarly } from "./pages/JobDetail";
 import { JobsTable } from "./components/JobsTable";
-import type { JobSummary } from "./lib/api";
+import type { JobDetail, JobSummary } from "./lib/api";
 import { appendOutput, applyCarriageReturns, fromDoc, safeHtml, stripAnsi, toDoc } from "./lib/nb";
 import { OutputFrame } from "./components/OutputFrame";
 
@@ -145,6 +145,14 @@ describe("AutoML views", () => {
     expect(screen.getByText("Core V5.7.1")).toBeInTheDocument();
     expect(screen.getByText("Binary classification")).toBeInTheDocument();
     expect(screen.getByText("4m 50s")).toBeInTheDocument();
+  });
+
+  it("explains a run that finished well inside its budget", () => {
+    const base = { status: "completed", budget_minutes: 5, elapsed_seconds: 290, core_v5_7: null } as unknown as JobDetail;
+    expect(finishedEarly(base)).toBe(false);
+    expect(finishedEarly({ ...base, elapsed_seconds: 120 })).toBe(true);
+    expect(finishedEarly({ ...base, status: "running", elapsed_seconds: 120 })).toBe(false);
+    expect(finishedEarly({ ...base, budget_minutes: null, elapsed_seconds: 120 })).toBe(false);
   });
 });
 
