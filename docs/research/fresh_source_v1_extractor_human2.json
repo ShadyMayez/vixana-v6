@@ -1,0 +1,715 @@
+{
+ "recorded": "2026-11-18, before the extractor ran on any pool-2 card",
+ "reader": "the main ML session (Claude); knows the v2 extractor; never ran it on these cards",
+ "criterion": "As the first test: readable when the card names exactly one schema column as the target, label, class, output or quantity to predict, or names the predicted quantity with a column of exactly that name. Several targets, or a task without a column, is 'unreadable'. Text corpora, QA, LLM logs, embeddings, code and other non-tabular data are 'non_tabular' (reviewer condition 3). Byte-identical cards are removed at draw time.",
+ "status": "in progress: cards 0-139 read",
+ "datasets": [
+  {
+   "order": 0,
+   "id": "rlawltjd/Ventilation_time_prediction",
+   "target": "unreadable",
+   "note": "three targets (PM25 t+1..t+3)"
+  },
+  {
+   "order": 1,
+   "id": "AiresPucrs/example-data-frame",
+   "target": "unreadable"
+  },
+  {
+   "order": 2,
+   "id": "sovai/earnings_surprise",
+   "target": "unreadable"
+  },
+  {
+   "order": 3,
+   "id": "infinite-dataset-hub/AircraftPartInventoryLevels",
+   "target": "unreadable"
+  },
+  {
+   "order": 4,
+   "id": "TheFactoryX/edition_2901_lavita-medical-qa-shared-task-v1-toy-readymade",
+   "target": "non_tabular"
+  },
+  {
+   "order": 5,
+   "id": "saraprice/alpaca-hhh-sft-headlines-2017-2019",
+   "target": "non_tabular"
+  },
+  {
+   "order": 6,
+   "id": "minimaxir/mtg-embeddings",
+   "target": "non_tabular"
+  },
+  {
+   "order": 7,
+   "id": "k-mktr/webster_bible_en",
+   "target": "non_tabular"
+  },
+  {
+   "order": 8,
+   "id": "Sharatsai/data_jobs",
+   "target": "unreadable"
+  },
+  {
+   "order": 9,
+   "id": "strategy-scope/hypobench-few_shot-gpt41mini-full-20260413_181036-predictions",
+   "target": "unreadable"
+  },
+  {
+   "order": 10,
+   "id": "globaldatainsights/carrier-claims-connecticut-reasons",
+   "target": "unreadable"
+  },
+  {
+   "order": 11,
+   "id": "katherine29/familiar-oil-dc6e32",
+   "target": "unreadable"
+  },
+  {
+   "order": 12,
+   "id": "ecorbari/IPIP300-SCORES",
+   "target": "unreadable"
+  },
+  {
+   "order": 13,
+   "id": "alea-institute/kl3m-filter-data-dotgov-www.fmc.gov",
+   "target": "non_tabular"
+  },
+  {
+   "order": 14,
+   "id": "o-xyz/ori_benchmark_leaderboard_metrics",
+   "target": "unreadable"
+  },
+  {
+   "order": 15,
+   "id": "mklabunde/auditing-authoritarianism-annotations-reduction",
+   "target": "non_tabular"
+  },
+  {
+   "order": 16,
+   "id": "OpenResearcher/OpenResearcher-Corpus-Gold-Doc",
+   "target": "non_tabular"
+  },
+  {
+   "order": 17,
+   "id": "witcheer/sovereign-asr-bench",
+   "target": "unreadable"
+  },
+  {
+   "order": 18,
+   "id": "puttatidam/sts17-closslingual-tha-sts",
+   "target": "non_tabular"
+  },
+  {
+   "order": 19,
+   "id": "HHS-Official/school-learning-modalities-2021-2022",
+   "target": "unreadable"
+  },
+  {
+   "order": 20,
+   "id": "transitionGap/courts-india-prefered-dataset-prep-small",
+   "target": "non_tabular"
+  },
+  {
+   "order": 21,
+   "id": "celinah/hf_client_records_17aedd82",
+   "target": "non_tabular"
+  },
+  {
+   "order": 22,
+   "id": "lihicarmeli/lihi_caremeli.life_expectancy_who_eda",
+   "target": "Life expectancy"
+  },
+  {
+   "order": 23,
+   "id": "katielink/med-gemini-medqa-relabeled",
+   "target": "non_tabular"
+  },
+  {
+   "order": 24,
+   "id": "Data-Gouv-ML/effectifs-deleves-par-niveau-et-nombre-de-classes-par-ecole-date-dobservation-au-debut-du-mois-d",
+   "target": "unreadable"
+  },
+  {
+   "order": 25,
+   "id": "NoraResearchLab/deep-learning-enables-transferable-rheological-parameters-fo",
+   "target": "unreadable"
+  },
+  {
+   "order": 26,
+   "id": "AashishaWincy/goemotions",
+   "target": "non_tabular"
+  },
+  {
+   "order": 27,
+   "id": "philosophyFire/Ai_ethics_dataset",
+   "target": "non_tabular"
+  },
+  {
+   "order": 28,
+   "id": "sumitaalapatt/github-issues-dataset",
+   "target": "non_tabular"
+  },
+  {
+   "order": 29,
+   "id": "psychometric-fyi/career-intelligence-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 30,
+   "id": "helinivan/sarcasm_headlines_multilingual",
+   "target": "non_tabular"
+  },
+  {
+   "order": 31,
+   "id": "khalidalt/Arabic-Offensive_socialmedia",
+   "target": "non_tabular"
+  },
+  {
+   "order": 32,
+   "id": "MathArena/paper_benchmark",
+   "target": "non_tabular"
+  },
+  {
+   "order": 33,
+   "id": "Rapidata/multilingual-llm-jokes-4o-claude-gemini",
+   "target": "non_tabular"
+  },
+  {
+   "order": 34,
+   "id": "ProblemsByVin/worst-transmissions-2005-2025",
+   "target": "unreadable"
+  },
+  {
+   "order": 35,
+   "id": "W-61/qwen3-8b-base-new-dpo-hh-helpful-4xh200-batch-64-s_star-0.4-eta-0.1-q_t-0.5-margin-log",
+   "target": "unreadable"
+  },
+  {
+   "order": 36,
+   "id": "jason1966/GoogleNewsLab_health-searches-us-county",
+   "target": "unreadable"
+  },
+  {
+   "order": 37,
+   "id": "razhan/code-valid",
+   "target": "non_tabular"
+  },
+  {
+   "order": 38,
+   "id": "ashercn97/medical-v034-scored",
+   "target": "non_tabular"
+  },
+  {
+   "order": 39,
+   "id": "empulse-ai/empulse-street-fx-index",
+   "target": "unreadable"
+  },
+  {
+   "order": 40,
+   "id": "Langame/starter2",
+   "target": "non_tabular"
+  },
+  {
+   "order": 41,
+   "id": "datahiveai/Twitter-Conversations-Sentiment-Dataset",
+   "target": "non_tabular"
+  },
+  {
+   "order": 42,
+   "id": "Terexitarius2/tokenized-gold-gldx-top10-wallets",
+   "target": "unreadable"
+  },
+  {
+   "order": 43,
+   "id": "aklein4/AlwaysLearningBench-v2-XL",
+   "target": "non_tabular"
+  },
+  {
+   "order": 44,
+   "id": "tor24/indian-household-water-usage",
+   "target": "unreadable"
+  },
+  {
+   "order": 45,
+   "id": "EPI-Eval/ukhsa-covid-daily",
+   "target": "unreadable"
+  },
+  {
+   "order": 46,
+   "id": "aidenpan/Diabetes",
+   "target": "unreadable",
+   "note": "'column 0: label' but no column of that name"
+  },
+  {
+   "order": 47,
+   "id": "DataFog/medical-transcription-instruct",
+   "target": "non_tabular"
+  },
+  {
+   "order": 48,
+   "id": "TextMachineProject/blbooks_metadata",
+   "target": "unreadable"
+  },
+  {
+   "order": 49,
+   "id": "AIWongLab/ehrmonize",
+   "target": "unreadable"
+  },
+  {
+   "order": 50,
+   "id": "vab46/Clinical_trials_anchor-positive-pairs_EmbeddingModel-data",
+   "target": "non_tabular"
+  },
+  {
+   "order": 51,
+   "id": "MaryGonzalez/minor-pool-9b57ec",
+   "target": "unreadable"
+  },
+  {
+   "order": 52,
+   "id": "Jesus02/iris-clase",
+   "target": "unreadable",
+   "note": "card's 'label' field is Species; no column named label"
+  },
+  {
+   "order": 53,
+   "id": "destatis/produktionsindex-bauhauptgewerbe-tiefbau-bv41",
+   "target": "unreadable"
+  },
+  {
+   "order": 54,
+   "id": "vectorRemy/dirty-occasion-d21fee",
+   "target": "unreadable"
+  },
+  {
+   "order": 55,
+   "id": "abin95v/aime_2025",
+   "target": "non_tabular"
+  },
+  {
+   "order": 56,
+   "id": "davanstrien/model-cards-entities-1k-cpu",
+   "target": "non_tabular"
+  },
+  {
+   "order": 57,
+   "id": "alpha-by-beta/Multivariate_time_series_data_of_milling_processes_with_varying_tool_wear_and_machine_tools",
+   "target": "unreadable",
+   "note": "five label columns"
+  },
+  {
+   "order": 58,
+   "id": "vpcapitano/polymarket-genesis-liquidity",
+   "target": "unreadable"
+  },
+  {
+   "order": 59,
+   "id": "Prism-Eli/lower-film-fdb590",
+   "target": "unreadable"
+  },
+  {
+   "order": 60,
+   "id": "IndigoForge/original-air-769c53",
+   "target": "unreadable"
+  },
+  {
+   "order": 61,
+   "id": "Musictheory94/Chordonomicon",
+   "target": "unreadable"
+  },
+  {
+   "order": 62,
+   "id": "FlatInP/portugal-imi-rates",
+   "target": "unreadable"
+  },
+  {
+   "order": 63,
+   "id": "ahmed01111/employees_schedule_2023_24",
+   "target": "unreadable"
+  },
+  {
+   "order": 64,
+   "id": "josh23415612/cfb-boiler-synthetic-fault-dataset",
+   "target": "fault_label"
+  },
+  {
+   "order": 65,
+   "id": "lingchensanwen/browsecomp-ctxgraph-30b-rl-discoverybench-ctxgraph-239q-v1",
+   "target": "non_tabular"
+  },
+  {
+   "order": 66,
+   "id": "zeeshier/Weather_Forecast_Dataset",
+   "target": "unreadable",
+   "note": "'predict rainfall'; column is 'Rain', not that name"
+  },
+  {
+   "order": 67,
+   "id": "Kestrel-Node/lower-site-598666",
+   "target": "unreadable"
+  },
+  {
+   "order": 68,
+   "id": "mzio/aprm-sft_thinkact-Efinqa_reasoning-Gaprm_qwen3_ap-S1-Rfinqa_aprm_0-ap1-train_all-b070",
+   "target": "non_tabular"
+  },
+  {
+   "order": 69,
+   "id": "latkes/self-consistency-correction-exp1-assumptions",
+   "target": "unreadable"
+  },
+  {
+   "order": 70,
+   "id": "nimbuswing/unlikely-town-b9bde1",
+   "target": "unreadable"
+  },
+  {
+   "order": 71,
+   "id": "kk9900/BoDmaghDataset",
+   "target": "non_tabular"
+  },
+  {
+   "order": 72,
+   "id": "project-numina/aimo-validation-amc",
+   "target": "non_tabular"
+  },
+  {
+   "order": 73,
+   "id": "wspence/substantial-cabinet-59994b",
+   "target": "unreadable"
+  },
+  {
+   "order": 74,
+   "id": "6cf/liveideabench",
+   "target": "non_tabular"
+  },
+  {
+   "order": 75,
+   "id": "Kendamarron/magpie-easy-math-instruction-88k-qwen2.5-bakeneko-32b-instruct",
+   "target": "non_tabular"
+  },
+  {
+   "order": 76,
+   "id": "bhmarketer/ghostindex-benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 77,
+   "id": "aristsakpinis/howard-bpa-clean",
+   "target": "non_tabular"
+  },
+  {
+   "order": 78,
+   "id": "Neurazum/Disorders_and_Diagnosis_EEG_Dataset-v4",
+   "target": "unreadable"
+  },
+  {
+   "order": 79,
+   "id": "AmirMohseni/Nectar-filtered",
+   "target": "non_tabular"
+  },
+  {
+   "order": 80,
+   "id": "hayespamela/both-trip-3305bf",
+   "target": "unreadable"
+  },
+  {
+   "order": 81,
+   "id": "rrhagentbiz/river-fishable-flow-bands",
+   "target": "unreadable"
+  },
+  {
+   "order": 82,
+   "id": "Yuhan123/rewardbench_eval_1402280225",
+   "target": "non_tabular"
+  },
+  {
+   "order": 83,
+   "id": "rl-rag/browsecomp-qwen35-35b-a3b-nothink",
+   "target": "non_tabular"
+  },
+  {
+   "order": 84,
+   "id": "reasoning-degeneration-dev/t1-skillrl-webshop-gpt-5-nano-dryrun01",
+   "target": "non_tabular"
+  },
+  {
+   "order": 85,
+   "id": "sayuriikeda/royal-proposal-b782c1",
+   "target": "unreadable"
+  },
+  {
+   "order": 86,
+   "id": "Peter512/patents-50k-green",
+   "target": "non_tabular"
+  },
+  {
+   "order": 87,
+   "id": "NMAIResearch/ai-water-tracker",
+   "target": "unreadable"
+  },
+  {
+   "order": 88,
+   "id": "Hari5115/nasa-neows",
+   "target": "unreadable"
+  },
+  {
+   "order": 89,
+   "id": "TAUR-dev/STEPS__r1_open_r1__mini",
+   "target": "non_tabular"
+  },
+  {
+   "order": 90,
+   "id": "sssolovjov/icicpe-2026-defi-panel",
+   "target": "unreadable"
+  },
+  {
+   "order": 91,
+   "id": "abhisheksagar/llm-as-judge-preference-pairs",
+   "target": "non_tabular"
+  },
+  {
+   "order": 92,
+   "id": "Agentic-Payment/agent-framework-spend-guardrails-2026-10",
+   "target": "unreadable"
+  },
+  {
+   "order": 93,
+   "id": "zaai-ai/time_series_datasets",
+   "target": "visits"
+  },
+  {
+   "order": 94,
+   "id": "ziqingz/Simeonov2008",
+   "target": "unreadable"
+  },
+  {
+   "order": 95,
+   "id": "kitecourier/usps-certified-mail-rate-history",
+   "target": "unreadable"
+  },
+  {
+   "order": 96,
+   "id": "chengfu0118/gpt-oss-20b-expert-pruned-24-hf_1770626402_eval_32ff",
+   "target": "non_tabular"
+  },
+  {
+   "order": 97,
+   "id": "giambono/commedia_en",
+   "target": "non_tabular"
+  },
+  {
+   "order": 98,
+   "id": "sociallifethree/sise-oyun-parki-kuf-ve-curume-onlemleri",
+   "target": "unreadable"
+  },
+  {
+   "order": 99,
+   "id": "habedi/developer-salaries-norway-2024",
+   "target": "unreadable"
+  },
+  {
+   "order": 100,
+   "id": "Haidra-Org/AI-Horde-Ratings",
+   "target": "unreadable"
+  },
+  {
+   "order": 101,
+   "id": "mark-r/financial-flight-745510",
+   "target": "unreadable"
+  },
+  {
+   "order": 102,
+   "id": "asoria/pandas_test",
+   "target": "unreadable"
+  },
+  {
+   "order": 103,
+   "id": "browther/russian-simple-vacancies-filtered",
+   "target": "non_tabular"
+  },
+  {
+   "order": 104,
+   "id": "AlexejDobrolubov/national_council_slovak_2010",
+   "target": "non_tabular"
+  },
+  {
+   "order": 105,
+   "id": "awangwang/cas9_cas12_starter_data",
+   "target": "unreadable"
+  },
+  {
+   "order": 106,
+   "id": "cahlen/cdg-AICourse-Level5-NLP",
+   "target": "non_tabular"
+  },
+  {
+   "order": 107,
+   "id": "lingjie23/aime_2026",
+   "target": "non_tabular"
+  },
+  {
+   "order": 108,
+   "id": "samed-27/counsel-chat",
+   "target": "non_tabular"
+  },
+  {
+   "order": 109,
+   "id": "Dealaka/signup-bonuses",
+   "target": "unreadable"
+  },
+  {
+   "order": 110,
+   "id": "akshujey/Internship-Job-Scam-Dataset",
+   "target": "non_tabular"
+  },
+  {
+   "order": 111,
+   "id": "datania/demanda_energia_electrica",
+   "target": "unreadable"
+  },
+  {
+   "order": 112,
+   "id": "attacker3434/cssmx8933",
+   "target": "unreadable"
+  },
+  {
+   "order": 113,
+   "id": "popnow/ai-model-prices",
+   "target": "unreadable"
+  },
+  {
+   "order": 114,
+   "id": "hoangs/viet-robot-energy-usage-log-v2",
+   "target": "unreadable"
+  },
+  {
+   "order": 115,
+   "id": "lidai926/small-minute-1855b1",
+   "target": "unreadable"
+  },
+  {
+   "order": 116,
+   "id": "neuralsorcerer/geographic-product-demand",
+   "target": "Sales Revenue",
+   "note": "'predict sales revenue'"
+  },
+  {
+   "order": 117,
+   "id": "seonglae/faithful-llama3.2-3b",
+   "target": "non_tabular"
+  },
+  {
+   "order": 118,
+   "id": "shalanova/benchmark-2-arabic-gt",
+   "target": "non_tabular"
+  },
+  {
+   "order": 119,
+   "id": "UMCU/finepdf2medical.nl",
+   "target": "non_tabular"
+  },
+  {
+   "order": 120,
+   "id": "Kyleyee/train_data_imdb_preference",
+   "target": "non_tabular"
+  },
+  {
+   "order": 121,
+   "id": "HYUKI5/amityco__tau-bench-retail-train-next-action-all-step-score",
+   "target": "non_tabular"
+  },
+  {
+   "order": 122,
+   "id": "Gt11029/ahsan81_food-ordering-and-delivery-app-dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 123,
+   "id": "xquantize/climate-anomaly-cells-50-locations-1990-2024",
+   "target": "unreadable"
+  },
+  {
+   "order": 124,
+   "id": "RON2105/Social_Media_vs_Productivity",
+   "target": "unreadable"
+  },
+  {
+   "order": 125,
+   "id": "haoxianc/shivamb_real-or-fake-fake-jobposting-prediction",
+   "target": "unreadable"
+  },
+  {
+   "order": 126,
+   "id": "XOOMAR/sec-form-d-offerings",
+   "target": "unreadable"
+  },
+  {
+   "order": 127,
+   "id": "cureskin/indian-skincare-ingredient-flags",
+   "target": "unreadable"
+  },
+  {
+   "order": 128,
+   "id": "versae/nb-fineweb2-edu-bokmaal-scores",
+   "target": "non_tabular"
+  },
+  {
+   "order": 129,
+   "id": "afzalmengal/nfl-4th-downs-dataset",
+   "target": "unreadable",
+   "note": "decision column not named"
+  },
+  {
+   "order": 130,
+   "id": "Quiet-Mika/fresh-office-5176d1",
+   "target": "unreadable"
+  },
+  {
+   "order": 131,
+   "id": "LukAnil/decon_rewrite",
+   "target": "non_tabular"
+  },
+  {
+   "order": 132,
+   "id": "les-audites-affaires-leadboard/mistralai-magistral-medium-2506",
+   "target": "non_tabular"
+  },
+  {
+   "order": 133,
+   "id": "EiffL/chandra",
+   "target": "non_tabular"
+  },
+  {
+   "order": 134,
+   "id": "sohaibdevv/Mlops-Hardware-Carbon-Benchmarks",
+   "target": "unreadable"
+  },
+  {
+   "order": 135,
+   "id": "margaretrichardson87/dead-skin-156f18",
+   "target": "unreadable"
+  },
+  {
+   "order": 136,
+   "id": "cive202/Lifestyle_Preferences_Dataset",
+   "target": "unreadable"
+  },
+  {
+   "order": 137,
+   "id": "willdaspit/afdb_50_sequence_clustered_expandlong",
+   "target": "non_tabular"
+  },
+  {
+   "order": 138,
+   "id": "frnka/dmp-qa-with-context-2",
+   "target": "non_tabular"
+  },
+  {
+   "order": 139,
+   "id": "IndigoDawn/excellent-farm-fa74c6",
+   "target": "unreadable"
+  }
+ ]
+}

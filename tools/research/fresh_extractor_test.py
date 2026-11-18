@@ -190,7 +190,14 @@ def pool2_sample(n: int = 140) -> None:
         if author in authors:
             continue
         tried += 1
-        rev, _ = fc.fetch(fc.HF_REV.format(id=did, sha="main"))
+        cache = POOL2 / "cache" / f"{fc.safe(did)}.json"
+        cached = json.loads(cache.read_text()) if cache.exists() else {}
+        if "rev" in cached:
+            rev = cached["rev"]
+        else:
+            rev, _ = fc.fetch(fc.HF_REV.format(id=did, sha="main"))
+            cached["rev"] = {k: rev.get(k) for k in ("sha", "gated", "cardData", "siblings")} if rev else None
+            rev = cached["rev"]
         files = [x["rfilename"] for x in (rev or {}).get("siblings", [])]
         data = [f for f in files if not fc.NOT_DATA.search(f)]
         why = None
@@ -199,19 +206,23 @@ def pool2_sample(n: int = 140) -> None:
         elif len(data) != 1 or not data[0].lower().endswith(fc.DATA_EXT):
             why = "not_one_data_file"
         if why is None:
-            readme, _ = fc.fetch(fc.HF_README.format(id=did, sha=rev["sha"]), raw=True)
-            body = fc.strip_yaml(readme.decode("utf-8", "replace") if isinstance(readme, bytes) else "")
+            if "body" not in cached:
+                readme, _ = fc.fetch(fc.HF_README.format(id=did, sha=rev["sha"]), raw=True)
+                cached["body"] = fc.strip_yaml(readme.decode("utf-8", "replace") if isinstance(readme, bytes) else "")
+            body = cached["body"]
             h = hashlib.sha256(body.strip().encode()).hexdigest()
             if len(body.strip()) < 300:
                 why = "readme_short"
             elif h in bodies:
                 why = "identical_card"
         if why is None:
-            info, _ = fc.fetch(fc.HF_INFO.format(id=urllib.parse.quote(did, safe="/")))
-            di = (info or {}).get("dataset_info") or {}
+            if "info" not in cached:
+                cached["info"], _ = fc.fetch(fc.HF_INFO.format(id=urllib.parse.quote(did, safe="/")))
+            di = (cached["info"] or {}).get("dataset_info") or {}
             cfg = next(iter(di.values())) if len(di) == 1 else {}
             if len(cfg.get("splits") or {}) != 1 or not cfg.get("features"):
                 why = "schema"
+        cache.parent.mkdir(parents=True, exist_ok=True); cache.write_text(json.dumps(cached))
         if why:
             skipped[why] = skipped.get(why, 0) + 1
             continue
