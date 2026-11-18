@@ -30,7 +30,16 @@ PBS_TRIPLE = {"linux": "x86_64-unknown-linux-gnu", "windows": "x86_64-pc-windows
 RUNTIME_RECORDS = ("docs/release/v6.0.0_freeze.json", *(f"docs/research/{n}.json" for n in (
     "amlb_unseen_options", "core_v5_7_freeze", "core_v5_7_1_freeze", "core_v5_7_1_final_freeze", "v5_2_portfolio",
     "vs_autogluon_v2_options", "core_g1_final_freeze")))  # the engines' frozen configuration, read at run time
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "outputs", "data", "*.sqlite3", "*.db", ".pytest_cache")
+_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "*.sqlite3", "*.db", ".pytest_cache")
+
+
+def IGNORE(folder: str, names: list[str]) -> set[str]:
+    """Skip caches and databases everywhere, and the user's run folders (backend/outputs, backend/data) only at the
+    backend's top level: backend/vixana_engine/data/ holds the engine's packaged portfolio, which is source."""
+    skip = set(_SKIP(folder, names))
+    if Path(folder).resolve() == (REPO / "backend").resolve():
+        skip |= {"outputs", "data"} & set(names)
+    return skip
 
 
 def copy_app() -> None:

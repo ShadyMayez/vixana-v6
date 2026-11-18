@@ -42,6 +42,11 @@ foundation model pretrained on synthetic data, even on held-out tables from the 
 
 V5.7.1 with `fill_budget` (more CV repeat rounds) and focus off, against frozen V5.7.1, 57 design tables, 300 s, fold 0.
 Keep failed: median +0.013%, 29 wins / 17 losses (rule needs 2:1), worst task auction_verification −18.6% MAE and
-letter −10.8% log loss. Wall time rose from a 153 s to a 258 s median. C0 rerun-vs-void noise: none beyond ±1%.
+letter −10.8% log loss. Counts: 29 wins / 17 losses / 11 ties. Wall time rose from a 153 s to a 258 s median.
+The CF losses are real: the same frozen C0 run twice (void run and rerun) differs by at most 0.46% on any table.
+
+Limitation (registration defect): §4 imputes a failed C0 cell from CF while §5 excludes the unit. `decide` followed §4.
+Under §5 (excluding the four invalid-swap tasks) the result is 26 wins / 16 losses with the worst task still −18.6%,
+so the verdict does not depend on the clause.
 More search time on the same portfolio does not buy accuracy at the median and adds heavy-tailed losses.
 Receipt: `docs/research/budget_fill_v1_result.md`.

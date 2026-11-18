@@ -42,11 +42,20 @@ Rerun C0 against void-run C0, same frozen code, 52 tasks with both cells valid: 
 none beyond ±1% (largest letter −0.46%). C0 is close to deterministic, so the −18.6% and −10.8% CF losses are real
 effects of fill + focus-off on that fold, not run noise.
 
+## Registration defect: §4 and §5 disagree on a failed C0 cell
+
+The registration says two things about a unit where C0 failed:
+- §4: "a failed CF cell … takes C0's score worsened by 10% (and the reverse)", so a failed C0 cell is imputed from CF;
+- §5: "C0 fails or is unfinished on a unit: that unit is excluded and reported".
+
+`decide` follows §4 and ran once as coded. The registration text is not edited. Reviewer ruling (2026-11-18): the
+verdict does not depend on the clause, so no ruling on which clause wins is needed; any later registration that
+reuses the §4 penalty rule must state whether a C0-failed unit is imputed or excluded.
+
 ## Sensitivity (does any reading change the verdict?)
 
-- §4 imputes a failed C0 cell from CF (−10%); §5 says a C0-failed unit "is excluded and reported". The code follows
-  §4. Excluding all four invalid-swap tasks instead: wins 26, losses 16 (26 < 32), worst task still −18.6%. Keep still
-  fails.
+- §5 reading, excluding all four invalid-swap tasks (three C0, one CF): wins 26, losses 16 (26 < 32), worst task
+  still −18.6%. Keep still fails.
 - Treating the CF invalid-swap as an environment event rather than a CF failure: the wins/losses and worst-task checks
   still fail.
 
