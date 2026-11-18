@@ -2,7 +2,7 @@
  "label": "fresh_descriptive_v1_hf_check",
  "status": "complete, committed before any Hugging Face download",
  "registration": "docs/research/fresh_descriptive_v1_registration_DRAFT.md \u00a71.2, A9",
- "who": "Claude agent session local_dcf81214 (Opus 5.5), with the owner's approval of the registration ('Yes, approve', 2026-11-18)",
+ "who": "the ML session: the Claude Code session that wrote this registration and tools/research/fresh_catalogue.py (model Claude Opus 5.5, claude-opus-5-5), with the owner's approval of the registration ('Yes, approve', 2026-11-18)",
  "method": "card text only: the cached README of the pinned revision (catalogue_raw/hf_details, rev sha below); no data file, data value or model output was read. Removal only; a removed entry is never re-added. 'keep_flag' = kept, with a question for the reviewer's catalogue ruling.",
  "catalogue_sha256": "5653a9a0acc1518ff553e47fe13af5be1fe3809d0d4286923e51bab62753f680",
  "verdicts": [
@@ -14,7 +14,8 @@
    "target_how": "cue: Target: entrepreneur_readiness ",
    "rows": 210,
    "verdict": "remove",
-   "reason": "card: 'Synthetic dataset' (fresh_source_v1 \u00a73: simulations/synthetic excluded)"
+   "reason": "card: 'Synthetic dataset' (fresh_source_v1 \u00a73: simulations/synthetic excluded)",
+   "final": "remove"
   },
   {
    "id": "LHUThacSi/synthetic_dropout_dataset_vietnam_100k_final_lhu",
@@ -24,7 +25,8 @@
    "target_how": "column first: - Dropout: Target label (1 = high dropout risk, 0 = low risk)",
    "rows": 100000,
    "verdict": "remove",
-   "reason": "card: 'synthetically generated dataset' (\u00a73 synthetic)"
+   "reason": "card: 'synthetically generated dataset' (\u00a73 synthetic)",
+   "final": "remove"
   },
   {
    "id": "Mahammad42/miami-housing-cleaned",
@@ -34,7 +36,8 @@
    "target_how": "cue: Target variable: Price ",
    "rows": 5105,
    "verdict": "remove",
-   "reason": "card lists Price_Per_SqFt = Price / Size as a column: the target is computable from two features (leakage); also a cleaned repackage of Denisijcu/miami_real_estate_data.csv (\u00a73 derived sibling)"
+   "reason": "card lists Price_Per_SqFt = Price / Size as a column: the target is computable from two features (leakage); also a cleaned repackage of Denisijcu/miami_real_estate_data.csv (\u00a73 derived sibling)",
+   "final": "remove"
   },
   {
    "id": "bosaj/stroke-prediction-dataset",
@@ -44,7 +47,8 @@
    "target_how": "table role: | stroke | int64 | 0 (No), 1 (Event) | Target variable: Cerebrovascular incident occurrence |",
    "rows": 5110,
    "verdict": "keep",
-   "reason": "card names `stroke` as the target variable; possible re-upload of a known table is left to the \u00a74 copy audit at download"
+   "reason": "card names `stroke` as the target variable; possible re-upload of a known table is left to the \u00a74 copy audit at download",
+   "final": "keep"
   },
   {
    "id": "foundry-ml/diffusion_v1-4",
@@ -54,7 +58,8 @@
    "target_how": "table role: | E_regression_shift | target | DFT-calculated solute migration barrier, given rel | eV |",
    "rows": 408,
    "verdict": "keep",
-   "reason": "card Fields table gives E_regression_shift role 'target'; DOI 10.18126/uppe-p8p1"
+   "reason": "card Fields table gives E_regression_shift role 'target'; DOI 10.18126/uppe-p8p1",
+   "final": "keep"
   },
   {
    "id": "foundry-ml/double_perovskite_bandgap_v1-1",
@@ -64,7 +69,8 @@
    "target_how": "table role: | gap gllbsc | target | DFT-calculated bandgap | eV |",
    "rows": 1306,
    "verdict": "keep",
-   "reason": "card Fields table gives 'gap gllbsc' role 'target'; DOI 10.18126/lss6-o5x4"
+   "reason": "card Fields table gives 'gap gllbsc' role 'target'; DOI 10.18126/lss6-o5x4",
+   "final": "keep"
   },
   {
    "id": "foundry-ml/heusler_magnetization_v1-1",
@@ -74,7 +80,8 @@
    "target_how": "table role: | mu_b saturation | target | Saturation magnetization | emu/cc |",
    "rows": 1153,
    "verdict": "keep_flag",
-   "reason": "card Fields table gives 'mu_b saturation' role 'target'. FLAG for the reviewer: the card also lists inputs mu_b (moment) and latt const; saturation magnetization is physically about moment / cell volume, so the target may be near-deterministic from two inputs (BMI-type). Not removed by the human check; the reviewer rules"
+   "reason": "card Fields table gives 'mu_b saturation' role 'target'. FLAG for the reviewer: the card also lists inputs mu_b (moment) and latt const; saturation magnetization is physically about moment / cell volume, so the target may be near-deterministic from two inputs (BMI-type). Not removed by the human check; the reviewer rules",
+   "final": "remove (reviewer re-reading)"
   },
   {
    "id": "geethanjali-cv/stock-technical-indicators",
@@ -84,7 +91,8 @@
    "target_how": "structured",
    "rows": 500,
    "verdict": "remove",
-   "reason": "card: 'Historical technical indicators' (RSI, SMA_20, EMA_50, MACD) for directional stock movement: an ordered price series (\u00a73 time-series exclusion)"
+   "reason": "card: 'Historical technical indicators' (RSI, SMA_20, EMA_50, MACD) for directional stock movement: an ordered price series (\u00a73 time-series exclusion)",
+   "final": "remove"
   },
   {
    "id": "juliensimon/cassini-saturn-observations",
@@ -94,7 +102,8 @@
    "target_how": "structured",
    "rows": 63022,
    "verdict": "remove",
-   "reason": "card: an observation schedule ordered by start_time_utc 2004-2017 (\u00a73 time series); `target` is the observed body with 46 values (> 30 classes, v2 class rule) and is restated in the free-text title/description columns"
+   "reason": "card: an observation schedule ordered by start_time_utc 2004-2017 (\u00a73 time series); `target` is the observed body with 46 values (> 30 classes, v2 class rule) and is restated in the free-text title/description columns",
+   "final": "remove"
   },
   {
    "id": "juliensimon/mars-chemcam-compositions",
@@ -104,7 +113,8 @@
    "target_how": "structured",
    "rows": 30458,
    "verdict": "remove",
-   "reason": "card does not name a prediction target: `target` is 'Named target on the Martian surface' (4,184 rock names), an identifier, not a stated prediction goal (A9/(b): the target must be the one the source names)"
+   "reason": "card does not name a prediction target: `target` is 'Named target on the Martian surface' (4,184 rock names), an identifier, not a stated prediction goal (A9/(b): the target must be the one the source names)",
+   "final": "remove"
   },
   {
    "id": "kasunUdayanga/Tea_Yield_Prediction",
@@ -114,7 +124,8 @@
    "target_how": "table role: | Yield_kg_per_hectare | float64 | 300-7000 kg/ha | Target variable |",
    "rows": 53264,
    "verdict": "remove",
-   "reason": "card: 'A synthetic dataset ... simulates real-world conditions' (\u00a73 synthetic)"
+   "reason": "card: 'A synthetic dataset ... simulates real-world conditions' (\u00a73 synthetic)",
+   "final": "remove"
   },
   {
    "id": "mdulcer10/landmine-detection",
@@ -124,7 +135,8 @@
    "target_how": "table key: | Target | mines_outcome (binary: 0 = no mines, 1 = mines found) |",
    "rows": 26761,
    "verdict": "keep",
-   "reason": "card names `mines_outcome` as the target variable; real demining labels, paper arXiv 2311.03115"
+   "reason": "card names `mines_outcome` as the target variable; real demining labels, paper arXiv 2311.03115",
+   "final": "keep"
   },
   {
    "id": "sarimahsan101/hpc-dataset",
@@ -134,7 +146,8 @@
    "target_how": "cue: Target Variable: label ",
    "rows": 100000,
    "verdict": "remove",
-   "reason": "card: consecutive 200 ms windows with timestamp, change-from-previous-window and rolling 5-window features (\u00a73 time-series exclusion)"
+   "reason": "card: consecutive 200 ms windows with timestamp, change-from-previous-window and rolling 5-window features (\u00a73 time-series exclusion)",
+   "final": "remove"
   },
   {
    "id": "tarekmasryo/cancer-risk-factors-data",
@@ -144,12 +157,38 @@
    "target_how": "cue: target: Cancer_Type ",
    "rows": 2000,
    "verdict": "keep",
-   "reason": "card names `Cancer_Type` as the primary target (multiclass)"
+   "reason": "card names `Cancer_Type` as the primary target (multiclass)",
+   "final": "keep"
   }
  ],
  "counts": {
   "keep": 5,
   "keep_flag": 1,
   "remove": 8
+ },
+ "erratum": "2026-11-18, follow-up to c3e6b5c (not rewritten): c3e6b5c's 'who' named session local_dcf81214, which is not the session that did the check. The check was done by the ML session, as now stated. The reviewer session (local_a8cc9353, 'Explain how Vixana works vs AutoGluon') did not take part in the check; after it, on 2026-11-18, it independently re-read the cards of the six kept entries (text only, removal only), with the result in reviewer_rereading.",
+ "reviewer_rereading": {
+  "date": "2026-11-18",
+  "method": "cached cards of the six kept entries, text only, removal only, no data read",
+  "removed": {
+   "foundry-ml/heusler_magnetization_v1-1": "target 'mu_b saturation' (emu/cc) is a volume magnetization; inputs mu_b (moment per formula unit), latt const and tetragonality make it a near-deterministic function of three inputs (the miami-housing rule)"
+  },
+  "kept": [
+   "bosaj/stroke-prediction-dataset",
+   "foundry-ml/diffusion_v1-4",
+   "foundry-ml/double_perovskite_bandgap_v1-1",
+   "mdulcer10/landmine-detection",
+   "tarekmasryo/cancer-risk-factors-data"
+  ],
+  "notes": [
+   "foundry-ml is the donor of diffusion and perovskite (and heusler): one table per author or donor, so the draw takes at most ONE of diffusion/perovskite. Hugging Face supplies at most 4 tables (stroke, one foundry-ml, landmine, cancer-risk) and at most ONE regression table.",
+   "stroke-prediction is the well-known 5,110-row Kaggle stroke table re-uploaded; the \u00a74 OpenML name/shape audit is allowed to drop it, and its result is reported.",
+   "landmine-detection carries latitude/longitude features: random folds leak spatially. Not excluded by the registered rules; listed in the limitations as spatial dependence and never claimed as iid.",
+   "cancer-risk-factors has engineered Overall_Risk_Score/Risk_Level fields and is not labelled synthetic ('clean, standardized', no-annotation): kept by the card-text rule; possible synthetic origin noted in the limitations."
+  ]
+ },
+ "counts_final": {
+  "keep": 5,
+  "remove": 9
  }
 }
