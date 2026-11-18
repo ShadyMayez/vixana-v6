@@ -152,6 +152,9 @@ def data_rules(df: pd.DataFrame, target: str) -> tuple[dict | None, str | None]:
     from tools.research.fresh_catalogue import MOLECULE_COL
     if target not in df.columns:
         return None, f"target column {target!r} not in the file"
+    dup = df.columns[df.columns.duplicated()].tolist()
+    if dup:
+        return None, f"duplicate column names in the file {dup[:5]}"
     n, p = len(df), df.shape[1] - 1
     st = stratum(n)
     if st is None:
@@ -311,7 +314,10 @@ def draw() -> None:
         if donor_hit:
             skip(f"one table per author/donor: {donor_hit[0]} already drawn ({donors[donor_hit[0]]})")
             continue
-        info, why = data_rules(df, target)
+        try:
+            info, why = data_rules(df, target)
+        except Exception as exc:  # noqa: BLE001  (an unreadable table is skipped and recorded, never repaired)
+            info, why = None, f"data rules could not be evaluated: {type(exc).__name__}: {str(exc)[:200]}"
         if why:
             skip(why)
             continue
