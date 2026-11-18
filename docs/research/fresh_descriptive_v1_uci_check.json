@@ -1,0 +1,459 @@
+{
+ "label": "fresh_descriptive_v1_uci_check",
+ "status": "complete, committed before any download",
+ "who": "the ML session (Claude Opus 5.5), reviewer's request 2026-11-18",
+ "method": "text only: the cached UCI API detail (abstract, additional_info summary and variable_info, characteristics) of each entry; no data value or model output read; removal only, never re-added",
+ "scope": "the 52 eligible UCI entries never used by Vixana (by did/name; this covers both readings of the audit scope, which the reviewer is ruling on). The other 85 are already excluded as used by Vixana.",
+ "catalogue_sha256": "5653a9a0acc1518ff553e47fe13af5be1fe3809d0d4286923e51bab62753f680",
+ "verdicts": [
+  {
+   "id": "9",
+   "name": "Auto MPG",
+   "rows": 398,
+   "target": "mpg",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "10",
+   "name": "Automobile",
+   "rows": 205,
+   "target": "symboling",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "14",
+   "name": "Breast Cancer",
+   "rows": 286,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "16",
+   "name": "Breast Cancer Wisconsin (Prognostic)",
+   "rows": 198,
+   "target": "Outcome",
+   "verdict": "keep",
+   "reason": "keep; note: same donor (Wolberg) as 17 \u2014 one per donor at the draw; 'Time' is recurrence or disease-free time, informative but not a definition of the target"
+  },
+  {
+   "id": "17",
+   "name": "Breast Cancer Wisconsin (Diagnostic)",
+   "rows": 569,
+   "target": "Diagnosis",
+   "verdict": "keep",
+   "reason": "keep; same donor as 16"
+  },
+  {
+   "id": "19",
+   "name": "Car Evaluation",
+   "rows": 1728,
+   "target": "class",
+   "verdict": "remove",
+   "reason": "rule-generated: 'derived from a simple hierarchical decision model' (DEX); every attribute combination enumerated, the target a deterministic function of the inputs"
+  },
+  {
+   "id": "20",
+   "name": "Census Income",
+   "rows": 48842,
+   "target": "income",
+   "verdict": "remove",
+   "reason": "copy of a table used by Vixana: the card says 'Also known as Adult dataset' (adult is in the used list)"
+  },
+  {
+   "id": "39",
+   "name": "Ecoli",
+   "rows": 336,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "42",
+   "name": "Glass Identification",
+   "rows": 214,
+   "target": "Type_of_glass",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "45",
+   "name": "Heart Disease",
+   "rows": 303,
+   "target": "num",
+   "verdict": "keep",
+   "reason": "keep; sibling of 145 (Statlog Heart is 'similar ... in a slightly different form'): only the earlier in draw order enters"
+  },
+  {
+   "id": "46",
+   "name": "Hepatitis",
+   "rows": 155,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "52",
+   "name": "Ionosphere",
+   "rows": 351,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "60",
+   "name": "Liver Disorders",
+   "rows": 345,
+   "target": "drinks",
+   "verdict": "keep",
+   "reason": "keep; target  (the card warns that  is not a target; it is not one here)"
+  },
+  {
+   "id": "78",
+   "name": "Page Blocks Classification",
+   "rows": 5473,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep; note: 5,473 blocks from 54 documents (group dependence across folds; limitation)"
+  },
+  {
+   "id": "80",
+   "name": "Optical Recognition of Handwritten Digits",
+   "rows": 5620,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep; note: this is the optdigits table, which Vixana used (OpenML 28); the card text does not say so, so the \u00a74 shape/name audit must drop it \u2014 report whether it does"
+  },
+  {
+   "id": "81",
+   "name": "Pen-Based Recognition of Handwritten Digits",
+   "rows": 10992,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep; note: this is the pendigits table (used by name); the \u00a74 audit must drop it \u2014 report"
+  },
+  {
+   "id": "87",
+   "name": "Servo",
+   "rows": 167,
+   "target": "class",
+   "verdict": "remove",
+   "reason": "\u00a73 simulation: 'Data was from a simulation of a servo system'"
+  },
+  {
+   "id": "95",
+   "name": "SPECT Heart",
+   "rows": 267,
+   "target": "OVERALL_DIAGNOSIS",
+   "verdict": "keep",
+   "reason": "keep; sibling of 96 (same SPECT patients, binary vs continuous features): only the earlier in draw order enters (\u00a73 siblings)"
+  },
+  {
+   "id": "96",
+   "name": "SPECTF Heart",
+   "rows": 267,
+   "target": "diagnosis",
+   "verdict": "keep",
+   "reason": "keep; sibling of 95"
+  },
+  {
+   "id": "105",
+   "name": "Congressional Voting Records",
+   "rows": 435,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "145",
+   "name": "Statlog (Heart)",
+   "rows": 270,
+   "target": "heart-disease",
+   "verdict": "keep",
+   "reason": "keep; sibling of 45"
+  },
+  {
+   "id": "151",
+   "name": "Connectionist Bench (Sonar, Mines vs. Rocks)",
+   "rows": 208,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "161",
+   "name": "Mammographic Mass",
+   "rows": 961,
+   "target": "Severity",
+   "verdict": "keep",
+   "reason": "keep; note: BI-RADS assessment is marked 'non-predictive!' by the card but is a radiologist's assessment; not a registered exclusion"
+  },
+  {
+   "id": "172",
+   "name": "Ozone Level Detection",
+   "rows": 2536,
+   "target": "Class",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); daily ozone readings 1998-2004"
+  },
+  {
+   "id": "212",
+   "name": "Vertebral Column",
+   "rows": 310,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep; note: this is vertebra-column (OpenML 1523, used in cpu_screen_v1); the \u00a74 audit must drop it \u2014 report"
+  },
+  {
+   "id": "244",
+   "name": "Fertility",
+   "rows": 100,
+   "target": "diagnosis",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "270",
+   "name": "Gas Sensor Array Drift at Different Concentrations",
+   "rows": 13910,
+   "target": "class",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); each measurement is a sensor time series, collected over months (drift)"
+  },
+  {
+   "id": "277",
+   "name": "Thoracic Surgery Data",
+   "rows": 470,
+   "target": "Risk1Yr",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "294",
+   "name": "Combined Cycle Power Plant",
+   "rows": 9568,
+   "target": "PE",
+   "verdict": "keep",
+   "reason": "keep; note: hourly averages from one plant over 2006-2011, but no date column and no registered time-series match (regex (a) does not match 'hourly'); rule (b) is checked at download"
+  },
+  {
+   "id": "300",
+   "name": "Tennis Major Tournament Match Statistics",
+   "rows": 127,
+   "target": "Result",
+   "verdict": "remove",
+   "reason": "not one data file ('a collection of 8 files', \u00a73) and leakage: Result is defined from the final-score columns FNL.1 > FNL.2"
+  },
+  {
+   "id": "312",
+   "name": "Dow Jones Index",
+   "rows": 750,
+   "target": "percent_change_next_weeks_price",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); weekly stock records; target is next week's price change"
+  },
+  {
+   "id": "329",
+   "name": "Diabetic Retinopathy Debrecen",
+   "rows": 1151,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "368",
+   "name": "Facebook Metrics",
+   "rows": 500,
+   "target": "Total Interactions",
+   "verdict": "remove",
+   "reason": "leakage: target Total Interactions is computed from the post-impact features in the table (comments, likes, shares; '12 features for evaluating post impact')"
+  },
+  {
+   "id": "380",
+   "name": "YouTube Spam Collection",
+   "rows": 1956,
+   "target": "CLASS",
+   "verdict": "remove",
+   "reason": "not one data file ('one CSV file per dataset', five datasets, \u00a73); raw comment text with a date column, chronological order kept"
+  },
+  {
+   "id": "419",
+   "name": "Autistic Spectrum Disorder Screening Data for Children",
+   "rows": 292,
+   "target": "class",
+   "verdict": "keep",
+   "reason": "keep; note: the Autism Screening Adult sibling is already excluded (used by Vixana)"
+  },
+  {
+   "id": "445",
+   "name": "Absenteeism at work",
+   "rows": 740,
+   "target": "Absenteeism time in hours",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); records July 2007-July 2010, repeated individuals (ID)"
+  },
+  {
+   "id": "451",
+   "name": "Breast Cancer Coimbra",
+   "rows": 116,
+   "target": "Classification",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "468",
+   "name": "Online Shoppers Purchasing Intention Dataset",
+   "rows": 12330,
+   "target": "Revenue",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "519",
+   "name": "Heart Failure Clinical Records",
+   "rows": 299,
+   "target": "death_event",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "544",
+   "name": "Estimation of Obesity Levels Based On Eating Habits and Physical Condition",
+   "rows": 2111,
+   "target": "NObeyesdad",
+   "verdict": "remove",
+   "reason": "\u00a73 synthetic: '77% of the data was generated synthetically using the Weka tool and the SMOTE filter'"
+  },
+  {
+   "id": "545",
+   "name": "Rice (Cammeo and Osmancik)",
+   "rows": 3810,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep; see 602"
+  },
+  {
+   "id": "571",
+   "name": "HCV data",
+   "rows": 615,
+   "target": "Category",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "582",
+   "name": "Student Performance on an Entrance Examination",
+   "rows": 666,
+   "target": "Performance",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "597",
+   "name": "Productivity Prediction of Garment Employees",
+   "rows": 1197,
+   "target": "actual_productivity",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); daily team records with a date column"
+  },
+  {
+   "id": "602",
+   "name": "Dry Bean",
+   "rows": 13611,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep; donor family Koklu (Dry Bean, Rice, Raisin): one per donor at the draw if UCI records the same donor"
+  },
+  {
+   "id": "759",
+   "name": "Glioma Grading Clinical and Mutation Features",
+   "rows": 839,
+   "target": "Grade",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "763",
+   "name": "Land Mines",
+   "rows": 338,
+   "target": "M",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "850",
+   "name": "Raisin",
+   "rows": 900,
+   "target": "Class",
+   "verdict": "keep",
+   "reason": "keep; see 602"
+  },
+  {
+   "id": "851",
+   "name": "Steel Industry Energy Consumption",
+   "rows": 35040,
+   "target": "Load_Type",
+   "verdict": "remove",
+   "reason": "\u00a73 time series: one plant's consecutive 15-minute readings over a year (35,040 = 365 x 96 rows; 'Number of Seconds from midnight', day-of-week); also the registered target Load_Type is classification, so it is NOT a regression candidate (corrects the earlier tally)"
+  },
+  {
+   "id": "864",
+   "name": "Room Occupancy Estimation",
+   "rows": 10129,
+   "target": "Room_Occupancy_Count",
+   "verdict": "remove",
+   "reason": "\u00a73 time-series exclusion (a): UCI lists the characteristic 'Time-Series' (the build applied the regex to the area field only, so it slipped through); 30 s sensor readings with Date/Time columns"
+  },
+  {
+   "id": "915",
+   "name": "Differentiated Thyroid Cancer Recurrence",
+   "rows": 383,
+   "target": "Recurred",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  },
+  {
+   "id": "936",
+   "name": "National Poll on Healthy Aging (NPHA)",
+   "rows": 714,
+   "target": "Number_of_Doctors_Visited",
+   "verdict": "keep",
+   "reason": "keep: no registered exclusion found in the text"
+  }
+ ],
+ "reviewer_named_already_used": [
+  "Bike Sharing",
+  "Beijing PM2.5",
+  "Metro Interstate Traffic Volume",
+  "Appliances Energy Prediction",
+  "Occupancy Detection",
+  "EEG Eye State",
+  "Algerian Forest Fires",
+  "Waveform Database Generator (Version 1)",
+  "MONK's Problems",
+  "Balance Scale",
+  "Tic-Tac-Toe Endgame",
+  "Connect-4",
+  "Chess (King-Rook vs. King)",
+  "Nursery",
+  "Hayes-Roth",
+  "Secondary Mushroom",
+  "Letter Recognition",
+  "Mice Protein Expression",
+  "Credit Approval",
+  "Statlog (Australian Credit Approval)",
+  "Japanese Credit Screening",
+  "Image Segmentation",
+  "Statlog (Image Segmentation)",
+  "Adult",
+  "Musk (Version 1)",
+  "Musk (Version 2)",
+  "Autism Screening Adult"
+ ],
+ "counts": {
+  "keep": 38,
+  "remove": 14
+ }
+}
