@@ -199,3 +199,38 @@ counts, failures and wall times.
   wall and the 6 GiB cap) with a 60 s budget;
 - this shows the harness accepts the 1 h wall and caps;
 - kind `pilot1h` in the driver.
+
+## 10. 60 s result and its review (2026-11-19; written after the pass completed)
+
+**Run.** 720/720 cells, gate CONTINUE, 0 runner faults, 0 machine-limited. Analysis: `docs/research/analysis/v2_analysis.py`
+unchanged at B = 60 (`docs/research/analysis/v2_budget/`, c466713). The same code at 300 s reproduces v2 (G-final vs
+AutoGluon best 25/3/1, +3.91%); that control goes in the reproducibility appendix.
+
+**Registered result (the headline).** At 60 s the registered v2 beat rule is not met by either engine.
+- G-final vs AutoGluon best: 17/12/1, median +0.43%, Wilcoxon p 0.27 (not distinguishable from zero). Strata S and
+  M pass; L fails (4/6, −7.1%).
+- "Beats" is arm-level. Both engines fail the time rule: G-final 20/90 cells over 1.2 × 60 s (17 of them L cells, 3 M);
+  V5.7.1 21/90 (14 L, 7 M). So pairs that pass every stratum (G-final vs AutoGluon extreme: S 6/3, M 8/2, L 5/2,
+  p 0.022) are blocked by the time rule.
+- AutoGluon extreme failed 33/90 cells, so that pair has 27 tasks (25 for V5.7.1).
+- In each AutoGluon-best pair, 8 tasks are decided by the 10% failure penalty.
+- Overhead (preparation, CV, screening, ensembling, lane start) is *consistent with* the overruns; it is not a
+  measured cause, because there is no per-phase timing at 60 s.
+- Both engines were designed and developed at 300 s; no 60 s tuning was done.
+
+**Predictions.** (1) held: the GPU lane is mostly skipped, so G-final is close to V5.7.1. (2) held: AutoGluon
+extreme did not complete 33/90 cells, and Vixana failed its own time rule. (3) is a quantity: the margin against
+AutoGluon best fell from +3.91% (300 s) to +0.43% (60 s).
+
+**Sensitivity row (reviewer ruling (a)).** One labelled row may sit in the main text directly under the registered
+row, never in the abstract, the introduction's claims or the conclusion.
+- Label: "post hoc, not registered; chosen after the results were seen; Vixana time-rule failures scored by their
+  real score; no time rule for any system".
+- Values: G-final vs AutoGluon best 20/9/1, +1.01%; vs the others +1.98% (MLJAR) to +9.09% (AutoGluon extreme).
+  V5.7.1 vs AutoGluon best 19/10/1, +0.74%.
+- The same table prints the comparator walls over 1.2 B (v2 has no time rule for them): MLJAR 40%, AutoGluon
+  GPU 30%, AutoGluon CPU 10%, H2O 10%, FLAML 0%, LightAutoML 0%.
+- Never in the same sentence as the registered result, and never used to soften it.
+
+**Limitations.** 60 s and 1 h are on the v2 tables only, with 1 h on 10 tables, fold 0. There is no generalisation
+to other budgets. No product change follows from this; a budget-adaptive fix would be a later registered item.
