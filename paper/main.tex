@@ -479,7 +479,8 @@ MLJAR                            & 0  & 0 & 321 & 351 & 521 \\
 
 \paragraph{Second check.} A separate review session (an AI assistant working apart from the one that ran the
 analysis, not a human reviewer) recomputed all twelve pairs from the per-cell receipts and matched every win--loss
-count, median and $p$ value of the registered script.
+count, median and $p$ value of the registered script. It did the same for the 60\,s runs below (wins, losses, ties,
+medians and penalty counts match in all 48 pair and stratum comparisons; $p$ values agree to two decimals).
 
 \subsection{Budget sensitivity}
 \label{sec:budget-sens}
@@ -494,7 +495,7 @@ reproduces Table~\ref{tab:main} exactly.
 $+0.43\%$, $p=0.27$, which is not distinguishable from zero. Strata S and M pass and L fails (4/6, $-7.1\%$). The beat
 rule is per system, and both configurations fail the time rule: 20 of \gfinal{}'s 90 runs and 21 of \cpu{}'s took
 longer than $1.2B=72$\,s (17 and 14 of them on L tables). Pairs that pass every stratum, such as \gfinal{} against
-AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.022$), are therefore not counted as beats. That pair is not a clean win
+AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.02$), are therefore not counted as beats. That pair is not a clean win
 either: AutoGluon extreme failed 33 of its 90 runs at 60\,s, the pair has 27 tables, and 11 of the 27 are decided by
 the 10\% failure penalty. In each pair against AutoGluon best, 8 of 30 tables are decided by the penalty.
 
@@ -503,8 +504,8 @@ overruns are consistent with fixed costs that do not shrink with the budget (pre
 screening, ensemble selection, starting the GPU lane), but per-phase timing was not recorded at 60\,s, so this is not
 a measured cause. We predicted before the run that the GPU lane's guard would skip the foundation model on most tables
 at 60\,s; it did not. The frozen guard shrinks the context instead of skipping the lane, and the foundation model
-returned a member in 78 of \gfinal{}'s 90 runs (39 with the full context, 39 with a reduced one); in the other 12 it
-stopped at its deadline. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to $+0.43\%$ at 60\,s.
+returned a member in 78 of \gfinal{}'s 90 runs (39 with the full context, 39 with a reduced one, down to 500 rows). The
+other 12 runs are all folds of four tables, where the lane hit its deadline and returned nothing. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to $+0.43\%$ at 60\,s.
 
 \begin{table}[t]
 \centering
