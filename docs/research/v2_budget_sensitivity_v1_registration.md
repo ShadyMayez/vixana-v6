@@ -228,8 +228,9 @@ row, never in the abstract, the introduction's claims or the conclusion.
   real score; no time rule for any system".
 - Values: G-final vs AutoGluon best 20/9/1, +1.01%; vs the others +1.98% (MLJAR) to +9.09% (AutoGluon extreme).
   V5.7.1 vs AutoGluon best 19/10/1, +0.74%.
-- The same table prints the comparator walls over 1.2 B (v2 has no time rule for them): MLJAR 40%, AutoGluon
-  GPU 30%, AutoGluon CPU 10%, H2O 10%, FLAML 0%, LightAutoML 0%.
+- The same table prints the comparator walls over 1.2 B (v2 has no time rule for them): MLJAR 37/90, AutoGluon
+  GPU 27/90, AutoGluon CPU 10/90, H2O 7/90, LightAutoML 3/90, FLAML 2/90 (correction: the earlier message gave
+  rounded shares and wrote 0% for FLAML and LightAutoML).
 - Never in the same sentence as the registered result, and never used to soften it.
 
 **Limitations.** 60 s and 1 h are on the v2 tables only, with 1 h on 10 tables, fold 0. There is no generalisation

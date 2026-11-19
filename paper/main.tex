@@ -481,6 +481,55 @@ MLJAR                            & 0  & 0 & 321 & 351 & 521 \\
 analysis, not a human reviewer) recomputed all twelve pairs from the per-cell receipts and matched every win--loss
 count, median and $p$ value of the registered script.
 
+\subsection{Budget sensitivity}
+\label{sec:budget-sens}
+
+On the v2 tables, after their first read, the same harness, engines, options, folds, seeds and memory caps were run
+again with only the budget changed (registered before any cell; Section~\ref{sec:repro}). 60\,s is the full set: 8
+systems, 30 tables, 3 folds, 720 runs. The registered analysis script ran unchanged with $B=60$; at $B=300$ it
+reproduces Table~\ref{tab:main} exactly.
+
+\paragraph{Registered result.} At 60\,s the registered beat rule is not met by either Vixana configuration
+(Table~\ref{tab:budget60}). \gfinal{} against AutoGluon best won 17, lost 12 and tied 1 of 30 tables, median
+$+0.43\%$, $p=0.27$, which is not distinguishable from zero. Strata S and M pass and L fails (4/6, $-7.1\%$). The beat
+rule is per system, and both configurations fail the time rule: 20 of \gfinal{}'s 90 runs and 21 of \cpu{}'s took
+longer than $1.2B=72$\,s (17 and 14 of them on L tables). Pairs that pass every stratum, such as \gfinal{} against
+AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.022$), are therefore not counted as beats. AutoGluon extreme failed 33 of
+its 90 runs at 60\,s, so that pair has 27 tables. In each pair against AutoGluon best, 8 tables are decided by the
+10\% failure penalty.
+
+\paragraph{Reading.} Both configurations were designed and developed at 300\,s, and no 60\,s tuning was done. The
+overruns are consistent with fixed costs that do not shrink with the budget (preparation, cross-validation,
+screening, ensemble selection, starting the GPU lane), but per-phase timing was not recorded at 60\,s, so this is not
+a measured cause. As predicted before the run, the GPU lane's guard skips the foundation model on almost every table
+at 60\,s, so \gfinal{} behaves close to \cpu{}. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to
+$+0.43\%$ at 60\,s.
+
+\begin{table}[t]
+\centering
+\caption{60\,s budget on the 30 v2 tables (wins/losses/ties, median relative difference; positive favours Vixana).
+The registered rows are the result. The row marked post hoc was chosen after the results were seen and is not
+registered: Vixana's runs over $1.2B$ keep their real score, and no system has a time rule. The last column gives each
+comparator's runs over $1.2B$ out of 90 (v2 has no time rule for comparators); Vixana's own are 20 (\gfinal{}) and 21
+(\cpu{}).}
+\label{tab:budget60}
+\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Comparator & \gfinal{} (registered) & \gfinal{} (post hoc, not registered) & Over $1.2B$ \\
+\midrule
+AutoGluon best      & 17/12/1, $+0.43\%$ & 20/9/1, $+1.01\%$ & 10 \\
+AutoGluon extreme   & 19/7/1, $+5.62\%$  & 24/5/1, $+9.09\%$ & 27 \\
+FLAML               & 18/11/1, $+4.10\%$ & 22/7/1, $+4.57\%$ & 2 \\
+H2O AutoML          & 21/9/0, $+4.15\%$  & 27/3/0, $+7.38\%$ & 7 \\
+LightAutoML         & 19/10/1, $+0.55\%$ & 24/5/1, $+6.44\%$ & 3 \\
+MLJAR               & 17/12/1, $+0.29\%$ & 21/8/1, $+1.98\%$ & 37 \\
+\midrule
+\multicolumn{4}{@{}l}{\cpu{} against AutoGluon best: registered 14/15/1, $-0.14\%$; post hoc, not registered 19/10/1, $+0.74\%$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}
 \label{sec:related}
@@ -645,7 +694,9 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         drawn table was among it was not checked, which could favour AutoGluon and never Vixana (registered wording).
         Whether a drawn table, or one like it, informed the foundation models' pretraining is also unknown; this could
         favour any system that uses them, including Vixana's GPU configuration.
-  \item \textbf{One benchmark.} One benchmark, one machine and one budget (300\,s).
+  \item \textbf{One benchmark.} One benchmark and one machine. The main result is at 300\,s; 60\,s ran on the same 30
+        tables and 1\,h on a fixed subset of 10 tables, fold 0, so nothing generalises to other budgets. At 60\,s the
+        beat rule is not met (Section~\ref{sec:budget-sens}).
   \item \textbf{Memory and time.} Every system ran under the same memory caps (6\,GiB for S and M, 8\,GiB for L). The
         frozen GPU configuration has no memory guard for the CPU learners and exceeded 8\,GiB on one L multiclass
         table. The CPU configuration's time overrun is 1.3\,s, on one table.
