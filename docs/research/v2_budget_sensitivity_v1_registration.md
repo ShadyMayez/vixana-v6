@@ -212,13 +212,18 @@ AutoGluon best 25/3/1, +3.91%); that control goes in the reproducibility appendi
 - "Beats" is arm-level. Both engines fail the time rule: G-final 20/90 cells over 1.2 × 60 s (17 of them L cells, 3 M);
   V5.7.1 21/90 (14 L, 7 M). So pairs that pass every stratum (G-final vs AutoGluon extreme: S 6/3, M 8/2, L 5/2,
   p 0.022) are blocked by the time rule.
-- AutoGluon extreme failed 33/90 cells, so that pair has 27 tasks (25 for V5.7.1).
+- AutoGluon extreme failed 33/90 cells, so that pair has 27 tasks (25 for V5.7.1): on 42821, 46026 and 47287 every
+  fold had no completed run from either side. 11 of the 27 tasks are decided by the failure penalty.
 - In each AutoGluon-best pair, 8 tasks are decided by the 10% failure penalty.
 - Overhead (preparation, CV, screening, ensembling, lane start) is *consistent with* the overruns; it is not a
   measured cause, because there is no per-phase timing at 60 s.
 - Both engines were designed and developed at 300 s; no 60 s tuning was done.
 
-**Predictions.** (1) held: the GPU lane is mostly skipped, so G-final is close to V5.7.1. (2) held: AutoGluon
+**Predictions.** (1) did NOT hold (corrected 2026-11-19 after the reviewer asked for the count). The frozen guard
+(`lane_guard: "rows"`) shrinks the context instead of skipping the lane. Per the 90 G-final receipts, the lane
+returned a member in 78 runs (39 at the full 8,000-row context, 39 reduced, down to 500 rows); in 12 it produced no
+member (6 deadline timeouts, 6 stopped at the deadline). The §5 projection assumed a skip. The earlier claim "G-final
+is close to V5.7.1" is withdrawn; against AutoGluon best they are 17/12/1 and 14/15/1. (2) held: AutoGluon
 extreme did not complete 33/90 cells, and Vixana failed its own time rule. (3) is a quantity: the margin against
 AutoGluon best fell from +3.91% (300 s) to +0.43% (60 s).
 

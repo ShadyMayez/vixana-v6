@@ -494,16 +494,17 @@ reproduces Table~\ref{tab:main} exactly.
 $+0.43\%$, $p=0.27$, which is not distinguishable from zero. Strata S and M pass and L fails (4/6, $-7.1\%$). The beat
 rule is per system, and both configurations fail the time rule: 20 of \gfinal{}'s 90 runs and 21 of \cpu{}'s took
 longer than $1.2B=72$\,s (17 and 14 of them on L tables). Pairs that pass every stratum, such as \gfinal{} against
-AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.022$), are therefore not counted as beats. AutoGluon extreme failed 33 of
-its 90 runs at 60\,s, so that pair has 27 tables. In each pair against AutoGluon best, 8 tables are decided by the
-10\% failure penalty.
+AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.022$), are therefore not counted as beats. That pair is not a clean win
+either: AutoGluon extreme failed 33 of its 90 runs at 60\,s, the pair has 27 tables, and 11 of the 27 are decided by
+the 10\% failure penalty. In each pair against AutoGluon best, 8 of 30 tables are decided by the penalty.
 
 \paragraph{Reading.} Both configurations were designed and developed at 300\,s, and no 60\,s tuning was done. The
 overruns are consistent with fixed costs that do not shrink with the budget (preparation, cross-validation,
 screening, ensemble selection, starting the GPU lane), but per-phase timing was not recorded at 60\,s, so this is not
-a measured cause. As predicted before the run, the GPU lane's guard skips the foundation model on almost every table
-at 60\,s, so \gfinal{} behaves close to \cpu{}. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to
-$+0.43\%$ at 60\,s.
+a measured cause. We predicted before the run that the GPU lane's guard would skip the foundation model on most tables
+at 60\,s; it did not. The frozen guard shrinks the context instead of skipping the lane, and the foundation model
+returned a member in 78 of \gfinal{}'s 90 runs (39 with the full context, 39 with a reduced one); in the other 12 it
+stopped at its deadline. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to $+0.43\%$ at 60\,s.
 
 \begin{table}[t]
 \centering
@@ -511,7 +512,9 @@ $+0.43\%$ at 60\,s.
 The registered rows are the result. The row marked post hoc was chosen after the results were seen and is not
 registered: Vixana's runs over $1.2B$ keep their real score, and no system has a time rule. The last column gives each
 comparator's runs over $1.2B$ out of 90 (v2 has no time rule for comparators); Vixana's own are 20 (\gfinal{}) and 21
-(\cpu{}).}
+(\cpu{}). AutoGluon extreme row: the registered pair has 27 tables because 3 tables had no completed run from either
+system once Vixana's time-rule failures are scored as failures; the post hoc pair has 30. Both still carry AutoGluon
+extreme's 33 failed runs through the 10\% penalty.}
 \label{tab:budget60}
 \small
 \begin{tabular}{@{}lllr@{}}
@@ -695,8 +698,8 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         Whether a drawn table, or one like it, informed the foundation models' pretraining is also unknown; this could
         favour any system that uses them, including Vixana's GPU configuration.
   \item \textbf{One benchmark.} One benchmark and one machine. The main result is at 300\,s; 60\,s ran on the same 30
-        tables and 1\,h on a fixed subset of 10 tables, fold 0, so nothing generalises to other budgets. At 60\,s the
-        beat rule is not met (Section~\ref{sec:budget-sens}).
+        tables, and a 1\,h run on a fixed subset of 10 tables, fold 0, is under way; nothing generalises to other budgets.
+        At 60\,s the beat rule is not met (Section~\ref{sec:budget-sens}).
   \item \textbf{Memory and time.} Every system ran under the same memory caps (6\,GiB for S and M, 8\,GiB for L). The
         frozen GPU configuration has no memory guard for the CPU learners and exceeded 8\,GiB on one L multiclass
         table. The CPU configuration's time overrun is 1.3\,s, on one table.
