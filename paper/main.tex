@@ -868,7 +868,8 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
   \item \textbf{Code identity per cell.} Each cell records the git commit, the source tree hashes and a clean-tree
         check. The budget-sensitivity runs use the evaluation's own code commit, with only a driver file added, so the
         engines and the harness are byte-identical to the 300\,s evaluation. A seal file compares the engine source
-        hashes, library versions and environment dates, and records the one difference (the OS kernel).
+        hashes, library versions and environment dates, and records the one difference (the OS kernel). For the descriptive second set (Section~\ref{sec:ablation}), the seal record was written after the run had
+        started, from the runner's identity record made before the first cell.
   \item \textbf{Receipts, and one defect we found in them.} Each cell writes a receipt: input bundle hash, independent
         score, wall time, peak memory, cgroup out-of-memory record, power state and the stderr tail. Machine-limited
         cells, runner faults and time-rule failures are classified from the receipts by registered rules.

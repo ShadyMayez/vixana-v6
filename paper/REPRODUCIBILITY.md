@@ -14,7 +14,7 @@ times are local (+0200), 2026-11.
 | budget_fill_v1 | 46cedcd 11-17 11:44 (registration, options, runner) | 46cedcd (frozen worktree `.local-worktrees/budget-fill-v1`) | void run 11-17; registered rerun 11-18 03:39 | What did not work |
 | kumo_ft_v1 | 6ed9cc0 11-17 17:56 | 4d28286 (frozen worktree) | 11-17 17:59:58 (training log, first event) | What did not work |
 | fresh_source_v1 | draft only; stop rule not met (91a4ebc) | — | no cells | What did not work |
-| fresh_descriptive_v1 | 838148c 11-18 (registered); A10 9a81dda, owner d8b942c | draw code 895af81, 2861a16, 7d4f815; run branch `research/fd1-runs` 8169ba8 | not started | Evaluation (descriptive) |
+| fresh_descriptive_v1 | 838148c 11-18 (registered); A10 9a81dda, owner d8b942c; ablation arms 949ab91 11-18 13:51 | draw code 895af81, 2861a16, 7d4f815; run branch `research/fd1-runs` 8169ba8; runner identity in `pass_start.jsonl` 11-20 14:23:52; seal record written late, after the run started (registration §14, f140518 11-20 15:19) | 11-20 15:08 | Evaluation (descriptive) |
 | v2_budget_sensitivity_v1 (60 s, 1 h) | 09dd6f2 11-18 + review amendments bdafbf7 | `research/v2-harness-runs` 9acd0ec (driver only, on fb50604); gate 3090ef6; seal 22f8db5, 48bcdf7, 0f39367 | 11-18 14:40 | Evaluation (budget) |
 
 Earlier development experiments (2026-10 and 11-01 to 11-09) are summarised in the paper's development section. Their
