@@ -27,7 +27,7 @@
 \newcommand{\cpu}{V5.7.1}
 \newcommand{\repo}{\url{https://github.com/ShadyMayez/vixana-v6}}
 
-\title{Vixana: Local-First AutoML for Tabular Data on One Laptop}
+\title{Vixana: Budget-Planned Tabular AutoML with a Foundation-Model Lane, and a Registered Evaluation on Held-Out Tables}
 
 \author{
   Shady Mayez\\
@@ -39,19 +39,20 @@
 \maketitle
 
 \begin{abstract}
-We present Vixana, a source-available AutoML system (PolyForm Noncommercial licence) for tabular classification and regression that is designed to run on the
-machine where the data already lives: a laptop with two CPU threads and, optionally, a 4\,GB consumer GPU. Vixana
+We present Vixana, a source-available AutoML system (PolyForm Noncommercial licence) for tabular classification and regression. It is local-first: it is designed to run on the
+machine where the data already lives, a laptop with two CPU threads and, optionally, a 4\,GB consumer GPU. Vixana
 trains a portfolio of gradient-boosted trees, linear models, nearest neighbours and small neural networks under a
 wall-clock budget, bags every candidate on shared cross-validation folds, stacks and selects an ensemble on
 out-of-fold predictions, and calibrates the result. An optional GPU lane runs an open-weight tabular foundation model
 in a separate process on the same folds; its out-of-fold predictions enter the ensemble as one more candidate, so the
 foundation model is judged by the same rule as every other learner. We froze two configurations before evaluation,
-a CPU-only one (\cpu) and a GPU one (\gfinal), and tested them under a pre-registered protocol on 30 OpenML tables that
+a CPU-only one (\cpu) and a GPU one (\gfinal), and tested them under a registered protocol on 30 held-out OpenML tables that
 were never used during development, against AutoGluon~1.6.3 (best and extreme quality), FLAML, H2O AutoML,
 LightAutoML and MLJAR at a 300\,s budget on one laptop. \gfinal{} won 25, lost 3 and tied 1 of 29 scored tables
 against AutoGluon best quality (median relative improvement $+3.9\%$, Wilcoxon $p=1.5\times10^{-4}$) and passed the
-registered rule against all six comparators. The CPU-only configuration was more accurate than FLAML, H2O, LightAutoML
-and MLJAR but did not beat AutoGluon, and it missed the registered time limit by 1.3\,s on one table. Vixana ships as a
+registered rule against all six comparators. The CPU-only configuration passed the registered rule against none of them:
+it won more tables than it lost against FLAML, H2O, LightAutoML and MLJAR, but two of its runs on one table exceeded
+the registered time limit by 1.3\,s, and against AutoGluon best quality it lost the M stratum. Vixana ships as a
 Python library, a command-line tool, a desktop application and a self-hosted server; the code, the frozen
 configurations, the registrations and the analysis scripts are public at \repo.
 \end{abstract}
@@ -107,7 +108,7 @@ improvements failed their registered checks and were not adopted; we list them i
 \begin{itemize}[leftmargin=*]
   \item The design of a budget-planned, stacked AutoML system for small hardware, in which tabular foundation models run
         in a parallel GPU lane and compete for ensemble weight on equal terms with CPU learners.
-  \item A pre-registered evaluation on 30 previously unseen OpenML tables against six AutoML configurations on one
+  \item A registered evaluation on 30 held-out OpenML tables against six AutoML configurations on one
         laptop: the GPU configuration beats all six under the registered rule; the CPU configuration beats none, and we
         report where and by how much it falls short.
   \item A source-available implementation with a library API, a command-line tool, a desktop application and a server, all running
