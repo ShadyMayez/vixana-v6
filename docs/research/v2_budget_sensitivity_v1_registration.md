@@ -261,8 +261,11 @@ same tasks and fold. No p-value (§4). The reviewer recomputed every row indepen
 | V5.7.1 vs AutoGluon extreme | 7/3/0, +0.44% | 5/5/0, −0.44% |
 | V5.7.1 vs MLJAR | 5/5/0, −0.26% | 4/6/0, −0.41% |
 
-**Near tie (reviewer item 1).** 40922 Run_or_walk_information counts as a win by the registered tie rule (|d| ≤ 1e-12);
-its difference is under 0.01% of AUC in every pair. Counted as a tie: G-final vs AutoGluon best 8/1/1 at 1 h and 9/0/1
+**Near tie (reviewer item 1).** 40922 Run_or_walk_information counts as a win by the registered tie rule (|d| ≤ 1e-12).
+Its relative differences (AUC) are 5.1e-6 to 9.8e-5 in every pair except the two against AutoGluon extreme at 300 s,
+where they are 4.2e-4 (G-final, 0.042%) and 4.1e-4 (V5.7.1): real differences, not treated as near ties. "Near tie" here means |d| < 1e-4 (0.01%), a
+threshold chosen **post hoc**, after the numbers were seen; it changes no registered count. Counted as a tie under that
+post hoc threshold: G-final vs AutoGluon best 8/1/1 at 1 h and 9/0/1
 at 300 s; vs AutoGluon extreme 7/2/1 at 1 h; vs MLJAR 6/3/1 at 1 h and 7/2/1 at 300 s; V5.7.1 one fewer win in every
 row except vs AutoGluon extreme at 300 s.
 
