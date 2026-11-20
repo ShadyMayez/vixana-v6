@@ -233,12 +233,13 @@ of the more expensive candidates (XGBoost, $k$NN, the randomised LightGBM) once,
 10,000 training rows, and ranks them by validation score. The MLP (up to 20,000 rows) is cross-validated first, with a reserved half of
 the cross-validation time; the screened candidates follow in rank order, and the portfolio configurations after them,
 each only if its projected cost still fits. At or below 5,000 rows the system uses eight folds, because small tables
-gain more from bagging than from more candidates; above 5,000 rows it uses three folds, and above 30,000 rows a single
-80/20 split. At every size, a portfolio item is tried only if its family is among the three best learners completed so
+gain more from bagging than from more candidates; above 5,000 rows it uses three folds, and above 30,000 rows (the registered
+\nolinkurl{focus_cv_max_rows}; the code default is 100,000) a single 80/20 split. At every size, a portfolio item is tried only if its family is among the three best learners completed so
 far.
 
-\paragraph{How a model family is chosen.} No family is chosen in advance from properties of the data: there are no
-meta-features. Every eligible family is tried, and three measured quantities decide what survives: the screening
+\paragraph{How a model family is chosen.} No family is chosen in advance from properties of the data: the engine
+computes no meta-features. The one learned component is the portfolio, which was built offline from the design tables
+and is fixed at run time. Every eligible family is tried, and three measured quantities decide what survives: the screening
 score on the first fold, the time left, and the out-of-fold score in ensemble selection. Table~\ref{tab:selection}
 lists every rule as the frozen code applies it. A family can therefore be fitted and still receive zero weight; it
 then plays no part in the predictor. For example, the linear model and $k$NN are tried on every table where they are
@@ -258,7 +259,7 @@ Eligibility & always: LightGBM (2 variants), CatBoost, HistGB, extra trees, line
  & MLP: $n \le 20{,}000$ & otherwise not a candidate \\
  & $k$NN (2 variants): neighbour-search work per fold (training rows $\times$ predicted rows $\times$ columns) $\le 3\times10^{10}$ & otherwise skipped (search too large) \\
  & mean absolute error & three squared-error surrogates added \\
-Screening & first fold, at most 10{,}000 rows, 15\% of the time (regression 25\%) & ranks the families; a family not screened in time is skipped \\
+Screening & first fold, at most 10{,}000 rows, 15\% of the time (registered option; regression uses the code default 25\%) & ranks the families; a family not screened in time is skipped \\
 Cross-validation & in screening order, each with half the remaining level-1 time & skipped if under 0.5\,s per fold remains \\
 Portfolio (12 configs) & family among the 3 best completed learners, and $t + 1.5\,\hat c\,k$ within the deadline & otherwise skipped \\
 TabICLv2 (\cpu{}, classification) & projected time $\le 0.75T$ and context fits in memory & blended on a 20\% holdout \\
