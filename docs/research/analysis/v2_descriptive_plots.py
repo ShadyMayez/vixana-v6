@@ -33,9 +33,9 @@ axes[1].set_xlabel("average rank at 300 s (1 = best)")
 fig.tight_layout(); fig.savefig(OUT / "rank_diagram.pdf"); plt.close(fig)
 
 # Figure B: two separate panels, never joined
-fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6))
-for ax, key, budgets, title in ((axes[0], "B_a", ("60", "300"), "(a) 30 tables, 3 folds, 8 systems"),
-                                (axes[1], "B_b", ("300", "3600"), "(b) 10 tables, fold 0, 5 systems")):
+# panel (b) withdrawn 2026-11-20 (rule file note); its numbers stay in the JSON as B_b
+fig, axes = plt.subplots(1, 1, figsize=(4.2, 2.8)); axes = [axes]
+for ax, key, budgets, title in ((axes[0], "B_a", ("60", "300"), "30 tables, 3 folds, 8 systems"),):
     pts = R[key]
     names = sorted({k.split("|")[0] for k in pts})
     for name in names:
@@ -57,6 +57,5 @@ for ax, key, budgets, title in ((axes[0], "B_a", ("60", "300"), "(a) 30 tables, 
     lo, hi = budgets
     ax.text(0.98, 0.02, f"open: {lo} s budget, filled: {hi} s budget", transform=ax.transAxes, fontsize=6, ha="right")
 axes[0].set_ylabel("mean normalised score (0 worst, 1 best)")
-fig.suptitle("Different table sets: the panels are not comparable with each other", fontsize=7)
 fig.tight_layout(); fig.savefig(OUT / "score_time.pdf"); plt.close(fig)
 print("written")

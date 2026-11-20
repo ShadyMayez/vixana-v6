@@ -655,20 +655,18 @@ Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
 \end{table}
 
 \paragraph{Score against wall time.} Figure~\ref{fig:scoretime} sets each system's normalised score beside the wall
-time it actually used, at every budget. It is post hoc and descriptive, under the same written rule as
+time it actually used, at 60\,s and 300\,s on the 30 tables. The 1\,h result is in Table~\ref{tab:budget1h}. It is post hoc and descriptive, under the same written rule as
 Figure~\ref{fig:rank}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/score_time.pdf}
-\caption{Normalised score against median wall time per run. \textbf{Post hoc, descriptive; not part of the registered
-beat rule; no result changes.} Scores are min-max normalised within a panel over every run in it (1 = best, 0 =
-worst; a failed run counts as 0), so they are relative to that panel's worst and best run. They are not comparable
-across panels or with the wins and losses in Tables~\ref{tab:main}, \ref{tab:budget60} and~\ref{tab:budget1h}: the
-scaling weights a few large gaps heavily. In panel (b), for example, \cpu{} sits at 0.50 and AutoGluon best at 0.43,
-while their wins and losses are 5/5. Vixana runs over $1.2B$ keep their real score here, and their wall time is
-plotted. (a) The 30 tables, 3 folds, at 60\,s (open) and 300\,s (filled). (b) The fixed 10-table subset, fold 0, at
-300\,s (open) and 1\,h (filled), five systems. The panels use different table sets.}
+\includegraphics[width=0.62\linewidth]{figures/score_time.pdf}
+\caption{Normalised score against median wall time per run, 60\,s and 300\,s. \textbf{Post hoc, descriptive; not part of the registered
+beat rule; no result changes.} Scores are min-max normalised per table over every run of every system at both budgets (1 = best, 0 =
+worst; a failed run counts as 0), so they are relative to the worst and best run on each table. They are not
+comparable with the wins and losses in Tables~\ref{tab:main} and~\ref{tab:budget60}: the scaling weights a few large
+gaps heavily. Vixana runs over $1.2B$ keep their real score here, and their wall time is plotted. The 30 tables,
+3 folds, eight systems, at 60\,s (open) and 300\,s (filled). The 1\,h result is in Table~\ref{tab:budget1h}.}
 \label{fig:scoretime}
 \end{figure}
 

@@ -44,3 +44,13 @@ cells, the v2_budget 60 s cells and the v2_budget 1 h cells. Scores come from ea
 
 This file is committed first. Then the script `docs/research/analysis/v2_descriptive_figures.py` computes both
 figures, and its output JSON goes to the reviewer for an independent recompute before either figure enters the paper.
+
+## Note, 2026-11-20: panel (b) withdrawn
+
+Panel (b) was withdrawn on 2026-11-20, after the owner read the draft and before review (reviewer ruling, option 1).
+The reason: min-max scaling over 10 tables and 5 systems cannot be read correctly, because a few large gaps decide the
+levels. For example, V5.7.1 sits at 0.50 and AutoGluon best at 0.43, although their wins and losses are 5/5.
+
+The 1 h result is in the paper's `tab:budget1h`, with wins, losses, ties and the median: the registered measures.
+Panel (b)'s numbers stay in `docs/research/analysis/v2_descriptive_figures.json` as `B_b`; the record is not deleted.
+No replacement figure is made. Panel (a) is unchanged.
