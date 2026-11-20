@@ -88,12 +88,15 @@ of the paper describes.
 \end{enumerate}
 
 The name stands for \emph{Verified Intelligent eXperiment AutoML Native Architecture}. ``Native'' means that the
-architecture was designed and written from scratch for this setting: Vixana is not a fork, wrapper or configuration
-of an existing AutoML system, and its engine imports none. Table preparation, screening, budget planning, bagging,
-stacking, ensemble selection, calibration and the GPU lane are Vixana's own code, and its learned portfolio was built
-on its own design tables. Standard learning libraries (gradient boosting, scikit-learn, PyTorch) and open-weight
-foundation models are used as components inside that architecture. ``Verified'' refers to how it was developed and
-tested: frozen versions, registered protocols and tables it had never seen.
+engine's code was written for this project and does not build on another AutoML system: the two frozen engines
+(\texttt{vixana\_core\_v5\_7.py} for \cpu{} and \texttt{vixana\_core\_g\_final.py} for \gfinal{}, with the
+\texttt{automl/v6} package they run) import no AutoML system. The application also contains comparison runners and an
+earlier pipeline that call other systems for benchmarking; these are not part of either engine. The design uses
+established ideas, such as bagging, stacking, ensemble selection and a meta-learned portfolio, which we cite in
+Sections~\ref{sec:system} and~\ref{sec:related}. Our contribution is not those components but the budget planner,
+the GPU lane and the evaluation. Learning libraries (gradient boosting, scikit-learn, PyTorch) and open-weight
+foundation models are used as components. ``Verified'' refers to how Vixana was developed and tested: frozen
+versions, registered protocols and tables it had never seen.
 
 We also report how the system was developed, because the development method is part of what makes the evaluation
 credible. Each version was frozen before it saw its evaluation tables, the evaluation protocol and its decision rules
@@ -226,6 +229,47 @@ the remaining phase time divided by the remaining folds, and gradient-boosting l
 cap is reached. Time for the final refits is reserved in advance, summed over the six most expensive completed
 members. These rules are simple, but they are the reason the system returns on time: across the 90 evaluation runs of
 the GPU configuration, the slowest took 359\,s for a 300\,s budget (Table~\ref{tab:accounting}).
+
+Algorithm~\ref{alg:budget} gives the classification route with cross-validation (tables up to 30{,}000 rows) as
+the frozen code runs it.
+
+\begin{algorithm}[t]
+\caption{Budget planning, classification route with cross-validation, as frozen
+(\texttt{backend/automl/v6/research\_core\_v5\_5\_1.py}, blob \texttt{8535375}, identical at the v2 code record
+\texttt{fb50604}; options from \texttt{vs\_autogluon\_v2\_options.json}). Times are wall-clock; $t$ is the current time.
+The optional holdout learner that runs before level~1 moves $D_1$ and is omitted here.}
+\label{alg:budget}
+\small
+\KwIn{budget $B$, training rows, folds $F$}
+$T \leftarrow 1.2B$;\quad $D \leftarrow t_0 + T$;\quad $D_1 \leftarrow t_0 + 0.6T$;\quad $D_2 \leftarrow t_0 + 0.97T$\;
+$c_{\max} \leftarrow 0.2T$ \tcp*{cap on any single fit}
+\tcp{Screening: one fit per family on fold 0 (at most 10{,}000 rows)}
+$S \leftarrow t + 0.15(D - t)$\;
+\ForEach{family $f$ (the $j$-th of $m$)}{
+  $c \leftarrow (S - t)/(m - j)$; \lIf{$c < 0.5$\,s}{stop screening}
+  fit $f$ with wall cap $c$; record its validation score\;
+}
+rank the screened families by score\;
+\tcp{Level 1: cross-validation in screening order}
+the network first gets the stop $t + 0.5(D_1 - t)$\;
+\ForEach{family $f$ in rank order}{
+  $s \leftarrow t + 0.5(D_1 - t)$\;
+  \lIf{$f$ was not screened or $s - t < 0.5\,|F|$\,s}{skip $f$ and record why}
+  \lElse{cross-validate $f$; each fold gets $\min\bigl(c_{\max}, (s - t)/\text{folds left}\bigr)$}
+}
+\ForEach{portfolio configuration $p$ in its learned order}{
+  \lIf{$p$'s family is not among the three best completed families}{skip $p$}
+  $\hat c \leftarrow$ measured fold time of $p$'s family\;
+  \lIf{$t + 1.5\,\hat c\,|F| > \min(D_1, D)$}{skip $p$ and record the projection}
+  \lElse{cross-validate $p$}
+}
+\tcp{Level 2 and selection}
+\ForEach{stacker $q$ (the $j$-th of $r$)}{
+  $s \leftarrow t + (D_2 - t)/(r - j)$; \lIf{$s - t < 0.5\,|F|$\,s}{skip $q$}
+  \lElse{cross-validate $q$ on features plus level-1 out-of-fold predictions}
+}
+select the ensemble on out-of-fold predictions; members predict with their fold models\;
+\end{algorithm}
 
 \subsection{Bagging, stacking and ensemble selection}
 \label{sec:stack}
@@ -598,7 +642,7 @@ Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
 % recomputed it. Wording (i)-(iv) below is fixed by the registration.
 To measure what each part of the architecture contributes, the CPU configuration \cpu{} was run with one switch
 changed at a time, on a second set of 17 tables that Vixana had never used (UCI and Hugging Face; S 10, M 5, L 2),
-at 300\,s, with the same folds, seeds and memory caps. The arm list was fixed before any table was downloaded. Each
+at 300\,s, with the same folds, seeds and memory caps. The arm list was committed before any table was downloaded (13:51 and 14:12 on 2026-11-18). Each
 arm is compared with a control run of the unchanged configuration on the same cells, and the control is compared with
 the main-set \cpu{} runs to show run-to-run noise. The four arms are:
 \begin{itemize}[leftmargin=*]
@@ -614,19 +658,20 @@ Table~\ref{tab:main}. The ablation is descriptive; no single arm is read as proo
 \begin{table}[t]
 \centering
 \caption{Component ablation of \cpu{} on 17 fresh tables at 300\,s (wins/losses/ties of the unchanged control against
-each arm, median relative difference; positive favours the full system). \textbf{Pending: the pass is running.}}
+each arm: wins/losses/ties, median relative difference, tables decided by the 10\% failure penalty; positive favours
+the full system). \textbf{Pending: the pass is running.}}
 \label{tab:ablation}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-Arm (one switch changed) & Control vs arm & Wall time (median) \\
+Arm (one switch changed) & W/L/T & Median & By penalty & Wall (median) \\
 \midrule
-No stacking (compound)        & pending & pending \\
-Single Caruana round          & pending & pending \\
-No screening                  & pending & pending \\
-No meta-learned portfolio     & pending & pending \\
+No stacking (compound)        & pending & pending & pending & pending \\
+Single Caruana round          & pending & pending & pending & pending \\
+No screening                  & pending & pending & pending & pending \\
+No meta-learned portfolio     & pending & pending & pending & pending \\
 \midrule
-\multicolumn{3}{@{}l}{Run-to-run noise (control vs main-set \cpu{}): pending.} \\
+\multicolumn{5}{@{}l}{Run-to-run noise (control vs main-set \cpu{}): pending.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -646,6 +691,34 @@ low-cost search, H2O AutoML \citep{ledell2020h2o} on scalable stacked ensembles,
 closest to AutoGluon in its use of bagging and stacking; it differs in planning every phase against a short budget for
 small hardware, and in running the GPU foundation model in a parallel lane instead of as another model in the same
 process.
+
+Table~\ref{tab:frameworks} compares the systems of our evaluation as they were run.
+
+\begin{table}[t]
+\centering
+\caption{The AutoML systems of the evaluation, as run (300\,s, 2 CPU threads). Read on 2026-11-20 from the installed
+packages of the evaluation, whose versions are in the saved environment record (\texttt{docs/research/v2\_env\_record}):
+AutoGluon \texttt{presets\_configs.py} and \texttt{hyperparameter\_configs.py}; FLAML \texttt{automl/automl.py}; H2O
+\texttt{automl/\_estimator.py}; LightAutoML \texttt{presets/tabular\_config.yml} and \texttt{tabular\_presets.py};
+MLJAR \texttt{base\_automl.py}. Licences are from each package's metadata. ``Foundation model'' means a pretrained
+tabular in-context model used in the run as configured.}
+\label{tab:frameworks}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+System (version) & Licence & Time limit as called & Ensemble as run & Foundation model as run & Hardware \\
+\midrule
+\gfinal{} & PolyForm NC 1.0.0 & budget $B$ & bagging, 2-level stack, selection & Kumo-Tabular (GPU lane), TabICLv2 & CPU + GPU \\
+\cpu{} & PolyForm NC 1.0.0 & budget $B$ & bagging, 2-level stack, selection & TabICLv2 (CPU, classification) & CPU \\
+AutoGluon best (1.6.3) & Apache-2.0 & \texttt{time\_limit} & bagging, stacking (\texttt{auto\_stack}) & none (\texttt{zeroshot\_2023}) & CPU \\
+AutoGluon extreme (1.6.3) & Apache-2.0 & \texttt{time\_limit} & 8-fold bagging, no stack level & TabICL, TabDPT-Turbo & CPU + GPU \\
+FLAML (2.8.0) & MIT & \texttt{time\_budget} & none (\texttt{ensemble=False} default) & none & CPU \\
+H2O AutoML (3.46.0.12) & Apache-2.0 & \texttt{max\_runtime\_secs} & stacked ensembles & none & CPU \\
+LightAutoML (0.4.2) & Apache-2.0 & \texttt{timeout} & levels and weighted blender & TabICL optional, off by default & CPU \\
+MLJAR (1.3.2) & MIT & \texttt{total\_time\_limit} & stacking (Compete mode) & none & CPU \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \paragraph{Models for tabular data.} Gradient-boosted trees \citep{chen2016xgboost,ke2017lightgbm,prokhorenkova2018catboost}
 remain strong defaults, and several studies found them hard to beat with deep networks
@@ -837,6 +910,50 @@ evaluation is described in \texttt{docs/research/vs\_autogluon\_v2\_registration
 \label{app:tasks}
 
 \input{tables/per_task}
+
+\section{Failures by class}
+\label{app:failures}
+
+Table~\ref{tab:failures} counts every 300\,s run of the main evaluation by what its records show: the harness verdict,
+the run's status, the memory-kill record of its control group, and the system's own error message. No cause is
+claimed beyond those records. Vixana's time-rule failures (a run over $1.2B$) are listed separately, because they are a
+rule of this evaluation and not a crash.
+
+\begin{table}[H]
+\centering
+\caption{Outcome of the 90 runs per system at 300\,s (30 tables, 3 folds). ``Second attempt'': a first attempt was
+invalidated by the harness's validity checks (swap, power state or memory) and the second attempt was valid.
+``Memory kill, scored'': the run's control group recorded a memory kill and the run still returned a score.}
+\label{tab:failures}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System & Scored & Failed & Machine-limited & Memory kill, scored & Second attempt & Over $1.2B$ \\
+\midrule
+\gfinal{}                  & 88 & 0  & 2 & 4 & 2 & 0 \\
+\cpu{}                     & 90 & 0  & 0 & 0 & 0 & 2 \\
+AutoGluon best (CPU)       & 90 & 0  & 0 & 0 & 1 & -- \\
+AutoGluon extreme (GPU)    & 75 & 15 & 0 & 0 & 0 & -- \\
+FLAML                      & 90 & 0  & 0 & 0 & 1 & -- \\
+H2O AutoML                 & 90 & 0  & 0 & 0 & 0 & -- \\
+LightAutoML                & 90 & 0  & 0 & 0 & 0 & -- \\
+MLJAR                      & 90 & 0  & 0 & 0 & 1 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{AutoGluon extreme (15 failed runs, 5 tables, all folds of each).} Every failed run ended with the same
+        error, ``No models were trained successfully during fit()'', on tables 42821, 45913, 46026, 46288 and 47287. In 10
+        of the 15, AutoGluon's own log records a model skipped because its estimated memory need (7.2 to 16.8\,GB)
+        exceeded the memory it found available (9.4 to 10.0\,GB). The other 5 record no such skip.
+  \item \textbf{\gfinal{} (2 machine-limited runs).} Table 46026, folds 0 and 1: the control group recorded memory
+        kills and the run returned no score. Under the registered rule the table is excluded from \gfinal{}'s pairs as
+        machine-limited (Section~\ref{sec:results}). Four further runs (table 45913, all three folds; table 46026, fold
+        2) recorded a memory kill and still returned a score.
+  \item \textbf{\cpu{} (time rule).} Table 42125, two folds, 361.3\,s each, 1.3\,s over $1.2B$; these count as losses
+        under the registered rule.
+\end{itemize}
 
 \section{Frozen configuration summary}
 \label{app:config}
