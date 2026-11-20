@@ -240,3 +240,39 @@ row, never in the abstract, the introduction's claims or the conclusion.
 
 **Limitations.** 60 s and 1 h are on the v2 tables only, with 1 h on 10 tables, fold 0. There is no generalisation
 to other budgets. No product change follows from this; a budget-adaptive fix would be a later registered item.
+
+## 11. 1 h result and its review (2026-11-20; written after the pass completed)
+
+**Run.** 50/50 cells, 0 failed, 0 machine-limited. One documented runner fault, rerun once as registered:
+`dev_48184_fold0__vixana_g1_2@final` (`restarts.jsonl`, 14:04:30); its final attempt is valid. Four first attempts were
+invalidated by the harness and their second attempts were valid (none machine-limited): 41187 AutoGluon best, 43078
+MLJAR, 43714 MLJAR, 48184 MLJAR. In 43714 and 48184 MLJAR reached the 6 GiB cap in both attempts and still scored
+("MLJAR at the memory cap on two tables", descriptive). Analysis: `docs/research/analysis/v2_budget/analyse_3600.py`
+(1496fdb), with `v2_analysis.py` unchanged at B = 3600 on the 10 drawn tasks, fold 0, beside the v2 300 s cells of the
+same tasks and fold. No p-value (§4). The reviewer recomputed every row independently from `cell_env` and the receipts:
+12/12 pair rows, walls and penalty counts match.
+
+| Line vs | 300 s (same 10, fold 0) | 1 h (n = 10, fold 0, no significance claim) |
+|---|---|---|
+| G-final vs AutoGluon best | 10/0/0, +2.38% | 9/1/0, +2.94% (loss: 203, −0.38%) |
+| G-final vs AutoGluon extreme | 9/1/0, +12.70% (1 by penalty) | 8/2/0, +5.10% (0 by penalty) |
+| G-final vs MLJAR | 8/2/0, +0.65% | 7/3/0, +0.41% |
+| V5.7.1 vs AutoGluon best | 5/5/0, −0.30% | 5/5/0, −0.19% |
+| V5.7.1 vs AutoGluon extreme | 7/3/0, +0.44% | 5/5/0, −0.44% |
+| V5.7.1 vs MLJAR | 5/5/0, −0.26% | 4/6/0, −0.41% |
+
+**Near tie (reviewer item 1).** 40922 Run_or_walk_information counts as a win by the registered tie rule (|d| ≤ 1e-12);
+its difference is under 0.01% of AUC in every pair. Counted as a tie: G-final vs AutoGluon best 8/1/1 at 1 h and 9/0/1
+at 300 s; vs AutoGluon extreme 7/2/1 at 1 h; vs MLJAR 6/3/1 at 1 h and 7/2/1 at 300 s; V5.7.1 one fewer win in every
+row except vs AutoGluon extreme at 300 s.
+
+**Wall time (reviewer item 2, the main sentence).** The 1 h row is the same engine with a larger allowance, mostly
+unused: median wall G-final 118.8 s, V5.7.1 107.7 s (G-final p90 907 s, max 1,565 s), against AutoGluon best 3,601 s,
+AutoGluon extreme 981 s, MLJAR 2,909 s. Both engines pass the time rule. G-final's +2.94% against AutoGluon best came in
+about 3% of AutoGluon's wall time: descriptive, not an equal-budget or efficiency claim. It is the same behaviour as
+budget_fill_v1 (an engine that stops when every candidate has finished), not a new finding.
+
+**Prediction (3)** is a quantity: G-final's margin against AutoGluon best on these 10 tables, fold 0, went +2.38%
+(300 s) to +2.94% (1 h); against AutoGluon extreme +12.70% to +5.10%, consistent with extreme having time to finish.
+
+Paper: `sec:budget-sens`, Table `tab:budget1h`, limitations updated.

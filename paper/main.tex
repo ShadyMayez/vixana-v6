@@ -488,7 +488,9 @@ medians and penalty counts match in all 48 pair and stratum comparisons; $p$ val
 On the v2 tables, after their first read, the same harness, engines, options, folds, seeds and memory caps were run
 again with only the budget changed (registered before any cell; Section~\ref{sec:repro}). 60\,s is the full set: 8
 systems, 30 tables, 3 folds, 720 runs. The registered analysis script ran unchanged with $B=60$; at $B=300$ it
-reproduces Table~\ref{tab:main} exactly.
+reproduces Table~\ref{tab:main} exactly. 1\,h ran on a fixed subset of 10 tables drawn by a registered rule (S 2,
+M 4, L 4), fold 0, with the two Vixana configurations, AutoGluon best and extreme, and MLJAR (the non-AutoGluon comparator with the best
+mean per-table rank at 300\,s, a rule fixed before the draw): 50 runs.
 
 \paragraph{Registered result.} At 60\,s the registered beat rule is not met by either Vixana configuration
 (Table~\ref{tab:budget60}). \gfinal{} against AutoGluon best won 17, lost 12 and tied 1 of 30 tables, median
@@ -530,6 +532,52 @@ LightAutoML         & 19/10/1, $+0.55\%$ & 24/5/1, $+6.44\%$ & 3 \\
 MLJAR               & 17/12/1, $+0.29\%$ & 21/8/1, $+1.98\%$ & 37 \\
 \midrule
 \multicolumn{4}{@{}l}{\cpu{} against AutoGluon best: registered 14/15/1, $-0.14\%$; post hoc, not registered 19/10/1, $+0.74\%$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{1\,h, 10 tables, fold 0.} Every 1\,h number here has $n=10$, fold 0, and carries no significance claim;
+the 300\,s numbers beside it are the v2 runs on the same 10 tables and fold, not the 30-table result
+(Table~\ref{tab:budget1h}). All 50 runs completed and none failed. Four first attempts were invalidated by the harness
+(one AutoGluon best, three MLJAR) and their second attempts were valid; one \gfinal{} run was interrupted and run once
+more as a logged runner fault, as registered. MLJAR ran at the memory cap on two tables and still scored. The reviewer
+recomputed every 1\,h and 300\,s row from the run receipts and all of them matched.
+
+Against AutoGluon best, \gfinal{}'s margin stays positive from 300\,s to 1\,h ($+2.38\%$ to $+2.94\%$; 9 of 10 at
+1\,h, the loss is \texttt{lowbwt} at $-0.38\%$). Against AutoGluon extreme it narrows from $+12.70\%$ to $+5.10\%$;
+at 300\,s one of the ten tables was decided by the failure penalty, at 1\,h none, which is consistent with extreme
+having time to finish. Against MLJAR it is $+0.65\%$ and $+0.41\%$. \cpu{} is level with AutoGluon best at both budgets
+(5/5), and its sign against AutoGluon extreme changes ($+0.44\%$, 7/3, to $-0.44\%$, 5/5). One table,
+\texttt{Run\_or\_walk\_information}, is a near tie counted as a win by the registered tie rule ($|d|\le 10^{-12}$): its
+difference is under 0.01\% of AUC in every pair. Counted as a tie, \gfinal{} against AutoGluon best would be 8/1/1 at
+1\,h and 9/0/1 at 300\,s.
+
+The 1\,h row is the same engine with a larger allowance, mostly unused. Vixana's median wall time was about 2 minutes
+at both budgets (\gfinal{} 118.8\,s, \cpu{} 107.7\,s at 1\,h; \gfinal{} p90 907\,s, maximum 1{,}565\,s), against
+AutoGluon best's median of 3{,}601\,s; AutoGluon extreme's median was 981\,s and MLJAR's 2{,}909\,s. \gfinal{}'s
+$+2.94\%$ against AutoGluon best was thus reached in about 3\% of AutoGluon's wall time. This is descriptive and is not
+an equal-budget or efficiency claim. It is the same behaviour as in Section~\ref{sec:negative} (an engine that stops
+when every candidate has finished), not a new finding; what Vixana would do with a full hour was not measured.
+
+\begin{table}[t]
+\centering
+\caption{1\,h budget on a fixed subset of 10 v2 tables, fold 0, beside the v2 300\,s runs of the same tables and fold
+(wins/losses/ties, median relative difference; positive favours Vixana). $n=10$; no significance claim. One near tie
+is counted as a win by the registered rule (see text).}
+\label{tab:budget1h}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
+\midrule
+\gfinal{} & AutoGluon best    & 10/0/0, $+2.38\%$  & 9/1/0, $+2.94\%$ \\
+          & AutoGluon extreme & 9/1/0, $+12.70\%$  & 8/2/0, $+5.10\%$ \\
+          & MLJAR             & 8/2/0, $+0.65\%$   & 7/3/0, $+0.41\%$ \\
+\cpu{}    & AutoGluon best    & 5/5/0, $-0.30\%$   & 5/5/0, $-0.19\%$ \\
+          & AutoGluon extreme & 7/3/0, $+0.44\%$   & 5/5/0, $-0.44\%$ \\
+          & MLJAR             & 5/5/0, $-0.26\%$   & 4/6/0, $-0.41\%$ \\
+\midrule
+\multicolumn{4}{@{}l}{Median wall at 1\,h: \gfinal{} 118.8\,s, \cpu{} 107.7\,s, AutoGluon best 3{,}601\,s, extreme 981\,s, MLJAR 2{,}909\,s.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -699,8 +747,9 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         Whether a drawn table, or one like it, informed the foundation models' pretraining is also unknown; this could
         favour any system that uses them, including Vixana's GPU configuration.
   \item \textbf{One benchmark.} One benchmark and one machine. The main result is at 300\,s; 60\,s ran on the same 30
-        tables, and a 1\,h run on a fixed subset of 10 tables, fold 0, is under way; nothing generalises to other budgets.
-        At 60\,s the beat rule is not met (Section~\ref{sec:budget-sens}).
+        tables, and 1\,h on a fixed subset of 10 tables, fold 0, with no significance claim; nothing generalises to other
+        budgets. At 60\,s the beat rule is not met, and at 1\,h Vixana used a small part of the allowance
+        (Section~\ref{sec:budget-sens}).
   \item \textbf{Memory and time.} Every system ran under the same memory caps (6\,GiB for S and M, 8\,GiB for L). The
         frozen GPU configuration has no memory guard for the CPU learners and exceeded 8\,GiB on one L multiclass
         table. The CPU configuration's time overrun is 1.3\,s, on one table.
