@@ -424,3 +424,36 @@ manifest's "research_runs dirs: 0" counts only ids not already added by `used()`
 - **landmine-detection:** spatial dependence (latitude and longitude, random folds).
 - **stroke-prediction:** a re-upload of a known table, also on OpenML 42460 (never used by Vixana, so labelled).
 - **cancer-risk-factors:** possibly synthetic in origin.
+
+## 14. Seal record, written late (2026-11-20, after the first cell started)
+
+**Error, recorded as one.** §8 should have been written before the first cell, but it was still empty when the run
+started (unit `vixana-fd1`: start 14:23:51; first cell, H2O on 9000001 fold 0, started 15:08). This section is
+written afterwards. Every fact in it comes from records **made before the first cell**, or from checks that do not
+depend on any score. No score had been read when it was written.
+
+**Runner code identity**, from `artifacts/research_runs/fresh_descriptive_v1_300/pass_start.jsonl`, written
+2026-11-20 14:23:52, before any cell, by `fd_run.run`:
+- the head of worktree `.local-worktrees/fd1` is `8169ba820009c768435993236fc1348191fc448d` (commit 2026-11-18 14:41);
+- the v2 head is `fb5060400221a88e15a3939792326f7cd85fc0ee`;
+- the backend tree is `2d1d719d7bde3256a9e41ea77f9f2e8237c15d0a`, identical to v2's backend tree;
+- 5 paths differ from v2, all of them added except `tools/research/final_eval.py`, which is the fd1 data branch; the
+  identity check allows only that;
+- dirty: false;
+- the options file sha256 is `a21757bf4020689e919cc925335f6bcbc267d743a3a6a8052ff8817bcddcfcbb`. It is identical in
+  this checkout (`docs/research/fresh_descriptive_v1_options.json`) and at 8169ba8.
+
+**The arms and the control are option entries only**, with no new code path (§11a).
+
+**Venvs**, checked 2026-11-20 against `docs/research/v2_env_record`, comparing normalised package names and versions:
+- **identical to v2:** `autogluon163` (168 packages), `autogluon163gpu` (194), `flaml280` (14), `h2o` (19),
+  `lightautoml` (71), `mljar` (61);
+- **`gpu`** (Vixana G-final): the 256 v2 packages are unchanged, and 25 have been added since v2. They are the app's
+  notebook and keyring support: cairocffi, cairosvg, cssselect2, debugpy, defusedxml, google-auth-oauthlib, ipykernel,
+  jaraco-classes, jaraco-context, jaraco-functools, jeepney, jupyter-client, keyring, more-itertools, nest-asyncio2,
+  oauthlib, pexpect, ptyprocess, pyzmq, requests-oauthlib, secretstorage, skia-pathops, tinycss2, tornado,
+  webencodings. None of them is imported by the engines.
+
+**Still to check.** "None is imported by the engines" was checked by name only:
+`grep -rE "^(import|from) (debugpy|ipykernel|keyring|zmq|tornado|cairo)" backend/automl` finds nothing. The reviewer
+decides whether this needs more.

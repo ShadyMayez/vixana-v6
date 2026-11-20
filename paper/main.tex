@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-We present Vixana, an open AutoML system for tabular classification and regression that is designed to run on the
+We present Vixana, a source-available AutoML system (PolyForm Noncommercial licence) for tabular classification and regression that is designed to run on the
 machine where the data already lives: a laptop with two CPU threads and, optionally, a 4\,GB consumer GPU. Vixana
 trains a portfolio of gradient-boosted trees, linear models, nearest neighbours and small neural networks under a
 wall-clock budget, bags every candidate on shared cross-validation folds, stacks and selects an ensemble on
@@ -110,7 +110,7 @@ improvements failed their registered checks and were not adopted; we list them i
   \item A pre-registered evaluation on 30 previously unseen OpenML tables against six AutoML configurations on one
         laptop: the GPU configuration beats all six under the registered rule; the CPU configuration beats none, and we
         report where and by how much it falls short.
-  \item An open implementation with a library API, a command-line tool, a desktop application and a server, all running
+  \item A source-available implementation with a library API, a command-line tool, a desktop application and a server, all running
         the same frozen engine, plus the registrations, result files and analysis scripts behind every number.
 \end{itemize}
 
@@ -222,12 +222,13 @@ family is not among the three best learners so far. Above 30,000 rows it uses a 
 Let $B$ be the user's budget. Vixana works to an internal limit $T=1.2B$ and divides it into phases. For
 classification, screening uses 15\% of the time left after preparation, first-level cross-validation ends at $0.6T$
 and the second level at $0.97T$. For regression, screening uses 25\% and cross-validation ends at $0.7T$; the stackers
-follow within the remaining time. Final refits and extra seeds must end by the raw budget $B$. Before a candidate starts,
+follow within the remaining time. Final refits and extra seeds must end by the internal limit $T$. Before a candidate starts,
 its cost is projected from the measured fold time of its family; if $1.5\times$ that projection would cross the phase
 deadline, the candidate is skipped and recorded as such. During cross-validation each fold has a wall-time cap equal to
 the remaining phase time divided by the remaining folds, and gradient-boosting learners stop adding trees when the
-cap is reached. Time for the final refits is reserved in advance, summed over the six most expensive completed
-members. These rules are simple, but they are the reason the system returns on time: across the 90 evaluation runs of
+cap is reached. On the regression route and on the classification holdout route, time for the final refits
+(1.25 times the summed fold time of the six most expensive completed members) is reserved in advance; on the
+classification route with cross-validation, members predict with their fold models and nothing is reserved. These rules are simple, but they are the reason the system returns on time: across the 90 evaluation runs of
 the GPU configuration, the slowest took 359\,s for a 300\,s budget (Table~\ref{tab:accounting}).
 
 Algorithm~\ref{alg:budget} gives the classification route with cross-validation (tables up to 30{,}000 rows) as
@@ -236,8 +237,10 @@ the frozen code runs it.
 \begin{algorithm}[t]
 \caption{Budget planning, classification route with cross-validation, as frozen
 (\texttt{backend/automl/v6/research\_core\_v5\_5\_1.py}, blob \texttt{8535375}, identical at the v2 code record
-\texttt{fb50604}; options from \texttt{vs\_autogluon\_v2\_options.json}). Times are wall-clock; $t$ is the current time.
-The optional holdout learner that runs before level~1 moves $D_1$ and is omitted here.}
+\texttt{fb50604}). Values are as registered in the options file \texttt{vs\_autogluon\_v2\_options.json}; the code
+defaults differ (screen share 0.25, level-2 end 0.85). Times are wall-clock; $t$ is the current time. The optional
+holdout learners that run before level~1 (a network; TabICL where it is on, as in \cpu{}) move $D_1$ and are omitted
+here.}
 \label{alg:budget}
 \small
 \KwIn{budget $B$, training rows, folds $F$}
@@ -394,7 +397,10 @@ its own environment with its own defaults.
 
 \paragraph{Hardware and budget.} One laptop: 2 CPU threads per run, an NVIDIA GTX~1650 with 4\,GB, a memory cap of
 6\,GiB (S, M) or 8\,GiB (L) per run, 300\,s budget. All 720 cells (8 systems $\times$ 30 tasks $\times$ 3 folds) ran
-one at a time in a random order.
+one at a time in a random order. Vixana plans its phases to an internal limit $T=1.2B$
+(Section~\ref{sec:budget}), while every comparator is called with the budget $B$ itself (Table~\ref{tab:frameworks}).
+This is why the registered time rule for Vixana is $1.2B$, and why at 60\,s many Vixana runs failed it
+(Section~\ref{sec:budget-sens}).
 
 \paragraph{Metrics and statistics.} ROC AUC for binary tasks, log loss for multiclass tasks and mean absolute error for
 regression, as set per task in the registration. For each pair of systems we compute, per task, the mean score over
@@ -499,6 +505,20 @@ Pair & Regression (16) & Binary (7) & Multiclass \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Average rank.} Figure~\ref{fig:rank} ranks all eight systems on every fold at 300\,s. This view is post hoc
+and descriptive; the ranking rule was written down before it was computed (\texttt{docs/research/v2\_descriptive\_figures\_rule.md}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/rank_diagram.pdf}
+\caption{Average rank of the eight systems at 300\,s (1 = best). \textbf{Post hoc, descriptive; not part of the
+registered beat rule; no result changes.} Top: all 30 tables, where a failed, machine-limited or over-time
+($>1.2B$, Vixana only) run ranks last on its fold and ties share the average rank. Bottom: only the 24 tables where
+every run of every system is valid, scored and within the time rule. The critical-difference bar
+($q_{0.05}=3.031$, $k=8$) is drawn as a plotting convention only; no Friedman or Nemenyi test is claimed.}
+\label{fig:rank}
+\end{figure}
 
 \paragraph{Runtime and failures.} Table~\ref{tab:accounting} lists run times and failures. Vixana's median run is well
 under the budget (116\,s and 103\,s), because small tables finish early instead of filling the budget. AutoGluon
@@ -634,6 +654,24 @@ Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
 \end{tabular}
 \end{table}
 
+\paragraph{Score against wall time.} Figure~\ref{fig:scoretime} sets each system's normalised score beside the wall
+time it actually used, at every budget. It is post hoc and descriptive, under the same written rule as
+Figure~\ref{fig:rank}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/score_time.pdf}
+\caption{Normalised score against median wall time per run. \textbf{Post hoc, descriptive; not part of the registered
+beat rule; no result changes.} Scores are min-max normalised within a panel over every run in it (1 = best, 0 =
+worst; a failed run counts as 0), so they are relative to that panel's worst and best run. They are not comparable
+across panels or with the wins and losses in Tables~\ref{tab:main}, \ref{tab:budget60} and~\ref{tab:budget1h}: the
+scaling weights a few large gaps heavily. In panel (b), for example, \cpu{} sits at 0.50 and AutoGluon best at 0.43,
+while their wins and losses are 5/5. Vixana runs over $1.2B$ keep their real score here, and their wall time is
+plotted. (a) The 30 tables, 3 folds, at 60\,s (open) and 300\,s (filled). (b) The fixed 10-table subset, fold 0, at
+300\,s (open) and 1\,h (filled), five systems. The panels use different table sets.}
+\label{fig:scoretime}
+\end{figure}
+
 \subsection{Component ablation}
 \label{sec:ablation}
 
@@ -708,8 +746,8 @@ tabular in-context model used in the run as configured.}
 \toprule
 System (version) & Licence & Time limit as called & Ensemble as run & Foundation model as run & Hardware \\
 \midrule
-\gfinal{} & PolyForm NC 1.0.0 & budget $B$ & bagging, 2-level stack, selection & Kumo-Tabular (GPU lane), TabICLv2 & CPU + GPU \\
-\cpu{} & PolyForm NC 1.0.0 & budget $B$ & bagging, 2-level stack, selection & TabICLv2 (CPU, classification) & CPU \\
+\gfinal{} & PolyForm NC 1.0.0 & $B$ (plans to $1.2B$) & bagging, 2-level stack, selection & Kumo-Tabular (GPU lane) & CPU + GPU \\
+\cpu{} & PolyForm NC 1.0.0 & $B$ (plans to $1.2B$) & bagging, 2-level stack, selection & TabICLv2 (CPU, classification) & CPU \\
 AutoGluon best (1.6.3) & Apache-2.0 & \texttt{time\_limit} & bagging, stacking (\texttt{auto\_stack}) & none (\texttt{zeroshot\_2023}) & CPU \\
 AutoGluon extreme (1.6.3) & Apache-2.0 & \texttt{time\_limit} & 8-fold bagging, no stack level & TabICL, TabDPT-Turbo & CPU + GPU \\
 FLAML (2.8.0) & MIT & \texttt{time\_budget} & none (\texttt{ensemble=False} default) & none & CPU \\
