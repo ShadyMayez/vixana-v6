@@ -87,6 +87,14 @@ of the paper describes.
         changes.
 \end{enumerate}
 
+The name stands for \emph{Verified Intelligent eXperiment AutoML Native Architecture}. ``Native'' means that the
+architecture was designed and written from scratch for this setting: Vixana is not a fork, wrapper or configuration
+of an existing AutoML system, and its engine imports none. Table preparation, screening, budget planning, bagging,
+stacking, ensemble selection, calibration and the GPU lane are Vixana's own code, and its learned portfolio was built
+on its own design tables. Standard learning libraries (gradient boosting, scikit-learn, PyTorch) and open-weight
+foundation models are used as components inside that architecture. ``Verified'' refers to how it was developed and
+tested: frozen versions, registered protocols and tables it had never seen.
+
 We also report how the system was developed, because the development method is part of what makes the evaluation
 credible. Each version was frozen before it saw its evaluation tables, the evaluation protocol and its decision rules
 were registered in advance, and the final comparison used tables drawn after the freeze. Several candidate
@@ -578,6 +586,47 @@ Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
           & MLJAR             & 5/5/0, $-0.26\%$   & 4/6/0, $-0.41\%$ \\
 \midrule
 \multicolumn{4}{@{}l}{Median wall at 1\,h: \gfinal{} 118.8\,s, \cpu{} 107.7\,s, AutoGluon best 3{,}601\,s, extreme 981\,s, MLJAR 2{,}909\,s.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Component ablation}
+\label{sec:ablation}
+
+% PENDING: results come from the fresh_descriptive_v1 ablation pass (registration §11, §11a), which runs after its
+% 300 s and 60 s passes. Fill Table~\ref{tab:ablation} only after the whole pass completes and the reviewer has
+% recomputed it. Wording (i)-(iv) below is fixed by the registration.
+To measure what each part of the architecture contributes, the CPU configuration \cpu{} was run with one switch
+changed at a time, on a second set of 17 tables that Vixana had never used (UCI and Hugging Face; S 10, M 5, L 2),
+at 300\,s, with the same folds, seeds and memory caps. The arm list was fixed before any table was downloaded. Each
+arm is compared with a control run of the unchanged configuration on the same cells, and the control is compared with
+the main-set \cpu{} runs to show run-to-run noise. The four arms are:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{no stacking (compound)}: no second level, and level~1 runs to 0.7 instead of 0.6 of the budget;
+        this is not ``the effect of stacking'' alone;
+  \item \textbf{a single Caruana round}: the best single candidate instead of ensemble selection;
+  \item \textbf{no screening}: cross-validation in a fixed learner order;
+  \item \textbf{no meta-learned portfolio}: each learner's default configuration only.
+\end{itemize}
+The GPU lane is not ablated here: \gfinal{} without the lane is \cpu{}, and that pair is in
+Table~\ref{tab:main}. The ablation is descriptive; no single arm is read as proof that a component is important.
+
+\begin{table}[t]
+\centering
+\caption{Component ablation of \cpu{} on 17 fresh tables at 300\,s (wins/losses/ties of the unchanged control against
+each arm, median relative difference; positive favours the full system). \textbf{Pending: the pass is running.}}
+\label{tab:ablation}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Arm (one switch changed) & Control vs arm & Wall time (median) \\
+\midrule
+No stacking (compound)        & pending & pending \\
+Single Caruana round          & pending & pending \\
+No screening                  & pending & pending \\
+No meta-learned portfolio     & pending & pending \\
+\midrule
+\multicolumn{3}{@{}l}{Run-to-run noise (control vs main-set \cpu{}): pending.} \\
 \bottomrule
 \end{tabular}
 \end{table}
