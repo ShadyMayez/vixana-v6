@@ -215,8 +215,40 @@ of the more expensive candidates (XGBoost, $k$NN, the randomised LightGBM) once,
 10,000 training rows, and ranks them by validation score. The MLP (up to 20,000 rows) is cross-validated first, with a reserved half of
 the cross-validation time; the screened candidates follow in rank order, and the portfolio configurations after them,
 each only if its projected cost still fits. At or below 5,000 rows the system uses eight folds, because small tables
-gain more from bagging than from more candidates. Above 5,000 rows it uses three folds and skips portfolio items whose
-family is not among the three best learners so far. Above 30,000 rows it uses a single 80/20 split.
+gain more from bagging than from more candidates; above 5,000 rows it uses three folds, and above 30,000 rows a single
+80/20 split. At every size, a portfolio item is tried only if its family is among the three best learners completed so
+far.
+
+\paragraph{How a model family is chosen.} No family is chosen in advance from properties of the data: there are no
+meta-features. Every eligible family is tried, and three measured quantities decide what survives: the screening
+score on the first fold, the time left, and the out-of-fold score in ensemble selection. Table~\ref{tab:selection}
+lists every rule as the frozen code applies it. A family can therefore be fitted and still receive zero weight; it
+then plays no part in the predictor. For example, the linear model and $k$NN are tried on every table where they are
+eligible, but they enter the final ensemble only on tables where they lower the out-of-fold error.
+
+\begin{table}[t]
+\centering
+\caption{How the frozen configurations decide which model families run and which reach the predictor (from
+\texttt{research\_core\_v5\_5\_1.py} and the registered options; $n$ = training rows, $p$ = columns, $k$ = folds).}
+\label{tab:selection}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.33\linewidth}p{0.33\linewidth}@{}}
+\toprule
+Step & Applies when & Effect \\
+\midrule
+Eligibility & always: LightGBM (2 variants), CatBoost, HistGB, extra trees, linear, XGBoost & candidate on every table \\
+ & MLP: $n \le 20{,}000$ & otherwise not a candidate \\
+ & $k$NN (2 variants): neighbour-search work per fold (training rows $\times$ predicted rows $\times$ columns) $\le 3\times10^{10}$ & otherwise skipped (search too large) \\
+ & mean absolute error & three squared-error surrogates added \\
+Screening & first fold, at most 10{,}000 rows, 15\% of the time (regression 25\%) & ranks the families; a family not screened in time is skipped \\
+Cross-validation & in screening order, each with half the remaining level-1 time & skipped if under 0.5\,s per fold remains \\
+Portfolio (12 configs) & family among the 3 best completed learners, and $t + 1.5\,\hat c\,k$ within the deadline & otherwise skipped \\
+TabICLv2 (\cpu{}, classification) & projected time $\le 0.75T$ and context fits in memory & blended on a 20\% holdout \\
+GPU foundation model (\gfinal{}) & a usable GPU; size and context set by its memory & joins as one more candidate \\
+Ensemble selection & every completed candidate, on out-of-fold rows & weight only if it lowers the error; zero weight drops it \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Budget planning}
 \label{sec:budget}
@@ -283,8 +315,8 @@ Figure~\ref{fig:architecture} shows the levels in detail.
 
 \begin{figure}[t]
 \centering
-\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
+    scale=0.92, transform shape,
     font=\scriptsize,
     m/.style={draw, rounded corners=1.5pt, align=center, minimum height=6.5mm, minimum width=13mm, inner sep=1.5pt},
     g/.style={m, dashed},
@@ -292,12 +324,12 @@ Figure~\ref{fig:architecture} shows the levels in detail.
     arr/.style={-{Stealth[length=1.5mm]}, thin}]
   % bottom to top
   \node[bar, minimum width=104mm] (in)   at (0,0)   {Training table $\rightarrow$ preparation (fitted on training rows only) $\rightarrow$ $k$ shared folds};
-  \node[m] (a1) at (-4.55,1.25) {LightGBM};
-  \node[m] (a2) at (-3.0,1.25)  {CatBoost};
-  \node[m] (a3) at (-1.45,1.25) {XGBoost};
-  \node[m] (a4) at (0.1,1.25)   {$k$NN, linear};
-  \node[m] (a5) at (1.65,1.25)  {MLP};
-  \node[m, minimum width=15mm] (a6) at (3.25,1.25) {portfolio\\(12 configs)};
+  \node[m, minimum width=16mm] (a1) at (-4.3,1.25) {LightGBM (2),\\CatBoost};
+  \node[m, minimum width=16mm] (a2) at (-2.5,1.25)  {XGBoost,\\HistGB};
+  \node[m, minimum width=16mm] (a3) at (-0.7,1.25) {extra trees,\\linear};
+  \node[m, minimum width=13mm] (a4) at (0.85,1.25)   {$k$NN (2)};
+  \node[m, minimum width=11mm] (a5) at (2.1,1.25)  {MLP};
+  \node[m, minimum width=15mm] (a6) at (3.45,1.25) {portfolio\\(12 configs)};
   \node[g, minimum width=15mm] (gp) at (5.0,1.25) {foundation\\model (GPU)};
   \node[anchor=east, align=right] at (-5.35,1.25) {Level 1\\(bagged)};
   \node[bar, minimum width=104mm] (oof1) at (0,2.5) {out-of-fold predictions for every training row, from every candidate (same folds)};
@@ -319,11 +351,15 @@ Figure~\ref{fig:architecture} shows the levels in detail.
   \draw[thick] (6.35,0) -- (6.35,8.0);
   \foreach \y/\t in {0/{$t_0$}, 1.25/{screen\\$0.15$}, 2.5/{level 1\\ends $0.6T$}, 4.7/{level 2\\ends $0.97T$}, 8.0/{$T=1.2B$}}
      {\draw (6.25,\y) -- (6.45,\y); \node[anchor=west, align=left, font=\tiny] at (6.5,\y) {\t};}
-\end{tikzpicture}}
-\caption{Vixana's architecture, classification route, drawn in the style of AutoGluon's stacking figure
-\citep{erickson2020autogluon}. Every level-1 candidate is bagged on the same $k$ folds, so all candidates, including
-the GPU foundation model (dashed; own process, same folds, collected at $0.6T$), produce comparable out-of-fold
-predictions. Level 2 is trained on those predictions plus the original features, on the same folds. Ensemble
+\end{tikzpicture}
+\caption{Vixana's architecture: the frozen classification route with cross-validation, drawn in the style of
+AutoGluon's stacking figure \citep{erickson2020autogluon}. Level-1 boxes are families; ``(2)'' marks two variants
+(LightGBM with randomised splits; $k$NN with 10 and 30 neighbours). Every level-1 candidate is bagged on the same $k$
+folds, so all candidates, including the GPU foundation model, produce comparable out-of-fold predictions. The
+foundation model (dashed) runs in its own process on the same folds with its own deadline, and its finished members
+are collected at $0.6T$; it exists only in \gfinal{}, not in \cpu{}. Level 2 takes the out-of-fold log-probabilities
+of the 6 best candidates, at most 2 per family (constants \texttt{L2\_INPUTS}, \texttt{L2\_PER\_FAMILY}), plus the
+original features, on the same folds. Ensemble
 selection sees every completed candidate of both levels; calibration is fitted on out-of-fold rows only. Right: the
 budget plan (Algorithm~\ref{alg:budget}). Regression differs: a linear stacker, and from 5{,}000 rows a LightGBM
 stacker; members are refitted with two extra seeds.}
@@ -424,8 +460,10 @@ prevent this with rules borrowed from preregistration in empirical science \cite
   \draw[arr] (s4) -- (s5); \draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
   \draw[arr, dashed] (s8.west) -- ++(-0.45,0) |- node[pos=0.25, left, align=right, font=\tiny] {fails its\\rule: not\\adopted,\\reported} (s1.west);
 \end{tikzpicture}
-\caption{The validation layers every result in this paper passed. Steps 2--4 are committed to git before any cell
-runs; steps 5--7 are recorded per cell; step 8 is done by a separate review session from the receipts. A change that
+\caption{The validation layers of the results in this paper. Steps 2--4 are committed to git before any cell runs,
+with one disclosed exception (the descriptive set's seal record, Section~\ref{sec:repro}); steps 5--7 are recorded per
+cell. Step 8: for the 300\,s, 60\,s and 1\,h results reported here, a separate AI review session recomputed every
+number from the receipts; for the descriptive second set it is pending. A change that
 fails its registered rule is not adopted and is reported (Section~\ref{sec:negative}).}
 \label{fig:validation}
 \end{figure}
