@@ -279,6 +279,57 @@ select the ensemble on out-of-fold predictions; members predict with their fold 
 \subsection{Bagging, stacking and ensemble selection}
 \label{sec:stack}
 
+Figure~\ref{fig:architecture} shows the levels in detail.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    m/.style={draw, rounded corners=1.5pt, align=center, minimum height=6.5mm, minimum width=13mm, inner sep=1.5pt},
+    g/.style={m, dashed},
+    bar/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm, inner sep=2pt, fill=black!4},
+    arr/.style={-{Stealth[length=1.5mm]}, thin}]
+  % bottom to top
+  \node[bar, minimum width=104mm] (in)   at (0,0)   {Training table $\rightarrow$ preparation (fitted on training rows only) $\rightarrow$ $k$ shared folds};
+  \node[m] (a1) at (-4.55,1.25) {LightGBM};
+  \node[m] (a2) at (-3.0,1.25)  {CatBoost};
+  \node[m] (a3) at (-1.45,1.25) {XGBoost};
+  \node[m] (a4) at (0.1,1.25)   {$k$NN, linear};
+  \node[m] (a5) at (1.65,1.25)  {MLP};
+  \node[m, minimum width=15mm] (a6) at (3.25,1.25) {portfolio\\(12 configs)};
+  \node[g, minimum width=15mm] (gp) at (5.0,1.25) {foundation\\model (GPU)};
+  \node[anchor=east, align=right] at (-5.35,1.25) {Level 1\\(bagged)};
+  \node[bar, minimum width=104mm] (oof1) at (0,2.5) {out-of-fold predictions for every training row, from every candidate (same folds)};
+  \node[bar, minimum width=104mm] (cat)  at (0,3.45) {concatenate: out-of-fold log-probabilities of the 6 best candidates (at most 2 per family) $\oplus$ original features};
+  \node[m, minimum width=24mm] (b1) at (-3.0,4.7) {linear\\(predictions only)};
+  \node[m, minimum width=24mm] (b2) at (0,4.7)    {MLP\\(+ features)};
+  \node[m, minimum width=24mm] (b3) at (3.0,4.7)  {LightGBM\\(+ features)};
+  \node[anchor=east, align=right] at (-5.35,4.7) {Level 2\\(same folds)};
+  \node[bar, minimum width=104mm] (ens) at (0,5.95) {ensemble selection on out-of-fold rows: greedy, with replacement, 25 rounds, task metric};
+  \node[bar, minimum width=104mm] (cal) at (0,6.85) {calibration on out-of-fold rows (temperature), or shrinkage to class frequencies below 400 rows};
+  \node[m, minimum width=30mm] (out) at (0,8.0) {predictor (fold models)};
+  \foreach \x in {a1,a2,a3,a4,a5,a6,gp} {\draw[arr] (in.north -| \x) -- (\x); \draw[arr] (\x) -- (oof1.south -| \x);}
+  \draw[arr] (oof1) -- (cat);
+  \foreach \x in {b1,b2,b3} {\draw[arr] (cat.north -| \x) -- (\x); \draw[arr] (\x) -- (ens.south -| \x);}
+  \draw[arr] (oof1.east) -- ++(0.35,0) |- (ens.east);
+  \draw[arr] (ens) -- (cal);
+  \draw[arr] (cal) -- (out);
+  % time axis
+  \draw[thick] (6.35,0) -- (6.35,8.0);
+  \foreach \y/\t in {0/{$t_0$}, 1.25/{screen\\$0.15$}, 2.5/{level 1\\ends $0.6T$}, 4.7/{level 2\\ends $0.97T$}, 8.0/{$T=1.2B$}}
+     {\draw (6.25,\y) -- (6.45,\y); \node[anchor=west, align=left, font=\tiny] at (6.5,\y) {\t};}
+\end{tikzpicture}}
+\caption{Vixana's architecture, classification route, drawn in the style of AutoGluon's stacking figure
+\citep{erickson2020autogluon}. Every level-1 candidate is bagged on the same $k$ folds, so all candidates, including
+the GPU foundation model (dashed; own process, same folds, collected at $0.6T$), produce comparable out-of-fold
+predictions. Level 2 is trained on those predictions plus the original features, on the same folds. Ensemble
+selection sees every completed candidate of both levels; calibration is fitted on out-of-fold rows only. Right: the
+budget plan (Algorithm~\ref{alg:budget}). Regression differs: a linear stacker, and from 5{,}000 rows a LightGBM
+stacker; members are refitted with two extra seeds.}
+\label{fig:architecture}
+\end{figure}
+
 Every candidate is trained on each fold and predicts the held-out fold, giving out-of-fold predictions for all
 training rows, and the average of its fold models predicts the test rows \citep{breiman1996bagging}. For
 classification the frozen configuration keeps these bagged fold models as the final members. For regression it refits
@@ -353,7 +404,32 @@ modelling of its own.
 
 AutoML systems are usually developed and evaluated on overlapping benchmark collections, which makes it easy to tune,
 often without meaning to, towards the evaluation tables \citep{kapoor2023leakage,lipton2018troubling}. We tried to
-prevent this with rules borrowed from preregistration in empirical science \citep{nosek2018preregistration}.
+prevent this with rules borrowed from preregistration in empirical science \citep{nosek2018preregistration}. Figure~\ref{fig:validation} shows the layers in order.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    st/.style={draw, rounded corners=1.5pt, align=center, text width=21mm, minimum height=12mm, inner sep=2pt},
+    arr/.style={-{Stealth[length=1.5mm]}, thin}]
+  \node[st] (s1) at (0,0)     {\textbf{1 Develop}\\design tables only};
+  \node[st] (s2) at (2.65,0)  {\textbf{2 Freeze}\\options and code\\by hash};
+  \node[st] (s3) at (5.3,0)   {\textbf{3 Register}\\rules, predictions,\\``beats'' rule};
+  \node[st] (s4) at (7.95,0)  {\textbf{4 Draw}\\sealed, seeded draw;\\copy audit};
+  \node[st] (s5) at (7.95,-1.9) {\textbf{5 Run}\\one cell at a time;\\memory, power, GPU gates};
+  \node[st] (s6) at (5.3,-1.9)  {\textbf{6 Receipt}\\code identity, wall,\\memory kills};
+  \node[st] (s7) at (2.65,-1.9) {\textbf{7 Score}\\independent scorer;\\registered script};
+  \node[st] (s8) at (0,-1.9)    {\textbf{8 Recompute}\\second check\\from receipts};
+  \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5); \draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
+  \draw[arr, dashed] (s8.west) -- ++(-0.45,0) |- node[pos=0.25, left, align=right, font=\tiny] {fails its\\rule: not\\adopted,\\reported} (s1.west);
+\end{tikzpicture}
+\caption{The validation layers every result in this paper passed. Steps 2--4 are committed to git before any cell
+runs; steps 5--7 are recorded per cell; step 8 is done by a separate review session from the receipts. A change that
+fails its registered rule is not adopted and is reported (Section~\ref{sec:negative}).}
+\label{fig:validation}
+\end{figure}
+
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{Design and evaluation tables are disjoint.} All development used a fixed set of design tables. Each
