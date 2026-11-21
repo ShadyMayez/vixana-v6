@@ -9,3 +9,4 @@
 | 2026-11-18 | bb256a1 research: next_design_ag_recipe §7 neural members (reviewer-ac | 720 | 703 | 17 |
 | 2026-11-19 | 0a01f83 research: v2_budget §10, 60 s result as reviewed (registered r | 720 | 703 | 17 |
 | 2026-11-20 | 789ae14 paper: selection text per review: portfolio is the one learned | 720 | 703 | 17 |
+| 2026-11-21 | 789ae14 paper: selection text per review: portfolio is the one learned | 720 | 703 | 17 |
