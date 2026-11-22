@@ -15,6 +15,8 @@ times are local (+0200), 2026-11.
 | kumo_ft_v1 | 6ed9cc0 11-17 17:56 | 4d28286 (frozen worktree) | 11-17 17:59:58 (training log, first event) | What did not work |
 | fresh_source_v1 | draft only; stop rule not met (91a4ebc) | — | no cells | What did not work |
 | fresh_descriptive_v1 | 838148c 11-18 (registered); A10 9a81dda, owner d8b942c; ablation arms 949ab91 11-18 13:51 | draw code 895af81, 2861a16, 7d4f815; run branch `research/fd1-runs` 8169ba8; runner identity in `pass_start.jsonl` 11-20 14:23:52; seal record written late, after the run started (registration §14, f140518 11-20 15:19) | 11-20 15:08 | Evaluation (descriptive) |
+| fd1b (ablation at size: noens, nostack on the 30 main tables; descriptive) | 0fcf2cd 11-22 01:13 (registration incl. reviewer additions and symmetric time rule; owner go 01:10) | run branch `research/fd1-runs` 2b80160 11-22 01:12 (`fd_run.py` sha256 8e9bc05b…); plan hashes in the registration §10 | 11-22 01:14:35 (control spot check; 6/6 at 1e-12, 01:28); arms 01:29:03 | Component ablation (at size) |
+| fd1c (ablation at size: noportfolio; descriptive) | 3039e1a 11-22 03:16, owner quote a293582 03:17 | added `fd1c_run.py` (sha256 dd513686…) committed after fd1b ended, 4a4cb05 11-22 07:51 | 11-22 07:52:40 (control spot check; 6/6 at 1e-12, 08:04); arm 08:04:09 | Component ablation (at size) |
 | v2_budget_sensitivity_v1 (60 s, 1 h) | 09dd6f2 11-18 + review amendments bdafbf7 | `research/v2-harness-runs` 9acd0ec (driver only, on fb50604); gate 3090ef6; seal 22f8db5, 48bcdf7, 0f39367 | 11-18 14:40 | Evaluation (budget) |
 
 Earlier development experiments (2026-10 and 11-01 to 11-09) are summarised in the paper's development section. Their

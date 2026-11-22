@@ -482,7 +482,8 @@ prevent this with rules borrowed from preregistration in empirical science \cite
 \caption{The validation layers of the results in this paper. Steps 2--4 are committed to git before any cell runs,
 with one disclosed exception (the descriptive set's seal record, Section~\ref{sec:repro}); steps 5--7 are recorded per
 cell. Step 8: for the 300\,s, 60\,s and 1\,h results reported here, a separate AI review session recomputed every
-number from the receipts; for the descriptive second set it is pending. A change that
+number from the receipts, as it did for all three passes of the descriptive second set and for the ablation at
+size. A change that
 fails its registered rule is not adopted and is reported (Section~\ref{sec:negative}).}
 \label{fig:validation}
 \end{figure*}
@@ -805,14 +806,70 @@ gaps heavily. Vixana runs over $1.2B$ keep their real score here, and their wall
 \label{fig:scoretime}
 \end{figure}
 
+\subsection{A second table set}
+\label{sec:fresh}
+
+After the main evaluation, the same eight systems were run once, at 300\,s, on a second set of 17 tables that
+were new to Vixana (UCI and Hugging Face; S 10, M 5, L 2; 12 binary, 3 multiclass, 2 regression), with the same folds,
+seeds, memory caps and scorer. The set is small and was registered as descriptive, so there is no beat rule, no pass or
+fail and no significance claim; L has two tables and is not read. All 408 runs completed with status PASS and a valid
+verdict (51 per system), so no run was imputed and no table was limited. Three \gfinal{} runs were voided once for
+swap-out above the harness limit (no kill, no out-of-memory event) and re-run; the second attempts are the ones scored,
+and the first are kept.
+
+\begin{table*}[t]
+\centering
+\caption{Second table set, 17 tables, 300\,s, descriptive only. Per table, the mean over 3 folds; wins/losses/ties of the
+Vixana line against each system and the median relative difference (positive favours Vixana). \textbf{No beat rule, no
+significance claim.} Wall time of the Vixana lines: median 51\,s (\gfinal{}, maximum 238\,s) and 40\,s (\cpu{}, maximum 270\,s); none
+exceeded $1.2B$. MLJAR used a median of 325\,s and one run 369\,s.}
+\label{tab:fresh}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Line & System & All 17 & S (10) & M (5) & L (2) \\
+\midrule
+\gfinal{} & AutoGluon best    & 12/4/1, $+0.35\%$ & 6/3/1 & 5/0/0, $+6.11\%$ & 1/1/0 \\
+          & AutoGluon extreme & 10/5/2, $+0.16\%$ & 4/4/2 & 4/1/0, $+6.57\%$ & 2/0/0 \\
+          & FLAML             & 16/0/1, $+1.31\%$ & & & \\
+          & H2O               & 15/1/1, $+1.21\%$ & & & \\
+          & LightAutoML       & 14/2/1, $+1.09\%$ & & & \\
+          & MLJAR             & 15/1/1, $+1.17\%$ & & & \\
+          & \cpu{}            & 13/3/1, $+0.07\%$ & 7/2/1 & 4/1/0, $+2.85\%$ & 2/0/0 \\
+\midrule
+\cpu{}    & AutoGluon best    & 9/7/1, $+0.13\%$  & 5/4/1 & 3/2/0 & 1/1/0 \\
+          & AutoGluon extreme & 11/5/1, $+0.11\%$ & 5/4/1 & 4/1/0 & 2/0/0 \\
+          & FLAML             & 15/1/1, $+0.69\%$ & & & \\
+          & H2O               & 14/2/1, $+1.00\%$ & & & \\
+          & LightAutoML       & 14/2/1, $+0.67\%$ & & & \\
+          & MLJAR             & 14/2/1, $+0.72\%$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Reading.} \gfinal{} won more tables than it lost against all five comparators. Against AutoGluon best it won
+12, lost 4 and tied 1 (median $+0.35\%$), and against extreme 10, 5 and 2 ($+0.16\%$). The margin against best is mostly from the five M
+tables ($+6.1\%$); against extreme it comes from them ($+6.6\%$). On the ten S tables the medians are $+0.22\%$ and $0.00\%$, and extreme splits 4/4/2. \cpu{}
+against AutoGluon best is a near tie (9/7/1, $+0.13\%$), so this set does not show \cpu{} ahead of AutoGluon.
+\gfinal{} against \cpu{} won 13, lost 3 and tied 1, but the median is only $+0.07\%$. These counts agree in direction with
+Table~\ref{tab:main}; with 17 tables and 2 in L, they are not a test of it.
+
+\paragraph{The same tables at 60\,s.} The three systems of the 60\,s pass (\gfinal{}, \cpu{} and AutoGluon best; 153 runs, all
+completed and valid) give the same picture, again descriptively. \gfinal{} against AutoGluon best won 12, lost 3 and tied
+2 (median $+0.63\%$; S 7/1/2, M 5/0/0, L 0/2/0), and \cpu{} against it won 9, lost 7 and tied 1 ($+0.17\%$). One
+\gfinal{} run was voided once for swap-out and re-run, like the three at 300\,s. Three \cpu{} runs, all three folds of
+one table (Combined Cycle Power Plant), took 72.3 to 73.3\,s against the limit $1.2B=72$\,s. Under the registered time
+rule they count as losses and are imputed: a loss of 10\% against AutoGluon best, imputed on three folds, although the overruns are 0.3 to 1.3\,s. Without that table the line is 9/6/1,
+$+0.18\%$. No \gfinal{} run exceeded the limit (maximum 71.3\,s), and AutoGluon best used at most 69.4\,s. Median wall
+times are 35\,s for \gfinal{}, 31\,s for \cpu{} and 63\,s for AutoGluon best. Between the two budgets, \gfinal{} and
+\cpu{} have the same score on 9 of the 17 tables (the median change is 0.0\%), while AutoGluon best is worse at 60\,s on
+12 and better on 4 (median $-0.28\%$).
+
 \subsection{Component ablation}
 \label{sec:ablation}
 
-% PENDING: results come from the fresh_descriptive_v1 ablation pass (registration §11, §11a), which runs after its
-% 300 s and 60 s passes. Fill Table~\ref{tab:ablation} only after the whole pass completes and the reviewer has
-% recomputed it. Wording (i)-(iv) below is fixed by the registration.
 To measure what each part of the architecture contributes, the CPU configuration \cpu{} was run with one switch
-changed at a time, on a second set of 17 tables that Vixana had never used (UCI and Hugging Face; S 10, M 5, L 2),
+changed at a time, on a second set of 17 tables that were new to Vixana (UCI and Hugging Face; S 10, M 5, L 2),
 at 300\,s, with the same folds, seeds and memory caps. The arm list was committed before any table was downloaded (13:51 and 14:12 on 2026-11-18). Each
 arm is compared with a control run of the unchanged configuration on the same cells, and the control is compared with
 the main-set \cpu{} runs to show run-to-run noise. The four arms are:
@@ -828,24 +885,89 @@ Table~\ref{tab:main}. The ablation is descriptive; no single arm is read as proo
 
 \begin{table*}[t]
 \centering
-\caption{Component ablation of \cpu{} on 17 fresh tables at 300\,s (wins/losses/ties of the unchanged control against
-each arm: wins/losses/ties, median relative difference, tables decided by the 10\% failure penalty; positive favours
-the full system). \textbf{Pending: the pass is running.}}
+\caption{Component ablation of \cpu{} on 17 fresh tables at 300\,s, descriptive only. Each arm changes one switch and is
+compared with the unchanged control on the same cells, seeds and caps: wins/losses/ties of the arm against the control
+(a negative median means the arm is worse), tables beyond $\pm1\%$, the largest single difference, and wall time.
+No run failed, so none was decided by the failure penalty.}
 \label{tab:ablation}
 \small
 \begin{tabular}{@{}lllll@{}}
 \toprule
-Arm (one switch changed) & W/L/T & Median & By penalty & Wall (median) \\
+Arm (one switch changed) & W/L/T & Median & Beyond $\pm1\%$ (largest) & Wall, median (max) \\
 \midrule
-No stacking (compound)        & pending & pending & pending & pending \\
-Single Caruana round          & pending & pending & pending & pending \\
-No screening                  & pending & pending & pending & pending \\
-No meta-learned portfolio     & pending & pending & pending & pending \\
+No stacking (compound)        & 6/4/7  & $0.00\%$  & 0 ($0.30\%$) & 34\,s (268\,s) \\
+Single Caruana round          & 4/10/3 & $-0.05\%$ & 3 ($3.62\%$) & 38\,s (223\,s) \\
+No screening                  & 5/7/5  & $0.00\%$  & 1 ($1.16\%$) & 49\,s (286\,s) \\
+No meta-learned portfolio     & 4/9/4  & $-0.01\%$ & 1 ($1.03\%$) & 26\,s (134\,s) \\
 \midrule
-\multicolumn{5}{@{}l}{Run-to-run noise (control vs main-set \cpu{}): pending.} \\
+Control (unchanged \cpu{})    & \multicolumn{2}{l}{} & & 39\,s (269\,s) \\
+\midrule
+\multicolumn{5}{@{}p{0.95\textwidth}@{}}{Run-to-run noise: the control and the main-phase \cpu{} runs give the same score on all 51 cells (largest difference $\le10^{-12}$), although their wall times differ. Scores are reproducible to $10^{-12}$ under the same seed; this says nothing about other conditions.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\paragraph{Reading.} On these 17 tables no single switch moves the median by more than $0.05\%$. The single Caruana
+round (4/10/3) and the no-portfolio arm (4/9/4) are worse on more tables than they are better, but the medians are
+$-0.05\%$ and $-0.01\%$; only the Caruana arm moves any table by more than $1.2\%$ (largest $3.6\%$, three tables beyond
+$1\%$: one S, two M). The other two arms are near zero. Removing the
+portfolio makes runs about 1.5 times shorter (median 26\,s against 39\,s), so it carries a cost as well as a gain. Because the score of the control is
+identical to the main-phase run, every difference above is due to the switch and not to run-to-run noise in this
+setting. No component is called important or unimportant here: the set is small, the arms are single switches, and
+no keep rule was registered for them.
+
+\paragraph{At size: the 30 main tables.} To see whether the switches matter on larger tables, three of the arms were also
+run on the 30 main tables (S 10, M 10, L 10) at 300\,s and compared with the main-phase \cpu{} runs of the same task,
+fold and seed (270 arm runs, all valid; one control run was voided once for swap-out and re-run). The arms were
+chosen after the second-set ablation was read, on design grounds (stacking and ensemble selection as the core of the
+architecture, the portfolio as its one learned component), and before any of these runs; the single Caruana round and
+the portfolio arm had leaned worse there.
+Screening was not run, for lack of time. These tables were already used for decisions, so this is descriptive only.
+Between the main phase and these runs the operating-system kernel was updated (Python packages are identical). Before
+each set of arms, six control runs drawn by a registered rule repeated main-phase runs and gave the same scores to
+$10^{-12}$ (6/6, twice); system libraries were not compared, and this is the only evidence that the comparison holds
+across that change. No score of an arm was
+read before its spot check was recorded. A \cpu{} run over $1.2B$ counts as a failure on either side. Two main-phase runs
+on one table (employee\_salaries) were over by 1.3\,s, so Table~\ref{tab:ablation-size} also gives the raw row
+without the time rule.
+
+\begin{table*}[t]
+\centering
+\caption{Ablation at size: each arm against the main-phase \cpu{} runs on the 30 main tables at 300\,s,
+\textbf{descriptive only} (tables already used for decisions). Wins/losses/ties of the arm and the median relative
+difference (negative: the arm is worse), with the time rule on both sides; tables beyond $\pm1\%$ in brackets. The raw
+row has no time rule. Main-phase \cpu{}: median wall 103\,s (maximum 361\,s).}
+\label{tab:ablation-size}
+\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Arm & All 30 & Raw & S (10) & M (10) & L (10) & Wall, median (max) \\
+\midrule
+Single Caruana round      & 8/19/3, $-0.08\%$ [11]  & 7/20/3, $-0.12\%$  & 4/4/2, $0.00\%$ & 2/8/0, $-0.81\%$ & 2/7/1, $-0.03\%$ & 95\,s (355\,s) \\
+No stacking (compound)    & 6/10/14, $0.00\%$ [3]   & 6/10/14, $0.00\%$  & 2/1/7, $0.00\%$ & 2/7/1, $-0.07\%$ & 2/2/6, $0.00\%$ & 102\,s (361\,s) \\
+No meta-learned portfolio & 13/12/5, $0.00\%$ [10]  & 13/12/5, $0.00\%$  & 4/1/5, $0.00\%$ & 6/4/0, $+0.01\%$ & 3/7/0, $-0.30\%$ & 75\,s (357\,s) \\
+\midrule
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{Largest losses (all three folds in the same direction unless noted). Single
+Caruana round: munich-rent-index $-35.5\%$, Violent\_Crime\_by\_County $-19.6\%$ (both M, MAE), penguins $-17.2\%$ (S, log
+loss, one fold). No stacking: Indian pines $-26.6\%$ (M, log loss). No portfolio: kegg\_metabolic\_directed $-14.4\%$
+(L), Violent\_Crime\_by\_County $-9.5\%$, treasury $-6.2\%$ (M; all three MAE).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Reading at size.} With a single Caruana round, \cpu{} is worse on 19 to 20 of the 30 tables, and most clearly
+on M (raw 1/9/0, median $-1.7\%$). On L it is 2/7/1 with a median of $-0.03\%$, so the effect shows at M rather than at
+size overall. The median over all 30 is small ($-0.08\%$ to $-0.12\%$) because most tables move little, and the losses
+are driven by a few tables (Table~\ref{tab:ablation-size}). One table is decided by the time rule: on
+employee\_salaries the arm gains $+4.1\%$ with the rule and loses $7.7\%$ without it. The compound no-stacking arm
+ties on 14 of 30 tables (6/10/14, median $0.0\%$), with one M table, Indian pines, $26.6\%$ worse; on employee\_salaries
+two of its three folds are both-fail ties under the time rule, and the third makes the table a loss in both rows.
+Without the meta-learned portfolio, the count is even (13/12/5, median $0.0\%$) and runs are about 0.73 times as long.
+The cost shows on L (3/7/0, median $-0.30\%$) and on three regression tables that are 6 to 14\% worse, while S and M
+lean the other way (4/1/5 and 6/4/0). Against the 17 tables of the second set, the direction agrees for the single
+Caruana round, and its largest differences are larger at size; the portfolio arm leaned worse there (4/9/4) and is
+even here pooled, worse only on L. No component is called important or
+unimportant: these are counts on tables already used for decisions, and each arm is one switch.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}
@@ -981,7 +1103,7 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
                 outside the allow-list, or held several data files.
           \item Hugging Face and UCI could not supply the regression part. The set was not built as a decision set.
           \item A small descriptive set of 17 tables, 2 of them regression, will be reported as descriptive
-                confirmation only (Section~\ref{sec:eval}). % TODO(fresh_descriptive_v1): results pending; no result is stated here.
+                confirmation only (Section~\ref{sec:fresh}).
         \end{itemize}
 \end{itemize}
 
@@ -1049,9 +1171,11 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         table. The CPU configuration's time overrun is 1.3\,s, on one table.
   \item \textbf{Built after earlier evidence.} The frozen versions were built after an earlier reserve evaluation and its
         loss review had been seen. The evaluation tables in this paper were drawn after the freeze.
-  \item \textbf{Ablations.} The only ablation measured on the fresh tables is the GPU lane. The effect of the other
-        components (screening, the learned portfolio, stacking, calibration, the small-data guard) was measured on
-        design tables during development, and those measurements are not fresh evidence.
+  \item \textbf{Ablations.} Four single-switch arms of \cpu{} were measured on the 17 second-set tables, and three of
+        them on the 30 main tables (Section~\ref{sec:ablation}); they are descriptive, the main tables were already used
+        for decisions, and each arm is one switch, so interactions are not measured.
+        Calibration and the small-data guard were measured on design tables during development, and those
+        measurements are not fresh evidence.
   \item \textbf{One shot.} The evaluation tables are now spent: a later version of Vixana cannot use them as fresh
         evidence.
 \end{itemize}
