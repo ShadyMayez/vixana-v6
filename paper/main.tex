@@ -1177,6 +1177,8 @@ statistical power within a stratum is low, and the S stratum against AutoGluon \
 wins, 3 losses, median $+0.14\%$). All results come from one benchmark on one machine. The main result is at 300\,s, with 60\,s
 on the same 30 tables and 1\,h on a subset of 10 tables, fold 0, without a significance claim, so nothing here generalises to
 other budgets (Section~\ref{sec:results}). The memory and time overruns are in Section~\ref{sec:failures}.
+We did not measure prediction time, model size or memory at prediction. Stacked and bagged ensembles, ours and
+AutoGluon's, can be slow to predict, so the budget in this paper is a training budget.
 
 The hardware is not equal for every pair. AutoGluon \nolinkurl{extreme_quality} is designed for large GPUs, and four of its
 losses come from failures on this machine. Against the CPU-only comparators, \gfinal{} also had a GPU, which is part of what we
@@ -1206,6 +1208,8 @@ development, and those measurements are not fresh evidence.
   \item \textbf{A memory guard in the engine and a time margin.} The GPU configuration exceeded the memory cap on
         one large table, and the CPU configuration overran the time rule by 1.3\,s on one table
         (Section~\ref{sec:failures}). Both are engineering fixes that need a new registered evaluation.
+  \item \textbf{Prediction cost.} Prediction time, model size and memory at prediction were not measured. A measurement
+        needs its own registration.
   \item \textbf{Larger tables and more budgets.} The evaluation covers 100 to about 90{,}000 rows and budgets of 60\,s,
         300\,s and, on a subset, 1\,h. A registered evaluation on tables above 100{,}000 rows and on budgets of
         several hours is open.
