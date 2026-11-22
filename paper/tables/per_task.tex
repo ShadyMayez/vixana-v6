@@ -1,10 +1,10 @@
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{Mean score over the three folds per task (registered result). AUC: higher is better; log loss (LL) and MAE: lower is better. Best per row in bold. $\dagger$: includes failure-penalty folds (the other system's score worsened by 10\%, from the first registered pair that contains the task), so the value depends on the pair. G-final has no score on 46026 (memory cap, machine-limited).}
+\caption{Mean score over the three folds of every task, for all eight systems at 300\,s (best per row in bold).}
 \label{tab:pertask}
-\resizebox{\linewidth}{!}{%
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lllrrrrrrrr@{}}
 \toprule
 Task (OpenML id) & S & Metric & G-final & V5.7.1 & AG best & AG ext. & FLAML & H2O & LAMA & MLJAR \\
@@ -41,4 +41,4 @@ Stylized\_Meta\_Album\_A\ldots (46026) & L & LL$\downarrow$ & -- & \textbf{1.95e
 Traffic\_violations (42345) & L & LL$\downarrow$ & 0.4003 & \textbf{0.4001} & 0.4014 & 0.4025 & 0.4315 & 0.4084 & 0.4153 & 0.4023 \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
