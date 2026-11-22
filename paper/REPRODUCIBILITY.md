@@ -19,5 +19,7 @@ times are local (+0200), 2026-11.
 | fd1c (ablation at size: noportfolio; descriptive) | 3039e1a 11-22 03:16, owner quote a293582 03:17 | added `fd1c_run.py` (sha256 dd513686…) committed after fd1b ended, 4a4cb05 11-22 07:51 | 11-22 07:52:40 (control spot check; 6/6 at 1e-12, 08:04); arm 08:04:09 | Component ablation (at size) |
 | v2_budget_sensitivity_v1 (60 s, 1 h) | 09dd6f2 11-18 + review amendments bdafbf7 | `research/v2-harness-runs` 9acd0ec (driver only, on fb50604); gate 3090ef6; seal 22f8db5, 48bcdf7, 0f39367 | 11-18 14:40 | Evaluation (budget) |
 
+Every option of the two frozen configurations, as evaluated, is in `docs/research/vs_autogluon_v2_options.json` (sha256 `d4a732344b40a49ba5bffcd5deaa853aebf96b7d46d79e25feed0bdef76db43b`, last changed in ca2fa7d); the fresh_descriptive_v1, fd1b and fd1c runs use `docs/research/fresh_descriptive_v1_options.json`, which contains those blocks verbatim plus the ablation arms. The paper states the main options in its system section; this file is the complete list.
+
 Earlier development experiments (2026-10 and 11-01 to 11-09) are summarised in the paper's development section. Their
 registrations are under `docs/research/` and `docs/legacy/`.
