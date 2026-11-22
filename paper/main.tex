@@ -102,7 +102,7 @@ AutoGluon-Tabular with one- and four-hour budgets \citep{erickson2020autogluon},
 four hours and a recommended 48\,GB GPU for foundation models \citep{erickson2025tabarena}. Yet most tabular modelling
 happens on ordinary computers, by an analyst with a spreadsheet, a clinic with a patient registry or a small company with a
 customer table, who often cannot send the data to a cloud service and have no large GPU. On our laptop with a 4\,GB GPU,
-AutoGluon's \nolinkurl{extreme_quality} preset failed on 5 of the 30 test tables (Section~\ref{sec:failures}). We ask how
+AutoGluon's \nolinkurl{extreme_quality} preset failed 15 of its 90 runs, on 5 of the 30 test tables (Section~\ref{sec:failures}). We ask how
 close a system designed for limited local resources can come to the accuracy of the server-class systems.
 
 \paragraph{What we did.} We built Vixana, whose target machine is the laptop, whose default budget is minutes, and whose
@@ -214,8 +214,8 @@ single predictors or as members of a server-class ensemble. What is missing is a
 holds the data: one that plans a short, fixed budget across all its phases, that uses a small GPU when there is one
 without depending on it, and whose accuracy is compared with the server-class systems under the same limits. Vixana
 addresses that gap. Its evidence is that on one laptop the GPU configuration beats AutoGluon and four other systems
-at 300\,s on 30 held-out tables, and the CPU-only configuration is level with AutoGluon best quality in count
-(Section~\ref{sec:eval}). We do not claim this for other hardware or budgets.
+at 300\,s on 30 held-out tables, and the CPU-only configuration won 18 of 30 tables against AutoGluon best quality and lost 11 (median $+0.21\%$), but did
+not pass the registered rule (Section~\ref{sec:eval}). We do not claim this for other hardware or budgets.
 
 
 % --------------------------------------------------------------------------------------------------------------
@@ -1213,7 +1213,7 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         already runs the same engine; a study of how its budget planning
         scales to many cores, large memory and parallel training, and how it compares with AutoGluon on such hardware,
         is the natural next step.
-  \item \textbf{A memory guard for the CPU learners and a time margin.} The GPU configuration exceeded the memory cap on
+  \item \textbf{A memory guard in the engine and a time margin.} The GPU configuration exceeded the memory cap on
         one large table, and the CPU configuration overran the time rule by 1.3\,s on one table
         (Section~\ref{sec:failures}). Both are engineering fixes that need a new registered evaluation.
   \item \textbf{Larger tables and more budgets.} The evaluation covers 100 to about 90{,}000 rows and budgets of 60\,s,
@@ -1234,8 +1234,10 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
 
 Vixana shows that a careful AutoML system designed for limited local resources can be competitive with the strongest open
 systems on the hardware most people have. On one laptop, the GPU configuration beats all six configurations we tested at
-300\,s under rules fixed before we saw the data, and the CPU-only configuration is level with AutoGluon in count and beats
-four other systems on accuracy. We think the GPU-lane design generalises: better open foundation models can be added as lane
+300\,s under rules fixed before we saw the data. On the CPU alone it won more tables than it lost against all six
+comparators (for example 18 against 11 with one tie against AutoGluon best quality, median $+0.21\%$) but passed the
+registered rule against none of them.
+We think the GPU-lane design generalises: better open foundation models can be added as lane
 members and receive ensemble weight only where their out-of-fold predictions earn it. Section~\ref{sec:future} lists what
 remains open.
 
