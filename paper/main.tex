@@ -860,7 +860,7 @@ Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
 \label{fig:scoretime}
 \end{figure*}
 
-It is \textbf{post hoc and descriptive and changes no result.} Scores are min-max normalised per table over every run at both budgets (1 = best, 0 = worst; a failed run counts as 0), so they are not comparable with the wins and losses in Tables~\ref{tab:main} and~\ref{tab:budget60}. Vixana runs over $1.2B$ keep their real score. Vixana's points lie left of the budget because the engine plans to $1.2B$ but stops when every planned candidate has finished (median 103\,s at 300\,s on the 30 tables); a version that spends the rest on extra cross-validation rounds was tested and not adopted (Section~\ref{sec:negative}).
+It is \textbf{post hoc and descriptive and changes no result.} Scores are min-max normalised per table over every run at both budgets (1 = best, 0 = worst; a failed run counts as 0), so they are not comparable with the wins and losses in Tables~\ref{tab:main} and~\ref{tab:budget60}. Vixana runs over $1.2B$ keep their real score. Vixana's points lie left of the budget because the engine plans to $1.2B$ but stops when every planned candidate has finished (median 103\,s for \cpu{} and 116\,s for \gfinal{} at 300\,s on the 30 tables); a version that fills the unused budget with extra cross-validation rounds and turns the portfolio focus off was tested and not adopted (Section~\ref{sec:negative}).
 
 
 \subsubsection*{A second table set}
@@ -1113,7 +1113,7 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
         \end{itemize}
         The CPU line stays \cpu{}.
   \item \textbf{Using the whole budget (budget\_fill\_v1, 57 design tasks, fold 0, 300\,s).} Extra cross-validation
-        rounds until the budget is spent, with no focus skip. The rule: median $>0$, wins $\geq 2\times$ losses,
+        rounds until the budget is spent, and the portfolio focus turned off (two changes at once). The rule: median $>0$, wins $\geq 2\times$ losses,
         worst task $\geq -1\%$, no failures. Result: median $+0.013\%$, 29 won, 17 lost, 11 tied, and two large losses
         ($-18.6\%$ MAE on auction\_verification, $-10.8\%$ log loss on letter). The median wall time rose from 153\,s
         to 258\,s.
@@ -1222,9 +1222,9 @@ retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
   \item \textbf{More of the architecture, on fresh tables.} Screening and the ablation arms not run at size, and the
         interactions between switches, are not measured. They need tables that have not been used for decisions.
   \item \textbf{Using the unused budget.} Vixana's median run ends well before the budget (Figure~\ref{fig:scoretime}). The
-        one design that spent the rest on extra cross-validation rounds did not pass its registered rule
+        one design that filled the unused budget with extra cross-validation rounds and turned the portfolio focus off did not pass its registered rule
         (Section~\ref{sec:negative}); a more selective use, for example extra rounds only where the out-of-fold error is
-        still falling, is open and needs a new registered study.
+        still falling, is open and needs a new registered study, which would separate the two changes.
   \item \textbf{New foundation models.} As better open-weight tabular models appear, they can join the GPU lane and
         receive ensemble weight only where their out-of-fold predictions earn it.
 \end{itemize}
