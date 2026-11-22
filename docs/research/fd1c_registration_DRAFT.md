@@ -39,6 +39,9 @@ reported as not run, never as a partial table. No L cell is dropped.
   390b1fb7c1ba86e411cf77d5ec8824217c636dfd76b73f70b765aee94d20fc6b (the same cells as fd1b); v2portfolio 90 cells
   5200bd06b28bd66252a64e119672af35cfeea29ca384272986b399c4930f9e9a.
 - Run branch commit: recorded at start in fd1c_ablation_v2/pass_start.jsonl and sent to the reviewer.
-- Owner approval: standing approval of 2026-11-22 01:10 ("if you find something you can test or run ... you can do it
-  without asking me"); reviewer GO the same night.
+- Owner approval, exact words in chat, 2026-11-22 01:10 EET (relayed to the reviewer, who cannot see the chat): "I
+  approve. You can do yes. [...] And from now on, if you find something you can test or run, or if you need more
+  tables, different kind of running or anything that be needed to make the paper more stronger, like autoclone paper
+  and others, you can do it without asking me to go ahead. I approve, but only if the evidence support the claim of
+  making the paper and the tool approved and better." Reviewer GO (manifest check) the same night.
 - Nothing goes into the paper until the reviewer has recomputed fd1b and fd1c from receipts.
