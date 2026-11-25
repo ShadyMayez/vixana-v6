@@ -135,11 +135,11 @@ held-out tables against six configurations, at 60\,s, 300\,s and 1\,h budgets, o
 ablation of the architecture at two table scales (Section~\ref{sec:eval}). We report what failed, namely each system's
 failures and the improvements that did not pass their registered checks (Sections~\ref{sec:failures} and~\ref{sec:negative}).
 Finally, we release a source-available implementation, with a library, a command line, a desktop application and a server,
-together with the registrations and analysis scripts behind every number (Section~\ref{sec:repro}).
+together with the registrations and analysis scripts behind every number (Section~\ref{sec:protocol}).
 
-The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work and Section~\ref{sec:system}
-describes the system. Section~\ref{sec:eval} presents the experiments, and Sections~\ref{sec:limits}--\ref{sec:conclusion}
-discuss limitations, future work and conclusions.
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work, and Section~\ref{sec:system}
+describes the system and how it was developed. Section~\ref{sec:eval} presents the experiments, including the failures, the
+changes that were not adopted and the limitations. Section~\ref{sec:conclusion} concludes and outlines the next steps.
 
 \section{Literature review}
 \label{sec:related}
@@ -525,12 +525,18 @@ modelling of its own.
 
 % ---------------------------------------------------------------------------------------------------------------
 
-\section{How the system was developed}
+\subsection{How the system was developed}
 \label{sec:process}
 
-AutoML systems are usually developed and evaluated on overlapping benchmark collections, which makes it easy to tune,
-often without meaning to, towards the evaluation tables \citep{kapoor2023leakage,lipton2018troubling}. We tried to
-prevent this with rules borrowed from preregistration in empirical science \citep{nosek2018preregistration}. Figure~\ref{fig:validation} shows the layers in order.
+AutoML systems are often developed and evaluated on overlapping benchmark collections, which makes it easy to tune towards the
+evaluation tables without meaning to \citep{kapoor2023leakage,lipton2018troubling}. We therefore followed rules borrowed from
+preregistration \citep{nosek2018preregistration}, shown as eight layers in Figure~\ref{fig:validation}. All development used a
+fixed set of design tables, and each evaluation drew new tables only after the version under test was frozen by hash. A
+registration fixed the comparators, budgets, hardware, folds, metrics, failure handling and the rule for the word ``beats''
+before any run; failures were scored, not removed; and a separate AI review session recomputed every reported number from the
+run receipts. The one late registration record is disclosed in Section~\ref{sec:protocol}. These rules cost claims: an earlier
+evaluation could not establish that Vixana beats AutoGluon, and several later CPU candidates failed their checks
+(Section~\ref{sec:negative}), so the CPU configuration evaluated here is the older, frozen \cpu{}.
 
 \begin{figure*}[t]
 \centering
@@ -554,29 +560,7 @@ prevent this with rules borrowed from preregistration in empirical science \cite
 \label{fig:validation}
 \end{figure*}
 
-Four rules follow from this. First, design and evaluation tables are disjoint: all development used a fixed set of design
-tables, and each evaluation drew new OpenML tables by a recorded procedure after the version under test was frozen. Second,
-versions are frozen by hash: a freeze record lists the options and the hashes of the code and of the pretrained weights, every
-evaluation cell records the code identity it ran with, and a run stops if the code changes underneath it. Third, decision rules
-are written down first: a registration fixes the comparators, budgets, hardware, folds, metrics, failure handling, statistical
-tests and the exact rule for the word ``beats'' before any cell runs, and amendments are allowed only before results are seen.
-Fourth, failures are counted, not removed: a run that crashes, times out or is killed by the memory cap is scored as a failure
-with a penalty, or, if the cause is the machine rather than the system, the task is excluded for that pair and the exclusion is
-reported.
-
-In Figure~\ref{fig:validation}, steps 2--4 are committed to git before any cell runs, with one disclosed exception (the seal
-record of the descriptive set, Section~\ref{sec:repro}), and steps 5--7 are recorded per cell. In step 8 a separate AI review
-session recomputed every number from the receipts: the 300\,s, 60\,s and 1\,h results, all three passes of the descriptive
-second set and the ablation at size.
-
-These rules cost us claims. An earlier final evaluation could not establish that Vixana beats AutoGluon, because its
-largest stratum was undecidable, and we reported it as such. Several later CPU candidates were rejected by their
-registered checks on fresh tables, although each fixed the problem it was built for: a network fix, a CPU TabICLv2
-out-of-fold variant, bagged ensemble selection, numbers parsed out of text columns, an extra-trees regression change,
-and a CPU version of the GPU foundation-model lane, which won 26 and lost 14 of 45 design tables but failed the
-registered rule on its losses and its memory use. The frozen CPU configuration in this paper is therefore an older
-version, \cpu, and we evaluate it as it is.
-
+% --------------------------------------------------------------------------------------------------------------
 \section{Experimental analysis}
 \label{sec:eval}
 
@@ -611,6 +595,16 @@ Vixana ``beats'' a comparator only if (i) in each of the three strata it wins mo
 relative difference is positive, (ii) the Wilcoxon test over all tasks gives $p<0.05$, and (iii) it passes the time rule: no
 run above 360\,s and a median run time of at most 315\,s. Against AutoGluon \nolinkurl{extreme_quality}, which failed on
 several tables, the stratum rule must also hold on the tasks it completed (at least eight).
+
+\paragraph{Reproducibility.} Every experiment has a registration committed before its first run;
+\nolinkurl{paper/REPRODUCIBILITY.md} lists each commit, its first run and the complete options files. Tables are drawn by a
+seeded, audited procedure whose manifest hash is recorded first. Each run records its code identity and writes a receipt
+(score, wall time, peak memory, out-of-memory record, power state), from which failures are classified by registered rules,
+and the analysis scripts are committed before they run. The seal record of the descriptive second set was written after its
+run had started, from an identity record made before the first run. In one design screen the runner's kill detection
+returned nothing; that result was recomputed from the system journal (a post-hoc script, marked so), and the evaluation runs,
+which record kills inside each run's control group, are not affected. The laptop is an Intel i5-11300H (4 cores, 8 threads,
+16\,GB RAM) with swap disabled per run, and each comparator runs in its own pinned environment.
 
 \subsection{Results}
 \label{sec:results}
@@ -763,7 +757,7 @@ medians and penalty counts match in all 48 pair and stratum comparisons; $p$ val
 \subsubsection*{Budget sensitivity}
 
 On the v2 tables, after their first read, the same harness, engines, options, folds, seeds and memory caps were run
-again with only the budget changed (registered before any cell; Section~\ref{sec:repro}). 60\,s is the full set: 8
+again with only the budget changed (registered before any cell; Section~\ref{sec:protocol}). 60\,s is the full set: 8
 systems, 30 tables, 3 folds, 720 runs. The registered analysis script ran unchanged with $B=60$; at $B=300$ it
 reproduces Table~\ref{tab:main} exactly. 1\,h ran on a fixed subset of 10 tables drawn by a registered rule (S 2,
 M 4, L 4), fold 0, with the two Vixana configurations, AutoGluon best and extreme, and MLJAR (the non-AutoGluon comparator with the best
@@ -1077,110 +1071,39 @@ In Table~\ref{tab:failures}, ``second attempt'' means a first attempt was invali
 \end{itemize}
 
 % --------------------------------------------------------------------------------------------------------------
-\section{What did not work}
+
+\subsection{Changes that were not adopted}
 \label{sec:negative}
 
-Each change below had a keep rule committed before its first cell (the commit order is listed in
-\nolinkurl{paper/REPRODUCIBILITY.md}), and each failed it. We report them because they bound what the frozen versions can
-gain from more of the same, and because reporting only successes overstates them. No result here was rerun or
-retuned. Relative differences are per task, as in Section~\ref{sec:eval}.
+Several improvements were tried after the freeze. Each had a keep rule committed before its first run, each failed it, and
+none was rerun or retuned. Table~\ref{tab:negative} lists them; the per-task differences are computed as in
+Section~\ref{sec:protocol}, and the three design-screen rows (text parsing, extra trees, CPU lane) are after the kill-detection
+correction described there. The budget-fill arm's two large losses are effects, not noise: its baseline, run twice with the same
+code, differed by at most $0.46\%$ on any of 52 tasks.
 
-\begin{itemize}[leftmargin=*]
-  \item \textbf{A next GPU and CPU version (compressed cycle).} The cycle ran on the 14 reserve tasks of an earlier
-        evaluation. Its plan calls that set contaminated and diagnostic only, because the levers had been ranked on
-        its losses. The rule was a $+1\%$ median and 10 of 14 wins against each line's frozen version. Neither line
-        passed:
-        \begin{itemize}
-          \item \textsc{G-next} against \gfinal{}: 7 won, 5 lost, 2 tied, median $+0.002\%$;
-          \item the next CPU version against \cpu{}: 7 won, 4 lost, 3 tied, median $+0.001\%$.
-        \end{itemize}
-  \item \textbf{More stacking levers (stacking cycle, round 1, design tables).} The rule per unit: median $>0$ on the
-        tasks where the lever fires, wins $\geq 2\times$ losses, and no task worse than $-1\%$ ($-3\%$ under 1{,}000
-        rows). Five units were tested; none was kept.
-        \begin{itemize}
-          \item The random-subset feature-compression unit (AutoGluon's RSFC generator, rebuilt) fired on 50 tasks: 14 won, 10 lost, 26 tied, median 0. This counts its one
-                failed cell under the registered $-10\%$ penalty; without it the count is 15/9/26.
-          \item The rebuilt level-2 unit for regression was the only one to pass the stage-A futility check. Over two folds and 12
-                tasks it won 6, lost 4 and tied 2, median $+0.018\%$. It was then dropped by the worst-task check
-                ($-1.8\%$).
-        \end{itemize}
-  \item \textbf{Three CPU candidates (cpu\_screen\_v1, design tables).} These are the registered numbers after
-        the correction described in Section~\ref{sec:repro}, with a cap-killed unit removed for every candidate. The
-        rule: median $>0$, wins $\geq 2\times$ losses, the worst-task limit, no failures.
-        \begin{itemize}
-          \item V5.7.5, which adds a step that parses numbers written inside text columns (units, ranges, lists) into numeric
-                features. On 46 tasks it won 9, lost 3 and tied 34, median 0. It fails only
-                ``median $>0$'', which the ties decide.
-          \item V5.8 (a regression Extra-Trees member), 45 tasks: 8 won, 6 lost, 31 tied, median 0. It fails the
-                median, the wins and the worst-task checks (white\_wine $-1.0\%$).
-          \item \cpu{} with a CPU Kumo-Tabular lane, 45 tasks: 26 won, 14 lost, 5 tied, median $+0.07\%$. It fails
-                the wins ($26 < 28$) and worst-task checks, and the memory check: its lane worker hit the 3.5\,GiB cell
-                cap on 10 tables, against \cpu{}'s 1. It gained where the CPU line lost in the main evaluation
-                (multiclass 7 won and 2 lost; regression 10 won and 3 lost), but it did not fit the memory. A guarded
-                follow-up could not be decided on the tables available, so it was not run.
-        \end{itemize}
-        The CPU line stays \cpu{}.
-  \item \textbf{Using the whole budget (budget\_fill\_v1, 57 design tasks, fold 0, 300\,s).} Extra cross-validation
-        rounds until the budget is spent, and the portfolio focus turned off (two changes at once). The rule: median $>0$, wins $\geq 2\times$ losses,
-        worst task $\geq -1\%$, no failures. Result: median $+0.013\%$, 29 won, 17 lost, 11 tied, and two large losses
-        ($-18.6\%$ MAE on auction\_verification, $-10.8\%$ log loss on letter). The median wall time rose from 153\,s
-        to 258\,s.
-        \begin{itemize}
-          \item The losses are effects, not noise: the baseline arm, run twice with the same frozen code, differs by
-                at most $0.46\%$ on any of 52 tasks.
-          \item Vixana instead tells the user when a run finishes early because every candidate finished.
-        \end{itemize}
-  \item \textbf{Fine-tuning the GPU foundation model (kumo\_ft\_v1).} Full fine-tuning of Kumo-Tabular small on 143
-        real OpenML tables, on the 4\,GB GPU.
-        \begin{itemize}
-          \item Classification: no checkpoint beat the original weights at any of 20 checks. The relative log-loss
-                gain at step 20{,}000 was $-0.68\%$ at an 8k context, $-1.04\%$ at 4k and $-0.03\%$ at 1k. The rule
-                kept the original weights.
-          \item Regression: the head was stopped by the owner after fewer than 1{,}000 steps, with no validation check
-                reached and no result. Its gate could not be decided: the holdout held 6 regression tables, and the
-                rule needs 8 non-tied tasks.
-        \end{itemize}
-  \item \textbf{A larger fresh, non-OpenML table set (fresh\_source\_v1).} We tried to recruit at least 24 tables (12
-        regression) from Hugging Face, UCI and Kaggle under a mechanical licence and target rule.
-        \begin{itemize}
-          \item Kaggle yielded none of 644 datasets checked: they lacked a machine-readable schema, had a licence
-                outside the allow-list, or held several data files.
-          \item Hugging Face and UCI could not supply the regression part. The set was not built as a decision set.
-          \item A small descriptive set of 17 tables, 2 of them regression, will be reported as descriptive
-                confirmation only (Section~\ref{sec:results}).
-        \end{itemize}
-\end{itemize}
+\begin{table*}[t]
+\centering
+\caption{Changes tried after the freeze; each failed its registered keep rule.}
+\label{tab:negative}
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.12\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Change & Tables & Result (won/lost/tied, median) & Why it was not adopted \\
+\midrule
+Next GPU and CPU versions & 14 reserve & GPU 7/5/2, $+0.002\%$; CPU 7/4/3, $+0.001\%$ & rule was $+1\%$ median and 10 of 14 wins \\
+Five stacking levers & design & best unit 6/4/2, $+0.018\%$ & worst task $-1.8\%$; no unit kept \\
+Numbers parsed from text columns & 46 design & 9/3/34, $0$ & median not above zero \\
+Extra-trees regression member & 45 design & 8/6/31, $0$ & median, wins and worst task \\
+CPU Kumo-Tabular lane & 45 design & 26/14/5, $+0.07\%$ & wins ($26<28$), worst task, memory cap on 10 tables \\
+Fill the budget (extra CV rounds, focus off) & 57 design & 29/17/11, $+0.013\%$ & losses of $-18.6\%$ and $-10.8\%$; wall 153 to 258\,s \\
+Fine-tuning Kumo-Tabular & 143 OpenML & no checkpoint beat the original weights & classification kept the weights; regression stopped, undecided \\
+A fresh non-OpenML set & HF, UCI, Kaggle & Kaggle 0 of 644 usable; no regression part & not built; the 17-table set is descriptive \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\section{Reproducibility}
-\label{sec:repro}
 
-Every experiment reported here has a registration committed before its first cell: the table draw, the systems, budgets,
-folds, seeds, memory caps, keep rules, predictions and wording. The file \nolinkurl{paper/REPRODUCIBILITY.md} lists each
-registration commit and its first cell, and amendments are dated and say whether any result existed when they were written.
-Table manifests are written once by a seeded, mechanical draw and an audit against every table an earlier study used (by
-OpenML id, normalised name, shape and content), and the manifest's sha256 is recorded before any cell. A draw that crashed, or
-was fixed before any review or cell, is archived as void and listed.
-
-Each cell records the git commit, the source tree hashes and a clean-tree check. The budget-sensitivity runs use the
-evaluation's own code commit with only a driver file added, so the engines and the harness are byte-identical to the 300\,s
-evaluation. A seal file compares the engine source hashes, library versions and environment dates, and records the one
-difference (the OS kernel). For the descriptive second set (Section~\ref{sec:results}) the seal record was written after the
-run had started, from the runner's identity record made before the first cell. Each cell also writes a receipt with the input
-bundle hash, the independent score, wall time, peak memory, the cgroup out-of-memory record, the power state and the stderr
-tail. Machine-limited cells, runner faults and time-rule failures are classified from the receipts by registered rules, and
-registered analysis scripts are committed before they run, with their outputs and sha256 values.
-
-We found one defect in the receipts. In one design screen (cpu\_screen\_v1) the runner's kill detection returned nothing, so
-cells killed at the memory cap were first scored as failures at $-10\%$. The defect was found after the screen; the result was
-recomputed from the system journal under the registered rule (a post-hoc script, marked so), and the first result file is kept
-beside the correction. The evaluation and budget runs record kills from inside the cell's control group, which survives the
-kill, so they are not affected.
-
-All runs used one laptop (Intel i5-11300H with 4 cores and 8 threads, 16\,GB RAM, GTX 1650 4\,GB), with 2 CPUs per cell, one
-cell at a time, 6\,GiB caps for S and M and 8\,GiB for L, and swap disabled per cell. Each comparator runs in its own pinned
-virtual environment.
-
-\section{Limitations}
+\subsection{Limitations}
 \label{sec:limits}
 
 The evaluation covers tables of 100 to about 90,000 rows, and we make no claim above 100,000 rows; an earlier evaluation that
@@ -1209,42 +1132,26 @@ is one switch, so interactions are not measured. Calibration and the small-data 
 development, and those measurements are not fresh evidence.
 
 % --------------------------------------------------------------------------------------------------------------
-\section{Future work}
-\label{sec:future}
-
-The engine is built for one machine, and the natural next step is to study it on larger hardware. The self-hosted server
-edition already runs the same engine; what remains open is how its budget planning scales to many cores, large memory and
-parallel training, and how it then compares with AutoGluon on the hardware AutoGluon was designed for. The same study should
-cover larger tables (the evaluation stops at about 90{,}000 rows) and budgets of several hours.
-
-Two engineering fixes are needed before the next evaluation: a memory guard in the engine, since the GPU configuration
-exceeded the memory cap on one large table, and a time margin, since the CPU configuration overran the time rule by 1.3\,s on
-one table (Section~\ref{sec:failures}). Vixana also leaves most of a short budget unused (Figure~\ref{fig:scoretime}). The one
-design that filled it, with extra cross-validation rounds and the portfolio focus turned off, did not pass its registered rule
-(Section~\ref{sec:negative}). A more selective use, for example extra rounds only where the out-of-fold error is still falling,
-needs a new registered study that separates the two changes.
-
-Three measurements are missing. Prediction time, model size and memory at prediction were not measured; screening and the
-ablation arms not run at size, and the interactions between switches, need tables that have not been used for decisions. Each
-needs its own registration. Finally, as better open-weight tabular models appear, they can join the GPU lane and will receive
-ensemble weight only where their out-of-fold predictions earn it.
-
-\section{Conclusion}
+\section{Conclusions and outlook}
 \label{sec:conclusion}
 
-Vixana shows that a careful AutoML system designed for limited local resources can be competitive with the strongest open
-systems on the hardware most people have. On one laptop, the GPU configuration beats all six configurations we tested at
-300\,s under rules fixed before we saw the data. On the CPU alone it won more tables than it lost against all six
-comparators (for example 18 against 11 with one tie against AutoGluon best quality, median $+0.21\%$) but passed the
-registered rule against none of them.
-We think the GPU-lane design generalises: better open foundation models can be added as lane
-members and receive ensemble weight only where their out-of-fold predictions earn it. Section~\ref{sec:future} lists what
-remains open.
+Vixana shows that an AutoML system designed for limited local resources can be competitive with the strongest open systems on
+the hardware most people have. On one laptop, the GPU configuration beats all six configurations we tested at 300\,s under
+rules fixed before we saw the data. On the CPU alone it won more tables than it lost against all six comparators (for example
+18 against 11 with one tie against AutoGluon best quality, median $+0.21\%$) but passed the registered rule against none of
+them. The GPU-lane design should generalise: better open foundation models can join the lane and receive ensemble weight only
+where their out-of-fold predictions earn it.
+
+The next step is to study the same engine on larger hardware, where its budget planning has to scale to many cores, large
+memory and parallel training, and to compare it with AutoGluon on the hardware AutoGluon was designed for, on tables above
+90{,}000 rows and with budgets of several hours. Before that evaluation the engine needs a memory guard and a time margin
+(Section~\ref{sec:failures}). Three further questions need their own registered studies: a more selective use of the budget
+Vixana leaves unused, which separates the two changes of the budget-fill arm; the cost of prediction (time, model size and
+memory), which we did not measure; and the ablation arms and interactions not yet run on tables unused for decisions.
 
 \paragraph{Availability.} Code, frozen configurations, registrations, result files and analysis scripts will be made
-public at \repo{} at publication.
-The per-cell receipts (about 720 run records) are available from the author on request. The
-evaluation is described in \nolinkurl{docs/research/vs_autogluon_v2_registration.md} and its result in
+public at \repo{} at publication. The per-cell receipts (about 720 run records) are available from the author on request.
+The evaluation is described in \nolinkurl{docs/research/vs_autogluon_v2_registration.md} and its result in
 \nolinkurl{docs/research/V2_RESULTS.md}.
 
 {\footnotesize\setlength{\bibsep}{1.5pt}
