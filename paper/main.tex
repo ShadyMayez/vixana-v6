@@ -1075,15 +1075,16 @@ In Table~\ref{tab:failures}, ``second attempt'' means a first attempt was invali
 \subsection{Changes that were not adopted}
 \label{sec:negative}
 
-Several improvements were tried after the freeze. Each had a keep rule committed before its first run, each failed it, and
-none was rerun or retuned. Table~\ref{tab:negative} lists them; the per-task differences are computed as in
+Several improvements were tried after the freeze (Table~\ref{tab:negative}). The first six rows each had a keep rule committed
+before the first run; each failed it and none was rerun or retuned. The fine-tuning of Kumo-Tabular kept the original weights
+for classification and stopped undecided for regression, and the fresh non-OpenML set was not built. In the table, the per-task differences are computed as in
 Section~\ref{sec:protocol}, and the three design-screen rows (text parsing, extra trees, CPU lane) are after the kill-detection
 correction described there. The budget-fill arm's two large losses are effects, not noise: its baseline, run twice with the same
 code, differed by at most $0.46\%$ on any of 52 tasks.
 
 \begin{table*}[t]
 \centering
-\caption{Changes tried after the freeze; each failed its registered keep rule.}
+\caption{Changes tried after the freeze and their outcome.}
 \label{tab:negative}
 \small
 \begin{tabular}{@{}p{0.27\textwidth}p{0.12\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
