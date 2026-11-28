@@ -1,6 +1,6 @@
 # Vixana Assistant: AI agents in notebooks and automations (plan, 6.4)
 
-Status: plan, 2026-11-28. Requested by the owner, who asked to plan it and then build it. Scope: the desktop app.
+Status: built in 6.4.0 (2026-11-28). Requested by the owner, who asked to plan it and then build it. Scope: the desktop app.
 
 ## What the owner asked for
 
