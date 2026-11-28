@@ -330,7 +330,12 @@ export type ExperimentModel = {
 const AUTO = "/studio/automations";
 
 // ---------------------------------------------------------------- assistant (desktop app)
-export type AssistantAgent = { id: string; label: string; kind: "claude" | "codex" | "acp"; available: boolean; path: string | null; note: string };
+export type AssistantAgent = {
+  id: string; label: string; kind: "claude" | "codex" | "acp"; available: boolean; path: string | null; note: string;
+  docs?: string; can_install?: boolean; install_command?: string;
+};
+export type AgentStatus = { installed: boolean; signed_in: boolean | null; detail: string };
+export type SetupJob = { id: string; agent: string; action: "install" | "login"; status: "running" | "ok" | "error" | "cancelled"; lines: string[]; urls: string[] };
 export type AssistantProvider = {
   id: string; label: string; kind: "anthropic" | "openai"; base_url: string; model: string; needs_key: boolean;
   key_set: boolean; key_tail: string; key_hint: string; keys_url: string; custom_url: boolean; ready: boolean;
@@ -400,6 +405,12 @@ export const api = {
   setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
     request<AssistantProvider>(`${ASSIST}/providers/${encodeURIComponent(id)}`, json("PUT", data)),
   providerModels: (id: string) => request<{ models: string[] }>(`${ASSIST}/providers/${encodeURIComponent(id)}/models`),
+  agentStatus: (id: string) => request<AgentStatus>(`${ASSIST}/agents/${encodeURIComponent(id)}/status`),
+  agentSetup: (id: string, action: "install" | "login") => request<SetupJob>(`${ASSIST}/agents/${encodeURIComponent(id)}/${action}`, { method: "POST" }),
+  setupJob: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}`),
+  setupInput: (job: string, text: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/input`, json("POST", { text })),
+  setupCancel: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/cancel`, { method: "POST" }),
+  openUrl: (url: string) => request<{ opened: boolean }>(`${ASSIST}/open-url`, json("POST", { url })),
   assistantThreads: (kind: string, target: string) =>
     request<{ threads: AssistantThreadInfo[] }>(`${ASSIST}/threads?kind=${encodeURIComponent(kind)}&target=${encodeURIComponent(target)}`),
   assistantThread: (kind: string, id: string, target: string) =>

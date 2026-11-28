@@ -457,3 +457,42 @@ def test_chat_refuses_unknown_agents_and_missing_keys(live_app):
         assert "key" in client.post("/studio/assistant/chat", json={**body, "agent": "api:openrouter"}).json()["detail"]
         assert client.post("/studio/assistant/chat", json={**body, "target": "wnone", "agent": "api:ollama"}
                            ).status_code == 404
+
+
+# ------------------------------------------------------------------------------------------------ agent setup
+def test_installers_are_the_vendors_own():
+    from backend.assistant import setup as SU
+
+    posix = {a: " ".join(SU.INSTALL[a]["posix"]) for a in SU.INSTALL}
+    assert "https://claude.ai/install.sh" in posix["claude-code"]
+    assert "https://chatgpt.com/codex/install.sh" in posix["codex"]
+    assert "https://antigravity.google/cli/install.sh" in posix["antigravity"]
+    assert SU.INSTALL["opencode"]["windows"] is None
+
+
+def test_a_sign_in_job_shows_links_and_takes_a_code(home):
+    from backend.assistant import setup as SU
+
+    async def scenario():
+        job = SU.SetupJob("codex", "login")
+        script = "import sys; print('Open https://auth.example.com/device?x=1 to sign in'); " \
+                 "code = sys.stdin.readline().strip(); print('got', len(code)); sys.exit(0 if code == '1234' else 3)"
+        task = asyncio.create_task(SU._stream(job, [sys.executable, "-c", script], "Signed in."))
+        while not job.urls:
+            await asyncio.sleep(0.05)
+        assert job.urls == ["https://auth.example.com/device?x=1"]
+        await job.send("1234")
+        await task
+        return job
+
+    job = run_async(scenario())
+    assert job.status == "ok" and "got 4" in job.lines and "1234" not in " ".join(job.lines[1:])  # [0] is the command
+
+
+def test_status_of_a_missing_program(home, monkeypatch):
+    from backend.assistant import setup as SU
+
+    monkeypatch.setattr(SU, "_cli", lambda command: None)
+    assert run_async(SU.status("codex")) == {"installed": False, "signed_in": False, "detail": "Not installed"}
+    with pytest.raises(KeyError):
+        run_async(SU.status("nope"))

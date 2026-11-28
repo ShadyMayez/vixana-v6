@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -128,6 +129,67 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
             return {"models": await providers.list_models(pid)}
         except Exception as exc:  # noqa: BLE001 - shown in the settings
             raise HTTPException(status_code=502, detail=f"Could not list the models: {str(exc)[:300]}") from exc
+
+    # ---------------------------------------------------------------- installing and signing in to agent programs
+    jobs: dict[str, Any] = {}
+
+    @router.get("/agents/{agent}/status", dependencies=gated)
+    async def agent_status(agent: str) -> dict[str, Any]:
+        from . import setup
+
+        try:
+            return await setup.status(agent)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Unknown agent") from exc
+
+    @router.post("/agents/{agent}/{action}", dependencies=gated)
+    async def agent_setup(agent: str, action: str) -> dict[str, Any]:
+        from . import setup
+
+        if action not in ("install", "login"):
+            raise HTTPException(status_code=404, detail="Unknown action")
+        try:
+            job = setup.start(agent, action)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Unknown agent") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        jobs[job.id] = job
+        return job.view()
+
+    def _job(job_id: str) -> Any:
+        job = jobs.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Not found")
+        return job
+
+    @router.get("/setup/{job_id}", dependencies=gated)
+    def setup_job(job_id: str) -> dict[str, Any]:
+        return _job(job_id).view()
+
+    @router.post("/setup/{job_id}/input", dependencies=gated)
+    async def setup_input(job_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            await _job(job_id).send(str(payload.get("text") or ""))
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return _job(job_id).view()
+
+    @router.post("/setup/{job_id}/cancel", dependencies=gated)
+    async def setup_cancel(job_id: str) -> dict[str, Any]:
+        await _job(job_id).cancel()
+        return _job(job_id).view()
+
+    @router.post("/open-url", dependencies=gated)
+    def open_url(payload: dict[str, Any]) -> dict[str, Any]:
+        """Open a sign-in or documentation link in the system browser (the desktop window would open it inside
+        itself). Only http(s) addresses."""
+        import webbrowser
+
+        url = str(payload.get("url") or "")
+        if not re.match(r"^https?://[^\s]+$", url):
+            raise HTTPException(status_code=422, detail="Only web addresses can be opened")
+        return {"opened": webbrowser.open(url)}
 
     # ---------------------------------------------------------------- threads
     @router.get("/threads", dependencies=gated)

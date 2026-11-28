@@ -135,8 +135,12 @@ def available() -> dict[str, Any]:
     agents = []
     for aid, spec in AGENTS.items():
         path = _cli(spec["command"])
+        from .setup import DOCS, install_command
+
         agents.append({"id": aid, "label": spec["label"], "kind": spec["kind"], "available": path is not None,
-                       "path": path, "note": spec["note"]})
+                       "path": path, "note": spec["note"], "docs": DOCS.get(aid, ""),
+                       "can_install": install_command(aid) is not None,
+                       "install_command": " ".join(install_command(aid) or [])[-160:]})
     custom = (settings().get("acp_agents") or [])
     for item in custom:
         agents.append({"id": f"acp:{item['name']}", "label": item["name"], "kind": "acp",

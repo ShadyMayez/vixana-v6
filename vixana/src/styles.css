@@ -612,3 +612,12 @@ textarea.input { resize: vertical; }
 .bad-text { color: var(--bad); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 1100px) { .nb-frame.with-assistant { grid-template-columns: minmax(0, 1fr) 320px; } }
 @media (max-width: 760px) { .nb-frame.with-assistant { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 60%; } .ai-agent { grid-template-columns: 1fr; } }
+.ai-agent-row { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.ai-agent-row:last-child { border-bottom: 0; }
+.ai-cmd { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.ai-cmd code { font-size: 11.5px; }
+.ai-job { border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ai-job-head { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ai-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.ai-log { margin: 0; max-height: 220px; overflow: auto; font: 11.5px/1.5 var(--mono); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ok-text { color: var(--ok); font-size: 12.5px; }

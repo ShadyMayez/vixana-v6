@@ -86,9 +86,29 @@ Workflows that run on this computer, with trained models as steps
 - **Desktop only:** the feature is on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. The Docker
   server keeps it off.
 
-## 6.3.0 (not released yet)
+## 6.4.0 (not released yet)
 
-6.2.0 was prepared but never tagged, so 6.3.0 also carries the 6.2.0 changes below.
+6.2.0 and 6.3.0 were prepared but never tagged, so 6.4.0 carries their changes too.
+
+- **The assistant (desktop app).** An AI agent you chat with, beside every notebook and in the automation editor
+  ([plan and decisions](../architecture/ASSISTANT.md)).
+  - In a notebook it reads the cells and their outputs, writes and runs code in the notebook's own Python, and
+    reports scores honestly: the notebook's own cross-validation and metric, before → after, with the noise.
+  - In the automation editor it picks the model you asked for, adds, connects and sets up the steps, test-runs them
+    and fixes what fails.
+  - Agents: **Antigravity**, **Claude Code**, **Codex** and **OpenCode** with your own account. Install and sign in
+    from *Settings › AI agents*, using each vendor's own installer and sign-in. Or a model through an API key:
+    Anthropic, OpenRouter, OpenAI, xAI Grok, Groq, Google Gemini, Ollama on this computer, or any OpenAI-compatible
+    address. Keys stay on this computer.
+  - *Ask* mode (the default) waits for your Allow before code or a workflow runs; *Auto* does not ask.
+  - Vixana's tools reach the agents through Vixana's own MCP server, for agents run by the app. The ACP protocol is
+    used for Antigravity and OpenCode.
+- **Automation steps have coloured icons** by kind (files green, web calls indigo, webhooks pink, …), as in other
+  workflow tools; the cards stay black and white.
+- **A new look.** A soft-black frame (no pure black) with each page in a rounded light panel, and a redesigned Home:
+  the decorative shapes are gone. A dark panel is still in the account menu.
+
+### Also in 6.4.0 (prepared as 6.3.0)
 
 - **Automations (desktop app).** An n8n-style workflow builder inside the app, in the Studio's own style. Your
   trained models are steps: one after another, or side by side. Triggers can be a schedule, a folder of incoming
