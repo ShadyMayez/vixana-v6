@@ -437,6 +437,7 @@ def test_tabicl_checkpoint_resolution_outside_the_checkout(tmp_path, monkeypatch
     from backend.automl.v6 import research_core_v5_5_1 as V551
     from vixana_cli import engine
 
+    engine.reset_tabicl()  # an earlier test may have bound the checkpoint; start from the core's own lookup
     original = V551._icl_model_path
     default = Path(original())
     fake = tmp_path / "ckpt" / engine.TABICL_FILE

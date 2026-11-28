@@ -133,12 +133,21 @@ def watch_parent() -> None:
     threading.Thread(target=loop, name="vixana-parent-watch", daemon=True).start()
 
 
+def quiet_engine_warnings() -> None:
+    """The frozen engine passes LightGBM's ``eval_set``, which LightGBM 4.7 deprecates. It warns on every fit and
+    filled the desktop log. Hide only that message; the engine itself is unchanged."""
+    import warnings
+
+    warnings.filterwarnings("ignore", message=r"The argument 'eval_set' is deprecated", category=FutureWarning)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Serve the Vixana Studio and API")
     ap.add_argument("--host", default=os.environ.get("VIXANA_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("VIXANA_PORT", "8765")))
     ap.add_argument("--log-level", default="info")
     a = ap.parse_args()
+    quiet_engine_warnings()
     watch_parent()
     import uvicorn
 
