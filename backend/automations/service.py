@@ -214,10 +214,12 @@ class Automations:
                   source_file: str | None = None, wait: bool = False) -> tuple[dict[str, Any], pd.DataFrame | None]:
         """Run ``workflow`` (in this thread when ``wait``, else in a new one). Refuses while it is already running."""
         wid = workflow["id"]
+        exclusive = trigger != "webhook"  # webhook calls may overlap; each call is its own run
         with self._busy_lock:
-            if wid in self._busy:
+            if exclusive and wid in self._busy:
                 raise RuntimeError("this automation is already running")
-            self._busy.add(wid)
+            if exclusive:
+                self._busy.add(wid)
         run_id = f"r{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
         first = {"id": run_id, "workflow_id": wid, "workflow_name": workflow.get("name"), "trigger": trigger,
                  "source_file": source_file, "started_at": now_iso(), "finished_at": None, "status": "running",
@@ -241,8 +243,9 @@ class Automations:
                 record, answer = {**first, "status": "error", "error": f"{type(exc).__name__}: {exc}",
                                   "finished_at": now_iso()}, None
             finally:
-                with self._busy_lock:
-                    self._busy.discard(wid)
+                if exclusive:
+                    with self._busy_lock:
+                        self._busy.discard(wid)
             self.store.save_run(user, wid, record)
             result.update(record=record, answer=answer)
 
@@ -295,8 +298,11 @@ class Automations:
                     elif schedule_due(params, entry.get("last"), now):
                         entry["last"] = now.timestamp()
                         changed = True
-                        self.start_run(user, workflow, trigger="schedule")
-                        started.append(wid)
+                        try:
+                            self.start_run(user, workflow, trigger="schedule")
+                            started.append(wid)
+                        except RuntimeError:  # a manual run started meanwhile; this slot is skipped
+                            pass
                 elif trigger["type"] == "trigger.folder":
                     for path in self._new_files(wid, params, now):
                         try:
@@ -310,12 +316,19 @@ class Automations:
                                 "source_file": str(path), "started_at": stamp, "finished_at": stamp,
                                 "status": "error", "error": f"cannot read {path.name}: {exc}", "nodes": {}})
                             continue
-                        self.start_run(user, workflow, trigger="folder", rows=rows, source_file=str(path),
-                                       wait=True)
-                        started.append(wid)
+                        try:  # in this thread, so files are handled one by one, in order
+                            self.start_run(user, workflow, trigger="folder", rows=rows, source_file=str(path),
+                                           wait=True)
+                            started.append(wid)
+                        except RuntimeError:
+                            self._seen.get(self._folder_key(wid, params), {}).pop(str(path), None)  # next tick
             if changed:
                 self.store.save_state(user, state)
         return started
+
+    @staticmethod
+    def _folder_key(wid: str, params: dict[str, Any]) -> str:
+        return f"{wid}:{Path(str(params.get('folder') or '')).expanduser()}:{params.get('pattern') or '*.csv'}"
 
     def _new_files(self, wid: str, params: dict[str, Any], now: datetime) -> list[Path]:
         folder = Path(str(params.get("folder") or "")).expanduser()
@@ -326,7 +339,7 @@ class Automations:
         for p in folder.iterdir():
             if p.is_file() and fnmatch.fnmatch(p.name, pattern):
                 current[str(p)] = p.stat().st_mtime
-        key = f"{wid}:{folder}:{pattern}"
+        key = self._folder_key(wid, params)
         if key not in self._seen:
             self._seen[key] = {} if params.get("existing") else dict(current)
         seen = self._seen[key]

@@ -44,6 +44,9 @@ describe("flow graph helpers", () => {
     const a = connect([], merge, SPECS, "m", "main", "g", "a");
     const b = connect("edges" in a ? a.edges : [], merge, SPECS, "r", "main", "g", "b");
     expect("edges" in b && b.edges.map((e) => e.target_port)).toEqual(["a", "b"]);
+    const body1 = connect([], merge, SPECS, "m", "main", "g");  // dropped on the card: a, then the free b
+    const body2 = connect("edges" in body1 ? body1.edges : [], merge, SPECS, "r", "main", "g");
+    expect("edges" in body2 && body2.edges.map((e) => e.target_port)).toEqual(["a", "b"]);
   });
 
   it("removes a node with its connections", () => {

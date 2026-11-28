@@ -72,9 +72,9 @@ def validate(workflow: dict[str, Any]) -> list[str]:
         spec = SPECS[node["type"]]
         if spec["inputs"] and not spec.get("optional_input") and not incoming[node["id"]]:
             raise WorkflowError(f"{node.get('name') or spec['label']} has nothing connected to its input")
+        params = params_with_defaults(node)
         for p in spec["params"]:
             show_if = p.get("show_if") or {}
-            params = params_with_defaults(node)
             visible = all(params.get(k) == v for k, v in show_if.items())
             if p.get("required") and visible and not str(params.get(p["key"]) or "").strip():
                 raise WorkflowError(f"{node.get('name') or spec['label']}: {p['label']} is required")
@@ -202,7 +202,6 @@ def execute(workflow: dict[str, Any], *, trigger: str, files_dir: Path, models: 
                              rows_out=sum(len(df) for df in result.values()))
             if on_update:
                 on_update(record)
-    models.finish()
     for nid, texts in ctx.notes.items():
         record["nodes"][nid]["notes"] = texts
     failed = [nid for nid, s in state.items() if s == "error"]

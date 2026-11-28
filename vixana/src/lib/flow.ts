@@ -54,7 +54,9 @@ export function connect(edges: FlowEdge[], nodes: FlowNode[], specs: Specs, sour
   if (!from || !to) return { error: "That node no longer exists." };
   const toSpec = specs[to.type];
   if (!toSpec?.inputs.length) return { error: `${toSpec?.label ?? "This node"} takes no input.` };
-  const inPort = targetPort && toSpec.inputs.includes(targetPort) ? targetPort : toSpec.inputs[0];
+  // dropped on the card rather than on a port: the first input that has nothing connected yet
+  const free = toSpec.inputs.find((p) => !edges.some((e) => e.target === target && (e.target_port || toSpec.inputs[0]) === p));
+  const inPort = targetPort && toSpec.inputs.includes(targetPort) ? targetPort : free ?? toSpec.inputs[0];
   if (!specs[from.type]?.outputs.includes(port)) return { error: "That output does not exist." };
   if (wouldLoop(edges, source, target)) return { error: "That would make a loop: automations run one way." };
   if (edges.some((e) => e.source === source && e.port === port && e.target === target && (e.target_port ?? toSpec.inputs[0]) === inPort))

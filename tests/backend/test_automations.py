@@ -271,11 +271,8 @@ def test_webhook_passes_the_sign_in_guard_and_nothing_else_does(api):
 @pytest.fixture(scope="module")
 def fitted(tmp_path_factory):
     """Two real Core V5.7.1 models saved the way a Studio experiment saves them: a classifier and a regressor."""
-    import os
-
     from backend.automl.vixana_core_v5_7 import VixanaCoreV57Model
 
-    os.environ.setdefault("VIXANA_CORE_THREADS", "2")
     outputs = tmp_path_factory.mktemp("outputs")
     rng = np.random.default_rng(7)
     n = 260
@@ -352,3 +349,14 @@ def test_the_studio_tests_use_the_current_catalog():
     whenever a node type changes."""
     fixture = Path(__file__).resolve().parents[2] / "vixana" / "src" / "fixtures" / "automation-catalog.json"
     assert json.loads(fixture.read_text()) == json.loads(json.dumps({"nodes": N.CATALOG}))
+
+
+def test_webhook_calls_may_overlap_but_other_runs_may_not(tmp_path):
+    service = Automations(tmp_path / "studio", tmp_path / "outputs")
+    wf = service.store.save("local", {"id": "wover", "name": "o", "active": True, "secret": "s",
+                                      "nodes": [node("t", "trigger.webhook")], "edges": []})
+    service._busy.add("wover")  # a run is going
+    record, _ = service.start_run("local", wf, trigger="webhook", rows=pd.DataFrame(ROWS), wait=True)
+    assert record["status"] == "success"
+    with pytest.raises(RuntimeError):
+        service.start_run("local", wf, trigger="manual", wait=True)

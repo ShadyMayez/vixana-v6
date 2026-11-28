@@ -6,6 +6,7 @@ the Studio's editor reads to draw the node list and each node's form; ``RUNNERS`
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import threading
@@ -14,7 +15,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 import numpy as np
 import pandas as pd
@@ -483,7 +484,7 @@ class ModelBox:
         self.keep = keep
         self._cache: dict[str, tuple[float, Any]] = {}
         self._lock = threading.Lock()
-        self.used_gpu = False
+        self._gpu_users = 0  # runs predicting with a G-final model now; the worker stops when the last one ends
 
     def experiment_model(self, run_id: str) -> Path:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", run_id) or run_id.startswith("."):
@@ -502,39 +503,43 @@ class ModelBox:
         key, mtime = str(path.resolve()), path.stat().st_mtime
         with self._lock:
             hit = self._cache.get(key)
-            if hit is not None and hit[0] == mtime:
-                return hit[1]
-            try:
-                model = load_model(path)
-            except TypeError as exc:
-                raise NodeError(f"{path.name} is not a Vixana model file") from exc
-            except Exception as exc:  # noqa: BLE001 - shown on the node
-                raise NodeError(f"could not load {path.name}: {exc}") from exc
-            if len(self._cache) >= self.keep:
+        if hit is not None and hit[0] == mtime:
+            return hit[1]
+        try:  # outside the lock: a slow load must not hold up steps that use other models
+            model = load_model(path)
+        except TypeError as exc:
+            raise NodeError(f"{path.name} is not a Vixana model file") from exc
+        except Exception as exc:  # noqa: BLE001 - shown on the node
+            raise NodeError(f"could not load {path.name}: {exc}") from exc
+        with self._lock:
+            if len(self._cache) >= self.keep and key not in self._cache:
                 self._cache.pop(next(iter(self._cache)))
             self._cache[key] = (mtime, model)
-            return model
+        return model
 
-    def predicting(self, model: Any) -> Any:
-        """A G-final model predicts in the GPU environment: check it first. The worker is released after the run
-        (``finish``)."""
-        import contextlib
-
+    @contextlib.contextmanager
+    def predicting(self, model: Any) -> Iterator[None]:
+        """A G-final model predicts in the GPU environment: check it first. The GPU worker is stopped when no
+        prediction needs it any more (several automations may predict at once)."""
         from backend.automl import gpu_engine
         from backend.automl.vixana_engines import engine_of
 
-        if engine_of(model) == "gpu":
-            if not gpu_engine.gpu_python().exists():
-                raise NodeError("this model was trained with the GPU engine, and the GPU environment is not "
-                                f"installed ({gpu_engine.gpu_python()})")
-            self.used_gpu = True
-        return contextlib.nullcontext()
-
-    def finish(self) -> None:
-        if self.used_gpu:
-            from backend.automl import gpu_engine
-            gpu_engine.stop_worker()
-            self.used_gpu = False
+        if engine_of(model) != "gpu":
+            yield
+            return
+        if not gpu_engine.gpu_python().exists():
+            raise NodeError("this model was trained with the GPU engine, and the GPU environment is not "
+                            f"installed ({gpu_engine.gpu_python()})")
+        with self._lock:
+            self._gpu_users += 1
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._gpu_users -= 1
+                last = self._gpu_users == 0
+            if last:
+                gpu_engine.stop_worker()
 
 
 def experiments(outputs_dir: Path) -> list[dict[str, Any]]:
