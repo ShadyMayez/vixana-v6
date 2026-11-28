@@ -244,6 +244,91 @@ export type BatchPrediction = {
   drift_report: { status: string; missing_columns: string[]; extra_columns: string[] };
 };
 
+
+// ---------------------------------------------------------------- automations (desktop app)
+export type ParamSpec = {
+  key: string;
+  label: string;
+  kind: "text" | "number" | "integer" | "bool" | "select" | "json" | "expression" | "path" | "time" | "model";
+  default: unknown;
+  options?: string[];
+  placeholder?: string;
+  help?: string;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  show_if?: Record<string, unknown>;
+};
+
+export type NodeSpec = {
+  type: string;
+  label: string;
+  group: string;
+  icon: string;
+  inputs: string[];
+  optional_input?: boolean;
+  outputs: string[];
+  description: string;
+  params: ParamSpec[];
+};
+
+export type FlowNode = { id: string; type: string; name: string; x: number; y: number; params: Record<string, unknown> };
+export type FlowEdge = { id: string; source: string; port: string; target: string; target_port?: string | null };
+
+export type Automation = {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  secret: string;
+  created_at: string;
+  updated_at: string;
+  trigger_type: string | null;
+  running: boolean;
+};
+
+export type RunSummary = { id: string; trigger: string; status: string; started_at: string; finished_at: string | null; error: string | null; source_file: string | null };
+
+export type AutomationRow = Pick<Automation, "id" | "name" | "description" | "active" | "updated_at" | "trigger_type" | "running"> & {
+  nodes: number;
+  last_run: RunSummary | null;
+};
+
+export type TablePreview = { rows: Record<string, unknown>[]; columns: string[]; count: number };
+
+export type NodeRun = {
+  status: "waiting" | "running" | "success" | "error" | "skipped" | "blocked";
+  type: string;
+  name: string;
+  seconds?: number;
+  rows_in?: number;
+  rows_out?: number;
+  outputs?: Record<string, TablePreview>;
+  error?: string;
+  note?: string;
+  notes?: string[];
+};
+
+export type RunRecord = RunSummary & { workflow_id: string; nodes: Record<string, NodeRun> };
+
+export type ExperimentModel = {
+  run_id: string;
+  name: string;
+  dataset: string;
+  target: string;
+  task_type: string;
+  metric: string;
+  score: number | null;
+  higher_is_better: boolean;
+  system: string;
+  class_order: string[];
+  finished_at: number;
+};
+
+const AUTO = "/studio/automations";
+
 export const api = {
   authConfig: () => request<AuthConfig>("/auth/config"),
   me: () => request<{ user: User; mode: AuthConfig["mode"] }>("/auth/me"),
@@ -276,6 +361,18 @@ export const api = {
     request<{ path: string; name: string }>(`/studio/notebooks/rename/${encodePath(path)}`, json("POST", { name })),
   trashNotebook: (path: string) => request<{ trashed: boolean }>(`/studio/notebooks/file/${encodePath(path)}`, { method: "DELETE" }),
   kernels: () => request<{ kernels: { path: string; state: string; last_used: number }[] }>("/studio/notebooks/kernels"),
+  automationStatus: () => request<{ enabled: boolean; files_dir: string | null }>(`${AUTO}/status`),
+  automationCatalog: () => request<{ nodes: NodeSpec[] }>(`${AUTO}/catalog`),
+  automationModels: () => request<{ models: ExperimentModel[] }>(`${AUTO}/models`),
+  automations: () => request<{ automations: AutomationRow[] }>(AUTO),
+  automation: (id: string) => request<Automation>(`${AUTO}/${encodeURIComponent(id)}`),
+  createAutomation: (data: Partial<Automation>) => request<Automation>(AUTO, json("POST", data)),
+  saveAutomation: (id: string, data: Partial<Automation>) => request<Automation>(`${AUTO}/${encodeURIComponent(id)}`, json("PUT", data)),
+  deleteAutomation: (id: string) => request<{ deleted: boolean }>(`${AUTO}/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  runAutomation: (id: string, rows?: Record<string, unknown>[]) =>
+    request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", rows ? { rows } : {})),
+  automationRuns: (id: string) => request<{ runs: RunSummary[]; running: boolean }>(`${AUTO}/${encodeURIComponent(id)}/runs`),
+  automationRun: (id: string, runId: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}`),
 };
 
 /** Browser sign-in on a server: the backend redirects to Google and back. */
@@ -298,3 +395,7 @@ export const downloadUrl = (runId: string, file: string) =>
 export const predictionUrl = (outputPath: string) =>
   `${API}/studio/predictions/${encodeURIComponent(outputPath.split(/[\\/]/).pop() ?? "")}`;
 
+
+/** The address other programs on this computer post rows to (the desktop backend keeps one port when it can). */
+export const webhookUrl = (a: Pick<Automation, "id" | "secret">) =>
+  new URL(`${API}${AUTO}/hooks/${encodeURIComponent(a.id)}/${encodeURIComponent(a.secret)}`, window.location.href).toString();

@@ -1,0 +1,614 @@
+{
+ "nodes": [
+  {
+   "type": "trigger.manual",
+   "label": "Manual",
+   "group": "Triggers",
+   "icon": "play",
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "description": "Starts when you press Run.",
+   "params": []
+  },
+  {
+   "type": "trigger.schedule",
+   "label": "Schedule",
+   "group": "Triggers",
+   "icon": "clock",
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "description": "Starts on a timer while the automation is on.",
+   "params": [
+    {
+     "key": "mode",
+     "label": "Repeat",
+     "kind": "select",
+     "default": "interval",
+     "options": [
+      "interval",
+      "daily"
+     ]
+    },
+    {
+     "key": "minutes",
+     "label": "Every (minutes)",
+     "kind": "integer",
+     "default": 60,
+     "min": 1,
+     "show_if": {
+      "mode": "interval"
+     }
+    },
+    {
+     "key": "at",
+     "label": "At (HH:MM, this computer's time)",
+     "kind": "time",
+     "default": "08:00",
+     "show_if": {
+      "mode": "daily"
+     }
+    }
+   ]
+  },
+  {
+   "type": "trigger.webhook",
+   "label": "Webhook",
+   "group": "Triggers",
+   "icon": "webhook",
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "description": "Starts when a program on this computer posts JSON rows to its address.",
+   "params": []
+  },
+  {
+   "type": "trigger.folder",
+   "label": "Folder",
+   "group": "Triggers",
+   "icon": "folder",
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "description": "Starts for each new or changed file in a folder; passes on its rows.",
+   "params": [
+    {
+     "key": "folder",
+     "label": "Folder",
+     "kind": "path",
+     "default": "",
+     "required": true,
+     "placeholder": "~/Vixana/inbox"
+    },
+    {
+     "key": "pattern",
+     "label": "File names",
+     "kind": "text",
+     "default": "*.csv"
+    },
+    {
+     "key": "existing",
+     "label": "Also process files already there",
+     "kind": "bool",
+     "default": false
+    }
+   ]
+  },
+  {
+   "type": "data.read",
+   "label": "Read file",
+   "group": "Data",
+   "icon": "file-in",
+   "inputs": [
+    "in"
+   ],
+   "optional_input": true,
+   "outputs": [
+    "main"
+   ],
+   "description": "Reads a CSV, TSV, Parquet, JSON or Excel file. Empty path: the file that started the run.",
+   "params": [
+    {
+     "key": "path",
+     "label": "File",
+     "kind": "path",
+     "default": "",
+     "placeholder": "~/data/customers.csv"
+    }
+   ]
+  },
+  {
+   "type": "data.http",
+   "label": "HTTP request",
+   "group": "Data",
+   "icon": "globe",
+   "inputs": [
+    "in"
+   ],
+   "optional_input": true,
+   "outputs": [
+    "main"
+   ],
+   "description": "Calls a URL; a JSON answer becomes rows.",
+   "params": [
+    {
+     "key": "method",
+     "label": "Method",
+     "kind": "select",
+     "default": "GET",
+     "options": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "key": "url",
+     "label": "URL",
+     "kind": "text",
+     "default": "",
+     "required": true,
+     "placeholder": "https://example.com/api/items"
+    },
+    {
+     "key": "send_rows",
+     "label": "Send the incoming rows as JSON",
+     "kind": "bool",
+     "default": false,
+     "show_if": {
+      "method": "POST"
+     }
+    },
+    {
+     "key": "headers",
+     "label": "Headers (JSON)",
+     "kind": "json",
+     "default": "{}"
+    },
+    {
+     "key": "path",
+     "label": "Rows are at (dot path)",
+     "kind": "text",
+     "default": "",
+     "placeholder": "data.items"
+    },
+    {
+     "key": "timeout",
+     "label": "Time limit (seconds)",
+     "kind": "integer",
+     "default": 30,
+     "min": 1,
+     "max": 120
+    }
+   ]
+  },
+  {
+   "type": "data.rows",
+   "label": "Rows",
+   "group": "Data",
+   "icon": "rows",
+   "inputs": [
+    "in"
+   ],
+   "optional_input": true,
+   "outputs": [
+    "main"
+   ],
+   "description": "Rows you type in, as a JSON list of objects.",
+   "params": [
+    {
+     "key": "rows",
+     "label": "Rows (JSON)",
+     "kind": "json",
+     "default": "[\n  {\"name\": \"example\", \"value\": 1}\n]"
+    }
+   ]
+  },
+  {
+   "type": "transform.columns",
+   "label": "Columns",
+   "group": "Transform",
+   "icon": "columns",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Keeps, drops or renames columns.",
+   "params": [
+    {
+     "key": "mode",
+     "label": "Columns listed are",
+     "kind": "select",
+     "default": "kept",
+     "options": [
+      "kept",
+      "dropped"
+     ]
+    },
+    {
+     "key": "columns",
+     "label": "Columns (comma separated; empty: all)",
+     "kind": "text",
+     "default": ""
+    },
+    {
+     "key": "rename",
+     "label": "Rename (old: new, \u2026)",
+     "kind": "text",
+     "default": "",
+     "placeholder": "churned_prediction: churn"
+    }
+   ]
+  },
+  {
+   "type": "transform.filter",
+   "label": "Filter",
+   "group": "Transform",
+   "icon": "filter",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Keeps the rows that meet a condition.",
+   "params": [
+    {
+     "key": "column",
+     "label": "Column",
+     "kind": "text",
+     "default": "",
+     "required": true,
+     "placeholder": "support_calls"
+    },
+    {
+     "key": "operator",
+     "label": "Is",
+     "kind": "select",
+     "default": ">",
+     "options": [
+      "==",
+      "!=",
+      ">",
+      ">=",
+      "<",
+      "<=",
+      "contains",
+      "starts with",
+      "is empty",
+      "is not empty",
+      "is one of"
+     ]
+    },
+    {
+     "key": "value",
+     "label": "Value",
+     "kind": "text",
+     "default": "",
+     "placeholder": "3",
+     "help": "For \u201cis one of\u201d: values separated by commas."
+    }
+   ]
+  },
+  {
+   "type": "transform.formula",
+   "label": "Formula",
+   "group": "Transform",
+   "icon": "sigma",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Adds or replaces a column computed from other columns.",
+   "params": [
+    {
+     "key": "column",
+     "label": "New column",
+     "kind": "text",
+     "default": "result",
+     "required": true
+    },
+    {
+     "key": "expression",
+     "label": "Expression",
+     "kind": "expression",
+     "default": "",
+     "required": true,
+     "placeholder": "where(churned_p_Yes > 0.5, 'call', 'keep')",
+     "help": "Columns by name (`with spaces` in backticks); + - * / ** %, comparisons, and, or, not, x if c else y; functions abs round log exp sqrt minimum maximum where isnull notnull number text lower upper length."
+    }
+   ]
+  },
+  {
+   "type": "transform.sort",
+   "label": "Sort and limit",
+   "group": "Transform",
+   "icon": "sort",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Sorts by a column and keeps the first rows.",
+   "params": [
+    {
+     "key": "column",
+     "label": "Sort by",
+     "kind": "text",
+     "default": ""
+    },
+    {
+     "key": "descending",
+     "label": "Largest first",
+     "kind": "bool",
+     "default": true
+    },
+    {
+     "key": "limit",
+     "label": "Keep the first (0: all)",
+     "kind": "integer",
+     "default": 0,
+     "min": 0
+    }
+   ]
+  },
+  {
+   "type": "transform.merge",
+   "label": "Merge",
+   "group": "Transform",
+   "icon": "merge",
+   "inputs": [
+    "a",
+    "b"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Stacks two inputs, puts their columns side by side (same rows), or joins them on a key column.",
+   "params": [
+    {
+     "key": "mode",
+     "label": "How",
+     "kind": "select",
+     "default": "stack",
+     "options": [
+      "stack",
+      "side by side",
+      "join"
+     ]
+    },
+    {
+     "key": "key",
+     "label": "Key column",
+     "kind": "text",
+     "default": "",
+     "show_if": {
+      "mode": "join"
+     }
+    },
+    {
+     "key": "how",
+     "label": "Keep",
+     "kind": "select",
+     "default": "inner",
+     "options": [
+      "inner",
+      "left",
+      "outer"
+     ],
+     "show_if": {
+      "mode": "join"
+     }
+    }
+   ]
+  },
+  {
+   "type": "logic.condition",
+   "label": "Condition",
+   "group": "Logic",
+   "icon": "split",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "true",
+    "false"
+   ],
+   "description": "Sends each row to \u201ctrue\u201d or \u201cfalse\u201d.",
+   "params": [
+    {
+     "key": "column",
+     "label": "Column",
+     "kind": "text",
+     "default": "",
+     "required": true,
+     "placeholder": "support_calls"
+    },
+    {
+     "key": "operator",
+     "label": "Is",
+     "kind": "select",
+     "default": ">",
+     "options": [
+      "==",
+      "!=",
+      ">",
+      ">=",
+      "<",
+      "<=",
+      "contains",
+      "starts with",
+      "is empty",
+      "is not empty",
+      "is one of"
+     ]
+    },
+    {
+     "key": "value",
+     "label": "Value",
+     "kind": "text",
+     "default": "",
+     "placeholder": "3",
+     "help": "For \u201cis one of\u201d: values separated by commas."
+    }
+   ]
+  },
+  {
+   "type": "model.predict",
+   "label": "Vixana model",
+   "group": "Models",
+   "icon": "vixana",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Predicts with a model trained in a Vixana experiment (no retraining) and adds its columns.",
+   "params": [
+    {
+     "key": "source",
+     "label": "Model from",
+     "kind": "select",
+     "default": "experiment",
+     "options": [
+      "experiment",
+      "file"
+     ]
+    },
+    {
+     "key": "run_id",
+     "label": "Experiment",
+     "kind": "model",
+     "default": "",
+     "show_if": {
+      "source": "experiment"
+     }
+    },
+    {
+     "key": "file",
+     "label": "Model file (.vixana)",
+     "kind": "path",
+     "default": "",
+     "show_if": {
+      "source": "file"
+     }
+    },
+    {
+     "key": "prefix",
+     "label": "Column prefix",
+     "kind": "text",
+     "default": null,
+     "help": "Put before the new columns, so models in one automation do not overwrite each other. Empty: the node's name."
+    },
+    {
+     "key": "probabilities",
+     "label": "Add class probabilities",
+     "kind": "bool",
+     "default": true
+    },
+    {
+     "key": "missing",
+     "label": "Missing feature columns",
+     "kind": "select",
+     "default": "empty",
+     "options": [
+      "empty",
+      "stop"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "output.write",
+   "label": "Write file",
+   "group": "Output",
+   "icon": "file-out",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Writes the rows to a file and passes them on.",
+   "params": [
+    {
+     "key": "path",
+     "label": "File",
+     "kind": "path",
+     "default": "",
+     "required": true,
+     "placeholder": "~/Vixana/out/scored-{date}.csv",
+     "help": "{date}, {time}, {run} and {source} (the name of the file that started the run) are filled in."
+    },
+    {
+     "key": "mode",
+     "label": "If the file exists",
+     "kind": "select",
+     "default": "overwrite",
+     "options": [
+      "overwrite",
+      "append"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "output.http",
+   "label": "HTTP send",
+   "group": "Output",
+   "icon": "send",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "description": "Posts the rows as JSON ({\"rows\": [\u2026]}) to a URL and passes them on.",
+   "params": [
+    {
+     "key": "url",
+     "label": "URL",
+     "kind": "text",
+     "default": "",
+     "required": true
+    },
+    {
+     "key": "headers",
+     "label": "Headers (JSON)",
+     "kind": "json",
+     "default": "{}"
+    },
+    {
+     "key": "timeout",
+     "label": "Time limit (seconds)",
+     "kind": "integer",
+     "default": 30,
+     "min": 1,
+     "max": 120
+    }
+   ]
+  },
+  {
+   "type": "output.respond",
+   "label": "Respond",
+   "group": "Output",
+   "icon": "reply",
+   "inputs": [
+    "in"
+   ],
+   "outputs": [],
+   "description": "The rows a webhook call gets back.",
+   "params": []
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun } from "lucide-react";
+import { Activity, BookOpen, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
-import { Wordmark } from "./Brand";
+import { Mark, Wordmark } from "./Brand";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -14,6 +14,7 @@ const NAV = [
   { to: "/data", label: "Data", icon: Database },
   { to: "/models", label: "Models", icon: Boxes },
   { to: "/deployments", label: "Predictions", icon: ScanLine },
+  { to: "/automations", label: "Automations", icon: Workflow, desktop: true },
   { to: "/running", label: "Activity", icon: Activity },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ];
@@ -26,6 +27,7 @@ const CRUMBS: Record<string, string> = {
   jobs: "Experiments",
   models: "Models",
   deployments: "Predictions",
+  automations: "Automations",
   notebooks: "Notebooks",
   docs: "Docs",
 };
@@ -110,14 +112,29 @@ function Account() {
   );
 }
 
+/** Automations are on only in the desktop app (the backend says so); elsewhere their page is hidden. */
+export function useAutomationsEnabled(): boolean {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api.automationStatus().then((s) => live && setEnabled(s.enabled)).catch(() => live && setEnabled(false));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return enabled;
+}
+
 export function Shell() {
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
+  const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
-  const fullBleed = /^\/notebooks\/.+/.test(pathname);
+  const fullBleed = /^\/(notebooks|automations)\/.+/.test(pathname);
+  const compact = /^\/automations\/.+/.test(pathname); // the automation editor needs the width: icons only
 
   return (
-    <div className={`shell${navOpen ? " nav-open" : ""}`}>
+    <div className={`shell${navOpen ? " nav-open" : ""}${compact ? " compact" : ""}`}>
       <div className="mobile-bar">
         <button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen((v) => !v)}>
           <Menu size={18} />
@@ -126,12 +143,12 @@ export function Shell() {
       </div>
       <aside className="rail" aria-label="Navigation">
         <Link to="/" className="rail-brand" aria-label="Vixana home">
-          <Wordmark />
+          {compact ? <Mark className="rail-mark" title="Vixana" /> : <Wordmark />}
         </Link>
         <ul className="nav-list">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((item) => !item.desktop || automations).map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+              <NavLink to={to} end={end} title={compact ? label : undefined} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                 <Icon size={17} strokeWidth={1.6} />
                 <span>{label}</span>
               </NavLink>

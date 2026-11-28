@@ -1,5 +1,5 @@
-//! The local training backend: `python -m backend.serve` on a free 127.0.0.1 port, started with the app and
-//! stopped when it closes. Training runs on this computer; the Studio is served by the backend itself.
+//! The local training backend: `python -m backend.serve` on 127.0.0.1 (port 47321 when free), started with the
+//! app and stopped when it closes. Training runs on this computer; the Studio is served by the backend itself.
 
 use std::fs::{self, OpenOptions};
 use std::net::TcpListener;
@@ -112,7 +112,15 @@ pub fn ensure_runtime(paths: &Paths, say: &dyn Fn(&str)) -> Result<(), String> {
     fs::write(venv.join(RUNTIME_MARK), b"ok").map_err(|e| e.to_string())
 }
 
+/// The backend's port: the same one every start when it is free (`VIXANA_DESKTOP_PORT`, default 47321), so an
+/// automation's webhook address stays the same; any free port otherwise.
+pub const PREFERRED_PORT: u16 = 47321;
+
 pub fn free_port() -> Result<u16, String> {
+    let preferred = std::env::var("VIXANA_DESKTOP_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(PREFERRED_PORT);
+    if preferred != 0 && TcpListener::bind(("127.0.0.1", preferred)).is_ok() {
+        return Ok(preferred);
+    }
     let l = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
     Ok(l.local_addr().map_err(|e| e.to_string())?.port())
 }
@@ -140,6 +148,7 @@ pub fn spawn(paths: &Paths, port: u16, google_client_id: Option<&str>) -> Result
         .env("VIXANA_PUBLIC_URL", &origin)
         .env("VIXANA_AUTH_DB", paths.home.join("auth.sqlite3"))
         .env("VIXANA_AUTH_MODE", if google_client_id.is_some() { "google" } else { "dev" })
+        .env("VIXANA_AUTOMATIONS", "1") // desktop only: workflows run on this computer (backend/automations)
         .stdin(Stdio::null())
         .stdout(Stdio::from(out))
         .stderr(Stdio::from(err));
@@ -198,4 +207,21 @@ pub fn terminate(child: &mut Child) {
     }
     let _ = child.kill();
     let _ = child.wait();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn port_is_the_preferred_one_unless_taken() {
+        let free = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        std::env::set_var("VIXANA_DESKTOP_PORT", free.to_string());
+        assert_eq!(free_port().unwrap(), free);
+        let hold = TcpListener::bind(("127.0.0.1", free)).unwrap();
+        let other = free_port().unwrap();
+        assert_ne!(other, free);
+        drop(hold);
+        std::env::remove_var("VIXANA_DESKTOP_PORT");
+    }
 }

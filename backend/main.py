@@ -93,6 +93,8 @@ from .portable_notebook import finalize_portable_bundle
 from .model_registry import ModelRegistry
 from .studio_api import build_studio_router
 from .notebooks import build_notebook_router
+from .automations.router import build_automation_router
+from .automations.service import enabled as automations_enabled
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
     UnsupportedArchitectureModeRefused,
@@ -8300,10 +8302,20 @@ app.include_router(STUDIO_ROUTER)
 atexit.register(STUDIO_JUPYTER.stop)  # the JupyterLab space never outlives the backend process
 NOTEBOOK_ROUTER, NOTEBOOK_KERNELS = build_notebook_router(OUTPUTS_DIR)
 app.include_router(NOTEBOOK_ROUTER, prefix="/studio")  # the Studio's own notebooks (no JupyterLab)
+# Automations (desktop app only, VIXANA_AUTOMATIONS=1): workflows with trained-model steps; see backend/automations.
+AUTOMATIONS_ROUTER, AUTOMATIONS = build_automation_router(STUDIO_HOME, OUTPUTS_DIR)
+app.include_router(AUTOMATIONS_ROUTER)
+
+
+@app.on_event("startup")
+async def _start_automations() -> None:
+    if automations_enabled():
+        AUTOMATIONS.start()
 
 
 @app.on_event("shutdown")
 async def _stop_notebook_kernels() -> None:
+    AUTOMATIONS.stop()
     await NOTEBOOK_KERNELS.shutdown_all()
 
 

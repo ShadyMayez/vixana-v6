@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
+import { Automations } from "./pages/Automations";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
 import { Home } from "./pages/Home";
@@ -13,7 +14,8 @@ import { ModelDetail, Models } from "./pages/Models";
 import { Notebooks } from "./pages/Notebooks";
 import { Running } from "./pages/Running";
 
-// The notebook editor (CodeMirror) loads only when a notebook is opened.
+// The notebook editor (CodeMirror) and the automation editor load only when opened.
+const AutomationEditor = lazy(() => import("./pages/AutomationEditor").then((m) => ({ default: m.AutomationEditor })));
 const Notebook = lazy(() => import("./pages/Notebook").then((m) => ({ default: m.Notebook })));
 
 function RequireUser({ children }: { children: ReactNode }) {
@@ -39,6 +41,8 @@ export function App() {
         <Route path="models/:modelId" element={<ModelDetail />} />
         <Route path="deployments" element={<Models deployments />} />
         <Route path="notebooks" element={<Notebooks />} />
+        <Route path="automations" element={<Automations />} />
+        <Route path="automations/:automationId" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening automation…</p>}><AutomationEditor /></Suspense>} />
         <Route path="docs" element={<Docs />} />
         <Route path="notebooks/*" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening notebook…</p>}><Notebook /></Suspense>} />
         <Route path="jupyterlab" element={<Navigate to="/notebooks" replace />} />

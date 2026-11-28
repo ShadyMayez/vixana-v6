@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import re
 import secrets
 from http.cookies import SimpleCookie
 from typing import Any
@@ -77,6 +78,15 @@ def _route_path(scope: dict[str, Any]) -> str:
     return path[len(root):] if root and path.startswith(root) else path
 
 
+# An automation's webhook is called by other programs on this computer, which have no session; the route checks the
+# workflow's own secret instead (backend/automations/router.py). Only POSTs to exactly this path pass.
+HOOK_PATH = re.compile(r"^/studio/automations/hooks/[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_-]{1,128}$")
+
+
+def _public_hook(scope: dict[str, Any], path: str) -> bool:
+    return scope.get("type") == "http" and scope.get("method") == "POST" and bool(HOOK_PATH.match(path))
+
+
 class AuthGuard:
     def __init__(self, app: Any) -> None:
         self.app = app
@@ -90,7 +100,7 @@ class AuthGuard:
             state["user"] = LOCAL_USER
             return await self.app(scope, receive, send)
         path = _route_path(scope)
-        if path in PUBLIC_PATHS or scope.get("method") == "OPTIONS":
+        if path in PUBLIC_PATHS or scope.get("method") == "OPTIONS" or _public_hook(scope, path):
             return await self.app(scope, receive, send)
         user = store().session_user(_token_from_scope(scope))
         if user is None:
