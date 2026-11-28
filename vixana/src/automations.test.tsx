@@ -156,8 +156,21 @@ describe("automations in the Studio", () => {
     renderAt("/automations");
     const row = (await screen.findByRole("link", { name: "Score churn" })).closest("tr")!;
     expect(row).toHaveTextContent("Schedule");
-    expect(row).toHaveTextContent("On");
+    expect(within(row).getByRole("switch", { name: "Score churn active" })).toHaveAttribute("aria-checked", "true");
     expect(within(row).getByText(/Completed|Finished|Done/i)).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Run Score churn now" })).toBeEnabled();
+    await userEvent.click(within(row).getByRole("button", { name: "Delete Score churn" }));
+    expect(within(row).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+  });
+
+  it("asks only to create a workflow on the first visit", async () => {
+    stubServer([...signedIn,
+      ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }],
+      ["/studio/automations", 200, { automations: [] }]]);
+    renderAt("/automations");
+    expect(await screen.findByRole("heading", { name: "Automate with your models" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Create workflow/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Start from/)).toBeNull();
   });
 
   it("opens the editor; a model step offers the experiments, best first marked", async () => {

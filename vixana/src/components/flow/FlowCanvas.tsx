@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, LayoutGrid, LoaderCircle, Maximize, Play, Plus, Power, Trash2, TriangleAlert, Zap, ZoomIn, ZoomOut } from "lucide-react";
 import type { ExperimentModel, FlowEdge, FlowNode, NodeRun, RunRecord } from "../../lib/api";
 import { boxOf, connect, edgePath, isTrigger, midPoint, outputsOf, portPoint, type Point, type Specs } from "../../lib/flow";
@@ -247,7 +247,7 @@ export function FlowCanvas({
                   const y = portPoint(node, spec, "out", port).y - node.y;
                   const free = !edges.some((e) => e.source === node.id && (e.port || "main") === port);
                   return (
-                    <span key={`out-${port}`}>
+                    <Fragment key={`out-${port}`}>
                       <span className={`fn-port out${port === "error" ? " err" : ""}`} style={{ top: y }}
                         onPointerDown={(e) => {
                           if (e.button !== 0) return;
@@ -263,7 +263,7 @@ export function FlowCanvas({
                           <Plus size={14} />
                         </button>
                       )}
-                    </span>
+                    </Fragment>
                   );
                 })}
                 {spec?.sub && (

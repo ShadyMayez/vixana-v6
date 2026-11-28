@@ -422,5 +422,5 @@ class Automations:
         if workflow.get("active"):
             validate(workflow)
             if trigger_of(workflow)["type"] == "trigger.manual":
-                raise WorkflowError("a Manual trigger runs only when you press Run; use Schedule, Webhook or "
-                                    "Folder to run it on its own")
+                raise WorkflowError("a Manual trigger runs only when you press Run; to run on its own, start "
+                                    "with another trigger (Schedule, Webhook, Folder, Form, Chat, ...)")
