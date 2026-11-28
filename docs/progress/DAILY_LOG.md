@@ -13,3 +13,4 @@
 | 2026-11-22 | 81018e6 paper: layout per final page read: raggedbottom (column gaps), | 720 | 703 | 17 |
 | 2026-11-26 | cdec670 paper: 4.4 lead-in and caption say that only the first six cha | 720 | 703 | 17 |
 | 2026-11-27 | cdec670 paper: 4.4 lead-in and caption say that only the first six cha | 720 | 703 | 17 |
+| 2026-11-28 | cdec670 paper: 4.4 lead-in and caption say that only the first six cha | 720 | 703 | 17 |
