@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, Ban, Check, ChevronDown, CircleAlert, History, LoaderCircle, Plus, Settings2, Square, X } from "lucide-react";
+import { ArrowUp, Ban, Bot, Check, ChevronDown, CircleAlert, History, LoaderCircle, Plus, Settings2, Sparkles, Square, X } from "lucide-react";
 import {
   api, streamAssistant, type AssistantAgent, type AssistantEvent, type AssistantMessage, type AssistantProvider,
   type AssistantThreadInfo,
 } from "../lib/api";
 import { renderMarkdown } from "../lib/nb";
+import { AgentRow } from "./AgentRow";
 
 type ToolEvent = Extract<AssistantEvent, { type: "tool" }>;
 type ApprovalEvent = Extract<AssistantEvent, { type: "approval" }>;
@@ -19,17 +20,22 @@ type Item =
   | { kind: "user"; text: string }
   | { kind: "turn"; parts: Part[]; status: "running" | "ok" | "error" | "cancelled"; error?: string; tools?: AssistantMessage["tools"] };
 
-const SUGGESTIONS: Record<string, string[]> = {
+const SUGGESTIONS: Record<string, { label: string; prompt: string }[]> = {
   notebook: [
-    "Improve this model's score. Keep the same cross-validation and metric, and show the score before and after.",
-    "Explain these results in plain words.",
-    "Find and fix the error in this notebook.",
+    { label: "Improve the score", prompt: "Improve this model's score. Keep the same cross-validation and metric, and show the score before and after." },
+    { label: "Explain the results", prompt: "Explain these results in plain words." },
+    { label: "Fix the error", prompt: "Find and fix the error in this notebook." },
   ],
   automation: [
-    "When a CSV file lands in a folder, score it with my best model and write the rows likely to churn to a new file.",
-    "Test this automation with a few realistic rows and fix whatever fails.",
-    "Explain what this automation does, step by step.",
+    { label: "Score new files", prompt: "When a CSV file lands in a folder, score it with my best model and write the rows likely to churn to a new file." },
+    { label: "Test and fix it", prompt: "Test this automation with a few realistic rows and fix whatever fails." },
+    { label: "Explain it", prompt: "Explain what this automation does, step by step." },
+    { label: "Add an AI agent", prompt: "Add an AI Agent step with a chat model that summarizes each item, and connect it after the current last step." },
   ],
+};
+const HEADLINE: Record<string, { title: string; text: string }> = {
+  notebook: { title: "What should we work on?", text: "The assistant reads the cells and their outputs, writes and runs code here, and reports honestly." },
+  automation: { title: "What should we build?", text: "Describe it in your own words. The assistant adds and connects the steps, tests them and fixes what fails." },
 };
 
 const read = (key: string, fallback: string) => {
@@ -148,6 +154,7 @@ export function AssistantPanel({
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [showThreads, setShowThreads] = useState(false);
+  const [setup, setSetup] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
   const seq = useRef(0);
@@ -156,7 +163,7 @@ export function AssistantPanel({
   useEffect(() => onBusy?.(busy), [busy, onBusy]);
 
   // the choices: agent programs found on this computer, and API providers that are set up
-  useEffect(() => {
+  const loadAgents = useCallback(() => {
     api.assistantAgents().then((r) => {
       setAgents(r.agents);
       setProviders(r.providers);
@@ -164,6 +171,7 @@ export function AssistantPanel({
       setAgent((current) => (choices.includes(current) ? current : choices[0] ?? ""));
     }).catch((exc) => setError(exc instanceof Error ? exc.message : String(exc)));
   }, []);
+  useEffect(() => { loadAgents(); }, [loadAgents]);
 
   useEffect(() => {
     if (!agent) return;
@@ -287,6 +295,7 @@ export function AssistantPanel({
       <div className="as-head">
         <strong>Assistant</strong>
         <span className="spacer" />
+        <button className={`icon-btn${setup ? " on" : ""}`} title="Choose the assistant" aria-label="Choose the assistant" onClick={() => setSetup((v) => !v)}><Bot size={15} /></button>
         <button className="icon-btn" title="Chats" aria-label="Chats" onClick={() => setShowThreads((v) => !v)}><History size={15} /></button>
         <button className="icon-btn" title="New chat" aria-label="New chat" onClick={() => void openThread(null)} disabled={busy}><Plus size={15} /></button>
         <Link className="icon-btn" title="AI agents and keys" aria-label="AI agents settings" to="/settings/ai"><Settings2 size={15} /></Link>
@@ -302,12 +311,23 @@ export function AssistantPanel({
         </div>
       )}
       <div className="as-scroll" ref={scroller}>
-        {!items.length && (
+        {(nothing || setup) && (
+          <div className="as-agents">
+            <h3>Choose your assistant</h3>
+            <p>Install one, then sign in with your own account. The same assistant works in notebooks and automations.</p>
+            {agents.filter((a) => a.can_install || a.available).map((a) => <AgentRow key={a.id} agent={a} onInstalled={loadAgents} />)}
+            <p className="faint">Or use an API key (OpenRouter, xAI, OpenAI, Anthropic and others) in <Link to="/settings/ai">AI agents</Link>.</p>
+            {!nothing && <button className="btn small" onClick={() => { setSetup(false); loadAgents(); }}>Done</button>}
+          </div>
+        )}
+        {!items.length && !nothing && !setup && (
           <div className="as-empty">
-            <p>{kind === "notebook"
-              ? "Ask for better results, an explanation, or a fix. The assistant reads the cells and their outputs, writes and runs code here, and reports honestly."
-              : "Describe the automation you want. The assistant picks the model, adds and connects the steps, tests them and fixes what fails."}</p>
-            {SUGGESTIONS[kind].map((s) => <button key={s} className="as-suggestion" onClick={() => void send(s)} disabled={!agent}>{s}</button>)}
+            <Sparkles size={22} className="as-empty-mark" />
+            <h3>{HEADLINE[kind].title}</h3>
+            <p>{HEADLINE[kind].text}</p>
+            <div className="as-chips">
+              {SUGGESTIONS[kind].map((s) => <button key={s.label} className="as-chip" title={s.prompt} onClick={() => void send(s.prompt)} disabled={!agent}>{s.label}</button>)}
+            </div>
           </div>
         )}
         {items.map((item, i) => item.kind === "user" ? (
@@ -343,13 +363,10 @@ export function AssistantPanel({
         ))}
       </div>
       {error && <div className="as-error" style={{ margin: "0 12px 8px" }}><CircleAlert size={13} /> {error}</div>}
-      {nothing && (
-        <div className="as-setup">No agent is ready. Install Claude Code, Codex or Antigravity, or <Link to="/settings/ai">add an API key</Link>.</div>
-      )}
       <div className="as-compose">
         <textarea
           value={text}
-          placeholder={kind === "notebook" ? "Ask about this notebook…" : "Describe what to build or change…"}
+          placeholder={kind === "notebook" ? "Ask about this notebook…" : "What should we build? Describe it, or ask to change a step…"}
           rows={3}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {

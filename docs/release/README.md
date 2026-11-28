@@ -75,9 +75,11 @@ Studio's session. Not yet available: code completion, object inspection, a varia
 Workflows that run on this computer, with trained models as steps
 ([decision record and design](../architecture/AUTOMATIONS.md)). Open **Automations** in the desktop app:
 
-- **Building:** drag steps onto the canvas and connect them.
-- **Triggers:** Manual, Schedule, Webhook or Folder.
-- **Steps:** file and HTTP steps, transforms, conditions, merges, and **Vixana model** steps.
+- **Building:** press **+** (or Tab) and pick a step from the list on the right; it connects itself. Double-click
+  a step for its details: Input | Parameters and Settings | Output.
+- **Triggers:** Manual, Schedule, Webhook, Folder, Form, Chat, Error, and Called by another workflow.
+- **Steps:** about 50 of Vixana's own, in the groups AI, Vixana, Data transformation, Flow, Files and Core, with
+  `{{ }}` expressions in their parameters.
 - **Model steps:** they predict with an experiment's saved model and never refit.
 - **Running on its own:** an automation that is switched on runs while the app is open.
 - **Webhook addresses:** they stay the same between starts, because the backend keeps port 47321 when it is free
@@ -86,9 +88,40 @@ Workflows that run on this computer, with trained models as steps
 - **Desktop only:** the feature is on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. The Docker
   server keeps it off.
 
-## 6.4.0 (not released yet)
+## 6.5.0 (not released yet)
 
-6.2.0 and 6.3.0 were prepared but never tagged, so 6.4.0 carries their changes too.
+6.2.0, 6.3.0 and 6.4.0 were prepared but never tagged, so 6.5.0 carries their changes too.
+
+- **The automation editor works like n8n's**, in Vixana's own style and with our own code
+  ([plan](../architecture/AUTOMATIONS.md)).
+  - Small square steps with the name under them; triggers have a rounded left side. AI Agent steps are wide, with
+    Chat Model, Memory and Tool ports underneath; those sub-steps are round.
+  - A **+** after every free output and on every connection. *Add first step* on an empty canvas. Fit, zoom and
+    tidy up at the bottom left, **Execute workflow** at the bottom centre, **Editor | Executions** at the top.
+  - The step list is on the **right**, with search and the groups AI, Vixana, Action in an app, Data
+    transformation, Flow, Files and Core.
+  - Double-clicking a step opens its details: what came in, its parameters and settings, and what went out, each as
+    Schema, Table or JSON. Drag an input field into a parameter to make an expression. **Execute step** runs it
+    and the steps before it.
+  - Logs at the bottom; a chat window for workflows that start with a Chat trigger.
+- **New steps (Vixana's own):**
+  - **Flow:** If, Switch, Filter, Merge, Wait, No operation, Stop and error, Execute workflow.
+  - **Data transformation:** Edit fields, Rename keys, Split out, Aggregate, Summarize, Sort, Limit, Remove
+    duplicates, Compare datasets, Date & time, Crypto, XML, Code (Python).
+  - **Files:** Convert to file, Extract from file.
+  - **Core:** HTTP request, Send email (SMTP), Execute command, RSS read.
+  - **AI:** AI Agent and Basic LLM chain, with chat models, a memory, and tools (Calculator, HTTP request,
+    Wikipedia, Vixana model, another workflow).
+  - **Triggers:** Form, Chat, Error, Called by another workflow.
+  - Every step has settings: Always output data, Execute once, Retry on fail, On error (stop, continue, or an error
+    output), and Notes.
+  - Credentials (SMTP, bearer token, header, basic) are kept on this computer and readable only by your user.
+- **The assistant panel is a builder:** "What should we build?" with quick actions. From its agent button you install
+  Antigravity, Claude Code or Codex and sign in with your own account, without leaving the editor.
+- **Not yet:** app integrations (Slack, Gmail, Google Sheets, …); Loop over items, HTML extract, Markdown, and a Code
+  tool for the AI Agent. Until then, HTTP request and webhooks reach any app with an API.
+
+### Also in 6.5.0 (prepared as 6.4.0)
 
 - **The assistant (desktop app).** An AI agent you chat with, beside every notebook and in the automation editor
   ([plan and decisions](../architecture/ASSISTANT.md)).
@@ -108,7 +141,7 @@ Workflows that run on this computer, with trained models as steps
 - **A new look.** A soft-black frame (no pure black) with each page in a rounded light panel, and a redesigned Home:
   the decorative shapes are gone. A dark panel is still in the account menu.
 
-### Also in 6.4.0 (prepared as 6.3.0)
+### Also in 6.5.0 (prepared as 6.3.0)
 
 - **Automations (desktop app).** An n8n-style workflow builder inside the app, in the Studio's own style. Your
   trained models are steps: one after another, or side by side. Triggers can be a schedule, a folder of incoming

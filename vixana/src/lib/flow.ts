@@ -3,30 +3,77 @@
 
 import type { ExperimentModel, FlowEdge, FlowNode, NodeSpec, ParamSpec } from "./api";
 
-export const NODE_W = 216;
-export const NODE_H = 62;
-const PORT_GAP = 24;
+/** Node shapes, as on the canvas: small squares, wide AI nodes, round sub-nodes. */
+export const NODE = 96;
+export const WIDE_W = 240;
+export const SUB = 72;
+const PORT_GAP = 26;
+// kept for callers that place things relative to a node
+export const NODE_W = NODE;
+export const NODE_H = NODE;
 
 export type Point = { x: number; y: number };
 export type Specs = Record<string, NodeSpec>;
 
 export const isTrigger = (type: string) => type.startsWith("trigger.");
 
-function portY(count: number, index: number): number {
-  return NODE_H / 2 + (index - (count - 1) / 2) * PORT_GAP;
+export function boxOf(spec: NodeSpec | undefined): { w: number; h: number; shape: "square" | "wide" | "round" } {
+  if (spec?.sub) return { w: SUB, h: SUB, shape: "round" };
+  if (spec?.wide) return { w: WIDE_W, h: NODE, shape: "wide" };
+  return { w: NODE, h: NODE, shape: "square" };
 }
 
-/** Where a port sits in world coordinates: inputs on the left edge, outputs on the right. */
-export function portPoint(node: FlowNode, spec: NodeSpec | undefined, side: "in" | "out", port: string): Point {
-  const ports = side === "in" ? spec?.inputs ?? [] : spec?.outputs ?? [];
-  const index = Math.max(0, ports.indexOf(port));
-  return { x: node.x + (side === "in" ? 0 : NODE_W), y: node.y + portY(Math.max(1, ports.length), index) };
+/** A node's outputs: a Switch has one per rule; "error" when its On error setting asks for an error output. */
+export function outputsOf(node: FlowNode, spec: NodeSpec | undefined): string[] {
+  if (!spec) return [];
+  let outs = [...spec.outputs];
+  if (spec.dynamic_outputs === "switch") {
+    const rules = Array.isArray(node.params.rules) ? (node.params.rules as { output?: string }[]) : [];
+    const seen = new Set<string>();
+    outs = (rules.length ? rules : [{}]).map((r, i) => {
+      let name = String(r?.output || `output ${i}`);
+      if (seen.has(name)) name = `${name} ${i}`;
+      seen.add(name);
+      return name;
+    });
+    if (node.params.fallback === "extra output") outs.push("fallback");
+  }
+  if (node.settings?.on_error === "error_output") outs.push("error");
+  return outs;
 }
 
-/** A soft horizontal S-curve from an output to an input (it loops round when the input is behind the output). */
-export function edgePath(a: Point, b: Point): string {
+function spread(count: number, index: number, length: number): number {
+  return length / 2 + (index - (count - 1) / 2) * PORT_GAP;
+}
+
+/** Where a port sits in world coordinates: data inputs on the left, outputs on the right, a sub-node's link on top,
+ *  an AI node's model / memory / tool ports along its bottom. */
+export function portPoint(node: FlowNode, spec: NodeSpec | undefined, side: "in" | "out" | "ai", port: string): Point {
+  const { w, h } = boxOf(spec);
+  if (side === "ai") {
+    const ports = spec?.ai_inputs ?? [];
+    const i = Math.max(0, ports.indexOf(port));
+    return { x: node.x + (w / (ports.length + 1)) * (i + 1), y: node.y + h };
+  }
+  if (side === "out" && port === "ai") return { x: node.x + w / 2, y: node.y };
+  const ports = side === "in" ? spec?.inputs ?? [] : outputsOf(node, spec);
+  const i = Math.max(0, ports.indexOf(port));
+  return { x: node.x + (side === "in" ? 0 : w), y: node.y + spread(Math.max(1, ports.length), i, h) };
+}
+
+/** A soft horizontal S-curve from an output to an input; AI links run vertically, from a sub-node up to its node. */
+export function edgePath(a: Point, b: Point, vertical = false): string {
+  if (vertical) {
+    const dy = Math.max(40, Math.abs(b.y - a.y) / 2);
+    return `M ${a.x} ${a.y} C ${a.x} ${a.y - dy}, ${b.x} ${b.y + dy}, ${b.x} ${b.y}`;
+  }
   const dx = Math.max(48, Math.abs(b.x - a.x) / 2);
   return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+}
+
+/** The point halfway along a connection (for its + and delete buttons, and its item count). */
+export function midPoint(a: Point, b: Point): Point {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
 /** Whether a connection source -> target would close a loop. */
@@ -53,11 +100,22 @@ export function connect(edges: FlowEdge[], nodes: FlowNode[], specs: Specs, sour
   const to = nodes.find((n) => n.id === target);
   if (!from || !to) return { error: "That node no longer exists." };
   const toSpec = specs[to.type];
+  const fromSpec = specs[from.type];
+  if (port === "ai" || fromSpec?.sub) {
+    const kind = fromSpec?.sub;
+    if (!kind || !toSpec?.ai_inputs?.includes(kind)) return { error: `${fromSpec?.label ?? "This"} attaches only to an AI node's ${kind ?? ""} port.` };
+    if (targetPort && targetPort !== kind) return { error: `Attach it to the ${kind} port.` };
+    if (edges.some((e) => e.source === source && e.target === target)) return { edges };
+    if (kind === "model" && edges.some((e) => e.target === target && e.target_port === "model"))
+      return { error: "That AI node already has a chat model; remove it first." };
+    return { edges: [...edges, { id: `e-${source}-ai-${target}-${kind}`, source, port: "ai", target, target_port: kind }] };
+  }
+  if (toSpec?.sub) return { error: "Sub-nodes are attached by dragging from their top dot to an AI node's port." };
   if (!toSpec?.inputs.length) return { error: `${toSpec?.label ?? "This node"} takes no input.` };
   // dropped on the card rather than on a port: the first input that has nothing connected yet
   const free = toSpec.inputs.find((p) => !edges.some((e) => e.target === target && (e.target_port || toSpec.inputs[0]) === p));
   const inPort = targetPort && toSpec.inputs.includes(targetPort) ? targetPort : free ?? toSpec.inputs[0];
-  if (!specs[from.type]?.outputs.includes(port)) return { error: "That output does not exist." };
+  if (!outputsOf(from, fromSpec).includes(port)) return { error: "That output does not exist." };
   if (wouldLoop(edges, source, target)) return { error: "That would make a loop: automations run one way." };
   if (edges.some((e) => e.source === source && e.port === port && e.target === target && (e.target_port ?? toSpec.inputs[0]) === inPort))
     return { edges };
@@ -163,3 +221,42 @@ export const TEMPLATES: Template[] = [
     },
   },
 ];
+
+/** Tidy up: lay the nodes out left to right by how many steps they are from the trigger; sub-nodes under their node. */
+export function tidyUp(nodes: FlowNode[], edges: FlowEdge[], specs: Specs): FlowNode[] {
+  const data = nodes.filter((n) => !specs[n.type]?.sub);
+  const depth = new Map<string, number>();
+  const main = edges.filter((e) => e.port !== "ai");
+  const roots = data.filter((n) => !main.some((e) => e.target === n.id));
+  const queue = roots.map((n) => n.id);
+  roots.forEach((n) => depth.set(n.id, 0));
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const e of main.filter((x) => x.source === id)) {
+      const d = (depth.get(id) ?? 0) + 1;
+      if (d > (depth.get(e.target) ?? -1)) {
+        depth.set(e.target, d);
+        queue.push(e.target);
+      }
+    }
+  }
+  const columns = new Map<number, FlowNode[]>();
+  data.forEach((n) => columns.set(depth.get(n.id) ?? 0, [...(columns.get(depth.get(n.id) ?? 0) ?? []), n]));
+  const placed = new Map<string, Point>();
+  let x = 80;
+  [...columns.keys()].sort((a, b) => a - b).forEach((d) => {
+    const col = columns.get(d)!;
+    const width = Math.max(...col.map((n) => boxOf(specs[n.type]).w));
+    col.forEach((n, i) => placed.set(n.id, { x, y: 200 + (i - (col.length - 1) / 2) * 190 }));
+    x += width + 110;
+  });
+  nodes.filter((n) => specs[n.type]?.sub).forEach((sub) => {
+    const link = edges.find((e) => e.source === sub.id && e.port === "ai");
+    const parent = link ? placed.get(link.target) : undefined;
+    if (!parent) return placed.set(sub.id, { x: sub.x, y: sub.y });
+    const siblings = edges.filter((e) => e.target === link!.target && e.port === "ai").map((e) => e.source);
+    const i = siblings.indexOf(sub.id);
+    placed.set(sub.id, { x: parent.x + (i - (siblings.length - 1) / 2) * 110 + (WIDE_W - SUB) / 2, y: parent.y + 190 });
+  });
+  return nodes.map((n) => ({ ...n, ...(placed.get(n.id) ?? {}) }));
+}

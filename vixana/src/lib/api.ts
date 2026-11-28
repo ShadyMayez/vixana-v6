@@ -249,7 +249,10 @@ export type BatchPrediction = {
 export type ParamSpec = {
   key: string;
   label: string;
-  kind: "text" | "number" | "integer" | "bool" | "select" | "json" | "expression" | "path" | "time" | "model";
+  kind: "text" | "number" | "integer" | "bool" | "select" | "json" | "expression" | "path" | "time" | "model"
+    | "textarea" | "conditions" | "rules" | "assignments" | "keyvalues" | "aggregations" | "sortfields" | "formfields"
+    | "code" | "credential" | "workflow";
+  credential_types?: string[];
   default: unknown;
   options?: string[];
   placeholder?: string;
@@ -270,9 +273,23 @@ export type NodeSpec = {
   outputs: string[];
   description: string;
   params: ParamSpec[];
+  hidden?: boolean;
+  sub?: "model" | "memory" | "tool";
+  ai_inputs?: string[];
+  ai_required?: string[];
+  wide?: boolean;
+  dynamic_outputs?: string;
 };
 
-export type FlowNode = { id: string; type: string; name: string; x: number; y: number; params: Record<string, unknown> };
+export type NodeSettings = {
+  always_output?: boolean; execute_once?: boolean; retry?: boolean; max_tries?: number; wait_ms?: number;
+  on_error?: "stop" | "continue" | "error_output"; notes?: string; notes_on_canvas?: boolean;
+};
+export type FlowNode = {
+  id: string; type: string; name: string; x: number; y: number; params: Record<string, unknown>;
+  settings?: NodeSettings; disabled?: boolean;
+};
+export type Credential = { name: string; type: string; fields: string[]; updated: string };
 export type FlowEdge = { id: string; source: string; port: string; target: string; target_port?: string | null };
 
 export type Automation = {
@@ -401,6 +418,13 @@ export const api = {
     request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", rows ? { rows } : {})),
   automationRuns: (id: string) => request<{ runs: RunSummary[]; running: boolean }>(`${AUTO}/${encodeURIComponent(id)}/runs`),
   automationRun: (id: string, runId: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}`),
+  executeStep: (id: string, until: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", { until })),
+  automationChat: (id: string, message: string, sessionId: string) =>
+    request<{ run_id: string; status: string; error: string | null; reply: string }>(`${AUTO}/${encodeURIComponent(id)}/chat`, json("POST", { message, sessionId })),
+  credentials: () => request<{ credentials: Credential[] }>(`${AUTO}/credentials/list`),
+  saveCredential: (name: string, type: string, data: Record<string, string>) =>
+    request<{ saved: string }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, json("PUT", { type, data })),
+  deleteCredential: (name: string) => request<{ deleted: boolean }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, { method: "DELETE" }),
   assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[] }>(`${ASSIST}/agents`),
   setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
     request<AssistantProvider>(`${ASSIST}/providers/${encodeURIComponent(id)}`, json("PUT", data)),
@@ -469,3 +493,6 @@ export const predictionUrl = (outputPath: string) =>
 /** The address other programs on this computer post rows to (the desktop backend keeps one port when it can). */
 export const webhookUrl = (a: Pick<Automation, "id" | "secret">) =>
   new URL(`${API}${AUTO}/hooks/${encodeURIComponent(a.id)}/${encodeURIComponent(a.secret)}`, window.location.href).toString();
+
+export const formUrl = (a: Pick<Automation, "id" | "secret">) =>
+  new URL(`${API}${AUTO}/forms/${encodeURIComponent(a.id)}/${encodeURIComponent(a.secret)}`, window.location.href).toString();

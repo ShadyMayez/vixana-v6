@@ -169,15 +169,41 @@ describe("automations in the Studio", () => {
       ["/studio/automations/wabc/runs", 200, { runs: [], running: false }]]);
     renderAt("/automations/wabc");
     expect(await screen.findByDisplayValue("Score churn")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Steps" })).toHaveTextContent("Vixana model");
     const step = document.querySelector<HTMLElement>('[data-node="m"]')!;
-    expect(step).toHaveTextContent("run_new → churned");
-    act(() => { step.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 })); }); // jsdom has no PointerEvent
+    expect(step.closest(".fn-wrap")).toHaveTextContent("Churn");
+    expect(step.closest(".fn-wrap")).toHaveTextContent("predict: churned");
+    await userEvent.dblClick(step);
+    expect(await screen.findByRole("dialog", { name: "Churn details" })).toHaveTextContent("Input");
     const picker = await screen.findByLabelText("Experiment");
     expect(within(picker).getByRole("option", { name: /★ run_best/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Use the best \(run_best\)/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Use the best/ }));
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+  });
+});
+
+describe("automation editor: adding steps", () => {
+  it("starts an empty automation with the trigger list on the right, then offers what comes next", async () => {
+    stubServer([...signedIn,
+      ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }],
+      ["/studio/automations/catalog", 200, catalog],
+      ["/studio/automations/models", 200, { models: MODELS }],
+      ["/studio/automations/wempty", 200, { ...FLOW, id: "wempty", name: "Empty", nodes: [], edges: [] }],
+      ["/studio/automations/wempty/runs", 200, { runs: [], running: false }]]);
+    renderAt("/automations/wempty");
+    const panel = await screen.findByRole("complementary", { name: "Add a step" });
+    expect(within(panel).getByRole("heading", { name: "What triggers this workflow?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Add first step/ })).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: /When clicking Execute workflow/ }));
+    expect(document.querySelector('[data-node]')).not.toBeNull();
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+    // a trigger without parameters does not open its panel; ask for the next step
+    expect(screen.queryByRole("button", { name: /Back to canvas/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Add the next step" }));
+    const next = await screen.findByRole("complementary", { name: "Add a step" });
+    expect(within(next).getByRole("heading", { name: "What happens next?" })).toBeInTheDocument();
+    await userEvent.type(within(next).getByLabelText("Search nodes"), "switch");
+    expect(within(next).getByRole("button", { name: /Switch/ })).toBeInTheDocument();
   });
 });
 
@@ -220,6 +246,7 @@ describe("assistant panel", () => {
     await waitFor(() => expect(within(picker).getByRole("option", { name: "Antigravity" })).toBeInTheDocument());
     expect(within(picker).queryByRole("option", { name: "Codex" })).toBeNull();
     expect(within(picker).getByRole("option", { name: "OpenRouter" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Improve this model's score/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What should we work on?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Improve the score" })).toBeInTheDocument();
   });
 });

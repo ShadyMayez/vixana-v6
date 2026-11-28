@@ -155,6 +155,9 @@ pushed or uploaded without the owner's go.
 
 ## 6.5 plan: an n8n-like editor and n8n's core nodes (owner request, 2026-11-28)
 
+Status: built in 6.5.0 (2026-11-28), except Loop over items, HTML extract, Markdown and the Code tool, which are
+still to do.
+
 The owner asked for the editor to work like n8n's, and for n8n's nodes, so that users need no other tool. We still
 use **no n8n code, node definitions or assets** (licence, above): everything below is Vixana's own implementation of
 the same ideas.
