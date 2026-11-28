@@ -203,7 +203,11 @@ def test_keys_are_private_and_never_listed(home):
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     listed = next(p for p in P.available()["providers"] if p["id"] == "openrouter")
     assert listed["key_set"] and listed["key_tail"] == "1234" and "secret" not in json.dumps(P.available())
-    assert next(p for p in P.available()["providers"] if p["id"] == "ollama")["ready"]
+    ollama = lambda: next(p for p in P.available()["providers"] if p["id"] == "ollama")  # noqa: E731
+    assert not ollama()["ready"]  # a local model runs only after the user chose one in the settings
+    P.save_settings({"providers": {"ollama": {"model": "llama3"}}})
+    assert ollama()["ready"]
+    assert P.available()["agents"][0]["id"] == "antigravity"
 
 
 def test_openai_compatible_loop_runs_tools(home, monkeypatch):

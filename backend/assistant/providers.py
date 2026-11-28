@@ -40,11 +40,11 @@ PRESETS: dict[str, dict[str, Any]] = {
 }
 
 AGENTS: dict[str, dict[str, Any]] = {
+    "antigravity": {"label": "Antigravity", "command": "agy", "args": ["acp"], "kind": "acp",
+                    "note": "Uses your Antigravity sign-in (Agent Client Protocol)."},
     "claude-code": {"label": "Claude Code", "command": "claude", "kind": "claude",
                     "note": "Uses your Claude Code sign-in."},
     "codex": {"label": "Codex", "command": "codex", "kind": "codex", "note": "Uses your Codex sign-in."},
-    "antigravity": {"label": "Antigravity", "command": "agy", "args": ["acp"], "kind": "acp",
-                    "note": "Uses your Antigravity sign-in (Agent Client Protocol)."},
     "opencode": {"label": "OpenCode", "command": "opencode", "args": ["acp"], "kind": "acp",
                  "note": "Uses OpenCode's own providers (Agent Client Protocol)."},
 }
@@ -151,7 +151,10 @@ def available() -> dict[str, Any]:
                           "key_set": bool(key), "key_tail": key[-4:] if len(key) >= 8 else "",
                           "key_hint": cfg.get("key_hint", ""), "keys_url": cfg.get("keys_url", ""),
                           "custom_url": bool(cfg.get("custom_url")),
-                          "ready": bool(cfg["base_url"]) and (bool(key) or bool(cfg.get("no_key")))})
+                          # a keyless provider (a local Ollama) is ready only once the user chose a model for it,
+                          # so a model on this computer never runs unless the user asked for it
+                          "ready": bool(cfg["base_url"]) and (bool(key) or (bool(cfg.get("no_key")) and bool(
+                              ((settings().get("providers") or {}).get(pid) or {}).get("model"))))})
     return {"agents": agents, "providers": providers}
 
 
