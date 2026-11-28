@@ -82,7 +82,7 @@ describe("studio shell", () => {
     ]);
     renderAt("/login");
     await userEvent.click(await screen.findByRole("button", { name: /Local test sign-in/ }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: /^Good (morning|afternoon|evening), QA$/ })).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/dev", expect.objectContaining({ method: "POST", credentials: "include" }));
     expect(screen.getByRole("link", { name: "Notebooks" })).toHaveAttribute("href", "/notebooks");
     expect(screen.getByRole("button", { name: "Choose a table to train on" })).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("studio shell", () => {
   it("restores the session from the server cookie", async () => {
     stubServer([["/auth/me", 200, { user: qa, mode: "google" }]]);
     renderAt("/");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: /^Good (morning|afternoon|evening), QA$/ })).toBeInTheDocument());
   });
 
   it("signs in through the desktop bridge", async () => {
@@ -106,7 +106,7 @@ describe("studio shell", () => {
     try {
       renderAt("/login");
       await userEvent.click(await screen.findByRole("button", { name: /Sign in with Google/ }));
-      await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByRole("heading", { name: /^Good (morning|afternoon|evening), QA$/ })).toBeInTheDocument());
       expect(invoke).toHaveBeenCalledWith("google_sign_in");
       const call = fetchMock.mock.calls.find(([u]) => u === "/api/auth/google") as unknown as [string, RequestInit];
       expect(JSON.parse(call[1].body as string)).toEqual({ id_token: "google-id-token", client: "desktop" });
