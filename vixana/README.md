@@ -18,6 +18,7 @@ React 18 + Vite + TypeScript web app for Vixana, laid out like a cloud ML studio
 | `/automl/:runId` | Job: overview/log, comparison, leaderboard, metrics, outputs, predict, profile | `GET /studio/jobs/{id}`, `/download/...` |
 | `/models`, `/models/:id` | Registry and model detail with batch prediction | `/studio/models`, `/registry/models/...` |
 | `/deployments` | Batch predictions with any registered model | `/registry/models/{id}/batch-predict` |
+| `/automations`, `/automations/:id` | Automations (desktop app only): list and starters, then the canvas editor with run history | `/studio/automations/*` (`backend/automations/`) |
 
 Source: `src/App.tsx` (routes), `src/components/Shell.tsx` (layout), `src/pages/*`, `src/lib/api.ts` (client),
 `src/styles.css` (tokens and components). Tests: `src/studio.test.tsx` (`npm test`).

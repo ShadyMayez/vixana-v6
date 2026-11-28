@@ -1,6 +1,6 @@
 # Automations: decision record and plan (Vixana 6.3, desktop app)
 
-Status: plan, 2026-11-28. Scope: the desktop app. Engines stay frozen (CPU V5.7.1, GPU G-final).
+Status: built, 2026-11-28 (approved by the owner the same day). Scope: the desktop app. Engines stay frozen (CPU V5.7.1, GPU G-final).
 
 ## What it is
 
@@ -77,10 +77,10 @@ backend (`desktop/src-tauri/src/backend.rs`). A checkout can set it by hand. Whe
 | | Filter | Keep rows where `column op value` holds |
 | | Formula | A new column from an expression on columns (pandas `eval`, no function calls) |
 | | Sort and limit | Sort by a column, keep the first N |
-| | Merge | Stack two inputs, or join them on a key |
+| | Merge | Stack two inputs, put their columns side by side (same rows), or join them on a key |
 | Logic | Condition | Split rows into *true* and *false* outputs |
 | Models | **Vixana model** | Predict with a trained model, see below |
-| Output | Write file | CSV, Parquet, JSON or Excel: overwrite, append, or a new timestamped file |
+| Output | Write file | CSV, Parquet, JSON or Excel: overwrite or append; `{date}`, `{time}`, `{run}`, `{source}` in the name |
 | | HTTP send | POST the rows as JSON to a URL |
 | | Respond | The table a webhook call gets back |
 

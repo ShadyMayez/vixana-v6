@@ -86,7 +86,16 @@ async def healthz(_request: object) -> JSONResponse:
 
 
 def build_app() -> Starlette:
+    from contextlib import asynccontextmanager
+
     from .main import app as api
+
+    @asynccontextmanager
+    async def lifespan(_app: Starlette):  # type: ignore[no-untyped-def]
+        # A mounted app gets no startup or shutdown events of its own: run the API's (its startup and shutdown
+        # handlers: the automation scheduler, stopping notebook kernels) inside this app's lifespan.
+        async with api.router.lifespan_context(api):
+            yield
 
     routes = [Route("/healthz", healthz), Mount("/api", app=api)]
     dist = studio_dist()
@@ -97,7 +106,7 @@ def build_app() -> Starlette:
             return JSONResponse({"detail": f"Studio build not found at {dist}; run `npm run build` in vixana/"},
                                 status_code=503)
         routes.append(Route("/", no_studio))
-    return Starlette(routes=routes, middleware=[Middleware(SecurityHeaders)])
+    return Starlette(routes=routes, middleware=[Middleware(SecurityHeaders)], lifespan=lifespan)
 
 
 def watch_parent() -> None:
@@ -142,6 +151,7 @@ def quiet_engine_warnings() -> None:
 
 
 def main() -> None:
+    os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")  # MLflow 3 prints a hint for coding agents into the log
     ap = argparse.ArgumentParser(description="Serve the Vixana Studio and API")
     ap.add_argument("--host", default=os.environ.get("VIXANA_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("VIXANA_PORT", "8765")))

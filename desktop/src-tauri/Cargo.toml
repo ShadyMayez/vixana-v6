@@ -1,6 +1,6 @@
 [package]
 name = "vixana-desktop"
-version = "6.2.0"
+version = "6.3.0"
 description = "Vixana desktop app: the Studio with a local training backend and Google sign-in"
 edition = "2021"
 license = "PolyForm-Noncommercial-1.0.0"

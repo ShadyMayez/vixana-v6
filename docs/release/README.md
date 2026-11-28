@@ -70,7 +70,41 @@ benchmark claim depends on them. Each notebook runs its own Python kernel on the
 kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
 Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
 
-## 6.2.0 (2026-11-18)
+## Automations (desktop app)
+
+Workflows that run on this computer, with trained models as steps
+([decision record and design](../architecture/AUTOMATIONS.md)). Open **Automations** in the desktop app:
+
+- **Building:** drag steps onto the canvas and connect them.
+- **Triggers:** Manual, Schedule, Webhook or Folder.
+- **Steps:** file and HTTP steps, transforms, conditions, merges, and **Vixana model** steps.
+- **Model steps:** they predict with an experiment's saved model and never refit.
+- **Running on its own:** an automation that is switched on runs while the app is open.
+- **Webhook addresses:** they stay the same between starts, because the backend keeps port 47321 when it is free
+  (`VIXANA_DESKTOP_PORT`).
+- **Where things are kept:** workflows and their runs are in `<VIXANA_HOME>/studio/automations/`.
+- **Desktop only:** the feature is on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. The Docker
+  server keeps it off.
+
+## 6.3.0 (not released yet)
+
+6.2.0 was prepared but never tagged, so 6.3.0 also carries the 6.2.0 changes below.
+
+- **Automations (desktop app).** An n8n-style workflow builder inside the app, in the Studio's own style. Your
+  trained models are steps: one after another, or side by side. Triggers can be a schedule, a folder of incoming
+  CSVs, or a local webhook. Each run keeps every step's rows, time and errors. Starters: score a file, webhook →
+  model → answer, two models side by side. Built on our own engine, not on n8n, whose licence (Sustainable Use,
+  fair-code) does not fit Vixana.
+- **Fixes:**
+  - The server now runs the API's start-up and shut-down steps. Before, notebook kernels were not stopped
+    when the backend shut down, because the API is mounted under `/api` and never got those events.
+  - The desktop log is no longer filled with LightGBM `eval_set` deprecation warnings (the engine is unchanged)
+    or MLflow's hint for coding agents.
+  - The desktop backend keeps the same port between starts when it can.
+  - Tauri's generated permission files are ignored by git.
+  - A CLI test that failed depending on test order now passes.
+
+## 6.2.0 (prepared 2026-11-18, not released; included in 6.3.0)
 
 - **Compare with other AutoML systems.** AutoGluon, H2O, FLAML, LightAutoML and MLJAR install on demand, from the
   Studio's comparison page or `vixana compare`, and run on the same table and budget as Vixana.

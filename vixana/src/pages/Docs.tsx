@@ -9,6 +9,7 @@ const SECTIONS = [
   ["engines", "The two engines"],
   ["results", "Reading an experiment"],
   ["predict", "Predicting new rows"],
+  ["automations", "Automations"],
   ["notebooks", "Notebooks"],
   ["cli", "The command line"],
   ["data", "Your data"],
@@ -104,6 +105,28 @@ export function Docs() {
             <p>Finished experiments register their model under <em>Models</em>. To score new data, open
               <em> Predictions</em>, pick a model and upload a CSV with the same columns (the target column is not needed).
               Predictions run on this computer and are saved as CSV.</p>
+          </section>
+
+          <section id="automations">
+            <h2>Automations</h2>
+            <p>In the desktop app, <em>Automations</em> puts your trained models to work on their own. An automation is a
+              chain of steps on a canvas: a trigger, then steps that read, change and send rows, with your models among
+              them. Drag steps in from the list on the left, and drag from a step's right-hand dot to another step to
+              connect them. Select a step to set it up.</p>
+            <dl className="docs-defs">
+              <div><dt>Triggers</dt><dd><strong>Manual</strong> (the Run button), <strong>Schedule</strong> (every few
+                minutes, or daily at a set time), <strong>Webhook</strong> (another program on this computer posts JSON rows
+                to the step's address and gets the result back), <strong>Folder</strong> (each new CSV in a folder).</dd></div>
+              <div><dt>Vixana model</dt><dd>Predicts with an experiment's model, the same model <em>Predictions</em> uses,
+                without retraining. It adds a prediction column (and, for classes, a probability per class) named after
+                the step, so several models can run one after another or side by side.</dd></div>
+              <div><dt>Other steps</dt><dd>Read and write files, call a URL, keep or rename columns, filter rows, add a column
+                from a formula, sort, merge two branches, and send rows to <em>true</em> or <em>false</em> with a
+                condition.</dd></div>
+            </dl>
+            <p>Switch an automation <em>On</em> and it runs by itself while Vixana is open. Every run is kept with each
+              step's rows, time and errors: press a run in the lower panel, then a step. Automations run only on this
+              computer, and only in the desktop app.</p>
           </section>
 
           <section id="notebooks">

@@ -2,7 +2,7 @@
   "name": "vixana-desktop",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

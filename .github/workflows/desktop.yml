@@ -1,5 +1,5 @@
 # Desktop installers for Linux (AppImage, deb, rpm) and Windows (msi, nsis).
-# Runs on a version tag (v6.2.0) or by hand; the installers are attached to a draft GitHub release.
+# Runs on a version tag (v6.3.0) or by hand; the installers are attached to a draft GitHub release.
 # After the build, smoke-windows installs and checks the Windows installers.
 # Secrets (optional): GOOGLE_DESKTOP_CLIENT_ID, GOOGLE_DESKTOP_CLIENT_SECRET (the "Desktop app" OAuth client).
 name: desktop
