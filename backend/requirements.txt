@@ -1,6 +1,8 @@
 fastapi
 uvicorn
 websockets>=13  # the notebook kernel connection (uvicorn serves WebSockets only with it)
+anthropic>=2.14,<3  # the assistant's Anthropic provider (official SDK)
+httpx>=0.27  # the assistant's OpenAI-compatible providers (OpenRouter, xAI, Groq, Gemini, Ollama, …)
 pandas
 numpy
 scipy

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Check, ChevronLeft, CircleAlert, Copy, Maximize2, Play, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ChevronLeft, CircleAlert, Copy, Maximize2, Play, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import {
   api, webhookUrl, type Automation, type ExperimentModel, type FlowEdge, type FlowNode, type NodeRun, type NodeSpec,
   type ParamSpec, type RunRecord, type RunSummary,
@@ -11,6 +11,7 @@ import {
 } from "../lib/flow";
 import { METRIC_LABELS, fmt } from "../lib/format";
 import { FlowIcon } from "../components/FlowIcon";
+import { AssistantPanel } from "../components/AssistantPanel";
 
 type Selection = { kind: "node" | "edge"; id: string } | null;
 type View = { x: number; y: number; z: number };
@@ -580,6 +581,13 @@ export function AutomationEditor() {
   const [run, setRun] = useState<RunRecord | null>(null);
   const [drawer, setDrawer] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [assistant, setAssistant] = useState(() => {
+    try {
+      return localStorage.getItem("vixana.assistant.automation") === "open";
+    } catch {
+      return false;
+    }
+  });
   const flowRef = useRef<Automation | null>(null);
   flowRef.current = flow;
   const specs: Specs = useMemo(() => Object.fromEntries(catalog.map((s) => [s.type, s])), [catalog]);
@@ -733,6 +741,29 @@ export function AutomationEditor() {
     }
   }
 
+  const toggleAssistant = () => setAssistant((v) => {
+    try {
+      localStorage.setItem("vixana.assistant.automation", v ? "closed" : "open");
+    } catch {
+      /* storage unavailable */
+    }
+    return !v;
+  });
+
+  // the assistant changed the automation: show its version, and the run it just made
+  const reloadFromAssistant = useCallback(async () => {
+    try {
+      const fresh = await api.automation(automationId);
+      setFlow(fresh);
+      setDirty(false);
+      const r = await api.automationRuns(automationId);
+      setRuns(r.runs);
+      if (r.runs[0]) setRun(await api.automationRun(automationId, r.runs[0].id));
+    } catch {
+      /* the next change reloads again */
+    }
+  }, [automationId]);
+
   if (!flow) {
     return <div className="flow-loading">{error ? <div className="notice error">{error}</div> : <p className="muted">Opening automation…</p>}</div>;
   }
@@ -756,6 +787,9 @@ export function AutomationEditor() {
         <button className="btn small" onClick={() => void save()} disabled={!dirty || saving}>Save</button>
         <button className="btn small primary" onClick={() => void runNow()} disabled={running}><Play size={13} /> {running ? "Running…" : "Run"}</button>
         {!drawer && <button className="btn small quiet" onClick={() => setDrawer(true)}>Runs</button>}
+        <button className={`btn small${assistant ? " primary" : ""}`} onClick={toggleAssistant} aria-pressed={assistant} title="Assistant">
+          <Sparkles size={13} /> Assistant
+        </button>
         {confirmDelete ? (
           <span className="row" style={{ gap: 4 }}>
             <button className="btn small danger" onClick={() => void remove()}>Delete</button>
@@ -789,9 +823,17 @@ export function AutomationEditor() {
             onClose={() => setDrawer(false)} />
         )}
       </div>
-      <Inspector flow={flow} selected={selected} specs={specs} models={models} filesDir={filesDir} run={run}
-        onNode={(node) => change({ nodes: flow.nodes.map((n) => (n.id === node.id ? node : n)) })}
-        onDelete={deleteSelected} onFlow={change} />
+      {assistant ? (
+        <AssistantPanel kind="automation" target={flow.id} onClose={toggleAssistant}
+          onChanged={() => void reloadFromAssistant()}
+          beforeSend={async () => {
+            if (dirty) await save();
+          }} />
+      ) : (
+        <Inspector flow={flow} selected={selected} specs={specs} models={models} filesDir={filesDir} run={run}
+          onNode={(node) => change({ nodes: flow.nodes.map((n) => (n.id === node.id ? node : n)) })}
+          onDelete={deleteSelected} onFlow={change} />
+      )}
     </div>
   );
 }

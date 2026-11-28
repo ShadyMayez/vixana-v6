@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun, Workflow } from "lucide-react";
+import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -28,6 +28,8 @@ const CRUMBS: Record<string, string> = {
   models: "Models",
   deployments: "Predictions",
   automations: "Automations",
+  settings: "Settings",
+  ai: "AI agents",
   notebooks: "Notebooks",
   docs: "Docs",
 };
@@ -56,7 +58,7 @@ function EngineStatus() {
   );
 }
 
-function Account() {
+function Account({ desktopTools }: { desktopTools: boolean }) {
   const { user, signOut } = useSession();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -101,6 +103,12 @@ function Account() {
             {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
             {theme === "dark" ? "Light theme" : "Dark theme"}
           </button>
+          {desktopTools && (
+            <button className="item" role="menuitem" onClick={() => { setOpen(false); navigate("/settings/ai"); }}>
+              <Bot size={15} />
+              AI agents
+            </button>
+          )}
           <hr />
           <button className="item" role="menuitem" onClick={() => void signOut().then(() => navigate("/login"))}>
             <LogOut size={15} />
@@ -157,7 +165,7 @@ export function Shell() {
         </ul>
         <div className="rail-foot">
           <EngineStatus />
-          <Account />
+          <Account desktopTools={automations} />
         </div>
       </aside>
       <main className="content">

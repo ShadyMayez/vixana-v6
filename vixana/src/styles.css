@@ -530,3 +530,85 @@ textarea.input { resize: vertical; }
   .palette-item { width: auto; white-space: nowrap; }
   .flow-inspector { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* ---------- assistant (desktop app): a chat column beside the notebook or the automation canvas ---------- */
+.nb-frame { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; }
+.nb-frame.with-assistant { grid-template-columns: minmax(0, 1fr) 380px; }
+.nb-frame > .nb-shell { min-width: 0; min-height: 0; }
+.tool.on { background: var(--invert); color: var(--invert-text); }
+.tool.on:hover:not(:disabled) { background: var(--invert); color: var(--invert-text); opacity: .9; }
+.nb-agent-bar { display: flex; align-items: center; gap: 8px; padding: 6px 20px; font-size: 12.5px; color: var(--text-2); background: var(--sunken); border-bottom: 1px solid var(--line); }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.assistant { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; border-left: 1px solid var(--line); background: var(--canvas); }
+.as-head { display: flex; align-items: center; gap: 2px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--line); }
+.as-head strong { font: 500 15px var(--display); }
+.as-head .icon-btn { text-decoration: none; }
+.as-threads { display: flex; flex-direction: column; max-height: 240px; overflow: auto; border-bottom: 1px solid var(--line); padding: 6px; }
+.as-threads button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: var(--radius); cursor: pointer; color: var(--text); font-size: 13px; }
+.as-threads button:hover { background: var(--hover); }
+.as-threads button.active { background: var(--press); }
+.as-threads button .faint { font-size: 11.5px; }
+.as-threads p { margin: 6px 10px; }
+.as-scroll { flex: 1 1 auto; overflow: auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.as-empty p { color: var(--text-2); font-size: 13.5px; line-height: 1.55; margin: 4px 0 14px; }
+.as-suggestion { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--soft); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; color: var(--text); font-size: 13px; line-height: 1.45; cursor: pointer; }
+.as-suggestion:hover:not(:disabled) { border-color: var(--text-2); }
+.as-user { align-self: flex-end; max-width: 88%; background: var(--invert); color: var(--invert-text); padding: 9px 13px; border-radius: 14px 14px 4px 14px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.as-turn { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.as-text { font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.as-text p { margin: 0 0 8px; }
+.as-text p:last-child { margin-bottom: 0; }
+.as-text pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-x: auto; font-size: 12px; }
+.as-text code { font-size: 12px; }
+.as-text table { border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+.as-text th, .as-text td { border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; text-align: left; }
+.as-info { font-size: 12px; color: var(--text-3); }
+.as-thinking button { border: 0; background: none; padding: 0; color: var(--text-3); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.as-thinking p { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line); color: var(--text-2); font-size: 12.5px; white-space: pre-wrap; }
+.turned { transform: rotate(180deg); }
+.as-tool { border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow: hidden; }
+.as-tool.error { border-color: var(--bad); }
+.as-tool-head { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 7px 10px; cursor: pointer; color: var(--text); font-size: 12.5px; text-align: left; }
+.as-tool-head .mono { font-size: 11px; margin-left: auto; }
+.as-tool-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-tool-icon { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-strong); flex: none; }
+.as-tool.done .as-tool-icon { background: var(--invert); color: var(--invert-text); border-color: var(--invert); }
+.as-tool.error .as-tool-icon { color: var(--bad); border-color: var(--bad); }
+.as-tool.denied .as-tool-icon { color: var(--text-3); }
+.as-tool-body { border-top: 1px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.as-tool-body pre, .as-approval pre { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; color: var(--text-2); }
+.as-approval { border: 1px solid var(--text); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.as-approval.decided { border-color: var(--line); color: var(--text-2); }
+.as-approval pre { background: var(--sunken); border-radius: 6px; padding: 6px 8px; max-height: 160px; }
+.as-working { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.as-error { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; color: var(--bad); overflow-wrap: anywhere; }
+.as-setup { margin: 0 12px 8px; font-size: 12.5px; color: var(--text-2); }
+.as-compose { margin: 0 12px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--soft); box-shadow: var(--shadow-soft); }
+.as-compose:focus-within { border-color: var(--text-2); }
+.as-compose textarea { display: block; width: 100%; resize: none; border: 0; background: transparent; padding: 11px 13px 4px; font-size: 13.5px; line-height: 1.5; color: var(--text); outline: none; }
+.as-controls { display: flex; align-items: center; gap: 6px; padding: 6px 8px 8px; }
+.as-select, .as-model { height: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--text); font: 12px var(--font); padding: 0 8px; min-width: 0; }
+.as-select { max-width: 132px; }
+.as-model { width: 116px; font-family: var(--mono); font-size: 11.5px; }
+.as-mode { height: 28px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text-2); font: 500 12px var(--font); padding: 0 9px; cursor: pointer; }
+.as-mode.on { background: var(--invert); color: var(--invert-text); border-color: var(--invert); }
+.as-send { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--invert); color: var(--invert-text); display: grid; place-items: center; cursor: pointer; flex: none; }
+.as-send:disabled { opacity: .3; cursor: default; }
+.as-send.stop { background: var(--text-2); }
+.flow-shell .assistant { border-left: 1px solid var(--line); }
+
+/* AI agents settings */
+.ai-agents { display: grid; gap: 8px; }
+.ai-agent { display: grid; grid-template-columns: 140px auto 1fr; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.ai-agent:last-child { border-bottom: 0; }
+.ai-row { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.ai-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ai-row-head { display: flex; align-items: center; gap: 10px; }
+.ai-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.ai-fields .field { margin-bottom: 0; }
+.ai-fields .field > span { font-size: 13px; font-weight: 500; }
+.bad-text { color: var(--bad); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 1100px) { .nb-frame.with-assistant { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (max-width: 760px) { .nb-frame.with-assistant { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 60%; } .ai-agent { grid-template-columns: 1fr; } }

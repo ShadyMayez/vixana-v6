@@ -10,6 +10,7 @@ const SECTIONS = [
   ["results", "Reading an experiment"],
   ["predict", "Predicting new rows"],
   ["automations", "Automations"],
+  ["assistant", "The assistant"],
   ["notebooks", "Notebooks"],
   ["cli", "The command line"],
   ["data", "Your data"],
@@ -127,6 +128,28 @@ export function Docs() {
             <p>Switch an automation <em>On</em> and it runs by itself while Vixana is open. Every run is kept with each
               step's rows, time and errors: press a run in the lower panel, then a step. Automations run only on this
               computer, and only in the desktop app.</p>
+          </section>
+
+          <section id="assistant">
+            <h2>The assistant</h2>
+            <p>In the desktop app, notebooks and automations have an <em>Assistant</em> (Ctrl+I in a notebook): an AI agent
+              you chat with, working next to you.</p>
+            <dl className="docs-defs">
+              <div><dt>In a notebook</dt><dd>When you want better results than an experiment reached, ask: “improve this
+                score”. It reads the cells and their outputs, writes and runs code here (feature engineering, tuning, other
+                models), reads what came out and tries again. It scores with the notebook's own cross-validation and metric
+                and reports before and after. Vixana's engine itself is not changed.</dd></div>
+              <div><dt>In an automation</dt><dd>Describe what you want (“score new files in this folder with my best churn
+                model and keep the likely churners”). It picks the model, adds and connects the steps, sets them up, tests
+                them and fixes what fails. It leaves the automation off until you ask.</dd></div>
+              <div><dt>Which agent</dt><dd>One installed on this computer: <strong>Claude Code</strong>, <strong>Codex</strong>,
+                <strong>Antigravity</strong> or <strong>OpenCode</strong>, each with its own sign-in. Or a model through an API
+                key (<em>Settings › AI agents</em>, in the account menu): OpenRouter, Anthropic, OpenAI, xAI Grok, Groq, Google
+                Gemini, Ollama on this computer, or any OpenAI-compatible address. Keys stay on this computer.</dd></div>
+              <div><dt>Ask or Auto</dt><dd>In <em>Ask</em> mode the assistant waits for your Allow before it runs code, runs
+                an automation, or switches one on; edits appear at once and you can change them back. <em>Auto</em> runs
+                without asking.</dd></div>
+            </dl>
           </section>
 
           <section id="notebooks">

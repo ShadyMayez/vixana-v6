@@ -180,3 +180,46 @@ describe("automations in the Studio", () => {
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
   });
 });
+
+// ------------------------------------------------------------------------------------------------ assistant
+import { applyEvent, AssistantPanel } from "./components/AssistantPanel";
+
+describe("assistant panel", () => {
+  it("builds a turn from streamed events", () => {
+    let items: Parameters<typeof applyEvent>[0] = [{ kind: "user", text: "hi" }];
+    const ev = (e: Record<string, unknown>, seq: number) => ({ seq, ...e }) as Parameters<typeof applyEvent>[1];
+    items = applyEvent(items, ev({ type: "info", text: "Antigravity" }, 0));
+    items = applyEvent(items, ev({ type: "text", delta: "Hel" }, 1));
+    items = applyEvent(items, ev({ type: "text", delta: "lo" }, 2));
+    items = applyEvent(items, ev({ type: "tool", id: "t1", name: "run_cells", title: "Ran 1 cell(s)", input: {}, risk: "run", state: "running" }, 3));
+    items = applyEvent(items, ev({ type: "approval", id: "t1", name: "run_cells", title: "Run 1 cell(s)", input: {} }, 4));
+    items = applyEvent(items, ev({ type: "decision", id: "t1", decision: "allow" }, 5));
+    items = applyEvent(items, ev({ type: "tool", id: "t1", name: "run_cells", title: "Ran 1 cell(s)", input: {}, risk: "run", state: "done", result: "ok" }, 6));
+    items = applyEvent(items, ev({ type: "done", status: "ok" }, 7));
+    const turn = items[1];
+    expect(turn.kind).toBe("turn");
+    if (turn.kind !== "turn") return;
+    expect(turn.status).toBe("ok");
+    expect(turn.parts.map((p) => p.k)).toEqual(["info", "text", "tool", "approval"]);
+    expect(turn.parts[1]).toEqual({ k: "text", text: "Hello" });
+    expect(turn.parts[2]).toMatchObject({ k: "tool", ev: { state: "done" } });
+    expect(turn.parts[3]).toMatchObject({ k: "approval", decided: "allow" });
+  });
+
+  it("offers the agents found and the providers that are set up", async () => {
+    stubServer([...signedIn,
+      ["/studio/assistant/agents", 200, {
+        agents: [{ id: "antigravity", label: "Antigravity", kind: "acp", available: true, path: "/x/agy", note: "" },
+                 { id: "codex", label: "Codex", kind: "codex", available: false, path: null, note: "" }],
+        providers: [{ id: "openrouter", label: "OpenRouter", kind: "openai", base_url: "", model: "", needs_key: true, key_set: true,
+                      key_tail: "1234", key_hint: "", keys_url: "", custom_url: false, ready: true }],
+      }],
+      ["/studio/assistant/threads?kind=notebook&target=notebooks%2Fa.ipynb", 200, { threads: [] }]]);
+    render(<MemoryRouter><AssistantPanel kind="notebook" target="notebooks/a.ipynb" /></MemoryRouter>);
+    const picker = await screen.findByLabelText("Agent");
+    await waitFor(() => expect(within(picker).getByRole("option", { name: "Antigravity" })).toBeInTheDocument());
+    expect(within(picker).queryByRole("option", { name: "Codex" })).toBeNull();
+    expect(within(picker).getByRole("option", { name: "OpenRouter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Improve this model's score/ })).toBeInTheDocument();
+  });
+});

@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Sparkles,
   Square,
   Trash2,
   Type,
@@ -18,6 +19,8 @@ import { api, notebookSocketUrl, type NbOutput, type NotebookDoc } from "../lib/
 import { appendOutput, applyCarriageReturns, blankCell, fromDoc, renderMarkdown, safeHtml, stripAnsi, toDoc, type Cell } from "../lib/nb";
 import { CodeEditor } from "../components/CodeEditor";
 import { OutputFrame } from "../components/OutputFrame";
+import { AssistantPanel } from "../components/AssistantPanel";
+import { useAutomationsEnabled } from "../components/Shell";
 
 type KernelState = "connecting" | "starting" | "idle" | "busy" | "restarting" | "dead";
 
@@ -60,6 +63,15 @@ export function Notebook() {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [assistant, setAssistant] = useState(() => {
+    try {
+      return localStorage.getItem("vixana.assistant.notebook") === "open";
+    } catch {
+      return false;
+    }
+  });
+  const [agentBusy, setAgentBusy] = useState(false);
+  const desktopTools = useAutomationsEnabled();
   const socket = useRef<WebSocket | null>(null);
   const cellsRef = useRef(cells);
   cellsRef.current = cells;
@@ -105,6 +117,17 @@ export function Notebook() {
   }, [dirty, cells, save]);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i" && desktopTools) {
+        e.preventDefault();
+        setAssistant((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [desktopTools]);
+
+  useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty) e.preventDefault();
     };
@@ -126,6 +149,14 @@ export function Notebook() {
       };
       ws.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
+        if (msg.type === "cells") {
+          // the assistant changed the notebook (it saved the file first): show its version, keep running marks
+          const next = fromDoc(msg.content as NotebookDoc);
+          setDoc(msg.content as NotebookDoc);
+          setCells((cs) => next.map((c) => ({ ...c, state: cs.find((o) => o.id === c.id)?.state ?? "idle" })));
+          setDirty(false);
+          return;
+        }
         if (msg.type === "status") {
           setKernel(msg.state as KernelState);
           if (msg.state === "dead" && msg.detail) setError(`${msg.detail} Run a cell to start Python again.`);
@@ -253,7 +284,19 @@ export function Notebook() {
 
   if (!doc && !error) return <div className="page"><p className="muted">Opening notebook…</p></div>;
 
+  const toggleAssistant = () => {
+    setAssistant((v) => {
+      try {
+        localStorage.setItem("vixana.assistant.notebook", v ? "closed" : "open");
+      } catch {
+        /* storage unavailable */
+      }
+      return !v;
+    });
+  };
+
   return (
+    <div className={`nb-frame${assistant && desktopTools ? " with-assistant" : ""}`}>
     <div className="nb-shell">
       <div className="nb-bar">
         <Link className="icon-btn" to="/notebooks" aria-label="All notebooks"><ArrowLeft size={17} /></Link>
@@ -293,7 +336,16 @@ export function Notebook() {
           <option value="code">Code</option>
           <option value="markdown">Markdown</option>
         </select>
+        {desktopTools && (
+          <>
+            <span className="spacer" />
+            <button className={`tool${assistant ? " on" : ""}`} onClick={toggleAssistant} title="Assistant (Ctrl+I)" aria-label="Assistant" aria-pressed={assistant}>
+              <Sparkles size={15} /><span>Assistant</span>
+            </button>
+          </>
+        )}
       </div>
+      {agentBusy && <div className="nb-agent-bar"><Sparkles size={13} /> The assistant is working in this notebook. Its edits and runs appear here as it makes them.</div>}
       <div className="nb-scroll" onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "s") {
           e.preventDefault();
@@ -364,6 +416,13 @@ export function Notebook() {
           </div>
         </div>
       </div>
+    </div>
+    {assistant && desktopTools && (
+      <AssistantPanel kind="notebook" target={path} onBusy={setAgentBusy} onClose={toggleAssistant}
+        beforeSend={async () => {
+          if (dirty) await save();
+        }} />
+    )}
     </div>
   );
 }

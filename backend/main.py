@@ -94,6 +94,7 @@ from .model_registry import ModelRegistry
 from .studio_api import build_studio_router
 from .notebooks import build_notebook_router
 from .automations.router import build_automation_router
+from .assistant.router import build_assistant_router
 from .automations.service import enabled as automations_enabled
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
@@ -8305,6 +8306,9 @@ app.include_router(NOTEBOOK_ROUTER, prefix="/studio")  # the Studio's own notebo
 # Automations (desktop app only, VIXANA_AUTOMATIONS=1): workflows with trained-model steps; see backend/automations.
 AUTOMATIONS_ROUTER, AUTOMATIONS = build_automation_router(STUDIO_HOME, OUTPUTS_DIR)
 app.include_router(AUTOMATIONS_ROUTER)
+# The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
+ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS)
+app.include_router(ASSISTANT_ROUTER)
 
 
 @app.on_event("startup")

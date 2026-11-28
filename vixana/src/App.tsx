@@ -4,6 +4,7 @@ import { Shell } from "./components/Shell";
 import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
 import { Automations } from "./pages/Automations";
+import { AiSettings } from "./pages/AiSettings";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
 import { Home } from "./pages/Home";
@@ -42,6 +43,7 @@ export function App() {
         <Route path="deployments" element={<Models deployments />} />
         <Route path="notebooks" element={<Notebooks />} />
         <Route path="automations" element={<Automations />} />
+        <Route path="settings/ai" element={<AiSettings />} />
         <Route path="automations/:automationId" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening automation…</p>}><AutomationEditor /></Suspense>} />
         <Route path="docs" element={<Docs />} />
         <Route path="notebooks/*" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening notebook…</p>}><Notebook /></Suspense>} />

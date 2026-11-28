@@ -329,6 +329,29 @@ export type ExperimentModel = {
 
 const AUTO = "/studio/automations";
 
+// ---------------------------------------------------------------- assistant (desktop app)
+export type AssistantAgent = { id: string; label: string; kind: "claude" | "codex" | "acp"; available: boolean; path: string | null; note: string };
+export type AssistantProvider = {
+  id: string; label: string; kind: "anthropic" | "openai"; base_url: string; model: string; needs_key: boolean;
+  key_set: boolean; key_tail: string; key_hint: string; keys_url: string; custom_url: boolean; ready: boolean;
+};
+export type AssistantThreadInfo = { id: string; title: string; updated: number; agent: string | null; messages: number };
+export type AssistantMessage = {
+  role: "user" | "assistant"; text: string; at: number; status?: string; error?: string | null;
+  tools?: { name: string; title: string; state: string }[];
+};
+export type AssistantThread = { id: string; agent: string | null; model: string | null; messages: AssistantMessage[]; running: string | null; agent_models: string[] };
+export type AssistantEvent =
+  | { seq: number; type: "text" | "thinking"; delta: string }
+  | { seq: number; type: "tool"; id: string; name: string; title: string; input: Record<string, unknown>; risk: string;
+      state: "running" | "waiting" | "done" | "error" | "denied"; result?: string; changed?: boolean }
+  | { seq: number; type: "approval"; id: string; name: string; title: string; input: Record<string, unknown> }
+  | { seq: number; type: "decision"; id: string; decision: string }
+  | { seq: number; type: "info" | "error"; text: string }
+  | { seq: number; type: "done"; status: "ok" | "error" | "cancelled" };
+
+const ASSIST = "/studio/assistant";
+
 export const api = {
   authConfig: () => request<AuthConfig>("/auth/config"),
   me: () => request<{ user: User; mode: AuthConfig["mode"] }>("/auth/me"),
@@ -373,7 +396,43 @@ export const api = {
     request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", rows ? { rows } : {})),
   automationRuns: (id: string) => request<{ runs: RunSummary[]; running: boolean }>(`${AUTO}/${encodeURIComponent(id)}/runs`),
   automationRun: (id: string, runId: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}`),
+  assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[] }>(`${ASSIST}/agents`),
+  setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
+    request<AssistantProvider>(`${ASSIST}/providers/${encodeURIComponent(id)}`, json("PUT", data)),
+  providerModels: (id: string) => request<{ models: string[] }>(`${ASSIST}/providers/${encodeURIComponent(id)}/models`),
+  assistantThreads: (kind: string, target: string) =>
+    request<{ threads: AssistantThreadInfo[] }>(`${ASSIST}/threads?kind=${encodeURIComponent(kind)}&target=${encodeURIComponent(target)}`),
+  assistantThread: (kind: string, id: string, target: string) =>
+    request<AssistantThread>(`${ASSIST}/threads/${encodeURIComponent(kind)}/${encodeURIComponent(id)}?target=${encodeURIComponent(target)}`),
+  assistantChat: (data: { kind: string; target: string; text: string; agent: string; model: string; mode: string; thread_id: string | null }) =>
+    request<{ run_id: string; thread_id: string }>(`${ASSIST}/chat`, json("POST", data)),
+  assistantDecide: (run: string, call: string, decision: "allow" | "always" | "deny") =>
+    request<{ ok: boolean }>(`${ASSIST}/runs/${encodeURIComponent(run)}/approvals/${encodeURIComponent(call)}`, json("POST", { decision })),
+  assistantCancel: (run: string) => request<{ ok: boolean }>(`${ASSIST}/runs/${encodeURIComponent(run)}/cancel`, { method: "POST" }),
 };
+
+/** A chat run's events as they come (server-sent events read with fetch, so the desktop token can go along). */
+export async function streamAssistant(runId: string, after: number, onEvent: (e: AssistantEvent) => void, signal: AbortSignal): Promise<void> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API}${ASSIST}/runs/${encodeURIComponent(runId)}/events?after=${after}`, { headers, credentials: "include", signal });
+  if (!response.ok || !response.body) throw new ApiError(`The assistant's stream failed (${response.status})`, response.status);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer += decoder.decode(value, { stream: true });
+    let cut: number;
+    while ((cut = buffer.indexOf("\n\n")) >= 0) {
+      const block = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      for (const line of block.split("\n")) if (line.startsWith("data:")) onEvent(JSON.parse(line.slice(5)) as AssistantEvent);
+    }
+  }
+}
 
 /** Browser sign-in on a server: the backend redirects to Google and back. */
 export const googleStartUrl = (returnTo: string) => `${API}/auth/google/start?return_to=${encodeURIComponent(returnTo)}`;
