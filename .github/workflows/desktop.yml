@@ -67,6 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vixana-desktop-${{ matrix.platform }}
+          retention-days: 14  # the repository's artifact storage is small; released installers live on the releases
           path: |
             desktop/src-tauri/target/release/bundle/appimage/*.AppImage
             desktop/src-tauri/target/release/bundle/deb/*.deb
@@ -107,6 +108,7 @@ jobs:
         if: always()
         with:
           name: windows-smoke
+          retention-days: 14
           path: smoke
 
       - uses: actions/setup-python@v5
