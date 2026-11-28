@@ -170,12 +170,18 @@ async def _au_overview(ctx: ToolContext, a: dict) -> Any:
 
 
 async def _au_catalog(ctx: ToolContext, a: dict) -> Any:
+    """Every node type in brief; with ``types``, those types' parameters in full."""
     from backend.automations.nodes import CATALOG
 
-    return [{"type": s["type"], "label": s["label"], "group": s["group"], "description": s["description"],
-             "inputs": s["inputs"], "outputs": s["outputs"],
+    wanted = set(a.get("types") or [])
+    offered = [s for s in CATALOG if not s.get("hidden") or s["type"] in wanted]
+    if not wanted:
+        return [{"type": s["type"], "label": s["label"], "group": s["group"], "description": s["description"],
+                 "inputs": s["inputs"], "outputs": s["outputs"], **({"sub_node": s["sub"]} if s.get("sub") else {}),
+                 **({"attach_below": s["ai_inputs"]} if s.get("ai_inputs") else {})} for s in offered]
+    return [{"type": s["type"], "label": s["label"], "inputs": s["inputs"], "outputs": s["outputs"],
              "params": [{k: p[k] for k in ("key", "label", "kind", "default", "options", "help", "required", "show_if")
-                         if k in p} for p in s["params"]]} for s in CATALOG]
+                         if k in p} for p in s["params"]]} for s in offered if s["type"] in wanted]
 
 
 async def _au_models(ctx: ToolContext, a: dict) -> Any:
@@ -350,8 +356,12 @@ AUTOMATION_TOOLS = [
     Tool("automation_overview", "The automation as it is now: nodes with parameters, connections, whether it is "
          "valid, and its recent runs. Call this first.", obj({}), "automation", READ, _au_overview,
          lambda a: "Looked at the automation"),
-    Tool("list_node_types", "Every node type: its inputs, outputs and parameters (with defaults and options).",
-         obj({}), "automation", READ, _au_catalog, lambda a: "Read the node types"),
+    Tool("list_node_types", "Every node type in brief (type, group, purpose, inputs, outputs). Give types to get "
+         "those types' parameters in full (defaults, options) before you add or set them up. Any text parameter can "
+         "hold {{ $json.field }} expressions, filled in per item. AI sub-nodes (chat model, memory, tools) attach "
+         "below an AI node with connect(from_port='ai', to_input='model'|'memory'|'tool').",
+         obj({"types": {"type": "array", "items": S}}), "automation", READ, _au_catalog,
+         lambda a: "Read the node types"),
     Tool("list_models", "The trained models (finished experiments) a 'model.predict' node can use: run_id, target, "
          "task, metric and score, and the feature columns each model needs.", obj({}), "automation", READ,
          _au_models, lambda a: "Listed the trained models"),

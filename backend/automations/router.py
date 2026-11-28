@@ -20,10 +20,10 @@ from typing import Any
 
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from .engine import WorkflowError
-from .nodes import CATALOG, _rows, experiments, records
+from .nodes import CATALOG, _rows, experiments, params_with_defaults, records
 from .service import Automations, clean_workflow, enabled, trigger_of
 
 HOOK_PREFIX = "/studio/automations/hooks/"
@@ -121,13 +121,84 @@ def build_automation_router(studio_home: Path, outputs_dir: Path) -> tuple[APIRo
 
     @router.post("/{wid}/run", dependencies=gated)
     def run(wid: str, request: Request, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Run now (``until``: only that node and the ones before it, the editor's Execute step)."""
         user, workflow = _get(request, wid)
         rows = _rows_from(payload["rows"]) if payload and payload.get("rows") else None
+        until = str(payload.get("until")) if payload and payload.get("until") else None
         try:
-            record, _ = service.start_run(user, workflow, trigger="manual", rows=rows)
+            record, _ = service.start_run(user, workflow, trigger="manual", rows=rows, until=until)
         except RuntimeError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return record
+
+    @router.post("/{wid}/chat", dependencies=gated)
+    async def chat_message(wid: str, payload: dict[str, Any], request: Request) -> dict[str, Any]:
+        """The editor's chat window: one message runs the automation (Chat trigger) and returns its answer."""
+        user, workflow = _get(request, wid)
+        trigger = trigger_of(workflow)
+        if trigger is None or trigger["type"] != "trigger.chat":
+            raise HTTPException(status_code=409, detail="This automation does not start with a chat trigger")
+        text = str(payload.get("message") or "").strip()
+        if not text:
+            raise HTTPException(status_code=422, detail="Write a message")
+        rows = pd.DataFrame([{"chatInput": text, "sessionId": str(payload.get("sessionId") or "editor")}])
+        record, answer = await asyncio.to_thread(service.start_run, user, workflow, trigger="chat", rows=rows, wait=True)
+        reply = ""
+        if answer is not None and len(answer):
+            first = records(answer.head(1))[0]
+            reply = str(first.get("output") or first.get("text") or first.get("message") or json.dumps(first))
+        return {"run_id": record["id"], "status": record["status"], "error": record.get("error"), "reply": reply}
+
+    @router.get("/credentials/list", dependencies=gated)
+    def list_credentials(request: Request) -> dict[str, Any]:
+        creds = service.store.credentials(_user(request))
+        return {"credentials": [{"name": n, "type": c.get("type"), "fields": sorted((c.get("data") or {}).keys()),
+                                 "updated": c.get("updated")} for n, c in sorted(creds.items())]}
+
+    @router.put("/credentials/item/{name}", dependencies=gated)
+    def save_credential(name: str, payload: dict[str, Any], request: Request) -> dict[str, Any]:
+        kind = str(payload.get("type") or "")
+        if kind not in ("smtp", "bearer", "header", "basic") or not name.strip() or len(name) > 60:
+            raise HTTPException(status_code=422, detail="give a name and a type: smtp, bearer, header or basic")
+        service.store.save_credential(_user(request), name.strip(), kind, dict(payload.get("data") or {}))
+        return {"saved": name.strip()}
+
+    @router.delete("/credentials/item/{name}", dependencies=gated)
+    def delete_credential(name: str, request: Request) -> dict[str, Any]:
+        return {"deleted": service.store.delete_credential(_user(request), name)}
+
+    def _form_workflow(wid: str, secret: str) -> tuple[str, dict[str, Any]]:
+        found = service.store.find(wid)
+        trigger = trigger_of(found[1]) if found else None
+        if (found is None or trigger is None or trigger["type"] != "trigger.form" or not found[1].get("active")
+                or not secrets.compare_digest(secret.encode(), str(found[1].get("secret") or "").encode())):
+            raise HTTPException(status_code=404, detail="No form at this address")
+        return found
+
+    @router.get("/forms/{wid}/{secret}", dependencies=gated)
+    def form_page(wid: str, secret: str) -> HTMLResponse:
+        from .forms import form_html
+
+        _, workflow = _form_workflow(wid, secret)
+        return HTMLResponse(form_html(params_with_defaults(trigger_of(workflow))))
+
+    @router.post("/forms/{wid}/{secret}", dependencies=gated)
+    async def form_submit(wid: str, secret: str, request: Request) -> HTMLResponse:
+        from .forms import form_html, thanks_html
+
+        user, workflow = _form_workflow(wid, secret)
+        params = params_with_defaults(trigger_of(workflow))
+        from urllib.parse import parse_qs
+
+        body = (await request.body())[:200_000].decode("utf-8", errors="replace")
+        row = {k: v[-1] for k, v in parse_qs(body, keep_blank_values=True).items()}
+        missing = [f.get("label") for f in params.get("fields") or [] if f.get("required") and not row.get(f.get("name"))]
+        if missing:
+            return HTMLResponse(form_html(params, error=f"Please fill in: {', '.join(map(str, missing))}"), status_code=422)
+        row["submittedAt"] = pd.Timestamp.now().isoformat(timespec="seconds")
+        record, _ = await asyncio.to_thread(service.start_run, user, workflow, trigger="form",
+                                            rows=pd.DataFrame([row]), wait=True)
+        return HTMLResponse(thanks_html(params, ok=record["status"] == "success"))
 
     @router.get("/{wid}/runs", dependencies=gated)
     def runs(wid: str, request: Request, limit: int = 50) -> dict[str, Any]:

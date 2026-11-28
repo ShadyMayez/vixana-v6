@@ -64,9 +64,13 @@ def clean_workflow(data: dict[str, Any], existing: dict[str, Any] | None = None)
     for raw in list(data.get("nodes") or [])[:200]:
         if not isinstance(raw, dict) or raw.get("type") not in SPECS or not ID.match(str(raw.get("id") or "")):
             raise WorkflowError(f"bad node: {str(raw)[:80]}")
+        settings = {k: v for k, v in dict(raw.get("settings") or {}).items()
+                    if k in ("always_output", "execute_once", "retry", "max_tries", "wait_ms", "on_error", "notes",
+                             "notes_on_canvas")}
         nodes.append({"id": str(raw["id"]), "type": raw["type"], "name": str(raw.get("name") or "")[:60],
                       "x": float(raw.get("x") or 0), "y": float(raw.get("y") or 0),
-                      "params": dict(raw.get("params") or {})})
+                      "params": dict(raw.get("params") or {}), "settings": settings,
+                      "disabled": bool(raw.get("disabled"))})
     ids = {n["id"] for n in nodes}
     edges = []
     for raw in list(data.get("edges") or [])[:400]:
@@ -171,6 +175,39 @@ class Store:
         except KeyError:
             return None
 
+    # credentials: account details nodes use (SMTP, API tokens), kept with file mode 600, never sent to the page
+    def _cred_path(self, user: str) -> Path:
+        return self.user_dir(user) / "credentials.json"
+
+    def credentials(self, user: str) -> dict[str, Any]:
+        return _read_json(self._cred_path(user), {}) or {}
+
+    def credential(self, user: str, name: str) -> dict[str, Any] | None:
+        return self.credentials(user).get(name)
+
+    def save_credential(self, user: str, name: str, kind: str, data: dict[str, Any]) -> None:
+        import stat
+
+        creds = self.credentials(user)
+        old = (creds.get(name) or {}).get("data") or {}
+        merged = {**old, **{k: v for k, v in data.items() if v not in (None, "")}}  # empty fields keep the old value
+        creds[name] = {"type": kind, "data": merged, "updated": now_iso()}
+        path = self._cred_path(user)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(creds, handle)
+        os.replace(tmp, path)
+
+    def delete_credential(self, user: str, name: str) -> bool:
+        creds = self.credentials(user)
+        if creds.pop(name, None) is None:
+            return False
+        _write_json(self._cred_path(user), creds)
+        os.chmod(self._cred_path(user), 0o600)
+        return True
+
     def state(self, user: str) -> dict[str, Any]:
         return _read_json(self.user_dir(user) / "state.json", {}) or {}
 
@@ -210,11 +247,25 @@ class Automations:
         self._seen: dict[str, dict[str, float]] = {}  # workflow -> {file: mtime} for folder triggers
 
     # ---------------------------------------------------------------- running
+    def services(self, user: str, depth: int = 0) -> dict[str, Any]:
+        """What nodes may ask of Vixana while they run: another automation, a saved credential."""
+        def run_workflow(wid: str, rows: list[dict[str, Any]]) -> tuple[dict[str, Any], pd.DataFrame | None]:
+            if depth >= 5:
+                raise RuntimeError("automations call each other more than 5 deep")
+            target = self.store.get(user, wid)
+            if target is None:
+                return {"status": "error", "error": f"no automation {wid}"}, None
+            return self.start_run(user, target, trigger="called", rows=pd.DataFrame(rows) if rows else None,
+                                  wait=True, depth=depth + 1)
+
+        return {"run_workflow": run_workflow, "credential": lambda name: self.store.credential(user, name)}
+
     def start_run(self, user: str, workflow: dict[str, Any], *, trigger: str, rows: pd.DataFrame | None = None,
-                  source_file: str | None = None, wait: bool = False) -> tuple[dict[str, Any], pd.DataFrame | None]:
+                  source_file: str | None = None, wait: bool = False, until: str | None = None,
+                  depth: int = 0) -> tuple[dict[str, Any], pd.DataFrame | None]:
         """Run ``workflow`` (in this thread when ``wait``, else in a new one). Refuses while it is already running."""
         wid = workflow["id"]
-        exclusive = trigger != "webhook"  # webhook calls may overlap; each call is its own run
+        exclusive = trigger not in ("webhook", "called", "chat", "form")  # those calls may overlap; each is its own run
         with self._busy_lock:
             if exclusive and wid in self._busy:
                 raise RuntimeError("this automation is already running")
@@ -237,7 +288,8 @@ class Automations:
             try:
                 record, answer = execute(workflow, trigger=trigger, files_dir=self.store.files_dir(user),
                                          models=self.models, trigger_rows=rows, source_file=source_file,
-                                         run_id=run_id, on_update=progress)
+                                         run_id=run_id, on_update=progress, until=until, user=user,
+                                         services=self.services(user, depth))
             except Exception as exc:  # noqa: BLE001 - never lose a run silently
                 log.exception("automation %s failed", wid)
                 record, answer = {**first, "status": "error", "error": f"{type(exc).__name__}: {exc}",
@@ -248,12 +300,28 @@ class Automations:
                         self._busy.discard(wid)
             self.store.save_run(user, wid, record)
             result.update(record=record, answer=answer)
+            if record.get("status") == "error" and trigger != "error":
+                self._on_failure(user, workflow, record)
 
         if wait:
             work()
             return result["record"], result.get("answer")
         threading.Thread(target=work, daemon=True, name=f"automation-{wid}").start()
         return first, None
+
+    def _on_failure(self, user: str, workflow: dict[str, Any], record: dict[str, Any]) -> None:
+        """Start every active automation with an Error trigger (not for itself)."""
+        for other in self.store.list(user):
+            trig = trigger_of(other)
+            if (other.get("active") and trig and trig["type"] == "trigger.error" and other["id"] != workflow["id"]):
+                failed_node = next((n for n in (record.get("nodes") or {}).values() if n.get("status") == "error"), {})
+                row = {"workflow": {"id": workflow["id"], "name": workflow.get("name")},
+                       "execution": {"id": record["id"], "error": record.get("error"),
+                                     "lastNodeExecuted": failed_node.get("name")}}
+                try:
+                    self.start_run(user, other, trigger="error", rows=pd.DataFrame([row]))
+                except RuntimeError:
+                    pass
 
     def running(self, wid: str) -> bool:
         with self._busy_lock:

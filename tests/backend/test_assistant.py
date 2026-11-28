@@ -121,7 +121,9 @@ def test_building_and_testing_an_automation_with_the_tools(home):
 
     async def scenario():
         catalog = json.loads(await call_tool(ctx, "list_node_types", {}))
-        assert any(n["type"] == "model.predict" for n in catalog)
+        assert any(n["type"] == "model.predict" for n in catalog) and "params" not in catalog[0]
+        detail = json.loads(await call_tool(ctx, "list_node_types", {"types": ["flow.if"]}))
+        assert detail[0]["params"][0]["key"] == "conditions"
         await call_tool(ctx, "add_node", {"type": "trigger.manual", "name": "Start"})
         rows = json.dumps([{"name": "a", "score": 1}, {"name": "b", "score": 5}])
         out = json.loads(await call_tool(ctx, "add_node", {"type": "data.rows", "params": {"rows": rows},

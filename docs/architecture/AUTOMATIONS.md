@@ -152,3 +152,57 @@ backend (`desktop/src-tauri/src/backend.rs`). A checkout can set it by hand. Whe
 `docs/release/README.md`, and Linux bundles built locally in the `vixana-desktop-build` container. The Windows
 installers come only from the `desktop` workflow on GitHub, which needs a push or a tag. Nothing is tagged,
 pushed or uploaded without the owner's go.
+
+## 6.5 plan: an n8n-like editor and n8n's core nodes (owner request, 2026-11-28)
+
+The owner asked for the editor to work like n8n's, and for n8n's nodes, so that users need no other tool. We still
+use **no n8n code, node definitions or assets** (licence, above): everything below is Vixana's own implementation of
+the same ideas.
+
+**Editor**
+- Small square nodes with the name under them. Triggers have a rounded left side. AI Agent nodes are wide, with sub-node
+  ports underneath (Chat Model, Memory, Tool); sub-nodes are round.
+- A **+** at the end of every free output, and on a connection to insert a step. *Add first step* on an empty canvas.
+- Bottom left: fit, zoom in, zoom out, tidy up. Bottom centre: **Execute workflow**. Top: **Editor | Executions**.
+- The node list moves to the **right** as a panel opened with **+** or Tab. It has search and categories:
+  - AI
+  - Action in an app
+  - Data transformation
+  - Flow
+  - Files
+  - Core
+  - Vixana
+  - Triggers
+- Double-clicking a node opens its **details**: Input | Parameters + Settings | Output, each with Schema / Table / JSON
+  views, and **Execute step** (runs the node and the nodes before it).
+- The assistant panel becomes a builder ("What should we build?"), with quick actions. When no agent is ready it
+  offers to install and sign in to Antigravity, Claude Code or Codex in place.
+
+**Engine: items and expressions**
+- Items stay rows of a table, and a cell may hold a list or an object.
+- Any text parameter may contain `{{ … }}` expressions, evaluated per item:
+  - `$json.field`, `$json["a b"]` and nested fields;
+  - `$now`, `$today`, `$workflow`, `$execution`, `$itemIndex`, and `$('Node').item.json`;
+  - safe functions only.
+- Node settings: Always output data, Execute once, Retry on fail, On error (stop / continue / error output), Notes.
+
+**Core nodes (Vixana's own)**
+- **Triggers:** Manual, Schedule, Webhook, Form, Chat, Folder, Error, Called by another workflow.
+- **Flow:** If (conditions with AND/OR), Switch, Filter, Merge, Loop over items, Wait, No operation, Stop and error,
+  Execute workflow.
+- **Data transformation:**
+  - fields and structure: Edit fields (set), Rename keys, Split out, Aggregate, Remove duplicates, Compare datasets;
+  - order and size: Sort, Limit, Summarize;
+  - values: Date & time, Crypto, XML, HTML extract, Markdown;
+  - code: Code (Python).
+- **Files:** Read/write files, Convert to file, Extract from file.
+- **Core:** HTTP request, Respond to webhook, Send email (SMTP), Execute command, RSS read.
+- **AI:** AI Agent and Basic LLM chain, with:
+  - Chat model sub-nodes: the assistant's providers.
+  - Memory: simple per-session window.
+  - Tools: Calculator, HTTP request, Code, **Vixana model**, Wikipedia.
+- **Vixana:** Vixana model.
+
+**Not in this round:** app integrations (Slack, Gmail, Google Sheets, Telegram, Notion, …). Each needs its own
+account connection (OAuth) and is its own piece of work. They come next, in the order the owner picks. Until then,
+HTTP request and webhooks reach any app with an API.

@@ -22,7 +22,8 @@ import pandas as pd
 
 from .expressions import evaluate
 
-TRIGGERS = ("trigger.manual", "trigger.schedule", "trigger.webhook", "trigger.folder")
+TRIGGERS = ("trigger.manual", "trigger.schedule", "trigger.webhook", "trigger.folder", "trigger.form", "trigger.chat",
+            "trigger.error", "trigger.called")
 OPERATORS = ["==", "!=", ">", ">=", "<", "<=", "contains", "starts with", "is empty", "is not empty", "is one of"]
 HTTP_TIMEOUT_MAX = 120
 MAX_RESPONSE_BYTES = 50 * 1024 * 1024
@@ -43,10 +44,20 @@ class NodeContext:
     response: pd.DataFrame | None = None
     notes: dict[str, list[str]] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    workflow: dict[str, Any] = field(default_factory=dict)
+    user: str = "local"
+    node_items: dict[str, list[dict[str, Any]]] = field(default_factory=dict)  # node name -> its items, for $('…')
+    attachments: dict[str, dict[str, list[dict[str, Any]]]] = field(default_factory=dict)  # agent -> kind -> sub-nodes
+    services: dict[str, Any] = field(default_factory=dict)  # run another workflow, credentials, …
 
     def note(self, node_id: str, text: str) -> None:
         with self.lock:
             self.notes.setdefault(node_id, []).append(text)
+
+    def scope(self, item: dict[str, Any], index: int) -> Any:
+        from .templating import Scope
+
+        return Scope(item, index, self.workflow, self.run_id, self.node_items)
 
 
 # ------------------------------------------------------------------------------------------------ catalog
@@ -142,6 +153,20 @@ CATALOG: list[dict[str, Any]] = [
     {"type": "output.respond", "label": "Respond", "group": "Output", "icon": "reply", "inputs": ["in"],
      "outputs": [], "description": "The rows a webhook call gets back.", "params": []},
 ]
+# where each original node sits in the node list; replaced ones stay (old automations run) but are not offered
+_REGROUP = {"trigger.manual": ("Triggers", "When clicking Execute workflow"), "data.read": ("Files", "Read file"),
+            "output.write": ("Files", "Write file"), "data.http": ("Core", None), "output.http": ("Core", None),
+            "output.respond": ("Core", "Respond to webhook"), "transform.columns": ("Data transformation", None),
+            "model.predict": ("Vixana", None)}
+_HIDDEN = {"data.rows", "transform.filter", "transform.formula", "transform.sort", "transform.merge", "logic.condition"}
+for _spec in CATALOG:
+    if _spec["type"] in _REGROUP:
+        group, label = _REGROUP[_spec["type"]]
+        _spec["group"] = group
+        if label:
+            _spec["label"] = label
+    if _spec["type"] in _HIDDEN:
+        _spec["hidden"] = True
 SPECS: dict[str, dict[str, Any]] = {spec["type"]: spec for spec in CATALOG}
 
 
@@ -462,7 +487,7 @@ def run_respond(node: dict, params: dict, inputs: Inputs, ctx: NodeContext) -> O
 
 
 RUNNERS: dict[str, Callable[[dict, dict, Inputs, NodeContext], Outputs]] = {
-    **{t: run_trigger for t in TRIGGERS},
+    **{t: run_trigger for t in ("trigger.manual", "trigger.schedule", "trigger.webhook", "trigger.folder")},
     "data.read": run_read, "data.http": run_http, "data.rows": run_rows,
     "transform.columns": run_columns, "transform.filter": run_filter, "transform.formula": run_formula,
     "transform.sort": run_sort, "transform.merge": run_merge, "logic.condition": run_condition,
@@ -568,3 +593,22 @@ def experiments(outputs_dir: Path) -> list[dict[str, Any]]:
             "finished_at": model_path.stat().st_mtime,
         })
     return sorted(out, key=lambda e: -e["finished_at"])
+
+
+# ------------------------------------------------------------------------------------------------ the other nodes
+def node_outputs(node: dict[str, Any]) -> list[str]:
+    """A node's outputs (a Switch has one per rule), plus ``error`` when its On error setting asks for it."""
+    spec = SPECS[node["type"]]
+    if spec.get("dynamic_outputs") == "switch":
+        from .core_nodes import switch_outputs
+        outs = switch_outputs(params_with_defaults(node))
+    else:
+        outs = list(spec["outputs"])
+    if (node.get("settings") or {}).get("on_error") == "error_output":
+        outs.append("error")
+    return outs
+
+
+def node_inputs(node: dict[str, Any]) -> list[str]:
+    return list(SPECS[node["type"]]["inputs"])
+
