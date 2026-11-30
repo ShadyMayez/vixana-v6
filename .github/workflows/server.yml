@@ -1,0 +1,52 @@
+# Server image: tests for sign-in and the Studio, then ghcr.io/<owner>/vixana-server:<tag> on a version tag.
+name: server
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # what tests/conftest.py and the sign-in tests import (not the engine: no torch)
+      - run: pip install fastapi httpx pytest google-auth google-auth-oauthlib keyring prompt_toolkit requests rich rfc8785==0.1.4 numpy pandas pyarrow scipy jsonschema
+      - run: python -m pytest -q tests/backend/test_auth.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: vixana
+        run: |
+          npm ci --no-audit --no-fund
+          npx vitest run
+          npm run build
+
+  image:
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name (registry names must be lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vixana-server" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/server/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:latest

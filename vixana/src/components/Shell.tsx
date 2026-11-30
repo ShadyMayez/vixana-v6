@@ -1,166 +1,168 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import {
-  Activity,
-  Bell,
-  Boxes,
-  BrainCircuit,
-  ChevronsLeft,
-  ChevronsRight,
-  Database,
-  FlaskConical,
-  Home,
-  LayoutGrid,
-  ListChecks,
-  Menu,
-  NotebookPen,
-  Rocket,
-  UserCircle2,
-} from "lucide-react";
+import { Activity, BookOpen, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun } from "lucide-react";
+import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
+import { applyTheme, readTheme, type Theme } from "../lib/theme";
+import { Wordmark } from "./Brand";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/running", label: "Running instances", icon: Activity },
+  { to: "/automl", label: "Experiments", icon: FlaskConical },
+  { to: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { to: "/data", label: "Data", icon: Database },
-  { to: "/automl", label: "AutoML", icon: BrainCircuit },
-  { to: "/jobs", label: "Jobs", icon: ListChecks },
   { to: "/models", label: "Models", icon: Boxes },
-  { to: "/deployments", label: "Deployments", icon: Rocket },
+  { to: "/deployments", label: "Predictions", icon: ScanLine },
+  { to: "/running", label: "Activity", icon: Activity },
+  { to: "/docs", label: "Docs", icon: BookOpen },
 ];
 
 const CRUMBS: Record<string, string> = {
-  running: "Running instances",
+  running: "Activity",
   data: "Data",
-  automl: "AutoML",
-  create: "Create experiment",
-  jobs: "Jobs",
+  automl: "Experiments",
+  create: "New experiment",
+  jobs: "Experiments",
   models: "Models",
-  deployments: "Deployments",
-  jupyterlab: "JupyterLab",
+  deployments: "Predictions",
+  notebooks: "Notebooks",
+  docs: "Docs",
 };
 
-export function AppIcon({ kind, size = 18 }: { kind: "jupyter" | "automl" | "data"; size?: number }) {
-  const style = { background: kind === "jupyter" ? "var(--jupyter)" : kind === "automl" ? "var(--automl)" : "var(--accent-strong)" };
-  const Icon = kind === "jupyter" ? NotebookPen : kind === "automl" ? FlaskConical : Database;
+const ENGINE_NAMES: Record<string, string> = { cpu: "CPU engine", gpu: "GPU engine" };
+
+function EngineStatus() {
+  const [engines, setEngines] = useState<EngineInfo[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    api.engines().then((r) => live && setEngines(r.engines)).catch(() => live && setEngines([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!engines?.length) return null;
   return (
-    <span className="app-icon" style={style} aria-hidden>
-      <Icon size={size} />
-    </span>
+    <div>
+      {engines.map((e) => (
+        <div key={e.engine} className={`engine-line${e.available ? " ready" : ""}`} title={e.available ? e.system : e.reason}>
+          <span className="dot" />
+          {ENGINE_NAMES[e.engine] ?? e.engine} {e.available ? "ready" : "unavailable"}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Account() {
+  const { user, signOut } = useSession();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const initial = (user?.display_name || user?.email || "?").trim().charAt(0).toUpperCase();
+  const [picture, setPicture] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.picture) return;
+    let url: string | null = null;
+    let live = true;
+    void pictureUrl().then((u) => {
+      url = u;
+      if (live) setPicture(u);
+    });
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [user?.picture]);
+  return (
+    <div className="account">
+      <button className="account-btn" aria-label="Account" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="avatar">
+          {picture ? <img src={picture} alt="" onError={() => setPicture(null)} /> : initial}
+        </span>
+        <span className="account-name">
+          <div>{user?.display_name || "Signed in"}</div>
+          <div className="faint">{user?.email}</div>
+        </span>
+      </button>
+      {open && (
+        <div className="menu" role="menu" onMouseLeave={() => setOpen(false)}>
+          <button
+            className="item"
+            role="menuitem"
+            onClick={() => {
+              const next = theme === "dark" ? "light" : "dark";
+              applyTheme(next);
+              setTheme(next);
+            }}
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            {theme === "dark" ? "Light theme" : "Dark theme"}
+          </button>
+          <hr />
+          <button className="item" role="menuitem" onClick={() => void signOut().then(() => navigate("/login"))}>
+            <LogOut size={15} />
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Shell() {
+  const { pathname } = useLocation();
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => setNavOpen(false), [pathname]);
+  const fullBleed = /^\/notebooks\/.+/.test(pathname);
+
+  return (
+    <div className={`shell${navOpen ? " nav-open" : ""}`}>
+      <div className="mobile-bar">
+        <button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen((v) => !v)}>
+          <Menu size={18} />
+        </button>
+        <Wordmark className="wordmark" />
+      </div>
+      <aside className="rail" aria-label="Navigation">
+        <Link to="/" className="rail-brand" aria-label="Vixana home">
+          <Wordmark />
+        </Link>
+        <ul className="nav-list">
+          {NAV.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                <Icon size={17} strokeWidth={1.6} />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className="rail-foot">
+          <EngineStatus />
+          <Account />
+        </div>
+      </aside>
+      <main className="content">
+        <div className={fullBleed ? "page full" : "page"}>
+          <Outlet />
+        </div>
+      </main>
+    </div>
   );
 }
 
 function Breadcrumbs() {
   const { pathname } = useLocation();
   const parts = pathname.split("/").filter(Boolean);
-  const items: ReactNode[] = [<Link key="home" to="/">Home</Link>];
-  parts.forEach((part, i) => {
+  if (parts.length < 2) return null;
+  const items: ReactNode[] = [];
+  parts.slice(0, -1).forEach((part, i) => {
     const to = "/" + parts.slice(0, i + 1).join("/");
-    const label = CRUMBS[part] ?? decodeURIComponent(part);
-    items.push(<span key={`s${i}`}>/</span>);
-    items.push(i === parts.length - 1 ? <span key={to} style={{ color: "var(--text)" }}>{label}</span> : <Link key={to} to={to}>{label}</Link>);
+    if (i > 0) items.push(<span key={`s${i}`} aria-hidden>/</span>);
+    items.push(<Link key={to} to={to}>{CRUMBS[part] ?? decodeURIComponent(part)}</Link>);
   });
   return <nav className="crumbs" aria-label="Breadcrumbs">{items}</nav>;
-}
-
-export function Shell() {
-  const { user, signOut } = useSession();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => setMobileOpen(false), [pathname]);
-  const fullBleed = pathname.startsWith("/jupyterlab");
-
-  return (
-    <div className="shell">
-      <header className="topbar">
-        <button className="icon-btn mobile-only" aria-label="Open navigation" onClick={() => setMobileOpen((v) => !v)}>
-          <Menu size={18} />
-        </button>
-        <Link to="/" className="brand" style={{ color: "var(--text)" }}>
-          <span className="brand-mark">V</span>
-          Vixana Studio
-        </Link>
-        <Breadcrumbs />
-        <span className="spacer" />
-        <span className="badge warn" title="Research build: no production or Gate 6 claim">Research</span>
-        <button className="icon-btn" aria-label="Notifications" title="No new notifications">
-          <Bell size={17} />
-        </button>
-        <div className="user-menu">
-          <button className="icon-btn" aria-label="User options" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-            <UserCircle2 size={20} />
-          </button>
-          {menuOpen && (
-            <div className="menu" role="menu" onMouseLeave={() => setMenuOpen(false)}>
-              <div style={{ padding: "8px 10px" }}>
-                <div style={{ fontWeight: 600 }}>{user?.display_name || "Signed in"}</div>
-                <div className="muted" style={{ fontSize: 12 }}>{user?.email}</div>
-              </div>
-              <button
-                className="item"
-                role="menuitem"
-                onClick={() => {
-                  signOut();
-                  navigate("/login");
-                }}
-              >
-                Sign out
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-      <div className={`body${collapsed ? " collapsed" : ""}${mobileOpen ? " nav-open" : ""}`}>
-        <aside className="nav" aria-label="Navigation pane">
-          <div className="apps">
-            <div className="apps-title">
-              <LayoutGrid size={13} />
-              <span>Applications (3)</span>
-            </div>
-            <div className="app-grid">
-              <Link className="app-tile" to="/jupyterlab" title="JupyterLab">
-                <AppIcon kind="jupyter" />
-                <span>JupyterLab</span>
-              </Link>
-              <Link className="app-tile" to="/automl" title="AutoML">
-                <AppIcon kind="automl" />
-                <span>AutoML</span>
-              </Link>
-              <Link className="app-tile" to="/data" title="Data">
-                <AppIcon kind="data" />
-                <span>Data</span>
-              </Link>
-            </div>
-          </div>
-          <ul className="nav-list">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
-              <li key={to}>
-                <NavLink to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} title={label}>
-                  <Icon size={17} />
-                  <span className="nav-label">{label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <div className="nav-foot">
-            <button className="nav-link icon-btn" aria-label={collapsed ? "Expand menu" : "Collapse menu"} style={{ width: "100%", justifyContent: "flex-start" }} onClick={() => setCollapsed((v) => !v)}>
-              {collapsed ? <ChevronsRight size={17} /> : <ChevronsLeft size={17} />}
-              <span className="nav-label">{collapsed ? "Expand" : "Collapse menu"}</span>
-            </button>
-          </div>
-        </aside>
-        <main className="content">
-          <div className={fullBleed ? "page full" : "page"}>
-            <Outlet />
-          </div>
-        </main>
-      </div>
-    </div>
-  );
 }
 
 export function StatusBadge({ status }: { status: string }) {
@@ -174,13 +176,16 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function PageHead({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="page-head">
-      <div>
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
+    <>
+      <Breadcrumbs />
+      <div className="page-head">
+        <div>
+          <h1>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        <span className="spacer" />
+        {actions && <div className="row">{actions}</div>}
       </div>
-      <span className="spacer" />
-      {actions && <div className="row">{actions}</div>}
-    </div>
+    </>
   );
 }

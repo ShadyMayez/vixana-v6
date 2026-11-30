@@ -1,0 +1,254 @@
+2026-11-14T18:03:33+02:00 fedora systemd[5196]: vixana-cell-dev_11-fold0-vixana_core_v5_8-1794672174.scope: Consumed 1min 6.512s CPU time over 38.981s wall clock time, 640.4M memory peak.
+2026-11-14T18:04:18+02:00 fedora systemd[5196]: vixana-cell-dev_11-fold0-vixana_core_v5_8-1794672219.scope: Consumed 1min 6.848s CPU time over 38.996s wall clock time, 626.1M memory peak.
+2026-11-14T18:05:03+02:00 fedora systemd[5196]: vixana-cell-dev_11-fold0-vixana_core_v5_7_5-1794672264.scope: Consumed 1min 7.702s CPU time over 39.420s wall clock time, 552.1M memory peak.
+2026-11-14T18:05:43+02:00 fedora systemd[5196]: vixana-cell-dev_11-fold0-vixana_core_v5_7_1k-1794672309.scope: Consumed 1min 472ms CPU time over 34.109s wall clock time, 1.3G memory peak.
+2026-11-14T18:06:24+02:00 fedora systemd[5196]: vixana-cell-dev_11-fold0-vixana_core_v5_7_1-1794672348.scope: Consumed 1min 319ms CPU time over 35.280s wall clock time, 540.3M memory peak.
+2026-11-14T18:06:57+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_8-1794672175.scope: Consumed 7min 41.486s CPU time over 4min 2.666s wall clock time, 3G memory peak.
+2026-11-14T18:08:15+02:00 fedora systemd[5196]: vixana-cell-dev_1487-fold0-vixana_core_v5_8-1794672389.scope: Consumed 3min 20.014s CPU time over 1min 45.866s wall clock time, 1.4G memory peak.
+2026-11-14T18:08:31+02:00 fedora systemd[5196]: vixana-cell-dev_44983-fold0-vixana_core_v5_7_1k-1794672174.scope: Consumed 10min 59.711s CPU time over 5min 36.434s wall clock time, 1.9G memory peak.
+2026-11-14T18:10:08+02:00 fedora systemd[5196]: vixana-cell-dev_1487-fold0-vixana_core_v5_7_1-1794672500.scope: Consumed 3min 23.393s CPU time over 1min 47.617s wall clock time, 1.3G memory peak.
+2026-11-14T18:11:10+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_8-1794672423.scope: Consumed 7min 50.112s CPU time over 4min 7.161s wall clock time, 2.9G memory peak.
+2026-11-14T18:13:26+02:00 fedora systemd[5196]: vixana-cell-dev_1487-fold0-vixana_core_v5_7_1k-1794672614.scope: Consumed 6min 14.811s CPU time over 3min 11.758s wall clock time, 2.4G memory peak.
+2026-11-14T18:14:09+02:00 fedora systemd[5196]: vixana-cell-dev_44983-fold0-vixana_core_v5_7_1k-1794672516.scope: Consumed 10min 52.603s CPU time over 5min 32.956s wall clock time, 1.9G memory peak.
+2026-11-14T18:15:23+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_7_1-1794672675.scope: Consumed 7min 50.950s CPU time over 4min 7.983s wall clock time, 2.9G memory peak.
+2026-11-14T18:16:43+02:00 fedora systemd[5196]: vixana-cell-dev_1487-fold0-vixana_core_v5_7_1k-1794672811.scope: Consumed 6min 15.990s CPU time over 3min 12.275s wall clock time, 2.5G memory peak.
+2026-11-14T18:18:35+02:00 fedora systemd[5196]: vixana-cell-dev_1487-fold0-vixana_core_v5_7_5-1794673009.scope: Consumed 3min 19.776s CPU time over 1min 45.823s wall clock time, 1.4G memory peak.
+2026-11-14T18:19:15+02:00 fedora systemd[5196]: vixana-cell-dev_44983-fold0-vixana_core_v5_7_1-1794672855.scope: Consumed 9min 45.774s CPU time over 5min 459ms wall clock time, 1G memory peak.
+2026-11-14T18:19:34+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_7_1-1794672929.scope: Consumed 7min 45.886s CPU time over 4min 5.360s wall clock time, 3G memory peak.
+2026-11-14T18:19:54+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_7_1k-1794673179.scope: Failed with result 'oom-kill'.
+2026-11-14T18:19:54+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_7_1k-1794673179.scope: Consumed 27.882s CPU time over 15.095s wall clock time, 3.5G memory peak.
+2026-11-14T18:23:55+02:00 fedora systemd[5196]: vixana-cell-dev_46962-fold0-vixana_core_v5_7_5-1794673200.scope: Consumed 7min 27.220s CPU time over 3min 54.867s wall clock time, 2.9G memory peak.
+2026-11-14T18:23:56+02:00 fedora systemd[5196]: vixana-cell-dev_44958-fold0-vixana_core_v5_7_1k-1794673120.scope: Consumed 10min 1.946s CPU time over 5min 15.705s wall clock time, 1.2G memory peak.
+2026-11-14T18:24:31+02:00 fedora systemd[5196]: vixana-cell-dev_44983-fold0-vixana_core_v5_8-1794673161.scope: Consumed 10min 6.732s CPU time over 5min 10.120s wall clock time, 1.2G memory peak.
+2026-11-14T18:26:37+02:00 fedora systemd[5196]: vixana-cell-dev_458-fold0-vixana_core_v5_7_1k-1794673440.scope: Consumed 5min 4.119s CPU time over 2min 36.481s wall clock time, 1.6G memory peak.
+2026-11-14T18:28:50+02:00 fedora systemd[5196]: vixana-cell-dev_44958-fold0-vixana_core_v5_7_5-1794673441.scope: Consumed 9min 7.523s CPU time over 4min 48.765s wall clock time, 541.7M memory peak.
+2026-11-14T18:29:00+02:00 fedora systemd[5196]: vixana-cell-dev_458-fold0-vixana_core_v5_7_1-1794673602.scope: Consumed 4min 26.443s CPU time over 2min 18.658s wall clock time, 864.6M memory peak.
+2026-11-14T18:29:11+02:00 fedora systemd[5196]: vixana-cell-dev_44983-fold0-vixana_core_v5_7_5-1794673476.scope: Consumed 8min 56.726s CPU time over 4min 34.474s wall clock time, 964.8M memory peak.
+2026-11-14T18:31:30+02:00 fedora systemd[5196]: vixana-cell-dev_458-fold0-vixana_core_v5_7_5-1794673745.scope: Consumed 4min 38.740s CPU time over 2min 25.067s wall clock time, 856.6M memory peak.
+2026-11-14T18:33:03+02:00 fedora systemd[5196]: vixana-cell-dev_1468-fold0-vixana_core_v5_7_5-1794673756.scope: Consumed 7min 13.335s CPU time over 3min 46.961s wall clock time, 2.6G memory peak.
+2026-11-14T18:33:47+02:00 fedora systemd[5196]: vixana-cell-dev_44958-fold0-vixana_core_v5_7_1-1794673735.scope: Consumed 9min 12.308s CPU time over 4min 51.721s wall clock time, 548.4M memory peak.
+2026-11-14T18:34:03+02:00 fedora systemd[5196]: vixana-cell-dev_458-fold0-vixana_core_v5_8-1794673895.scope: Consumed 4min 43.693s CPU time over 2min 27.626s wall clock time, 873.7M memory peak.
+2026-11-14T18:35:53+02:00 fedora systemd[5196]: vixana-cell-dev_46932-fold0-vixana_core_v5_7_1-1794674049.scope: Consumed 3min 18.683s CPU time over 1min 44.032s wall clock time, 1.5G memory peak.
+2026-11-14T18:36:44+02:00 fedora systemd[5196]: vixana-cell-dev_1468-fold0-vixana_core_v5_7_1-1794673989.scope: Consumed 6min 46.260s CPU time over 3min 34.930s wall clock time, 3G memory peak.
+2026-11-14T18:37:05+02:00 fedora systemd[5196]: vixana-cell-dev_1468-fold0-vixana_core_v5_7_1k-1794674210.scope: Failed with result 'oom-kill'.
+2026-11-14T18:37:05+02:00 fedora systemd[5196]: vixana-cell-dev_1468-fold0-vixana_core_v5_7_1k-1794674210.scope: Consumed 28.162s CPU time over 15.313s wall clock time, 3.5G memory peak.
+2026-11-14T18:37:41+02:00 fedora systemd[5196]: vixana-cell-dev_46932-fold0-vixana_core_v5_7_5-1794674159.scope: Consumed 3min 14.535s CPU time over 1min 41.813s wall clock time, 1.5G memory peak.
+2026-11-14T18:38:54+02:00 fedora systemd[5196]: vixana-cell-dev_44958-fold0-vixana_core_v5_8-1794674032.scope: Consumed 9min 31.571s CPU time over 5min 1.566s wall clock time, 595.8M memory peak.
+2026-11-14T18:39:28+02:00 fedora systemd[5196]: vixana-cell-dev_46932-fold0-vixana_core_v5_8-1794674266.scope: Consumed 3min 15.545s CPU time over 1min 42.092s wall clock time, 1.6G memory peak.
+2026-11-14T18:41:02+02:00 fedora systemd[5196]: vixana-cell-dev_1468-fold0-vixana_core_v5_8-1794674230.scope: Consumed 7min 20.685s CPU time over 3min 51.427s wall clock time, 2.6G memory peak.
+2026-11-14T18:41:37+02:00 fedora systemd[5196]: vixana-cell-dev_44963-fold0-vixana_core_v5_8-1794674339.scope: Consumed 5min 9.247s CPU time over 2min 38.143s wall clock time, 1.5G memory peak.
+2026-11-14T18:41:45+02:00 fedora systemd[5196]: vixana-cell-dev_44966-fold0-vixana_core_v5_8-1794674467.scope: Consumed 1min 1.410s CPU time over 37.289s wall clock time, 439.9M memory peak.
+2026-11-14T18:42:27+02:00 fedora systemd[5196]: vixana-cell-dev_44966-fold0-vixana_core_v5_7_1-1794674510.scope: Consumed 1min 1.829s CPU time over 37.120s wall clock time, 440.9M memory peak.
+2026-11-14T18:42:41+02:00 fedora systemd[5196]: vixana-cell-dev_46932-fold0-vixana_core_v5_7_1k-1794674373.scope: Consumed 6min 7.311s CPU time over 3min 7.749s wall clock time, 3G memory peak.
+2026-11-14T18:43:24+02:00 fedora systemd[5196]: vixana-cell-dev_44966-fold0-vixana_core_v5_7_1k-1794674552.scope: Consumed 1min 32.727s CPU time over 51.732s wall clock time, 1.1G memory peak.
+2026-11-14T18:43:28+02:00 fedora systemd[5196]: vixana-cell-dev_1063-fold0-vixana_core_v5_7_5-1794674567.scope: Consumed 1min 9.811s CPU time over 41.586s wall clock time, 946.2M memory peak.
+2026-11-14T18:44:06+02:00 fedora systemd[5196]: vixana-cell-dev_44966-fold0-vixana_core_v5_7_5-1794674610.scope: Consumed 59.675s CPU time over 35.981s wall clock time, 441M memory peak.
+2026-11-14T18:44:08+02:00 fedora systemd[5196]: vixana-cell-dev_1063-fold0-vixana_core_v5_8-1794674614.scope: Consumed 56.851s CPU time over 34.064s wall clock time, 862.7M memory peak.
+2026-11-14T18:44:49+02:00 fedora systemd[5196]: vixana-cell-dev_1063-fold0-vixana_core_v5_7_1-1794674653.scope: Consumed 59.476s CPU time over 36.065s wall clock time, 906.3M memory peak.
+2026-11-14T18:45:24+02:00 fedora systemd[5196]: vixana-cell-dev_44963-fold0-vixana_core_v5_7_1k-1794674503.scope: Consumed 7min 14.075s CPU time over 3min 40.483s wall clock time, 1.9G memory peak.
+2026-11-14T18:45:40+02:00 fedora systemd[5196]: vixana-cell-dev_1063-fold0-vixana_core_v5_7_1k-1794674695.scope: Consumed 1min 21.548s CPU time over 45.774s wall clock time, 1.2G memory peak.
+2026-11-14T18:45:49+02:00 fedora systemd[5196]: vixana-cell-dev_46911-fold0-vixana_core_v5_7_1-1794674651.scope: Consumed 3min 4.416s CPU time over 1min 37.240s wall clock time, 1.2G memory peak.
+2026-11-14T18:47:32+02:00 fedora systemd[5196]: vixana-cell-dev_46911-fold0-vixana_core_v5_8-1794674754.scope: Consumed 3min 6.719s CPU time over 1min 38.626s wall clock time, 1.3G memory peak.
+2026-11-14T18:48:55+02:00 fedora systemd[5196]: vixana-cell-dev_44990-fold0-vixana_core_v5_7_1k-1794674746.scope: Consumed 6min 9.143s CPU time over 3min 9.135s wall clock time, 1.7G memory peak.
+2026-11-14T18:48:56+02:00 fedora systemd[5196]: vixana-cell-dev_44963-fold0-vixana_core_v5_7_1-1794674729.scope: Consumed 6min 47.186s CPU time over 3min 27.317s wall clock time, 711M memory peak.
+2026-11-14T18:50:19+02:00 fedora systemd[5196]: vixana-cell-dev_46911-fold0-vixana_core_v5_7_1k-1794674858.scope: Consumed 5min 11.954s CPU time over 2min 40.256s wall clock time, 2.4G memory peak.
+2026-11-14T18:51:26+02:00 fedora systemd[5196]: vixana-cell-dev_44990-fold0-vixana_core_v5_8-1794674940.scope: Consumed 4min 40.817s CPU time over 2min 26.102s wall clock time, 860M memory peak.
+2026-11-14T18:52:01+02:00 fedora systemd[5196]: vixana-cell-dev_46911-fold0-vixana_core_v5_7_5-1794675024.scope: Consumed 3min 4.909s CPU time over 1min 37.321s wall clock time, 1.2G memory peak.
+2026-11-14T18:52:24+02:00 fedora systemd[5196]: vixana-cell-dev_44963-fold0-vixana_core_v5_7_5-1794674942.scope: Consumed 6min 38.484s CPU time over 3min 22.716s wall clock time, 708.2M memory peak.
+2026-11-14T18:53:43+02:00 fedora systemd[5196]: vixana-cell-dev_44990-fold0-vixana_core_v5_7_1-1794675092.scope: Consumed 4min 10.247s CPU time over 2min 10.751s wall clock time, 640.2M memory peak.
+2026-11-14T18:55:23+02:00 fedora systemd[5196]: vixana-cell-dev_40982-fold0-vixana_core_v5_7_1k-1794675126.scope: Consumed 6min 23.319s CPU time over 3min 16.573s wall clock time, 1.6G memory peak.
+2026-11-14T18:55:59+02:00 fedora systemd[5196]: vixana-cell-dev_44990-fold0-vixana_core_v5_7_5-1794675229.scope: Consumed 4min 9.296s CPU time over 2min 10.373s wall clock time, 658.8M memory peak.
+2026-11-14T18:56:32+02:00 fedora systemd[5196]: vixana-cell-dev_23381-fold0-vixana_core_v5_7_5-1794675365.scope: Consumed 44.529s CPU time over 27.549s wall clock time, 577.7M memory peak.
+2026-11-14T18:57:02+02:00 fedora systemd[5196]: vixana-cell-dev_23381-fold0-vixana_core_v5_8-1794675398.scope: Consumed 36.317s CPU time over 23.445s wall clock time, 577.1M memory peak.
+2026-11-14T18:57:31+02:00 fedora systemd[5196]: vixana-cell-dev_23381-fold0-vixana_core_v5_7_1-1794675427.scope: Consumed 36.381s CPU time over 23.474s wall clock time, 584.4M memory peak.
+2026-11-14T18:57:35+02:00 fedora systemd[5196]: vixana-cell-dev_44975-fold0-vixana_core_v5_7_5-1794675151.scope: Consumed 9min 56.935s CPU time over 5min 4.019s wall clock time, 1.1G memory peak.
+2026-11-14T18:57:50+02:00 fedora systemd[5196]: vixana-cell-dev_40982-fold0-vixana_core_v5_7_1-1794675328.scope: Consumed 4min 32.278s CPU time over 2min 21.724s wall clock time, 854.9M memory peak.
+2026-11-14T18:58:06+02:00 fedora systemd[5196]: vixana-cell-dev_23381-fold0-vixana_core_v5_7_1k-1794675456.scope: Consumed 52.549s CPU time over 29.942s wall clock time, 1.2G memory peak.
+2026-11-14T19:00:20+02:00 fedora systemd[5196]: vixana-cell-dev_40982-fold0-vixana_core_v5_8-1794675476.scope: Consumed 4min 37.609s CPU time over 2min 24.376s wall clock time, 829.3M memory peak.
+2026-11-14T19:02:00+02:00 fedora systemd[5196]: vixana-cell-dev_45402-fold0-vixana_core_v5_7_1k-1794675492.scope: Consumed 7min 20.160s CPU time over 3min 47.816s wall clock time, 1.3G memory peak.
+2026-11-14T19:02:45+02:00 fedora systemd[5196]: vixana-cell-dev_40982-fold0-vixana_core_v5_7_5-1794675625.scope: Consumed 4min 28.732s CPU time over 2min 19.769s wall clock time, 875.4M memory peak.
+2026-11-14T19:03:12+02:00 fedora systemd[5196]: vixana-cell-dev_44975-fold0-vixana_core_v5_7_1k-1794675461.scope: Consumed 10min 50.553s CPU time over 5min 30.600s wall clock time, 2.3G memory peak.
+2026-11-14T19:05:00+02:00 fedora systemd[5196]: vixana-cell-dev_38-fold0-vixana_core_v5_7_5-1794675771.scope: Consumed 4min 4.334s CPU time over 2min 9.674s wall clock time, 967.4M memory peak.
+2026-11-14T19:05:06+02:00 fedora systemd[5196]: vixana-cell-dev_45402-fold0-vixana_core_v5_7_1-1794675726.scope: Consumed 5min 44.945s CPU time over 3min 611ms wall clock time, 503.4M memory peak.
+2026-11-14T19:08:11+02:00 fedora systemd[5196]: vixana-cell-dev_45402-fold0-vixana_core_v5_7_5-1794675912.scope: Consumed 5min 42.595s CPU time over 2min 59.082s wall clock time, 501.8M memory peak.
+2026-11-14T19:08:23+02:00 fedora systemd[5196]: vixana-cell-dev_44975-fold0-vixana_core_v5_8-1794675798.scope: Consumed 9min 59.684s CPU time over 5min 4.655s wall clock time, 1.3G memory peak.
+2026-11-14T19:08:24+02:00 fedora systemd[5196]: vixana-cell-dev_38-fold0-vixana_core_v5_7_1k-1794675906.scope: Consumed 6min 22.813s CPU time over 3min 18.057s wall clock time, 2G memory peak.
+2026-11-14T19:10:39+02:00 fedora systemd[5196]: vixana-cell-dev_38-fold0-vixana_core_v5_7_1-1794676109.scope: Consumed 4min 5.279s CPU time over 2min 10.215s wall clock time, 967.4M memory peak.
+2026-11-14T19:11:19+02:00 fedora systemd[5196]: vixana-cell-dev_45402-fold0-vixana_core_v5_8-1794676096.scope: Consumed 5min 51.622s CPU time over 3min 3.246s wall clock time, 535.3M memory peak.
+2026-11-14T19:12:58+02:00 fedora systemd[5196]: vixana-cell-dev_38-fold0-vixana_core_v5_8-1794676244.scope: Consumed 4min 11.523s CPU time over 2min 13.552s wall clock time, 1G memory peak.
+2026-11-14T19:13:21+02:00 fedora systemd[5196]: vixana-cell-dev_44975-fold0-vixana_core_v5_7_1-1794676109.scope: Consumed 9min 33.379s CPU time over 4min 51.387s wall clock time, 1.1G memory peak.
+2026-11-14T19:14:03+02:00 fedora systemd[5196]: vixana-cell-dev_4534-fold0-vixana_core_v5_8-1794676285.scope: Consumed 5min 2.566s CPU time over 2min 37.693s wall clock time, 2G memory peak.
+2026-11-14T19:15:13+02:00 fedora systemd[5196]: vixana-cell-dev_4534-fold0-vixana_core_v5_7_1k-1794676448.scope: Failed with result 'oom-kill'.
+2026-11-14T19:15:13+02:00 fedora systemd[5196]: vixana-cell-dev_4534-fold0-vixana_core_v5_7_1k-1794676448.scope: Consumed 2min 7.631s CPU time over 1min 5.373s wall clock time, 3.5G memory peak.
+2026-11-14T19:15:33+02:00 fedora systemd[5196]: vixana-cell-dev_46963-fold0-vixana_core_v5_7_1-1794676383.scope: Consumed 4min 48.640s CPU time over 2min 29.954s wall clock time, 669.1M memory peak.
+2026-11-14T19:17:51+02:00 fedora systemd[5196]: vixana-cell-dev_6-fold0-vixana_core_v5_7_5-1794676406.scope: Consumed 8min 38.004s CPU time over 4min 25.394s wall clock time, 1G memory peak.
+2026-11-14T19:17:56+02:00 fedora systemd[5196]: vixana-cell-dev_4534-fold0-vixana_core_v5_7_1-1794676518.scope: Consumed 5min 2.728s CPU time over 2min 37.848s wall clock time, 2.1G memory peak.
+2026-11-14T19:18:16+02:00 fedora systemd[5196]: vixana-cell-dev_46963-fold0-vixana_core_v5_7_5-1794676539.scope: Consumed 5min 3.649s CPU time over 2min 37.814s wall clock time, 663.5M memory peak.
+2026-11-14T19:18:20+02:00 fedora systemd[5196]: vixana-cell-dev_6-fold0-vixana_core_v5_7_1k-1794676677.scope: Failed with result 'oom-kill'.
+2026-11-14T19:18:20+02:00 fedora systemd[5196]: vixana-cell-dev_6-fold0-vixana_core_v5_7_1k-1794676677.scope: Consumed 43.674s CPU time over 22.980s wall clock time, 3.5G memory peak.
+2026-11-14T19:20:37+02:00 fedora systemd[5196]: vixana-cell-dev_4534-fold0-vixana_core_v5_7_5-1794676681.scope: Consumed 4min 59.593s CPU time over 2min 35.968s wall clock time, 2G memory peak.
+2026-11-14T19:20:59+02:00 fedora systemd[5196]: vixana-cell-dev_46963-fold0-vixana_core_v5_8-1794676702.scope: Consumed 5min 2.453s CPU time over 2min 37.463s wall clock time, 662.8M memory peak.
+2026-11-14T19:22:15+02:00 fedora systemd[5196]: vixana-cell-dev_46935-fold0-vixana_core_v5_7_1-1794676842.scope: Consumed 2min 55.533s CPU time over 1min 33.249s wall clock time, 1G memory peak.
+2026-11-14T19:22:56+02:00 fedora systemd[5196]: vixana-cell-dev_6-fold0-vixana_core_v5_8-1794676706.scope: Consumed 8min 46.150s CPU time over 4min 29.952s wall clock time, 1.1G memory peak.
+2026-11-14T19:23:54+02:00 fedora systemd[5196]: vixana-cell-dev_46963-fold0-vixana_core_v5_7_1k-1794676865.scope: Consumed 5min 29.142s CPU time over 2min 49.418s wall clock time, 1.4G memory peak.
+2026-11-14T19:25:15+02:00 fedora systemd[5196]: vixana-cell-dev_46935-fold0-vixana_core_v5_7_1k-1794676941.scope: Consumed 5min 39.357s CPU time over 2min 53.731s wall clock time, 2G memory peak.
+2026-11-14T19:26:51+02:00 fedora systemd[5196]: vixana-cell-dev_46935-fold0-vixana_core_v5_8-1794677120.scope: Consumed 2min 52.268s CPU time over 1min 31.359s wall clock time, 1G memory peak.
+2026-11-14T19:27:33+02:00 fedora systemd[5196]: vixana-cell-dev_6-fold0-vixana_core_v5_7_1-1794676982.scope: Consumed 8min 50.487s CPU time over 4min 31.931s wall clock time, 1G memory peak.
+2026-11-14T19:27:57+02:00 fedora systemd[5196]: vixana-cell-dev_44971-fold0-vixana_core_v5_8-1794677040.scope: Consumed 7min 33.362s CPU time over 3min 56.770s wall clock time, 552.3M memory peak.
+2026-11-14T19:28:30+02:00 fedora systemd[5196]: vixana-cell-dev_46935-fold0-vixana_core_v5_7_5-1794677216.scope: Consumed 2min 56.497s CPU time over 1min 33.726s wall clock time, 1G memory peak.
+2026-11-14T19:31:21+02:00 fedora systemd[5196]: vixana-cell-dev_46950-fold0-vixana_core_v5_8-1794677259.scope: Consumed 7min 10.490s CPU time over 3min 42.348s wall clock time, 2G memory peak.
+2026-11-14T19:31:53+02:00 fedora systemd[5196]: vixana-cell-dev_44971-fold0-vixana_core_v5_7_1-1794677282.scope: Consumed 7min 21.159s CPU time over 3min 50.886s wall clock time, 538M memory peak.
+2026-11-14T19:33:06+02:00 fedora systemd[5196]: vixana-cell-dev_46928-fold0-vixana_core_v5_7_1k-1794677316.scope: Consumed 8min 50.575s CPU time over 4min 30.228s wall clock time, 2G memory peak.
+2026-11-14T19:35:34+02:00 fedora systemd[5196]: vixana-cell-dev_46950-fold0-vixana_core_v5_7_5-1794677487.scope: Consumed 7min 55.360s CPU time over 4min 6.404s wall clock time, 2G memory peak.
+2026-11-14T19:35:47+02:00 fedora systemd[5196]: vixana-cell-dev_44971-fold0-vixana_core_v5_7_5-1794677518.scope: Consumed 7min 15.537s CPU time over 3min 48.021s wall clock time, 549.8M memory peak.
+2026-11-14T19:36:35+02:00 fedora systemd[5196]: vixana-cell-dev_46928-fold0-vixana_core_v5_7_1-1794677591.scope: Consumed 6min 39.604s CPU time over 3min 24.022s wall clock time, 901.1M memory peak.
+2026-11-14T19:39:46+02:00 fedora systemd[5196]: vixana-cell-dev_46950-fold0-vixana_core_v5_7_1-1794677739.scope: Consumed 7min 57.823s CPU time over 4min 7.547s wall clock time, 1.9G memory peak.
+2026-11-14T19:40:13+02:00 fedora systemd[5196]: vixana-cell-dev_46928-fold0-vixana_core_v5_8-1794677801.scope: Consumed 6min 55.784s CPU time over 3min 32.345s wall clock time, 1.3G memory peak.
+2026-11-14T19:40:36+02:00 fedora systemd[5196]: vixana-cell-dev_44971-fold0-vixana_core_v5_7_1k-1794677752.scope: Consumed 9min 12.030s CPU time over 4min 44.513s wall clock time, 1.4G memory peak.
+2026-11-14T19:41:31+02:00 fedora systemd[5196]: vixana-cell-dev_46956-fold0-vixana_core_v5_8-1794678042.scope: Consumed 1min 28.491s CPU time over 49.247s wall clock time, 1G memory peak.
+2026-11-14T19:42:59+02:00 fedora systemd[5196]: vixana-cell-dev_46956-fold0-vixana_core_v5_7_1k-1794678097.scope: Consumed 2min 35.581s CPU time over 1min 21.937s wall clock time, 1.5G memory peak.
+2026-11-14T19:43:46+02:00 fedora systemd[5196]: vixana-cell-dev_46928-fold0-vixana_core_v5_7_5-1794678019.scope: Consumed 6min 44.758s CPU time over 3min 26.708s wall clock time, 948.9M memory peak.
+2026-11-14T19:43:52+02:00 fedora systemd[5196]: vixana-cell-dev_46956-fold0-vixana_core_v5_7_5-1794678184.scope: Consumed 1min 25.732s CPU time over 47.871s wall clock time, 846.3M memory peak.
+2026-11-14T19:44:15+02:00 fedora systemd[5196]: vixana-cell-dev_46950-fold0-vixana_core_v5_7_1k-1794677992.scope: Consumed 8min 36.232s CPU time over 4min 22.950s wall clock time, 3.2G memory peak.
+2026-11-14T19:44:45+02:00 fedora systemd[5196]: vixana-cell-dev_46956-fold0-vixana_core_v5_7_1-1794678237.scope: Consumed 1min 24.945s CPU time over 47.296s wall clock time, 1G memory peak.
+2026-11-14T19:48:27+02:00 fedora systemd[5196]: vixana-cell-dev_44973-fold0-vixana_core_v5_7_1-1794678231.scope: Consumed 8min 58.323s CPU time over 4min 35.632s wall clock time, 827.6M memory peak.
+2026-11-14T19:48:51+02:00 fedora systemd[5196]: vixana-cell-dev_40966-fold0-vixana_core_v5_7_1-1794678290.scope: Consumed 7min 49.512s CPU time over 4min 1.238s wall clock time, 1.1G memory peak.
+2026-11-14T19:49:35+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678264.scope: Failed with result 'oom-kill'.
+2026-11-14T19:49:35+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678264.scope: Consumed 9min 55.337s CPU time over 5min 11.808s wall clock time, 3.5G memory peak.
+2026-11-14T19:52:58+02:00 fedora systemd[5196]: vixana-cell-dev_40966-fold0-vixana_core_v5_7_1-1794678536.scope: Consumed 7min 48.125s CPU time over 4min 1.062s wall clock time, 974.5M memory peak.
+2026-11-14T19:53:07+02:00 fedora systemd[5196]: vixana-cell-dev_44973-fold0-vixana_core_v5_7_1-1794678512.scope: Consumed 8min 56.403s CPU time over 4min 34.821s wall clock time, 845.3M memory peak.
+2026-11-14T19:54:51+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678584.scope: Failed with result 'oom-kill'.
+2026-11-14T19:54:51+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678584.scope: Consumed 9min 47.736s CPU time over 5min 7.188s wall clock time, 3.5G memory peak.
+2026-11-14T19:55:25+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_1k-1794678900.scope: Failed with result 'oom-kill'.
+2026-11-14T19:55:25+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_1k-1794678900.scope: Consumed 42.074s CPU time over 24.490s wall clock time, 3.5G memory peak.
+2026-11-14T19:57:31+02:00 fedora systemd[5196]: vixana-cell-dev_40966-fold0-vixana_core_v5_7_5-1794678783.scope: Consumed 8min 41.279s CPU time over 4min 27.885s wall clock time, 951.7M memory peak.
+2026-11-14T19:57:48+02:00 fedora systemd[5196]: vixana-cell-dev_44973-fold0-vixana_core_v5_7_5-1794678793.scope: Consumed 8min 57.921s CPU time over 4min 35.497s wall clock time, 801.7M memory peak.
+2026-11-14T20:00:43+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_5-1794678934.scope: Failed with result 'oom-kill'.
+2026-11-14T20:00:43+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_5-1794678934.scope: Consumed 9min 50.909s CPU time over 5min 8.865s wall clock time, 3.5G memory peak.
+2026-11-14T20:02:04+02:00 fedora systemd[5196]: vixana-cell-dev_40966-fold0-vixana_core_v5_8-1794679057.scope: Consumed 8min 39.306s CPU time over 4min 27.024s wall clock time, 1G memory peak.
+2026-11-14T20:02:39+02:00 fedora systemd[5196]: vixana-cell-dev_44973-fold0-vixana_core_v5_8-1794679074.scope: Consumed 9min 17.093s CPU time over 4min 45.127s wall clock time, 898M memory peak.
+2026-11-14T20:06:03+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_1-1794679252.scope: Failed with result 'oom-kill'.
+2026-11-14T20:06:03+02:00 fedora systemd[5196]: vixana-cell-dev_46939-fold0-vixana_core_v5_7_1-1794679252.scope: Consumed 9min 55.421s CPU time over 5min 10.957s wall clock time, 3.5G memory peak.
+2026-11-14T20:06:17+02:00 fedora systemd[5196]: vixana-cell-dev_40966-fold0-vixana_core_v5_7_1k-1794679329.scope: Consumed 8min 3.205s CPU time over 4min 7.527s wall clock time, 2G memory peak.
+2026-11-14T20:06:58+02:00 fedora systemd[5196]: vixana-cell-dev_40994-fold0-vixana_core_v5_7_1k-1794679582.scope: Consumed 1min 3.901s CPU time over 36.306s wall clock time, 1.2G memory peak.
+2026-11-14T20:07:29+02:00 fedora systemd[5196]: vixana-cell-dev_40994-fold0-vixana_core_v5_7_1-1794679624.scope: Consumed 39.913s CPU time over 25.441s wall clock time, 548.7M memory peak.
+2026-11-14T20:07:49+02:00 fedora systemd[5196]: vixana-cell-dev_44973-fold0-vixana_core_v5_7_1k-1794679365.scope: Consumed 9min 55.392s CPU time over 5min 3.499s wall clock time, 1.8G memory peak.
+2026-11-14T20:08:05+02:00 fedora systemd[5196]: vixana-cell-dev_40994-fold0-vixana_core_v5_7_5-1794679655.scope: Consumed 50.432s CPU time over 30.827s wall clock time, 645.9M memory peak.
+2026-11-14T20:08:15+02:00 fedora systemd[5196]: vixana-cell-dev_46947-fold0-vixana_core_v5_7_1-1794679568.scope: Consumed 4min 3.963s CPU time over 2min 7.023s wall clock time, 1.7G memory peak.
+2026-11-14T20:08:36+02:00 fedora systemd[5196]: vixana-cell-dev_40994-fold0-vixana_core_v5_8-1794679691.scope: Consumed 39.956s CPU time over 25.361s wall clock time, 563.6M memory peak.
+2026-11-14T20:11:41+02:00 fedora systemd[5196]: vixana-cell-dev_50-fold0-vixana_core_v5_8-1794679674.scope: Consumed 7min 19.326s CPU time over 3min 47.022s wall clock time, 763M memory peak.
+2026-11-14T20:11:47+02:00 fedora systemd[5196]: vixana-cell-dev_46947-fold0-vixana_core_v5_7_1k-1794679701.scope: Consumed 6min 43.146s CPU time over 3min 26.107s wall clock time, 2.6G memory peak.
+2026-11-14T20:12:48+02:00 fedora systemd[5196]: vixana-cell-dev_44965-fold0-vixana_core_v5_8-1794679722.scope: Consumed 7min 54.251s CPU time over 4min 6.517s wall clock time, 522.8M memory peak.
+2026-11-14T20:13:59+02:00 fedora systemd[5196]: vixana-cell-dev_46947-fold0-vixana_core_v5_7_5-1794679912.scope: Consumed 4min 4.000s CPU time over 2min 6.929s wall clock time, 1.6G memory peak.
+2026-11-14T20:15:34+02:00 fedora systemd[5196]: vixana-cell-dev_50-fold0-vixana_core_v5_7_1-1794679907.scope: Consumed 7min 20.072s CPU time over 3min 47.656s wall clock time, 770.5M memory peak.
+2026-11-14T20:16:14+02:00 fedora systemd[5196]: vixana-cell-dev_46947-fold0-vixana_core_v5_8-1794680045.scope: Consumed 4min 7.923s CPU time over 2min 9.065s wall clock time, 1.4G memory peak.
+2026-11-14T20:17:10+02:00 fedora systemd[5196]: vixana-cell-dev_44965-fold0-vixana_core_v5_7_1k-1794679974.scope: Consumed 8min 14.772s CPU time over 4min 16.241s wall clock time, 1.4G memory peak.
+2026-11-14T20:17:24+02:00 fedora systemd[5196]: vixana-cell-dev_1462-fold0-vixana_core_v5_7_5-1794680179.scope: Consumed 1min 54.766s CPU time over 1min 4.219s wall clock time, 542.2M memory peak.
+2026-11-14T20:18:39+02:00 fedora systemd[5196]: vixana-cell-dev_1462-fold0-vixana_core_v5_7_1k-1794680249.scope: Consumed 2min 9.587s CPU time over 1min 10.306s wall clock time, 1.2G memory peak.
+2026-11-14T20:19:27+02:00 fedora systemd[5196]: vixana-cell-dev_50-fold0-vixana_core_v5_7_5-1794680140.scope: Consumed 7min 18.540s CPU time over 3min 47.158s wall clock time, 773.1M memory peak.
+2026-11-14T20:19:53+02:00 fedora systemd[5196]: vixana-cell-dev_1462-fold0-vixana_core_v5_7_1-1794680325.scope: Consumed 2min 2.866s CPU time over 1min 7.967s wall clock time, 538.9M memory peak.
+2026-11-14T20:21:00+02:00 fedora systemd[5196]: vixana-cell-dev_44965-fold0-vixana_core_v5_7_5-1794680235.scope: Consumed 7min 11.234s CPU time over 3min 44.590s wall clock time, 515.1M memory peak.
+2026-11-14T20:21:06+02:00 fedora systemd[5196]: vixana-cell-dev_1462-fold0-vixana_core_v5_8-1794680398.scope: Consumed 2min 2.645s CPU time over 1min 7.926s wall clock time, 533.5M memory peak.
+2026-11-14T20:23:23+02:00 fedora systemd[5196]: vixana-cell-dev_50-fold0-vixana_core_v5_7_1k-1794680372.scope: Consumed 7min 28.227s CPU time over 3min 51.191s wall clock time, 1.2G memory peak.
+2026-11-14T20:24:13+02:00 fedora systemd[5196]: vixana-cell-dev_300-fold0-vixana_core_v5_7_1k-1794680474.scope: Failed with result 'oom-kill'.
+2026-11-14T20:24:13+02:00 fedora systemd[5196]: vixana-cell-dev_300-fold0-vixana_core_v5_7_1k-1794680474.scope: Consumed 5min 51.897s CPU time over 2min 59.607s wall clock time, 3.5G memory peak.
+2026-11-14T20:25:06+02:00 fedora systemd[5196]: vixana-cell-dev_44965-fold0-vixana_core_v5_7_1-1794680465.scope: Consumed 7min 41.194s CPU time over 4min 808ms wall clock time, 506.3M memory peak.
+2026-11-14T20:25:43+02:00 fedora systemd[5196]: vixana-cell-dev_46927-fold0-vixana_core_v5_8-1794680711.scope: Consumed 54.691s CPU time over 32.051s wall clock time, 681.6M memory peak.
+2026-11-14T20:26:44+02:00 fedora systemd[5196]: vixana-cell-dev_46927-fold0-vixana_core_v5_7_1k-1794680749.scope: Consumed 1min 40.839s CPU time over 54.862s wall clock time, 1.3G memory peak.
+2026-11-14T20:27:13+02:00 fedora systemd[5196]: vixana-cell-dev_1485-fold0-vixana_core_v5_7_1-1794680609.scope: Consumed 7min 7.589s CPU time over 3min 43.753s wall clock time, 764.2M memory peak.
+2026-11-14T20:27:24+02:00 fedora systemd[5196]: vixana-cell-dev_46927-fold0-vixana_core_v5_7_5-1794680810.scope: Consumed 58.171s CPU time over 34.389s wall clock time, 683M memory peak.
+2026-11-14T20:28:05+02:00 fedora systemd[5196]: vixana-cell-dev_46927-fold0-vixana_core_v5_7_1-1794680851.scope: Consumed 57.711s CPU time over 34.100s wall clock time, 694M memory peak.
+2026-11-14T20:29:30+02:00 fedora systemd[5196]: vixana-cell-dev_300-fold0-vixana_core_v5_7_1-1794680661.scope: Consumed 10min 558ms CPU time over 5min 8.894s wall clock time, 1.2G memory peak.
+2026-11-14T20:29:59+02:00 fedora systemd[5196]: vixana-cell-dev_44987-fold0-vixana_core_v5_7_1k-1794680891.scope: Consumed 3min 21.747s CPU time over 1min 48.179s wall clock time, 1.1G memory peak.
+2026-11-14T20:31:03+02:00 fedora systemd[5196]: vixana-cell-dev_1485-fold0-vixana_core_v5_8-1794680840.scope: Consumed 7min 5.720s CPU time over 3min 42.601s wall clock time, 768.3M memory peak.
+2026-11-14T20:31:49+02:00 fedora systemd[5196]: vixana-cell-dev_44987-fold0-vixana_core_v5_7_1-1794681005.scope: Consumed 3min 8.316s CPU time over 1min 43.511s wall clock time, 473.3M memory peak.
+2026-11-14T20:33:31+02:00 fedora systemd[5196]: vixana-cell-dev_44987-fold0-vixana_core_v5_7_5-1794681115.scope: Consumed 2min 55.053s CPU time over 1min 35.644s wall clock time, 473.4M memory peak.
+2026-11-14T20:34:50+02:00 fedora systemd[5196]: vixana-cell-dev_300-fold0-vixana_core_v5_7_5-1794680978.scope: Consumed 10min 2.806s CPU time over 5min 12.009s wall clock time, 1.2G memory peak.
+2026-11-14T20:34:51+02:00 fedora systemd[5196]: vixana-cell-dev_1485-fold0-vixana_core_v5_7_5-1794681069.scope: Consumed 7min 4.654s CPU time over 3min 42.274s wall clock time, 773.8M memory peak.
+2026-11-14T20:35:16+02:00 fedora systemd[5196]: vixana-cell-dev_44987-fold0-vixana_core_v5_8-1794681216.scope: Consumed 3min 2.862s CPU time over 1min 39.794s wall clock time, 494.7M memory peak.
+2026-11-14T20:35:23+02:00 fedora systemd[5196]: vixana-cell-dev_1485-fold0-vixana_core_v5_7_1k-1794681298.scope: Failed with result 'oom-kill'.
+2026-11-14T20:35:23+02:00 fedora systemd[5196]: vixana-cell-dev_1485-fold0-vixana_core_v5_7_1k-1794681298.scope: Consumed 47.478s CPU time over 25.313s wall clock time, 3.5G memory peak.
+2026-11-14T20:39:07+02:00 fedora systemd[5196]: vixana-cell-dev_46955-fold0-vixana_core_v5_7_1k-1794681330.scope: Consumed 6min 53.347s CPU time over 3min 36.864s wall clock time, 1.8G memory peak.
+2026-11-14T20:39:32+02:00 fedora systemd[5196]: vixana-cell-dev_16-fold0-vixana_core_v5_7_1-1794681323.scope: Consumed 8min 3.967s CPU time over 4min 9.725s wall clock time, 1G memory peak.
+2026-11-14T20:40:13+02:00 fedora systemd[5196]: vixana-cell-dev_300-fold0-vixana_core_v5_8-1794681298.scope: Consumed 10min 13.281s CPU time over 5min 15.283s wall clock time, 1.2G memory peak.
+2026-11-14T20:41:16+02:00 fedora systemd[5196]: vixana-cell-dev_469-fold0-vixana_core_v5_7_1k-1794681619.scope: Consumed 1min 46.221s CPU time over 56.764s wall clock time, 1.2G memory peak.
+2026-11-14T20:42:03+02:00 fedora systemd[5196]: vixana-cell-dev_46955-fold0-vixana_core_v5_7_5-1794681553.scope: Consumed 5min 31.471s CPU time over 2min 49.798s wall clock time, 667.4M memory peak.
+2026-11-14T20:42:16+02:00 fedora systemd[5196]: vixana-cell-dev_469-fold0-vixana_core_v5_7_5-1794681681.scope: Consumed 1min 39.321s CPU time over 54.480s wall clock time, 639.7M memory peak.
+2026-11-14T20:43:10+02:00 fedora systemd[5196]: vixana-cell-dev_469-fold0-vixana_core_v5_7_1-1794681741.scope: Consumed 1min 28.519s CPU time over 48.906s wall clock time, 635.5M memory peak.
+2026-11-14T20:43:46+02:00 fedora systemd[5196]: vixana-cell-dev_16-fold0-vixana_core_v5_8-1794681578.scope: Consumed 8min 1.998s CPU time over 4min 7.855s wall clock time, 1G memory peak.
+2026-11-14T20:44:10+02:00 fedora systemd[5196]: vixana-cell-dev_469-fold0-vixana_core_v5_8-1794681795.scope: Consumed 1min 40.173s CPU time over 55.108s wall clock time, 652.9M memory peak.
+2026-11-14T20:44:58+02:00 fedora systemd[5196]: vixana-cell-dev_46955-fold0-vixana_core_v5_7_1-1794681728.scope: Consumed 5min 30.958s CPU time over 2min 49.414s wall clock time, 665.3M memory peak.
+2026-11-14T20:47:47+02:00 fedora systemd[5196]: vixana-cell-dev_16-fold0-vixana_core_v5_7_1k-1794681831.scope: Consumed 7min 40.387s CPU time over 3min 55.685s wall clock time, 2.1G memory peak.
+2026-11-14T20:47:54+02:00 fedora systemd[5196]: vixana-cell-dev_46955-fold0-vixana_core_v5_8-1794681904.scope: Consumed 5min 32.894s CPU time over 2min 50.461s wall clock time, 667.7M memory peak.
+2026-11-14T20:48:04+02:00 fedora systemd[5196]: vixana-cell-dev_46960-fold0-vixana_core_v5_7_5-1794681856.scope: Consumed 7min 17.920s CPU time over 3min 48.301s wall clock time, 846.3M memory peak.
+2026-11-14T20:51:53+02:00 fedora systemd[5196]: vixana-cell-dev_46960-fold0-vixana_core_v5_8-1794682090.scope: Consumed 7min 7.942s CPU time over 3min 42.813s wall clock time, 742.7M memory peak.
+2026-11-14T20:51:56+02:00 fedora systemd[5196]: vixana-cell-dev_44976-fold0-vixana_core_v5_7_5-1794682080.scope: Consumed 7min 42.400s CPU time over 3min 55.740s wall clock time, 1.5G memory peak.
+2026-11-14T20:52:00+02:00 fedora systemd[5196]: vixana-cell-dev_16-fold0-vixana_core_v5_7_5-1794682073.scope: Consumed 8min 1.529s CPU time over 4min 7.351s wall clock time, 1G memory peak.
+2026-11-14T20:52:19+02:00 fedora systemd[5196]: vixana-cell-dev_46960-fold0-vixana_core_v5_7_1k-1794682318.scope: Failed with result 'oom-kill'.
+2026-11-14T20:52:19+02:00 fedora systemd[5196]: vixana-cell-dev_46960-fold0-vixana_core_v5_7_1k-1794682318.scope: Consumed 40.019s CPU time over 21.538s wall clock time, 3.5G memory peak.
+2026-11-14T20:53:59+02:00 fedora systemd[5196]: vixana-cell-dev_54-fold0-vixana_core_v5_7_1k-1794682326.scope: Consumed 3min 37.691s CPU time over 1min 53.376s wall clock time, 1.3G memory peak.
+2026-11-14T20:55:54+02:00 fedora systemd[5196]: vixana-cell-dev_54-fold0-vixana_core_v5_8-1794682444.scope: Consumed 3min 27.396s CPU time over 1min 49.427s wall clock time, 720.3M memory peak.
+2026-11-14T20:55:59+02:00 fedora systemd[5196]: vixana-cell-dev_44976-fold0-vixana_core_v5_7_1-1794682322.scope: Consumed 7min 42.309s CPU time over 3min 57.674s wall clock time, 1.6G memory peak.
+2026-11-14T20:56:14+02:00 fedora systemd[5196]: vixana-cell-dev_46960-fold0-vixana_core_v5_7_1-1794682346.scope: Consumed 7min 17.257s CPU time over 3min 47.839s wall clock time, 832.1M memory peak.
+2026-11-14T20:57:40+02:00 fedora systemd[5196]: vixana-cell-dev_54-fold0-vixana_core_v5_7_1-1794682559.scope: Consumed 3min 12.283s CPU time over 1min 41.534s wall clock time, 678.3M memory peak.
+2026-11-14T20:59:36+02:00 fedora systemd[5196]: vixana-cell-dev_54-fold0-vixana_core_v5_7_5-1794682666.scope: Consumed 3min 28.172s CPU time over 1min 49.929s wall clock time, 706.5M memory peak.
+2026-11-14T21:00:23+02:00 fedora systemd[5196]: vixana-cell-dev_44976-fold0-vixana_core_v5_8-1794682565.scope: Consumed 8min 25.858s CPU time over 4min 17.582s wall clock time, 1.6G memory peak.
+2026-11-14T21:00:45+02:00 fedora systemd[5196]: vixana-cell-dev_40499-fold0-vixana_core_v5_8-1794682579.scope: Consumed 8min 39.354s CPU time over 4min 26.525s wall clock time, 1.9G memory peak.
+2026-11-14T21:01:02+02:00 fedora systemd[5196]: vixana-cell-dev_1049-fold0-vixana_core_v5_7_1k-1794682781.scope: Consumed 2min 35.444s CPU time over 1min 21.698s wall clock time, 1.7G memory peak.
+2026-11-14T21:02:03+02:00 fedora systemd[5196]: vixana-cell-dev_1049-fold0-vixana_core_v5_7_1-1794682868.scope: Consumed 1min 39.143s CPU time over 54.636s wall clock time, 1.2G memory peak.
+2026-11-14T21:03:03+02:00 fedora systemd[5196]: vixana-cell-dev_1049-fold0-vixana_core_v5_8-1794682928.scope: Consumed 1min 38.603s CPU time over 54.263s wall clock time, 1.1G memory peak.
+2026-11-14T21:04:17+02:00 fedora systemd[5196]: vixana-cell-dev_1049-fold0-vixana_core_v5_7_5-1794682988.scope: Consumed 2min 7.705s CPU time over 1min 8.870s wall clock time, 1.2G memory peak.
+2026-11-14T21:05:08+02:00 fedora systemd[5196]: vixana-cell-dev_40499-fold0-vixana_core_v5_7_1-1794682851.scope: Consumed 8min 23.877s CPU time over 4min 17.355s wall clock time, 1.8G memory peak.
+2026-11-14T21:05:13+02:00 fedora systemd[5196]: vixana-cell-dev_44976-fold0-vixana_core_v5_7_1k-1794682829.scope: Consumed 9min 19.027s CPU time over 4min 43.925s wall clock time, 1.8G memory peak.
+2026-11-14T21:05:26+02:00 fedora systemd[5196]: vixana-cell-dev_40499-fold0-vixana_core_v5_7_1k-1794683114.scope: Failed with result 'oom-kill'.
+2026-11-14T21:05:26+02:00 fedora systemd[5196]: vixana-cell-dev_40499-fold0-vixana_core_v5_7_1k-1794683114.scope: Consumed 21.950s CPU time over 11.982s wall clock time, 3.5G memory peak.
+2026-11-14T21:05:26+02:00 fedora systemd[5196]: vixana-cell-dev_44994-fold0-vixana_core_v5_7_5-1794683062.scope: Consumed 1min 53.536s CPU time over 1min 3.384s wall clock time, 481.7M memory peak.
+2026-11-14T21:06:36+02:00 fedora systemd[5196]: vixana-cell-dev_44994-fold0-vixana_core_v5_8-1794683131.scope: Consumed 1min 58.427s CPU time over 1min 5.073s wall clock time, 492.3M memory peak.
+2026-11-14T21:07:45+02:00 fedora systemd[5196]: vixana-cell-dev_44994-fold0-vixana_core_v5_7_1-1794683201.scope: Consumed 1min 54.370s CPU time over 1min 3.675s wall clock time, 476.6M memory peak.
+2026-11-14T21:09:04+02:00 fedora systemd[5196]: vixana-cell-dev_44994-fold0-vixana_core_v5_7_1k-1794683270.scope: Consumed 2min 16.621s CPU time over 1min 13.585s wall clock time, 1.1G memory peak.
+2026-11-14T21:09:49+02:00 fedora systemd[5196]: vixana-cell-dev_44962-fold0-vixana_core_v5_7_1k-1794683349.scope: Consumed 1min 11.469s CPU time over 40.366s wall clock time, 1.1G memory peak.
+2026-11-14T21:09:55+02:00 fedora systemd[5196]: vixana-cell-dev_40499-fold0-vixana_core_v5_7_5-1794683131.scope: Consumed 8min 34.525s CPU time over 4min 24.033s wall clock time, 1.8G memory peak.
+2026-11-14T21:09:57+02:00 fedora systemd[5196]: vixana-cell-dev_1590-fold0-vixana_core_v5_8-1794683118.scope: Consumed 9min 2.502s CPU time over 4min 38.392s wall clock time, 1G memory peak.
+2026-11-14T21:10:25+02:00 fedora systemd[5196]: vixana-cell-dev_44962-fold0-vixana_core_v5_7_5-1794683394.scope: Consumed 49.767s CPU time over 30.148s wall clock time, 616.4M memory peak.
+2026-11-14T21:10:49+02:00 fedora systemd[5196]: vixana-cell-dev_6332-fold0-vixana_core_v5_7_5-1794683400.scope: Consumed 1min 24.281s CPU time over 48.998s wall clock time, 789.4M memory peak.
+2026-11-14T21:11:00+02:00 fedora systemd[5196]: vixana-cell-dev_44962-fold0-vixana_core_v5_8-1794683430.scope: Consumed 51.851s CPU time over 30.654s wall clock time, 625.4M memory peak.
+2026-11-14T21:11:36+02:00 fedora systemd[5196]: vixana-cell-dev_44962-fold0-vixana_core_v5_7_1-1794683466.scope: Consumed 50.252s CPU time over 30.642s wall clock time, 643.2M memory peak.
+2026-11-14T21:11:48+02:00 fedora systemd[5196]: vixana-cell-dev_6332-fold0-vixana_core_v5_7_1k-1794683455.scope: Consumed 1min 36.366s CPU time over 52.975s wall clock time, 1.5G memory peak.
+2026-11-14T21:12:29+02:00 fedora systemd[5196]: vixana-cell-dev_6332-fold0-vixana_core_v5_8-1794683512.scope: Consumed 1min 3.319s CPU time over 36.774s wall clock time, 769.8M memory peak.
+2026-11-14T21:13:10+02:00 fedora systemd[5196]: vixana-cell-dev_6332-fold0-vixana_core_v5_7_1-1794683554.scope: Consumed 1min 2.112s CPU time over 36.335s wall clock time, 715.2M memory peak.
+2026-11-14T21:14:33+02:00 fedora systemd[5196]: vixana-cell-dev_1590-fold0-vixana_core_v5_7_5-1794683402.scope: Consumed 8min 47.918s CPU time over 4min 31.088s wall clock time, 929.7M memory peak.
+2026-11-14T21:16:16+02:00 fedora systemd[5196]: vixana-cell-dev_1053-fold0-vixana_core_v5_7_1k-1794683595.scope: Consumed 5min 52.585s CPU time over 3min 305ms wall clock time, 2.9G memory peak.
+2026-11-14T21:18:06+02:00 fedora systemd[5196]: vixana-cell-dev_1053-fold0-vixana_core_v5_8-1794683780.scope: Consumed 3min 21.244s CPU time over 1min 45.216s wall clock time, 1.5G memory peak.
+2026-11-14T21:19:09+02:00 fedora systemd[5196]: vixana-cell-dev_1590-fold0-vixana_core_v5_7_1-1794683679.scope: Consumed 8min 47.631s CPU time over 4min 30.490s wall clock time, 1G memory peak.
+2026-11-14T21:19:56+02:00 fedora systemd[5196]: vixana-cell-dev_1053-fold0-vixana_core_v5_7_1-1794683891.scope: Consumed 3min 22.526s CPU time over 1min 45.942s wall clock time, 1.6G memory peak.
+2026-11-14T21:21:48+02:00 fedora systemd[5196]: vixana-cell-dev_1053-fold0-vixana_core_v5_7_5-1794684002.scope: Consumed 3min 23.907s CPU time over 1min 46.794s wall clock time, 1.6G memory peak.
+2026-11-14T21:22:44+02:00 fedora systemd[5196]: vixana-cell-dev_44970-fold0-vixana_core_v5_7_1-1794684114.scope: Consumed 1min 22.557s CPU time over 49.977s wall clock time, 449.9M memory peak.
+2026-11-14T21:23:37+02:00 fedora systemd[5196]: vixana-cell-dev_44970-fold0-vixana_core_v5_7_5-1794684169.scope: Consumed 1min 20.690s CPU time over 48.214s wall clock time, 450.5M memory peak.
+2026-11-14T21:24:38+02:00 fedora systemd[5196]: vixana-cell-dev_44970-fold0-vixana_core_v5_7_1k-1794684222.scope: Consumed 1min 39.932s CPU time over 56.417s wall clock time, 1.1G memory peak.
+2026-11-14T21:24:43+02:00 fedora systemd[5196]: vixana-cell-dev_1590-fold0-vixana_core_v5_7_1k-1794683955.scope: Consumed 10min 43.071s CPU time over 5min 28.589s wall clock time, 2G memory peak.
+2026-11-14T21:25:36+02:00 fedora systemd[5196]: vixana-cell-dev_44970-fold0-vixana_core_v5_8-1794684283.scope: Consumed 1min 29.015s CPU time over 53.055s wall clock time, 454.7M memory peak.
+2026-11-14T21:26:25+02:00 fedora systemd[5196]: vixana-cell-dev_46924-fold0-vixana_core_v5_7_5-1794684288.scope: Consumed 3min 4.314s CPU time over 1min 36.651s wall clock time, 1.3G memory peak.
+2026-11-14T21:28:07+02:00 fedora systemd[5196]: vixana-cell-dev_46924-fold0-vixana_core_v5_7_1-1794684389.scope: Consumed 3min 6.251s CPU time over 1min 37.699s wall clock time, 1.2G memory peak.
+2026-11-14T21:29:47+02:00 fedora systemd[5196]: vixana-cell-dev_12-fold0-vixana_core_v5_7_5-1794684341.scope: Consumed 7min 57.882s CPU time over 4min 6.044s wall clock time, 2.2G memory peak.
+2026-11-14T21:30:50+02:00 fedora systemd[5196]: vixana-cell-dev_46924-fold0-vixana_core_v5_7_1k-1794684492.scope: Consumed 5min 8.830s CPU time over 2min 38.395s wall clock time, 2.4G memory peak.
+2026-11-14T21:32:32+02:00 fedora systemd[5196]: vixana-cell-dev_46924-fold0-vixana_core_v5_8-1794684655.scope: Consumed 3min 4.542s CPU time over 1min 36.714s wall clock time, 1.3G memory peak.
+2026-11-14T21:33:53+02:00 fedora systemd[5196]: vixana-cell-dev_12-fold0-vixana_core_v5_8-1794684592.scope: Consumed 7min 48.706s CPU time over 4min 1.139s wall clock time, 2.2G memory peak.
+2026-11-14T21:34:13+02:00 fedora systemd[5196]: vixana-cell-dev_12-fold0-vixana_core_v5_7_1k-1794684838.scope: Failed with result 'oom-kill'.
+2026-11-14T21:34:13+02:00 fedora systemd[5196]: vixana-cell-dev_12-fold0-vixana_core_v5_7_1k-1794684838.scope: Consumed 27.162s CPU time over 14.536s wall clock time, 3.5G memory peak.
+2026-11-14T21:35:47+02:00 fedora systemd[5196]: vixana-cell-dev_44-fold0-vixana_core_v5_8-1794684757.scope: Consumed 6min 4.878s CPU time over 3min 9.664s wall clock time, 1.5G memory peak.
+2026-11-14T21:38:20+02:00 fedora systemd[5196]: vixana-cell-dev_12-fold0-vixana_core_v5_7_1-1794684858.scope: Consumed 7min 51.084s CPU time over 4min 2.594s wall clock time, 2.2G memory peak.
+2026-11-14T21:39:04+02:00 fedora systemd[5196]: vixana-cell-dev_44-fold0-vixana_core_v5_7_5-1794684951.scope: Consumed 6min 7.964s CPU time over 3min 12.952s wall clock time, 1.5G memory peak.
+2026-11-14T21:41:36+02:00 fedora systemd[5196]: vixana-cell-dev_40984-fold0-vixana_core_v5_7_1k-1794685106.scope: Consumed 6min 11.349s CPU time over 3min 10.184s wall clock time, 1.5G memory peak.
+2026-11-14T21:42:25+02:00 fedora systemd[5196]: vixana-cell-dev_44-fold0-vixana_core_v5_7_1-1794685149.scope: Consumed 6min 14.326s CPU time over 3min 15.323s wall clock time, 1.5G memory peak.
+2026-11-14T21:44:46+02:00 fedora systemd[5196]: vixana-cell-dev_40984-fold0-vixana_core_v5_7_5-1794685301.scope: Consumed 5min 58.953s CPU time over 3min 4.929s wall clock time, 812.6M memory peak.
+2026-11-14T21:46:34+02:00 fedora systemd[5196]: vixana-cell-dev_44-fold0-vixana_core_v5_7_1k-1794685349.scope: Consumed 8min 1.547s CPU time over 4min 4.617s wall clock time, 2.7G memory peak.
+2026-11-14T21:47:58+02:00 fedora systemd[5196]: vixana-cell-dev_40984-fold0-vixana_core_v5_7_1-1794685491.scope: Consumed 6min 1.684s CPU time over 3min 6.378s wall clock time, 815.8M memory peak.
+2026-11-14T21:50:17+02:00 fedora systemd[5196]: vixana-cell-dev_32-fold0-vixana_core_v5_7_1-1794685599.scope: Consumed 7min 5.769s CPU time over 3min 38.090s wall clock time, 1.3G memory peak.
+2026-11-14T21:51:08+02:00 fedora systemd[5196]: vixana-cell-dev_40984-fold0-vixana_core_v5_8-1794685682.scope: Consumed 6min 1.434s CPU time over 3min 6.017s wall clock time, 831.8M memory peak.
+2026-11-14T21:52:59+02:00 fedora systemd[5196]: vixana-cell-dev_46919-fold0-vixana_core_v5_7_1-1794685874.scope: Consumed 3min 19.644s CPU time over 1min 45.078s wall clock time, 1.1G memory peak.
+2026-11-14T21:54:30+02:00 fedora systemd[5196]: vixana-cell-dev_32-fold0-vixana_core_v5_7_1k-1794685822.scope: Consumed 8min 8.309s CPU time over 4min 8.503s wall clock time, 2.6G memory peak.
+2026-11-14T21:56:51+02:00 fedora systemd[5196]: vixana-cell-dev_46919-fold0-vixana_core_v5_7_1k-1794685983.scope: Consumed 7min 13.141s CPU time over 3min 47.891s wall clock time, 2.2G memory peak.
+2026-11-14T21:58:13+02:00 fedora systemd[5196]: vixana-cell-dev_32-fold0-vixana_core_v5_8-1794686075.scope: Consumed 7min 5.839s CPU time over 3min 37.988s wall clock time, 1.3G memory peak.
+2026-11-14T21:58:37+02:00 fedora systemd[5196]: vixana-cell-dev_46919-fold0-vixana_core_v5_7_5-1794686216.scope: Consumed 3min 10.823s CPU time over 1min 40.391s wall clock time, 1.1G memory peak.
+2026-11-14T22:00:23+02:00 fedora systemd[5196]: vixana-cell-dev_46919-fold0-vixana_core_v5_8-1794686322.scope: Consumed 3min 12.137s CPU time over 1min 41.056s wall clock time, 1.1G memory peak.
+2026-11-14T22:02:00+02:00 fedora systemd[5196]: vixana-cell-dev_32-fold0-vixana_core_v5_7_5-1794686298.scope: Consumed 7min 12.840s CPU time over 3min 41.201s wall clock time, 1.2G memory peak.

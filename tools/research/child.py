@@ -16,6 +16,9 @@ from pathlib import Path
 
 def main() -> int:
     system, bundle_path, out_path = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    import os
+    # cpu_screen_v1 correction: the main process's pid, so a cgroup OOM victim is told apart from a lane worker
+    out_path.with_name("child_pid.txt").write_text(str(os.getpid()))
     with bundle_path.open("rb") as fh:
         bundle = pickle.load(fh)  # written by the parent in this run directory
     if "eval_targets" in bundle:

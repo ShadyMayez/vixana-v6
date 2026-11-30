@@ -1,0 +1,31 @@
+# Vixana accounts on Supabase: Supabase Auth (Google) for the website, one Edge Function (accounts) for the command
+# line's one-time codes and signed account tokens, and two tables (supabase/migrations).
+project_id = "vixana-accounts"
+
+[functions.accounts]
+# the command line calls it without a Supabase key; the function checks every token itself
+verify_jwt = false
+
+[auth]
+# where people land after signing in, and every page allowed to receive a sign-in
+site_url = "https://shadymayez.github.io/vixana-website/account.html"
+additional_redirect_urls = [
+  "https://shadymayez.github.io/vixana-website/**",
+  "https://vixana.is-a.dev/**",
+  "http://127.0.0.1:4321/**",
+  "http://localhost:4321/**",
+]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+# Google only: no email-and-password accounts
+enabled = false
+
+[auth.external.google]
+enabled = true
+# the "Vixana server" Web client in Google Cloud project vixana-514808 (its redirect URIs include
+# https://<project>.supabase.co/auth/v1/callback); both come from the environment when pushing the config
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+skip_nonce_check = false

@@ -1,0 +1,21 @@
+# TLS is done by the proxy in front (Coolify's Traefik); this serves plain HTTP inside the container.
+:80 {
+	root * /srv
+	encode zstd gzip
+	file_server
+
+	# the install scripts are meant to be piped to a shell or read in the browser
+	@scripts path /install.sh /install.ps1
+	header @scripts Content-Type "text/plain; charset=utf-8"
+	header @scripts Cache-Control "no-cache"
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=604800"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}

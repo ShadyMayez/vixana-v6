@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from typing import Mapping
 
@@ -132,7 +132,7 @@ def load_operational_paths(
     container_obsidian = env.get("VIXANA_CONTAINER_OBSIDIAN_DIR") or _required_string(
         container_paths, "obsidian_vault", "container_paths"
     )
-    container_path = Path(container_obsidian)
+    container_path = PurePosixPath(container_obsidian)  # a path inside a Linux container, on any host
     if not container_path.is_absolute() or ".." in container_path.parts:
         raise OperationalPathError("container Obsidian path must be absolute and cannot contain '..'")
 

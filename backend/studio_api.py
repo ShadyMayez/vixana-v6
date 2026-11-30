@@ -193,15 +193,17 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
             "stage": (state or {}).get("stage", status),
             "architecture": (state or {}).get("architecture_mode") or (core.get("architecture") if core else ""),
             "system": (core or {}).get("system") or (state or {}).get("pipeline_config", {}).get("model", ""),
-            "target": (state or {}).get("target_col", ""),
-            "dataset": Path(str((state or {}).get("source_csv_path") or "")).name,
+            "target": (state or {}).get("target_col") or (core or {}).get("target_col", ""),
+            "dataset": Path(str((state or {}).get("source_csv_path") or "")).name or (core or {}).get("dataset", ""),
             "task_type": core.get("task_type") if core else (state or {}).get("task_type_override", ""),
             "metric": core.get("metric_id") if core else (state or {}).get("primary_metric_name", ""),
             "score": (core.get("oof_metrics") or {}).get(core.get("metric_id"), core.get("ensemble_selection_score")) if core else (
                 (state or {}).get("best_score") if status == "completed" else None),
-            "budget_minutes": (state or {}).get("requested_max_minutes"),
+            "budget_minutes": (state or {}).get("requested_max_minutes") or (
+                round(core["budget_seconds"] / 60, 2) if (core or {}).get("budget_seconds") else None),
             "started_at": started,
-            "elapsed_seconds": int(time.time() - started) if started and status == "running" else (state or {}).get("elapsed_seconds"),
+            "elapsed_seconds": int(time.time() - started) if started and status == "running" else (
+                (state or {}).get("elapsed_seconds") or (core or {}).get("fit_seconds")),
             "error": (state or {}).get("error"),
             "live": state is not None,
         }
@@ -231,7 +233,9 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         files = list_files(run_dir) if run_dir.exists() else []
         return {
             **summary(run_id, state),
-            "messages": list((state or {}).get("agent_messages", []))[-200:],
+            # after a restart a finished run is only on disk: its log is in run_logs.json
+            "messages": list((state or {}).get("agent_messages")
+                             or _read_json(run_dir / "run_logs.json").get("agent_messages", []))[-200:],
             "core_v5_7": core,
             "metrics": (state or {}).get("metrics") or (core or {}).get("oof_metrics", {}),
             "architecture_contract": (state or {}).get("architecture_contract"),
@@ -254,10 +258,50 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         (run_dir / JOB_LABEL_FILE).write_text(json.dumps({"name": name}), encoding="utf-8")
         return {"run_id": run_id, "name": name}
 
+    installs: dict[str, dict[str, Any]] = {}  # system -> {"state": installing|failed|done, "log": [...]}
+
     @router.get("/systems")
     def list_systems() -> dict[str, Any]:
         from .automl.comparison.run import available_systems
-        return {"systems": available_systems()}
+        systems = available_systems()
+        for s in systems:
+            job = installs.get(s["system"])
+            if job:
+                s["install"] = {"state": job["state"], "log": job["log"][-6:]}
+        return {"systems": systems}
+
+    @router.post("/systems/{name}/install")
+    def install_system(name: str) -> dict[str, Any]:
+        """Install a comparison system in its own environment (install.py), in the background; poll /systems."""
+        import threading
+        from .automl.comparison.install import SPECS, install, missing_requirement
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        need = missing_requirement(name)
+        if need:
+            raise HTTPException(status_code=409, detail=need)
+        if installs.get(name, {}).get("state") == "installing":
+            return {"state": "installing"}
+        job = installs[name] = {"state": "installing", "log": []}
+
+        def work() -> None:
+            try:
+                install(name, say=lambda m: job["log"].append(str(m)))
+                job["state"] = "done"
+            except Exception as exc:  # noqa: BLE001 - shown to the user as is
+                job["log"].append(f"{type(exc).__name__}: {exc}")
+                job["state"] = "failed"
+
+        threading.Thread(target=work, daemon=True, name=f"install-{name}").start()
+        return {"state": "installing"}
+
+    @router.delete("/systems/{name}")
+    def remove_system(name: str) -> dict[str, Any]:
+        from .automl.comparison.install import SPECS, remove
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        installs.pop(name, None)
+        return {"removed": remove(name)}
 
     @router.get("/engines")
     def list_engines(refresh: bool = False) -> dict[str, Any]:

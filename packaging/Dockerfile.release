@@ -1,0 +1,26 @@
+# Vixana release image: only the compiled binary from packaging/build_release.sh. No repository, no .py files.
+#
+# The build context is the release folder, never the repository:
+#   docker build -f packaging/Dockerfile.release -t vixana:release dist/release
+#   python3 packaging/check_release.py --image vixana:release
+#   docker run --rm -v "$PWD:/data" vixana:release fit train.csv -t target --time 10m
+#
+# The binary links against the build machine's glibc: build it on a system no newer than this base image
+# (Debian 12, glibc 2.36), for example inside a python:3.12-slim-bookworm container.
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgomp1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 vixana
+
+# Standalone build: the folder's contents; one-file build: the single binary. Both land at /opt/vixana/vixana.
+COPY vixana /opt/vixana/
+
+ENV VIXANA_RELEASE=1 \
+    PATH=/opt/vixana:$PATH
+
+USER vixana
+WORKDIR /data
+ENTRYPOINT ["vixana"]
+CMD ["--help"]

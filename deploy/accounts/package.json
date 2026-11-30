@@ -1,0 +1,10 @@
+{
+  "name": "vixana-accounts",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Vixana accounts: sign in on the website (Supabase Auth, Google) and link the command line to that account (a Supabase Edge Function)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/flow.test.mjs"
+  }
+}

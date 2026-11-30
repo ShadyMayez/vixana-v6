@@ -14,7 +14,7 @@ export function Models({ deployments = false }: { deployments?: boolean }) {
   return (
     <>
       <PageHead
-        title={deployments ? "Deployments" : "Models"}
+        title={deployments ? "Predictions" : "Models"}
         subtitle={deployments
           ? "Score new data with a registered model. Predictions run locally and are saved as CSV."
           : "Registered models from finished AutoML jobs, with their versions and metrics."}

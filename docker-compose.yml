@@ -1,0 +1,37 @@
+# Vixana server with Google sign-in.
+#   cp deploy/server/.env.example deploy/server/.env   # fill in the Google client and allowed accounts
+#   docker compose up -d --build                        # http://localhost:8765
+#   docker compose --profile https up -d --build        # plus Caddy with automatic HTTPS for VIXANA_DOMAIN
+services:
+  vixana:
+    build:
+      context: .
+      dockerfile: deploy/server/Dockerfile
+    image: vixana-server:6.0.0
+    env_file: deploy/server/.env
+    environment:
+      VIXANA_PUBLIC_URL: ${VIXANA_PUBLIC_URL:-http://localhost:8765}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - vixana-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2.10-alpine
+    depends_on: [vixana]
+    env_file: deploy/server/.env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/server/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  vixana-data:
+  caddy-data:

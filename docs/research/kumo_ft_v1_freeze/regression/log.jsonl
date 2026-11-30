@@ -1,0 +1,2 @@
+{"event": "data", "train_tables": 91, "val_tables": 13, "skipped_ecoc": [], "val_8k": 4, "seconds": 1.6, "pool_sha256": "3f6e49e60aaabc170551d060fcf64b640c30bd9d6a906a8edb190828b8a5f96c", "t": 1794959825.4}
+{"event": "baseline", "ctx1000": {"tables": 8, "mean": 0.3059226892796698}, "ctx4000": {"tables": 4, "mean": 0.3204684913988636}, "ctx8000": {"tables": 4, "mean": 0.31545761942449324}, "t": 1794959881.8}

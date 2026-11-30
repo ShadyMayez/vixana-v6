@@ -47,19 +47,35 @@ SYSTEM_ORDER = (VIXANA, *COMPARATORS)
 LABELS = {VIXANA: "Vixana Core V5.7.1", "g_final": "Vixana G-final", **{k: v["label"] for k, v in COMPARATORS.items()}}
 
 
+def venv_roots() -> list[Path]:
+    """Where comparison environments are looked for, in order: VIXANA_COMPARATOR_VENVS, the user's Vixana folder
+    (installed on demand, install.py), then a checkout's research environments (artifacts/venvs)."""
+    from .install import compare_root
+
+    if os.environ.get("VIXANA_COMPARATOR_VENVS"):
+        return [Path(os.environ["VIXANA_COMPARATOR_VENVS"])]
+    return [compare_root(), REPO_ROOT / "artifacts" / "venvs"]
+
+
 def venv_root() -> Path:
-    return Path(os.environ.get("VIXANA_COMPARATOR_VENVS") or REPO_ROOT / "artifacts" / "venvs")
+    return venv_roots()[0]
 
 
 def interpreter(system: str) -> Path:
-    return venv_root() / COMPARATORS[system]["venv"] / "bin" / "python"
+    from .install import python_in
+
+    paths = [python_in(root / COMPARATORS[system]["venv"]) for root in venv_roots()]
+    return next((p for p in paths if p.is_file()), paths[0])
 
 
 def available_systems() -> list[dict[str, Any]]:
+    from .install import SPECS, missing_requirement
+
     out = [{"system": VIXANA, "label": LABELS[VIXANA], "installed": True, "license": "Vixana", "vixana": True}]
     for name, info in COMPARATORS.items():
         out.append({"system": name, "label": info["label"], "installed": interpreter(name).is_file(),
-                    "license": info["license"], "vixana": False})
+                    "license": info["license"], "vixana": False, "size_gb": SPECS.get(name, {}).get("size_gb"),
+                    "needs": missing_requirement(name)})
     return out
 
 
@@ -130,6 +146,13 @@ def _rank(results: list[SystemResult], metric_id: str) -> None:
         r.rank = i
 
 
+def _kill_tree(proc: subprocess.Popen) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        os.killpg(proc.pid, signal.SIGKILL)
+
+
 def _run_child(system: str, bundle: dict[str, Any], work: Path, threads: int, wall: float,
                should_stop: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     work.mkdir(parents=True, exist_ok=True)
@@ -137,7 +160,10 @@ def _run_child(system: str, bundle: dict[str, Any], work: Path, threads: int, wa
     with bundle_path.open("wb") as fh:
         pickle.dump(bundle, fh, protocol=pickle.HIGHEST_PROTOCOL)
     out_path.unlink(missing_ok=True)
-    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT), "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": str(threads),
+    path = str(REPO_ROOT)
+    if os.name == "nt":  # the child imports `resource`: Windows gets backend/compat/windows' stand-in
+        path += os.pathsep + str(REPO_ROOT / "backend" / "compat" / "windows")
+    env = {**os.environ, "PYTHONPATH": path, "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": str(threads),
            "OPENBLAS_NUM_THREADS": str(threads), "MKL_NUM_THREADS": str(threads)}
     cmd = [str(interpreter(system)), "-m", "backend.automl.comparison.child", system, str(bundle_path), str(out_path)]
     with (work / "child.log").open("wb") as log:
@@ -147,7 +173,7 @@ def _run_child(system: str, bundle: dict[str, Any], work: Path, threads: int, wa
         while proc.poll() is None:
             stopped = should_stop()
             if stopped or time.monotonic() > deadline:
-                os.killpg(proc.pid, signal.SIGKILL)  # the system and anything it started (H2O's JVM)
+                _kill_tree(proc)  # the system and anything it started (H2O's JVM)
                 proc.wait()
                 bundle_path.unlink(missing_ok=True)
                 if stopped:
@@ -171,6 +197,7 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
 
     say = progress or (lambda _m: None)
     stop = should_stop or (lambda: False)
+    run_dir = Path(run_dir).resolve()  # the children run in their own folders; a relative path would not reach them
     df = df[df[target_col].notna()].reset_index(drop=True)
     task_type = infer_task_type(df[target_col], task_hint)
     metric_id = METRIC_BY_TASK[task_type]

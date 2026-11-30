@@ -1,0 +1,1727 @@
+{
+ "schema": "vixana.research.portfolio/1",
+ "space_seed": 20261030,
+ "size": 12,
+ "datasets": [
+  6,
+  11,
+  12,
+  16,
+  32,
+  38,
+  44,
+  50,
+  54,
+  300,
+  458,
+  469,
+  1049,
+  1053,
+  1063,
+  1462,
+  1468,
+  1485,
+  1487,
+  1590,
+  4534,
+  6332,
+  23381,
+  40499,
+  40966,
+  40982,
+  40984,
+  40994,
+  44958,
+  44962,
+  44963,
+  44965,
+  44966,
+  44970,
+  44971,
+  44973,
+  44975,
+  44976,
+  44983,
+  44987,
+  44990,
+  44994,
+  45402,
+  46911,
+  46919,
+  46924,
+  46927,
+  46928,
+  46932,
+  46935,
+  46939,
+  46947,
+  46950,
+  46955,
+  46956,
+  46960,
+  46962,
+  46963
+ ],
+ "items": {
+  "lightgbm#p00": {
+   "name": "lightgbm#p00",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.029244038621478757,
+    "num_leaves": 67,
+    "min_child_samples": 4,
+    "colsample_bytree": 0.6848351337840668,
+    "subsample": 0.9896975163889926,
+    "reg_lambda": 0.010228911906308044,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p01": {
+   "name": "lightgbm#p01",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.0451109991089108,
+    "num_leaves": 15,
+    "min_child_samples": 7,
+    "colsample_bytree": 0.45032466290919115,
+    "subsample": 0.5477764182558338,
+    "reg_lambda": 0.0012307088808341886,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p02": {
+   "name": "lightgbm#p02",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.058539920655683586,
+    "num_leaves": 17,
+    "min_child_samples": 9,
+    "colsample_bytree": 0.856016765242101,
+    "subsample": 0.5531045542683679,
+    "reg_lambda": 0.0014832834020405711,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p03": {
+   "name": "lightgbm#p03",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.024717935964918406,
+    "num_leaves": 95,
+    "min_child_samples": 65,
+    "colsample_bytree": 0.9931502238342564,
+    "subsample": 0.760990054329576,
+    "reg_lambda": 0.015673705265937175,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p04": {
+   "name": "lightgbm#p04",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.01941723478199311,
+    "num_leaves": 202,
+    "min_child_samples": 2,
+    "colsample_bytree": 0.7145814617796051,
+    "subsample": 0.8107787258162797,
+    "reg_lambda": 5.82596903620076,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p05": {
+   "name": "lightgbm#p05",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.016562343840821798,
+    "num_leaves": 108,
+    "min_child_samples": 2,
+    "colsample_bytree": 0.6116614832014905,
+    "subsample": 0.8554876472564239,
+    "reg_lambda": 3.88865584255519,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p06": {
+   "name": "lightgbm#p06",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.015279138805065012,
+    "num_leaves": 78,
+    "min_child_samples": 3,
+    "colsample_bytree": 0.6031683737628235,
+    "subsample": 0.9178372194974469,
+    "reg_lambda": 0.7124978288224786,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p07": {
+   "name": "lightgbm#p07",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.03342549742965561,
+    "num_leaves": 227,
+    "min_child_samples": 83,
+    "colsample_bytree": 0.9327032799627027,
+    "subsample": 0.635932408721324,
+    "reg_lambda": 0.21289504079103644,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p08": {
+   "name": "lightgbm#p08",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.03702250131255962,
+    "num_leaves": 191,
+    "min_child_samples": 39,
+    "colsample_bytree": 0.735939135266438,
+    "subsample": 0.9768735443723493,
+    "reg_lambda": 0.39708352890706183,
+    "extra_trees": false
+   }
+  },
+  "lightgbm#p09": {
+   "name": "lightgbm#p09",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.046647014307676204,
+    "num_leaves": 9,
+    "min_child_samples": 4,
+    "colsample_bytree": 0.8383925529498102,
+    "subsample": 0.6247091198936986,
+    "reg_lambda": 0.40097210491549556,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p10": {
+   "name": "lightgbm#p10",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.03688813348537756,
+    "num_leaves": 85,
+    "min_child_samples": 3,
+    "colsample_bytree": 0.6656860253751152,
+    "subsample": 0.7527285024293122,
+    "reg_lambda": 0.003423164189777722,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p11": {
+   "name": "lightgbm#p11",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.041911030437073296,
+    "num_leaves": 31,
+    "min_child_samples": 28,
+    "colsample_bytree": 0.7683402951713777,
+    "subsample": 0.8851124666481964,
+    "reg_lambda": 0.3214967174192442,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p12": {
+   "name": "lightgbm#p12",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.013709357292213589,
+    "num_leaves": 31,
+    "min_child_samples": 4,
+    "colsample_bytree": 0.6270770221415737,
+    "subsample": 0.6894532664497304,
+    "reg_lambda": 0.2826148345155218,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p13": {
+   "name": "lightgbm#p13",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.03099626048554241,
+    "num_leaves": 135,
+    "min_child_samples": 70,
+    "colsample_bytree": 0.7350615466503432,
+    "subsample": 0.5912903879496543,
+    "reg_lambda": 3.2996719445725606,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p14": {
+   "name": "lightgbm#p14",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.04437843897546482,
+    "num_leaves": 116,
+    "min_child_samples": 9,
+    "colsample_bytree": 0.7711421012955084,
+    "subsample": 0.6534152719296611,
+    "reg_lambda": 9.344375821610939,
+    "extra_trees": true
+   }
+  },
+  "lightgbm#p15": {
+   "name": "lightgbm#p15",
+   "family": "lightgbm",
+   "params": {
+    "learning_rate": 0.06605986220610391,
+    "num_leaves": 17,
+    "min_child_samples": 63,
+    "colsample_bytree": 0.415658477694022,
+    "subsample": 0.566494201247971,
+    "reg_lambda": 6.637797400530782,
+    "extra_trees": true
+   }
+  },
+  "catboost#p00": {
+   "name": "catboost#p00",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.0693490601108238,
+    "depth": 8,
+    "l2_leaf_reg": 3.36236724124841,
+    "rsm": 0.6902356948155757
+   }
+  },
+  "catboost#p01": {
+   "name": "catboost#p01",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.13665254664608448,
+    "depth": 8,
+    "l2_leaf_reg": 6.078214211670405,
+    "rsm": 0.6548604711031606
+   }
+  },
+  "catboost#p02": {
+   "name": "catboost#p02",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.06276242149991335,
+    "depth": 8,
+    "l2_leaf_reg": 1.0894267176319417,
+    "rsm": 0.9017423650165627
+   }
+  },
+  "catboost#p03": {
+   "name": "catboost#p03",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.0215389130692356,
+    "depth": 8,
+    "l2_leaf_reg": 5.288762837888991,
+    "rsm": 0.8526120205615773
+   }
+  },
+  "catboost#p04": {
+   "name": "catboost#p04",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.027420542042569402,
+    "depth": 4,
+    "l2_leaf_reg": 1.4276745431548354,
+    "rsm": 0.6017732767554438
+   }
+  },
+  "catboost#p05": {
+   "name": "catboost#p05",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.021567092846635577,
+    "depth": 8,
+    "l2_leaf_reg": 6.591266321497883,
+    "rsm": 0.9510860143670923
+   }
+  },
+  "catboost#p06": {
+   "name": "catboost#p06",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.117898113356863,
+    "depth": 9,
+    "l2_leaf_reg": 1.350394341041423,
+    "rsm": 0.6524673592813779
+   }
+  },
+  "catboost#p07": {
+   "name": "catboost#p07",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.035633007936081665,
+    "depth": 5,
+    "l2_leaf_reg": 2.485565560251901,
+    "rsm": 0.9061281215496153
+   }
+  },
+  "catboost#p08": {
+   "name": "catboost#p08",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.07213982616229897,
+    "depth": 5,
+    "l2_leaf_reg": 8.254465563072456,
+    "rsm": 0.6810107927059401
+   }
+  },
+  "catboost#p09": {
+   "name": "catboost#p09",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.037699001902417435,
+    "depth": 5,
+    "l2_leaf_reg": 4.929808099395749,
+    "rsm": 0.7778956070182304
+   }
+  },
+  "catboost#p10": {
+   "name": "catboost#p10",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.11436070746655518,
+    "depth": 6,
+    "l2_leaf_reg": 4.961619173213956,
+    "rsm": 0.897677204357361
+   }
+  },
+  "catboost#p11": {
+   "name": "catboost#p11",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.031132609701676067,
+    "depth": 5,
+    "l2_leaf_reg": 2.4281642474821528,
+    "rsm": 0.9131595063466427
+   }
+  },
+  "catboost#p12": {
+   "name": "catboost#p12",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.0725538154101997,
+    "depth": 8,
+    "l2_leaf_reg": 1.1680740870066832,
+    "rsm": 0.7184927522802627
+   }
+  },
+  "catboost#p13": {
+   "name": "catboost#p13",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.034540634965466124,
+    "depth": 7,
+    "l2_leaf_reg": 5.589107408014817,
+    "rsm": 0.7702049216633636
+   }
+  },
+  "catboost#p14": {
+   "name": "catboost#p14",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.043677723148632004,
+    "depth": 8,
+    "l2_leaf_reg": 2.054306898637437,
+    "rsm": 0.7410412913412634
+   }
+  },
+  "catboost#p15": {
+   "name": "catboost#p15",
+   "family": "catboost",
+   "params": {
+    "learning_rate": 0.14537829558246426,
+    "depth": 5,
+    "l2_leaf_reg": 8.791111613357195,
+    "rsm": 0.5983011247174942
+   }
+  },
+  "hist_gradient_boosting#p00": {
+   "name": "hist_gradient_boosting#p00",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.03648178535536449,
+    "max_leaf_nodes": 55,
+    "min_samples_leaf": 18,
+    "l2_regularization": 0.026621228206396737,
+    "max_features": 0.8232358171127501
+   }
+  },
+  "hist_gradient_boosting#p01": {
+   "name": "hist_gradient_boosting#p01",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.027263344088690765,
+    "max_leaf_nodes": 35,
+    "min_samples_leaf": 3,
+    "l2_regularization": 0.0022163990368928993,
+    "max_features": 0.6390910519394244
+   }
+  },
+  "hist_gradient_boosting#p02": {
+   "name": "hist_gradient_boosting#p02",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.17410766515294027,
+    "max_leaf_nodes": 78,
+    "min_samples_leaf": 46,
+    "l2_regularization": 0.13375240829220233,
+    "max_features": 0.866568660644301
+   }
+  },
+  "hist_gradient_boosting#p03": {
+   "name": "hist_gradient_boosting#p03",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.04187784655874279,
+    "max_leaf_nodes": 61,
+    "min_samples_leaf": 60,
+    "l2_regularization": 4.185599487055816,
+    "max_features": 0.9863490923565597
+   }
+  },
+  "hist_gradient_boosting#p04": {
+   "name": "hist_gradient_boosting#p04",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.09302875608883024,
+    "max_leaf_nodes": 14,
+    "min_samples_leaf": 4,
+    "l2_regularization": 7.45837724774191,
+    "max_features": 0.5299761222746526
+   }
+  },
+  "hist_gradient_boosting#p05": {
+   "name": "hist_gradient_boosting#p05",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.05460544098834727,
+    "max_leaf_nodes": 35,
+    "min_samples_leaf": 12,
+    "l2_regularization": 0.0013548950289243701,
+    "max_features": 0.8947721981419845
+   }
+  },
+  "hist_gradient_boosting#p06": {
+   "name": "hist_gradient_boosting#p06",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.03724739744332848,
+    "max_leaf_nodes": 48,
+    "min_samples_leaf": 51,
+    "l2_regularization": 0.5589419200355774,
+    "max_features": 0.840942779338065
+   }
+  },
+  "hist_gradient_boosting#p07": {
+   "name": "hist_gradient_boosting#p07",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.027811151453519718,
+    "max_leaf_nodes": 12,
+    "min_samples_leaf": 3,
+    "l2_regularization": 0.027875859711619808,
+    "max_features": 0.8430007617526354
+   }
+  },
+  "hist_gradient_boosting#p08": {
+   "name": "hist_gradient_boosting#p08",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.19606013705337297,
+    "max_leaf_nodes": 39,
+    "min_samples_leaf": 3,
+    "l2_regularization": 0.004123720040237029,
+    "max_features": 0.6028542293469931
+   }
+  },
+  "hist_gradient_boosting#p09": {
+   "name": "hist_gradient_boosting#p09",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.08337335628617135,
+    "max_leaf_nodes": 57,
+    "min_samples_leaf": 5,
+    "l2_regularization": 1.0484911614324213,
+    "max_features": 0.6332386058527473
+   }
+  },
+  "hist_gradient_boosting#p10": {
+   "name": "hist_gradient_boosting#p10",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.04931525824528773,
+    "max_leaf_nodes": 41,
+    "min_samples_leaf": 12,
+    "l2_regularization": 0.21516398438121268,
+    "max_features": 0.6572304301766025
+   }
+  },
+  "hist_gradient_boosting#p11": {
+   "name": "hist_gradient_boosting#p11",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.020750830303807866,
+    "max_leaf_nodes": 87,
+    "min_samples_leaf": 3,
+    "l2_regularization": 0.5882634092265059,
+    "max_features": 0.7942190649773472
+   }
+  },
+  "hist_gradient_boosting#p12": {
+   "name": "hist_gradient_boosting#p12",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.07236721513095627,
+    "max_leaf_nodes": 43,
+    "min_samples_leaf": 25,
+    "l2_regularization": 8.822400659479515,
+    "max_features": 0.8316668961710499
+   }
+  },
+  "hist_gradient_boosting#p13": {
+   "name": "hist_gradient_boosting#p13",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.15815073718455927,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 13,
+    "l2_regularization": 0.0717672365430154,
+    "max_features": 0.5882859974673018
+   }
+  },
+  "hist_gradient_boosting#p14": {
+   "name": "hist_gradient_boosting#p14",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.1161165487978128,
+    "max_leaf_nodes": 65,
+    "min_samples_leaf": 10,
+    "l2_regularization": 0.0010757957708679218,
+    "max_features": 0.5518367959288796
+   }
+  },
+  "hist_gradient_boosting#p15": {
+   "name": "hist_gradient_boosting#p15",
+   "family": "hist_gradient_boosting",
+   "params": {
+    "learning_rate": 0.04277037651475528,
+    "max_leaf_nodes": 34,
+    "min_samples_leaf": 4,
+    "l2_regularization": 0.024170154121275923,
+    "max_features": 0.9452858339963195
+   }
+  },
+  "extra_trees#p00": {
+   "name": "extra_trees#p00",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.4,
+    "min_samples_leaf": 2
+   }
+  },
+  "extra_trees#p01": {
+   "name": "extra_trees#p01",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.2,
+    "min_samples_leaf": 4
+   }
+  },
+  "extra_trees#p02": {
+   "name": "extra_trees#p02",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 1
+   }
+  },
+  "extra_trees#p03": {
+   "name": "extra_trees#p03",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.2,
+    "min_samples_leaf": 8
+   }
+  },
+  "extra_trees#p04": {
+   "name": "extra_trees#p04",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.6,
+    "min_samples_leaf": 8
+   }
+  },
+  "extra_trees#p05": {
+   "name": "extra_trees#p05",
+   "family": "extra_trees",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 4
+   }
+  },
+  "extra_trees#p06": {
+   "name": "extra_trees#p06",
+   "family": "extra_trees",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 2
+   }
+  },
+  "extra_trees#p07": {
+   "name": "extra_trees#p07",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.6,
+    "min_samples_leaf": 4
+   }
+  },
+  "extra_trees#p08": {
+   "name": "extra_trees#p08",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.2,
+    "min_samples_leaf": 1
+   }
+  },
+  "extra_trees#p09": {
+   "name": "extra_trees#p09",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 1.0,
+    "min_samples_leaf": 8
+   }
+  },
+  "extra_trees#p10": {
+   "name": "extra_trees#p10",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.4,
+    "min_samples_leaf": 8
+   }
+  },
+  "extra_trees#p11": {
+   "name": "extra_trees#p11",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.6,
+    "min_samples_leaf": 1
+   }
+  },
+  "extra_trees#p12": {
+   "name": "extra_trees#p12",
+   "family": "extra_trees",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 1
+   }
+  },
+  "extra_trees#p13": {
+   "name": "extra_trees#p13",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.6,
+    "min_samples_leaf": 2
+   }
+  },
+  "extra_trees#p14": {
+   "name": "extra_trees#p14",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 1.0,
+    "min_samples_leaf": 4
+   }
+  },
+  "extra_trees#p15": {
+   "name": "extra_trees#p15",
+   "family": "extra_trees",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 4
+   }
+  },
+  "random_forest#p00": {
+   "name": "random_forest#p00",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.2,
+    "min_samples_leaf": 1
+   }
+  },
+  "random_forest#p01": {
+   "name": "random_forest#p01",
+   "family": "random_forest",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 2
+   }
+  },
+  "random_forest#p02": {
+   "name": "random_forest#p02",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.4,
+    "min_samples_leaf": 8
+   }
+  },
+  "random_forest#p03": {
+   "name": "random_forest#p03",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 8
+   }
+  },
+  "random_forest#p04": {
+   "name": "random_forest#p04",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.6,
+    "min_samples_leaf": 8
+   }
+  },
+  "random_forest#p05": {
+   "name": "random_forest#p05",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 2
+   }
+  },
+  "random_forest#p06": {
+   "name": "random_forest#p06",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.2,
+    "min_samples_leaf": 4
+   }
+  },
+  "random_forest#p07": {
+   "name": "random_forest#p07",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.4,
+    "min_samples_leaf": 2
+   }
+  },
+  "random_forest#p08": {
+   "name": "random_forest#p08",
+   "family": "random_forest",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 8
+   }
+  },
+  "random_forest#p09": {
+   "name": "random_forest#p09",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 1
+   }
+  },
+  "random_forest#p10": {
+   "name": "random_forest#p10",
+   "family": "random_forest",
+   "params": {
+    "max_features": 1.0,
+    "min_samples_leaf": 1
+   }
+  },
+  "random_forest#p11": {
+   "name": "random_forest#p11",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.8,
+    "min_samples_leaf": 4
+   }
+  },
+  "random_forest#p12": {
+   "name": "random_forest#p12",
+   "family": "random_forest",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 1
+   }
+  },
+  "random_forest#p13": {
+   "name": "random_forest#p13",
+   "family": "random_forest",
+   "params": {
+    "max_features": 0.4,
+    "min_samples_leaf": 1
+   }
+  },
+  "random_forest#p14": {
+   "name": "random_forest#p14",
+   "family": "random_forest",
+   "params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 4
+   }
+  },
+  "random_forest#p15": {
+   "name": "random_forest#p15",
+   "family": "random_forest",
+   "params": {
+    "max_features": 1.0,
+    "min_samples_leaf": 4
+   }
+  },
+  "linear#p00": {
+   "name": "linear#p00",
+   "family": "linear",
+   "params": {
+    "reg": 2.716939842938115
+   }
+  },
+  "linear#p01": {
+   "name": "linear#p01",
+   "family": "linear",
+   "params": {
+    "reg": 5.760971789872605
+   }
+  },
+  "linear#p02": {
+   "name": "linear#p02",
+   "family": "linear",
+   "params": {
+    "reg": 0.03187141474272789
+   }
+  },
+  "linear#p03": {
+   "name": "linear#p03",
+   "family": "linear",
+   "params": {
+    "reg": 0.027386457808524833
+   }
+  }
+ },
+ "final": [
+  "lightgbm#p12",
+  "catboost#p04",
+  "extra_trees#p11",
+  "hist_gradient_boosting#p07",
+  "hist_gradient_boosting#p13",
+  "lightgbm#p06",
+  "lightgbm#p10",
+  "catboost#p09",
+  "catboost#p15",
+  "hist_gradient_boosting#p02",
+  "catboost#p06",
+  "lightgbm#p05"
+ ],
+ "lodo": {
+  "6": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "11": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "12": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "16": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "32": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "38": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p06",
+   "hist_gradient_boosting#p13",
+   "catboost#p15",
+   "catboost#p07",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "lightgbm#p11"
+  ],
+  "50": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "54": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "300": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "458": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "catboost#p15",
+   "catboost#p07",
+   "lightgbm#p10",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "469": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p07",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "1049": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "1053": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p14"
+  ],
+  "1063": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p02",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p11"
+  ],
+  "1462": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "1468": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p14"
+  ],
+  "1485": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "1487": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "1590": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "4534": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "catboost#p15",
+   "catboost#p07",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p10",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "6332": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "23381": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "40499": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "catboost#p15",
+   "lightgbm#p10",
+   "catboost#p07",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "40966": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "catboost#p15",
+   "catboost#p07",
+   "lightgbm#p10",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "40982": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "lightgbm#p05",
+   "hist_gradient_boosting#p13",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p06",
+   "catboost#p06"
+  ],
+  "40984": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p06",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "40994": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44958": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44962": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "44963": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p14"
+  ],
+  "44965": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "catboost#p04",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44966": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44970": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44971": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "lightgbm#p05",
+   "hist_gradient_boosting#p13",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p06",
+   "catboost#p06"
+  ],
+  "44973": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44975": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44976": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "lightgbm#p05",
+   "hist_gradient_boosting#p13",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p06",
+   "catboost#p06"
+  ],
+  "44983": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p10",
+   "lightgbm#p06",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p14"
+  ],
+  "44987": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "44990": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p05",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p14"
+  ],
+  "44994": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p13",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "lightgbm#p06",
+   "catboost#p06",
+   "catboost#p09",
+   "hist_gradient_boosting#p02",
+   "catboost#p15",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "45402": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46911": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p13",
+   "hist_gradient_boosting#p07",
+   "catboost#p15",
+   "lightgbm#p06",
+   "catboost#p07",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p10",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46919": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p13",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p10",
+   "lightgbm#p06",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46924": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "catboost#p04",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46927": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46928": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p07",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46932": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46935": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46939": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p07",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46947": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "lightgbm#p05",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p02",
+   "lightgbm#p06",
+   "catboost#p06"
+  ],
+  "46950": [
+   "lightgbm#p12",
+   "extra_trees#p11",
+   "catboost#p15",
+   "hist_gradient_boosting#p07",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p07",
+   "hist_gradient_boosting#p13",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46955": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46956": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46960": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "lightgbm#p05"
+  ],
+  "46962": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p09",
+   "catboost#p15",
+   "catboost#p06",
+   "lightgbm#p05",
+   "catboost#p14"
+  ],
+  "46963": [
+   "lightgbm#p12",
+   "catboost#p04",
+   "extra_trees#p11",
+   "hist_gradient_boosting#p07",
+   "hist_gradient_boosting#p13",
+   "lightgbm#p06",
+   "lightgbm#p10",
+   "catboost#p15",
+   "hist_gradient_boosting#p02",
+   "catboost#p06",
+   "catboost#p13",
+   "lightgbm#p05"
+  ]
+ },
+ "mean_normalized_error": {
+  "defaults": 0.30003520170364395,
+  "portfolio": 0.04562403484783359
+ }
+}

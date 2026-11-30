@@ -1,0 +1,327 @@
+{
+ "note": "post-hoc, outside the ranking, descriptive only",
+ "rows": [
+  {
+   "did": 6,
+   "name": "letter",
+   "n": 20000,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.07374148880897002,
+    "wall": 264.0092850969522,
+    "memory_peak_bytes": 1257037824,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "invalid-swap",
+    "status": "PASS",
+    "score": 0.07170546439983114,
+    "wall": 263.8793888880173,
+    "memory_peak_bytes": 5415735296,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": null
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "n": 2000,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.05528652876650118,
+    "wall": 240.59211933001643,
+    "memory_peak_bytes": 2669834240,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.05528652876650118,
+    "wall": 254.31940664700232,
+    "memory_peak_bytes": 4425994240,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": 0.0
+  },
+  {
+   "did": 300,
+   "name": "isolet",
+   "n": 7797,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.10978238422853022,
+    "wall": 297.3799733549822,
+    "memory_peak_bytes": 1522106368,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.11487657208750339,
+    "wall": 302.6985009300406,
+    "memory_peak_bytes": 6442450944,
+    "oom_kill": 1,
+    "victims": [
+     [
+      "worker",
+      5339568
+     ]
+    ],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": -0.046402598146973874
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "n": 1080,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.1184398808213354,
+    "wall": 198.9822616490419,
+    "memory_peak_bytes": 3361042432,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.11397749730492299,
+    "wall": 245.8465392930084,
+    "memory_peak_bytes": 4820705280,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": true,
+    "lane_weight": 0.08
+   },
+   "rel": 0.03767635939404435
+  },
+  {
+   "did": 1485,
+   "name": "madelon",
+   "n": 2600,
+   "metric": "roc_auc",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.9223773693340854,
+    "wall": 226.3032078029937,
+    "memory_peak_bytes": 823336960,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.91929098242888,
+    "wall": 231.5493223319645,
+    "memory_peak_bytes": 4546924544,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": -0.0033461216719071216
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "n": 11055,
+   "metric": "roc_auc",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.9980089026403526,
+    "wall": 140.3449343899847,
+    "memory_peak_bytes": 2155319296,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.9980089026403526,
+    "wall": 216.9001779659884,
+    "memory_peak_bytes": 3536687104,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": true,
+    "lane_weight": 0.0
+   },
+   "rel": 0.0
+  },
+  {
+   "did": 40499,
+   "name": "texture",
+   "n": 5500,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 9.426883328011366e-05,
+    "wall": 256.0879834959633,
+    "memory_peak_bytes": 2248925184,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "invalid-swap",
+    "status": "FAILED",
+    "score": null,
+    "wall": 32.964578011014964,
+    "memory_peak_bytes": 6442450944,
+    "oom_kill": 2,
+    "victims": [
+     [
+      "worker",
+      4372024
+     ],
+     [
+      "main",
+      1892312
+     ]
+    ],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": null
+  },
+  {
+   "did": 46960,
+   "name": "students_dropout_and_academic_success",
+   "n": 4424,
+   "metric": "log_loss",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.5462345990949742,
+    "wall": 229.54315955302445,
+    "memory_peak_bytes": 817639424,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.546996999624011,
+    "wall": 231.87401254900033,
+    "memory_peak_bytes": 4505620480,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": -0.0013957382602640797
+  },
+  {
+   "did": 46962,
+   "name": "taiwanese_bankruptcy_prediction",
+   "n": 6819,
+   "metric": "roc_auc",
+   "C0": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.935373599003736,
+    "wall": 206.59026769298362,
+    "memory_peak_bytes": 3212566528,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "C3k": {
+    "verdict": "valid",
+    "status": "PASS",
+    "score": 0.9357845579078455,
+    "wall": 255.88208154099993,
+    "memory_peak_bytes": 5450223616,
+    "oom_kill": 0,
+    "victims": [],
+    "lane_fired": false,
+    "lane_weight": null
+   },
+   "rel": 0.00043935268704108505
+  }
+ ],
+ "units_scored_both": 7,
+ "won": 2,
+ "lost": 3,
+ "tied": 2,
+ "nontied_median": -0.0013957382602640797,
+ "lane_fired": 2,
+ "c3k_died": [
+  40499
+ ],
+ "wall_seconds": {
+  "6": {
+   "C0": 264.0092850969522,
+   "C3k": 263.8793888880173
+  },
+  "12": {
+   "C0": 240.59211933001643,
+   "C3k": 254.31940664700232
+  },
+  "300": {
+   "C0": 297.3799733549822,
+   "C3k": 302.6985009300406
+  },
+  "1468": {
+   "C0": 198.9822616490419,
+   "C3k": 245.8465392930084
+  },
+  "1485": {
+   "C0": 226.3032078029937,
+   "C3k": 231.5493223319645
+  },
+  "4534": {
+   "C0": 140.3449343899847,
+   "C3k": 216.9001779659884
+  },
+  "40499": {
+   "C0": 256.0879834959633,
+   "C3k": 32.964578011014964
+  },
+  "46960": {
+   "C0": 229.54315955302445,
+   "C3k": 231.87401254900033
+  },
+  "46962": {
+   "C0": 206.59026769298362,
+   "C3k": 255.88208154099993
+  }
+ }
+}

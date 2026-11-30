@@ -1,0 +1,131 @@
+{
+ "A": {
+  "system": "vixana_core_v5_7_1k",
+  "cap_mb": 3584,
+  "oom_policy": "stop",
+  "status": "FAILED",
+  "score": null,
+  "exit_code": -15,
+  "wall": 14.0,
+  "kill_record": {
+   "oom_kill": 1,
+   "source": "journal"
+  },
+  "journal_kill": {
+   "oom_kill": 1,
+   "unit_result_oom_kill": true,
+   "victims": [
+    {
+     "task": "python",
+     "pid": 597232,
+     "anon_rss_kb": 2001500,
+     "role": "worker"
+    }
+   ],
+   "main_pid": 597189
+  },
+  "lane_weight": {},
+  "lane_notes": []
+ },
+ "B": {
+  "system": "vixana_core_v5_7_1k",
+  "cap_mb": 3584,
+  "oom_policy": "continue",
+  "status": "FAILED",
+  "score": null,
+  "exit_code": 137,
+  "wall": 30.0,
+  "kill_record": {
+   "low": 0,
+   "high": 0,
+   "max": 236,
+   "oom": 11,
+   "oom_kill": 2,
+   "oom_group_kill": 0,
+   "sock_throttled": 0,
+   "memory_peak_bytes": 3758096384
+  },
+  "journal_kill": {
+   "oom_kill": 2,
+   "unit_result_oom_kill": false,
+   "victims": [
+    {
+     "task": "python",
+     "pid": 597361,
+     "anon_rss_kb": 1998660,
+     "role": "main"
+    },
+    {
+     "task": "python",
+     "pid": 597373,
+     "anon_rss_kb": 1651528,
+     "role": "worker"
+    }
+   ],
+   "main_pid": 597361
+  },
+  "lane_weight": {},
+  "lane_notes": []
+ },
+ "C": {
+  "system": "vixana_core_v5_7_1",
+  "cap_mb": 700,
+  "oom_policy": "continue",
+  "status": "FAILED",
+  "score": null,
+  "exit_code": 137,
+  "wall": 2.5,
+  "kill_record": {
+   "low": 0,
+   "high": 0,
+   "max": 22,
+   "oom": 1,
+   "oom_kill": 1,
+   "oom_group_kill": 0,
+   "sock_throttled": 0,
+   "memory_peak_bytes": 734003200
+  },
+  "journal_kill": {
+   "oom_kill": 1,
+   "unit_result_oom_kill": false,
+   "victims": [
+    {
+     "task": "python3.14",
+     "pid": 597560,
+     "anon_rss_kb": 713084,
+     "role": "main"
+    }
+   ],
+   "main_pid": 597560
+  },
+  "lane_weight": {},
+  "lane_notes": []
+ },
+ "D": {
+  "system": "vixana_core_v5_7_1",
+  "cap_mb": 3584,
+  "oom_policy": "continue",
+  "status": "PASS",
+  "score": 0.05528652876650118,
+  "exit_code": 0,
+  "wall": 247.6,
+  "kill_record": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "sock_throttled": 0,
+   "memory_peak_bytes": 2372210688
+  },
+  "journal_kill": {
+   "oom_kill": 0,
+   "unit_result_oom_kill": false,
+   "victims": [],
+   "main_pid": 597641
+  },
+  "lane_weight": {},
+  "lane_notes": []
+ }
+}

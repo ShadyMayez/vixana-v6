@@ -38,6 +38,9 @@ def tabicl(task, Xc, yc, Xp, threads):
     return m.predict(pd.DataFrame(Xp)) if task == "regression" else m.predict_proba(pd.DataFrame(Xp))
 
 
+ESTIMATORS = 1
+
+
 def kumo(task, Xc, yc, Xp, threads):
     import pandas as pd, torch, sdm
     import sdm.models.kumo.tabular.model as km
@@ -52,7 +55,7 @@ def kumo(task, Xc, yc, Xp, threads):
     tte = sdm.TableTensor.from_pandas(df=te, stypes={c: s for c, s in st.items() if c != "target"}, device="cpu")
     m = sdm.models.KumoTabular(task="regression" if task == "regression" else "classification", size="small",
                                device="cpu")
-    m.fit(x=ttr.drop_columns("target"), y=ttr[:, "target"], num_estimators=1)
+    m.fit(x=ttr.drop_columns("target"), y=ttr[:, "target"], num_estimators=ESTIMATORS)
     return m.predict(tte).to_pandas()
 
 
@@ -63,8 +66,11 @@ def main():
     ap.add_argument("--cols", default="10,40")
     ap.add_argument("--tasks", default="classification,regression")
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--estimators", type=int, default=1, help="Kumo num_estimators (the G1 lane uses 4)")
     ap.add_argument("--cap", type=float, default=300.0, help="per-config wall cap (s); larger rows skipped after a hit")
     a = ap.parse_args()
+    global ESTIMATORS
+    ESTIMATORS = a.estimators
     fn = tabicl if a.model == "tabicl" else kumo
 
     def alarm(*_):
@@ -74,7 +80,7 @@ def main():
         for d in map(int, a.cols.split(",")):
             hit = False
             for n in map(int, a.rows.split(",")):
-                rec = {"model": a.model, "task": task, "rows": n, "cols": d, "threads": a.threads,
+                rec = {"model": a.model, "estimators": a.estimators, "task": task, "rows": n, "cols": d, "threads": a.threads,
                        "affinity": sorted(os.sched_getaffinity(0))}
                 if hit:
                     rec["status"] = "skipped_after_cap"
