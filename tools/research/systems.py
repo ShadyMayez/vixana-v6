@@ -1285,6 +1285,8 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "h2o": run_h2o,
     "lightautoml": run_lightautoml,
     "mljar": run_mljar,
+    # v5_agents_v1: the V5 LLM multi-agent pipeline (tools/research/agents_v5.py); "@off" sets agents_off in its options
+    "vixana_agents_v5": lambda b: __import__("tools.research.agents_v5", fromlist=["run"]).run(b),
 }
 
 
