@@ -345,7 +345,8 @@ def run(bundle: dict[str, Any]) -> dict[str, Any]:
             "gpu_peak_used_mib": sampler.max_gpu_mib, "sampler_samples": sampler.samples,
             "fit_seconds": round(fit_s, 1), "confirmation_failed": conf_failed,
             "result_source": res.get("source") if isinstance(res, dict) else None,
-            "agents_off": bool(bundle.get("agents_off")), "llm_model": bundle["llm_model"]}
+            "agents_off": bool(bundle.get("agents_off")), "llm_model": bundle["llm_model"], "error": err}
+    (scratch / "agents_telemetry.json").write_text(json.dumps(tele, indent=1))  # kept when the run fails too
     out: dict[str, Any] = {"status": status if preds is not None else "FAILED", "eval_row_ids": bundle["eval_row_ids"],
                            "agents_telemetry": tele}
     if preds is not None:
