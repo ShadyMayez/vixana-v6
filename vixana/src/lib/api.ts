@@ -28,6 +28,16 @@ export function setSessionToken(token: string | null): void {
   }
 }
 
+/** A file from the backend (with the session) as a browser File, e.g. a dataset to train on. */
+export async function fetchFile(path: string, name: string): Promise<File> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(path.startsWith(API) ? path : `${API}${path}`, { headers, credentials: "include" });
+  if (!response.ok) throw new ApiError(`Could not get ${name} (${response.status})`, response.status);
+  return new File([await response.blob()], name);
+}
+
 /** The signed-in user's picture, fetched through the backend (with the session) as an object URL; null if none. */
 export async function pictureUrl(): Promise<string | null> {
   const token = sessionToken();
@@ -346,6 +356,30 @@ export type ExperimentModel = {
 
 const AUTO = "/studio/automations";
 
+// ---------------------------------------------------------------- n8n (desktop app) and the Data library
+export type InstallJob = { id: string; action: string; status: "running" | "ok" | "error" | "cancelled"; lines: string[] };
+export type N8nStatus = {
+  installed: boolean; version: string | null; wanted: string; node: string | null; running: boolean; starting: boolean;
+  path: string; job: InstallJob | null; error: string | null; home: string;
+};
+export type LibraryDataset = {
+  id: string; name: string; file: string; format: string; rows?: number; columns?: string[]; size: number;
+  created: number; source: string; origin?: string | null; kept: boolean; note?: string;
+};
+export type ColumnInfo = { name: string; type: string; missing: number; unique: number | null };
+export type DatasetPreview = { rows: Record<string, unknown>[]; count: number; columns: ColumnInfo[]; sheets: string[] };
+export type LibraryModel = {
+  id: string; name: string; kind: "vixana" | "sklearn" | "onnx" | "huggingface"; source: "trained" | "uploaded";
+  task?: string | null; target?: string | null; metric?: string; score?: number | null; system?: string;
+  dataset?: string; created?: number; classes?: string[] | null; features?: string[] | null; size?: number;
+  hf_id?: string | null; text_column?: string | null; estimator?: string; architecture?: string | null;
+  labels?: string[] | null; inputs?: { name: string; shape: (number | null)[]; type: string }[];
+};
+export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
+
+const N8N = "/studio/n8n";
+const LIB = "/studio/library";
+
 // ---------------------------------------------------------------- assistant (desktop app)
 export type AssistantAgent = {
   id: string; label: string; kind: "claude" | "codex" | "acp"; available: boolean; path: string | null; note: string;
@@ -431,6 +465,41 @@ export const api = {
   providerModels: (id: string) => request<{ models: string[] }>(`${ASSIST}/providers/${encodeURIComponent(id)}/models`),
   agentStatus: (id: string) => request<AgentStatus>(`${ASSIST}/agents/${encodeURIComponent(id)}/status`),
   agentSetup: (id: string, action: "install" | "login") => request<SetupJob>(`${ASSIST}/agents/${encodeURIComponent(id)}/${action}`, { method: "POST" }),
+  n8nStatus: () => request<N8nStatus>(`${N8N}/status`),
+  n8nInstall: () => request<InstallJob>(`${N8N}/install`, { method: "POST" }),
+  n8nInstallCancel: () => request<N8nStatus>(`${N8N}/install/cancel`, { method: "POST" }),
+  n8nStart: () => request<N8nStatus>(`${N8N}/start`, { method: "POST" }),
+  n8nSession: () => request<{ ok: boolean; path: string }>(`${N8N}/session`, { method: "POST" }),
+  datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
+  datasetPreview: (id: string, sheet?: string) =>
+    request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
+  datasetDownloadUrl: (id: string) => `${API}${LIB}/datasets/download?id=${encodeURIComponent(id)}`,
+  uploadDatasets: (files: File[]) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    return request<{ added: LibraryDataset[] }>(`${LIB}/datasets/upload`, { method: "POST", body: form });
+  },
+  keepDataset: (id: string) => request<LibraryDataset>(`${LIB}/datasets/keep?id=${encodeURIComponent(id)}`, { method: "POST" }),
+  renameDataset: (id: string, name: string) => request<LibraryDataset>(`${LIB}/datasets/rename?id=${encodeURIComponent(id)}`, json("POST", { name })),
+  deleteDataset: (id: string) => request<{ deleted: boolean }>(`${LIB}/datasets?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  libraryModels: () => request<{ models: LibraryModel[]; hf_tasks: string[] }>(`${LIB}/models`),
+  uploadModel: (fields: Record<string, string>, files: File[]) => {
+    const form = new FormData();
+    Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+    files.forEach((f) => form.append("files", f, (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name));
+    return request<LibraryModel>(`${LIB}/models/upload`, { method: "POST", body: form });
+  },
+  deleteModel: (id: string) => request<{ deleted: boolean }>(`${LIB}/models?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  predictModel: (id: string, body: { rows?: Record<string, unknown>[]; dataset?: string; text_column?: string }) =>
+    request<{ rows: Record<string, unknown>[] }>(`${LIB}/models/predict?id=${encodeURIComponent(id)}`, json("POST", body)),
+  extras: () => request<{ extras: Extra[] }>(`${LIB}/extras`),
+  installExtra: (name: string) => request<InstallJob>(`${LIB}/extras/${encodeURIComponent(name)}/install`, { method: "POST" }),
+  extraJob: (id: string) => request<InstallJob>(`${LIB}/extras/job/${encodeURIComponent(id)}`),
+  uploadNotebook: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<{ path: string; name: string }>(`/studio/notebooks/upload`, { method: "POST", body: form });
+  },
   setupJob: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}`),
   setupInput: (job: string, text: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/input`, json("POST", { text })),
   setupCancel: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/cancel`, { method: "POST" }),

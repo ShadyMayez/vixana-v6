@@ -95,6 +95,8 @@ from .studio_api import build_studio_router
 from .notebooks import build_notebook_router
 from .automations.router import build_automation_router
 from .assistant.router import build_assistant_router
+from .n8n.router import build_n8n_router
+from .library.router import build_library_router
 from .automations.service import enabled as automations_enabled
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
@@ -8309,6 +8311,15 @@ app.include_router(AUTOMATIONS_ROUTER)
 # The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
 ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS)
 app.include_router(ASSISTANT_ROUTER)
+# Real n8n (desktop app only): installed on demand, served at /n8n with Vixana's look; see backend/n8n.
+N8N_ROUTER, N8N = build_n8n_router(
+    STUDIO_HOME, BASE_DIR.parent,
+    STUDIO_HOME.parent / "logs" if os.environ.get("VIXANA_HOME") else STUDIO_HOME / "logs")
+app.include_router(N8N_ROUTER)
+# The Data library (datasets and models, trained here or uploaded) and the calls Vixana's n8n nodes make.
+LIBRARY_ROUTER, LIBRARY = build_library_router(
+    STUDIO_HOME, OUTPUTS_DIR, node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
+app.include_router(LIBRARY_ROUTER)
 
 
 @app.on_event("startup")
@@ -8320,6 +8331,7 @@ async def _start_automations() -> None:
 @app.on_event("shutdown")
 async def _stop_notebook_kernels() -> None:
     AUTOMATIONS.stop()
+    N8N.stop()
     await NOTEBOOK_KERNELS.shutdown_all()
 
 

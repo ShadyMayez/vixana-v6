@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { NotebookPen, Plus, Trash2 } from "lucide-react";
+import { NotebookPen, Plus, Trash2, Upload } from "lucide-react";
 import { api, encodePath, type NotebookEntry } from "../lib/api";
 import { when } from "../lib/format";
 import { usePoll } from "../lib/usePoll";
@@ -59,6 +59,20 @@ export function Notebooks() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const picker = useRef<HTMLInputElement>(null);
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const made = await api.uploadNotebook(file);
+      navigate(`/notebooks/${encodePath(made.path)}`);
+    } catch (exc) {
+      setProblem(exc instanceof Error ? exc.message : String(exc));
+      setBusy(false);
+    }
+  };
+
   const trash = async (n: NotebookEntry) => {
     if (!window.confirm(`Move "${n.name}" to the trash folder? You can restore it from .trash in your notebooks folder.`)) return;
     try {
@@ -74,7 +88,15 @@ export function Notebooks() {
       <PageHead
         title="Notebooks"
         subtitle="Python next to your experiments: load data, inspect a trained model, try an idea. Notebooks are standard .ipynb files."
-        actions={<button className="btn primary" onClick={() => void create()} disabled={busy}><Plus size={15} /> New notebook</button>}
+        actions={(
+          <span className="row" style={{ gap: 8 }}>
+            <input ref={picker} type="file" accept=".ipynb" hidden onChange={(e) => void upload(e.target.files?.[0])} aria-label="Notebook file" />
+            <button className="btn" onClick={() => picker.current?.click()} disabled={busy} title="A notebook from Kaggle, Colab, GitHub or your computer">
+              <Upload size={15} /> Upload notebook
+            </button>
+            <button className="btn primary" onClick={() => void create()} disabled={busy}><Plus size={15} /> New notebook</button>
+          </span>
+        )}
       />
       {(error || problem) && <div className="notice error" style={{ marginBottom: 16 }}>{problem ?? error}</div>}
       <div className="stack" style={{ gap: 36 }}>

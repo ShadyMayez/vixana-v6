@@ -30,7 +30,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 NB_SUFFIX = ".ipynb"
@@ -137,6 +137,8 @@ class NotebookFiles:
 class KernelSession:
     """One kernel for one notebook, shared by every Studio tab that has the notebook open."""
 
+    extra_env: dict[str, str] = {}  # set by build_notebook_router: where the Data library is
+
     def __init__(self, key: str, cwd: Path) -> None:
         self.key = key
         self.cwd = cwd
@@ -160,10 +162,15 @@ class KernelSession:
         env["PYTHONPATH"] = repo + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         env.pop("VIXANA_PARENT_PID", None)
         env["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"  # plots show in the cell
+        # `vixana` in every notebook: the Data section (datasets and models) for this user; see vixana_data.py
+        env.update(self.extra_env)
+        env["VIXANA_LIBRARY_USER"] = self.key.split(":", 1)[0]
         await self.km.start_kernel(cwd=str(self.cwd), env=env)
         self.kc = self.km.client()
         self.kc.start_channels()
         await self.kc.wait_for_ready(timeout=60)
+        self.kc.execute("try:\n    import vixana_data as vixana\nexcept Exception:\n    pass", silent=True,
+                        store_history=False)
         self.state = "idle"
         self.reader = asyncio.create_task(self._read_iopub())
         self.watcher = asyncio.create_task(self._watch())
@@ -361,6 +368,7 @@ def _clean_name(name: str) -> str:
 def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None) -> tuple[APIRouter, KernelPool]:
     files = NotebookFiles(outputs_dir, workspaces_dir)
     pool = KernelPool()
+    KernelSession.extra_env = {"VIXANA_OUTPUTS_DIR": str(outputs_dir), "VIXANA_STUDIO_HOME": str(outputs_dir.parent)}
     router = APIRouter(prefix="/notebooks", tags=["notebooks"])
 
     @router.get("")
@@ -382,6 +390,29 @@ def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None)
             n += 1
             path = root / f"{base} {n}{NB_SUFFIX}"
         path.write_text(json.dumps(new_notebook(base if base != "Untitled" else ""), indent=1))
+        return {"path": files.rel(user, path), "name": path.stem}
+
+    @router.post("/upload")
+    async def upload_notebook(request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
+        """A notebook from anywhere (Kaggle, Colab, GitHub): kept in your notebooks, opened like any other."""
+        import nbformat
+
+        name = Path(file.filename or "notebook.ipynb").name
+        if not name.endswith(NB_SUFFIX):
+            raise HTTPException(400, "choose a .ipynb notebook file")
+        data = await file.read()
+        try:
+            nb = nbformat.reads(data.decode("utf-8"), as_version=4)
+        except Exception as exc:  # noqa: BLE001 - not a notebook
+            raise HTTPException(400, f"{name} is not a notebook: {exc}") from exc
+        user = _user_id(request)
+        root = files.user_root(user)
+        base = _clean_name(Path(name).stem)
+        path, n = root / f"{base}{NB_SUFFIX}", 1
+        while path.exists():
+            n += 1
+            path = root / f"{base} {n}{NB_SUFFIX}"
+        path.write_text(nbformat.writes(nb), encoding="utf-8")
         return {"path": files.rel(user, path), "name": path.stem}
 
     @router.get("/kernels")

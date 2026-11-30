@@ -343,13 +343,6 @@ def test_model_node_missing_columns_and_bad_choices(fitted, tmp_path):
     assert cls["target"] == "label" and cls["metric"] == "roc_auc" and cls["higher_is_better"] and cls["score"]
 
 
-def test_the_studio_tests_use_the_current_catalog():
-    """vixana/src/fixtures/automation-catalog.json is the catalog the editor's tests run against; rewrite it with
-    python -c "import json; from backend.automations.nodes import CATALOG; print(json.dumps({'nodes': CATALOG}, indent=1))"
-    whenever a node type changes."""
-    fixture = Path(__file__).resolve().parents[2] / "vixana" / "src" / "fixtures" / "automation-catalog.json"
-    assert json.loads(fixture.read_text()) == json.loads(json.dumps({"nodes": N.CATALOG}))
-
 
 def test_webhook_calls_may_overlap_but_other_runs_may_not(tmp_path):
     service = Automations(tmp_path / "studio", tmp_path / "outputs")

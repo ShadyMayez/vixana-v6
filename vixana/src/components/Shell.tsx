@@ -138,8 +138,8 @@ export function Shell() {
   const [navOpen, setNavOpen] = useState(false);
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
-  const fullBleed = /^\/(notebooks|automations)\/.+/.test(pathname);
-  const compact = /^\/automations\/.+/.test(pathname); // the automation editor needs the width: icons only
+  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$)/.test(pathname);
+  const compact = /^\/automations(\/|$)/.test(pathname); // n8n's editor needs the width: icons only
 
   return (
     <div className={`shell${navOpen ? " nav-open" : ""}${compact ? " compact" : ""}`}>

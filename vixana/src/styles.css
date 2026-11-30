@@ -870,3 +870,20 @@ input.expr, textarea.expr { font-family: var(--mono); font-size: 12.5px; color: 
 .auto-actions { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; width: 100%; white-space: nowrap; }
 .switch.small { height: 26px; font-size: 12px; padding: 0 10px 0 4px; gap: 6px; margin-right: 4px; }
 .switch.small .knob { width: 16px; height: 16px; }
+
+/* Automations: n8n inside the app frame */
+.n8n-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--canvas); }
+.link-btn { border: 0; background: none; padding: 0; color: var(--text); text-decoration: underline; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 3px; }
+
+/* Data hub */
+.data-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.data-bar .seg { margin-left: 0; }
+.data-name { text-decoration: none; font-weight: 500; gap: 7px; }
+.table tr.selected td { background: var(--hover); }
+.data-preview .section-title { gap: 12px; }
+.data-cols { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.data-col { display: inline-flex; flex-direction: column; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.data-col strong { font-weight: 500; }
+.data-col span { color: var(--text-3); font-size: 11.5px; }
+.data-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 18px; margin-bottom: 12px; }
+.data-form .check-row { grid-column: 1 / -1; }
