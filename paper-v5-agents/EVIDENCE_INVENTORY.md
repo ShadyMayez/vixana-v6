@@ -33,6 +33,8 @@ Naming used from here on. **V5-Agents** is the LLM multi-agent pipeline (`backen
 | E9 | Agent-layer fallback "about 1 in 3" | `docs/aip/CAP_F_AGENTS_VS_STRENGTHENED_BASELINE_PRECOMMITMENT.md` | The planned agents-vs-strengthened-baseline phase was never run; it required a fresh fallback measurement | Plan only |
 | E10 | V6 engines, registered | `paper/main.tex`, `docs/research/V2_RESULTS.md`, receipts in the handoff worktree `artifacts/research_runs/vs_autogluon_v2_run`, 1 h in `.local-worktrees/v2-harness/artifacts/research_runs/v2_budget_3600` | 30 held-out tables, 3 folds, 300 s, receipts with wall time, peak memory and kill records for G-final and V5.7.1; 1 h on 10 tables, fold 0 | These tables are spent (used in the V6 paper) |
 
+| E11 | Original V5 repository with the AMLB run logs (found 2026-12-01) | `~/.codex/Vixana` (read-only): `benchmark_folds_run.log`, `benchmark_run_prev_sep11.log`, `benchmark_run.log`, cached OpenML split files | Fold-level provenance and timing for 140 of 190 folds; 16 folds scored by the driver's emergency estimator; 4 regression tasks on local K-fold (official splits not downloadable); 3 h time-outs and resumed sessions (`evidence/v5_logs.py`) | Not in this repository; logs do not cover credit-g, phishing, kc1, cmc final runs |
+
 ## What is missing
 
 1. No run of V5-Agents and the V6 engines on the same tables, folds, machine, budget, memory caps and scorer.
