@@ -62,13 +62,14 @@ run was made for this paper and the two systems were never run on the same table
 withdrawn before any run, so we report the existing records and label every comparison between them as indirect. In two
 instrumented runs of \agents{}, 73 of 100 structured agent calls were answered by deterministic fallbacks, 59 of them after
 a circuit breaker opened; after a repair, 576 of 3,101 calls (18.6\%) still were, 494 of them suppressed by the breaker. Removing four of the six agent roles of its model-selection team left the result
-unchanged. On the 15 tasks of its 10-fold run that used the AutoML Benchmark's own folds, \agents{} was worse than
+unchanged. In an indirect comparison on the 15 tasks of its 10-fold run that used the AutoML Benchmark's own folds, \agents{} was
+worse than
 AutoGluon's published one-hour results on 13, better on 1 and level at the published precision on 1, and level with an
 untuned random forest (7 better, 7 worse); 16 of its folds were scored by an emergency model of its driver. Under a cap
-of three hours per task shared by its ten folds, a fold took a median of 19 minutes. Under a registered protocol on the
-laptop, the GPU configuration of the statistical engine beat all six comparators (AutoGluon best and extreme quality and
-four other systems) at 300\,s on 30 held-out tables, with a median run of 116\,s; its CPU configuration won 18 of 30
-tables against AutoGluon best quality and lost 11, but did not pass the rule.
+of three hours per task shared by its ten folds, a fold took a median of 19 minutes. On the same laptop, the GPU
+configuration of the statistical engine passed a registered beat rule against all six comparators (both AutoGluon presets
+and four other systems) at 300\,s on 30 held-out tables, with a median run of 116\,s; its CPU configuration won 18 of
+30 tables against AutoGluon best quality and lost 11, and passed the rule against none.
 \end{quote}
 
 
@@ -415,8 +416,8 @@ configurations. The CPU-only \cpu{} won 18, lost 11 and tied 1 against AutoGluon
 not pass the rule against any configuration. These numbers are reproduced unchanged from the registered analysis.
 
 \paragraph{Time and memory (indirect).} Table~\ref{tab:resources} lists the recorded costs. In the logs of the \agents{}
-run, 124 folds scored by the pipeline itself took a median of 1,125\,s (about 19 minutes), with 10\% below 796\,s, 10\%
-above 2,154\,s and a maximum of 5,235\,s, with the language model on the GPU; these are the times its driver allowed, not
+run, 124 folds scored by the pipeline itself took a median of 1,125\,s (about 19 minutes), with about 10\% of them below
+800\,s and about 10\% above 2,100 to 2,200\,s (depending on the quantile rule), and a maximum of 5,235\,s, with the language model on the GPU; these are the times its driver allowed, not
 a minimum. The V6 engines, given 300\,s per run, used a median of 116\,s (\gfinal{}) and 103\,s (\cpu{}); given one hour,
 a median of 119\,s and 108\,s, because the engine stops when every planned candidate has finished. Their cell memory
 peaked at a median of 3.2\,GiB (\gfinal{}, including its GPU-lane process) and 0.9\,GiB (\cpu{}). No memory was recorded
@@ -457,15 +458,16 @@ reached the code-generation stage, all 8 proposals failed downstream checks \cit
 
 The third is runs that could not start or finish. In August 2026 the production entry point could not start outside the
 test suite, because it required a signing configuration that nothing in the deployment set
-(\nolinkurl{docs/TICKET-A0-production-cannot-run-v5.md}). In the AMLB run, two tasks (steel-plates-fault and segment)
-reached the three-hour cap before all ten folds were done and were resumed in a later session, dna needed five sessions,
-and the first three folds of cmc hit a stacking schema error and were rerun after a patch.
+(\nolinkurl{docs/TICKET-A0-production-cannot-run-v5.md}). In the AMLB run, two tasks reached the three-hour cap before all ten
+folds were done (the log records ``TIMED OUT: Dataset `steel-plates-fault' exceeded 3-hour limit (11098.6 s)'' and the
+same for segment at 10,909.0\,s) and were resumed in a later session; the log has five ``STARTING DATASET `dna'{}''
+lines between 12 and 13 September; and the first three folds of cmc hit a stacking schema error and were rerun after a patch.
 
 The fourth is scores supplied by the driver instead of the pipeline. When the pipeline raised an error or returned no
 usable model, the driver fitted an ``emergency'' scikit-learn histogram gradient boosting model on the fold and recorded
-its score. The logs show this on 16 folds: abalone 7, us\_crime 5, boston 3 and vehicle 1. Two further folds (kr-vs-kp)
-carry the same signature in the result file, a validation score of 0.0, but are not in the logs, which cover 140 of the
-190 folds. The fifth is the splits: four regression tasks ran on local folds because the official ones could not be
+its score. The logs show this on 16 folds: abalone 7, us\_crime 5, boston 3 and vehicle 1. For two further folds (kr-vs-kp)
+the same path is inferred, not observed: they carry its signature in the result file, a validation score of 0.0, but are
+not in the logs, which cover 140 of the 190 folds. The fifth is the splits: four regression tasks ran on local folds because the official ones could not be
 downloaded, so their scores are not comparable with AMLB.
 
 The records also disagree in places. The tracker reports steel-plates-fault as 0.547 from its first four folds, while the
@@ -490,7 +492,8 @@ The liveness numbers come from one case study with one model family (a quantised
 studies used two datasets, one of them synthetic, and a closed candidate space, and ran on a selection harness rather than
 the full pipeline. Each \agents{} fold ran once and LLM sampling is stochastic, so there is no estimate of its run-to-run
 noise, unlike \cpu{}, whose scores reproduce to $10^{-12}$ under the same seed. No memory or per-call telemetry was
-recorded in the AMLB run. A larger local model, a newer one, another runtime or a pipeline with fewer agents could
+recorded in the AMLB run. The logs reproduce the result file on every fold they cover except two credit-g folds, which
+come from an earlier session, and phishing-websites and kc1 are absent from them; the result file is the score source. A larger local model, a newer one, another runtime or a pipeline with fewer agents could
 behave differently, and frontier models on server hardware do reach strong results in the literature
 \citep{chan2025mlebench,fang2025mlzero,grosnit2024agentk}.
 
