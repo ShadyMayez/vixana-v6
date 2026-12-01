@@ -1,6 +1,6 @@
 # v5_agents_v1: a local LLM multi-agent AutoML pipeline against the statistical V6 engines, same machine and budget
 
-RESEARCH_ONLY. Status: DRAFT (revision 2, after the reviewer's ruling of 2026-12-01, "approved in principle, not yet for
+RESEARCH_ONLY. **Status: WITHDRAWN BY THE OWNER, NOT RUN (2026-12-01; §13).** No counted or smoke cell ran. Earlier status: DRAFT (revision 2, after the reviewer's ruling of 2026-12-01, "approved in principle, not yet for
 counted cells"). No counted cell runs before the reviewer's GO and the owner's answers in §13.
 Author: the paper session (`claude/mystifying-herschel-5f8920`). Reviewer: the review session ("Explain how Vixana works
 vs AutoGluon").
@@ -201,5 +201,15 @@ foreign-CPU definition (§4) and §11, §13 are done; then the reviewer checks h
 
 ## 13. Owner
 
-(pending: the owner's words approving this study, with time; whether other heavy jobs on the machine are paused during
-the passes; the power profile for the passes.)
+Relayed verbatim by the parent session (local_4718f3e1), asked on 2026-12-01:
+1. On approving about 30-40 h of V5-vs-V6 runs: "no need for mathmatical approval the old results of v5 and the non
+   effecincy of it is enouch". The study is therefore **withdrawn and not run**. The paper is built on the existing V5
+   records, the owner's liveness case study, the recomputed V6 results and the literature, and says plainly that no new
+   head-to-head run was made.
+2. On pausing other jobs: "make it run when the resourses are avilablle".
+3. On the power profile: "I'll switch it (Recommended)".
+The owner's original request (2026-11-30T21:53:18Z) is quoted in the paper session's notes.
+
+What ran: nothing counted. The smoke unit was stopped at 2026-12-01 ~04:20 while it waited at the power gate; it had
+produced no cell. The adapter, runner, analysis script and this registration stay committed as a design that can be run
+later under its own registration.
