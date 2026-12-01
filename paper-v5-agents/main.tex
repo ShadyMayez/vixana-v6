@@ -459,9 +459,10 @@ reached the code-generation stage, all 8 proposals failed downstream checks \cit
 The third is runs that could not start or finish. In August 2026 the production entry point could not start outside the
 test suite, because it required a signing configuration that nothing in the deployment set
 (\nolinkurl{docs/TICKET-A0-production-cannot-run-v5.md}). In the AMLB run, two tasks reached the three-hour cap before all ten
-folds were done (the log records ``TIMED OUT: Dataset `steel-plates-fault' exceeded 3-hour limit (11098.6 s)'' and the
-same for segment at 10,909.0\,s) and were resumed in a later session; the log has five ``STARTING DATASET `dna'{}''
-lines between 12 and 13 September; and the first three folds of cmc hit a stacking schema error and were rerun after a patch.
+folds were done: the log records ``TIMED OUT: Dataset `steel-plates-fault' exceeded 3-hour limit (11098.6 s)'' and the
+same for segment at 10,909.0\,s. Segment was resumed in a later session; for steel-plates-fault the logs cover only 4 of
+its 10 folds, so how the others were run is not recorded. The log has five ``STARTING DATASET `dna'{}'' lines between 12
+and 13 September, and the first three folds of cmc hit a stacking schema error and were rerun after a patch.
 
 The fourth is scores supplied by the driver instead of the pipeline. When the pipeline raised an error or returned no
 usable model, the driver fitted an ``emergency'' scikit-learn histogram gradient boosting model on the fold and recorded
