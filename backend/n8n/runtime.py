@@ -95,10 +95,22 @@ class N8n:
                  log_dir: Path | None = None) -> None:
         self.home = home
         self.extensions = extensions
-        self.backend_url = backend_url
+        # Vixana's own address (serve.py sets VIXANA_SELF_URL), so n8n can start before any request comes in
+        self.backend_url = backend_url or os.environ.get("VIXANA_SELF_URL", "")
+        self.library: Any = None  # backend.library.store.Library, set by main: the bridge and MCP read it
+        self.bridge_token = secrets.token_urlsafe(32)  # n8n's assistant -> Vixana's model bridge
+        self.mcp_key = secrets.token_urlsafe(24)  # n8n's assistant -> Vixana's tools
+        from .sandbox import LocalSandboxes
+
+        # the code sandbox n8n's workflow builder needs, run by Vixana (bubblewrap on Linux): backend/n8n/sandbox.py
+        self.sandboxes = LocalSandboxes(home / "sandboxes", lambda: self.node().parent if self.node() else None)
         self.log_dir = log_dir or home
         self.node_token = secrets.token_urlsafe(32)  # Vixana's nodes inside n8n call back with this
-        self.user = "local"  # the Vixana user who started n8n: the nodes act for them
+        # the Vixana user n8n works for (the nodes, the assistant): remembered, since n8n may start before the
+        # user opens Automations; n8n's single account carries their name
+        saved = _read_json(home / "user.json")
+        self.user = str(saved.get("id") or "local")
+        self.owner_name = str(saved.get("name") or "Vixana")
         self.proxy_key = secrets.token_urlsafe(32)  # the browser cookie that lets the app's own window reach /n8n
         self.proc: subprocess.Popen | None = None
         self.port: int | None = None
@@ -158,6 +170,7 @@ class N8n:
             "version": version, "wanted": N8N_VERSION, "node": str(node) if node else None,
             "running": self.running(), "starting": self._starting, "path": BASE_PATH + "/",
             "job": self.job.view() if self.job else None, "error": self.last_error,
+            "sandbox": self.sandboxes.status(),
             "home": str(self.home),
         }
 
@@ -269,7 +282,18 @@ class N8n:
             "DB_SQLITE_POOL_SIZE": "2",
             "GENERIC_TIMEZONE": _timezone(),
             # the nodes call Vixana directly: 127.0.0.1, since "localhost" may resolve to IPv6 (::1) inside Node
-            "VIXANA_BACKEND_URL": self.backend_url.replace("://localhost", "://127.0.0.1"),
+            "VIXANA_BACKEND_URL": self.internal_url,
+            # one assistant: n8n's own, running on the agent the user picked in Vixana (backend/assistant/bridge.py)
+            # and knowing Vixana's models and data (its tools at /n8n/mcp). Set here, so n8n's screen shows them locked.
+            "N8N_INSTANCE_AI_ENABLED": "true",
+            "N8N_INSTANCE_AI_MODEL": "openai/vixana",
+            "N8N_INSTANCE_AI_MODEL_URL": f"{self.internal_url}/api/studio/n8n/bridge/v1",
+            "N8N_INSTANCE_AI_MODEL_API_KEY": self.bridge_token,
+            "N8N_INSTANCE_AI_MCP_SERVERS": f"vixana={self.internal_url}/api/studio/n8n/mcp/{self.mcp_key}",
+            "N8N_INSTANCE_AI_SANDBOX_ENABLED": "true",
+            "N8N_INSTANCE_AI_SANDBOX_PROVIDER": "n8n-sandbox",
+            "N8N_SANDBOX_SERVICE_URL": f"{self.internal_url}/api/studio/n8n/sandbox",
+            "N8N_SANDBOX_SERVICE_API_KEY": self.sandboxes.key,
             "VIXANA_NODE_TOKEN": self.node_token,
         })
         if self.extensions and self.extensions.is_dir():
@@ -333,6 +357,38 @@ class N8n:
                 self.proc = None
 
     @property
+    def internal_url(self) -> str:
+        """Vixana's address for n8n to call: 127.0.0.1, since "localhost" may resolve to IPv6 (::1) inside Node."""
+        return self.backend_url.replace("://localhost", "://127.0.0.1").rstrip("/")
+
+    def set_user(self, user_id: str, name: str) -> None:
+        if (user_id, name) == (self.user, self.owner_name):
+            return
+        self.user, self.owner_name = user_id, name or "Vixana"
+        try:
+            self.home.mkdir(parents=True, exist_ok=True)
+            (self.home / "user.json").write_text(json.dumps({"id": self.user, "name": self.owner_name}))
+        except OSError:
+            pass
+
+    async def auto(self) -> None:
+        """The desktop app: n8n is part of Vixana. On the first start it is installed (in the background, like the
+        engine), then started; on later starts it is just started. The user never presses Install."""
+        if self.running() or self._starting:
+            return
+        if not self.status()["installed"]:
+            job = self.install()
+            if job.task is not None:
+                await job.task
+            if job.status != "ok":
+                self.last_error = "n8n could not be set up: " + (job.lines[-1] if job.lines else job.status)
+                return
+        try:
+            self.start()
+        except RuntimeError as exc:
+            self.last_error = str(exc)
+
+    @property
     def url(self) -> str:
         """n8n's own address. It serves at its root; N8N_PATH only tells its pages they are seen under /n8n."""
         return f"http://127.0.0.1:{self.port}"
@@ -383,8 +439,9 @@ class N8n:
         else:
             raise RuntimeError(f"n8n's settings did not answer ({r.status_code})")
         if (settings.get("userManagement") or {}).get("showSetupOnFirstLoad"):
+            first, _, last = (self.owner_name or "Vixana").partition(" ")
             r = httpx.post(f"{self.url}/rest/owner/setup", timeout=20, json={
-                "email": owner["email"], "firstName": "Vixana", "lastName": "User", "password": owner["password"]})
+                "email": owner["email"], "firstName": first, "lastName": last or "-", "password": owner["password"]})
             if r.status_code >= 400:
                 raise RuntimeError(f"could not set up n8n's owner account: {r.text[:200]}")
 
@@ -399,6 +456,13 @@ class N8n:
             if name.startswith("n8n-auth"):
                 return name, value
         raise RuntimeError("n8n did not return a session")
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 def _die_with_parent() -> None:

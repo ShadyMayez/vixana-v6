@@ -459,7 +459,9 @@ export const api = {
   saveCredential: (name: string, type: string, data: Record<string, string>) =>
     request<{ saved: string }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, json("PUT", { type, data })),
   deleteCredential: (name: string) => request<{ deleted: boolean }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, { method: "DELETE" }),
-  assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[] }>(`${ASSIST}/agents`),
+  assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/agents`),
+  setAutomationAgent: (agent: string, model: string) =>
+    request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/automation-agent`, json("PUT", { agent, model })),
   setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
     request<AssistantProvider>(`${ASSIST}/providers/${encodeURIComponent(id)}`, json("PUT", data)),
   providerModels: (id: string) => request<{ models: string[] }>(`${ASSIST}/providers/${encodeURIComponent(id)}/models`),

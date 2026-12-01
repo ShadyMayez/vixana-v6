@@ -9,6 +9,7 @@ from starlette.testclient import TestClient
 
 def test_serve_runs_the_api_startup_and_shutdown(monkeypatch):
     monkeypatch.setenv("VIXANA_AUTOMATIONS", "1")
+    monkeypatch.setenv("VIXANA_N8N_AUTOSTART", "0")  # never install or start a real n8n in tests
     monkeypatch.setenv("VIXANA_LEGACY_AUTOMATIONS", "1")  # the old engine's scheduler starts only when asked for
     import backend.main as main_module
     from backend import serve
@@ -25,6 +26,7 @@ def test_serve_runs_the_api_startup_and_shutdown(monkeypatch):
 def test_the_old_engine_stays_off_and_n8n_stops_with_the_api(monkeypatch):
     """Automations run on n8n since 6.5: the old scheduler does not start, and n8n is stopped at shutdown."""
     monkeypatch.setenv("VIXANA_AUTOMATIONS", "1")
+    monkeypatch.setenv("VIXANA_N8N_AUTOSTART", "0")  # never install or start a real n8n in tests
     monkeypatch.delenv("VIXANA_LEGACY_AUTOMATIONS", raising=False)
     import backend.main as main_module
     from backend import serve

@@ -104,6 +104,19 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
     def agents() -> dict[str, Any]:
         return providers.available()
 
+    @router.put("/automation-agent", dependencies=gated)
+    def set_automation_agent(payload: dict[str, Any]) -> dict[str, Any]:
+        """Which agent runs n8n's assistant: an agent id, ``api:<provider>``, or empty for the first ready one."""
+        agent = str(payload.get("agent") or "")
+        known = {a["id"] for a in providers.available()["agents"]} | {f"api:{p}" for p in providers.PRESETS}
+        if agent and agent not in known:
+            raise HTTPException(status_code=422, detail="Unknown agent")
+        data = providers.settings()
+        data["automation_agent"] = agent
+        data["automation_model"] = str(payload.get("model") or "")[:120]
+        providers.save_settings(data)
+        return providers.available()
+
     @router.put("/providers/{pid}", dependencies=gated)
     def set_provider(pid: str, payload: ProviderPayload) -> dict[str, Any]:
         if pid not in providers.PRESETS:

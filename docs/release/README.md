@@ -72,26 +72,30 @@ Studio's session. Not yet available: code completion, object inspection, a varia
 
 ## Automations (desktop app)
 
-Automations run on **n8n**, the workflow tool, installed on this computer from the app
-([plan and licence](../architecture/AUTOMATIONS_N8N.md)). Open **Automations** in the desktop app:
+Automations run on **n8n**, the workflow tool, built into Vixana as one app
+([plan and licence](../architecture/AUTOMATIONS_N8N.md)):
 
-- **Install once:** press **Install n8n**. The app installs the official `n8n` package (2.49.9) from npm into
-  `<VIXANA_HOME>/studio/n8n/`, with Node.js 24 when the computer has none. It takes about 7 minutes and 2.7 GB.
-  Vixana's installers do not contain n8n; n8n is under its own licence, the Sustainable Use License.
-- **Then:** n8n starts in the background when you open Automations, signed in for you, and stops when the app
-  closes. Its editor shows inside the Vixana window with Vixana's fonts and colours; n8n itself is not changed.
-- **Everything n8n has:** its 445 built-in nodes and 127 AI nodes. They include chat models for OpenAI, Anthropic,
-  DeepSeek, Gemini, Groq, xAI Grok, OpenRouter, Mistral and Ollama, plus AI Agents, triggers, credentials and
-  executions.
+- **Nothing to install:** on its first start Vixana sets n8n up by itself in the background (the official `n8n`
+  package, 2.49.9, from npm; Node.js 24 when the computer has none; about 7 minutes and 2.7 GB, once), like the
+  engine. Then n8n starts with Vixana and stops with it.
+- **One app:**
+  - n8n's editor shows inside the Vixana window, with Vixana's fonts and colours.
+  - n8n's own sidebar, account menu and settings menu are hidden. Vixana's tabs (Overview, Assistant, Templates) and
+    **Settings › Automations** take their place.
+  - There is one user, you: Vixana signs n8n in for you.
+- **Everything n8n has:** its 445 built-in nodes and 127 AI nodes, triggers, credentials and executions.
 - **Vixana's nodes:**
-  - **Vixana Model** predicts with a model from the Data section: trained here, or uploaded (Hugging Face, ONNX,
-    scikit-learn, `.vixana`). Trained models are never refitted.
-  - **Vixana Data** reads a dataset from the Data section, or saves items as one.
-  - Both also work as tools for n8n's AI Agent.
-- **The assistant** sits beside the editor. It builds and fixes the open workflow with n8n's own node types and your
-  models and datasets. You press Execute; it reads the run and fixes what failed.
+  - **Vixana Model** predicts with a model from the Data section, trained here or uploaded.
+  - **Vixana Data** reads or saves a dataset.
+- **One assistant, n8n's own,** on the Assistant tab and in the editor.
+  - It runs on the account you choose in **Settings › Automations**: Antigravity, Claude Code, Codex, OpenCode, or an
+    API key (an API key is fastest).
+  - It knows Vixana: your models and datasets, the Vixana nodes, and Vixana's tools to look at them.
+  - It builds, runs and checks workflows.
+  - Its code sandbox (n8n's builder needs one) runs on this computer, isolated with bubblewrap on Linux. No Docker or
+    other account is needed.
 - **Desktop only:** on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. n8n listens on 127.0.0.1 only;
-  its webhooks and forms answer at `/n8n/webhook/…` and `/n8n/form/…` on the app's address.
+  webhooks and forms answer at `/n8n/webhook/…` and `/n8n/form/…` on the app's address.
 
 ## Data (Data section)
 
@@ -116,14 +120,18 @@ Automations run on **n8n**, the workflow tool, installed on this computer from t
 
 6.2.0, 6.3.0 and 6.4.0 were prepared but never tagged, so 6.5.0 carries their changes too.
 
-- **Automations run on real n8n**, installed from the app and shown with Vixana's look, with Vixana Model and Vixana
-  Data nodes. This replaces Vixana's own workflow engine and editor from 6.3, which never shipped. That engine is off
+- **Automations run on real n8n, built into Vixana:**
+  - It is set up by itself on the first start.
+  - It is shown with Vixana's look and Vixana's own tabs and settings, with one user.
+  - It has Vixana Model and Vixana Data nodes.
+  - There is one assistant, n8n's own, running on your Antigravity, Claude Code or Codex account or an API key, and
+    knowing your models and data. This replaces Vixana's own workflow engine and editor from 6.3, which never shipped. That engine is off
   and its scheduler does not start.
 - **The Data section** keeps datasets and models, including models uploaded from anywhere (Hugging Face, ONNX,
   scikit-learn), and makes them usable in notebooks and automations.
 - **Notebooks** can be uploaded, and every notebook has `vixana` for the Data section.
-- **The assistant** builds n8n workflows. Its first screen asks "What should we build?" and offers quick actions.
-  Antigravity, Claude Code and Codex can be installed and signed in to from its agent button.
+- **Notebooks keep Vixana's assistant**, with its "What should we work on?" screen and its agent button to install and
+  sign in to Antigravity, Claude Code or Codex.
 
 ### Also in 6.5.0 (prepared as 6.4.0)
 

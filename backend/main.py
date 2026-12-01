@@ -8318,6 +8318,7 @@ app.include_router(N8N_ROUTER)
 LIBRARY_ROUTER, LIBRARY = build_library_router(
     STUDIO_HOME, OUTPUTS_DIR, node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
 app.include_router(LIBRARY_ROUTER)
+N8N.library = LIBRARY  # n8n's assistant (bridge, tools) reads the user's models and datasets
 # The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
 ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS,
                                                          n8n=N8nClient(N8N), library=LIBRARY)
@@ -8330,6 +8331,9 @@ async def _start_automations() -> None:
 
     if legacy_enabled():  # the old engine's scheduler; automations run on n8n now
         AUTOMATIONS.start()
+    if automations_enabled() and os.environ.get("VIXANA_N8N_AUTOSTART", "1") != "0":
+        # the desktop app: n8n is part of Vixana, set up (first start) and started in the background
+        asyncio.get_running_loop().create_task(N8N.auto())
 
 
 @app.on_event("shutdown")

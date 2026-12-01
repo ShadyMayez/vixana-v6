@@ -86,6 +86,8 @@ HOOK_PATH = re.compile(r"^/studio/automations/hooks/[A-Za-z0-9_-]{1,64}/[A-Za-z0
 FORM_PATH = re.compile(r"^/studio/automations/forms/[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_-]{1,128}$")
 ASSISTANT_MCP_PATH = re.compile(r"^/studio/assistant/mcp/(tools|instructions|call)$")
 # Vixana's nodes inside the local n8n: they carry the token Vixana gave n8n (checked in backend/library/router.py)
+# n8n's assistant calling Vixana: the model bridge (n8n's key, checked in backend/n8n/router.py) and Vixana's tools
+N8N_ASSISTANT_PATH = re.compile(r"^/studio/n8n/(bridge/v1/(chat/completions|models|responses)|mcp/[A-Za-z0-9_-]{8,64}|sandbox/sandboxes(/.*)?)$")
 LIBRARY_NODE_PATH = re.compile(r"^/studio/library/node/(models|predict|datasets|datasets/rows|datasets/save)$")
 
 
@@ -97,6 +99,8 @@ def _public_hook(scope: dict[str, Any], path: str) -> bool:
     if scope.get("method") in ("GET", "POST") and FORM_PATH.match(path):  # a hosted form: its secret is the key
         return True
     if scope.get("method") in ("GET", "POST") and LIBRARY_NODE_PATH.match(path):
+        return True
+    if scope.get("method") in ("GET", "POST", "PUT", "DELETE") and N8N_ASSISTANT_PATH.match(path):
         return True
     return scope.get("method") in ("GET", "POST") and bool(ASSISTANT_MCP_PATH.match(path))
 

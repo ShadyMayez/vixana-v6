@@ -888,6 +888,23 @@ input.expr, textarea.expr { font-family: var(--mono); font-size: 12.5px; color: 
 .data-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 18px; margin-bottom: 12px; }
 .data-form .check-row { grid-column: 1 / -1; }
 .n8n-host { display: flex; height: 100%; min-height: 0; }
-.n8n-main { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; }
-.n8n-host > .assistant { flex: 0 0 380px; width: 380px; }
-.n8n-assist { position: absolute; right: 18px; bottom: 54px; z-index: 2; box-shadow: var(--shadow-soft); }
+
+/* Automations: Vixana's tabs over n8n, and its settings */
+.n8n-host { flex-direction: column; }
+.n8n-tabs { display: flex; align-items: center; gap: 4px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--raised); flex: none; }
+.n8n-tabs button { border: 0; background: none; color: var(--text-2); font: 500 13px var(--font); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.n8n-tabs button:hover { color: var(--text); background: var(--hover); }
+.n8n-tabs button.on { color: var(--invert-text); background: var(--invert); }
+.n8n-tabs .icon-btn { text-decoration: none; }
+.n8n-host > .n8n-frame { flex: 1 1 auto; height: auto; min-height: 0; }
+.aset { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; min-height: 0; }
+.aset-nav { border-right: 1px solid var(--line); padding: 16px 10px; overflow: auto; display: flex; flex-direction: column; gap: 2px; background: var(--raised); }
+.aset-nav h1 { font: 500 18px var(--display); margin: 10px 10px 10px; }
+.aset-back { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--text-2); text-decoration: none; font-size: 13px; }
+.aset-back:hover { color: var(--text); }
+.aset-nav button { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 9px; cursor: pointer; color: var(--text); font: 13px var(--font); }
+.aset-nav button span { color: var(--text-3); font-size: 12px; line-height: 1.35; }
+.aset-nav button:hover { background: var(--hover); }
+.aset-nav button.on { background: var(--press); }
+.aset-body { min-width: 0; min-height: 0; overflow: auto; }
+.aset-body > .n8n-frame { height: 100%; }

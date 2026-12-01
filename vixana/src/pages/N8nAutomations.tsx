@@ -1,107 +1,89 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { CircleAlert, Download, ExternalLink, LoaderCircle, RefreshCw, Sparkles, Square } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { CircleAlert, LoaderCircle, RefreshCw, Settings2 } from "lucide-react";
 import { api, type N8nStatus } from "../lib/api";
 import { FlowIcon } from "../components/FlowIcon";
-import { AssistantPanel } from "../components/AssistantPanel";
 
-const LICENSE_URL = "https://docs.n8n.io/sustainable-use-license/";
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
 
-/** Automations: the real n8n, installed on this computer on demand, shown in the app with Vixana's look. */
-export function N8nAutomations() {
-  const location = useLocation();
+/** Vixana's tabs over n8n's pages: n8n's own sidebar and account menu are hidden (n8n-theme.css). */
+export const AUTOMATION_TABS: { label: string; path: string; match: RegExp }[] = [
+  // n8n's overview has its own Workflows, Credentials, Executions, Variables and Data tables tabs
+  { label: "Overview", path: "home/workflows", match: /^\/n8n\/(home|workflow\/|folders|projects|credentials|executions|datatables|variables)/ },
+  { label: "Assistant", path: "assistant", match: /^\/n8n\/assistant/ },
+  { label: "Templates", path: "templates", match: /^\/n8n\/(templates|collections)/ },
+];
+
+/** Starts n8n's session in this window once n8n runs; until then shows the first-start setup. */
+export function useN8n(): { status: N8nStatus | null; ready: boolean; error: string | null; retry: () => void } {
   const [status, setStatus] = useState<N8nStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const asked = useRef(false);
-  // /automations/workflow/<id> opens that workflow in n8n
-  const inner = location.pathname.replace(/^\/automations\/?/, "");
-  const [src] = useState(() => `/n8n/${inner ? inner : "home/workflows"}${location.search}`);
 
   const refresh = useCallback(async () => {
     try {
-      const next = await api.n8nStatus();
-      setStatus(next);
-      return next;
+      setStatus(await api.n8nStatus());
     } catch (exc) {
       setError(message(exc));
-      return null;
     }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
-
-  // while installing or starting, follow it
   useEffect(() => {
-    const busy = status?.job?.status === "running" || status?.starting;
-    if (!busy) return;
-    const id = window.setInterval(() => void refresh(), 1000);
+    if (ready) return;
+    const id = window.setInterval(() => void refresh(), 1500);
     return () => window.clearInterval(id);
-  }, [status?.job?.status, status?.starting, refresh]);
+  }, [ready, refresh]);
 
-  // installed: start it once, then sign the window in
   useEffect(() => {
-    if (!status?.installed || status.job?.status === "running") return;
-    if (!status.running && !status.starting && !status.error && !asked.current) {
+    if (!status || ready) return;
+    const installing = status.job?.status === "running";
+    // Vixana sets n8n up on its own when it starts; this only covers a window opened before that began
+    if (!status.installed && !installing && !status.error && !asked.current) {
+      asked.current = true;
+      void api.n8nInstall().catch(() => undefined);
+    }
+    if (status.installed && !status.running && !status.starting && !status.error && !asked.current) {
       asked.current = true;
       void api.n8nStart().then(setStatus).catch((exc) => setError(message(exc)));
     }
-    if (status.running && !status.starting && !ready) {
+    if (status.running && !status.starting) {
       void api.n8nSession().then(() => setReady(true)).catch((exc) => setError(message(exc)));
     }
   }, [status, ready]);
 
-  if (ready) return <N8nWindow src={src} />;
+  const retry = () => {
+    asked.current = false;
+    setError(null);
+    void (status?.installed ? api.n8nStart() : api.n8nInstall()).then(() => refresh()).catch((exc) => setError(message(exc)));
+  };
+  return { status, ready, error, retry };
+}
 
+export function N8nSetup({ status, error, retry }: { status: N8nStatus | null; error: string | null; retry: () => void }) {
   const job = status?.job;
-  const installing = job?.status === "running";
+  const setting = !status?.installed;
+  const failed = Boolean(status?.error || job?.status === "error");
   return (
     <div className="auto-first">
       <FlowIcon name="workflow" size={34} />
-      {!status ? <p className="muted"><LoaderCircle size={15} className="spin" /> Checking…</p>
-        : status.installed ? (
-          <>
-            <h1>{status.error ? "n8n did not start" : "Starting n8n…"}</h1>
-            {status.error ? (
-              <>
-                <p className="bad-text" style={{ maxWidth: 560 }}>{status.error}</p>
-                <button className="btn primary" onClick={() => { asked.current = false; setError(null); void api.n8nStart().then(setStatus).catch((exc) => setError(message(exc))); }}>
-                  <RefreshCw size={15} /> Try again
-                </button>
-              </>
-            ) : <p><LoaderCircle size={15} className="spin" /> This takes a few seconds; the first start takes longer.</p>}
-          </>
-        ) : (
-          <>
-            <h1>Automations run on n8n</h1>
-            <p style={{ maxWidth: 560 }}>
-              n8n is a workflow tool with hundreds of app and AI nodes. Vixana installs the official n8n on this computer,
-              and adds your models and data to it as <strong>Vixana Model</strong> and <strong>Vixana Data</strong> nodes.
-            </p>
-            {installing ? (
-              <button className="btn" onClick={() => void api.n8nInstallCancel().then(setStatus)}><Square size={13} /> Stop installing</button>
-            ) : (
-              <button className="btn primary auto-first-btn" onClick={() => void api.n8nInstall().then(() => refresh()).catch((exc) => setError(message(exc)))}>
-                <Download size={16} /> Install n8n
-              </button>
-            )}
-            <p className="faint" style={{ maxWidth: 560, fontSize: 12.5 }}>
-              About 3 GB of disk and a few minutes, once. n8n {status.wanted} comes from npm, n8n's official package, under n8n's
-              own licence (the Sustainable Use License): free for your own use and inside your company.{" "}
-              <button className="link-btn" onClick={() => void api.openUrl(LICENSE_URL)}>Read it <ExternalLink size={11} /></button>
-            </p>
-          </>
-        )}
-      {job && (job.status !== "ok" || !status?.installed) && (
+      <h1>{failed ? "Automations could not start" : setting ? "Setting up automations…" : "Starting automations…"}</h1>
+      {failed ? (
+        <>
+          <p className="bad-text" style={{ maxWidth: 560 }}>{status?.error || job?.lines.at(-1)}</p>
+          <button className="btn primary" onClick={retry}><RefreshCw size={15} /> Try again</button>
+        </>
+      ) : (
+        <p style={{ maxWidth: 520 }}>
+          <LoaderCircle size={15} className="spin" />{" "}
+          {setting ? "The first start of Vixana prepares its automation engine, n8n (a few minutes, once). You can use the rest of Vixana meanwhile."
+            : "A few seconds."}
+        </p>
+      )}
+      {setting && job && (
         <div className="ai-job" style={{ width: "min(640px, 100%)", textAlign: "left" }}>
-          <div className="ai-job-head">
-            <strong>Installing n8n</strong>
-            <span className={job.status === "error" ? "bad-text" : "faint"}>
-              {job.status === "running" ? "in progress…" : job.status === "error" ? "did not finish" : job.status}
-            </span>
-          </div>
-          <pre className="ai-log">{job.lines.slice(-40).join("\n") || "Starting…"}</pre>
+          <pre className="ai-log">{job.lines.slice(-12).join("\n") || "Starting…"}</pre>
         </div>
       )}
       {error && <div className="notice error"><CircleAlert size={14} /> {error}</div>}
@@ -109,40 +91,44 @@ export function N8nAutomations() {
   );
 }
 
-/** n8n in the app frame, with the assistant beside it for the workflow that is open in n8n. */
-function N8nWindow({ src }: { src: string }) {
+/** Automations: n8n inside Vixana, one app: Vixana's tabs and settings, n8n's editor and its assistant. */
+export function N8nAutomations() {
+  const location = useLocation();
+  const { status, ready, error, retry } = useN8n();
+  const inner = location.pathname.replace(/^\/automations\/?/, "");
+  const [src, setSrc] = useState(() => `/n8n/${inner ? inner : "home/workflows"}${location.search}`);
+  const [path, setPath] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
-  const [assistant, setAssistant] = useState(() => {
-    try { return localStorage.getItem("vixana.assistant.automation") === "open"; } catch { return false; }
-  });
-  const [workflow, setWorkflow] = useState("new");
-  // which workflow n8n shows (same origin: its address is readable)
+
   useEffect(() => {
+    if (!ready) return;
     const id = window.setInterval(() => {
-      try {
-        const path = frame.current?.contentWindow?.location.pathname ?? "";
-        const m = path.match(/\/workflow\/([A-Za-z0-9_-]+)/);
-        setWorkflow(m && m[1] !== "new" ? m[1] : "new");
-      } catch { /* not loaded yet */ }
-    }, 1000);
+      try { setPath(frame.current?.contentWindow?.location.pathname ?? ""); } catch { /* loading */ }
+    }, 700);
     return () => window.clearInterval(id);
-  }, []);
-  const toggle = () => setAssistant((v) => {
-    try { localStorage.setItem("vixana.assistant.automation", v ? "closed" : "open"); } catch { /* storage unavailable */ }
-    return !v;
-  });
+  }, [ready]);
+
+  if (!ready) return <N8nSetup status={status} error={error} retry={retry} />;
+  const open = (to: string) => {
+    const url = `/n8n/${to}`;
+    try {
+      frame.current?.contentWindow?.location.assign(url);
+    } catch {
+      setSrc(url);
+    }
+  };
   return (
-    <div className={`n8n-host${assistant ? " with-assistant" : ""}`}>
-      <div className="n8n-main">
-        <button className={`btn small n8n-assist${assistant ? " primary" : ""}`} onClick={toggle} title="The assistant builds and fixes this workflow">
-          <Sparkles size={13} /> Assistant
-        </button>
-        <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
+    <div className="n8n-host">
+      <div className="n8n-tabs" role="tablist" aria-label="Automations">
+        {AUTOMATION_TABS.map((t) => (
+          <button key={t.label} role="tab" aria-selected={t.match.test(path)} className={t.match.test(path) ? "on" : ""} onClick={() => open(t.path)}>
+            {t.label}
+          </button>
+        ))}
+        <span className="spacer" />
+        <Link className="icon-btn" to="/settings/automations" title="Automation settings" aria-label="Automation settings"><Settings2 size={15} /></Link>
       </div>
-      {assistant && (
-        <AssistantPanel kind="automation" target={workflow} onClose={toggle}
-          onChanged={() => { try { frame.current?.contentWindow?.location.reload(); } catch { /* reloads next time */ } }} />
-      )}
+      <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
     </div>
   );
 }

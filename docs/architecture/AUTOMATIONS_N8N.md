@@ -112,3 +112,34 @@ differ. So we run n8n itself and add to it, without changing it.
   - It uses the owner session for the node catalogue.
 - The old engine (`backend/automations/`): its API and scheduler are off unless `VIXANA_LEGACY_AUTOMATIONS=1`. Its
   model loading (`ModelBox`) is what the library uses.
+
+## One app (2026-12-01, owner: "no install, no second app, one assistant")
+
+- **No Install button:** at backend start (desktop), `N8n.auto()` installs n8n when missing, then starts it.
+  `VIXANA_N8N_AUTOSTART=0` turns this off (tests).
+- **One app:**
+  - `n8n-theme.css` hides n8n's `#sidebar`, which holds its main menu, its account menu and its settings menu.
+  - Vixana's Automations tabs (Overview, Assistant, Templates) and `Settings › Automations` open n8n's pages instead.
+  - n8n's single owner account takes the Vixana user's name (`N8n.set_user`).
+- **One assistant, n8n's own** ("instance AI"), configured by environment when Vixana starts n8n:
+  - The model: `N8N_INSTANCE_AI_MODEL=openai/vixana`, with `N8N_INSTANCE_AI_MODEL_URL` set to Vixana's bridge
+    (`backend/assistant/bridge.py`, `/api/studio/n8n/bridge/v1`).
+    - The bridge sends each request to the agent chosen in Settings › Automations (`automation_agent`), with Vixana's
+      context first: the Vixana nodes and the user's models and datasets.
+    - An API key is passed through, streamed. An agent program answers a JSON envelope: text plus tool calls.
+    - `/responses` answers 404, so n8n uses Chat Completions.
+  - Vixana's tools: `N8N_INSTANCE_AI_MCP_SERVERS=vixana=…/api/studio/n8n/mcp/<per-start key>`
+    (`backend/n8n/vixana_mcp.py`).
+  - The code sandbox n8n's workflow builder requires: `N8N_INSTANCE_AI_SANDBOX_PROVIDER=n8n-sandbox`, with
+    `N8N_SANDBOX_SERVICE_URL` set to Vixana's own implementation of n8n's sandbox protocol (`backend/n8n/sandbox.py`).
+    - A sandbox is a folder, mounted as `/home/user` by bubblewrap on Linux.
+    - Only that folder is writable. `/usr` and Node are mounted read-only; the network is on.
+    - Without bwrap, commands are not isolated, and the status says so.
+  - n8n's assistant page waits for "setup complete", which in n8n also needs web search. The proxy reports it as done
+    (`/rest/module-settings`), because the model and the sandbox are provided.
+  - Settings set through the environment show as "Found in server configuration" in n8n's settings: they are
+    Vixana's.
+- **Verified (2026-12-01):** n8n's assistant, on Antigravity through the bridge, built and verified "Predict Customer
+  Plan": Manual Trigger, then Vixana Data (customers.csv), then Vixana Model (uploaded scikit-learn model). It reported
+  "Verification succeeded end-to-end with no mocks". It took several minutes on Antigravity.
+- Vixana's own assistant panel stays for notebooks only.

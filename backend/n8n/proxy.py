@@ -11,6 +11,7 @@ else needs a Vixana session as well as n8n's own sign-in.
 from __future__ import annotations
 
 import hmac
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -102,6 +103,20 @@ class N8nProxy:
         out_headers = [(k.encode(), v.encode()) for k, v in response.headers.multi_items() if k.lower() not in HOP]
         html = response.headers.get("content-type", "").startswith("text/html")
         try:
+            if inner == "/rest/module-settings" and response.status_code == 200:
+                # Vixana gives n8n's assistant its model (the bridge), so its first-time setup is done: n8n would
+                # otherwise hold the chat behind a card asking for a code sandbox (Docker or Daytona), which the
+                # assistant works without ("fewer abilities", in n8n's own words).
+                data = json.loads(await response.aread())
+                block = (data.get("data") or {}).get("instance-ai")
+                if isinstance(block, dict):
+                    block["setupCompleted"] = True
+                page = json.dumps(data).encode()
+                out_headers = [h for h in out_headers if h[0].lower() != b"content-length"]
+                out_headers.append((b"content-length", str(len(page)).encode()))
+                await send({"type": "http.response.start", "status": 200, "headers": out_headers})
+                await send({"type": "http.response.body", "body": page})
+                return
             if html:
                 page = await response.aread()
                 if b"</head>" in page and b"data-vixana-theme" not in page:

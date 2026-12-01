@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Sun, Workflow } from "lucide-react";
+import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Settings2, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -109,6 +109,12 @@ function Account({ desktopTools }: { desktopTools: boolean }) {
               AI agents
             </button>
           )}
+          {desktopTools && (
+            <button className="item" role="menuitem" onClick={() => { setOpen(false); navigate("/settings/automations"); }}>
+              <Settings2 size={15} />
+              Automation settings
+            </button>
+          )}
           <hr />
           <button className="item" role="menuitem" onClick={() => void signOut().then(() => navigate("/login"))}>
             <LogOut size={15} />
@@ -138,8 +144,8 @@ export function Shell() {
   const [navOpen, setNavOpen] = useState(false);
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
-  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$)/.test(pathname);
-  const compact = /^\/automations(\/|$)/.test(pathname); // n8n's editor needs the width: icons only
+  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$)/.test(pathname);
+  const compact = /^\/(automations(\/|$)|settings\/automations$)/.test(pathname); // n8n's editor needs the width: icons only
 
   return (
     <div className={`shell${navOpen ? " nav-open" : ""}${compact ? " compact" : ""}`}>

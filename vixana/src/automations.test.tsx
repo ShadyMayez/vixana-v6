@@ -52,25 +52,28 @@ describe("automations in the Studio", () => {
   });
 
 
-  it("offers to install n8n, then starts it and shows it in the app", async () => {
-    const base = { version: null, wanted: "2.49.9", node: "/usr/bin/node", running: false, starting: false, path: "/n8n/", job: null, error: null, home: "/h" };
+  it("sets n8n up by itself, then shows it with Vixana's tabs (no install button, one app)", async () => {
+    const base = { version: null, wanted: "2.49.9", node: "/usr/bin/node", running: false, starting: false, path: "/n8n/", error: null, home: "/h" };
     stubServer([...signedIn,
       ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }],
-      ["/studio/n8n/status", 200, { ...base, installed: false }],
-      ["POST /studio/n8n/install", 200, { id: "j1", action: "install", status: "running", lines: [] }]]);
+      ["/studio/n8n/status", 200, { ...base, installed: false, job: { id: "j1", action: "install", status: "running", lines: ["added 2248 packages"] } }]]);
     const { unmount } = renderAt("/automations");
-    expect(await screen.findByRole("heading", { name: "Automations run on n8n" })).toBeInTheDocument();
-    expect(screen.getByText(/Sustainable Use License/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Install n8n/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Setting up automations…" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Install/ })).toBeNull();
+    expect(await screen.findByText(/added 2248 packages/)).toBeInTheDocument();
     unmount();
 
     stubServer([...signedIn,
       ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }],
-      ["/studio/n8n/status", 200, { ...base, installed: true, version: "2.49.9", running: true }],
+      ["/studio/n8n/status", 200, { ...base, installed: true, version: "2.49.9", running: true, job: null }],
       ["POST /studio/n8n/session", 200, { ok: true, path: "/n8n/" }]]);
     renderAt("/automations/workflow/abc");
     const frame = await screen.findByTitle("Automations (n8n)");
     expect(frame).toHaveAttribute("src", "/n8n/workflow/abc");
+    const tabs = screen.getByRole("tablist", { name: "Automations" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Assistant", "Templates"]);
+    expect(screen.getByRole("link", { name: "Automation settings" })).toHaveAttribute("href", "/settings/automations");
+    expect(screen.queryByRole("button", { name: /Assistant$/ })).toBeNull(); // one assistant: n8n's, on its own tab
   });
 });
 

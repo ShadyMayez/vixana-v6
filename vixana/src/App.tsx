@@ -5,6 +5,7 @@ import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
 import { N8nAutomations } from "./pages/N8nAutomations";
 import { AiSettings } from "./pages/AiSettings";
+import { AutomationSettings } from "./pages/AutomationSettings";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
 import { Home } from "./pages/Home";
@@ -43,6 +44,7 @@ export function App() {
         <Route path="notebooks" element={<Notebooks />} />
         <Route path="automations/*" element={<N8nAutomations />} />
         <Route path="settings/ai" element={<AiSettings />} />
+        <Route path="settings/automations" element={<AutomationSettings />} />
         <Route path="docs" element={<Docs />} />
         <Route path="notebooks/*" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening notebook…</p>}><Notebook /></Suspense>} />
         <Route path="jupyterlab" element={<Navigate to="/notebooks" replace />} />

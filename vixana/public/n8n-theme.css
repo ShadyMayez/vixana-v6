@@ -47,3 +47,7 @@ body, input, textarea, button, select { font-family: var(--font-family); }
 
 /* n8n's brand buttons have dark text (made for its pink); on Vixana's black they need white text */
 html body:not([data-theme="dark"]) [class*="_brand_"] { --button--color: #ffffff; }
+
+/* One app: Vixana's own navigation and settings replace n8n's sidebar, its account menu and its settings menu
+   (the Automations tabs and Settings › Automations in Vixana open the same n8n pages). */
+html body #sidebar { display: none !important; }

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import hmac
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
+from backend.assistant import bridge
 from backend.automations.router import _require_enabled
 
+from . import vixana_mcp
+from .sandbox import build_sandbox_router
 from .proxy import PROXY_COOKIE
 from .runtime import BASE_PATH, N8n
 
@@ -21,6 +25,7 @@ def _base_url(request: Request) -> str:
 def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple[APIRouter, N8n]:
     n8n = N8n(studio_home / "n8n", extensions=repo_root / "n8n-nodes-vixana", log_dir=log_dir)
     router = APIRouter(prefix="/studio/n8n", tags=["n8n"], dependencies=[Depends(_require_enabled)])
+    router.include_router(build_sandbox_router(n8n.sandboxes))
 
     @router.get("/status")
     def status() -> dict[str, Any]:
@@ -30,7 +35,8 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
     async def install(request: Request) -> dict[str, Any]:
         if n8n.running():
             raise HTTPException(409, "n8n is running; it is already installed")
-        n8n.backend_url = _base_url(request)
+        if not n8n.backend_url:
+            n8n.backend_url = _base_url(request)
         return n8n.install().view()
 
     @router.post("/install/cancel")
@@ -39,10 +45,15 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
             await n8n.job.cancel()
         return n8n.status()
 
+    def who(request: Request) -> None:
+        user = getattr(request.state, "user", None) or {}
+        n8n.set_user(str(user.get("id") or "local"), str(user.get("display_name") or user.get("email") or "Vixana"))
+
     @router.post("/start")
     def start(request: Request) -> dict[str, Any]:
-        n8n.backend_url = _base_url(request)
-        n8n.user = str((getattr(request.state, "user", None) or {}).get("id") or "local")
+        if not n8n.backend_url:
+            n8n.backend_url = _base_url(request)
+        who(request)
         try:
             n8n.start()
         except RuntimeError as exc:
@@ -55,10 +66,11 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
         return n8n.status()
 
     @router.post("/session")
-    def session() -> Any:
+    def session(request: Request) -> Any:
         """Sign the browser in to n8n as the local owner (n8n's own cookie, for ``/n8n``)."""
         if not n8n.running():
             raise HTTPException(409, "n8n is not running")
+        who(request)
         try:
             name, value = n8n.login_cookie()
         except RuntimeError as exc:
@@ -67,5 +79,72 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
         response.set_cookie(name, value, path=BASE_PATH, httponly=True, samesite="lax")
         response.set_cookie(PROXY_COOKIE, n8n.proxy_key, path=BASE_PATH, httponly=True, samesite="strict")
         return response
+
+    # ---------------------------------------------------------------------------------------- n8n's assistant
+    # These are called by n8n itself (no Vixana session): the model bridge with the key Vixana gave n8n, the tools
+    # at an address holding a per-start secret.
+    def bridge_auth(request: Request) -> None:
+        given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        if not given or not hmac.compare_digest(given, n8n.bridge_token):
+            raise HTTPException(401, "not n8n")
+
+    @router.get("/bridge/v1/models")
+    def bridge_models(request: Request) -> dict[str, Any]:
+        bridge_auth(request)
+        return {"object": "list", "data": [{"id": bridge.MODEL_ID, "object": "model", "owned_by": "vixana"}]}
+
+    @router.post("/bridge/v1/responses")
+    def bridge_responses(request: Request) -> Any:
+        bridge_auth(request)  # Chat Completions only: n8n falls back to it on 404
+        return JSONResponse({"error": {"message": "use /chat/completions", "type": "not_found"}}, status_code=404)
+
+    @router.post("/bridge/v1/chat/completions")
+    async def bridge_chat(request: Request) -> Any:
+        bridge_auth(request)
+        body = await request.json()
+        try:
+            agent, model = bridge.chosen_agent()
+            context = bridge.vixana_context(n8n.library, n8n.user) if n8n.library else bridge.VIXANA_SYSTEM
+            body = {**body, "messages": bridge.with_context(body.get("messages") or [], context)}
+            if agent.startswith("api:"):
+                upstream = await bridge.via_api(agent[4:], model, body)
+                client = upstream.extensions.get("vixana_client")
+
+                async def relay() -> Any:
+                    try:
+                        async for chunk in upstream.aiter_raw():
+                            yield chunk
+                    finally:
+                        await upstream.aclose()
+                        if client is not None:
+                            await client.aclose()
+
+                return StreamingResponse(relay(), status_code=upstream.status_code,
+                                         media_type=upstream.headers.get("content-type", "application/json"))
+            system, prompt = bridge.render_prompt(body)
+            text = await bridge.agent_complete(agent, model, system, prompt)
+            content, calls = bridge.parse_envelope(text)
+            result = bridge.completion(content, calls, bridge.MODEL_ID)
+            if body.get("stream"):
+                return StreamingResponse(bridge.stream_of(result), media_type="text/event-stream")
+            return result
+        except (bridge.BridgeError, KeyError, FileNotFoundError) as exc:
+            message = str(exc) if isinstance(exc, bridge.BridgeError) else f"the chosen agent is not available ({exc})"
+            return JSONResponse({"error": {"message": message, "type": "vixana_bridge"}}, status_code=502)
+
+    @router.post("/mcp/{key}")
+    async def mcp(key: str, request: Request) -> Any:
+        if not hmac.compare_digest(key, n8n.mcp_key) or n8n.library is None:
+            raise HTTPException(404, "not found")
+        message = await request.json()
+        if isinstance(message, list):
+            answers = [a for a in [await vixana_mcp.handle(n8n.library, n8n.user, m) for m in message] if a]
+            return JSONResponse(answers) if answers else Response(status_code=202)
+        answer = await vixana_mcp.handle(n8n.library, n8n.user, message)
+        return JSONResponse(answer) if answer else Response(status_code=202)
+
+    @router.get("/mcp/{key}")
+    def mcp_stream(key: str) -> Any:
+        return Response(status_code=405)  # JSON answers only, no server-sent stream
 
     return router, n8n

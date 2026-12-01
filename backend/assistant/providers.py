@@ -159,7 +159,10 @@ def available() -> dict[str, Any]:
                           # so a model on this computer never runs unless the user asked for it
                           "ready": bool(cfg["base_url"]) and (bool(key) or (bool(cfg.get("no_key")) and bool(
                               ((settings().get("providers") or {}).get(pid) or {}).get("model"))))})
-    return {"agents": agents, "providers": providers}
+    data = settings()
+    return {"agents": agents, "providers": providers,
+            # the agent behind n8n's assistant in Automations (backend/assistant/bridge.py); empty: the first ready
+            "automation_agent": data.get("automation_agent") or "", "automation_model": data.get("automation_model") or ""}
 
 
 def agent_command(agent_id: str) -> tuple[dict[str, Any], list[str]]:

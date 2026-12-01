@@ -161,6 +161,7 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=int(os.environ.get("VIXANA_PORT", "8765")))
     ap.add_argument("--log-level", default="info")
     a = ap.parse_args()
+    os.environ["VIXANA_SELF_URL"] = f"http://127.0.0.1:{a.port}"  # what local helpers (n8n) call back on
     quiet_engine_warnings()
     watch_parent()
     import uvicorn
