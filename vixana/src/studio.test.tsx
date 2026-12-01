@@ -1,3 +1,4 @@
+import type { ComparisonRow } from "./lib/api";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -209,26 +210,50 @@ describe("AutoML comparison", () => {
     expect(screen.getByText("Most accurate")).toBeInTheDocument();
   });
 
-  it("ranks systems by the held-out metric and marks the best", async () => {
+  const finishedRows = (vixanaVerdict: "top" | "tied" | "behind", agVerdict: "top" | "tied" | "behind"): ComparisonRow[] => [
+    { system: "autogluon163", label: "AutoGluon 1.6.3", status: "COMPLETED" as const, metrics: { log_loss: 0.12, accuracy: 0.97 }, primary: 0.12, seconds: 70, error: "", rank: 2,
+      verdict: agVerdict, gap: 0.07, gap_low: agVerdict === "behind" ? 0.02 : -0.01, gap_high: 0.11, own_validation: 0.08 },
+    { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED" as const, metrics: { log_loss: 0.05, accuracy: 1 }, primary: 0.05, seconds: 55, error: "", rank: 1,
+      verdict: vixanaVerdict, gap: 0, gap_low: 0, gap_high: 0, own_validation: 0.06 },
+    { system: "h2o", label: "H2O AutoML 3.46", status: "FAILED" as const, metrics: {} as Record<string, number>, primary: null, seconds: 3, error: "java missing", rank: null },
+  ];
+  const base = { task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
+    train_rows: 142, holdout_rows: 36, budget_seconds: 60 };
+
+  it("ranks systems by the held-out metric and marks the best only when the win is beyond noise", async () => {
     const { ComparisonTable } = await import("./pages/JobDetail");
-    render(
-      <ComparisonTable
-        comparison={{
-          task_type: "MULTICLASS", metric_id: "log_loss", higher_is_better: false, protocol: "One seeded split",
-          train_rows: 142, holdout_rows: 36, budget_seconds: 60,
-          results: [
-            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "COMPLETED", metrics: { log_loss: 0.12, accuracy: 0.97 }, primary: 0.12, seconds: 70, error: "", rank: 2 },
-            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { log_loss: 0.05, accuracy: 1 }, primary: 0.05, seconds: 55, error: "", rank: 1 },
-            { system: "h2o", label: "H2O AutoML 3.46", status: "FAILED", metrics: {}, primary: null, seconds: 3, error: "java missing", rank: null },
-          ],
-        }}
-      />,
-    );
+    render(<ComparisonTable comparison={{ ...base, results: finishedRows("top", "behind"),
+      significance: { top: "core_v5_7", winner: "core_v5_7" } }} />);
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("Vixana Core V5.7.1");
     expect(rows[0]).toHaveTextContent("Best");
     expect(rows[1]).toHaveTextContent("AutoGluon 1.6.3");
+    expect(rows[1]).toHaveTextContent("Behind");
+    expect(rows[1]).toHaveTextContent("0.08"); // its own validation on the training rows
     expect(rows[2]).toHaveTextContent("java missing");
+    expect(screen.getByText(/wins on these 36 held-out rows/)).toBeInTheDocument();
+    expect(screen.getByText(/use a 0.5 cut-off; ROC AUC does not/)).toBeInTheDocument();
+  });
+
+  it("says top score, not a clear win, when the top system is tied", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(<ComparisonTable comparison={{ ...base, results: finishedRows("top", "tied"),
+      significance: { top: "core_v5_7", winner: null, systems: {
+        core_v5_7: { gap: 0, low: 0, high: 0, verdict: "top" }, autogluon163: { gap: 0.07, low: -0.01, high: 0.11, verdict: "tied" } },
+        labels: { core_v5_7: "Vixana Core V5.7.1", autogluon163: "AutoGluon 1.6.3" } } }} />);
+    expect(screen.queryByText("Best")).not.toBeInTheDocument();
+    expect(screen.getByText("Top score, not a clear win")).toBeInTheDocument();
+    expect(screen.getByText(/No clear winner on these 36 rows: AutoGluon 1.6.3 is within noise/)).toBeInTheDocument();
+    expect(screen.getByText("Tied")).toBeInTheDocument();
+  });
+
+  it("never shows Best for an old comparison without the noise check", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    const old = finishedRows("top", "behind").map(({ verdict, gap, gap_low, gap_high, own_validation, ...r }) => r);
+    render(<ComparisonTable comparison={{ ...base, results: old }} />);
+    expect(screen.queryByText("Best")).not.toBeInTheDocument();
+    expect(screen.getByText("Top score")).toBeInTheDocument();
+    expect(screen.getByText(/made before the noise check; re-run the comparison/)).toBeInTheDocument();
   });
 });
 

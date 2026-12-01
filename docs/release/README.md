@@ -127,6 +127,16 @@ Automations run on **n8n**, the workflow tool, built into Vixana as one app
   - There is one assistant, n8n's own, running on your Antigravity, Claude Code or Codex account or an API key, and
     knowing your models and data. This replaces Vixana's own workflow engine and editor from 6.3, which never shipped. That engine is off
   and its scheduler does not start.
+- **A fair AutoML comparison** (owner: "Make it fair, make it right"):
+  - "Best" appears only when the top system's lead is beyond noise. A paired bootstrap over the held-out rows checks
+    it; a 95% interval of the gap that includes zero means "tied". Otherwise the top row says "Top score, not a clear
+    win".
+  - Each system's gap to the top score, with its interval, is shown, together with its own validation score on the
+    training rows, marked as optimistic.
+  - Train time is measured inside each system's own process for every system.
+  - The 0.5 cut-off behind accuracy, balanced accuracy and F1 is stated.
+  - The Metrics tab says why its cross-validation differs from the held-out comparison.
+  - Every system's held-out predictions are saved in `holdout_predictions.csv`, so anyone can recheck the scores.
 - **The Data section** keeps datasets and models, including models uploaded from anywhere (Hugging Face, ONNX,
   scikit-learn), and makes them usable in notebooks and automations.
 - **Notebooks** can be uploaded, and every notebook has `vixana` for the Data section.

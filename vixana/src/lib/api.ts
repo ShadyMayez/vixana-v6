@@ -194,6 +194,23 @@ export type ComparisonRow = {
   seconds: number | null;
   error: string;
   rank: number | null;
+  // the noise check: gap to the top system (95% paired-bootstrap interval) and its verdict
+  verdict?: "top" | "tied" | "behind" | null;
+  gap?: number | null;
+  gap_low?: number | null;
+  gap_high?: number | null;
+  own_validation?: number | null; // the system's own estimate on its training rows (optimistic)
+  process_seconds?: number | null;
+};
+
+export type ComparisonSignificance = {
+  top: string | null;
+  winner: string | null;
+  resamples?: number;
+  level?: number;
+  systems?: Record<string, { gap: number; low: number; high: number; verdict: "top" | "tied" | "behind" }>;
+  labels?: Record<string, string>;
+  error?: string;
 };
 
 export type Comparison = {
@@ -204,7 +221,9 @@ export type Comparison = {
   train_rows: number;
   holdout_rows: number;
   budget_seconds: number;
+  threads?: number;
   results: ComparisonRow[];
+  significance?: ComparisonSignificance | null;
 };
 
 export type JobDetail = JobSummary & {

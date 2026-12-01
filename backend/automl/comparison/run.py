@@ -111,6 +111,14 @@ class SystemResult:
     error: str = ""
     config: dict[str, Any] = field(default_factory=dict)
     rank: int | None = None
+    # the noise check (verdict.py): gap to the top system with its 95% paired-bootstrap interval, and
+    # "top" / "tied" / "behind"
+    verdict: str | None = None
+    gap: float | None = None
+    gap_low: float | None = None
+    gap_high: float | None = None
+    own_validation: float | None = None  # the system's own estimate on its training rows (optimistic for all)
+    process_seconds: float | None = None  # for comparators: including the new interpreter's start-up
 
 
 @dataclass
@@ -124,6 +132,7 @@ class ComparisonResult:
     seed: int
     results: list[SystemResult]
     model: VixanaCoreV57Model | None = None
+    significance: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -132,11 +141,49 @@ class ComparisonResult:
             "higher_is_better": self.metric_id == "roc_auc",
             "protocol": (f"One seeded split: {self.train_rows} training rows, {self.holdout_rows} held-out rows "
                          f"({HOLDOUT_FRACTION:.0%}); every system gets {self.budget_seconds:.0f} s and "
-                         f"{self.threads} CPU thread(s); comparators use their frozen benchmark options"),
+                         f"{self.threads} CPU thread(s); comparators use their frozen benchmark options. Systems are "
+                         f"ranked by their score on the held-out rows; \"tied\" means the 95% paired-bootstrap "
+                         f"interval of the gap to the top system includes zero, so that lead is within noise"),
+            "significance": self.significance,
             "train_rows": self.train_rows, "holdout_rows": self.holdout_rows,
             "budget_seconds": self.budget_seconds, "threads": self.threads, "seed": self.seed,
             "results": [{**r.__dict__, "metrics": dict(r.metrics), "config": dict(r.config)} for r in self.results],
         }
+
+
+def _own_validation(system: str, metric_id: str, config: dict[str, Any]) -> float | None:
+    """A comparator's own validation score on its training rows, in the metric's natural sign (None when the
+    system does not report one). Read from the config the child returned; never fails a run."""
+    try:
+        if system == "autogluon163" and config.get("score_val") is not None:
+            val = float(config["score_val"])  # AutoGluon reports higher-is-better: log loss and MAE come negated
+            return val if metric_id == "roc_auc" else -val
+        if system == "h2o" and config.get("leader_metric") is not None:
+            return float(config["leader_metric"])  # the leaderboard's cross-validated auc / logloss / mae
+        if system == "flaml270" and config.get("best_loss") is not None:
+            loss = float(config["best_loss"])  # FLAML minimises: 1 - AUC for roc_auc, the metric itself otherwise
+            return 1.0 - loss if metric_id == "roc_auc" else loss
+    except (TypeError, ValueError):
+        return None
+    return None
+
+
+def _write_predictions(path: Path, task_type: str, class_order: list[str], row_ids: np.ndarray, truth: np.ndarray,
+                       preds: dict[str, np.ndarray], positive_class: str | None = None) -> None:
+    """Every system's held-out predictions next to the truth, so anyone can recheck the scores."""
+    table: dict[str, Any] = {"row_id": row_ids, "truth": truth}
+    for system, p in preds.items():
+        p = np.asarray(p, dtype=float)
+        if task_type == "REGRESSION":
+            table[f"{system}_prediction"] = p.reshape(len(p), -1)[:, 0]
+        elif task_type == "BINARY":  # the positive class's probability
+            pos = str(positive_class) if positive_class is not None and str(positive_class) in class_order \
+                else class_order[1]
+            table[f"{system}_p_{pos}"] = p[:, class_order.index(pos)]
+        else:
+            for i, cls in enumerate(class_order):
+                table[f"{system}_p_{cls}"] = p[:, i]
+    pd.DataFrame(table).to_csv(path, index=False)
 
 
 def _rank(results: list[SystemResult], metric_id: str) -> None:
@@ -230,7 +277,13 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
     vix.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, raw)
     vix.primary, vix.status = vix.metrics.get(metric_id), "COMPLETED"
     vix.config = {"route": model.route, "ensemble_members": len(model.summary()["ensemble_weights"])}
+    try:
+        score = model.summary().get("ensemble_selection_score")  # its cross-validation on the training rows
+        vix.own_validation = float(score) if score is not None else None
+    except (TypeError, ValueError, KeyError):
+        vix.own_validation = None
     comparison.model = model
+    preds_by_system: dict[str, np.ndarray] = {vix.system: np.asarray(raw, dtype=float)}
     publish()
 
     options = json.loads(OPTIONS_FILE.read_text(encoding="utf-8"))
@@ -261,7 +314,9 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
         bundle = {**base, **options.get(res.system, {}), "scratch_dir": str(work)}
         start = time.perf_counter()
         out = _run_child(res.system, bundle, work, threads, wall, stop)
-        res.seconds = time.perf_counter() - start
+        res.process_seconds = time.perf_counter() - start
+        # like Vixana's: fit and predict, timed inside the system's own process (not its interpreter's start-up)
+        res.seconds = float(out["wall_seconds"]) if out.get("wall_seconds") is not None else res.process_seconds
         if out.get("child_status") != "COMPLETED":
             res.status, res.error = "FAILED", str(out.get("error") or out.get("child_status"))[:400]
             say(f"Comparison: {res.label} failed: {res.error[:160]}")
@@ -274,10 +329,33 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
             res.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, preds)
             res.primary, res.status = res.metrics.get(metric_id), "COMPLETED"
             res.config = {k: v for k, v in (out.get("config") or {}).items() if isinstance(v, (str, int, float, bool))}
+            res.own_validation = _own_validation(res.system, metric_id, res.config)
+            preds_by_system[res.system] = preds
         publish()
+
+    # Is the top system's lead real? A paired bootstrap over the held-out rows (verdict.py).
+    try:
+        from .verdict import bootstrap_verdicts
+
+        sig = bootstrap_verdicts(task_type, metric_id, list(model.class_order), truth, preds_by_system,
+                                 higher_is_better=(metric_id == "roc_auc"), seed=seed)
+        comparison.significance = {**sig, "labels": {s: LABELS.get(s, s) for s in sig["systems"]}}
+        for r in results:
+            v = sig["systems"].get(r.system)
+            if v:
+                r.verdict, r.gap, r.gap_low, r.gap_high = v["verdict"], v["gap"], v["low"], v["high"]
+    except Exception as exc:  # noqa: BLE001 - the check reports; it never fails a finished comparison
+        comparison.significance = {"error": f"{type(exc).__name__}: {exc}"}
+    try:
+        _write_predictions(run_dir / "holdout_predictions.csv", task_type, [str(c) for c in model.class_order],
+                           test_idx, truth, preds_by_system, model.positive_class)
+    except Exception:  # noqa: BLE001
+        pass
     publish()
     (run_dir / "comparison.json").write_text(json.dumps(comparison.to_dict(), indent=2, default=str), encoding="utf-8")
-    rows = [{"rank": r.rank, "system": r.label, "status": r.status, metric_id: r.primary, "seconds": r.seconds,
+    rows = [{"rank": r.rank, "system": r.label, "status": r.status, metric_id: r.primary, "verdict": r.verdict,
+             "gap_to_top": r.gap, "gap_low": r.gap_low, "gap_high": r.gap_high, "own_validation": r.own_validation,
+             "seconds": r.seconds, "process_seconds": r.process_seconds,
              **{f"metric_{k}": v for k, v in r.metrics.items() if k != metric_id}, "error": r.error} for r in results]
     pd.DataFrame(rows).sort_values("rank", na_position="last").to_csv(run_dir / "comparison.csv", index=False)
     return comparison

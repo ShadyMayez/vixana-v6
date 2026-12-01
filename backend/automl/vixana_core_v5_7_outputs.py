@@ -124,11 +124,37 @@ def _markdown_table(rows: list[dict[str, Any]], columns: list[str]) -> str:
 def _comparison_markdown(comparison: dict[str, Any]) -> str:
     metric = comparison["metric_id"]
     rows = sorted(comparison["results"], key=lambda r: (r["rank"] is None, r["rank"] or 0))
-    table = _markdown_table([{"rank": r["rank"], "system": r["label"], metric: r["primary"], "seconds": r["seconds"],
-                              "status": r["status"]} for r in rows], ["rank", "system", metric, "seconds", "status"])
+
+    def gap(r: dict[str, Any]) -> str:
+        if r.get("verdict") == "top":
+            return "top score"
+        if r.get("gap") is None:
+            return ""
+        return f"{r['gap']:.4f} [{r['gap_low']:.4f}, {r['gap_high']:.4f}]"
+
+    table = _markdown_table([{"rank": r["rank"], "system": r["label"], metric: r["primary"],
+                              "gap (95% interval)": gap(r), "verdict": r.get("verdict") or "",
+                              "own validation": r.get("own_validation"), "seconds": r["seconds"],
+                              "status": r["status"]} for r in rows],
+                            ["rank", "system", metric, "gap (95% interval)", "verdict", "own validation", "seconds",
+                             "status"])
+    sig = comparison.get("significance") or {}
+    labels = sig.get("labels") or {r["system"]: r["label"] for r in comparison["results"]}
+    if sig.get("winner"):
+        verdict = (f"**{labels.get(sig['winner'], sig['winner'])} is the clear winner**: every other system is behind it "
+                   "beyond noise (95% paired-bootstrap interval of the gap above zero).")
+    elif sig.get("top"):
+        tied = [labels.get(s, s) for s, v in (sig.get("systems") or {}).items() if v.get("verdict") == "tied"]
+        verdict = (f"**No clear winner.** {labels.get(sig['top'], sig['top'])} has the top score, but "
+                   f"{', '.join(tied)} {'is' if len(tied) == 1 else 'are'} within noise of it (the 95% "
+                   "paired-bootstrap interval of the gap includes zero).")
+    else:
+        verdict = "This comparison was made before the noise check, so it says nothing about whether the lead is real."
     return ("### Comparison with other AutoML systems\n\n" + comparison["protocol"] + ". "
             + ("Higher is better." if comparison["higher_is_better"] else "Lower is better.")
-            + " The saved Vixana model is the one trained on the comparison's training rows.\n\n" + table)
+            + " The saved Vixana model is the one trained on the comparison's training rows.\n\n" + verdict + "\n\n"
+            + table + "\n\n*Own validation* is each system's own estimate on its training rows: optimistic for every "
+            "system, and not the comparison. Accuracy, balanced accuracy and F1 use a 0.5 cut-off; ROC AUC does not.")
 
 
 def _relative(path: Path, run_dir: Path) -> str:

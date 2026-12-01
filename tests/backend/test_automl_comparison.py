@@ -70,3 +70,39 @@ def test_every_system_is_scored_on_the_same_held_out_rows(tmp_path, monkeypatch)
     assert saved["metric_id"] == "roc_auc" and len(saved["results"]) == 3
     assert (tmp_path / "comparison.csv").is_file()
     assert not list(tmp_path.glob("comparison/*/input_bundle.pkl"))  # data copies are removed
+    # the noise check, own validation, like-for-like time and the predictions to recheck the scores
+    sig = saved["significance"]
+    assert sig["top"] in ("core_v5_7", "flaml270") and set(sig["systems"]) == {"core_v5_7", "flaml270"}
+    assert {r["verdict"] for r in saved["results"] if r["status"] == "COMPLETED"} <= {"top", "tied", "behind"}
+    assert by["core_v5_7"].own_validation is not None and by["flaml270"].own_validation is not None
+    assert by["flaml270"].process_seconds >= by["flaml270"].seconds  # start-up is not counted in train time
+    preds = pd.read_csv(tmp_path / "holdout_predictions.csv")
+    pos = result.model.positive_class
+    assert len(preds) == 44 and {"row_id", "truth", f"core_v5_7_p_{pos}", f"flaml270_p_{pos}"} <= set(preds.columns)
+    assert "tied" in saved["protocol"]
+
+
+def test_bootstrap_calls_a_real_gap_a_win_and_noise_a_tie():
+    from backend.automl.comparison.verdict import bootstrap_verdicts
+
+    rng = np.random.default_rng(0)
+    n = 400
+    y = rng.integers(0, 2, n)
+    good = np.clip(y * 0.6 + rng.normal(0.2, 0.15, n), 0.01, 0.99)  # separates the classes well
+    bad = np.clip(rng.uniform(0, 1, n), 0.01, 0.99)                 # no signal
+    twin = np.clip(good + rng.normal(0, 0.01, n), 0.01, 0.99)       # the same model, a hair of noise
+    as_proba = lambda p: np.column_stack([1 - p, p])  # noqa: E731
+    truth = np.where(y == 1, "yes", "no")
+    real = bootstrap_verdicts("BINARY", "roc_auc", ["no", "yes"], truth,
+                              {"a": as_proba(good), "b": as_proba(bad)}, higher_is_better=True, seed=1)
+    assert real["top"] == "a" and real["winner"] == "a" and real["systems"]["b"]["verdict"] == "behind"
+    assert real["systems"]["b"]["low"] > 0
+    noise = bootstrap_verdicts("BINARY", "roc_auc", ["no", "yes"], truth,
+                               {"a": as_proba(good), "c": as_proba(twin)}, higher_is_better=True, seed=1)
+    other = "c" if noise["top"] == "a" else "a"
+    assert noise["winner"] is None and noise["systems"][other]["verdict"] == "tied"
+    assert noise["systems"][other]["low"] <= 0 <= noise["systems"][other]["high"]
+    # lower-is-better metrics: the gap is still reported as >= 0 for the systems behind
+    errs = bootstrap_verdicts("REGRESSION", "mae", [], rng.normal(size=n),
+                              {"x": rng.normal(size=n) * 0.1, "z": rng.normal(size=n) * 3}, higher_is_better=False)
+    assert errs["top"] == "x" and errs["systems"]["z"]["gap"] > 0 and errs["winner"] == "x"
