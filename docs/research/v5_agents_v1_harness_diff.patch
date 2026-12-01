@@ -1,0 +1,70 @@
+diff --git a/tools/research/final_eval.py b/tools/research/final_eval.py
+index 9e07af0..a6157b5 100644
+--- a/tools/research/final_eval.py
++++ b/tools/research/final_eval.py
+@@ -28,7 +28,8 @@ ORDER_SEED = 20261105
+ GATE_GIB = 9.0
+ MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer B4)
+ GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw", "vixana_stack_g2",
+-               "vixana_next_g"}  # compressed cycle (added 2026-11-10, after the final evaluation)
++               "vixana_next_g",  # compressed cycle (added 2026-11-10, after the final evaluation)
++               "vixana_agents_v5", "vixana_agents_v5@off"}  # v5_agents_v1: both V5 arms on the GPU-lane CPUs
+ SYSTEMS = ["vixana_g1_2@final", "vixana_core_v5_7_1", "autogluon163", "autogluon163@raw", "autogluon163gpu",
+            "autogluon163gpu@raw"]
+ # Amendment 6: binding metric and resolved positive class of the 14 reserve tasks.
+@@ -289,7 +290,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int,
+     import subprocess
+     import sys
+ 
+-    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS, NEEDS_LOOPBACK
++    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS, NEEDS_LOOPBACK, NEEDS_OLLAMA, OLLAMA_NS
+     base_system = system.split("@")[0]
+     bundle_path = run_dir / "input_bundle.pkl"
+     child_out = run_dir / "child_output.json"
+@@ -303,6 +304,8 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int,
+            str(bundle_path), str(child_out)]
+     if base_system in NEEDS_LOOPBACK:  # H2O's JVM needs the loopback interface (as run_fold.execute_isolated)
+         cmd = ["unshare", "--net", "--map-root-user", "sh", "-c", 'ip link set lo up && exec "$@"', "sh", *cmd]
++    elif base_system in NEEDS_OLLAMA:  # v5_agents_v1: loopback port 11434 forwarded to the host Ollama, nothing else
++        cmd = [*OLLAMA_NS, *cmd]
+     else:
+         cmd = ["unshare", "--net", "--map-current-user", *cmd]  # no other system needs loopback
+     # item 17 addendum: a named scope, stopped as a whole after the cell (pass, timeout or crash)
+diff --git a/tools/research/run_fold.py b/tools/research/run_fold.py
+index ae0409e..fc9ba92 100644
+--- a/tools/research/run_fold.py
++++ b/tools/research/run_fold.py
+@@ -41,7 +41,8 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
+                     "vixana_g1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_1": "VIXANA_CORE_V5_7", "vixana_core_v5_7_2": "VIXANA_CORE_V5_7", "vixana_core_v5_7_3": "VIXANA_CORE_V5_7", "vixana_core_v5_7_4": "VIXANA_CORE_V5_7", "vixana_core_v5_7_5": "VIXANA_CORE_V5_7", "vixana_core_v5_7_6": "VIXANA_CORE_V5_7", "vixana_core_v5_8": "VIXANA_CORE_V5_7", "vixana_t12": "VIXANA_CORE_V5_7", "vixana_g1_1": "VIXANA_CORE_V5_7", "vixana_g1_2": "VIXANA_CORE_V5_7", "vixana_g1_3": "VIXANA_CORE_V5_7", "autogluon163gpu": "AUTOGLUON",
+                     "vixana_next_g": "VIXANA_CORE_V5_7", "vixana_next_cpu": "VIXANA_CORE_V5_7",  # compressed cycle: frozen arms' slot seeds
+                     **{s_: "VIXANA_CORE_V5_7" for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la",
+-                                                         "vixana_stack_cpu2", "vixana_stack_g2")}}  # stacking cycle
++                                                         "vixana_stack_cpu2", "vixana_stack_g2")},  # stacking cycle
++                    "vixana_agents_v5": "VIXANA_AGENTS_V5"}  # v5_agents_v1: own slot seeds (both arms share them)
+ INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" / "python",
+                 "autogluon163": REPO / "artifacts" / "venvs" / "autogluon163" / "bin" / "python",
+                 **{s: REPO / "artifacts" / "venvs" / s / "bin" / "python" for s in ("flaml270", "flaml280", "h2o", "lightautoml", "mljar")},
+@@ -54,6 +55,10 @@ INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin"
+                 "autogluon163gpu": REPO / "artifacts" / "venvs" / "autogluon163gpu" / "bin" / "python"}
+ # H2O talks to its own JVM over loopback: root-mapped namespace so lo can be brought up (still no outside network).
+ NEEDS_LOOPBACK = {"h2o"}
++# v5_agents_v1: the V5 multi-agent pipeline reaches the host Ollama service through pasta, which forwards loopback port
++# 11434 only (no other network).
++NEEDS_OLLAMA = {"vixana_agents_v5"}
++OLLAMA_NS = ["pasta", "--quiet", "-t", "none", "-u", "none", "-U", "none", "-T", "11434", "--"]
+ CREDIT_G_SEED_RULE = "vixana-b0/credit-g-slot-seed/1"
+ GENERIC_SEED_RULE = "vixana-b0/slot-seed/1"
+ SOURCE_FILES = (
+diff --git a/tools/research/systems.py b/tools/research/systems.py
+index 13a18c9..e2caf7c 100644
+--- a/tools/research/systems.py
++++ b/tools/research/systems.py
+@@ -1285,6 +1285,8 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+     "h2o": run_h2o,
+     "lightautoml": run_lightautoml,
+     "mljar": run_mljar,
++    # v5_agents_v1: the V5 LLM multi-agent pipeline (tools/research/agents_v5.py); "@off" sets agents_off in its options
++    "vixana_agents_v5": lambda b: __import__("tools.research.agents_v5", fromlist=["run"]).run(b),
+ }
+ 
+ 

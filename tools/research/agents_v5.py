@@ -44,8 +44,28 @@ def _ollama_cpu_usec() -> int | None:
     return None
 
 
+def _cg_usec(path: Path) -> int | None:
+    try:
+        for line in (path / "cpu.stat").read_text().splitlines():
+            if line.startswith("usage_usec"):
+                return int(line.split()[1])
+    except OSError:
+        return None
+    return None
+
+
+def _busy_jiffies() -> int:
+    v = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+    return sum(v) - v[3] - v[4]  # all minus idle and iowait
+
+
 class _Sampler(threading.Thread):
-    """Every 2 s: Ollama service memory.current and the GPU's used memory; maxima are kept."""
+    """Every 2 s: Ollama service memory, GPU memory and compute processes, and the CPU used OUTSIDE this cell and the
+    Ollama service ("foreign" cores = system busy time minus the cell cgroup's and the service's CPU time). A cell is
+    disturbed (registration §6, reviewer item d) if a compute process other than Ollama's appears on the GPU, or if the
+    foreign CPU use averages more than 2.0 cores over any 30 s window (an idle desktop measured about 1 core)."""
+
+    WINDOW, LIMIT = 15, 2.0  # 15 samples of 2 s
 
     def __init__(self) -> None:
         super().__init__(daemon=True)
@@ -53,9 +73,14 @@ class _Sampler(threading.Thread):
         self.max_ollama_mem = 0
         self.max_gpu_mib = 0
         self.samples = 0
+        self.foreign_gpu: set[str] = set()
+        self.foreign_cores: list[float] = []
+        self.cell_cg = Path("/sys/fs/cgroup") / open("/proc/self/cgroup").read().strip().split(":", 2)[2].lstrip("/")
+        self.hz = os.sysconf("SC_CLK_TCK")
 
     def run(self) -> None:
         import subprocess
+        last = None
         while not self.stop.is_set():
             m = _read_int(OLLAMA_CGROUP / "memory.current")
             if m is not None:
@@ -65,10 +90,30 @@ class _Sampler(threading.Thread):
                                      capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
                 if out:
                     self.max_gpu_mib = max(self.max_gpu_mib, int(out[0]))
+                apps = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name",
+                                       "--format=csv,noheader"], capture_output=True, text=True, timeout=10).stdout
+                for line in apps.strip().splitlines():
+                    if line.strip() and "llama" not in line and "ollama" not in line:
+                        self.foreign_gpu.add(line.strip())
             except Exception:
                 pass
+            now = (time.time(), _busy_jiffies(), _cg_usec(self.cell_cg) or 0, _ollama_cpu_usec() or 0)
+            if last is not None and now[0] > last[0]:
+                dt = now[0] - last[0]
+                total = (now[1] - last[1]) / self.hz
+                own = (now[2] - last[2]) / 1e6 + (now[3] - last[3]) / 1e6
+                self.foreign_cores.append(max(0.0, (total - own) / dt))
+            last = now
             self.samples += 1
             self.stop.wait(2.0)
+
+    def disturbed(self) -> dict:
+        fc, w = self.foreign_cores, self.WINDOW
+        w = min(w, len(fc)) or 1
+        worst = max((sum(fc[i:i + w]) / w for i in range(0, len(fc) - w + 1)), default=0.0) if fc else 0.0
+        return {"disturbed": bool(self.foreign_gpu) or worst > self.LIMIT, "foreign_gpu": sorted(self.foreign_gpu),
+                "foreign_cores_worst_30s": round(worst, 2),
+                "foreign_cores_mean": round(sum(fc) / len(fc), 2) if fc else None}
 
 
 def _instrument(log: list[dict]) -> None:
@@ -86,7 +131,9 @@ def _instrument(log: list[dict]) -> None:
         body = kwargs.get("json") or {}
         rec = {"kind": "http", "path": str(url).rsplit("/", 1)[-1], "model": body.get("model"),
                "think": body.get("think"), "num_predict": (body.get("options") or {}).get("num_predict"),
-               "keep_alive": body.get("keep_alive"), "t0": time.time()}
+               "keep_alive": body.get("keep_alive"), "temperature": (body.get("options") or {}).get("temperature"),
+               "num_ctx": (body.get("options") or {}).get("num_ctx"), "format": "json_schema" if body.get("format") else None,
+               "t0": time.time()}
         try:
             resp = real_post(url, *args, **kwargs)
             rec["status"] = resp.status_code
@@ -145,7 +192,11 @@ def _summary(log: list[dict]) -> dict:
             "llm_seconds": round(sum(r["seconds"] for r in gen), 1),
             "llm_output_tokens": sum(int(r.get("eval_count") or 0) for r in gen),
             "llm_prompt_tokens": sum(int(r.get("prompt_eval_count") or 0) for r in gen),
-            "models": sorted({str(r.get("model")) for r in gen})}
+            "models": sorted({str(r.get("model")) for r in gen}),
+            "think_on_requests": sum(bool(r.get("think")) for r in gen),
+            "num_ctx": sorted({r.get("num_ctx") for r in gen if r.get("num_ctx") is not None}),
+            "temperatures": sorted({r.get("temperature") for r in gen if r.get("temperature") is not None}),
+            "num_predict": sorted({r.get("num_predict") for r in gen if r.get("num_predict") is not None})}
 
 
 def _floor(df, target: str, task_type: str, metric: str) -> float:
@@ -342,7 +393,7 @@ def run(bundle: dict[str, Any]) -> dict[str, Any]:
     (scratch / "agents_call_log.jsonl").write_text("\n".join(json.dumps(r) for r in log))
     tele = {**_summary(log), "ollama_service_peak_mem_bytes": sampler.max_ollama_mem,
             "ollama_service_cpu_seconds": None if cpu0 is None or cpu1 is None else round((cpu1 - cpu0) / 1e6, 1),
-            "gpu_peak_used_mib": sampler.max_gpu_mib, "sampler_samples": sampler.samples,
+            "gpu_peak_used_mib": sampler.max_gpu_mib, "sampler_samples": sampler.samples, **sampler.disturbed(),
             "fit_seconds": round(fit_s, 1), "confirmation_failed": conf_failed,
             "result_source": res.get("source") if isinstance(res, dict) else None,
             "agents_off": bool(bundle.get("agents_off")), "llm_model": bundle["llm_model"], "error": err}

@@ -53,7 +53,7 @@ def load_cell(root: Path, did: int, f: int, system: str, budget: int) -> dict | 
         return None
     j = json.loads(rec.read_text())
     last = j["attempts"][-1]
-    out = {"verdict": j["verdict"], "score": None, "wall": None, "peak": None, "oom_kill": 0, "fail": None,
+    out = {"verdict": j["verdict"], "score": None, "raw_score": None, "wall": None, "peak": None, "oom_kill": 0, "fail": None,
            "v2_class": last.get("v2_class")}
     rp = root / f"dev_{did}" / f"fold{f}" / system / "receipt.json"
     if j["verdict"] == "valid" and rp.exists():
@@ -62,7 +62,7 @@ def load_cell(root: Path, did: int, f: int, system: str, budget: int) -> dict | 
         kr = d.get("cgroup_kill_record") or {}
         out["peak"], out["oom_kill"] = kr.get("memory_peak_bytes"), int(kr.get("oom_kill") or 0)
         if d["status"] == "PASS":
-            out["score"] = d["independent_score"]["value"]
+            out["score"] = out["raw_score"] = d["independent_score"]["value"]
         else:
             out["fail"] = "timeout" if d["status"] == "TIMEOUT" else ("memory" if out["oom_kill"] else "no_predictions")
         if out["score"] is not None and out["wall"] > 1.2 * budget:  # symmetric time rule
@@ -85,7 +85,10 @@ def rows_for(smoke: bool, subset: bool) -> list[dict]:
 
 
 def pair(rt: dict, rows: list[dict], a: str, b: str, stratum: str | None, budget: int,
-         limited_as_failure: bool = False) -> dict:
+         limited_as_failure: bool = False, raw: bool = False) -> dict:
+    """raw=True is the sensitivity row (reviewer item a): every run that returned predictions keeps its real score, no
+    time rule, and a fold where either side has no score is dropped (no imputation); a task with no fold left is
+    dropped."""
     from scipy.stats import wilcoxon
     rel, out_rows, fails, limited, unfinished, by_failure = [], [], {a: 0, b: 0}, [], [], 0
     for r in rows:
@@ -103,7 +106,9 @@ def pair(rt: dict, rows: list[dict], a: str, b: str, stratum: str | None, budget
             continue
         xs, ys, used, tf = [], [], [], 0
         for f, (cx, cy) in zip(r["split"]["folds"], cells):
-            x, y = cx["score"], cy["score"]
+            x, y = (cx["raw_score"], cy["raw_score"]) if raw else (cx["score"], cy["score"])
+            if raw and (x is None or y is None):
+                continue
             if x is None and y is None:
                 continue
             if x is None:
@@ -115,6 +120,8 @@ def pair(rt: dict, rows: list[dict], a: str, b: str, stratum: str | None, budget
             xs.append(x)
             ys.append(y)
             used.append(f)
+        if not xs and raw:
+            continue
         if not xs:
             rel.append(0.0)  # every fold failed on both sides: a tie
             out_rows.append({"did": r["did"], "name": r["name"], "stratum": r["stratum"], "metric": r["metric"],
@@ -131,7 +138,7 @@ def pair(rt: dict, rows: list[dict], a: str, b: str, stratum: str | None, budget
     won, lost = int((r_ > EPS).sum()), int((r_ < -EPS).sum())
     nz = r_[np.abs(r_) > EPS]
     med = float(np.median(r_)) if len(r_) else float("nan")
-    return {"a": a, "b": b, "stratum": stratum or "pooled", "tasks": len(r_), "won": won, "lost": lost,
+    return {"a": a, "b": b, "stratum": stratum or "pooled", "raw": raw, "tasks": len(r_), "won": won, "lost": lost,
             "tied": len(r_) - won - lost, "median": med,
             "wilcoxon_p": float(wilcoxon(nz).pvalue) if len(nz) > 1 else None, "wilcoxon_n": int(len(nz)),
             "failures": fails, "tasks_decided_by_failure_penalty": by_failure, "limited": limited,
@@ -210,12 +217,19 @@ def evaluate(budget: int, smoke: bool) -> dict:
     res: dict = {"budget": budget, "roots": {k: str(v) for k, v in rt.items()}, "pairs": {}}
     p1 = {s: pair(rt, rows, G, AG, s, budget) for s in ("S", "M", "L")}
     p2 = {s: pair(rt, rows, CPU, AG, s, budget) for s in ("S", "M", "L")}
+    def sens(a: str, b: str) -> dict:
+        return {"pooled": pair(rt, rows, a, b, None, budget, raw=True),
+                "strata": {s: pair(rt, rows, a, b, s, budget, raw=True) for s in ("S", "M", "L")}}
     res["pairs"]["P1"] = {"strata": p1, "pooled": pair(rt, rows, G, AG, None, budget),
-                          "pooled_limited_as_failure": pair(rt, rows, G, AG, None, budget, True)}
-    res["pairs"]["P2"] = {"strata": p2, "pooled": pair(rt, rows, CPU, AG, None, budget)}
+                          "pooled_limited_as_failure": pair(rt, rows, G, AG, None, budget, True),
+                          "sensitivity": sens(G, AG)}
+    res["pairs"]["P2"] = {"strata": p2, "pooled": pair(rt, rows, CPU, AG, None, budget), "sensitivity": sens(CPU, AG)}
     if not subset:
         res["pairs"]["P3"] = {"strata": {s: pair(rt, rows, AG, OFF, s, budget) for s in ("S", "M", "L")},
-                              "pooled": pair(rt, rows, AG, OFF, None, budget)}
+                              "pooled": pair(rt, rows, AG, OFF, None, budget), "sensitivity": sens(AG, OFF)}
+    for p in res["pairs"].values():  # reviewer items a, b: a claim needs both rows to agree in sign
+        m, r = p["pooled"]["median"], p["sensitivity"]["pooled"]["median"]
+        p["rows_agree_in_sign"] = bool(m == m and r == r and abs(m) > EPS and abs(r) > EPS and (m > 0) == (r > 0))
     systems = [AG, G, CPU] + ([] if subset else [OFF])
     res["accounting"] = accounting(rt, rows, budget, systems)
     if not subset:
@@ -229,7 +243,11 @@ def evaluate(budget: int, smoke: bool) -> dict:
             p["strata_pass"] = all(p["strata"][s]["rule"] == "PASS" for s in p["strata"])
             p["unfinished"] = bool(p["pooled"]["unfinished"])
             p["beats"] = None if p["unfinished"] else bool(p["strata_pass"] and h is not None and h < 0.05
-                                                            and p["engine_time_rule_pass"])
+                                                            and p["engine_time_rule_pass"] and p["rows_agree_in_sign"])
+        p3 = res["pairs"]["P3"]
+        q = p3["pooled"]
+        p3["agents_effect"] = ("none detectable" if q["wilcoxon_p"] is None or q["wilcoxon_p"] >= 0.05
+                               or not p3["rows_agree_in_sign"] else ("add" if q["median"] > 0 else "remove"))
     res["complete"] = not any(p["pooled"]["unfinished"] for p in res["pairs"].values())
     return res
 
