@@ -53,3 +53,27 @@ for c, (b, w, ti) in tally.items():
     print(f'{c:20s} V5 better {b:2d}  worse {w:2d}  tie {ti:2d}')
 for r in rows:
     print(r['task'], round(r['v5_mean'], 4), r['AutoGluon(B)']['published'], r['AutoGluon(B)']['v5'])
+
+
+# Pairable subsets (reviewer, 2026-12-01): only tasks run on AMLB's official OpenML folds can be set beside the AMLB
+# means; the sensitivity subset also drops every task with a fold rescued by the driver's emergency estimator (logs) or
+# carrying its signature in the result file (validation score 0.0).
+if len(sys.argv) > 3:
+    logs = json.load(open(sys.argv[3]))["tasks"]
+    def subset_tally(names):
+        t = {c: [0, 0, 0] for c in cols}
+        for r in rows:
+            if r['task'] in names:
+                for c in cols:
+                    if r[c]:
+                        t[c][['better', 'worse', 'tie'].index(r[c]['v5'])] += 1
+        return t
+    official = [n for n, o in logs.items() if o['official_splits']]
+    clean = [n for n in official if logs[n]['emergency_folds'] == 0
+             and not next(r for r in rows if r['task'] == n)['v5_val_zero_folds']]
+    subsets = {"official_splits": {"tasks": official, "tally": subset_tally(official)},
+               "official_no_rescue": {"tasks": clean, "tally": subset_tally(clean)}}
+    d = json.load(open('v5_vs_amlb_1h.json')); d["subsets"] = subsets
+    json.dump(d, open('v5_vs_amlb_1h.json', 'w'), indent=1)
+    for k, v in subsets.items():
+        print(k, len(v["tasks"]), {c: tuple(x) for c, x in v["tally"].items()})

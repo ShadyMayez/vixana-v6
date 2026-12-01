@@ -1093,5 +1093,136 @@
   ]
  },
  "v5_fold_sd_larger_than_autogluon_b": 13,
- "tasks": 19
+ "tasks": 19,
+ "subsets": {
+  "official_splits": {
+   "tasks": [
+    "credit-g",
+    "phishing-websites",
+    "kc1",
+    "blood-transfusion",
+    "wilt",
+    "car",
+    "kr-vs-kp",
+    "bank-marketing",
+    "steel-plates-fault",
+    "cmc",
+    "vehicle",
+    "segment",
+    "dna",
+    "house_prices_nominal",
+    "us_crime"
+   ],
+   "tally": {
+    "AutoGluon(B)": [
+     1,
+     13,
+     1
+    ],
+    "AutoGluon(HQ)": [
+     1,
+     13,
+     1
+    ],
+    "flaml": [
+     3,
+     11,
+     1
+    ],
+    "H2OAutoML": [
+     1,
+     13,
+     1
+    ],
+    "lightautoml": [
+     1,
+     13,
+     1
+    ],
+    "MLJAR(B)": [
+     0,
+     9,
+     1
+    ],
+    "RandomForest": [
+     7,
+     7,
+     1
+    ],
+    "TunedRandomForest*": [
+     5,
+     9,
+     1
+    ],
+    "constantpredictor": [
+     15,
+     0,
+     0
+    ]
+   }
+  },
+  "official_no_rescue": {
+   "tasks": [
+    "credit-g",
+    "phishing-websites",
+    "kc1",
+    "blood-transfusion",
+    "wilt",
+    "car",
+    "bank-marketing",
+    "steel-plates-fault",
+    "cmc",
+    "segment",
+    "dna",
+    "house_prices_nominal"
+   ],
+   "tally": {
+    "AutoGluon(B)": [
+     1,
+     11,
+     0
+    ],
+    "AutoGluon(HQ)": [
+     1,
+     11,
+     0
+    ],
+    "flaml": [
+     2,
+     10,
+     0
+    ],
+    "H2OAutoML": [
+     1,
+     11,
+     0
+    ],
+    "lightautoml": [
+     1,
+     11,
+     0
+    ],
+    "MLJAR(B)": [
+     0,
+     8,
+     0
+    ],
+    "RandomForest": [
+     5,
+     6,
+     1
+    ],
+    "TunedRandomForest*": [
+     4,
+     7,
+     1
+    ],
+    "constantpredictor": [
+     12,
+     0,
+     0
+    ]
+   }
+  }
+ }
 }

@@ -15,8 +15,9 @@ branch `research/v5-agents-vs-v6`) was approved by the reviewer and withdrawn by
 
 ```bash
 python3 paper-v5-agents/evidence/amlb_parse.py <V6 worktree>/paper/automl-papers/pdf/2022_amlb.pdf   # writes amlb_1h.json (run inside evidence/)
-python3 paper-v5-agents/evidence/v5_vs_amlb.py docs/openml_benchmark_real_results.json amlb_1h.json   # Table 3, fold sd, val-0 folds
+python3 paper-v5-agents/evidence/v5_vs_amlb.py docs/openml_benchmark_real_results.json amlb_1h.json v5_logs.json   # Table 3 (15 and 12 tasks)
 python3 paper-v5-agents/evidence/v7_roles.py                                                          # V-7, V-7b
+python3 paper-v5-agents/evidence/v5_logs.py ~/.codex/Vixana docs/openml_benchmark_real_results.json  # fold provenance, rescues, K-fold tasks, fold times (run inside evidence/)
 cd .local-worktrees/agents-v1 && PYTHONPATH=$PWD python3.14 ../../paper-v5-agents/evidence/v6_resources.py   # Table 4 (V6 rows)
 ```
 
