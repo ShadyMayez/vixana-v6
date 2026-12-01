@@ -1,0 +1,503 @@
+\documentclass[10pt,twocolumn]{article}
+
+% Same page shape as the Vixana V6 paper (paper/main.tex): the ICML text block used by the AutoGluon-Tabular paper.
+\usepackage[letterpaper, textwidth=6.75in, textheight=9.0in, columnsep=0.25in, top=1.0in, headsep=0in, headheight=0in]{geometry}
+\usepackage{times}
+\usepackage[font=small, labelfont=bf, skip=4pt]{caption}
+\usepackage[numbers, sort&compress]{natbib}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+\emergencystretch=1.5em
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+\setlist{itemsep=1pt, topsep=3pt}
+
+\newcommand{\gfinal}{G\nobreakdash-final}
+\newcommand{\cpu}{V5.7.1}
+\newcommand{\agents}{V5\nobreakdash-Agents}
+
+\raggedbottom
+\begin{document}
+
+\twocolumn[
+  \vspace*{-0.3in}
+  \hrule height 4pt
+  \vskip 0.25in
+  \begin{center}
+    {\Large\bfseries LLM Agents or Statistical Planning for Local AutoML? Evidence from a Multi-Agent Pipeline and a Budget-Planned Engine on One Laptop\par}
+  \end{center}
+  \vskip 0.22in
+  \hrule height 1pt
+  \vskip 0.25in
+  \begin{center}
+    {\bfseries Shady Mayez}\textsuperscript{1}
+  \end{center}
+  \vskip 0.3in
+]
+\makeatletter\def\@thefnmark{}\@footnotetext{\textsuperscript{1}Arab Open University, Egypt.}\makeatother
+
+\begin{center}\textbf{\large Abstract}\end{center}
+\vspace{-0.6em}
+\begin{quote}
+\small
+Recent AutoML systems place large language model (LLM) agents at the centre of the pipeline: agents plan, choose models,
+write feature code and debate decisions. Their published results rely on frontier models served from the cloud and on
+server hardware. We study what this design does on the machine where tabular data usually lives, a laptop with a 4\,GB
+GPU. We built two systems for the same task. \agents{} is a multi-agent AutoML pipeline with 24 agent classes, three
+supervisors and five stage councils, served by a quantised 4B-parameter model through a local runtime. Vixana~V6 is a
+budget-planned statistical engine that bags, stacks and selects ensembles on out-of-fold predictions, with an optional
+foundation-model lane on the GPU. We report the evidence that exists for both. In two instrumented runs of \agents{},
+73 of 100 structured agent calls were answered by deterministic fallbacks; after a repair, 576 of 3,101 calls (18.6\%)
+still were. Removing four of the six agent roles left the result unchanged, and a three-candidate shortlist chosen
+without any model call matched the full team. On the 19 tasks of its own 10-fold benchmark run, \agents{} used up to
+three hours per task and was worse than AutoGluon's published one-hour results on 16 tasks, better on 2 and level on 1;
+against an untuned random forest it was better on 8 and worse on 9. The statistical engine, under a registered
+protocol on the same laptop, beat AutoGluon and five other configurations at 300\,s on 30 held-out tables with a median
+run of 116\,s. The two systems were never run against each other on the same tables: a registered head-to-head study
+was designed and withdrawn before any run, and every comparison here between \agents{} and V6 is indirect.
+\end{quote}
+
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Automated machine learning (AutoML) builds a predictive model from a data table without expert tuning
+\citep{hutter2019automl}. For tables of mixed numeric and categorical columns, the strongest systems search or combine
+a fixed set of learners, mostly gradient-boosted trees, under a time budget
+\citep{thornton2013autoweka,feurer2019autosklearn,erickson2020autogluon,wang2021flaml}, and benchmark suites compare
+them on fixed tables and budgets \citep{gijsbers2024amlb,erickson2025tabarena}. Since 2023 a second line of work has put
+large language models into this loop. LLM agents write feature code from a dataset description \citep{hollmann2023caafe},
+plan and run whole pipelines \citep{hong2024datainterpreter,guo2024dsagent,trirat2025automlagent,fang2025mlzero}, search
+the space of programs \citep{jiang2025aide,chi2024sela}, and compete on Kaggle-style benchmarks
+\citep{huang2024mlagentbench,chan2025mlebench,jing2025dsbench,li2024autokaggle,grosnit2024agentk}.
+
+These agent systems are built and measured with frontier models on server hardware. AutoML-Agent uses GPT-4o for its
+agents \citep{trirat2025automlagent}, MLZero uses Claude 3.7 Sonnet \citep{fang2025mlzero}, and MLE-bench gives each
+attempt 24 hours on a machine with 36 vCPUs, 440\,GB of memory and a 24\,GB GPU \citep{chan2025mlebench}. Where a smaller
+model is tried, results drop sharply: MLZero's success rate falls from 92.0\% to 45.3\% with an 8B model
+\citep{fang2025mlzero}. Studies of multi-agent systems find failure rates of 41\% to 86.7\% across seven frameworks and
+gains over single agents that are often minimal \citep{cemri2025mast}, and critiques of agent evaluation ask for cost
+control, proper holdouts and simple baselines \citep{kapoor2024agents,zhu2025abc}. What has not been reported is how a
+multi-agent AutoML pipeline behaves when the model must run on the same small machine as the data, and how it compares
+with a plain statistical design on that machine.
+
+We had both designs in one project. The earlier Vixana pipeline, which we call \agents{}, coordinates two dozen
+LLM agents through supervisors and stage councils, served by a quantised 4B model on a 4\,GB GPU. The later engine,
+Vixana~V6 \citep{mayez2026vixana}, removes the agents and spends a fixed budget on bagging, stacking and out-of-fold
+ensemble selection. This paper collects the evidence that exists for the two and asks what it supports. It does not add
+a new benchmark: a registered head-to-head study was designed, reviewed and withdrawn by the author before any run
+(Section~\ref{sec:setting}), so every comparison between the two systems is indirect and labelled as such.
+
+Our contributions are as follows. We describe the two architectures as built, with their agent and decision structure
+(Section~\ref{sec:arch}). We report, from existing run records, how often the agents of \agents{} actually ran, what
+removing them changed, how accurate the pipeline was against published AutoML results on 19 tasks, and how much time it
+used (Section~\ref{sec:results}). We place these beside the registered results of the statistical engine on the same
+laptop, and we list every failure and data-quality problem found in the records (Section~\ref{sec:failures}). The
+records, scripts and the withdrawn registration are released with the paper.
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work,
+Section~\ref{sec:arch} describes the two architectures, Section~\ref{sec:eval} presents the evidence and its limits, and
+Section~\ref{sec:conclusion} concludes.
+
+\section{Literature review}
+\label{sec:related}
+
+\paragraph{Statistical AutoML.} Search-based systems select algorithms and hyperparameters with Bayesian optimisation or
+genetic programming \citep{thornton2013autoweka,feurer2019autosklearn,olson2016tpot}. AutoGluon-Tabular showed that
+bagging and multi-layer stacking of fixed model families use a budget better than search \citep{erickson2020autogluon},
+and later systems learned portfolios from earlier datasets \citep{feurer2022autosklearn2,salinas2024tabrepo}, made search
+cost-aware \citep{wang2021flaml}, or targeted industrial pipelines
+\citep{ledell2020h2o,vakhrushev2021lightautoml,plonska2021mljar}. Their building blocks are stacked generalisation, bagging
+and ensemble selection \citep{wolpert1992stacked,breiman1996bagging,caruana2004ensemble}, with gradient-boosted trees as
+strong defaults \citep{chen2016xgboost,ke2017lightgbm,prokhorenkova2018catboost,grinsztajn2022trees,shwartz2022tabular}.
+Tabular foundation models are a recent addition \citep{hollmann2025tabpfn,qu2026tabiclv2,nvidia2026kumo}. The AutoML
+Benchmark (AMLB) reports these systems on fixed OpenML tasks and folds with one- and four-hour budgets on cloud machines
+\citep{gijsbers2024amlb}.
+
+\paragraph{LLM agents for AutoML and data science.} CAAFE asks an LLM to write feature code from a dataset description
+and raised the mean ROC AUC of 14 datasets from 0.798 to 0.822 \citep{hollmann2023caafe}. DS-Agent retrieves Kaggle
+solutions by case-based reasoning and raised the one-pass rate of Mixtral-8x7B from 6\% to 31\% in its deployment stage
+\citep{guo2024dsagent}. Data
+Interpreter plans with hierarchical graphs \citep{hong2024datainterpreter}, AIDE searches a tree of programs
+\citep{jiang2025aide}, SELA adds Monte Carlo tree search over pipeline stages \citep{chi2024sela}, and AutoKaggle and
+Agent~K run phase-based workflows on Kaggle competitions \citep{li2024autokaggle,grosnit2024agentk}. AutoML-Agent
+decomposes full-pipeline AutoML among specialised agents and reports an average success rate of 87.1\% in its
+constrained setting, at about 525\,s and 0.30\,USD per run with GPT-4o \citep{trirat2025automlagent}. MLZero is a
+multi-agent system that writes AutoGluon code \citep{fang2025mlzero}. Tornede et al.\ survey the combination of AutoML
+and LLMs and its risks \citep{tornede2024automl}.
+
+\paragraph{Benchmarks of ML agents.} MLAgentBench reports a best average success rate of 37.5\% on 13 tasks
+\citep{huang2024mlagentbench}. In MLE-bench, the share of valid submissions was 82.8\% for o1-preview, 54.9\% for GPT-4o
+and 27.3\% for Llama~3.1 405B with the same scaffold, and the authors note that all agents often failed to create valid
+submissions \citep{chan2025mlebench}. DSBench reports that the best agent solves 34.12\% of its data-analysis tasks
+\citep{jing2025dsbench}. Comparisons with statistical AutoML are rare: in SELA's own table, AutoGluon at its default
+settings has a better average rank (4.4) than SELA (4.8) over 20 tabular datasets, and ranks above AIDE and Data
+Interpreter \citep{chi2024sela}.
+
+\paragraph{Why multi-agent systems fail.} MAST annotates more than 1,600 traces of seven multi-agent frameworks and groups
+14 failure modes into system design, inter-agent misalignment and task verification \citep{cemri2025mast}. Multi-agent
+debate does not reliably beat self-consistency or ensembling \citep{smit2024mad}, and intrinsic self-correction without
+external feedback does not help and can degrade answers \citep{huang2024selfcorrect}. Sampling and voting over many
+independent agents can raise accuracy \citep{li2024moreagents}, which is a different design from the role-specialised,
+sequential agents studied here. Agentless solved 32.00\% of SWE-bench Lite with a fixed three-phase pipeline at 0.70\,USD,
+above the open-source agents it compared with \citep{xia2024agentless}, and Kapoor et al.\ show that simple baselines
+match complex agents at lower cost \citep{kapoor2024agents}. Benchmark flaws can mis-estimate agent performance by up to
+100\% in relative terms \citep{zhu2025abc}.
+
+\paragraph{Small local models and cost.} Hybrid models such as Qwen3 switch between thinking and non-thinking modes and
+expose a thinking budget \citep{yang2025qwen3}; reasoning models spend excess tokens on easy problems
+\citep{chen2024overthinking}. Multi-purpose generative models are orders of magnitude more expensive at inference than
+task-specific systems \citep{luccioni2024power}, while small models are argued to be enough for many agent calls
+\citep{belcak2025slm}. In earlier work on the system studied here, we showed that schema-valid fallbacks can hide the
+fact that an agent did not run \citep{mayez2026liveness}.
+
+\paragraph{The gap.} The agent systems above are evaluated with frontier models, on server hardware, mainly by success
+rate, and rarely against a statistical AutoML system under the same budget and machine. Evidence on a multi-agent AutoML
+pipeline served by a small local model, with call-level liveness, the effect of removing its agents, its accuracy against
+established systems on fixed folds, and its time cost, is missing. This paper reports such evidence for one system and
+sets it beside a statistical engine evaluated on the same laptop. It does not supply the missing registered
+head-to-head comparison.
+
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{The two architectures}
+\label{sec:arch}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw, rounded corners=1.5pt, align=center, minimum height=8mm, inner sep=2pt},
+    llm/.style={box, fill=black!8},
+    arr/.style={-{Stealth[length=1.5mm]}, thin}]
+  % V5-Agents (top)
+  \node[anchor=west, font=\footnotesize\bfseries] at (-0.3,2.95) {(a) \agents{}};
+  \node[box, text width=10mm] (t1) at (0.4,1.2) {Table};
+  \node[llm, text width=18mm] (s1) at (2.2,1.2) {Stage 1\\data council};
+  \node[llm, text width=18mm] (s2) at (4.6,1.2) {Stage 2\\model council\\+ HPO};
+  \node[llm, text width=18mm] (s3) at (7.0,1.2) {Stage 3\\advanced lab};
+  \node[box, text width=18mm] (cf) at (9.4,1.2) {confirmation\\on a held-back\\partition};
+  \node[box, text width=13mm] (ex) at (11.6,1.2) {export\\finalist};
+  \node[llm, text width=24mm] (god) at (9.4,2.75) {God Supervisor and\\workflow supervisors};
+  \node[llm, text width=92mm] (ol) at (5.5,0.0) {one local 4B model (Ollama, 4\,GB GPU): analyst, strategist, search, debate, judge, escalation, experience, research and code agents};
+  \draw[arr] (t1) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (cf); \draw[arr] (cf) -- (ex);
+  \draw[arr, dashed] (s3.north) to[bend right=25] node[above, font=\tiny] {loop up to 3 times} (s1.north);
+  \draw[arr, dotted] (god.west) -- ++(-0.4,0) -| (s3.north); \draw[arr, dotted] (god.west) -- ++(-4.8,0) -| (s2.north);
+  \foreach \x in {s1,s2,s3} {\draw[arr, dotted] (ol.north -| \x) -- (\x.south);}
+  % V6 (bottom)
+  \node[anchor=west, font=\footnotesize\bfseries] at (-0.3,-1.1) {(b) Vixana V6 engine};
+  \node[box, text width=10mm] (t2) at (0.4,-2.0) {Table};
+  \node[box, text width=16mm] (fo) at (2.2,-2.0) {prepare,\\shared folds};
+  \node[box, text width=22mm] (l1) at (4.6,-2.0) {screen, then bag\\GBDT, linear, $k$NN,\\MLP, portfolio};
+  \node[box, text width=14mm] (l2) at (7.0,-2.0) {level-2\\stackers};
+  \node[box, text width=18mm] (es) at (9.4,-2.0) {ensemble\\selection on\\out-of-fold rows};
+  \node[box, text width=13mm] (ca) at (11.6,-2.0) {calibrate};
+  \node[box, dashed, text width=30mm] (gp) at (4.6,-3.25) {GPU lane (\gfinal{}): foundation\\model on the same folds};
+  \node[box, text width=30mm] (bp) at (9.4,-3.25) {budget plan: every phase has\\a deadline within $1.2B$};
+  \draw[arr] (t2) -- (fo); \draw[arr] (fo) -- (l1); \draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (es); \draw[arr] (es) -- (ca);
+  \draw[arr] (gp.east) -| (l2.south);
+\end{tikzpicture}
+\caption{The two architectures; shaded boxes make LLM calls, and V6 makes none.}
+\label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} shows the two systems. Both take a training table and a target and return a fitted predictor;
+both were written for the same laptop.
+
+\subsection{\agents{}: a multi-agent pipeline served by a local model}
+\label{sec:v5}
+
+\agents{} is the pipeline in \nolinkurl{backend/brain/v5} (96 Python files, 32,373 lines) together with the agents of
+\nolinkurl{backend/brain/v4} (24 files, 12,988 lines). It defines 24 agent classes (for example analyst, strategist,
+search, debate, judge, escalation, experience, feature engineer, data enrichment, research and code generator agents),
+three supervisors (a God Supervisor and two workflow supervisors) and five stage councils or labs. A run passes through a
+data council (Stage~1), a model council with hyperparameter optimisation (Stage~2) and an advanced lab (Stage~3); the
+supervisor may loop from Stage~3 back to Stage~1 up to three times. Code-generation stages exist (Stages~3B and~4) and
+were switched off in the benchmark configuration. A finalist is confirmed on a held-back partition against a floor fixed
+before fitting, with signed receipts, and then exported.
+
+Every agent call goes through one client, \texttt{OllamaBrain}, which asks the local model for JSON that matches a
+schema. If no model returns parseable output, the client returns a deterministic default of the same schema; after a
+failed structured call a circuit breaker suppresses further structured calls for 120\,s, answering them with the same
+default \citep{mayez2026liveness}. The models are served by Ollama \citep{ollama} on the laptop's GPU. In the September
+2026 runs the primary model was \nolinkurl{qwen3:4b-q4_K_M}, a hybrid reasoning model of the Qwen3 family
+\citep{yang2025qwen3}, with \nolinkurl{phi4-mini} and \nolinkurl{qwen2.5-coder:7b} as fallback and coder models, and a
+benchmark timeout of 25\,s per call with no retry. The learners that agents choose among are standard scikit-learn and
+gradient-boosting models, so the agents decide; they do not compute.
+
+\subsection{Vixana V6: a budget-planned statistical engine}
+\label{sec:v6}
+
+The V6 engine \citep{mayez2026vixana} has no agents and makes no LLM calls. It prepares the table, draws shared folds,
+screens learner families on one fold, and cross-validates them in screening order: LightGBM, CatBoost, XGBoost,
+histogram boosting, extra trees, a linear model, two $k$-nearest-neighbour models, a small MLP and a learned portfolio
+of twelve configurations. Three stackers are trained on the out-of-fold predictions, greedy ensemble selection
+\citep{caruana2004ensemble} chooses the final weights on out-of-fold rows, and the result is calibrated. Every phase has
+a deadline within $1.2B$ for a budget $B$, and a candidate whose projected cost does not fit is skipped before it starts.
+The CPU configuration (\cpu{}) adds TabICLv2 on the CPU for classification; the GPU configuration (\gfinal{}) runs the
+Kumo-Tabular foundation model in a separate process on the same folds \citep{qu2026tabiclv2,nvidia2026kumo}. The design
+question is the same as the agents': which models to fit, how long, and how to combine them. V6 answers it with measured
+quantities (screening score, time left, out-of-fold error) rather than with model-generated decisions.
+
+
+% --------------------------------------------------------------------------------------------------------------
+\section{Experimental analysis}
+\label{sec:eval}
+
+\subsection{Experimental setting}
+\label{sec:setting}
+
+This paper uses only records that existed before it was written. Table~\ref{tab:sources} lists them. For \agents{} they
+are the two instrumented discovery runs and the post-repair benchmark telemetry of the liveness study
+\citep{mayez2026liveness}, the V-7 role ablation and V-7b deliberation study, and the pipeline's own 10-fold AMLB run
+with its tracker. For V6 they are the registered evaluation on 30 held-out OpenML tables and its 1\,h subset
+\citep{mayez2026vixana}, whose numbers were recomputed from the run receipts by an independent review session.
+
+\begin{table*}[t]
+\centering
+\caption{The evidence used in this paper and what each source can support.}
+\label{tab:sources}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.29\textwidth}p{0.21\textwidth}p{0.23\textwidth}@{}}
+\toprule
+Source & Content & Supports & Does not support \\
+\midrule
+Liveness study \citep{mayez2026liveness} & 100 calls in two runs; 48-call factorial; 3,101 calls of a post-repair benchmark & how often agents ran & accuracy \\
+V-7 / V-7b (\nolinkurl{docs/v7}) & six-role team with roles removed; deliberation vs shortlists; 5 seeds, 2 studies & what the agents add & tables beyond the two studies \\
+\agents{} AMLB run & 19 AMLB tasks, 10 OpenML folds, 3\,h cap per task, local models & accuracy and time of \agents{} & a same-machine comparison \\
+AMLB tables \citep{gijsbers2024amlb} & published 1\,h means of 15 configurations & a reference on the same tasks and folds & equal hardware \\
+V6 evaluation \citep{mayez2026vixana} & 30 held-out tables, 3 folds, 300\,s and 1\,h, receipts & accuracy, time, memory of V6 & a comparison with \agents{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The withdrawn head-to-head study.} A direct comparison was designed and registered before any run: both
+\agents{} arms (agents on, and the same pipeline with its agents replaced by their deterministic fallbacks) on the 30
+V6 tables at 300\,s and on the 1\,h subset, under the V6 harness, with a symmetric time rule and a second, raw-score row
+for every pair. The review session approved the design. The author then withdrew it before any cell ran, judging the
+existing records sufficient; no cell of it was executed. Its registration, adapter and analysis script are released, so
+it can be run later.
+
+\paragraph{The AMLB comparison.} The \agents{} run used the official ten OpenML folds of 19 AMLB tasks, the metric AMLB
+uses for each (ROC AUC, log loss, RMSE), and a three-hour cap per task divided among its folds. We compare its mean over
+the ten folds with the published one-hour means of AMLB \citep{gijsbers2024amlb}, which we extracted from Tables~4, 5, 8,
+9, 12 and 13 of the paper with a script. A task is a win or a loss when the \agents{} mean, rounded to the published
+precision, is better or worse than the published mean; otherwise it is a tie. The AMLB numbers were produced on AWS
+m5.2xlarge machines (8 vCPUs, 32\,GB) with one hour per fold, and \agents{} ran locally with about 15 to 18 minutes per
+fold, so this is a comparison on the same tasks and folds but not on the same hardware or budget.
+
+\paragraph{Reproducibility.} Every number in Section~\ref{sec:results} comes from a committed record and a script in
+\nolinkurl{paper-v5-agents/evidence}: the AMLB extraction and comparison (\nolinkurl{amlb_parse.py},
+\nolinkurl{v5_vs_amlb.py}), the V-7 numbers (\nolinkurl{v7_roles.py}) and the V6 wall time and memory from the receipts
+(\nolinkurl{v6_resources.py}). The liveness numbers are quoted from the study that measured them, whose call logs are
+not in this repository. The review session recomputed each number from these sources before it entered the paper.
+
+\subsection{Results}
+\label{sec:results}
+
+\paragraph{How often the agents ran.} Table~\ref{tab:liveness} gives the provenance of the structured agent calls
+recorded by the liveness study. In the two discovery runs, 27 of 100 calls returned a model answer; 14 failed to parse
+and 59 were suppressed by the circuit breaker, and every fallback passed schema validation. A factorial experiment
+traced the parse failures to thinking tokens exhausting a 1,024-token limit: with thinking on and that limit, 3 of 12
+calls parsed, against 36 of 36 in the other arms, and the median call took 77 to 113\,s with thinking against 4.8\,s
+without. After the output limit was raised and thinking turned off for structured calls, a benchmark of the same system
+logged 3,101 calls, of which 576 (18.6\%) were still fallbacks: 82 parse or timeout failures and 494 suppressions. When
+the code-generation stage was given live model output, none of its 8 proposals was promoted (3 failed the syntax check,
+2 the security allowlist, 3 raised at run time).
+
+\begin{table}[t]
+\centering
+\caption{Provenance of structured agent calls in \agents{} (from \citep{mayez2026liveness}).}
+\label{tab:liveness}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Provenance & Run A & Run B & Pooled & Post-repair \\
+\midrule
+model answer      & 14 & 13 & 27 & 2,525 \\
+parse failure     & 8  & 6  & 14 & 82 \\
+breaker suppression & 33 & 26 & 59 & 494 \\
+\midrule
+calls             & 55 & 45 & 100 & 3,101 \\
+fallback share    & 74.5\% & 71.1\% & 73.0\% & 18.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:liveness} the post-repair column counts timeouts with parse failures; it comes from a different
+workload than the discovery runs, so the two columns are not a before-and-after measurement of one run.
+
+\paragraph{What the agents add.} The V-7 study removed one role at a time from the six-role team that chooses candidate
+models, over five seeds, on a classification study (balanced accuracy) and a synthetic regression study (RMSE). Removing
+the framing, data-split-risk, feature-scientist or critic role left both results exactly unchanged (difference 0.0).
+A shortlist of three candidates chosen with no model call matched the full team on both studies (0.6551 balanced
+accuracy, RMSE 12.4908). Only two conditions changed the result: a single consolidated agent, which evaluates one
+candidate instead of three, was worse (0.5815, RMSE 13.8994), and removing the model-strategist role lowered balanced
+accuracy to 0.6424 but improved RMSE to 11.8435. The study concluded that the team's advantage over a single agent came
+from evaluating three candidates, not from deliberation. A follow-up with a 20-candidate space (V-7b) found that
+deliberation did not beat an arbitrary or a random shortlist on classification, and did beat both on the regression
+study by its registered rule, by a margin of 1.6 times the seed-to-seed dispersion against the random shortlist. Both studies ran on a candidate-selection harness of the same system, not on the full
+pipeline.
+
+\paragraph{Accuracy against published AutoML results.} Table~\ref{tab:amlb} sets the \agents{} run against the published
+one-hour AMLB means on the same 19 tasks and folds. \agents{} was worse than AutoGluon in its best-quality preset on 16
+tasks, better on 2 (cmc and space\_ga) and level on 1 (us\_crime). Against the other AutoML systems the picture is the
+same. Against AMLB's untuned random forest, a single default model, it was better on 8 tasks and worse on 9, and it beat
+the constant predictor on all 19. Its fold-to-fold standard deviation was larger than AutoGluon's on 13 of the 19 tasks;
+on steel-plates-fault, three of its ten folds have a log loss between 0.95 and 0.99, against 0.49 to 0.61 on the others.
+
+\begin{table}[t]
+\centering
+\caption{\agents{} against published AMLB 1\,h means on its 19 tasks (better/worse/tie).}
+\label{tab:amlb}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+AMLB configuration & Better & Worse & Tie \\
+\midrule
+AutoGluon (best quality) & 2 & 16 & 1 \\
+AutoGluon (high quality) & 1 & 16 & 2 \\
+FLAML & 3 & 14 & 2 \\
+H2O AutoML & 2 & 16 & 1 \\
+LightAutoML & 1 & 16 & 2 \\
+MLJAR (best)$^{\dagger}$ & 1 & 11 & 2 \\
+Tuned random forest & 6 & 12 & 1 \\
+Random forest (untuned) & 8 & 9 & 2 \\
+Constant predictor & 19 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize $^{\dagger}$MLJAR has a published result on 14 of the 19 tasks.
+\end{table}
+
+In Table~\ref{tab:amlb} the AMLB means come from cloud machines with one hour per fold, and \agents{} ran locally with
+about 15 to 18 minutes per fold; a tie means equal at the published precision.
+
+\paragraph{The statistical engine on the laptop.} The V6 engine was evaluated under a registered protocol on 30
+held-out OpenML tables, three folds, at 300\,s on the same laptop, against AutoGluon~1.6.3 and five other configurations
+\citep{mayez2026vixana}. \gfinal{} won 25, lost 3 and tied 1 of 29 scored tables against AutoGluon best quality (median
+relative improvement $+3.91\%$, Wilcoxon $p=1.5\times10^{-4}$) and passed the registered beat rule against all six
+configurations. The CPU-only \cpu{} won 18, lost 11 and tied 1 against AutoGluon best quality (median $+0.21\%$) and did
+not pass the rule against any configuration. These numbers are reproduced here unchanged; they were not produced for
+this paper.
+
+\paragraph{Time and memory.} Table~\ref{tab:resources} puts the recorded costs side by side. The four \agents{} tasks
+whose durations the tracker records took between 2\,h\,27\,min and 3\,h\,02\,min for ten folds, about 14.7 to 18.2
+minutes per fold, with the language model resident on the GPU. The V6 engines, given 300\,s per run, used a median of
+116\,s (\gfinal{}) and 103\,s (\cpu{}) per run; given one hour, they still stopped after a median of 119\,s and 108\,s,
+because the engine stops when every planned candidate has finished. Their cell memory peaked at a median of 3.2\,GiB
+(\gfinal{}, including its GPU-lane process) and 0.9\,GiB (\cpu{}). No memory was recorded for the \agents{} runs. The
+\agents{} durations are what its driver allowed (a three-hour cap per task divided among the folds), not a minimum, and
+the two systems ran on different tables, so the table shows the scale of the costs, not a controlled ratio.
+
+\begin{table*}[t]
+\centering
+\caption{Recorded costs per run of \agents{} and of the V6 engines (different tables and protocols).}
+\label{tab:resources}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+System & Record & Budget per run & Wall time per run & Memory per run & LLM \\
+\midrule
+\agents{} & AMLB, 4 timed tasks & 3\,h per task, 10 folds & 14.7 to 18.2\,min (task means) & not recorded & 4B model, GPU \\
+\gfinal{} & V6, 30 tables & 300\,s & median 116\,s, max 359\,s & median 3.2, max 8.0\,GiB & none \\
+\cpu{} & V6, 30 tables & 300\,s & median 103\,s, max 361\,s & median 0.9, max 4.8\,GiB & none \\
+\gfinal{} & V6, 10 tables & 3,600\,s & median 119\,s, max 1,565\,s & median 4.4\,GiB & none \\
+\cpu{} & V6, 10 tables & 3,600\,s & median 108\,s, max 1,487\,s & median 0.95\,GiB & none \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:resources} V6 memory is the peak of the run's control group; the 8.0\,GiB maximum is the cap of an L
+table on which \gfinal{} was stopped by it (two folds of one table, excluded from its pairs as machine-limited).
+
+\subsection{Failure analysis}
+\label{sec:failures}
+
+The records of \agents{} show four kinds of failure. The first is silent fallback: most agent calls in the discovery
+runs were answered by defaults that passed schema validation, so the run reported success while the model contributed
+nothing (Table~\ref{tab:liveness}). The second is defects hidden behind the fallback: once the model's output reached
+the code-generation stage, all 8 proposals failed downstream checks \citep{mayez2026liveness}.
+
+The third is runs that could not start or finish. In August 2026 the production entry point of the pipeline could not
+start outside the test suite, because it required a signing configuration that nothing in the deployment set
+(\nolinkurl{docs/TICKET-A0-production-cannot-run-v5.md}). In the AMLB run, the first three folds of cmc hit a stacking
+schema error and were rerun after a patch, according to the tracker.
+
+The fourth is rescued scores. The AMLB driver caught execution errors and then fitted an ``emergency'' scikit-learn
+histogram gradient boosting model on the fold, recording its score as the fold's score with a validation score of 0.0.
+In the result file, 16 of the 190 folds (kr-vs-kp 2, abalone 6, boston 3, us\_crime 5) carry a validation score of 0.0
+with a holdout score. This is consistent with that path, or with a pipeline result that had no validation score, and the
+record does not say which. The scores in Table~\ref{tab:amlb} include these folds, so they describe the pipeline
+together with its driver's rescue, not the agents alone.
+
+The records also disagree in places. The tracker reports steel-plates-fault as $0.547$ from its first four folds, while
+the result file has ten folds with mean $0.673$; bank-marketing is $0.899$ from six folds in the tracker and $0.894$
+from ten in the result file. We use the result file throughout. For V6, the registered evaluation counted every
+failure: AutoGluon extreme quality failed 15 of 90 runs, \gfinal{} was stopped by the memory cap on two folds of one
+table, and two \cpu{} runs exceeded the registered time limit by 1.3\,s \citep{mayez2026vixana}.
+
+\subsection{Limitations}
+\label{sec:limits}
+
+The central limitation is that \agents{} and the V6 engines were never run on the same tables under the same budget. The
+designed head-to-head study was withdrawn before any run, so no statement in this paper says that one system is more
+accurate than the other on the same data. The accuracy of \agents{} is measured against published AMLB results that
+were produced on other hardware with a longer budget per fold, which may favour the AMLB systems; the 2 wins and 16
+losses against AutoGluon should be read with that difference in mind, and the comparison with the untuned random forest
+(8 better, 9 worse) is less affected by it, because a single default model gains little from more time.
+
+The liveness numbers come from one model family (a quantised 4B hybrid reasoning model), one runtime and one GPU, and
+the discovery runs and the post-repair benchmark come from different workloads. The V-7 studies used two datasets, one
+of them synthetic, and a closed candidate space, and ran on a selection harness rather than the full pipeline. The AMLB
+run recorded no memory and no per-call telemetry, its folds include scores rescued by the driver, and only four of its
+19 tasks have recorded durations. A larger local model, a different runtime or a pipeline with fewer agents could behave
+differently, and frontier models on server hardware do reach strong results in the literature
+\citep{chan2025mlebench,fang2025mlzero,grosnit2024agentk}; our evidence is about a 4B-class model on a 4\,GB GPU.
+
+
+% --------------------------------------------------------------------------------------------------------------
+\section{Conclusions and outlook}
+\label{sec:conclusion}
+
+On one laptop, the multi-agent pipeline we built spent most of its structured calls on fallbacks before a repair and a
+fifth of them after it, did not change its result when four of its six roles were removed, and was below AutoGluon's
+published results on 16 of 19 tasks while using up to three hours per task with a language model on the GPU. The
+statistical engine that replaced it makes no model calls, finishes a typical run in about two minutes, and passed a
+registered comparison with AutoGluon and five other systems on the same machine. Together the records support a
+practical conclusion for local AutoML: on a small machine, the decisions an agent team makes can be made by measured
+quantities, out-of-fold scores, time left and a fixed budget plan, at a fraction of the cost and with results that can be
+checked. They do not show that LLM agents cannot help AutoML in other settings.
+
+The missing piece is the registered head-to-head comparison, which we designed and released but did not run: both
+\agents{} arms and the V6 engines on the same held-out tables, budget and machine, with call-level liveness recorded in
+every run. Two narrower questions also remain: whether a small model used only where a measured quantity cannot decide,
+for example to read a column description, adds accuracy to a statistical engine, and what a multi-agent pipeline costs
+in energy on the user's machine, which neither system has measured.
+
+\paragraph{Availability.} The run records, the evidence scripts and the withdrawn registration
+(\nolinkurl{docs/research/v5_agents_v1_registration.md} on the research branch) will be made public with the V6 code at
+publication.
+
+{\footnotesize\setlength{\bibsep}{1.5pt}
+\bibliographystyle{unsrtnat}
+\bibliography{refs/references}
+}
+
+\end{document}

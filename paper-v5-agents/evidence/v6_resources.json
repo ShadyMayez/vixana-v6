@@ -1,0 +1,83 @@
+{
+ "300": {
+  "vixana_g1_2@final": {
+   "cells": 90,
+   "scored": 88,
+   "not_valid": 2,
+   "fail_by_type": {},
+   "over_1.2B": 0,
+   "wall_s": {
+    "median": 115.75506536498142,
+    "p90": 308.4145744147885,
+    "max": 358.77027399104554
+   },
+   "peak_gib": {
+    "median": 3.18,
+    "p90": 5.15,
+    "max": 8.0
+   }
+  },
+  "vixana_core_v5_7_1": {
+   "cells": 90,
+   "scored": 88,
+   "not_valid": 0,
+   "fail_by_type": {
+    "time_rule": 2
+   },
+   "over_1.2B": 2,
+   "wall_s": {
+    "median": 103.03267041099025,
+    "p90": 343.3995371740079,
+    "max": 361.32008429896086
+   },
+   "peak_gib": {
+    "median": 0.9,
+    "p90": 1.54,
+    "max": 4.84
+   }
+  }
+ },
+ "G_vs_CPU_300": {
+  "won": 19,
+  "lost": 7,
+  "tied": 3,
+  "median": 0.00492155550716526,
+  "wilcoxon_p": 0.002932935953140259
+ },
+ "3600": {
+  "vixana_g1_2@final": {
+   "cells": 10,
+   "scored": 10,
+   "not_valid": 0,
+   "fail_by_type": {},
+   "over_1.2B": 0,
+   "wall_s": {
+    "median": 118.77070764898963,
+    "p90": 907.2891495473942,
+    "max": 1564.7315169660142
+   },
+   "peak_gib": {
+    "median": 4.36,
+    "p90": 5.57,
+    "max": 6.65
+   }
+  },
+  "vixana_core_v5_7_1": {
+   "cells": 10,
+   "scored": 10,
+   "not_valid": 0,
+   "fail_by_type": {},
+   "over_1.2B": 0,
+   "wall_s": {
+    "median": 107.67775783200341,
+    "p90": 874.9737859867889,
+    "max": 1487.4361711099918
+   },
+   "peak_gib": {
+    "median": 0.95,
+    "p90": 1.63,
+    "max": 4.15
+   }
+  }
+ }
+}

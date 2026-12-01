@@ -1,0 +1,269 @@
+{
+ "trirat2025automlagent": {
+  "arxiv": "2410.02958",
+  "fetched_title": "AutoML-Agent: A Multi-Agent LLM Framework for Full-Pipeline AutoML",
+  "api_title": "AutoML-Agent: A Multi-Agent LLM Framework for Full-Pipeline AutoML",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "jiang2025aide": {
+  "arxiv": "2502.13138",
+  "fetched_title": "AIDE: AI-Driven Exploration in the Space of Code",
+  "api_title": "AIDE: AI-Driven Exploration in the Space of Code",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "chan2025mlebench": {
+  "arxiv": "2410.07095",
+  "fetched_title": "MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering",
+  "api_title": "MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "huang2024mlagentbench": {
+  "arxiv": "2310.03302",
+  "fetched_title": "MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation",
+  "api_title": "MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "guo2024dsagent": {
+  "arxiv": "2402.17453",
+  "fetched_title": "DS-Agent: Automated Data Science by Empowering Large Language Models with Case-Based Reasoning",
+  "api_title": "DS-Agent: Automated Data Science by Empowering Large Language Models with Case-Based Reasoning",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "hong2024datainterpreter": {
+  "arxiv": "2402.18679",
+  "fetched_title": "Data Interpreter: An LLM Agent For Data Science",
+  "api_title": "Data Interpreter: An LLM Agent For Data Science",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "li2024autokaggle": {
+  "arxiv": "2410.20424",
+  "fetched_title": "AutoKaggle: A Multi-Agent Framework for Autonomous Data Science Competitions",
+  "api_title": "AutoKaggle: A Multi-Agent Framework for Autonomous Data Science Competitions",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "hollmann2023caafe": {
+  "arxiv": "2305.03403",
+  "fetched_title": "Large Language Models for Automated Data Science: Introducing CAAFE for Context-Aware Automated Feature Engineering",
+  "api_title": "Large Language Models for Automated Data Science: Introducing CAAFE for Context-Aware Automated Feature Engineering",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "fang2025mlzero": {
+  "arxiv": "2505.13941",
+  "fetched_title": "MLZero: A Multi-Agent System for End-to-end Machine Learning Automation",
+  "api_title": "MLZero: A Multi-Agent System for End-to-end Machine Learning Automation",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "jing2025dsbench": {
+  "arxiv": "2409.07703",
+  "fetched_title": "DSBench: How Far Are Data Science Agents from Becoming Data Science Experts?",
+  "api_title": "DSBench: How Far Are Data Science Agents from Becoming Data Science Experts?",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "grosnit2024agentk": {
+  "arxiv": "2411.03562",
+  "fetched_title": "Kolb-Based Experiential Learning for Generalist Agents with Human-Level Kaggle Data Science Performance",
+  "api_title": "Kolb-Based Experiential Learning for Generalist Agents with Human-Level Kaggle Data Science Performance",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "chi2024sela": {
+  "arxiv": "2410.17238",
+  "fetched_title": "SELA: Tree-Search Enhanced LLM Agents for Automated Machine Learning",
+  "api_title": "SELA: Tree-Search Enhanced LLM Agents for Automated Machine Learning",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "cemri2025mast": {
+  "arxiv": "2503.13657",
+  "fetched_title": "Why Do Multi-Agent LLM Systems Fail?",
+  "api_title": "Why Do Multi-Agent LLM Systems Fail?",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "kapoor2024agents": {
+  "arxiv": "2407.01502",
+  "fetched_title": "AI Agents That Matter",
+  "api_title": "AI Agents That Matter",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "zhu2025abc": {
+  "arxiv": "2507.02825",
+  "fetched_title": "Establishing Best Practices for Building Rigorous Agentic Benchmarks",
+  "api_title": "Establishing Best Practices for Building Rigorous Agentic Benchmarks",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "li2024moreagents": {
+  "arxiv": "2402.05120",
+  "fetched_title": "More Agents Is All You Need",
+  "api_title": "More Agents Is All You Need",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "huang2024selfcorrect": {
+  "arxiv": "2310.01798",
+  "fetched_title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+  "api_title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "smit2024mad": {
+  "arxiv": "2311.17371",
+  "fetched_title": "Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs",
+  "api_title": "Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "chen2024overthinking": {
+  "arxiv": "2412.21187",
+  "fetched_title": "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs",
+  "api_title": "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "yang2025qwen3": {
+  "arxiv": "2505.09388",
+  "fetched_title": "Qwen3 Technical Report",
+  "api_title": "Qwen3 Technical Report",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "luccioni2024power": {
+  "arxiv": "2311.16863",
+  "fetched_title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
+  "api_title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "tornede2024automl": {
+  "arxiv": "2306.08107",
+  "fetched_title": "AutoML in the Age of Large Language Models: Current Challenges, Future Opportunities and Risks",
+  "api_title": "AutoML in the Age of Large Language Models: Current Challenges, Future Opportunities and Risks",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "belcak2025slm": {
+  "arxiv": "2506.02153",
+  "fetched_title": "Small Language Models are the Future of Agentic AI",
+  "api_title": "Small Language Models are the Future of Agentic AI",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "xia2024agentless": {
+  "arxiv": "2407.01489",
+  "fetched_title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+  "api_title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+  "match": 1.0,
+  "status": "OK"
+ },
+ "erickson2020autogluon": {
+  "status": "OK (V6 bib)"
+ },
+ "gijsbers2024amlb": {
+  "status": "OK (V6 bib)"
+ },
+ "feurer2019autosklearn": {
+  "status": "OK (V6 bib)"
+ },
+ "feurer2022autosklearn2": {
+  "status": "OK (V6 bib)"
+ },
+ "wang2021flaml": {
+  "status": "OK (V6 bib)"
+ },
+ "thornton2013autoweka": {
+  "status": "OK (V6 bib)"
+ },
+ "olson2016tpot": {
+  "status": "OK (V6 bib)"
+ },
+ "hutter2019automl": {
+  "status": "OK (V6 bib)"
+ },
+ "salinas2024tabrepo": {
+  "status": "OK (V6 bib)"
+ },
+ "erickson2025tabarena": {
+  "status": "OK (V6 bib)"
+ },
+ "vakhrushev2021lightautoml": {
+  "status": "OK (V6 bib)"
+ },
+ "ledell2020h2o": {
+  "status": "OK (V6 bib)"
+ },
+ "plonska2021mljar": {
+  "status": "OK (V6 bib)"
+ },
+ "caruana2004ensemble": {
+  "status": "OK (V6 bib)"
+ },
+ "wolpert1992stacked": {
+  "status": "OK (V6 bib)"
+ },
+ "breiman1996bagging": {
+  "status": "OK (V6 bib)"
+ },
+ "grinsztajn2022trees": {
+  "status": "OK (V6 bib)"
+ },
+ "shwartz2022tabular": {
+  "status": "OK (V6 bib)"
+ },
+ "hollmann2025tabpfn": {
+  "status": "OK (V6 bib)"
+ },
+ "qu2026tabiclv2": {
+  "status": "OK (V6 bib)"
+ },
+ "nvidia2026kumo": {
+  "status": "OK (V6 bib)"
+ },
+ "kapoor2023leakage": {
+  "status": "OK (V6 bib)"
+ },
+ "nosek2018preregistration": {
+  "status": "OK (V6 bib)"
+ },
+ "demsar2006statistical": {
+  "status": "OK (V6 bib)"
+ },
+ "wilcoxon1945individual": {
+  "status": "OK (V6 bib)"
+ },
+ "vanschoren2014openml": {
+  "status": "OK (V6 bib)"
+ },
+ "kleppmann2019localfirst": {
+  "status": "OK (V6 bib)"
+ },
+ "chen2016xgboost": {
+  "status": "OK (V6 bib)"
+ },
+ "ke2017lightgbm": {
+  "status": "OK (V6 bib)"
+ },
+ "prokhorenkova2018catboost": {
+  "status": "OK (V6 bib)"
+ },
+ "sculley2015debt": {
+  "status": "MISSING in V6 bib"
+ },
+ "bouthillier2021variance": {
+  "status": "OK (V6 bib)"
+ },
+ "lipton2018troubling": {
+  "status": "OK (V6 bib)"
+ }
+}

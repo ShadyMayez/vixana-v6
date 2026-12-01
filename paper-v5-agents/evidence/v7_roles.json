@@ -1,0 +1,133 @@
+{
+ "v7": {
+  "full_team": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "drop_framing": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "drop_data_split_risk": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "drop_feature_scientist": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "drop_model_experiment_strategist": {
+   "v6_cls": {
+    "mean": 0.6424455230125523,
+    "delta": 0.012607866108786614,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 11.84354795331638,
+    "delta": -0.6472779535687675,
+    "metric": "rmse"
+   }
+  },
+  "drop_independent_critic": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "consolidated_single_agent": {
+   "v6_cls": {
+    "mean": 0.5814540585774058,
+    "delta": 0.07359933054393301,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 13.899424438539592,
+    "delta": 1.408598531654444,
+    "metric": "rmse"
+   }
+  },
+  "arbitrary_three_shortlist": {
+   "v6_cls": {
+    "mean": 0.6550533891213389,
+    "delta": 0.0,
+    "metric": "balanced_accuracy"
+   },
+   "v6_reg": {
+    "mean": 12.490825906885147,
+    "delta": 0.0,
+    "metric": "rmse"
+   }
+  },
+  "drop_memory_retrieval": {}
+ },
+ "seeds": [
+  11,
+  23,
+  42,
+  57,
+  91
+ ],
+ "v7b": {
+  "candidate_space_size": 20,
+  "mean_scores": {
+   "full_team": {
+    "v6_cls": 0.6550533891213389,
+    "v6_reg": 11.84354795331638
+   },
+   "arbitrary_three_shortlist": {
+    "v6_cls": 0.6562497071129707,
+    "v6_reg": 12.454514337656619
+   },
+   "random_three_shortlist": {
+    "v6_cls": 0.6565757322175733,
+    "v6_reg": 12.299404316926113
+   },
+   "consolidated_single_agent": {
+    "v6_cls": 0.6424455230125523,
+    "v6_reg": 12.490825906885147
+   }
+  },
+  "verdicts": {
+   "v6_cls": "DELIBERATION_DOES_NOT_HELP",
+   "v6_reg": "DELIBERATION_HELPS"
+  }
+ }
+}
