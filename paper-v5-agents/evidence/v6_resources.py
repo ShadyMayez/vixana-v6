@@ -16,6 +16,19 @@ for budget, subset in ((300, False), (3600, True)):
                             "fail_by_type": v["fail_by_type"], "over_1.2B": v["over_1.2B"], "wall_s": v["wall"],
                             "peak_gib": {x: round(y / 2 ** 30, 2) for x, y in (v["peak_bytes"] or {}).items()}}
                         for k, v in acc.items()}
+    # resident peak of the child process (receipt resources.child_peak_rss_bytes), beside the cgroup peak
+    import numpy as np
+    for sysname in (A.G, A.CPU):
+        rss = []
+        for r in rows:
+            for f in r["split"]["folds"]:
+                rp = rt[sysname] / f"dev_{r['did']}" / f"fold{f}" / sysname / "receipt.json"
+                if rp.exists():
+                    v = json.loads(rp.read_text())["resources"].get("child_peak_rss_bytes")
+                    if v:
+                        rss.append(v / 2 ** 30)
+        out[str(budget)][sysname]["child_rss_gib"] = {"n": len(rss), "median": round(float(np.median(rss)), 2),
+                                                     "max": round(float(max(rss)), 2)}
     if budget == 300:
         p = A.pair(rt, rows, A.G, A.CPU, None, 300)
         out["G_vs_CPU_300"] = {k: p[k] for k in ("won", "lost", "tied", "median", "wilcoxon_p")}

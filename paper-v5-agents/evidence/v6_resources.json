@@ -15,6 +15,11 @@
     "median": 3.18,
     "p90": 5.15,
     "max": 8.0
+   },
+   "child_rss_gib": {
+    "n": 88,
+    "median": 1.23,
+    "max": 5.32
    }
   },
   "vixana_core_v5_7_1": {
@@ -34,6 +39,11 @@
     "median": 0.9,
     "p90": 1.54,
     "max": 4.84
+   },
+   "child_rss_gib": {
+    "n": 90,
+    "median": 1.09,
+    "max": 5.08
    }
   }
  },
@@ -60,6 +70,11 @@
     "median": 4.36,
     "p90": 5.57,
     "max": 6.65
+   },
+   "child_rss_gib": {
+    "n": 10,
+    "median": 1.24,
+    "max": 4.44
    }
   },
   "vixana_core_v5_7_1": {
@@ -77,6 +92,11 @@
     "median": 0.95,
     "p90": 1.63,
     "max": 4.15
+   },
+   "child_rss_gib": {
+    "n": 10,
+    "median": 1.1,
+    "max": 4.4
    }
   }
  }
