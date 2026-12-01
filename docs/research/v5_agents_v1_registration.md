@@ -26,7 +26,8 @@ already in the code, under which every agent call returns its deterministic fall
 - 1 h pass: the registered v2 1 h subset (dids 42585, 203, 41972, 48184, 43714, 41187, 42345, 40922, 42821, 43078),
   fold 0 only.
 - Smoke: six corpus_v1 design tables (dids 54, 1049, 1063, 40984, 44958, 44994; `v2_run.design_rows`, the S and first M
-  table of each type), fold 0. Checked: none is among the 30 v2 tables (reviewer item j).
+  table of each type), fold 0. Checked against the v2 manifest (`vs_ag_v2.v2_rows()`, which reads
+  `vs_autogluon_v2.json` and `vs_autogluon_v2_fill.json`): none of the six is among the 30 v2 tables (reviewer item j).
 
 ## 3. Systems and configuration
 
@@ -56,8 +57,11 @@ already in the code, under which every agent call returns its deterministic fall
 
 Same as vs_autogluon_v2: `final_eval.run_cells`, one cell at a time, prepare in a short-lived subprocess, the child in a
 `systemd-run --user --scope` with MemoryMax 6 GiB (S, M) or 8 GiB (L), swap 0, 2 pinned CPUs, wall limit 1,800 s at
-300 s (5,400 s at 1 h), the memory, disk, GPU-free and power gates (tuned `balanced`, turbo on, AC), the independent
-scorer, receipts with the kill record. Differences:
+300 s (5,400 s at 1 h), the memory, disk, GPU-free and power gates, the independent scorer, receipts with the kill
+record. **Power profile** (reviewer, revision 2 item 1): the passes run under the profile of the v2 and fd1 receipts they
+are paired with, tuned `balanced`, `no_turbo` 0, AC online, recorded in every cell's power record; the owner restores it
+for the passes (§13); nothing starts under `powersave`. If the owner chooses another profile, the V6 spot-check cells
+are re-run under it and every comparison with the v2 receipts is labelled "different power profile". Differences:
 1. **Network.** The V5 child runs under `pasta` with only loopback port 11434 forwarded to the host Ollama service and
    no other network (checked: Ollama reachable, outside HTTPS unreachable). Other systems keep `unshare --net`.
 2. **The LLM server is outside the cell.** Ollama is a host service, so its memory and CPU are not inside the cell's
@@ -66,8 +70,10 @@ scorer, receipts with the kill record. Differences:
    V5-Agents (extra memory and unpinned CPU); it is disclosed, not corrected.
 3. **Quiet gate and disturbed cells** (reviewer item d). A cell starts only when the 1-minute load average is at most
    2.5 and no compute process holds the GPU; waits are logged (`quiet_gate.jsonl`). During a V5 cell the adapter samples
-   every 2 s the compute processes on the GPU and the CPU used outside the cell and the Ollama service ("foreign cores" =
-   system busy time minus the cell cgroup's and the service's CPU time; an idle desktop measured about 1 core). A cell is
+   every 2 s the compute processes on the GPU and the **foreign** CPU use: everything on the machine except the cell's own
+   cgroup and the Ollama service (system busy time from `/proc/stat` minus the cell cgroup's and `ollama.service`'s
+   `cpu.stat` usage; an idle desktop measured about 1 core). Ollama's own CPU time is not foreign; it is reported
+   separately per cell (§6). A cell is
    **disturbed** if a compute process other than Ollama's appears on the GPU, or if foreign CPU use averages more than
    2.0 cores over any 30 s window. A disturbed cell is set aside (`disturbed_originals/`, never deleted) and rerun once;
    if the second attempt is also disturbed it is kept and counted with its outcome, and listed. Nothing else heavy runs
@@ -189,7 +195,9 @@ in tuned `powersave` with turbo off, and only the owner changes the power profil
 
 ## 12. Reviewer ruling
 
-2026-12-01, revision 1: approved in principle, not for counted cells; items 1-3 and a-j addressed in this revision.
+2026-12-01, revision 1: approved in principle, not for counted cells; items 1-3 and a-j addressed in revision 2.
+2026-12-01, revision 2 (9b6916b): APPROVED for registration; NO GO for counted cells until the power profile (§4), the
+foreign-CPU definition (§4) and §11, §13 are done; then the reviewer checks hashes, plans and the spot check and gives GO.
 
 ## 13. Owner
 
