@@ -1,7 +1,7 @@
 # Automations on real n8n (plan, 2026-11-30)
 
-Status: plan, waiting for the owner's go. It replaces the decision in [AUTOMATIONS.md](AUTOMATIONS.md) to build our own
-engine.
+Status: approved by the owner on 2026-11-30, built in 6.5.0 (2026-12-01). It replaces the decision in
+[AUTOMATIONS.md](AUTOMATIONS.md) to build our own engine.
 
 ## Why
 
@@ -40,8 +40,8 @@ differ. So we run n8n itself and add to it, without changing it.
 
 1. **Install** (*Settings › Automations*, or the first visit to Automations): one button, **Install n8n**.
    - The app gets Node 24 if this computer has none: the official Node build, into Vixana's folder.
-   - Then `npm install n8n@2.49.9` into `<VIXANA_HOME>/n8n/`, a pinned version that the app updates deliberately.
-   - About 600 MB to 1 GB of disk, and a few minutes, once.
+   - Then `npm install n8n@2.49.9` into `<VIXANA_HOME>/studio/n8n/`, a pinned version that the app updates deliberately.
+   - Measured: about 2.7 GB of disk (2,248 npm packages) and about 7 minutes, once.
 2. **Run:** the desktop backend starts n8n as a child process when you open Automations, and stops it when the app
    closes.
    - It listens only on 127.0.0.1, and its data stays in `<VIXANA_HOME>/n8n/`.
@@ -93,3 +93,22 @@ differ. So we run n8n itself and add to it, without changing it.
 3. Data hub: the library, model uploads (Vixana, ONNX, scikit-learn, Hugging Face), notebook uploads, the tabs.
 4. The assistant on n8n's API. Remove our editor from the app.
 5. Tests and a browser check. Rebuild and reinstall the local app.
+
+## As built (2026-12-01)
+
+- `backend/n8n/runtime.py`: install (Node check, npm), start/stop, the owner account, sign-in.
+  - n8n serves at its own root; `N8N_PATH=/n8n/` only tells its pages where they are seen.
+  - Ready means `/healthz/readiness`, after its database migrations.
+  - Its task-runner port is a free one, not the fixed 5679.
+  - On Linux, n8n gets SIGTERM when the backend goes away (`PR_SET_PDEATHSIG`, from the thread that waits on it).
+- `backend/n8n/proxy.py`: `/n8n/*` to n8n, with the `/n8n` prefix stripped, streamed. It adds the stylesheet
+  `vixana/public/n8n-theme.css` (versioned by file time) and a light-theme default. Webhooks and forms are public.
+  Other paths need a Vixana session, or the `vixana_n8n` cookie the app's window gets.
+- `n8n-nodes-vixana/`: Vixana Model and Vixana Data, plain JavaScript loaded with `N8N_CUSTOM_EXTENSIONS`. They call
+  `/api/studio/library/node/*` with a per-start token.
+- `backend/library/`: the Data library (datasets, models, predict) and its API.
+- `backend/n8n/client.py`: the assistant's way into n8n.
+  - It uses the public API with a local API key for workflows and executions.
+  - It uses the owner session for the node catalogue.
+- The old engine (`backend/automations/`): its API and scheduler are off unless `VIXANA_LEGACY_AUTOMATIONS=1`. Its
+  model loading (`ModelBox`) is what the library uses.

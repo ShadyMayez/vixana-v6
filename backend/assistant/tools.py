@@ -44,8 +44,10 @@ class ToolContext:
     user: str
     target: str  # notebook path (notebooks/… or jobs/…) or automation id
     notebook: Any = None  # NotebookWorkspace
-    automations: Any = None  # backend.automations.service.Automations
+    automations: Any = None  # backend.automations.service.Automations (its files folder is the agent's folder)
     outputs_dir: Any = None
+    n8n: Any = None  # backend.n8n.client.N8nClient: automations are n8n workflows
+    library: Any = None  # backend.library.store.Library: the user's datasets and models
 
 
 def obj(props: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -125,280 +127,105 @@ NOTEBOOK_TOOLS = [
 ]
 
 
-# ------------------------------------------------------------------------------------------------ automation
-def _wf(ctx: ToolContext) -> dict[str, Any]:
-    wf = ctx.automations.store.get(ctx.user, ctx.target)
-    if wf is None:
-        raise ToolError("the automation no longer exists")
-    return wf
+# ------------------------------------------------------------------------------------------------ n8n workflows
+def _n8n(ctx: ToolContext) -> Any:
+    from backend.n8n.client import N8nError
+
+    if ctx.n8n is None:
+        raise ToolError("automations are not available here")
+    return ctx.n8n, N8nError
 
 
-def _save(ctx: ToolContext, wf: dict[str, Any]) -> dict[str, Any]:
-    from backend.automations.engine import WorkflowError
-    from backend.automations.service import clean_workflow
-
-    try:
-        saved = ctx.automations.store.save(ctx.user, clean_workflow(wf, wf))
-    except WorkflowError as exc:
-        raise ToolError(str(exc)) from exc
-    return saved
-
-
-def _describe(wf: dict[str, Any]) -> dict[str, Any]:
-    return {"id": wf["id"], "name": wf["name"], "active": wf.get("active"),
-            "nodes": [{"id": n["id"], "type": n["type"], "name": n["name"], "params": n.get("params") or {}}
-                      for n in wf.get("nodes") or []],
-            "connections": [{"from": e["source"], "port": e.get("port") or "main", "to": e["target"],
-                             **({"to_input": e["target_port"]} if e.get("target_port") else {})}
-                            for e in wf.get("edges") or []]}
-
-
-def _check(wf: dict[str, Any]) -> str:
-    from backend.automations.engine import WorkflowError, validate
-
-    try:
-        validate(wf)
-        return "valid"
-    except WorkflowError as exc:
-        return f"not valid yet: {exc}"
-
-
-async def _au_overview(ctx: ToolContext, a: dict) -> Any:
-    wf = _wf(ctx)
-    runs = ctx.automations.store.runs(ctx.user, wf["id"], limit=3)
-    return {**_describe(wf), "check": _check(wf), "recent_runs": runs}
-
-
-async def _au_catalog(ctx: ToolContext, a: dict) -> Any:
-    """Every node type in brief; with ``types``, those types' parameters in full."""
-    from backend.automations.nodes import CATALOG
-
-    wanted = set(a.get("types") or [])
-    offered = [s for s in CATALOG if not s.get("hidden") or s["type"] in wanted]
-    if not wanted:
-        return [{"type": s["type"], "label": s["label"], "group": s["group"], "description": s["description"],
-                 "inputs": s["inputs"], "outputs": s["outputs"], **({"sub_node": s["sub"]} if s.get("sub") else {}),
-                 **({"attach_below": s["ai_inputs"]} if s.get("ai_inputs") else {})} for s in offered]
-    return [{"type": s["type"], "label": s["label"], "inputs": s["inputs"], "outputs": s["outputs"],
-             "params": [{k: p[k] for k in ("key", "label", "kind", "default", "options", "help", "required", "show_if")
-                         if k in p} for p in s["params"]]} for s in offered if s["type"] in wanted]
-
-
-async def _au_models(ctx: ToolContext, a: dict) -> Any:
-    from pathlib import Path
-
-    from backend.automations.nodes import experiments
-
-    out = []
-    for e in experiments(Path(ctx.outputs_dir)):
-        art = Path(ctx.outputs_dir) / e["run_id"] / "model_bundle" / "artifact.json"
-        try:
-            features = json.loads(art.read_text()).get("raw_feature_columns") or []
-        except (OSError, ValueError):
-            features = []
-        out.append({**{k: e[k] for k in ("run_id", "name", "dataset", "target", "task_type", "metric", "score",
-                                          "higher_is_better", "class_order")}, "feature_columns": features})
-    return out
-
-
-def _next_spot(wf: dict[str, Any], after: str | None) -> tuple[float, float]:
-    nodes = wf.get("nodes") or []
-    if not nodes:
-        return 80.0, 160.0
-    base = next((n for n in nodes if n["id"] == after), None) or max(nodes, key=lambda n: n.get("x", 0))
-    x, y = base.get("x", 0) + 276, base.get("y", 0)
-    while any(abs(n.get("x", 0) - x) < 216 and abs(n.get("y", 0) - y) < 92 for n in nodes):
-        y += 104
-    return x, y
-
-
-async def _au_add(ctx: ToolContext, a: dict) -> Any:
-    from backend.automations.nodes import SPECS
-
-    wf = _wf(ctx)
-    spec = SPECS.get(a["type"])
-    if spec is None:
-        raise ToolError(f"unknown node type {a['type']!r}; call list_node_types")
-    if a["type"].startswith("trigger.") and any(n["type"].startswith("trigger.") for n in wf.get("nodes") or []):
-        raise ToolError("the automation already has a trigger; remove it first or update it")
-    base = a["type"].split(".")[-1]
-    i = 1
-    while any(n["id"] == f"{base}{i}" for n in wf.get("nodes") or []):
-        i += 1
-    x, y = _next_spot(wf, a.get("after_node_id"))
-    params = {p["key"]: p["default"] for p in spec["params"] if p["default"] is not None}
-    params.update(a.get("params") or {})
-    node = {"id": f"{base}{i}", "type": a["type"], "name": a.get("name") or spec["label"], "x": x, "y": y,
-            "params": params}
-    wf.setdefault("nodes", []).append(node)
-    if a.get("after_node_id"):
-        wf.setdefault("edges", []).append({"id": f"e-{a['after_node_id']}-{node['id']}", "source": a["after_node_id"],
-                                           "port": a.get("from_port") or "main", "target": node["id"]})
-    saved = _save(ctx, wf)
-    return {"added": node["id"], "check": _check(saved)}
-
-
-async def _au_update(ctx: ToolContext, a: dict) -> Any:
-    wf = _wf(ctx)
-    node = next((n for n in wf.get("nodes") or [] if n["id"] == a["node_id"]), None)
-    if node is None:
-        raise ToolError(f"no node {a['node_id']!r}")
-    if a.get("name"):
-        node["name"] = a["name"]
-    node["params"] = {**(node.get("params") or {}), **(a.get("params") or {})}
-    saved = _save(ctx, wf)
-    return {"updated": node["id"], "params": node["params"], "check": _check(saved)}
-
-
-async def _au_remove(ctx: ToolContext, a: dict) -> Any:
-    wf = _wf(ctx)
-    if not any(n["id"] == a["node_id"] for n in wf.get("nodes") or []):
-        raise ToolError(f"no node {a['node_id']!r}")
-    wf["nodes"] = [n for n in wf["nodes"] if n["id"] != a["node_id"]]
-    wf["edges"] = [e for e in wf.get("edges") or [] if a["node_id"] not in (e["source"], e["target"])]
-    saved = _save(ctx, wf)
-    return {"removed": a["node_id"], "check": _check(saved)}
-
-
-async def _au_connect(ctx: ToolContext, a: dict) -> Any:
-    from backend.automations.engine import WorkflowError, validate
-
-    wf = _wf(ctx)
-    edge = {"id": f"e-{a['from_node_id']}-{a.get('from_port') or 'main'}-{a['to_node_id']}-{a.get('to_input') or ''}",
-            "source": a["from_node_id"], "port": a.get("from_port") or "main", "target": a["to_node_id"],
-            "target_port": a.get("to_input") or None}
-    trial = {**wf, "edges": [*(wf.get("edges") or []), edge]}
-    try:
-        validate(trial)
-    except WorkflowError as exc:
-        text = str(exc)
-        if any(w in text for w in ("loop", "no output", "no input", "takes no input", "does not exist", "itself")):
-            raise ToolError(text) from exc
-    saved = _save(ctx, trial)
-    return {"connected": f"{edge['source']}.{edge['port']} -> {edge['target']}", "check": _check(saved)}
-
-
-async def _au_disconnect(ctx: ToolContext, a: dict) -> Any:
-    wf = _wf(ctx)
-    before = len(wf.get("edges") or [])
-    wf["edges"] = [e for e in wf.get("edges") or []
-                   if not (e["source"] == a["from_node_id"] and e["target"] == a["to_node_id"])]
-    if len(wf["edges"]) == before:
-        raise ToolError("those nodes are not connected")
-    saved = _save(ctx, wf)
-    return {"disconnected": f"{a['from_node_id']} -> {a['to_node_id']}", "check": _check(saved)}
-
-
-async def _au_rename(ctx: ToolContext, a: dict) -> Any:
-    wf = _wf(ctx)
-    wf["name"] = a["name"]
-    _save(ctx, wf)
-    return {"name": a["name"]}
-
-
-async def _au_validate(ctx: ToolContext, a: dict) -> Any:
-    return {"check": _check(_wf(ctx))}
-
-
-def _run_summary(record: dict[str, Any], rows: int = 5) -> dict[str, Any]:
-    nodes = {}
-    for nid, n in (record.get("nodes") or {}).items():
-        item = {"name": n.get("name"), "status": n.get("status")}
-        for k in ("rows_in", "rows_out", "seconds", "error", "note", "notes"):
-            if n.get(k) is not None:
-                item[k] = n[k]
-        outs = n.get("outputs") or {}
-        if outs:
-            item["outputs"] = {port: {"columns": p["columns"], "count": p["count"], "first_rows": p["rows"][:rows]}
-                               for port, p in outs.items()}
-        nodes[nid] = item
-    return {"run_id": record.get("id"), "status": record.get("status"), "error": record.get("error"), "nodes": nodes}
-
-
-async def _au_test(ctx: ToolContext, a: dict) -> Any:
+async def _call(ctx: ToolContext, fn: str, *args: Any, **kw: Any) -> Any:
     import asyncio
 
-    import pandas as pd
-
-    wf = _wf(ctx)
-    rows = a.get("rows")
-    table = pd.json_normalize(rows) if rows else None
+    client, err = _n8n(ctx)
     try:
-        record, _ = await asyncio.to_thread(ctx.automations.start_run, ctx.user, wf, trigger="manual", rows=table,
-                                            wait=True)
-    except RuntimeError as exc:
+        return await asyncio.to_thread(getattr(client, fn), *args, **kw)
+    except err as exc:
         raise ToolError(str(exc)) from exc
-    return _run_summary(record)
 
 
-async def _au_last_run(ctx: ToolContext, a: dict) -> Any:
-    runs = ctx.automations.store.runs(ctx.user, ctx.target, limit=1)
-    if not runs:
-        return {"runs": 0}
-    return _run_summary(ctx.automations.store.run(ctx.user, ctx.target, runs[0]["id"]) or {}, rows=10)
+async def _n8_overview(ctx: ToolContext, a: dict) -> Any:
+    current = None
+    if ctx.target and ctx.target != "new":
+        current = await _call(ctx, "workflow", ctx.target)
+    return {"open_workflow": current, "all_workflows": await _call(ctx, "workflows"),
+            "note": "Automations are n8n workflows. The Vixana nodes are CUSTOM.vixanaModel (predict with a model from "
+                    "list_vixana_models) and CUSTOM.vixanaData (read or save a dataset from list_vixana_datasets)."}
 
 
-async def _au_activate(ctx: ToolContext, a: dict) -> Any:
-    from backend.automations.engine import WorkflowError
-
-    wf = _wf(ctx)
-    wf["active"] = bool(a["on"])
-    try:
-        ctx.automations.check_active(wf)
-    except WorkflowError as exc:
-        raise ToolError(str(exc)) from exc
-    _save(ctx, wf)
-    return {"active": wf["active"]}
+async def _n8_find(ctx: ToolContext, a: dict) -> Any:
+    return await _call(ctx, "find_nodes", a.get("query", ""))
 
 
-NODE = {"type": "string", "description": "Node id"}
-AUTOMATION_TOOLS = [
-    Tool("automation_overview", "The automation as it is now: nodes with parameters, connections, whether it is "
-         "valid, and its recent runs. Call this first.", obj({}), "automation", READ, _au_overview,
-         lambda a: "Looked at the automation"),
-    Tool("list_node_types", "Every node type in brief (type, group, purpose, inputs, outputs). Give types to get "
-         "those types' parameters in full (defaults, options) before you add or set them up. Any text parameter can "
-         "hold {{ $json.field }} expressions, filled in per item. AI sub-nodes (chat model, memory, tools) attach "
-         "below an AI node with connect(from_port='ai', to_input='model'|'memory'|'tool').",
-         obj({"types": {"type": "array", "items": S}}), "automation", READ, _au_catalog,
-         lambda a: "Read the node types"),
-    Tool("list_models", "The trained models (finished experiments) a 'model.predict' node can use: run_id, target, "
-         "task, metric and score, and the feature columns each model needs.", obj({}), "automation", READ,
-         _au_models, lambda a: "Listed the trained models"),
-    Tool("add_node", "Add a node. Give after_node_id to place it after that node and connect it (from its 'main' "
-         "output, or from_port, e.g. 'true'/'false' of a condition). Parameters you leave out keep their defaults.",
-         obj({"type": S, "name": S, "params": {"type": "object"}, "after_node_id": S, "from_port": S}, ["type"]),
-         "automation", EDIT, _au_add, lambda a: f"Added {a.get('name') or a.get('type')}"),
-    Tool("update_node", "Change a node's name or parameters (given parameters are merged into the current ones).",
-         obj({"node_id": NODE, "name": S, "params": {"type": "object"}}, ["node_id"]), "automation", EDIT,
-         _au_update, lambda a: f"Set up {a.get('node_id')}"),
-    Tool("remove_node", "Remove a node and its connections.", obj({"node_id": NODE}, ["node_id"]), "automation",
-         EDIT, _au_remove, lambda a: f"Removed {a.get('node_id')}"),
-    Tool("connect", "Connect a node's output to another node's input (to_input is needed only for a merge: 'a' or "
-         "'b'). Refused if it would make a loop.",
-         obj({"from_node_id": NODE, "to_node_id": NODE, "from_port": S, "to_input": S},
-             ["from_node_id", "to_node_id"]), "automation", EDIT, _au_connect,
-         lambda a: f"Connected {a.get('from_node_id')} → {a.get('to_node_id')}"),
-    Tool("disconnect", "Remove the connection between two nodes.",
-         obj({"from_node_id": NODE, "to_node_id": NODE}, ["from_node_id", "to_node_id"]), "automation", EDIT,
-         _au_disconnect, lambda a: f"Disconnected {a.get('from_node_id')} → {a.get('to_node_id')}"),
-    Tool("rename_automation", "Give the automation a clear name.", obj({"name": S}, ["name"]), "automation", EDIT,
-         _au_rename, lambda a: f"Renamed to {a.get('name')}"),
-    Tool("validate", "Check whether the automation can run as drawn.", obj({}), "automation", READ, _au_validate,
-         lambda a: "Checked the automation"),
-    Tool("test_run", "Run the automation once now and return each node's status, row counts, errors and first "
-         "rows. Give rows to feed the trigger (for a webhook, the JSON rows a caller would post). This really "
-         "runs: files are read and written, URLs called.",
-         obj({"rows": {"type": "array", "items": {"type": "object"}}}), "automation", RUN, _au_test,
-         lambda a: "Test-ran the automation"),
-    Tool("last_run", "The newest run's details, whoever started it.", obj({}), "automation", READ, _au_last_run,
-         lambda a: "Read the last run"),
-    Tool("set_active", "Switch the automation on (it then runs by itself on its trigger) or off. Switch it on "
-         "only when the user asked for that.", obj({"on": {"type": "boolean"}}, ["on"]), "automation", RUN,
-         _au_activate, lambda a: "Switched it on" if a.get("on") else "Switched it off"),
+async def _n8_details(ctx: ToolContext, a: dict) -> Any:
+    return await _call(ctx, "node_details", a["type"])
+
+
+async def _n8_get(ctx: ToolContext, a: dict) -> Any:
+    return await _call(ctx, "workflow", a.get("workflow_id") or ctx.target)
+
+
+async def _n8_save(ctx: ToolContext, a: dict) -> Any:
+    wid = a.get("workflow_id") or (ctx.target if ctx.target and ctx.target != "new" else None)
+    nodes, connections = a.get("nodes"), a.get("connections")
+    if not isinstance(nodes, list) or not all(isinstance(n, dict) and n.get("type") and n.get("name") for n in nodes):
+        raise ToolError("nodes must be a list of n8n nodes, each with name, type, typeVersion, position and parameters")
+    for i, n in enumerate(nodes):
+        n.setdefault("parameters", {})
+        n.setdefault("position", [i * 240, 300])
+        n.setdefault("typeVersion", 1)
+    saved = await _call(ctx, "save_workflow", wid, a.get("name") or "My workflow", nodes, connections or {})
+    return {**saved, "next": "The user sees it after the editor reloads. Ask them to press Execute workflow, then read "
+                             "last_executions."}
+
+
+async def _n8_runs(ctx: ToolContext, a: dict) -> Any:
+    wid = a.get("workflow_id") or ctx.target
+    if not wid or wid == "new":
+        raise ToolError("no workflow is open; give workflow_id")
+    return await _call(ctx, "executions", wid, 5)
+
+
+async def _vx_models(ctx: ToolContext, a: dict) -> Any:
+    return [{k: m.get(k) for k in ("id", "name", "kind", "source", "task", "target", "metric", "score", "features",
+                                   "text_column", "hf_id")} for m in ctx.library.models(ctx.user)]
+
+
+async def _vx_datasets(ctx: ToolContext, a: dict) -> Any:
+    return [{k: d.get(k) for k in ("id", "name", "rows", "columns", "source", "kept")} for d in ctx.library.datasets(ctx.user)]
+
+
+WID = {"type": "string", "description": "n8n workflow id; empty for the open one"}
+N8N_TOOLS = [
+    Tool("automation_overview", "The open n8n workflow (nodes, connections) and the list of all workflows. Call first.",
+         obj({}), "automation", READ, _n8_overview, lambda a: "Read the workflow"),
+    Tool("find_n8n_nodes", "Search n8n's node types (all built-in, AI and Vixana nodes) by words, e.g. 'deepseek', "
+         "'google sheets', 'webhook'. Returns type names, versions and the credentials each needs.",
+         obj({"query": S}, ["query"]), "automation", READ, _n8_find, lambda a: f"Searched nodes: {a.get('query')}"),
+    Tool("n8n_node_details", "The parameters of one n8n node type (names, types, options, when each shows). Read it "
+         "before setting a node's parameters.", obj({"type": S}, ["type"]), "automation", READ, _n8_details,
+         lambda a: f"Read {a.get('type')}"),
+    Tool("get_workflow", "One workflow's full JSON (nodes and connections).", obj({"workflow_id": WID}), "automation",
+         READ, _n8_get, lambda a: "Read the workflow"),
+    Tool("save_workflow", "Create or replace a workflow in n8n's own JSON: nodes [{name, type, typeVersion, position "
+         "[x, y], parameters, credentials?}] and connections {\"Node A\": {\"main\": [[{\"node\": \"Node B\", "
+         "\"type\": \"main\", \"index\": 0}]]}}. AI sub-nodes connect with type ai_languageModel, ai_memory or "
+         "ai_tool. Without workflow_id it replaces the open workflow, or creates one when none is open.",
+         obj({"workflow_id": WID, "name": S, "nodes": {"type": "array", "items": {"type": "object"}},
+              "connections": {"type": "object"}}, ["nodes", "connections"]), "automation", EDIT, _n8_save,
+         lambda a: f"Saved {a.get('name') or 'the workflow'}"),
+    Tool("last_executions", "The latest runs of a workflow: status, each node's items (first few) and errors.",
+         obj({"workflow_id": WID}), "automation", READ, _n8_runs, lambda a: "Read the latest runs"),
+    Tool("list_vixana_models", "Models in Vixana's Data section: trained here and uploaded (Hugging Face, ONNX, "
+         "scikit-learn). Use their id in CUSTOM.vixanaModel's 'model' parameter.", obj({}), "automation", READ,
+         _vx_models, lambda a: "Listed models"),
+    Tool("list_vixana_datasets", "Datasets in Vixana's Data section, for CUSTOM.vixanaData's 'dataset' parameter.",
+         obj({}), "automation", READ, _vx_datasets, lambda a: "Listed datasets"),
 ]
 
-TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + AUTOMATION_TOOLS}
+TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + N8N_TOOLS}
 
 
 def tools_for(kind: str) -> list[Tool]:

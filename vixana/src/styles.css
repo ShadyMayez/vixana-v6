@@ -887,3 +887,7 @@ input.expr, textarea.expr { font-family: var(--mono); font-size: 12.5px; color: 
 .data-col span { color: var(--text-3); font-size: 11.5px; }
 .data-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 18px; margin-bottom: 12px; }
 .data-form .check-row { grid-column: 1 / -1; }
+.n8n-host { display: flex; height: 100%; min-height: 0; }
+.n8n-main { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; }
+.n8n-host > .assistant { flex: 0 0 380px; width: 380px; }
+.n8n-assist { position: absolute; right: 18px; bottom: 54px; z-index: 2; box-shadow: var(--shadow-soft); }

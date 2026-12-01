@@ -174,7 +174,7 @@ def test_notebook_upload(tmp_path: Path) -> None:
     nbformat = pytest.importorskip("nbformat")
     from backend.notebooks import build_notebook_router
 
-    router, _ = build_notebook_router(tmp_path / "outputs")
+    router, _ = build_notebook_router(tmp_path / "outputs", tmp_path / "workspaces")  # never the real home
     app = FastAPI()
     app.include_router(router, prefix="/api/studio")
     c = TestClient(app)
@@ -193,4 +193,4 @@ def test_proxy_rules() -> None:
 
     assert PUBLIC.match("/n8n/webhook/abc/def") and PUBLIC.match("/n8n/form/xyz")
     assert not PUBLIC.match("/n8n/rest/workflows") and not PUBLIC.match("/n8n/")
-    assert b"n8n-theme.css" in THEME_LINK
+    assert "n8n-theme.css?v=" in THEME_LINK

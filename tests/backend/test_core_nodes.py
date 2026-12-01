@@ -299,6 +299,7 @@ def test_form_chat_and_execute_step_api(tmp_path, monkeypatch):
     from backend.automations.router import build_automation_router
 
     monkeypatch.setenv("VIXANA_AUTOMATIONS", "1")
+    monkeypatch.setenv("VIXANA_LEGACY_AUTOMATIONS", "1")  # the old engine's API (off in the app since 6.5)
     monkeypatch.setenv("VIXANA_AUTH_MODE", "google")
     monkeypatch.setenv("VIXANA_AUTH_DB", str(tmp_path / "auth.sqlite3"))
     monkeypatch.setenv("VIXANA_GOOGLE_CLIENT_IDS", "x.apps.googleusercontent.com")

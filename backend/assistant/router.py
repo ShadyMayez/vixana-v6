@@ -67,7 +67,8 @@ def _require_enabled() -> None:
 
 
 def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: Any,
-                           automations: Any) -> tuple[APIRouter, dict[str, ChatRun]]:
+                           automations: Any, n8n: Any = None, library: Any = None
+                           ) -> tuple[APIRouter, dict[str, ChatRun]]:
     from backend.notebooks import NotebookFiles
 
     router = APIRouter(prefix="/studio/assistant", tags=["assistant"])
@@ -91,10 +92,11 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
                     raise HTTPException(status_code=404, detail="Notebook not found") from exc
                 workspaces[key] = ws
             return ToolContext("notebook", user, ws.rel, notebook=ws, outputs_dir=outputs_dir)
-        if kind == "automation":
-            if automations.store.get(user, target) is None:
+        if kind == "automation":  # an n8n workflow (target: its id, or "new")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", target or ""):
                 raise HTTPException(status_code=404, detail="Automation not found")
-            return ToolContext("automation", user, target, automations=automations, outputs_dir=outputs_dir)
+            return ToolContext("automation", user, target, automations=automations, outputs_dir=outputs_dir,
+                               n8n=n8n, library=library)
         raise HTTPException(status_code=422, detail="kind must be notebook or automation")
 
     # ---------------------------------------------------------------- agents and providers

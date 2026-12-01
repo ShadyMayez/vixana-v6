@@ -27,15 +27,15 @@ const SUGGESTIONS: Record<string, { label: string; prompt: string }[]> = {
     { label: "Fix the error", prompt: "Find and fix the error in this notebook." },
   ],
   automation: [
-    { label: "Score new files", prompt: "When a CSV file lands in a folder, score it with my best model and write the rows likely to churn to a new file." },
-    { label: "Test and fix it", prompt: "Test this automation with a few realistic rows and fix whatever fails." },
-    { label: "Explain it", prompt: "Explain what this automation does, step by step." },
-    { label: "Add an AI agent", prompt: "Add an AI Agent step with a chat model that summarizes each item, and connect it after the current last step." },
+    { label: "Score new data", prompt: "Read a dataset from my Vixana data, predict with my best model, and save the scored rows as a new dataset." },
+    { label: "Explain it", prompt: "Explain what this workflow does, step by step." },
+    { label: "Fix the last run", prompt: "Read the last execution of this workflow and fix what failed." },
+    { label: "Add an AI agent", prompt: "Add an AI Agent with a chat model after the last step, to summarize each item. Tell me which credential to add." },
   ],
 };
 const HEADLINE: Record<string, { title: string; text: string }> = {
   notebook: { title: "What should we work on?", text: "The assistant reads the cells and their outputs, writes and runs code here, and reports honestly." },
-  automation: { title: "What should we build?", text: "Describe it in your own words. The assistant adds and connects the steps, tests them and fixes what fails." },
+  automation: { title: "What should we build?", text: "Describe it in your own words. The assistant builds the n8n workflow, with your Vixana models and data, and fixes what fails." },
 };
 
 const read = (key: string, fallback: string) => {

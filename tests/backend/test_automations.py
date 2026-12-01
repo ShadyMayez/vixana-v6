@@ -209,6 +209,7 @@ def test_tick_runs_schedules_and_folders(tmp_path):
 def api(tmp_path, monkeypatch):
     def make(enabled=True, mode="off"):
         monkeypatch.setenv("VIXANA_AUTOMATIONS", "1" if enabled else "0")
+        monkeypatch.setenv("VIXANA_LEGACY_AUTOMATIONS", "1")
         monkeypatch.setenv("VIXANA_AUTH_MODE", mode)
         monkeypatch.setenv("VIXANA_AUTH_DB", str(tmp_path / "auth.sqlite3"))
         monkeypatch.setenv("VIXANA_GOOGLE_CLIENT_IDS", "x.apps.googleusercontent.com")

@@ -45,8 +45,10 @@ def IGNORE(folder: str, names: list[str]) -> set[str]:
 def copy_app() -> None:
     app = OUT / "app"
     shutil.rmtree(app, ignore_errors=True)
-    for name in ("backend", "vixana_cli", "bin"):
+    # n8n-nodes-vixana: Vixana's nodes for the n8n the user installs (N8N_CUSTOM_EXTENSIONS)
+    for name in ("backend", "vixana_cli", "bin", "n8n-nodes-vixana"):
         shutil.copytree(REPO / name, app / name, ignore=IGNORE)
+    shutil.copy2(REPO / "vixana_data.py", app / "vixana_data.py")  # `vixana` in notebooks: the Data section
     (app / "backend" / "outputs").mkdir(exist_ok=True)
     (app / "backend" / "data").mkdir(exist_ok=True)
     research = app / "docs" / "research"

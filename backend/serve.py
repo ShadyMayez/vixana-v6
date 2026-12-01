@@ -101,7 +101,7 @@ def build_app() -> Starlette:
     from .n8n.proxy import N8nProxy
 
     # /n8n: the local n8n (desktop app), served on this origin with Vixana's stylesheet added
-    routes = [Route("/healthz", healthz), Mount("/api", app=api), Mount("/n8n", app=N8nProxy(N8N))]
+    routes = [Route("/healthz", healthz), Mount("/api", app=api), Mount("/n8n", app=N8nProxy(N8N, theme=studio_dist() / "n8n-theme.css"))]
     dist = studio_dist()
     if (dist / "index.html").exists():
         routes.append(Mount("/", app=SpaFiles(directory=dist, html=True)))

@@ -1,5 +1,8 @@
 # Automations: decision record and plan (Vixana 6.3, desktop app)
 
+> **Superseded on 2026-11-30.** Automations now run on real n8n: see [AUTOMATIONS_N8N.md](AUTOMATIONS_N8N.md). This
+> engine's API and scheduler are off in the app (`VIXANA_LEGACY_AUTOMATIONS=1` turns them on for tests).
+
 Status: built, 2026-11-28 (approved by the owner the same day). Scope: the desktop app. Engines stay frozen (CPU V5.7.1, GPU G-final).
 
 ## What it is

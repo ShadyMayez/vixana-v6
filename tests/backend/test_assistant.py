@@ -47,6 +47,51 @@ def run_async(coro):
     return asyncio.run(coro)
 
 
+class FakeN8n:
+    """Stands in for backend.n8n.client.N8nClient: one workflow, the node catalogue, executions."""
+
+    def __init__(self):
+        self.saved = {"wr": {"id": "wr", "name": "Chat test", "active": False, "connections": {}, "settings": {},
+                             "nodes": [{"name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1,
+                                        "position": [0, 0], "parameters": {}}]}}
+
+    def workflows(self):
+        return [{"id": w["id"], "name": w["name"], "active": False, "nodes": len(w["nodes"])} for w in self.saved.values()]
+
+    def workflow(self, wid):
+        from backend.n8n.client import N8nError
+
+        if wid not in self.saved:
+            raise N8nError(f"n8n answered 404: workflow {wid} not found")
+        return self.saved[wid]
+
+    def save_workflow(self, wid, name, nodes, connections, settings=None):
+        wid = wid or f"w{len(self.saved)}"
+        self.saved[wid] = {"id": wid, "name": name, "nodes": nodes, "connections": connections, "active": False}
+        return {"id": wid, "name": name, "nodes": [n["name"] for n in nodes]}
+
+    def executions(self, wid, limit=5):
+        return [{"id": "1", "status": "error", "nodes": {"Predict": {"status": "error", "items": 0,
+                                                                   "error": "Vixana: no model 'x'"}}}]
+
+    def find_nodes(self, query, limit=25):
+        nodes = [{"type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek", "displayName": "DeepSeek Chat Model"},
+                 {"type": "CUSTOM.vixanaModel", "displayName": "Vixana Model"}]
+        return [n for n in nodes if query.lower() in json.dumps(n).lower()]
+
+    def node_details(self, node_type):
+        return {"type": node_type, "properties": [{"name": "model", "type": "options"}]}
+
+
+def automation_ctx(home, target="wr"):
+    from backend.library.store import Library
+
+    (home / "outputs").mkdir(exist_ok=True)
+    service = Automations(home / "studio", home / "outputs")
+    return ToolContext("automation", "local", target, automations=service, outputs_dir=home / "outputs",
+                       n8n=FakeN8n(), library=Library(home / "studio", home / "outputs"))
+
+
 # ------------------------------------------------------------------------------------------------ notebook
 def test_notebook_edit_insert_run_inspect_on_a_real_kernel(home):
     async def scenario():
@@ -113,41 +158,36 @@ def test_experiment_facts_in_the_overview(home):
 
 
 # ------------------------------------------------------------------------------------------------ automation
-def test_building_and_testing_an_automation_with_the_tools(home):
-    service = Automations(home / "studio", home / "outputs")
-    wf = service.store.save("local", {"id": "wbuild", "name": "x", "active": False, "secret": "s", "nodes": [],
-                                      "edges": []})
-    ctx = ToolContext("automation", "local", wf["id"], automations=service, outputs_dir=home / "outputs")
+def test_the_automation_tools_work_on_n8n_workflows(home):
+    ctx = automation_ctx(home)
+    ctx.library.save_rows("local", "customers", [{"age": 30}], "new")
 
     async def scenario():
-        catalog = json.loads(await call_tool(ctx, "list_node_types", {}))
-        assert any(n["type"] == "model.predict" for n in catalog) and "params" not in catalog[0]
-        detail = json.loads(await call_tool(ctx, "list_node_types", {"types": ["flow.if"]}))
-        assert detail[0]["params"][0]["key"] == "conditions"
-        await call_tool(ctx, "add_node", {"type": "trigger.manual", "name": "Start"})
-        rows = json.dumps([{"name": "a", "score": 1}, {"name": "b", "score": 5}])
-        out = json.loads(await call_tool(ctx, "add_node", {"type": "data.rows", "params": {"rows": rows},
-                                                           "after_node_id": "manual1"}))
-        assert out["added"] == "rows1"
-        await call_tool(ctx, "add_node", {"type": "transform.filter", "name": "High", "after_node_id": "rows1",
-                                          "params": {"column": "score", "operator": ">", "value": "2"}})
-        await call_tool(ctx, "add_node", {"type": "output.respond", "after_node_id": "filter1"})
-        assert json.loads(await call_tool(ctx, "validate", {}))["check"] == "valid"
-        result = json.loads(await call_tool(ctx, "test_run", {}))
-        assert result["status"] == "success" and result["nodes"]["filter1"]["rows_out"] == 1
-        with pytest.raises(ToolError, match="loop"):
-            await call_tool(ctx, "connect", {"from_node_id": "filter1", "to_node_id": "rows1"})
-        with pytest.raises(ToolError, match="already has a trigger"):
-            await call_tool(ctx, "add_node", {"type": "trigger.schedule"})
-        with pytest.raises(ToolError, match="Manual trigger"):
-            await call_tool(ctx, "set_active", {"on": True})
-        await call_tool(ctx, "update_node", {"node_id": "filter1", "params": {"value": "0"}})
-        assert json.loads(await call_tool(ctx, "test_run", {}))["nodes"]["filter1"]["rows_out"] == 2
-        await call_tool(ctx, "remove_node", {"node_id": "filter1"})
-        assert "nothing connected" in json.loads(await call_tool(ctx, "validate", {}))["check"]
+        overview = json.loads(await call_tool(ctx, "automation_overview", {}))
+        assert overview["open_workflow"]["name"] == "Chat test" and "CUSTOM.vixanaModel" in overview["note"]
+        found = json.loads(await call_tool(ctx, "find_n8n_nodes", {"query": "deepseek"}))
+        assert found[0]["type"].endswith("lmChatDeepSeek")
+        assert json.loads(await call_tool(ctx, "n8n_node_details", {"type": "CUSTOM.vixanaModel"}))["properties"]
+        datasets = json.loads(await call_tool(ctx, "list_vixana_datasets", {}))
+        assert datasets[0]["name"] == "customers.csv"
+        nodes = [{"name": "Start", "type": "n8n-nodes-base.manualTrigger"},
+                 {"name": "Predict", "type": "CUSTOM.vixanaModel", "parameters": {"model": "run_x"}}]
+        saved = json.loads(await call_tool(ctx, "save_workflow", {
+            "name": "Score", "nodes": nodes,
+            "connections": {"Start": {"main": [[{"node": "Predict", "type": "main", "index": 0}]]}}}))
+        assert saved["id"] == "wr" and saved["nodes"] == ["Start", "Predict"]  # the open workflow is replaced
+        assert ctx.n8n.saved["wr"]["nodes"][1]["position"] == [240, 300]  # filled in when missing
+        with pytest.raises(ToolError, match="nodes must be"):
+            await call_tool(ctx, "save_workflow", {"nodes": [{"name": "x"}], "connections": {}})
+        runs = json.loads(await call_tool(ctx, "last_executions", {}))
+        assert runs[0]["nodes"]["Predict"]["error"].startswith("Vixana")
+        with pytest.raises(ToolError, match="404"):
+            await call_tool(ctx, "get_workflow", {"workflow_id": "nope"})
 
     run_async(scenario())
-    assert {n["id"] for n in service.store.get("local", "wbuild")["nodes"]} == {"manual1", "rows1", "respond1"}
+    new = automation_ctx(home, "new")
+    out = json.loads(run_async(call_tool(new, "save_workflow", {"nodes": [{"name": "A", "type": "t"}], "connections": {}})))
+    assert out["id"] != "new"  # no workflow open: a new one is made
 
 
 def test_tool_inputs_are_checked():
@@ -164,33 +204,37 @@ def test_tool_inputs_are_checked():
 
 # ------------------------------------------------------------------------------------------------ runs and approvals
 def _run(home, kind="automation", mode="ask"):
-    service = Automations(home / "studio", home / "outputs")
-    service.store.save("local", {"id": "wr", "name": "r", "active": False, "secret": "s", "edges": [],
-                                 "nodes": [{"id": "t", "type": "trigger.manual", "name": "t", "x": 0, "y": 0,
-                                            "params": {}}]})
-    ctx = ToolContext("automation", "local", "wr", automations=service, outputs_dir=home / "outputs")
+    ctx = automation_ctx(home)
     thread = Thread.open(home / "threads", "local", kind, "wr", None)
     return ChatRun(ctx, thread, "api:custom", "m", mode)
 
 
-def test_run_tools_wait_for_approval_in_ask_mode(home):
+def test_run_tools_wait_for_approval_in_ask_mode(home, monkeypatch):
+    from backend.assistant.tools import RUN, Tool, obj
+
+    async def ran(ctx, a):
+        return "ran"
+
+    # the automation tools only read and edit (n8n runs are started by the user); a stand-in run tool shows the rule
+    monkeypatch.setitem(TOOLS, "fake_run", Tool("fake_run", "runs", obj({}), "automation", RUN, ran))
+
     async def scenario():
         run = _run(home)
-        read_ok, _ = await run.use_tool("validate", {})
+        read_ok, _ = await run.use_tool("automation_overview", {})
         assert read_ok
-        task = asyncio.create_task(run.use_tool("test_run", {}, "c1"))
+        task = asyncio.create_task(run.use_tool("fake_run", {}, "c1"))
         await asyncio.sleep(0.05)
         assert run.events[-1]["type"] == "approval" and run.events[-1]["id"] == "c1"
         assert run.decide("c1", "deny")
         ok, text = await task
         assert not ok and "declined" in text and run.events[-1]["state"] == "denied"
-        task = asyncio.create_task(run.use_tool("test_run", {}, "c2"))
+        task = asyncio.create_task(run.use_tool("fake_run", {}, "c2"))
         await asyncio.sleep(0.05)
         run.decide("c2", "always")
         ok, _ = await task
         assert ok
-        assert "set_active" in run.always  # "always" covers every Vixana run tool for the rest of the chat
-        ok, _ = await run.use_tool("test_run", {}, "c3")
+        assert "run_cells" in run.always  # "always" covers every Vixana run tool for the rest of the chat
+        ok, _ = await run.use_tool("fake_run", {}, "c3")
         assert ok and not any(e["type"] == "approval" and e["id"] == "c3" for e in run.events)
         run.finish("ok")
         assert run.thread.data["messages"][-1]["tools"][0]["state"] == "done"
@@ -394,12 +438,14 @@ def live_app(home, monkeypatch):
     auth.reset()
     app = FastAPI()
     auth.install(app)
+    from backend.library.store import Library
+
     service = Automations(home / "studio", home / "outputs")
-    service.store.save("local", {"id": "wchat", "name": "Chat test", "active": False, "secret": "s", "edges": [],
-                                 "nodes": [{"id": "t", "type": "trigger.manual", "name": "t", "x": 0, "y": 0,
-                                            "params": {}}]})
+    fake = FakeN8n()
+    fake.saved["wchat"] = {**fake.saved.pop("wr"), "id": "wchat"}
     pool = KernelPool()
-    router, runs = build_assistant_router(home / "studio", home / "outputs", pool, service)
+    router, runs = build_assistant_router(home / "studio", home / "outputs", pool, service, n8n=fake,
+                                          library=Library(home / "studio", home / "outputs"))
     app.include_router(router, prefix="/api")
     port = _free_port()
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
@@ -457,7 +503,7 @@ def test_chat_refuses_unknown_agents_and_missing_keys(live_app):
         body = {"kind": "automation", "target": "wchat", "mode": "ask", "text": "hi"}
         assert client.post("/studio/assistant/chat", json={**body, "agent": "nope"}).status_code == 422
         assert "key" in client.post("/studio/assistant/chat", json={**body, "agent": "api:openrouter"}).json()["detail"]
-        assert client.post("/studio/assistant/chat", json={**body, "target": "wnone", "agent": "api:ollama"}
+        assert client.post("/studio/assistant/chat", json={**body, "target": "../x", "agent": "api:ollama"}
                            ).status_code == 404
 
 

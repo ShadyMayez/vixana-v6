@@ -40,6 +40,12 @@ def enabled() -> bool:
     return os.environ.get("VIXANA_AUTOMATIONS", "").strip().lower() in ("1", "true", "yes", "on")
 
 
+def legacy_enabled() -> bool:
+    """Vixana's own 6.3-6.5 workflow engine (before automations moved to n8n): off in the app since 6.5. Its API and
+    scheduler answer only when ``VIXANA_LEGACY_AUTOMATIONS=1`` (kept for its tests and for reading old workflows)."""
+    return enabled() and os.environ.get("VIXANA_LEGACY_AUTOMATIONS", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def _write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + f".{os.getpid()}.{threading.get_ident()}.tmp")

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { CircleAlert, Download, ExternalLink, LoaderCircle, RefreshCw, Square } from "lucide-react";
+import { CircleAlert, Download, ExternalLink, LoaderCircle, RefreshCw, Sparkles, Square } from "lucide-react";
 import { api, type N8nStatus } from "../lib/api";
 import { FlowIcon } from "../components/FlowIcon";
+import { AssistantPanel } from "../components/AssistantPanel";
 
 const LICENSE_URL = "https://docs.n8n.io/sustainable-use-license/";
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
@@ -51,9 +52,7 @@ export function N8nAutomations() {
     }
   }, [status, ready]);
 
-  if (ready) {
-    return <iframe className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />;
-  }
+  if (ready) return <N8nWindow src={src} />;
 
   const job = status?.job;
   const installing = job?.status === "running";
@@ -106,6 +105,44 @@ export function N8nAutomations() {
         </div>
       )}
       {error && <div className="notice error"><CircleAlert size={14} /> {error}</div>}
+    </div>
+  );
+}
+
+/** n8n in the app frame, with the assistant beside it for the workflow that is open in n8n. */
+function N8nWindow({ src }: { src: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [assistant, setAssistant] = useState(() => {
+    try { return localStorage.getItem("vixana.assistant.automation") === "open"; } catch { return false; }
+  });
+  const [workflow, setWorkflow] = useState("new");
+  // which workflow n8n shows (same origin: its address is readable)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      try {
+        const path = frame.current?.contentWindow?.location.pathname ?? "";
+        const m = path.match(/\/workflow\/([A-Za-z0-9_-]+)/);
+        setWorkflow(m && m[1] !== "new" ? m[1] : "new");
+      } catch { /* not loaded yet */ }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const toggle = () => setAssistant((v) => {
+    try { localStorage.setItem("vixana.assistant.automation", v ? "closed" : "open"); } catch { /* storage unavailable */ }
+    return !v;
+  });
+  return (
+    <div className={`n8n-host${assistant ? " with-assistant" : ""}`}>
+      <div className="n8n-main">
+        <button className={`btn small n8n-assist${assistant ? " primary" : ""}`} onClick={toggle} title="The assistant builds and fixes this workflow">
+          <Sparkles size={13} /> Assistant
+        </button>
+        <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
+      </div>
+      {assistant && (
+        <AssistantPanel kind="automation" target={workflow} onClose={toggle}
+          onChanged={() => { try { frame.current?.contentWindow?.location.reload(); } catch { /* reloads next time */ } }} />
+      )}
     </div>
   );
 }

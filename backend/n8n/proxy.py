@@ -12,13 +12,16 @@ from __future__ import annotations
 
 import hmac
 import re
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 from .runtime import BASE_PATH, N8n
 
-THEME_LINK = b'<link rel="stylesheet" href="/n8n-theme.css" data-vixana-theme>'
+THEME_LINK = '<link rel="stylesheet" href="/n8n-theme.css?v={v}" data-vixana-theme>'  # v: the file's time
+# light by default, like Vixana, until the user picks a theme in n8n (before n8n's own scripts read it)
+THEME_DEFAULT = b'<script>try{localStorage.getItem("N8N_THEME")||localStorage.setItem("N8N_THEME","light")}catch(e){}</script>'
 PUBLIC = re.compile(rf"^{BASE_PATH}/(webhook|webhook-test|webhook-waiting|form|form-test|form-waiting|mcp|mcp-test)/")
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers",
        "transfer-encoding", "upgrade", "host", "content-length", "accept-encoding"}
@@ -59,8 +62,9 @@ async def _send_json(send: Any, status: int, body: bytes) -> None:
 class N8nProxy:
     """An ASGI app for ``Mount(BASE_PATH, …)``."""
 
-    def __init__(self, n8n: N8n) -> None:
+    def __init__(self, n8n: N8n, theme: Path | None = None) -> None:
         self.n8n = n8n
+        self.theme = theme
         self.client = httpx.AsyncClient(timeout=httpx.Timeout(30, read=None), follow_redirects=False)
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
@@ -78,7 +82,8 @@ class N8nProxy:
             return await _send_json(send, 503, b'{"detail": "n8n is not running; open Automations to start it"}')
 
         query = scope.get("query_string", b"").decode()
-        url = f"http://127.0.0.1:{self.n8n.port}{path}" + (f"?{query}" if query else "")
+        inner = path[len(BASE_PATH):] or "/"  # n8n serves at its root; its pages know they are under /n8n
+        url = f"http://127.0.0.1:{self.n8n.port}{inner}" + (f"?{query}" if query else "")
         headers = [(k.decode(), v.decode()) for k, v in scope.get("headers", []) if k.decode().lower() not in HOP]
         headers.append(("accept-encoding", "identity"))  # pages are edited (the stylesheet); local, so no need
         body = b""
@@ -99,8 +104,13 @@ class N8nProxy:
         try:
             if html:
                 page = await response.aread()
-                if b"</head>" in page and THEME_LINK not in page:
-                    page = page.replace(b"</head>", THEME_LINK + b"</head>", 1)
+                if b"</head>" in page and b"data-vixana-theme" not in page:
+                    try:
+                        version = int(self.theme.stat().st_mtime) if self.theme else 0
+                    except OSError:
+                        version = 0
+                    link = THEME_LINK.format(v=version).encode()
+                    page = page.replace(b"<head>", b"<head>" + THEME_DEFAULT, 1).replace(b"</head>", link + b"</head>", 1)
                 out_headers.append((b"content-length", str(len(page)).encode()))
                 await send({"type": "http.response.start", "status": response.status_code, "headers": out_headers})
                 await send({"type": "http.response.body", "body": page})

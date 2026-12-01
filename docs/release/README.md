@@ -72,54 +72,58 @@ Studio's session. Not yet available: code completion, object inspection, a varia
 
 ## Automations (desktop app)
 
-Workflows that run on this computer, with trained models as steps
-([decision record and design](../architecture/AUTOMATIONS.md)). Open **Automations** in the desktop app:
+Automations run on **n8n**, the workflow tool, installed on this computer from the app
+([plan and licence](../architecture/AUTOMATIONS_N8N.md)). Open **Automations** in the desktop app:
 
-- **Building:** press **+** (or Tab) and pick a step from the list on the right; it connects itself. Double-click
-  a step for its details: Input | Parameters and Settings | Output.
-- **Triggers:** Manual, Schedule, Webhook, Folder, Form, Chat, Error, and Called by another workflow.
-- **Steps:** about 50 of Vixana's own, in the groups AI, Vixana, Data transformation, Flow, Files and Core, with
-  `{{ }}` expressions in their parameters.
-- **Model steps:** they predict with an experiment's saved model and never refit.
-- **Running on its own:** an automation that is switched on runs while the app is open.
-- **Webhook addresses:** they stay the same between starts, because the backend keeps port 47321 when it is free
-  (`VIXANA_DESKTOP_PORT`).
-- **Where things are kept:** workflows and their runs are in `<VIXANA_HOME>/studio/automations/`.
-- **Desktop only:** the feature is on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. The Docker
-  server keeps it off.
+- **Install once:** press **Install n8n**. The app installs the official `n8n` package (2.49.9) from npm into
+  `<VIXANA_HOME>/studio/n8n/`, with Node.js 24 when the computer has none. It takes about 7 minutes and 2.7 GB.
+  Vixana's installers do not contain n8n; n8n is under its own licence, the Sustainable Use License.
+- **Then:** n8n starts in the background when you open Automations, signed in for you, and stops when the app
+  closes. Its editor shows inside the Vixana window with Vixana's fonts and colours; n8n itself is not changed.
+- **Everything n8n has:** its 445 built-in nodes and 127 AI nodes. They include chat models for OpenAI, Anthropic,
+  DeepSeek, Gemini, Groq, xAI Grok, OpenRouter, Mistral and Ollama, plus AI Agents, triggers, credentials and
+  executions.
+- **Vixana's nodes:**
+  - **Vixana Model** predicts with a model from the Data section: trained here, or uploaded (Hugging Face, ONNX,
+    scikit-learn, `.vixana`). Trained models are never refitted.
+  - **Vixana Data** reads a dataset from the Data section, or saves items as one.
+  - Both also work as tools for n8n's AI Agent.
+- **The assistant** sits beside the editor. It builds and fixes the open workflow with n8n's own node types and your
+  models and datasets. You press Execute; it reads the run and fixes what failed.
+- **Desktop only:** on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. n8n listens on 127.0.0.1 only;
+  its webhooks and forms answer at `/n8n/webhook/…` and `/n8n/form/…` on the app's address.
+
+## Data (Data section)
+
+- **Datasets:**
+  - Upload CSV, Excel, Parquet or JSON.
+  - Each experiment's training data and the prediction files are found and listed too. **Keep** copies one into the
+    library; the originals are never moved.
+  - On each dataset: preview with column types, Train on it, Open in a notebook, download, delete.
+- **Models:** the ones you trained, and ones you add from anywhere:
+  - a Hugging Face model id or downloaded folder;
+  - ONNX;
+  - scikit-learn (you confirm you trust the file, because these files can run code);
+  - `.vixana`.
+
+  ONNX and Hugging Face support install in the app when first needed.
+- **Everywhere:**
+  - In a notebook: `vixana.load("name")`, `vixana.save(df, "name")`, `vixana.models()`, `vixana.predict(id, df)`.
+  - In automations: the Vixana Model and Vixana Data nodes.
+- **Notebooks:** **Upload notebook** takes an `.ipynb` from Kaggle, Colab, GitHub or your computer.
 
 ## 6.5.0 (not released yet)
 
 6.2.0, 6.3.0 and 6.4.0 were prepared but never tagged, so 6.5.0 carries their changes too.
 
-- **The automation editor works like n8n's**, in Vixana's own style and with our own code
-  ([plan](../architecture/AUTOMATIONS.md)).
-  - Small square steps with the name under them; triggers have a rounded left side. AI Agent steps are wide, with
-    Chat Model, Memory and Tool ports underneath; those sub-steps are round.
-  - A **+** after every free output and on every connection. *Add first step* on an empty canvas. Fit, zoom and
-    tidy up at the bottom left, **Execute workflow** at the bottom centre, **Editor | Executions** at the top.
-  - The step list is on the **right**, with search and the groups AI, Vixana, Action in an app, Data
-    transformation, Flow, Files and Core.
-  - Double-clicking a step opens its details: what came in, its parameters and settings, and what went out, each as
-    Schema, Table or JSON. Drag an input field into a parameter to make an expression. **Execute step** runs it
-    and the steps before it.
-  - Logs at the bottom; a chat window for workflows that start with a Chat trigger.
-- **New steps (Vixana's own):**
-  - **Flow:** If, Switch, Filter, Merge, Wait, No operation, Stop and error, Execute workflow.
-  - **Data transformation:** Edit fields, Rename keys, Split out, Aggregate, Summarize, Sort, Limit, Remove
-    duplicates, Compare datasets, Date & time, Crypto, XML, Code (Python).
-  - **Files:** Convert to file, Extract from file.
-  - **Core:** HTTP request, Send email (SMTP), Execute command, RSS read.
-  - **AI:** AI Agent and Basic LLM chain, with chat models, a memory, and tools (Calculator, HTTP request,
-    Wikipedia, Vixana model, another workflow).
-  - **Triggers:** Form, Chat, Error, Called by another workflow.
-  - Every step has settings: Always output data, Execute once, Retry on fail, On error (stop, continue, or an error
-    output), and Notes.
-  - Credentials (SMTP, bearer token, header, basic) are kept on this computer and readable only by your user.
-- **The assistant panel is a builder:** "What should we build?" with quick actions. From its agent button you install
-  Antigravity, Claude Code or Codex and sign in with your own account, without leaving the editor.
-- **Not yet:** app integrations (Slack, Gmail, Google Sheets, …); Loop over items, HTML extract, Markdown, and a Code
-  tool for the AI Agent. Until then, HTTP request and webhooks reach any app with an API.
+- **Automations run on real n8n**, installed from the app and shown with Vixana's look, with Vixana Model and Vixana
+  Data nodes. This replaces Vixana's own workflow engine and editor from 6.3, which never shipped. That engine is off
+  and its scheduler does not start.
+- **The Data section** keeps datasets and models, including models uploaded from anywhere (Hugging Face, ONNX,
+  scikit-learn), and makes them usable in notebooks and automations.
+- **Notebooks** can be uploaded, and every notebook has `vixana` for the Data section.
+- **The assistant** builds n8n workflows. Its first screen asks "What should we build?" and offers quick actions.
+  Antigravity, Claude Code and Codex can be installed and signed in to from its agent button.
 
 ### Also in 6.5.0 (prepared as 6.4.0)
 

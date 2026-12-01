@@ -24,7 +24,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 from .engine import WorkflowError
 from .nodes import CATALOG, _rows, experiments, params_with_defaults, records
-from .service import Automations, clean_workflow, enabled, trigger_of
+from .service import Automations, clean_workflow, enabled, legacy_enabled, trigger_of
 
 HOOK_PREFIX = "/studio/automations/hooks/"
 MAX_WEBHOOK_BYTES = 20 * 1024 * 1024
@@ -39,6 +39,12 @@ def _user(request: Request) -> str:
 def _require_enabled() -> None:
     if not enabled():
         raise HTTPException(status_code=404, detail="Automations are part of the Vixana desktop app")
+
+
+def _require_legacy() -> None:
+    """The old engine's routes: automations run on n8n now (backend/n8n), so these are off unless asked for."""
+    if not legacy_enabled():
+        raise HTTPException(status_code=404, detail="Automations run on n8n now; this route belongs to the old engine")
 
 
 def _public(workflow: dict[str, Any], service: Automations) -> dict[str, Any]:
@@ -59,7 +65,7 @@ def _rows_from(body: Any) -> pd.DataFrame:
 def build_automation_router(studio_home: Path, outputs_dir: Path) -> tuple[APIRouter, Automations]:
     service = Automations(studio_home, outputs_dir)
     router = APIRouter(prefix="/studio/automations", tags=["automations"])
-    gated = [Depends(_require_enabled)]
+    gated = [Depends(_require_legacy)]
 
     @router.get("/status")
     def status(request: Request) -> dict[str, Any]:

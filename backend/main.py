@@ -96,6 +96,7 @@ from .notebooks import build_notebook_router
 from .automations.router import build_automation_router
 from .assistant.router import build_assistant_router
 from .n8n.router import build_n8n_router
+from .n8n.client import N8nClient
 from .library.router import build_library_router
 from .automations.service import enabled as automations_enabled
 from .obsidian_memory import ObsidianMemory
@@ -8308,9 +8309,6 @@ app.include_router(NOTEBOOK_ROUTER, prefix="/studio")  # the Studio's own notebo
 # Automations (desktop app only, VIXANA_AUTOMATIONS=1): workflows with trained-model steps; see backend/automations.
 AUTOMATIONS_ROUTER, AUTOMATIONS = build_automation_router(STUDIO_HOME, OUTPUTS_DIR)
 app.include_router(AUTOMATIONS_ROUTER)
-# The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
-ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS)
-app.include_router(ASSISTANT_ROUTER)
 # Real n8n (desktop app only): installed on demand, served at /n8n with Vixana's look; see backend/n8n.
 N8N_ROUTER, N8N = build_n8n_router(
     STUDIO_HOME, BASE_DIR.parent,
@@ -8320,11 +8318,17 @@ app.include_router(N8N_ROUTER)
 LIBRARY_ROUTER, LIBRARY = build_library_router(
     STUDIO_HOME, OUTPUTS_DIR, node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
 app.include_router(LIBRARY_ROUTER)
+# The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
+ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS,
+                                                         n8n=N8nClient(N8N), library=LIBRARY)
+app.include_router(ASSISTANT_ROUTER)
 
 
 @app.on_event("startup")
 async def _start_automations() -> None:
-    if automations_enabled():
+    from .automations.service import legacy_enabled
+
+    if legacy_enabled():  # the old engine's scheduler; automations run on n8n now
         AUTOMATIONS.start()
 
 

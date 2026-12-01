@@ -17,6 +17,7 @@ Layout of ``<VIXANA_HOME>/n8n``::
 from __future__ import annotations
 
 import asyncio
+import atexit
 import hashlib
 import json
 import os
@@ -101,6 +102,7 @@ class N8n:
         self.proxy_key = secrets.token_urlsafe(32)  # the browser cookie that lets the app's own window reach /n8n
         self.proc: subprocess.Popen | None = None
         self.port: int | None = None
+        self.broker_port: int | None = None
         self.job: Job | None = None
         self._lock = threading.Lock()
         self._starting = False
@@ -248,6 +250,7 @@ class N8n:
             "N8N_USER_FOLDER": str(self.data_dir),
             "N8N_LISTEN_ADDRESS": "127.0.0.1",
             "N8N_PORT": str(self.port),
+            "N8N_RUNNERS_BROKER_PORT": str(self.broker_port),  # its task runners' port: free, not the fixed 5679
             "N8N_PROTOCOL": "http",
             "N8N_PATH": BASE_PATH + "/",
             "N8N_EDITOR_BASE_URL": f"{self.backend_url}{BASE_PATH}/" if self.backend_url else "",
@@ -265,7 +268,8 @@ class N8n:
             "N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE": "true",  # Vixana nodes as AI Agent tools
             "DB_SQLITE_POOL_SIZE": "2",
             "GENERIC_TIMEZONE": _timezone(),
-            "VIXANA_BACKEND_URL": self.backend_url,
+            # the nodes call Vixana directly: 127.0.0.1, since "localhost" may resolve to IPv6 (::1) inside Node
+            "VIXANA_BACKEND_URL": self.backend_url.replace("://localhost", "://127.0.0.1"),
             "VIXANA_NODE_TOKEN": self.node_token,
         })
         if self.extensions and self.extensions.is_dir():
@@ -286,6 +290,7 @@ class N8n:
     def _start(self) -> None:
         try:
             self.port = _free_port()
+            self.broker_port = _free_port()
             self.data_dir.mkdir(parents=True, exist_ok=True)
             self.log_dir.mkdir(parents=True, exist_ok=True)
             log = open(self.log_dir / "n8n.log", "ab")  # noqa: SIM115 - the child keeps it
@@ -295,7 +300,8 @@ class N8n:
             self.proc = subprocess.Popen([str(node), str(self.entry), "start"], cwd=str(self.data_dir),
                                          env=self.env(), stdout=log, stderr=subprocess.STDOUT,
                                          stdin=subprocess.DEVNULL, creationflags=flags,
-                                         start_new_session=not WINDOWS)
+                                         preexec_fn=_die_with_parent if sys.platform.startswith("linux") else None)
+            atexit.register(self.stop)
             deadline = time.time() + 300
             while time.time() < deadline:
                 if self.proc.poll() is not None:
@@ -303,8 +309,7 @@ class N8n:
                                        f"see {self.log_dir / 'n8n.log'}")
                 try:
                     # /healthz/readiness: up and its database migrated (the first start migrates for a while)
-                    if any(_ready(u) for u in (f"http://127.0.0.1:{self.port}/healthz/readiness",
-                                                f"{self.url}/healthz/readiness")):
+                    if _ready(f"{self.url}/healthz/readiness"):
                         break
                 except httpx.HTTPError:
                     pass
@@ -315,12 +320,22 @@ class N8n:
         except Exception as exc:  # noqa: BLE001 - shown in the app
             self.last_error = str(exc)
             self.stop()
+            return
         finally:
             self._starting = False
+        # This thread started n8n, and on Linux n8n is told to stop when the thread that started it ends
+        # (PR_SET_PDEATHSIG): so it stays, waiting, for as long as n8n runs.
+        proc = self.proc
+        if proc is not None:
+            code = proc.wait()
+            if self.proc is proc and code not in (0, -15):
+                self.last_error = f"n8n stopped (code {code}); see {self.log_dir / 'n8n.log'}"
+                self.proc = None
 
     @property
     def url(self) -> str:
-        return f"http://127.0.0.1:{self.port}{BASE_PATH}"
+        """n8n's own address. It serves at its root; N8N_PATH only tells its pages they are seen under /n8n."""
+        return f"http://127.0.0.1:{self.port}"
 
     def stop(self) -> None:
         proc, self.proc = self.proc, None
@@ -384,6 +399,17 @@ class N8n:
             if name.startswith("n8n-auth"):
                 return name, value
         raise RuntimeError("n8n did not return a session")
+
+
+def _die_with_parent() -> None:
+    """Linux: n8n gets SIGTERM when Vixana's backend goes away, even when the backend is killed outright."""
+    import ctypes
+    import signal
+
+    try:
+        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
+    except OSError:
+        pass
 
 
 def _ready(url: str) -> bool:
