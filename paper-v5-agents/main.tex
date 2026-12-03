@@ -36,7 +36,7 @@
   \hrule height 4pt
   \vskip 0.25in
   \begin{center}
-    {\Large\bfseries LLM Agents or Statistical Planning for Local AutoML? Evidence from a Multi-Agent Pipeline and a Budget-Planned Engine on One Laptop\par}
+    {\Large\bfseries LLM Agents and Statistical Planning in Local AutoML: A Case Study and an Indirect Comparison\par}
   \end{center}
   \vskip 0.22in
   \hrule height 1pt
@@ -54,8 +54,8 @@
 \small
 Recent AutoML systems place large language model (LLM) agents at the centre of the pipeline: agents plan, choose models,
 write feature code and debate decisions, and their published results rely on frontier models on server hardware. This
-paper is a case study of one such pipeline on a laptop with a 4\,GB GPU, set beside an indirect comparison with a
-statistical engine built for the same laptop. \agents{} is a multi-agent AutoML pipeline with 24 distinct agent classes, three
+paper is a case study of one such pipeline on a local machine with a 4\,GB GPU, set beside an indirect comparison with a
+statistical engine built for the same machine. \agents{} is a multi-agent AutoML pipeline with 24 distinct agent classes, three
 supervisors and five stage councils, served by a quantised 4B-parameter model through a local runtime. Vixana~V6 is a
 budget-planned engine that bags, stacks and selects ensembles on out-of-fold predictions and makes no model calls. No new
 run was made for this paper and the two systems were never run on the same tables: a registered head-to-head study was
@@ -66,7 +66,7 @@ unchanged. In an indirect comparison on the 15 tasks of its 10-fold run that use
 worse than
 AutoGluon's published one-hour results on 13, better on 1 and level at the published precision on 1, and level with an
 untuned random forest (7 better, 7 worse); 16 of its folds were scored by an emergency model of its driver. Under a cap
-of three hours per task shared by its ten folds, a fold took a median of 19 minutes. On the same laptop, the GPU
+of three hours per task shared by its ten folds, a fold took a median of 19 minutes. On the same machine, the GPU
 configuration of the statistical engine passed a registered beat rule against all six comparators (both AutoGluon presets
 and four other systems) at 300\,s on 30 held-out tables, with a median run of 116\,s; its CPU configuration won 18 of
 30 tables against AutoGluon best quality and lost 11, and passed the rule against none.
@@ -172,7 +172,7 @@ fact that an agent did not run \citep{mayez2026liveness}.
 rate, and rarely against a statistical AutoML system under the same budget and machine. Evidence on a multi-agent AutoML
 pipeline served by a small local model, with call-level liveness, the effect of removing its agents, its accuracy against
 established systems on fixed folds, and its time cost, is missing. This paper reports such evidence for one system and
-sets it beside a statistical engine evaluated on the same laptop. It does not supply the missing registered
+sets it beside a statistical engine evaluated on the same machine. It does not supply the missing registered
 head-to-head comparison.
 
 
@@ -198,8 +198,8 @@ head-to-head comparison.
   \node[llm, text width=24mm] (god) at (9.4,2.75) {God Supervisor and\\workflow supervisors};
   \node[llm, text width=92mm] (ol) at (5.5,0.0) {one local 4B model (Ollama, 4\,GB GPU): analyst, strategist, search, debate, judge, escalation, experience, research and code agents};
   \draw[arr] (t1) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (cf); \draw[arr] (cf) -- (ex);
-  \draw[arr, dashed] (s3.north) to[bend right=25] node[above, font=\tiny] {loop up to 3 times} (s1.north);
-  \draw[arr, dotted] (god.west) -- ++(-0.4,0) -| (s3.north); \draw[arr, dotted] (god.west) -- ++(-4.8,0) -| (s2.north);
+  \draw[arr, dashed] (s3.north) to[bend right=25] node[above=1pt, font=\tiny, fill=white, inner sep=1pt] {loop up to 3 times} (s1.north);
+  \draw[arr, dotted] (god.west) -- ++(-0.4,0) -| (s3.north east); \draw[arr, dotted] (god.west) -- ++(-0.4,0) -| (s2.north east);
   \foreach \x in {s1,s2,s3} {\draw[arr, dotted] (ol.north -| \x) -- (\x.south);}
   % V6 (bottom)
   \node[anchor=west, font=\footnotesize\bfseries] at (-0.3,-1.1) {(b) Vixana V6 engine};
@@ -209,8 +209,8 @@ head-to-head comparison.
   \node[box, text width=14mm] (l2) at (7.0,-2.0) {level-2\\stackers};
   \node[box, text width=18mm] (es) at (9.4,-2.0) {ensemble\\selection on\\out-of-fold rows};
   \node[box, text width=13mm] (ca) at (11.6,-2.0) {calibrate};
-  \node[box, dashed, text width=30mm] (gp) at (4.6,-3.25) {GPU lane (\gfinal{}): foundation\\model on the same folds};
-  \node[box, text width=30mm] (bp) at (9.4,-3.25) {budget plan: every phase has\\a deadline within $1.2B$};
+  \node[box, dashed, text width=34mm, minimum height=9mm] (gp) at (4.6,-3.35) {GPU lane (\gfinal{}):\\foundation model on the same folds};
+  \node[box, text width=30mm] (bp) at (9.4,-3.35) {budget plan: every phase has\\a deadline within $1.2B$};
   \draw[arr] (t2) -- (fo); \draw[arr] (fo) -- (l1); \draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (es); \draw[arr] (es) -- (ca);
   \draw[arr] (gp.east) -| (l2.south);
 \end{tikzpicture}
@@ -219,7 +219,7 @@ head-to-head comparison.
 \end{figure*}
 
 Figure~\ref{fig:arch} shows the two systems. Both take a training table and a target and return a fitted predictor;
-both were written for the same laptop.
+both were written for the same machine.
 
 \subsection{\agents{}: a multi-agent pipeline served by a local model}
 \label{sec:v5}
@@ -237,7 +237,7 @@ before fitting, with signed receipts, and then exported.
 Every agent call goes through one client, \texttt{OllamaBrain}, which asks the local model for JSON that matches a
 schema. If no model returns parseable output, the client returns a deterministic default of the same schema; after a
 failed structured call a circuit breaker suppresses further structured calls for 120\,s, answering them with the same
-default \citep{mayez2026liveness}. The models are served by Ollama \citep{ollama} on the laptop's GPU. In the September
+default \citep{mayez2026liveness}. The models are served by Ollama \citep{ollama} on the local GPU. In the September
 2026 runs the primary model was \nolinkurl{qwen3:4b-q4_K_M}, a hybrid reasoning model of the Qwen3 family
 \citep{yang2025qwen3}, with \nolinkurl{phi4-mini} and \nolinkurl{qwen2.5-coder:7b} as fallback and coder models, and a
 benchmark timeout of 25\,s per call with no retry. The learners that agents choose among are standard scikit-learn and
@@ -305,7 +305,7 @@ its Tables~4, 5, 8, 9, 12 and 13 by a script. The published means are rounded (t
 or three significant digits for RMSE), so a task counts as a win or a loss only when the \agents{} mean, rounded to the
 published precision, differs from it; otherwise it is a tie. No $p$ value is given, because the two sides do not share a
 run. The AMLB numbers come from AWS m5.2xlarge machines (8 vCPUs, 32\,GB) with a one-hour budget for each fold, ten hours per task. \agents{}
-ran on the author's laptop with a three-hour cap for all ten folds of a task together, divided by the driver among the
+ran on the author's machine with a three-hour cap for all ten folds of a task together, divided by the driver among the
 folds still to run, with the
 language model resident on the GPU while the tabular models trained on the CPU, as its logs record.
 
@@ -405,11 +405,11 @@ Constant predictor & 15/0/0 & 12/0/0 \\
 \footnotesize $^{\dagger}$MLJAR has a published result on 10 of the 15 tasks.
 \end{table}
 
-In Table~\ref{tab:amlb} the AMLB means come from cloud machines with one hour per fold; \agents{} ran on a laptop
+In Table~\ref{tab:amlb} the AMLB means come from cloud machines with one hour per fold; \agents{} ran on a local machine
 (Section~\ref{sec:setting}). A tie means equal at the published precision.
 
-\paragraph{The statistical engine on the laptop.} The V6 engine was evaluated under a registered protocol on 30 held-out
-OpenML tables, three folds, at 300\,s on the laptop, against AutoGluon~1.6.3 and five other configurations
+\paragraph{The statistical engine on the local machine.} The V6 engine was evaluated under a registered protocol on 30 held-out
+OpenML tables, three folds, at 300\,s on the local machine, against AutoGluon~1.6.3 and five other configurations
 \citep{mayez2026vixana}. \gfinal{} won 25, lost 3 and tied 1 of 29 scored tables against AutoGluon best quality (median
 relative improvement $+3.91\%$, Wilcoxon $p=1.5\times10^{-4}$) and passed the registered beat rule against all six
 configurations. The CPU-only \cpu{} won 18, lost 11 and tied 1 against AutoGluon best quality (median $+0.21\%$) and did
@@ -503,11 +503,11 @@ behave differently, and frontier models on server hardware do reach strong resul
 \section{Conclusions and outlook}
 \label{sec:conclusion}
 
-In the case we studied, a multi-agent AutoML pipeline served by a 4B model on a laptop answered most of its structured
+In the case we studied, a multi-agent AutoML pipeline served by a 4B model on a local machine answered most of its structured
 agent calls with fallbacks before a repair and about a fifth after it, gave the same result when four of the six roles of
 its selection team were removed, and was below AutoGluon's published one-hour results on 13 of the 15 tasks that could be
 paired, level with an untuned random forest, while a fold took a median of 19 minutes. A statistical engine built for the
-same laptop, which replaces the agents' decisions with measured quantities (out-of-fold scores, time left and a fixed
+same machine, which replaces the agents' decisions with measured quantities (out-of-fold scores, time left and a fixed
 budget plan), beat all six comparators in its GPU configuration under a registered protocol, with a median run of two
 minutes, while its CPU configuration won more tables than it lost against all six but passed against none. These records are consistent with the view that, on a small machine, the decisions of an agent team can be
 taken by measured quantities instead; they do not establish it, because the two systems were never run on the same data,
