@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, LoaderCircle } from "lucide-react";
-import { api, type AssistantAgent, type AssistantProvider } from "../lib/api";
+import { api, type AssistantAgent, type AssistantProvider, type DesktopBackground } from "../lib/api";
 import { N8nSetup, useN8n } from "./N8nAutomations";
 
 /** n8n's settings that matter in Vixana, under Vixana's own menu (users, roles and sign-in are Vixana's). */
 const SECTIONS: { key: string; label: string; path?: string; text: string }[] = [
+  { key: "background", label: "Always running", text: "Keep automations running when Vixana is closed." },
   { key: "agent", label: "Assistant agent", text: "Which of your accounts runs the assistant." },
   { key: "assistant", label: "Assistant permissions", path: "settings/assistant", text: "What the assistant may do without asking." },
   { key: "context", label: "Assistant memory", path: "settings/context", text: "Preferences and skills the assistant keeps." },
@@ -79,8 +80,41 @@ function AgentChoice() {
   );
 }
 
+function Background() {
+  const [state, setState] = useState<DesktopBackground | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { api.desktopBackground().then(setState).catch((exc) => setError(String(exc))); }, []);
+  const set = (patch: Partial<Pick<DesktopBackground, "keep_running" | "start_at_login">>) =>
+    void api.setDesktopBackground(patch).then(setState).catch((exc) => setError(exc instanceof Error ? exc.message : String(exc)));
+  if (!state) return error ? <div className="notice error">{error}</div> : <p className="muted">Loading…</p>;
+  return (
+    <div className="panel" style={{ maxWidth: 720 }}>
+      <h2 style={{ marginTop: 0 }}>Always running</h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Active automations (schedules, webhooks, forms, chats) run as long as Vixana's engine runs. Like a chat app, it
+        can keep running after you close the window, and open again instantly.
+      </p>
+      <label className="pf-toggle">
+        <input type="checkbox" checked={state.keep_running} onChange={(e) => set({ keep_running: e.target.checked })} />
+        <span className="pf-switch" aria-hidden />
+        <span>Keep automations running when Vixana is closed
+          <span className="hint block">Closing the window leaves the engine and n8n running in the background. Turn this off to stop everything when you close it.</span></span>
+      </label>
+      <div style={{ height: 14 }} />
+      <label className="pf-toggle" style={!state.can_start_at_login ? { opacity: 0.5 } : undefined}>
+        <input type="checkbox" checked={state.start_at_login} disabled={!state.can_start_at_login}
+          onChange={(e) => set({ start_at_login: e.target.checked })} />
+        <span className="pf-switch" aria-hidden />
+        <span>Start in the background when I log in
+          <span className="hint block">After a restart, automations run again without opening Vixana.{!state.can_start_at_login ? " Available in the desktop app." : ""}</span></span>
+      </label>
+      {error && <div className="notice error" style={{ marginTop: 12 }}>{error}</div>}
+    </div>
+  );
+}
+
 export function AutomationSettings() {
-  const [section, setSection] = useState("agent");
+  const [section, setSection] = useState("background");
   const { status, ready, error, retry } = useN8n();
   const current = SECTIONS.find((s) => s.key === section)!;
   return (
@@ -98,7 +132,7 @@ export function AutomationSettings() {
         {current.path ? (ready
           ? <iframe key={current.path} className="n8n-frame" src={`/n8n/${current.path}`} title={current.label} />
           : <N8nSetup status={status} error={error} retry={retry} />)
-          : <div style={{ padding: "28px 32px" }}><AgentChoice /></div>}
+          : <div style={{ padding: "28px 32px" }}>{section === "background" ? <Background /> : <AgentChoice />}</div>}
       </div>
     </div>
   );

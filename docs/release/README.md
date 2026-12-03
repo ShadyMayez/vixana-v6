@@ -80,7 +80,7 @@ Automations run on **n8n**, the workflow tool, built into Vixana as one app
   engine. Then n8n starts with Vixana and stops with it.
 - **One app:**
   - n8n's editor shows inside the Vixana window, with Vixana's fonts and colours.
-  - n8n's own sidebar, account menu and settings menu are hidden. Vixana's tabs (Overview, Assistant, Templates) and
+  - n8n's own sidebar, account menu and settings menu are hidden. Vixana's tabs (Workflows, Templates), its Assistant button and
     **Settings › Automations** take their place.
   - There is one user, you: Vixana signs n8n in for you.
 - **Everything n8n has:** its 445 built-in nodes and 127 AI nodes, triggers, credentials and executions.
@@ -94,6 +94,12 @@ Automations run on **n8n**, the workflow tool, built into Vixana as one app
   - It builds, runs and checks workflows.
   - Its code sandbox (n8n's builder needs one) runs on this computer, isolated with bubblewrap on Linux. No Docker or
     other account is needed.
+- **Beside the editor:** the assistant opens in a panel next to the workflow and knows which workflow is open.
+- **Always running (Settings › Automations):** closing the window leaves Vixana's engine and n8n running, like a chat
+  app, so active automations continue; the next start reuses them. "Start in the background when I log in" brings them
+  back after a restart (`vixana-desktop --background`). On a server, `python -m backend.serve` keeps running anyway.
+- **Measured here:** a published webhook workflow with a Vixana model answered in about 27 ms (median). The assistant
+  on Antigravity answered a question about a workflow in about 54 s.
 - **Desktop only:** on only when `VIXANA_AUTOMATIONS=1`, which the desktop app sets. n8n listens on 127.0.0.1 only;
   webhooks and forms answer at `/n8n/webhook/…` and `/n8n/form/…` on the app's address.
 

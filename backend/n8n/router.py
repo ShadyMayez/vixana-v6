@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +61,25 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
             raise HTTPException(409, str(exc)) from exc
         return n8n.status()
 
+    focus: dict[str, Any] = {"id": "", "name": ""}
+
+    @router.post("/focus")
+    def set_focus(payload: dict[str, Any]) -> dict[str, Any]:
+        """The workflow open in the editor beside the assistant: the bridge tells the assistant about it."""
+        wid = str(payload.get("workflow_id") or "")
+        if wid and not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", wid):
+            raise HTTPException(422, "bad workflow id")
+        if wid != focus["id"]:
+            focus.update(id=wid, name="")
+            if wid and n8n.running():
+                try:
+                    from .client import N8nClient
+
+                    focus["name"] = str(N8nClient(n8n).workflow(wid).get("name") or "")
+                except Exception:  # noqa: BLE001 - the id alone still helps
+                    pass
+        return {"ok": True}
+
     @router.post("/stop")
     def stop() -> dict[str, Any]:
         n8n.stop()
@@ -105,6 +125,10 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
         try:
             agent, model = bridge.chosen_agent()
             context = bridge.vixana_context(n8n.library, n8n.user) if n8n.library else bridge.VIXANA_SYSTEM
+            if focus["id"]:
+                context += (f"\n\nThe user has the workflow \"{focus['name'] or focus['id']}\" (id {focus['id']}) open in "
+                            "the editor next to this chat: \"this workflow\" means that one; change it rather than "
+                            "making a new one unless they ask for a new one.")
             body = {**body, "messages": bridge.with_context(body.get("messages") or [], context)}
             if agent.startswith("api:"):
                 upstream = await bridge.via_api(agent[4:], model, body)

@@ -74,8 +74,11 @@ class VixanaModel {
     const textColumn = this.getNodeParameter('textColumn', 0, '');
     const options = this.getNodeParameter('options', 0, {});
     try {
+      // a Webhook item carries the caller's data under "body" (with headers, params, query): predict on that
+      const rowOf = (json) => (json && json.body && typeof json.body === 'object' && !Array.isArray(json.body)
+        && 'headers' in json ? json.body : json);
       const res = await call(this, 'POST', 'predict', {
-        rows: items.map((item) => item.json),
+        rows: items.map((item) => rowOf(item.json)),
         probabilities: options.probabilities !== false,
         prefix: options.prefix || '',
         text_column: textColumn,

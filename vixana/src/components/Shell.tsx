@@ -145,7 +145,8 @@ export function Shell() {
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
   const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$)/.test(pathname);
-  const compact = /^\/(automations(\/|$)|settings\/automations$)/.test(pathname); // n8n's editor needs the width: icons only
+  // the rail keeps one width on every page: switching widths between pages made the layout jump
+  const compact = false;
 
   return (
     <div className={`shell${navOpen ? " nav-open" : ""}${compact ? " compact" : ""}`}>

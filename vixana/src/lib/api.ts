@@ -397,6 +397,7 @@ export type LibraryModel = {
 export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
 
 const N8N = "/studio/n8n";
+export type DesktopBackground = { keep_running: boolean; start_at_login: boolean; desktop: boolean; can_start_at_login: boolean };
 const LIB = "/studio/library";
 
 // ---------------------------------------------------------------- assistant (desktop app)
@@ -490,6 +491,10 @@ export const api = {
   n8nInstall: () => request<InstallJob>(`${N8N}/install`, { method: "POST" }),
   n8nInstallCancel: () => request<N8nStatus>(`${N8N}/install/cancel`, { method: "POST" }),
   n8nStart: () => request<N8nStatus>(`${N8N}/start`, { method: "POST" }),
+  desktopBackground: () => request<DesktopBackground>("/studio/desktop/background"),
+  setDesktopBackground: (patch: Partial<Pick<DesktopBackground, "keep_running" | "start_at_login">>) =>
+    request<DesktopBackground>("/studio/desktop/background", json("PUT", patch)),
+  n8nFocus: (workflowId: string) => request<{ ok: boolean }>(`${N8N}/focus`, json("POST", { workflow_id: workflowId })),
   n8nSession: () => request<{ ok: boolean; path: string }>(`${N8N}/session`, { method: "POST" }),
   datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
   datasetPreview: (id: string, sheet?: string) =>

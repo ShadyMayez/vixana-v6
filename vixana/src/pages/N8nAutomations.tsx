@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CircleAlert, LoaderCircle, RefreshCw, Settings2 } from "lucide-react";
+import { CircleAlert, LoaderCircle, RefreshCw, Settings2, Sparkles } from "lucide-react";
 import { api, type N8nStatus } from "../lib/api";
 import { FlowIcon } from "../components/FlowIcon";
 
@@ -9,8 +9,7 @@ const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(e
 /** Vixana's tabs over n8n's pages: n8n's own sidebar and account menu are hidden (n8n-theme.css). */
 export const AUTOMATION_TABS: { label: string; path: string; match: RegExp }[] = [
   // n8n's overview has its own Workflows, Credentials, Executions, Variables and Data tables tabs
-  { label: "Overview", path: "home/workflows", match: /^\/n8n\/(home|workflow\/|folders|projects|credentials|executions|datatables|variables)/ },
-  { label: "Assistant", path: "assistant", match: /^\/n8n\/assistant/ },
+  { label: "Workflows", path: "home/workflows", match: /^\/n8n\/(home|workflow\/|folders|projects|credentials|executions|datatables|variables)/ },
   { label: "Templates", path: "templates", match: /^\/n8n\/(templates|collections)/ },
 ];
 
@@ -91,31 +90,49 @@ export function N8nSetup({ status, error, retry }: { status: N8nStatus | null; e
   );
 }
 
-/** Automations: n8n inside Vixana, one app: Vixana's tabs and settings, n8n's editor and its assistant. */
+const SIDE_KEY = "vixana.automations.assistant";
+
+/** Automations: n8n inside Vixana, one app: Vixana's tabs and settings, n8n's editor, and n8n's own assistant in a
+ *  panel beside it (loaded only once opened; its duplicate workflow preview is hidden by n8n-theme.css). */
 export function N8nAutomations() {
   const location = useLocation();
   const { status, ready, error, retry } = useN8n();
   const inner = location.pathname.replace(/^\/automations\/?/, "");
-  const [src, setSrc] = useState(() => `/n8n/${inner ? inner : "home/workflows"}${location.search}`);
+  const [src] = useState(() => `/n8n/${inner && !inner.startsWith("assistant") ? inner : "home/workflows"}${location.search}`);
   const [path, setPath] = useState("");
+  const [side, setSide] = useState(() => {
+    try { return localStorage.getItem(SIDE_KEY) !== "closed"; } catch { return true; }
+  });
+  const [sideLoaded, setSideLoaded] = useState(side);
   const frame = useRef<HTMLIFrameElement>(null);
+  const focused = useRef("");
 
+  // which page the editor shows (same origin: its address is readable); tell the assistant the open workflow
   useEffect(() => {
     if (!ready) return;
     const id = window.setInterval(() => {
-      try { setPath(frame.current?.contentWindow?.location.pathname ?? ""); } catch { /* loading */ }
-    }, 700);
+      let p = "";
+      try { p = frame.current?.contentWindow?.location.pathname ?? ""; } catch { return; }
+      setPath((old) => (old === p ? old : p));
+      const wf = p.match(/\/workflow\/([A-Za-z0-9_-]+)/)?.[1] ?? "";
+      if (wf !== focused.current) {
+        focused.current = wf;
+        void api.n8nFocus(wf === "new" ? "" : wf).catch(() => undefined);
+      }
+    }, 1000);
     return () => window.clearInterval(id);
   }, [ready]);
 
   if (!ready) return <N8nSetup status={status} error={error} retry={retry} />;
   const open = (to: string) => {
-    const url = `/n8n/${to}`;
-    try {
-      frame.current?.contentWindow?.location.assign(url);
-    } catch {
-      setSrc(url);
-    }
+    try { frame.current?.contentWindow?.location.assign(`/n8n/${to}`); } catch { /* still loading */ }
+  };
+  const toggle = () => {
+    setSide((v) => {
+      try { localStorage.setItem(SIDE_KEY, v ? "closed" : "open"); } catch { /* storage unavailable */ }
+      return !v;
+    });
+    setSideLoaded(true);
   };
   return (
     <div className="n8n-host">
@@ -126,9 +143,21 @@ export function N8nAutomations() {
           </button>
         ))}
         <span className="spacer" />
+        <button className={`btn small${side ? " primary" : ""}`} onClick={toggle} aria-pressed={side}
+          title="n8n's assistant, on your Antigravity, Claude Code, Codex or API account, beside the workflow">
+          <Sparkles size={13} /> Assistant
+        </button>
         <Link className="icon-btn" to="/settings/automations" title="Automation settings" aria-label="Automation settings"><Settings2 size={15} /></Link>
       </div>
-      <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
+      <div className="n8n-split">
+        <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
+        {sideLoaded && (
+          <iframe className="n8n-frame n8n-side" hidden={!side} src="/n8n/assistant" title="Assistant (n8n)"
+            onLoad={(e) => {
+              try { e.currentTarget.contentDocument?.documentElement.classList.add("vixana-side"); } catch { /* not loaded */ }
+            }} />
+        )}
+      </div>
     </div>
   );
 }

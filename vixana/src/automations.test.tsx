@@ -71,9 +71,11 @@ describe("automations in the Studio", () => {
     const frame = await screen.findByTitle("Automations (n8n)");
     expect(frame).toHaveAttribute("src", "/n8n/workflow/abc");
     const tabs = screen.getByRole("tablist", { name: "Automations" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Assistant", "Templates"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Workflows", "Templates"]);
+    // the assistant sits beside the editor, not on a tab of its own
+    expect(screen.getByRole("button", { name: /Assistant/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTitle("Assistant (n8n)")).toHaveAttribute("src", "/n8n/assistant");
     expect(screen.getByRole("link", { name: "Automation settings" })).toHaveAttribute("href", "/settings/automations");
-    expect(screen.queryByRole("button", { name: /Assistant$/ })).toBeNull(); // one assistant: n8n's, on its own tab
   });
 });
 

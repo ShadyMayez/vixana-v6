@@ -8314,6 +8314,10 @@ N8N_ROUTER, N8N = build_n8n_router(
     STUDIO_HOME, BASE_DIR.parent,
     STUDIO_HOME.parent / "logs" if os.environ.get("VIXANA_HOME") else STUDIO_HOME / "logs")
 app.include_router(N8N_ROUTER)
+# The desktop app in the background: keep automations running when the window is closed; see backend/desktop.py.
+from .desktop import build_router as _desktop_router  # noqa: E402
+
+app.include_router(_desktop_router())
 # The Data library (datasets and models, trained here or uploaded) and the calls Vixana's n8n nodes make.
 LIBRARY_ROUTER, LIBRARY = build_library_router(
     STUDIO_HOME, OUTPUTS_DIR, node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)

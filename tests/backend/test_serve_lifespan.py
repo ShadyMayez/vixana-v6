@@ -4,6 +4,8 @@ stopped on shutdown."""
 
 from __future__ import annotations
 
+import sys
+
 from starlette.testclient import TestClient
 
 
@@ -40,3 +42,35 @@ def test_the_old_engine_stays_off_and_n8n_stops_with_the_api(monkeypatch):
         assert client.get("/n8n/").status_code in (401, 503)  # not reachable without a session, or not running
         assert calls == []
     assert calls == ["stop", "n8n stop"]
+
+
+def test_background_settings_autostart_and_shutdown_token(tmp_path, monkeypatch):
+    """The desktop backend can keep running after the window closes; start-at-login writes an autostart entry; only the
+    app (its token, from this computer) may stop a running backend."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from backend import desktop
+
+    monkeypatch.setenv("VIXANA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setenv("VIXANA_APP_EXE", "/opt/Vixana/AppRun")
+    monkeypatch.setenv("VIXANA_PYTHON", "/opt/py")
+    assert desktop.settings() == {"keep_running": True, "start_at_login": False}  # on by default
+    app = FastAPI()
+    app.include_router(desktop.build_router())
+    client = TestClient(app, client=("127.0.0.1", 5000))
+    out = client.put("/studio/desktop/background", json={"keep_running": False, "start_at_login": True}).json()
+    assert out["keep_running"] is False and out["start_at_login"] is True
+    entry = tmp_path / "cfg" / "autostart" / "vixana-background.desktop"
+    if sys.platform.startswith("linux"):
+        assert "Exec=env VIXANA_PYTHON=/opt/py /opt/Vixana/AppRun --background" in entry.read_text()
+        client.put("/studio/desktop/background", json={"start_at_login": False})
+        assert not entry.exists()
+    stopped = []
+    monkeypatch.setattr(desktop, "stop_soon", lambda: stopped.append(1))
+    assert client.post("/studio/desktop/shutdown").status_code == 403
+    assert client.post("/studio/desktop/shutdown", headers={"X-Vixana-Desktop-Token": desktop.TOKEN}).status_code == 200
+    assert stopped == [1]
+    elsewhere = TestClient(app, client=("10.0.0.9", 5000))
+    assert elsewhere.post("/studio/desktop/shutdown", headers={"X-Vixana-Desktop-Token": desktop.TOKEN}).status_code == 403

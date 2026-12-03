@@ -280,6 +280,12 @@ class N8n:
             "N8N_PUBLIC_API_DISABLED": "false",
             "N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE": "true",  # Vixana nodes as AI Agent tools
             "DB_SQLITE_POOL_SIZE": "2",
+            # lighter: no Python code runner (not installed; n8n kept retrying it), a capped JS runner, a small history
+            "N8N_PYTHON_ENABLED": "false",
+            "N8N_RUNNERS_MAX_OLD_SPACE_SIZE": "256",
+            "EXECUTIONS_DATA_PRUNE": "true",
+            "EXECUTIONS_DATA_MAX_AGE": "336",  # hours: two weeks of runs
+            "EXECUTIONS_DATA_PRUNE_MAX_COUNT": "5000",
             "GENERIC_TIMEZONE": _timezone(),
             # the nodes call Vixana directly: 127.0.0.1, since "localhost" may resolve to IPv6 (::1) inside Node
             "VIXANA_BACKEND_URL": self.internal_url,

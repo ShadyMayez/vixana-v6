@@ -402,6 +402,10 @@ class Library:
 
             model = joblib.load(self._main_file(Path(meta["dir"]), meta))
             features = meta.get("features")
+            missing = [f for f in features or [] if f not in df.columns]
+            if missing:
+                raise LibraryError(f"the rows lack the model's input columns {', '.join(missing[:12])} "
+                                   f"(they have {', '.join(map(str, list(df.columns)[:12]))})")
             x = df[features] if features else df
             out[f"{prefix}prediction"] = np.asarray(model.predict(x)).tolist()
             if probabilities and hasattr(model, "predict_proba"):
@@ -422,6 +426,9 @@ class Library:
         inputs = session.get_inputs()
         if len(inputs) == 1:
             features = meta.get("features") or [c for c in df.columns]
+            missing = [f for f in features if f not in df.columns]
+            if missing:
+                raise LibraryError(f"the rows lack the model's input columns {', '.join(missing[:12])}")
             dtype = np.float32 if "float" in inputs[0].type else np.int64 if "int64" in inputs[0].type else None
             x = df[features].to_numpy(dtype=dtype) if dtype is not None else df[features].to_numpy()
             feed = {inputs[0].name: x}

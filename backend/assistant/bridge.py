@@ -111,6 +111,8 @@ def chosen_agent() -> tuple[str, str]:
     ready = [a["id"] for a in avail["agents"] if a.get("available")] + \
             [f"api:{p['id']}" for p in avail["providers"] if p.get("ready")]
     if agent not in ready:
+        if providers.unreachable_claude_server():  # automatic choice: skip an agent that cannot answer
+            ready = [a for a in ready if a != "claude-code"]
         if not ready:
             raise BridgeError("No AI agent is set up for the assistant. In Vixana, open Settings › AI agents and "
                               "install and sign in to Antigravity, Claude Code or Codex, or add an API key.")
@@ -216,6 +218,8 @@ async def agent_complete(agent: str, model: str, system: str, prompt: str) -> st
     from .agents import AcpClient, sign_in_hint
 
     spec, argv = providers.agent_command(agent)
+    if spec["kind"] == "claude" and (problem := providers.unreachable_claude_server()):
+        raise BridgeError(problem)
     if spec["kind"] == "claude":
         args = [*argv, "-p", prompt, "--output-format", "json", "--tools", "", "--system-prompt", system,
                 "--no-session-persistence", "--strict-mcp-config", "--mcp-config", '{"mcpServers": {}}']
@@ -247,6 +251,10 @@ async def agent_complete(agent: str, model: str, system: str, prompt: str) -> st
             if line.get("type") in ("turn.failed", "error"):
                 e = line.get("error")
                 msg = (e.get("message") if isinstance(e, dict) else e) or line.get("message") or "Codex failed"
+                if "model_not_found" in str(msg) or "is not supported" in str(msg):
+                    raise BridgeError(f"Codex: your account cannot use the model Codex asks for. Type a model it can use "
+                                      f"in Vixana's Settings › Automations, or change \"model\" in ~/.codex/config.toml. "
+                                      f"({str(msg)[:200]})")
                 raise BridgeError(sign_in_hint("Codex", "codex login", str(msg)) or f"Codex: {msg}")
         if code != 0 and not texts:
             raise BridgeError(sign_in_hint("Codex", "codex login", err) or f"Codex: {err[-500:]}")

@@ -149,6 +149,8 @@ pub fn spawn(paths: &Paths, port: u16, google_client_id: Option<&str>) -> Result
         .env("VIXANA_AUTH_DB", paths.home.join("auth.sqlite3"))
         .env("VIXANA_AUTH_MODE", if google_client_id.is_some() { "google" } else { "dev" })
         .env("VIXANA_AUTOMATIONS", "1") // desktop only: workflows run on this computer (backend/automations)
+        .env("VIXANA_APP_VERSION", env!("CARGO_PKG_VERSION"))
+        .env("VIXANA_APP_EXE", app_exe())
         .stdin(Stdio::null())
         .stdout(Stdio::from(out))
         .stderr(Stdio::from(err));
@@ -166,6 +168,125 @@ pub fn spawn(paths: &Paths, port: u16, google_client_id: Option<&str>) -> Result
         cmd.process_group(0); // its own group, so stopping the app also stops training workers
     }
     cmd.spawn().map_err(|e| format!("Cannot start Python ({}): {e}", paths.python.display()))
+}
+
+/// The program to start at login: the AppImage file itself when run from one, else this executable.
+pub fn app_exe() -> String {
+    if let Some(image) = std::env::var("APPIMAGE").ok().filter(|p| !p.is_empty()) {
+        return image;
+    }
+    let Ok(exe) = std::env::current_exe() else { return String::new() };
+    // an unpacked AppImage: its AppRun sets up the bundled libraries, so start that
+    exe.ancestors().skip(1).take(3).map(|d| d.join("AppRun")).find(|p| p.is_file()).unwrap_or(exe).display().to_string()
+}
+
+/// The user's choice: keep the backend (and its automations) running when the window closes. On by default.
+pub fn keep_running(home: &Path) -> bool {
+    fs::read_to_string(home.join("desktop.json")).ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| v.get("keep_running").and_then(|k| k.as_bool()))
+        .unwrap_or(true)
+}
+
+pub struct Running {
+    pub port: u16,
+    pub token: String,
+    pub version: String,
+}
+
+fn healthy(port: u16) -> bool {
+    let Ok(http) = reqwest::blocking::Client::builder().timeout(Duration::from_secs(2)).build() else { return false };
+    http.get(format!("http://127.0.0.1:{port}/healthz")).send().map(|r| r.status().is_success()).unwrap_or(false)
+}
+
+/// A backend already running for this user (left in the background when the window closed), if it answers.
+pub fn running_backend(home: &Path) -> Option<Running> {
+    let text = fs::read_to_string(home.join("backend.json")).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let port = u16::try_from(v.get("port")?.as_u64()?).ok()?;
+    if !healthy(port) {
+        return None;
+    }
+    Some(Running {
+        port,
+        token: v.get("token").and_then(|t| t.as_str()).unwrap_or_default().to_string(),
+        version: v.get("version").and_then(|t| t.as_str()).unwrap_or_default().to_string(),
+    })
+}
+
+/// Stops a backend left running by an older version (after an update), and waits until its port is free.
+pub fn stop_running(r: &Running) {
+    if let Ok(http) = reqwest::blocking::Client::builder().timeout(Duration::from_secs(5)).build() {
+        let _ = http.post(format!("http://127.0.0.1:{}/api/studio/desktop/shutdown", r.port))
+            .header("X-Vixana-Desktop-Token", &r.token).send();
+    }
+    for _ in 0..60 {
+        if !healthy(r.port) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+}
+
+/// Run from an AppImage, the app's files disappear when its process exits. A backend that keeps running in the
+/// background needs its own copy: the Python sources and the Studio (small) go to `<home>/runtime/<version>`.
+pub fn detach_from_appimage(paths: Paths) -> Paths {
+    if std::env::var("APPIMAGE").map(|p| p.is_empty()).unwrap_or(true) {
+        return paths;
+    }
+    let base = paths.home.join("runtime").join(env!("CARGO_PKG_VERSION"));
+    let (app, studio) = (base.join("app"), base.join("studio"));
+    let done = base.join(".copied");
+    if !done.exists() {
+        let _ = fs::remove_dir_all(&base);
+        if copy_dir(&paths.app_root, &app).and_then(|_| copy_dir(&paths.studio, &studio)).is_err() {
+            return paths;
+        }
+        let _ = fs::write(&done, b"ok");
+    }
+    Paths { app_root: app, studio, ..paths }
+}
+
+fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+/// The backend to use: one already running (same version) is reused; an older one is stopped; else a new one starts.
+/// Returns the port, and the child when this call started it.
+pub fn start_or_reuse(paths: &Paths, client_id: Option<&str>) -> Result<(u16, Option<Child>), String> {
+    if let Some(r) = running_backend(&paths.home) {
+        if r.version == env!("CARGO_PKG_VERSION") {
+            return Ok((r.port, None));
+        }
+        stop_running(&r);
+    }
+    let port = free_port()?;
+    let mut child = spawn(paths, port, client_id)?;
+    wait_ready(&mut child, port, Duration::from_secs(240))
+        .map_err(|e| format!("{e}. Log: {}", log_path(paths).display()))?;
+    Ok((port, Some(child)))
+}
+
+/// `vixana --background` (start at login): start the backend with no window, then exit; the backend stays.
+pub fn run_background(resources: Option<PathBuf>, client_id: Option<&str>) -> Result<(), String> {
+    let paths = resolve(resources)?;
+    ensure_runtime(&paths, &|_| {})?;
+    let paths = detach_from_appimage(paths);
+    let (_, child) = start_or_reuse(&paths, client_id)?;
+    if let Some(c) = child {
+        std::mem::forget(c); // leave it running
+    }
+    Ok(())
 }
 
 /// Polls `/healthz` until the backend answers, the process dies, or the time is up.

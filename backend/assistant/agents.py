@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .prompts import PROMPTS
+from . import providers
 from .providers import agent_command
 from .runs import ChatRun
 from .tools import TOOLS
@@ -85,6 +86,8 @@ async def _tail(stream: Any, keep: list[str]) -> None:
 
 async def run_agent(run: ChatRun, agent_id: str, text: str, base_url: str) -> None:
     spec, argv = agent_command(agent_id)
+    if spec["kind"] == "claude" and (problem := providers.unreachable_claude_server()):
+        raise RuntimeError(problem)
     if spec["kind"] == "claude":
         await _claude(run, argv, text, base_url)
     elif spec["kind"] == "codex":

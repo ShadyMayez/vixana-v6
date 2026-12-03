@@ -100,6 +100,8 @@ def _public_hook(scope: dict[str, Any], path: str) -> bool:
         return True
     if scope.get("method") in ("GET", "POST") and LIBRARY_NODE_PATH.match(path):
         return True
+    if scope.get("method") == "POST" and path == "/studio/desktop/shutdown":  # token-checked, this computer only
+        return True
     if scope.get("method") in ("GET", "POST", "PUT", "DELETE") and N8N_ASSISTANT_PATH.match(path):
         return True
     return scope.get("method") in ("GET", "POST") and bool(ASSISTANT_MCP_PATH.match(path))

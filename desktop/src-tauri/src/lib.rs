@@ -10,12 +10,12 @@ mod google;
 use std::fs;
 use std::process::Child;
 use std::sync::Mutex;
-use std::time::Duration;
 use tauri::{Manager, RunEvent};
 
 struct AppState {
     backend: Mutex<Option<Child>>,
     client: Option<google::Client>,
+    home: std::path::PathBuf,
 }
 
 /// The "Desktop app" OAuth client: environment, then the user's config folder, then the one bundled at build time.
@@ -65,6 +65,20 @@ fn show_error(app: &tauri::AppHandle, message: &str) {
     }
 }
 
+/// `vixana --background`: the backend only, no window (started at login to keep automations running).
+pub fn run_background() {
+    let exe = std::env::current_exe().unwrap_or_default();
+    let dir = exe.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    // installed layouts: <prefix>/bin/vixana-desktop with resources in <prefix>/lib/Vixana; on Windows, beside it
+    let resources = [dir.join("..").join("lib").join("Vixana"), dir.clone()]
+        .into_iter().find(|p| p.join("app").join("backend").exists());
+    let client = google_client(&backend::config_dir(), resources.as_deref());
+    if let Err(e) = backend::run_background(resources, client.as_ref().map(|c| c.client_id.as_str())) {
+        eprintln!("Vixana background start failed: {e}");
+        std::process::exit(1);
+    }
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![google_sign_in])
@@ -72,17 +86,16 @@ pub fn run() {
             let resources = app.path().resource_dir().ok();
             let config = backend::config_dir();
             let client = google_client(&config, resources.as_deref());
-            app.manage(AppState { backend: Mutex::new(None), client: client.clone() });
+            app.manage(AppState { backend: Mutex::new(None), client: client.clone(), home: backend::vixana_home() });
             let handle = app.handle().clone();
             std::thread::spawn(move || {
                 let started = (|| -> Result<u16, String> {
                     let paths = backend::resolve(resources)?;
                     backend::ensure_runtime(&paths, &|m| show_status(&handle, m))?;
-                    let port = backend::free_port()?;
-                    let mut child = backend::spawn(&paths, port, client.as_ref().map(|c| c.client_id.as_str()))?;
-                    let ready = backend::wait_ready(&mut child, port, Duration::from_secs(240));
-                    *handle.state::<AppState>().backend.lock().unwrap() = Some(child);
-                    ready.map_err(|e| format!("{e}. Log: {}", backend::log_path(&paths).display()))?;
+                    let paths = backend::detach_from_appimage(paths);
+                    // a backend left running in the background (automations) is reused, an older one replaced
+                    let (port, child) = backend::start_or_reuse(&paths, client.as_ref().map(|c| c.client_id.as_str()))?;
+                    *handle.state::<AppState>().backend.lock().unwrap() = child;
                     Ok(port)
                 })();
                 match started {
@@ -102,8 +115,14 @@ pub fn run() {
 
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
-            if let Some(mut child) = handle.state::<AppState>().backend.lock().unwrap().take() {
-                backend::terminate(&mut child);
+            let state = handle.state::<AppState>();
+            let child = state.backend.lock().unwrap().take();
+            if let Some(mut child) = child {
+                if backend::keep_running(&state.home) {
+                    std::mem::forget(child); // stays in the background: active automations keep running
+                } else {
+                    backend::terminate(&mut child);
+                }
             }
         }
     });

@@ -136,6 +136,12 @@ def watch_parent() -> None:
     def loop() -> None:
         while alive():
             time.sleep(2.0)
+        from .desktop import settings
+
+        if settings()["keep_running"]:
+            # the window was closed: keep running in the background, so active automations go on (backend/desktop.py)
+            print("Vixana window closed: the backend keeps running in the background for automations", flush=True)
+            return
         if os.name != "nt":
             try:
                 os.killpg(os.getpgrp(), signal.SIGTERM)
@@ -162,6 +168,12 @@ def main() -> None:
     ap.add_argument("--log-level", default="info")
     a = ap.parse_args()
     os.environ["VIXANA_SELF_URL"] = f"http://127.0.0.1:{a.port}"  # what local helpers (n8n) call back on
+    import atexit
+
+    from .desktop import announce, forget
+
+    announce(a.port)  # desktop: which backend runs here, so the app can reuse it (backend/desktop.py)
+    atexit.register(forget)
     quiet_engine_warnings()
     watch_parent()
     import uvicorn

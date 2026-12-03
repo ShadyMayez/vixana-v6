@@ -51,3 +51,9 @@ html body:not([data-theme="dark"]) [class*="_brand_"] { --button--color: #ffffff
 /* One app: Vixana's own navigation and settings replace n8n's sidebar, its account menu and its settings menu
    (the Automations tabs and Settings › Automations in Vixana open the same n8n pages). */
 html body #sidebar { display: none !important; }
+
+/* n8n's assistant as Vixana's side panel (the frame gets class vixana-side): the editor is beside it, so its own
+   workflow preview and the buttons that open that preview are hidden */
+html.vixana-side [data-test-id="instance-ai-preview-panel"],
+html.vixana-side [data-test-id="instance-ai-artifacts-preview-toggle"],
+html.vixana-side [data-test-id="instance-ai-preview-expand-toggle"] { display: none !important; }

@@ -130,6 +130,30 @@ def _cli(command: str) -> str | None:
     return None
 
 
+def unreachable_claude_server() -> str | None:
+    """Claude Code can be set to send requests to another server (``ANTHROPIC_BASE_URL``, in the environment or its
+    settings). When that is a server on this computer that is not running, it waits without answering: say so at once.
+    Only the address is read; no key or token."""
+    import socket
+    from urllib.parse import urlsplit
+
+    url = os.environ.get("ANTHROPIC_BASE_URL") or ""
+    try:
+        data = json.loads((Path.home() / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        url = str((data.get("env") or {}).get("ANTHROPIC_BASE_URL") or url)
+    except (OSError, ValueError, AttributeError):
+        pass
+    parts = urlsplit(url)
+    if parts.hostname not in ("localhost", "127.0.0.1", "::1"):
+        return None
+    try:
+        with socket.create_connection((parts.hostname, parts.port or 80), timeout=1.5):
+            return None
+    except OSError:
+        return (f"Claude Code is set to use a server on this computer ({parts.hostname}:{parts.port}) that is not "
+                "running. Start it, or remove ANTHROPIC_BASE_URL from ~/.claude/settings.json to use your Claude account.")
+
+
 def available() -> dict[str, Any]:
     """Agents found on this computer and API providers with their settings (no keys)."""
     agents = []

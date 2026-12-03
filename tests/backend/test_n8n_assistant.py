@@ -129,3 +129,15 @@ def test_the_sandbox_runs_commands_and_keeps_files_inside(sandbox) -> None:
     assert sandbox.delete(f"{base}/s1").status_code == 204
     sandbox.headers["x-api-key"] = "wrong"
     assert sandbox.post(base, json={}).status_code == 401
+
+
+def test_unreachable_claude_server_is_reported_at_once(monkeypatch, tmp_path) -> None:
+    from backend.assistant import providers
+
+    monkeypatch.setattr(providers.Path, "home", classmethod(lambda cls: tmp_path))
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://127.0.0.1:1"}}))
+    assert "127.0.0.1:1" in providers.unreachable_claude_server()
+    (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"env": {}}))
+    monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)
+    assert providers.unreachable_claude_server() is None

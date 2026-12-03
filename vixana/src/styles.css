@@ -908,3 +908,11 @@ input.expr, textarea.expr { font-family: var(--mono); font-size: 12.5px; color: 
 .aset-nav button.on { background: var(--press); }
 .aset-body { min-width: 0; min-height: 0; overflow: auto; }
 .aset-body > .n8n-frame { height: 100%; }
+
+/* Automations: the editor and n8n's assistant side by side; each frame on its own compositing layer so panning the
+   canvas does not repaint the Vixana page around it */
+.n8n-split { flex: 1 1 auto; display: flex; min-height: 0; }
+.n8n-split > .n8n-frame { flex: 1 1 auto; height: 100%; min-width: 0; will-change: transform; contain: strict; }
+.n8n-split > .n8n-side { flex: 0 0 420px; width: 420px; border-left: 1px solid var(--line); }
+.n8n-split > .n8n-side[hidden] { display: none; }
+.content:has(> .page.full > .n8n-host), .content:has(> .page.full > .aset) { overflow: hidden; }
