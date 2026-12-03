@@ -17,3 +17,4 @@
 | 2026-11-29 | cdec670 paper: 4.4 lead-in and caption say that only the first six cha | 720 | 703 | 17 |
 | 2026-12-01 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
 | 2026-12-02 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
+| 2026-12-03 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
