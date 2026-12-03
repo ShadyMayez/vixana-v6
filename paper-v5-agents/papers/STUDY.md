@@ -64,9 +64,10 @@ and others) are studied in `paper/automl-papers/STUDY.md` and are reused from `p
    model is tried, results drop sharply (MLZero 92.0% to 45.3% with an 8B model; DS-Agent's Mixtral at 6% before its
    case base; Llama 3.1 405B at 27.3% valid submissions in MLE-bench). No paper we read evaluates a multi-agent AutoML
    system with a ~4B model on a 4 GB consumer GPU, which is the setting of Vixana V5.
-3. **Comparisons with classical AutoML are rare and loosely budgeted.** SELA runs AutoGluon once at default settings
-   against three LLM-agent runs per dataset and finds AutoGluon's average rank (4.4) ahead of SELA's (4.8);
-   AutoML-Agent compares with an AutoGluon baseline under its own success-rate scoring. None registers the
+3. **Comparisons with classical AutoML are few, loosely budgeted and mixed.** SELA runs AutoGluon once at default settings
+   against three LLM-agent runs per dataset: AutoGluon is ahead on average rank (4.4 vs 4.8), SELA on best rank and
+   normalised score and on 13 of 20 datasets; AutoML-Agent reports outperforming an AutoGluon baseline under its own
+   success-rate scoring. None registers the
    comparison, fixes equal wall-time budgets on the same machine, or counts memory.
 4. **Cost is reported as API dollars, not as wall time, memory or energy on the user's machine.** AutoML-Agent
    (0.30 USD, 525 s), DS-Agent (1.60 USD), SELA (0.01 to 0.07 USD), Agentless (0.70 USD). For a local system the

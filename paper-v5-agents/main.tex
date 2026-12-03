@@ -47,20 +47,19 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-We study a multi-agent large language model (LLM) pipeline for tabular AutoML that runs entirely on the user's machine,
-with a quantised 4B-parameter model served on a 4\,GB consumer GPU. The multi-agent pipeline, which we call \agents{}, coordinates 24 distinct agent
-classes through three supervisors and five stage councils, and it is the kind of system that recent LLM-based AutoML work
-builds with frontier models in the cloud. Whether such a design still pays off when the model must be small and local has
-not been measured. We answer four questions from the run records of the system. First, the agents often did not run:
-73 of 100 structured agent calls in two instrumented runs were answered by schema-valid deterministic fallbacks, 59 of
-them after a circuit breaker opened, and 576 of 3,101 calls (18.6\%) still were after a repair. Second, the agents added
-nothing measurable to model selection: removing four of six roles left the result unchanged, and a three-candidate
-shortlist chosen without any model call matched the full team. Third, on the 15 AutoML Benchmark tasks run on the
-benchmark's own folds and metrics, \agents{} was below AutoGluon's published one-hour result on 13 tasks and level with
-an untuned random forest (7 better, 7 worse), an indirect comparison across hardware and budgets. Fourth, a fold took a
-median of 19 minutes, and 16 folds were scored by an emergency model of the benchmark driver rather than by the
-pipeline. The records show a local multi-agent pipeline whose agents often did not answer, whose model-selection roles mostly did
-not change the selection, and whose accuracy stayed below established statistical AutoML on most paired tasks.
+We study a multi-agent large language model (LLM) pipeline for tabular AutoML, which we call \agents{}, that runs on the
+user's machine with a quantised 4B-parameter model on a 4\,GB consumer GPU. It coordinates 24 distinct agent classes
+through three supervisors and five stage councils. Using the system's run records, we ask whether this design, usually
+built with larger models in the cloud, holds up when the model must be small and local. First, the agents often did not
+run: 73 of 100 structured agent calls in two instrumented runs were answered by deterministic fallbacks, 59 of them
+after a circuit breaker opened, and 576 of 3,101 calls (18.6\%) still were after a repair. Second, in a model-selection
+study, four of six agent roles added nothing measurable, and a shortlist chosen without any model call matched the full
+team; removing the strategist changed both studies in opposite directions, and a follow-up found that deliberation
+helped on the regression study only. Third, in an indirect comparison on 15 AutoML Benchmark tasks with matching folds
+and metrics, \agents{} was below AutoGluon's published one-hour result on 13 tasks and level with an untuned random
+forest (7 better, 7 worse). Fourth, a fold took a median of 19 minutes, and 16 folds were scored by an emergency model
+of the benchmark driver. The records show a pipeline whose agents often did not answer, mostly did not change the model
+selection, and whose accuracy stayed below established statistical AutoML on most paired tasks.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -78,10 +77,10 @@ write feature code and check each other's work. AutoML-Agent assigns these steps
 These systems are built and evaluated with frontier models on server hardware (Table~\ref{tab:related}). AutoML-Agent
 runs its agents on GPT-4o, MLZero on Claude~3.7 Sonnet, and MLE-bench gives each agent attempt 24 hours on a machine
 with 36 vCPUs, 440\,GB of memory and a 24\,GB GPU \citep{chan2025mlebench}. Tabular data, however, usually lives on
-ordinary machines, and many of its owners cannot send it to a cloud model. A local system must then use a small model on
-a small GPU, and the evidence on that setting is thin and discouraging: MLZero's success rate falls from 92.0\% to
-45.3\% when its backbone is replaced by an 8B model \citep{fang2025mlzero}, and across seven multi-agent frameworks
-failure rates of 41\% to 86.7\% have been reported \citep{cemri2025mast}. Among the studies we reviewed, none follows a complete multi-agent AutoML
+ordinary machines, and many of its owners cannot send it to a cloud model. A local system must then use a small model on a small GPU, and the evidence on that setting is thin: MLZero's success
+rate falls from 92.0\% to 45.3\% when its backbone is replaced by an 8B model, although that configuration still beat the
+other agents in the same study \citep{fang2025mlzero}. More generally, failure rates of 41\% to 86.7\% have been reported
+across seven multi-agent frameworks run with their own, larger models \citep{cemri2025mast}. Among the studies we reviewed, none follows a complete multi-agent AutoML
 pipeline served by a small local model through its agent calls, its decisions and its accuracy against the
 statistical AutoML systems it is meant to improve on.
 
@@ -99,7 +98,7 @@ supervisors and five stage councils, and serves every agent call from a quantise
 \end{itemize}
 
 \Cref{fig:teaser} summarises the answers. Most structured agent calls were answered by deterministic fallbacks
-(panel~a), removing roles left the selection unchanged (panel~c), and on the AutoML Benchmark (AMLB)
+(panel~a), removing four of the six roles left the selection unchanged (panel~c), and on the AutoML Benchmark (AMLB)
 \citep{gijsbers2024amlb} the pipeline was below AutoGluon's published one-hour result on 13 of 15 tasks (panel~b). Our
 contributions are:
 
@@ -145,12 +144,16 @@ feature code from a dataset description \citep{hollmann2023caafe}; DS-Agent retr
 Data Interpreter plans with hierarchical graphs \citep{hong2024datainterpreter}; AIDE and SELA search over code and
 pipeline stages \citep{jiang2025aide,chi2024sela}; AutoKaggle, Agent~K, AutoML-Agent and MLZero run multi-agent
 workflows \citep{li2024autokaggle,grosnit2024agentk,trirat2025automlagent,fang2025mlzero}. \Cref{tab:related} lists how
-these systems were evaluated. Three patterns stand out. Their backbones are frontier or large models, and the only
-small-model result we found (MLZero with an 8B model) halves its success rate. Their headline measures are success or
-submission rates, scored before accuracy. Comparisons with statistical AutoML on tables are rare and loosely budgeted:
-SELA runs AutoGluon once at default settings and finds its average rank (4.4) ahead of SELA's (4.8)
-\citep{chi2024sela}; averaged over five runs, DS-Agent with GPT-4 is below AutoGluon on three of four tabular tasks
-\citep{guo2024dsagent}; AIDE compares with H2O AutoML restricted to a 600\,s search \citep{jiang2025aide}. On benchmarks of ML agents, MLE-bench reports valid submissions in 82.8\% of attempts with o1-preview and 27.3\% with
+these systems were evaluated. Three patterns stand out. Their backbones are frontier or large models, and the only small-model result we found (MLZero with an 8B model) halves
+its success rate while still beating the other agents there. Their headline measures are success or
+submission rates, scored before accuracy. Comparisons with statistical AutoML on tables are few and loosely budgeted, and their results are mixed. Against
+AutoGluon, run once at default settings, SELA trails on average rank (4.8 against 4.4) but leads on average best rank
+(2.7 against 4.4) and, narrowly, on average normalised score (53.3 against 53.2, best 54.7 against 53.2), and it wins on
+13 of 20 datasets \citep{chi2024sela}. DS-Agent with GPT-4, averaged over five runs, is below AutoGluon on three of four
+tabular tasks, while its best of five runs is ahead on three of four, and its authors report that it outperforms
+AutoGluon by a large margin on two and is on par on the other two \citep{guo2024dsagent}. AIDE reports beating H2O AutoML
+restricted to a 600\,s search, exceeding 51.4\% of human Kaggle participants against 35.3\% \citep{jiang2025aide}, and
+AutoML-Agent reports outperforming all its baselines, including AutoGluon variants \citep{trirat2025automlagent}. On benchmarks of ML agents, MLE-bench reports valid submissions in 82.8\% of attempts with o1-preview and 27.3\% with
 Llama~3.1 405B under the same scaffold \citep{chan2025mlebench}, MLAgentBench a best average success rate of 37.5\%
 \citep{huang2024mlagentbench}, and DSBench a best agent that solves 34.12\% of its data-analysis tasks
 \citep{jing2025dsbench}. Tornede et al.\ survey the opportunities and risks of combining AutoML and LLMs
@@ -173,9 +176,9 @@ Llama~3.1 405B under the same scaffold \citep{chan2025mlebench}, MLAgentBench a 
     AIDE \citep{jiang2025aide} & arXiv & o1-preview, GPT-4o, GPT-4 Turbo, Claude~3.5, Llama~3.1 405B & Kaggle percentile, medals & H2O AutoML with a 600\,s search, 16 Kaggle tasks \\
     SELA \citep{chi2024sela} & preprint & DeepSeek V2.5 & normalised score, rank & AutoGluon (default, one run), Auto-sklearn (600\,s) \\
     AutoKaggle \citep{li2024autokaggle} & arXiv & GPT-4o, o1-mini & valid submissions, comprehensive score & none \\
-    AutoML-Agent \citep{trirat2025automlagent} & ICML 2025 & GPT-4o; Mixtral-8x7B planner & success rate, normalised score & AutoGluon variants \\
-    MLZero \citep{fang2025mlzero} & preprint & Claude~3.7 Sonnet; Llama~3.1 8B & success rate, rank & none (it generates AutoGluon code) \\
-    Agent~K \citep{grosnit2024agentk} & arXiv & Qwen2.5-72B (agent comparisons) & Kaggle Elo, medals & none (TabPFN-v2 baselines) \\
+    AutoML-Agent \citep{trirat2025automlagent} & ICML 2025 & GPT-4o; Mixtral-8x7B prompt agent & success rate, normalised score & AutoGluon variants \\
+    MLZero \citep{fang2025mlzero} & preprint & Claude~3.7 Sonnet; Llama~3.1 8B & success rate, rank & none found among its baselines (it generates AutoGluon code) \\
+    Agent~K \citep{grosnit2024agentk} & arXiv & Qwen2.5-72B (agent comparisons) & Kaggle Elo, medals & none found among its baselines (TabPFN-v2 used) \\
     \midrule
     \agents{} (this study) & --- & qwen3:4b (Q4\_K\_M) on a 4\,GB GPU, local & call provenance; AMLB metrics on official folds & 9 published AMLB configurations, 15 tasks (indirect) \\
     \bottomrule
@@ -402,19 +405,22 @@ seed-to-seed dispersion against the random shortlist and 14 times against the ar
 
 Both studies are pilots on the development partition, one of the two is synthetic, and they ran on the system's
 candidate-selection harness rather than the full pipeline; by their own scope notes a positive result supports only
-selection within a fixed candidate set. Within that scope, the answer to \RQ{2} is that four of six roles had no effect
-on which models were selected, and that a selection made without the model was as good as the team's.
+selection within a fixed candidate set. Within that scope, the answer to \RQ{2} is that four of six roles had no effect on which models were selected, and that
+on the five-candidate space a selection made without the model matched the team's; the strategist role changed both
+studies, in opposite directions, and with 20 candidates deliberation helped on the regression study only.
 
 \subsection{\RQ{3}: How accurate is the pipeline against statistical AutoML?}
 \label{sec:rq3}
 
 \Cref{tab:pertask} lists the 15 paired tasks and \cref{tab:tally} the counts against nine AMLB configurations. \agents{}
 was below AutoGluon in its best-quality preset on 13 tasks, above it on one (cmc) and level at the published precision on
-one (us\_crime, 0.1319 against 0.13). Against the other AutoML systems the picture is the same: 9 to 13 tasks worse.
+one (us\_crime, 0.1319 against 0.13). Against the other AutoML systems the picture is the same: worse on 11 to 13 of the 15 tasks, and on 9 of the 10 tasks
+where MLJAR has a published result.
 Against the untuned random forest, which fits one default model, \agents{} was better on 7 tasks and worse on 7, and
 against the tuned random forest it was better on 5 and worse on 9. Several losses are large. On five
 multiclass tasks and one regression task the log loss or RMSE of \agents{} is between 1.35 and 28 times AutoGluon's
-(\cref{fig:teaser}b); on car its log loss of 0.056 compares with 0.002.
+(\cref{fig:teaser}b); on car its log loss of 0.056 compares with 0.002, and because AutoGluon's figure is rounded to one significant digit,
+the factor of 28 there stands for anything from about 23 to 38.
 
 \begin{table}[t]
   \caption{The 15 paired AMLB tasks: \agents{} mean (standard deviation) over ten folds, the published one-hour means of
@@ -495,7 +501,8 @@ task, with the language model on the GPU throughout, not a minimum. No memory wa
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fold_times.pdf}
-  \caption{Wall time per fold of the 140 folds timed in the logs.}
+  \caption{Wall time of the 140 folds timed in the logs: the 124 scored by the pipeline and the 16 scored by the emergency
+model. The dashed line, like the median in the text, is of the 124.}
   \label{fig:folds}
 \end{figure}
 
@@ -528,18 +535,19 @@ as a whole was level with a single default random forest and, on most tasks, bel
 configurations we paired it with (\RQ{3}), although the records do not isolate how much of that gap the agents cause.
 The agent layer also brought kinds of failure that a pipeline without it does not have, such as silent fallback (\RQ{4}).
 
-This picture matches the literature. The gains of multi-agent systems over simple baselines are often small
-\citep{cemri2025mast,kapoor2024agents,smit2024mad}, small backbones lower agent success sharply
-\citep{fang2025mlzero,chan2025mlebench}, and where agent papers compare with statistical AutoML on tables, the statistical
-system holds its own \citep{chi2024sela,guo2024dsagent}. Our case adds the local end of the range: a 4B model on a 4\,GB GPU,
+Parts of this picture have precedents. The gains of multi-agent systems over simple baselines are often small
+\citep{cemri2025mast,kapoor2024agents,smit2024mad}, and a smaller backbone lowered the success of MLZero sharply, though
+it stayed ahead of the other agents tested \citep{fang2025mlzero}. Comparisons with statistical AutoML on tables are few,
+loosely budgeted and mixed: SELA leads or trails AutoGluon depending on the measure \citep{chi2024sela}, DS-Agent trails
+it on average and leads at its best of five runs \citep{guo2024dsagent}, and AIDE and AutoML-Agent report their agents
+ahead \citep{jiang2025aide,trirat2025automlagent}. Our case adds the local end of the range: a 4B model on a 4\,GB GPU,
 measured at the level of individual calls.
 
 The case does not show that LLM agents cannot help AutoML. Frontier models on server hardware reach strong results
 \citep{chan2025mlebench,fang2025mlzero,grosnit2024agentk}, an LLM can add useful features from a dataset description
-\citep{hollmann2023caafe}, and voting over many independent samples can raise accuracy \citep{li2024moreagents}. It
-suggests a narrower design rule for local systems: let measured quantities make the decisions they can make, and use a
-small model, if at all, only where no measured quantity is available, such as reading a column description, with its
-provenance recorded at every call.
+\citep{hollmann2023caafe}, and voting over many independent samples can raise accuracy \citep{li2024moreagents}. As a hypothesis for future work, it suggests a narrower design rule for local systems: let measured quantities make the
+decisions they can make, and use a small model, if at all, only where no measured quantity is available, such as reading a
+column description, with its provenance recorded at every call.
 
 \section{Limitations}
 \label{sec:limits}
@@ -561,11 +569,12 @@ tables, budget and machine was designed and not run; its registration and code a
 
 We followed a multi-agent LLM AutoML pipeline served by a 4B model on a 4\,GB GPU through its agent calls, its decisions,
 its accuracy and its failures. Most structured agent calls were answered by defaults before a repair and about one in five
-after it; four of six roles did not change the selection, which a no-model shortlist matched; and on 15 AMLB tasks run on
+after it; four of six roles did not change the selection, which a no-model shortlist matched, while the strategist role changed both
+studies and deliberation helped on one of them in a larger candidate space; and on 15 AMLB tasks run on
 the benchmark's folds the pipeline was below AutoGluon's published result on 13 and level with an untuned random forest,
-at about 19 minutes per fold. For tabular AutoML on a local machine, these records favour pipelines that decide with
-measured quantities, with any language model confined to the decisions those quantities cannot make and its provenance
-reported beside every score. A statistical engine we built afterwards on this principle, for the same machine, is
+at about 19 minutes per fold. These records suggest, but do not test, that on a local machine a pipeline that decides with measured quantities, with
+any language model confined to the decisions those quantities cannot make and its provenance reported beside every score,
+would be the stronger design. A statistical engine we built afterwards on this principle, for the same machine, is
 described separately \citep{mayez2026vixana}; a registered head-to-head comparison of the two is future work.
 
 \bibliography{refs/references}
