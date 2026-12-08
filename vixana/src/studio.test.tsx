@@ -8,6 +8,8 @@ import { inferColumnType, parseCsv } from "./lib/format";
 import { Leaderboard } from "./pages/JobDetail";
 import { JobsTable } from "./components/JobsTable";
 import type { JobSummary } from "./lib/api";
+import { appendOutput, applyCarriageReturns, fromDoc, safeHtml, stripAnsi, toDoc } from "./lib/nb";
+import { OutputFrame } from "./components/OutputFrame";
 
 const renderAt = (path: string) =>
   render(
@@ -40,24 +42,77 @@ describe("csv helpers", () => {
   });
 });
 
+type Route = [string, number, unknown];
+
+/** fetch stub answering by path; unknown paths fail with 404. */
+function stubServer(routes: Route[]) {
+  const fetchMock = vi.fn(async (url: string) => {
+    const hit = routes.find(([path]) => url.startsWith(`/api${path}`));
+    if (!hit) return new Response(JSON.stringify({ detail: "not found" }), { status: 404 });
+    return new Response(JSON.stringify(hit[2]), { status: hit[1] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+const devConfig = { mode: "dev", google: false, browser_signin: false, dev_signin: true, client_ids: [], web_client_id: "", restricted: false };
+const qa = { id: "u1", email: "qa@vixana.test", display_name: "QA" };
+
 describe("studio shell", () => {
-  it("sends signed-out users to the login page", () => {
+  it("sends signed-out users to the Google sign-in page", async () => {
+    stubServer([["/auth/me", 401, { detail: "Sign in required" }], ["/auth/config", 200, { ...devConfig, mode: "google", dev_signin: false, browser_signin: true, google: true }]]);
     renderAt("/automl");
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Sign in with Google/ })).toBeEnabled());
+    expect(screen.queryByRole("button", { name: /Local test sign-in/ })).toBeNull();
   });
 
-  it("signs in and shows the home page with applications and workflows", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "u1", email: "qa@vixana.test", display_name: "QA" })));
-    vi.stubGlobal("fetch", fetchMock);
+  it("disables Google sign-in when the server has no client", async () => {
+    stubServer([["/auth/me", 401, {}], ["/auth/config", 200, devConfig]]);
     renderAt("/login");
-    await userEvent.type(screen.getByLabelText("Email"), "qa@vixana.test");
-    await userEvent.type(screen.getByLabelText("Password"), "secret-pass");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument());
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/signin", expect.objectContaining({ method: "POST" }));
-    expect(screen.getAllByRole("link", { name: /JupyterLab/ })[0]).toHaveAttribute("href", "/jupyterlab");
-    expect(screen.getByText("Prebuilt and automated solutions")).toBeInTheDocument();
-    expect(screen.getByText("Workflows and tasks")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/not set up/)).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Sign in with Google/ })).toBeDisabled();
+  });
+
+  it("signs in with the local test sign-in and shows the home page", async () => {
+    const fetchMock = stubServer([
+      ["/auth/me", 401, {}],
+      ["/auth/config", 200, devConfig],
+      ["/auth/dev", 200, { token: "vx_t", user: qa, expires_at: 0 }],
+    ]);
+    renderAt("/login");
+    await userEvent.click(await screen.findByRole("button", { name: /Local test sign-in/ }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/dev", expect.objectContaining({ method: "POST", credentials: "include" }));
+    expect(screen.getByRole("link", { name: "Notebooks" })).toHaveAttribute("href", "/notebooks");
+    expect(screen.getByRole("button", { name: "Choose a table to train on" })).toBeInTheDocument();
+    expect(screen.queryByText(/JupyterLab/)).toBeNull();
+  });
+
+  it("restores the session from the server cookie", async () => {
+    stubServer([["/auth/me", 200, { user: qa, mode: "google" }]]);
+    renderAt("/");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+  });
+
+  it("signs in through the desktop bridge", async () => {
+    const invoke = vi.fn(async () => ({ id_token: "google-id-token" }));
+    (window as unknown as { __TAURI__?: unknown }).__TAURI__ = { core: { invoke } };
+    const fetchMock = stubServer([
+      ["/auth/me", 401, {}],
+      ["/auth/config", 200, { ...devConfig, mode: "google", google: true, dev_signin: false }],
+      ["/auth/google", 200, { token: "vx_d", user: qa, expires_at: 0 }],
+    ]);
+    try {
+      renderAt("/login");
+      await userEvent.click(await screen.findByRole("button", { name: /Sign in with Google/ }));
+      await waitFor(() => expect(screen.getByRole("heading", { name: "Welcome back, QA." })).toBeInTheDocument());
+      expect(invoke).toHaveBeenCalledWith("google_sign_in");
+      const call = fetchMock.mock.calls.find(([u]) => u === "/api/auth/google") as unknown as [string, RequestInit];
+      expect(JSON.parse(call[1].body as string)).toEqual({ id_token: "google-id-token", client: "desktop" });
+    } finally {
+      delete (window as unknown as { __TAURI__?: unknown }).__TAURI__;
+    }
   });
 });
 
@@ -188,5 +243,69 @@ describe("AutoML comparison while running", () => {
     expect(screen.queryByText("Best")).not.toBeInTheDocument();
     expect(screen.getByText(/1 of 3 systems finished/)).toBeInTheDocument();
     expect(screen.getAllByRole("row")[1]).not.toHaveTextContent(/^1/);
+  });
+});
+
+describe("notebook helpers", () => {
+  it("reads nbformat cells and writes them back with ids", () => {
+    const doc = {
+      nbformat: 4,
+      nbformat_minor: 4,
+      metadata: { kernelspec: { name: "python3" } },
+      cells: [
+        { cell_type: "markdown" as const, source: ["# Title\n", "text"], metadata: {} },
+        { cell_type: "code" as const, source: "x = 1", metadata: {}, outputs: [{ output_type: "stream" as const, name: "stdout", text: ["a", "b"] }], execution_count: 3 },
+      ],
+    };
+    const cells = fromDoc(doc);
+    expect(cells[0].source).toBe("# Title\ntext");
+    expect(cells[1].outputs[0].text).toBe("ab");
+    const back = toDoc(cells, doc);
+    expect(back.nbformat_minor).toBe(5);
+    expect(back.cells.every((c) => typeof c.id === "string" && c.id.length > 0)).toBe(true);
+    expect(back.cells[0]).not.toHaveProperty("outputs");
+    expect(back.cells[1].execution_count).toBe(3);
+  });
+
+  it("joins consecutive stream output and cleans terminal codes", () => {
+    let outs = appendOutput([], { output_type: "stream", name: "stdout", text: "a" });
+    outs = appendOutput(outs, { output_type: "stream", name: "stdout", text: "b" });
+    outs = appendOutput(outs, { output_type: "stream", name: "stderr", text: "c" });
+    expect(outs.map((o) => o.text)).toEqual(["ab", "c"]);
+    expect(stripAnsi("\u001b[31mred\u001b[0m")).toBe("red");
+    expect(applyCarriageReturns("10%\r50%\r100%\ndone")).toBe("100%\ndone");
+  });
+
+  it("removes scripts from rich output", () => {
+    const html = safeHtml('<table><tr><td>1</td></tr></table><script>alert(1)</script><img src=x onerror="alert(1)">');
+    expect(html).toContain("<td>1</td>");
+    expect(html).not.toContain("script");
+    expect(html).not.toContain("onerror");
+  });
+});
+
+describe("notebooks page", () => {
+  it("lists my notebooks and the ones experiments wrote", async () => {
+    stubServer([
+      ["/auth/me", 200, { user: qa, mode: "google" }],
+      ["/studio/notebooks", 200, { notebooks: [
+        { path: "notebooks/Churn.ipynb", name: "Churn", area: "notebooks", folder: "", modified: 1, size: 10, kernel: "idle" },
+        { path: "jobs/run_1/setup.ipynb", name: "setup", area: "jobs", folder: "run_1", modified: 1, size: 10, kernel: null },
+      ] }],
+      ["/studio/engines", 200, { engines: [] }],
+    ]);
+    renderAt("/notebooks");
+    expect(await screen.findByRole("link", { name: /Churn/ })).toHaveAttribute("href", "/notebooks/notebooks/Churn.ipynb");
+    expect(screen.getByText("From experiments")).toBeInTheDocument();
+    expect(screen.getByText("run_1")).toBeInTheDocument();
+  });
+});
+
+describe("notebook output frame", () => {
+  it("renders rich output in a sandbox without same-origin access", () => {
+    const { container } = render(<OutputFrame html="<table><tr><td>1</td></tr></table>" />);
+    const frame = container.querySelector("iframe")!;
+    expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(frame.getAttribute("srcdoc")).toContain("<td>1</td>");
   });
 });

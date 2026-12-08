@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, FileCode2, NotebookPen, Square } from "lucide-react";
-import { api, downloadUrl, type Comparison, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
+import { api, downloadUrl, encodePath, type Comparison, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
 import { usePoll } from "../lib/usePoll";
 import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBetter, when } from "../lib/format";
 import { PageHead, StatusBadge } from "../components/Shell";
@@ -36,7 +36,7 @@ export function JobDetail() {
           <>
             <StatusBadge status={job.status} />
             {running && <button className="btn danger" title="Marks the job stopped. Core V5.7.1 finishes its current fit in the background and G-final's GPU worker is stopped; the result is discarded." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
-            {job.notebook_path && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
+            {job.notebook_path && <Link className="btn" to={`/notebooks/jobs/${encodePath(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
           </>
         }
       />
@@ -187,7 +187,7 @@ function Outputs({ job }: { job: Job }) {
               <div className="faint mono" style={{ fontSize: 12, marginBottom: 10 }}>{f.file}</div>
               <div className="row">
                 <a className="btn" href={downloadUrl(job.run_id, f.file)} download><Download size={14} /> Download</a>
-                {f.file.endsWith(".ipynb") && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(`${job.run_id}/${f.file}`)}`}>Open in JupyterLab</Link>}
+                {f.file.endsWith(".ipynb") && <Link className="btn" to={`/notebooks/jobs/${encodePath(`${job.run_id}/${f.file}`)}`}>Open notebook</Link>}
               </div>
               <div className="faint" style={{ fontSize: 12, marginTop: 8 }}>{f.hint}</div>
             </div>

@@ -8,8 +8,8 @@ The app runs on the system Python; G-final needs the GPU venv (torch with CUDA, 
   ``predict`` / ``predict_proba`` send the rows to one shared ``gpu_worker serve`` process, started on first use
   and stopped after ``IDLE_SECONDS`` without requests, which loads each model once.
 
-Paths: ``VIXANA_GPU_PYTHON`` (default ``artifacts/venvs/gpu/bin/python``) and ``VIXANA_MODELS_DIR`` (Kumo weights;
-default ``artifacts/models``). Frames cross the process boundary as plain columns (``to_plain`` / ``from_plain``).
+Paths: ``VIXANA_GPU_PYTHON`` and ``VIXANA_MODELS_DIR`` (Kumo weights); unset, the per-user folder
+(``~/.local/share/vixana/venvs/gpu``, ``…/models``) and then the checkout's ``artifacts/`` are used. Frames cross the process boundary as plain columns (``to_plain`` / ``from_plain``).
 """
 
 from __future__ import annotations
@@ -39,14 +39,35 @@ KUMO_DIRNAME = "kumo_tabular_v1.0.1"
 
 
 # ---------------------------------------------------------------------------------------------- environment
+def user_home() -> Path:
+    """Per-user install folder: ``$VIXANA_HOME`` or ``~/.local/share/vixana`` (``%LOCALAPPDATA%\\Vixana`` on Windows)."""
+    if os.environ.get("VIXANA_HOME"):
+        return Path(os.environ["VIXANA_HOME"])
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "Vixana"
+    return Path.home() / ".local" / "share" / "vixana"
+
+
+def _venv_python(venv: Path) -> Path:
+    return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 def gpu_python() -> Path:
+    """``VIXANA_GPU_PYTHON``, else the per-user GPU venv, else the checkout's research venv."""
     raw = os.environ.get("VIXANA_GPU_PYTHON")
-    return Path(raw) if raw else REPO_ROOT / "artifacts" / "venvs" / "gpu" / "bin" / "python"
+    if raw:
+        return Path(raw)
+    user = _venv_python(user_home() / "venvs" / "gpu")
+    return user if user.exists() else _venv_python(REPO_ROOT / "artifacts" / "venvs" / "gpu")
 
 
 def models_dir() -> Path:
+    """``VIXANA_MODELS_DIR``, else the per-user models folder, else the checkout's ``artifacts/models``."""
     raw = os.environ.get("VIXANA_MODELS_DIR")
-    return Path(raw) if raw else REPO_ROOT / "artifacts" / "models"
+    if raw:
+        return Path(raw)
+    user = user_home() / "models"
+    return user if (user / KUMO_DIRNAME).is_dir() else REPO_ROOT / "artifacts" / "models"
 
 
 def worker_env() -> dict[str, str]:
@@ -62,13 +83,14 @@ _status_lock = threading.Lock()
 
 
 def _other_gpu_processes() -> list[str]:
-    """Compute processes on the GPU that are not this app's predict worker (``nvidia-smi``)."""
+    """Compute processes on the GPU other than this app (its own small CUDA context, from importing torch) and its
+    predict worker (``nvidia-smi``)."""
     try:
         out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.SubprocessError):
         return []
-    mine = {_CLIENT.pid} if _CLIENT.pid else set()
+    mine = {os.getpid()} | ({_CLIENT.pid} if _CLIENT.pid else set())
     busy = []
     for line in out.strip().splitlines():
         pid, _, mem = (part.strip() for part in line.partition(","))
@@ -364,6 +386,7 @@ def model_meta(model: Any) -> dict[str, Any]:
     attributes = {name: getattr(model, name) for name in (
         "target_col", "task_type", "metric_id", "class_order", "positive_class", "feature_names", "route",
         "oof_metrics", "prep_report", "prep_seconds", "fit_seconds", "budget_seconds", "seed", "threads")}
+    attributes["oof_table"] = getattr(model, "oof_table", None)  # for the experiment notebook's score check
     return json.loads(json.dumps({"attributes": attributes, "summary": model.summary(),
                                   "leaderboard": model.leaderboard(), "python": sys.version.split()[0]},
                                  default=lambda o: o.item() if hasattr(o, "item") else str(o)))

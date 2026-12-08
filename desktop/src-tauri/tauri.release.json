@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "resources/app/": "app/",
+      "resources/studio/": "studio/",
+      "resources/python/": "python/",
+      "resources/google_client.json": "google_client.json"
+    }
+  }
+}

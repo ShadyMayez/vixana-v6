@@ -929,6 +929,75 @@ def _t12_routes(routes: dict[str, Any], arm: str) -> dict[str, Any]:
     return out
 
 
+def _cpu_kumo_scope():
+    """C3k: the G1 cores build ``CpuKumoLane`` in place of ``GpuLane`` (frozen cores untouched; parent process only,
+    the lane's own worker lives in ``research_cpu_kumo_lane``)."""
+    from contextlib import contextmanager
+
+    from backend.automl.v6 import research_core_g1_classification as g1c
+    from backend.automl.v6 import research_core_g1_regression as g1r
+    from backend.automl.v6.research_cpu_kumo_lane import CpuKumoLane
+
+    @contextmanager
+    def scope():
+        saved = {m: m.GpuLane for m in (g1c, g1r)}
+        try:
+            for m in saved:
+                m.GpuLane = CpuKumoLane
+            yield
+        finally:
+            for m, cls in saved.items():
+                m.GpuLane = cls
+    return scope()
+
+
+def _cpu_lane_guard(bundle: dict[str, Any], lane: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    """C3k lane guard from probe 1 (Kumo small on CPU, 1 estimator; 5 OOF folds + the test call ~ 6 calls):
+    lane seconds ~ ``cpu_kumo_base_s`` + ``cpu_kumo_k`` * rows^2 * (cols/10)^``cpu_kumo_col_exp``, times
+    ``cpu_kumo_contention`` because the lane shares the cell's CPUs with the core. The context (rows) is the largest
+    that fits ``LANE_MARGIN`` of the lane's share of the budget, capped by ``gpu_context_rows``; when the fit is
+    below both ``cpu_kumo_min_rows`` and the table's own context the lane is off for the table (the core alone, i.e. V5.7.1)."""
+    import math
+    budget = bundle.get("framework_budget_seconds")
+    if not budget:
+        return lane, ""
+    base, k = float(bundle["cpu_kumo_base_s"]), float(bundle["cpu_kumo_k"])
+    exp, cont = float(bundle["cpu_kumo_col_exp"]), float(bundle["cpu_kumo_contention"])
+    n, p = len(bundle["train_targets"]), len(bundle["train_features"])
+    cols = min(p, lane.get("gpu_max_features", 300))
+    cap = min(int(0.8 * n), int(lane.get("gpu_context_rows") or 4000))
+    room = LANE_MARGIN * lane.get("gpu_share", 0.6) * budget / cont - base
+    fit = int(math.sqrt(room / (k * (max(cols, 1) / 10) ** exp))) if room > 0 else 0
+    rows = min(cap, fit)
+    if fit < min(cap, int(bundle.get("cpu_kumo_min_rows", 500))):  # small tables keep the lane
+        return {**lane, "gpu_members": []}, f"lane_off(fit {fit} rows at {cols} cols)"
+    return {**lane, "gpu_context_rows": rows}, (f"guard(rows {cap}->{rows})" if rows < cap else "")
+
+
+def run_vixana_core_v5_7_1k(bundle: dict[str, Any]) -> dict[str, Any]:
+    """C3k (CPU plan 2026-11-14): V5.7.1 plus Kumo-Tabular small as a CPU lane member, the G-final mechanism on the
+    CPU. Same routing as G1.1 (V5.7.1's small-data guard) on the G1 cores; ``core_g1`` holds V5.7.1's own option
+    blocks (CPU TabICL blend kept) plus ``gpu`` (lane options). The lane runs beside the core in its own process
+    with ``CpuKumoLane.lane_threads`` torch threads; ``_cpu_lane_guard`` fits its context to the budget or turns it
+    off. Runs in the GPU venv (``sdm``) with CUDA hidden."""
+    import os
+
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""  # CPU version: before any CUDA init; the spawned lane inherits it
+    import torch
+    if torch.cuda.is_initialized():
+        raise RuntimeError("C3k must run without CUDA, but CUDA was initialised before the arm started")
+    from backend.automl.v6.research_cpu_kumo_lane import CpuKumoLane
+
+    routes = dict(bundle.get("core_g1", {}))
+    lane, tag = _cpu_lane_guard(bundle, dict(routes.get("gpu", {})))
+    routes["gpu"] = lane
+    CpuKumoLane.lane_threads = int(bundle.get("lane_threads", 1))
+    with _cpu_kumo_scope():
+        out = run_vixana_g1_1({**bundle, "core_g1": routes})
+    out["route"] = f"v5_7_1k({tag or 'lane'}):" + out["route"]
+    return out
+
+
 def run_vixana_t12(bundle: dict[str, Any]) -> dict[str, Any]:
     """T12 forced arms (pre_xl_fix_plan.md; above 30,000 training rows today's core uses one 80/20 holdout):
     (a) holdout (today); (b) 3-fold CV on all rows + l2 stack; (c) 3-fold CV on a seeded (stratified) subsample of
@@ -1262,6 +1331,7 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "vixana_core_v5_7_3": run_vixana_core_v5_7_3,
     "vixana_g1_1": run_vixana_g1_1,
     "vixana_g1_2": run_vixana_g1_2,
+    "vixana_core_v5_7_1k": run_vixana_core_v5_7_1k,
     "vixana_core_v5_7_4": run_vixana_core_v5_7_4,
     "vixana_g1_3": run_vixana_g1_3,
     "vixana_core_v5_7_5": run_vixana_core_v5_7_5,

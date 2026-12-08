@@ -281,7 +281,8 @@ def _scope_procs(scope: str) -> int:
 
 
 def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, time_limit: int,
-                      cpu_offset: int, spec_kill_record: bool = False) -> dict:
+                      cpu_offset: int, spec_kill_record: bool = False, cpu_set: list[int] | None = None,
+                      oom_policy: str | None = None) -> dict:
     """``run_fold.execute_isolated`` from the point after the bundle is written (same command, scope, limits and
     evidence); the bundle was written by ``prepare``. Records the spawning process's RSS."""
     import os
@@ -294,7 +295,8 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     bundle_path = run_dir / "input_bundle.pkl"
     child_out = run_dir / "child_output.json"
     child_out.unlink(missing_ok=True)
-    cpu_set = sorted(os.sched_getaffinity(0))[cpu_offset:cpu_offset + cpus]
+    if cpu_set is None:  # cpu_screen_v1 lanes pass an explicit SMT pair, e.g. [1, 5]
+        cpu_set = sorted(os.sched_getaffinity(0))[cpu_offset:cpu_offset + cpus]
     if len(cpu_set) != cpus:
         raise RuntimeError("requested CPU range is not available")
     env = {**os.environ, "OMP_NUM_THREADS": str(cpus), "OPENBLAS_NUM_THREADS": str(cpus), "MKL_NUM_THREADS": str(cpus),
@@ -310,6 +312,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
         + f"-{int(time.time())}"
     kill_file = run_dir / "cgroup_kill_record.txt"
     kill_file.unlink(missing_ok=True)
+    policy = oom_policy or ("continue" if spec_kill_record else None)
     if spec_kill_record:  # vs_autogluon_v2 (reviewer note on XL): memory.events and memory.peak read from inside the
         # scope after the cell command ends, so a kill is established, not inferred. The shell is not the OOM victim.
         cmd = ["sh", "-c", 'cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); "$@"; rc=$?; '
@@ -318,8 +321,9 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
         env = {**env, "KILL_FILE": str(kill_file)}
     cmd = ["systemd-run", "--user", "--scope", "--quiet", f"--unit={scope}", "-p", f"MemoryMax={memory_mb}M",
            "-p", "MemorySwapMax=0", "-p", "TasksMax=1024", f"--setenv=KILL_FILE={kill_file}",
-           # systemd's default OOMPolicy=stop stops the whole scope after a kill, taking the recording shell with it
-           *(["-p", "OOMPolicy=continue"] if spec_kill_record else []), "--", *cmd]
+           # systemd's default OOMPolicy=stop stops the whole scope after a kill, taking the recording shell with it.
+           # cpu_screen_v1 correction: the policy is now explicit per spec ("stop" | "continue"); v2 keeps "continue".
+           *(["-p", f"OOMPolicy={policy}"] if policy else []), "--", *cmd]
 
     def limit() -> None:
         os.sched_setaffinity(0, cpu_set)
@@ -344,8 +348,19 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     bundle_path.unlink(missing_ok=True)
     output = json.loads(child_out.read_text()) if child_out.exists() else {"child_status": "NO_OUTPUT"}
     kill = _read_kill_record(kill_file) if spec_kill_record else None
+    journal = _journal_kills(scope)
+    pid_file = run_dir / "child_pid.txt"
+    main_pid = int(pid_file.read_text()) if pid_file.exists() else None
+    pid_file.unlink(missing_ok=True)
+    for v in journal["victims"]:
+        v["role"] = "unknown" if main_pid is None else ("main" if v["pid"] == main_pid else "worker")
+    journal["main_pid"] = main_pid
+    if journal["oom_kill"] and not (kill or {}).get("oom_kill"):
+        # cpu_screen_v1 correction: under OOMPolicy=stop the in-scope recorder dies with the scope, so the kill is
+        # established from the journal (systemd result + kernel victim lines) instead of read as "no kill"
+        kill = {**(kill or {}), "oom_kill": journal["oom_kill"], "source": "journal"}
     return {
-        "kill_record": kill, "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
+        "kill_record": kill, "journal_kill": journal, "oom_policy": policy, "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
         "scope": {"unit": scope, "procs_before_stop": leftover_before, "procs_after_stop": leftover_after},
         "isolation": {"network_namespace": True, "uid": os.getuid(), "cpu_affinity": cpu_set,
                       "cgroup_memory_max_mb": memory_mb, "cgroup_swap_max": 0, "wall_deadline_seconds": time_limit},
@@ -354,6 +369,25 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
                       "child_peak_rss_bytes": output.get("child_peak_rss_bytes"), "timed_out": timed_out,
                       "exit_code": exit_code},
     }
+
+
+def _journal_kills(scope: str) -> dict:
+    """cgroup OOM kills of one cell scope from the journal: the systemd unit result and the kernel's victim lines (name,
+    pid, anon-rss), so a killed lane worker ('python') is told apart from the main process ('python3.14')."""
+    import subprocess
+    unit = subprocess.run(["journalctl", "--user", "-u", f"{scope}.scope", "-o", "cat", "--no-pager"],
+                          capture_output=True, text=True, timeout=60).stdout
+    kern = subprocess.run(["journalctl", "-k", "--since", "-3h", "-o", "cat", "--no-pager", "--grep", scope],
+                          capture_output=True, text=True, timeout=60).stdout
+    pids = re.findall(r"task_memcg=\S*" + re.escape(scope) + r"\.scope,task=([^,]+),pid=(\d+)", kern)
+    victims = []
+    for name, pid in pids:
+        k = subprocess.run(["journalctl", "-k", "--since", "-3h", "-o", "cat", "--no-pager", "--grep",
+                            rf"Killed process {pid} "], capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r"anon-rss:(\d+)kB", k)
+        victims.append({"task": name, "pid": int(pid), "anon_rss_kb": int(m.group(1)) if m else None})
+    return {"oom_kill": max(len(victims), int("Failed with result 'oom-kill'" in unit)),
+            "unit_result_oom_kill": "Failed with result 'oom-kill'" in unit, "victims": victims}
 
 
 def _read_kill_record(path: Path) -> dict | None:
@@ -388,7 +422,8 @@ def _one_cell(spec: dict) -> dict:
     start = _meminfo()
     ex = _execute_prepared(run_dir, spec["system"], cpus=2, memory_mb=spec["memory_mb"], time_limit=spec["time_limit"],
                            cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2,
-                           spec_kill_record=spec["kind"] == "v2")
+                           spec_kill_record=spec["kind"] == "v2" or bool(spec.get("kill_record")),
+                           cpu_set=spec.get("cpu_set"), oom_policy=spec.get("oom_policy"))
     end = _meminfo()
     scored, err = score_output(ex["output"], meta["eval_row_ids"], meta["truth"], meta["metric"], meta["class_order"],
                                meta["positive"], run_dir)
@@ -399,7 +434,8 @@ def _one_cell(spec: dict) -> dict:
                "resources": ex["resources"], "isolation": ex["isolation"], "system_output": ex["output"],
                "stderr_tail": ex["stderr_tail"][-1500:], "environment": meta["environment"],
                "bundle_sha256": meta["bundle_sha256"], "spawner_rss_kb": ex["spawner_rss_kb"], "lane_guard": meta["guard"],
-               "scope": ex["scope"], "cgroup_kill_record": ex.get("kill_record")}
+               "scope": ex["scope"], "cgroup_kill_record": ex.get("kill_record"), "journal_kill": ex.get("journal_kill"),
+               "oom_policy": ex.get("oom_policy")}
     (run_dir / "receipt.json").write_text(json.dumps(receipt, indent=2, default=str))
     print(f"dev_{spec['did']} fold{spec['fold']} {spec['system']}: {receipt['status']} "
           f"{scored['value'] if scored else err} {ex['resources']['wall_seconds']:.1f}s", flush=True)

@@ -1,0 +1,31 @@
+{
+ "head": "76c5e90dcd2ef4f125b49112c180108799603bf9",
+ "trees": {
+  "backend": "8c00c87929f55437ea300c877a285828f8964a0f",
+  "tools": "657ea362332fd74690cbff372ba74cc766a66b98"
+ },
+ "dirty": false,
+ "registered": "2026-11-14T22:18:55+0200",
+ "options_sha256": "bab0b6f81667e17dd691a764eb830bb23b4fdfdddf25020301ceed3ecccebb2f",
+ "order": [
+  "6:C3k",
+  "6:C0",
+  "12:C0",
+  "12:C3k",
+  "300:C3k",
+  "300:C0",
+  "1468:C0",
+  "1468:C3k",
+  "1485:C0",
+  "1485:C3k",
+  "4534:C3k",
+  "4534:C0",
+  "40499:C3k",
+  "40499:C0",
+  "46960:C3k",
+  "46960:C0",
+  "46962:C3k",
+  "46962:C0"
+ ],
+ "rule": "every B1b cell runs on these backend/ and tools/ trees, clean"
+}

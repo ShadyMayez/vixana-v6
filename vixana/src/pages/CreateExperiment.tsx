@@ -73,12 +73,13 @@ export function CreateExperiment() {
   }, [preview]);
 
   const methods = useMemo(() => {
-    const listed = caps?.architectures ?? [
+    // Release 6.0 offers the two frozen engines only; the older research pipelines stay out of the product.
+    const fallback = [
       { architecture: "core_v5_7", selectable: true, supported_task_types: ["auto", "classification", "regression"] },
       { architecture: "g_final", selectable: true, supported_task_types: ["auto", "classification", "regression"] },
-      { architecture: "v5_pipeline", selectable: true, supported_task_types: [] },
     ];
-    const order = ["core_v5_7", "g_final", "v5_pipeline", "v4_pipeline", "v6_pipeline"];
+    const listed = (caps?.architectures ?? fallback).filter((m) => VIXANA_METHODS.includes(m.architecture));
+    const order = VIXANA_METHODS;
     const gpu = engines.find((e) => e.engine === "gpu");
     return [...listed]
       .sort((a, b) => order.indexOf(a.architecture) - order.indexOf(b.architecture))
@@ -120,7 +121,7 @@ export function CreateExperiment() {
 
   return (
     <>
-      <PageHead title="Create an AutoML experiment" subtitle="Vixana trains, tunes and ensembles models on your table within the time budget." />
+      <PageHead title="New experiment" subtitle="Vixana trains, tunes and ensembles models on your table within the time budget." />
       <div className="wizard">
         <nav className="panel steps" aria-label="Steps">
           {STEPS.map((label, i) => (

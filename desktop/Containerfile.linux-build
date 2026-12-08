@@ -1,0 +1,10 @@
+# Build image for the Linux desktop bundles (AppImage, deb, rpm) without installing dev packages on the host:
+#   podman build -t vixana-desktop-build -f desktop/Containerfile.linux-build desktop
+#   podman run --rm -v "$PWD:/src:Z" -w /src/desktop vixana-desktop-build npx tauri build
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y install --setopt=install_weak_deps=False \
+      rust cargo gcc gcc-c++ make pkgconf-pkg-config file which xdg-utils \
+      webkit2gtk4.1-devel gtk3-devel libsoup3-devel openssl-devel librsvg2-devel javascriptcoregtk4.1-devel \
+      nodejs npm rpm-build fuse fuse-libs \
+    && dnf clean all
+ENV CARGO_HOME=/cargo APPIMAGE_EXTRACT_AND_RUN=1

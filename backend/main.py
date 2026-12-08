@@ -87,10 +87,12 @@ except Exception:
         pass
 from .agents.target_not_met_controller import TargetNotMetController
 from .user_store import UserStore, UserStoreError
+from .auth import install as auth_install, load as auth_settings
 from .portable_export import export_native_formats, validate_export, write_predict_scripts
 from .portable_notebook import finalize_portable_bundle
 from .model_registry import ModelRegistry
 from .studio_api import build_studio_router
+from .notebooks import build_notebook_router
 from .obsidian_memory import ObsidianMemory
 from .runtime.architecture_mode import (
     UnsupportedArchitectureModeRefused,
@@ -160,14 +162,19 @@ from .session_containers import (
 from .llm import AgentModelRole, SharedOllamaClient, get_default_coder_model, get_default_reasoning_model
 
 BASE_DIR = Path(__file__).resolve().parent
-OUTPUTS_DIR = BASE_DIR / "outputs"
-DATA_DIR = BASE_DIR / "data"
+# Where experiments and the Studio's databases live. An installed app (the desktop app, the Docker server) sets
+# VIXANA_HOME, and they go in <VIXANA_HOME>/studio: the program folder may be read-only (/usr/lib on a .deb or .rpm)
+# and is replaced on every update, and the server's /data volume is the part that survives. A checkout keeps them
+# next to the code, as research runs expect.
+STUDIO_HOME = Path(os.environ["VIXANA_HOME"]) / "studio" if os.environ.get("VIXANA_HOME") else BASE_DIR
+OUTPUTS_DIR = STUDIO_HOME / "outputs"
+DATA_DIR = STUDIO_HOME / "data"
 RUFLO_CONFIG_PATH = BASE_DIR / "ruflo" / "swarm_config.json"
 DEFAULT_AGENT_BRAIN_MODEL = get_default_reasoning_model()
 DEFAULT_CODER_BRAIN_MODEL = get_default_coder_model()
 OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-mlflow.set_tracking_uri("file:./mlruns")
+mlflow.set_tracking_uri((STUDIO_HOME / "mlruns").resolve().as_uri() if os.environ.get("VIXANA_HOME") else "file:./mlruns")
 logger = logging.getLogger(__name__)
 
 GATE5_MIGRATION_LEDGER = MigrationEventLedger(OUTPUTS_DIR / "_migration")
@@ -194,6 +201,7 @@ def _gate5_resume_checkpoint(stage: str) -> None:
         raise ValueError("Gate 5 resume stage is required")
 
 app = FastAPI(title="Vixana Backend")
+auth_install(app)  # before CORS, so CORS stays the outer layer and 401s carry its headers
 allowed_origins = ["*"]
 allowed_origins_env = os.environ.get("VIXANA_ALLOWED_ORIGINS")
 if allowed_origins_env:
@@ -2689,6 +2697,7 @@ def _run_core_v5_7_pipeline(
         set_stage(run_id, "report", active_agents=1)
         paths = write_outputs(run_dir, model, dataset_path=csv_path, target_col=target_col, run_id=run_id,
                               test_metrics=test_metrics,
+                              test_path=Path(final_test_path) if test_metrics is not None else None,
                               comparison=comparison.to_dict() if comparison is not None else None)
         summary = model.summary()
         board = model.leaderboard()
@@ -8289,6 +8298,13 @@ STUDIO_ROUTER, STUDIO_JUPYTER = build_studio_router(
 )
 app.include_router(STUDIO_ROUTER)
 atexit.register(STUDIO_JUPYTER.stop)  # the JupyterLab space never outlives the backend process
+NOTEBOOK_ROUTER, NOTEBOOK_KERNELS = build_notebook_router(OUTPUTS_DIR)
+app.include_router(NOTEBOOK_ROUTER, prefix="/studio")  # the Studio's own notebooks (no JupyterLab)
+
+
+@app.on_event("shutdown")
+async def _stop_notebook_kernels() -> None:
+    await NOTEBOOK_KERNELS.shutdown_all()
 
 
 @app.get("/health")
@@ -8489,6 +8505,8 @@ async def get_startup_alerts():
 
 @app.post("/auth/signup")
 async def signup(payload: SignupPayload):
+    if auth_settings().enforced:
+        raise HTTPException(status_code=410, detail="Password sign-in is replaced by Google sign-in.")
     if USER_STORE is None or not USER_STORE.available():
         # Return a deterministic mock user when no persistent store is configured
         mock_id = "signup-mock-" + str(uuid.uuid4())
@@ -8513,6 +8531,8 @@ async def signup(payload: SignupPayload):
 
 @app.post("/auth/signin")
 async def signin(payload: SigninPayload):
+    if auth_settings().enforced:
+        raise HTTPException(status_code=410, detail="Password sign-in is replaced by Google sign-in.")
     if USER_STORE is None or not USER_STORE.available():
         # Mock successful login
         return {

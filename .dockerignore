@@ -27,3 +27,14 @@ test/yellow_tripdata_2016-01.csv
 *.pkl
 *.onnx
 *.parquet
+
+# server image: no research artifacts or local env files
+artifacts
+desktop
+dataset_benchmarks
+engine_work_snapshot
+graphify-out
+obsidian_vault
+catboost_info
+catboost_*
+deploy/server/.env

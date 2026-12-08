@@ -3,6 +3,20 @@ import { Download, Play } from "lucide-react";
 import { api, predictionUrl, type BatchPrediction } from "../lib/api";
 import { DatasetPicker } from "./DatasetPicker";
 
+/** Probabilities read better rounded: [0.994, 0.004, 0.002]. */
+function cellText(value: unknown): string {
+  let v = value;
+  if (typeof v === "string" && v.startsWith("[")) {
+    try {
+      v = JSON.parse(v);
+    } catch {
+      return v as string;
+    }
+  }
+  if (Array.isArray(v)) return `[${v.map((x) => (typeof x === "number" ? x.toFixed(3) : String(x))).join(", ")}]`;
+  return String(v ?? "");
+}
+
 /** Batch prediction with a registered model: upload a CSV with the training columns, preview and download. */
 export function PredictPanel({ modelId }: { modelId: string }) {
   const [file, setFile] = useState<File | null>(null);
@@ -54,7 +68,7 @@ export function PredictPanel({ modelId }: { modelId: string }) {
               <thead><tr>{ordered.map((c) => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>
                 {result.preview.map((row, i) => (
-                  <tr key={i}>{ordered.map((c) => <td key={c} className={c.startsWith("prediction") ? "mono" : ""}>{String(row[c] ?? "")}</td>)}</tr>
+                  <tr key={i}>{ordered.map((c) => <td key={c} className={c.startsWith("prediction") ? "mono" : ""}>{cellText(row[c])}</td>)}</tr>
                 ))}
               </tbody>
             </table>

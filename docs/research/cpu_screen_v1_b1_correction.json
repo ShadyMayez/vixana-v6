@@ -1,0 +1,2117 @@
+{
+ "note": "post-hoc correction of cpu_screen_v1_b1_result.json; registered rules, journal cap kills",
+ "cap_limited_units": [
+  {
+   "did": 6,
+   "name": "letter",
+   "n": 20000,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_6-fold0-vixana_core_v5_7_1k-1794676677.scope"
+   ]
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "n": 2000,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_12-fold0-vixana_core_v5_7_1k-1794684838.scope"
+   ]
+  },
+  {
+   "did": 300,
+   "name": "isolet",
+   "n": 7797,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_300-fold0-vixana_core_v5_7_1k-1794680474.scope"
+   ]
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "n": 1080,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_1468-fold0-vixana_core_v5_7_1k-1794674210.scope"
+   ]
+  },
+  {
+   "did": 1485,
+   "name": "madelon",
+   "n": 2600,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_1485-fold0-vixana_core_v5_7_1k-1794681298.scope"
+   ]
+  },
+  {
+   "did": 4534,
+   "name": "PhishingWebsites",
+   "n": 11055,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_4534-fold0-vixana_core_v5_7_1k-1794676448.scope"
+   ]
+  },
+  {
+   "did": 40499,
+   "name": "texture",
+   "n": 5500,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_40499-fold0-vixana_core_v5_7_1k-1794683114.scope"
+   ]
+  },
+  {
+   "did": 46939,
+   "name": "kddcup09_appetency",
+   "n": 50000,
+   "killed": [
+    "C0",
+    "C1",
+    "C2",
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678264.scope",
+    "vixana-cell-dev_46939-fold0-vixana_core_v5_8-1794678584.scope",
+    "vixana-cell-dev_46939-fold0-vixana_core_v5_7_1k-1794678900.scope",
+    "vixana-cell-dev_46939-fold0-vixana_core_v5_7_5-1794678934.scope",
+    "vixana-cell-dev_46939-fold0-vixana_core_v5_7_1-1794679252.scope"
+   ]
+  },
+  {
+   "did": 46960,
+   "name": "students_dropout_and_academic_success",
+   "n": 4424,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_46960-fold0-vixana_core_v5_7_1k-1794682318.scope"
+   ]
+  },
+  {
+   "did": 46962,
+   "name": "taiwanese_bankruptcy_prediction",
+   "n": 6819,
+   "killed": [
+    "C3k"
+   ],
+   "scopes": [
+    "vixana-cell-dev_46962-fold0-vixana_core_v5_7_1k-1794673179.scope"
+   ]
+  }
+ ],
+ "cap_kills": {
+  "C0": 1,
+  "C1": 1,
+  "C2": 1,
+  "C3k": 10
+ },
+ "c0_excluded_units": [
+  {
+   "did": 40966,
+   "name": "MiceProtein",
+   "verdict": "invalid-swap"
+  },
+  {
+   "did": 44973,
+   "name": "grid_stability",
+   "verdict": "invalid-swap"
+  }
+ ],
+ "swap_invalid_excluded": {
+  "C0": [],
+  "C1": [],
+  "C2": [
+   11
+  ],
+  "C3k": [
+   44983
+  ]
+ },
+ "pairs": {
+  "C1": {
+   "tasks": 46,
+   "won": 9,
+   "lost": 3,
+   "tied": 34,
+   "median": 0.0,
+   "nontied_median": 0.004128489105983504,
+   "mean": 0.02732556307699812,
+   "wilcoxon_p": 0.0341796875,
+   "failures": 0,
+   "worst_tasks": [],
+   "groups": {
+    "classification": {
+     "tasks": 31,
+     "won": 9,
+     "lost": 3,
+     "median": 0.0,
+     "nontied_median": 0.004128489105983504,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 15,
+     "won": 0,
+     "lost": 0,
+     "median": 0.0,
+     "nontied_median": null,
+     "rule": "PASS"
+    },
+    "M+L": {
+     "tasks": 34,
+     "won": 4,
+     "lost": 0,
+     "median": 0.0,
+     "nontied_median": 0.0026652117072854652,
+     "rule": "PASS"
+    }
+   },
+   "by_type": {
+    "binary": {
+     "tasks": 21,
+     "won": 3,
+     "lost": 2,
+     "median": 0.0,
+     "nontied_median": 0.0013031969049073812,
+     "rule": "PASS"
+    },
+    "multiclass": {
+     "tasks": 10,
+     "won": 6,
+     "lost": 1,
+     "median": 0.0020184154301464375,
+     "nontied_median": 0.00422975170230346,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 15,
+     "won": 0,
+     "lost": 0,
+     "median": 0.0,
+     "nontied_median": null,
+     "rule": "PASS"
+    }
+   },
+   "by_band": {
+    "S": {
+     "tasks": 12,
+     "won": 5,
+     "lost": 3,
+     "median": 2.260646885963754e-16,
+     "nontied_median": 0.012408749251358465,
+     "rule": "PASS"
+    },
+    "M": {
+     "tasks": 18,
+     "won": 4,
+     "lost": 0,
+     "median": 0.0,
+     "nontied_median": 0.0026652117072854652,
+     "rule": "PASS"
+    },
+    "L": {
+     "tasks": 16,
+     "won": 0,
+     "lost": 0,
+     "median": 0.0,
+     "nontied_median": null,
+     "rule": "PASS"
+    }
+   },
+   "checks": {
+    "median_gt_0": false,
+    "wins_ge_2x_losses": true,
+    "no_task_below_limit": true,
+    "no_failures": true,
+    "groups_ge_0": true,
+    "no_memory_blocker": true
+   },
+   "kept": false,
+   "rows": [
+    {
+     "did": 11,
+     "name": "balance-scale",
+     "n": 625,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.03689618941667501,
+     "C1": 0.029076881713131112,
+     "failed": false,
+     "rel": 0.2119272430884152
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "n": 2000,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.048921792111891536,
+     "C1": 0.04872477297379828,
+     "failed": false,
+     "rel": 0.004027226509663549
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "n": 10992,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00556306451736114,
+     "C1": 0.00556306451736114,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "n": 3772,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9976467224562059,
+     "C1": 0.9976467224562059,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "n": 4601,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9939506623135159,
+     "C1": 0.9939506623135159,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "n": 958,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C1": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "n": 846,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2782377731528424,
+     "C1": 0.27311904598512354,
+     "failed": false,
+     "rel": 0.018396952756328484
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "n": 841,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00038910313251626366,
+     "C1": 1.1795382301458953e-07,
+     "failed": false,
+     "rel": 0.9996968571744673
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "n": 797,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 1.7610642904651794,
+     "C1": 1.7636004772729532,
+     "failed": false,
+     "rel": -0.0014401443612849947
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "n": 1458,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9746755051006232,
+     "C1": 0.9759456992021593,
+     "failed": false,
+     "rel": 0.0013031969049073812
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "n": 10885,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7890270562802164,
+     "C1": 0.7890270562802164,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "n": 522,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8170606372045222,
+     "C1": 0.8139773895169578,
+     "failed": false,
+     "rel": -0.0037735849056605864
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "n": 1372,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C1": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "n": 2534,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9148084619782733,
+     "C1": 0.9148084619782733,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "n": 48842,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9266542333202631,
+     "C1": 0.9266542333202631,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8892965587044535,
+     "C1": 0.8862601214574899,
+     "failed": false,
+     "rel": -0.0034144259496372183
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "n": 500,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.5712812960235641,
+     "C1": 0.5824742268041236,
+     "failed": false,
+     "rel": 0.019592678525392877
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "n": 1941,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.4574322176965036,
+     "C1": 0.4574322176965036,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "n": 2310,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.054174440715309476,
+     "C1": 0.0541739204049857,
+     "failed": false,
+     "rel": 9.604350629326119e-06
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9496951219512194,
+     "C1": 0.9557926829268292,
+     "failed": false,
+     "rel": 0.006420545746388449
+    },
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "n": 2043,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 320.4871186131468,
+     "C1": 320.4871186131468,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "n": 517,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 7.835433526011556,
+     "C1": 7.835433526011556,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "n": 45730,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 2.3010371928024216,
+     "C1": 2.3010371928024216,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "n": 1059,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 11.22709326137739,
+     "C1": 11.22709326137739,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "n": 1066,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.27808988764044945,
+     "C1": 0.27808988764044945,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "n": 908,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.6075225952514589,
+     "C1": 0.6075225952514589,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "n": 4898,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.3668095529699939,
+     "C1": 0.3668095529699939,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "n": 72000,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 32216.59415531943,
+     "C1": 32216.59415531943,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "n": 48933,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1.43795819030074,
+     "C1": 1.4379581903007401,
+     "failed": false,
+     "rel": -1.544165932102602e-16
+    },
+    {
+     "did": 44983,
+     "name": "miami_housing",
+     "n": 13932,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 39730.49234249173,
+     "C1": 39730.49234249173,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "n": 1156,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.255956868761885,
+     "C1": 5.255956868761885,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "n": 10692,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1633.8463597000043,
+     "C1": 1633.8463597000043,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "n": 804,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1508.68547972917,
+     "C1": 1508.6854797291694,
+     "failed": false,
+     "rel": 4.521293771927508e-16
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "n": 3107,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.07749302752648843,
+     "C1": 0.07749302752648843,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "n": 10000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8748991121872477,
+     "C1": 0.8748991121872477,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "n": 30000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7804016832591709,
+     "C1": 0.7804016832591709,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "n": 10999,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7452386426423308,
+     "C1": 0.7452386426423308,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "n": 1500,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.823200241984271,
+     "C1": 0.823200241984271,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "n": 45451,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.800013200448816,
+     "C1": 5.800013200448816,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "n": 10459,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8056375538079197,
+     "C1": 0.8056375538079197,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "n": 19158,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7982056061492275,
+     "C1": 0.7982056061492275,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "n": 12330,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9335712190829993,
+     "C1": 0.9335712190829993,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "n": 5910,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9794606774007313,
+     "C1": 0.9794606774007313,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "n": 78053,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.07128477399499936,
+     "C1": 0.07128477399499936,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "n": 2584,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8327775961643238,
+     "C1": 0.8327775961643238,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "n": 1353,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2065352476728745,
+     "C1": 0.2056616548574445,
+     "failed": false,
+     "rel": 0.00422975170230346
+    }
+   ]
+  },
+  "C2": {
+   "tasks": 45,
+   "won": 8,
+   "lost": 6,
+   "tied": 31,
+   "median": 0.0,
+   "nontied_median": 1.455715625989555e-05,
+   "mean": 0.023170441760510405,
+   "wilcoxon_p": 0.42626953125,
+   "failures": 0,
+   "worst_tasks": [
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "n": 4898,
+     "metric": "mae",
+     "C0": 0.3668095529699939,
+     "C2": 0.37048377219840783,
+     "rel": -0.01001669449081795
+    }
+   ],
+   "groups": {
+    "classification": {
+     "tasks": 30,
+     "won": 6,
+     "lost": 2,
+     "median": 0.0,
+     "nontied_median": 0.0021249614507865733,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 15,
+     "won": 2,
+     "lost": 4,
+     "median": 0.0,
+     "nontied_median": -0.004222307167082161,
+     "rule": "PASS"
+    },
+    "M+L": {
+     "tasks": 34,
+     "won": 6,
+     "lost": 3,
+     "median": 0.0,
+     "nontied_median": 2.017119926968734e-05,
+     "rule": "PASS"
+    }
+   },
+   "by_type": {
+    "binary": {
+     "tasks": 21,
+     "won": 0,
+     "lost": 1,
+     "median": 0.0,
+     "nontied_median": -0.0003438381341049478,
+     "rule": "PASS"
+    },
+    "multiclass": {
+     "tasks": 9,
+     "won": 6,
+     "lost": 1,
+     "median": 2.017119926968734e-05,
+     "nontied_median": 0.00422975170230346,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 15,
+     "won": 2,
+     "lost": 4,
+     "median": 0.0,
+     "nontied_median": -0.004222307167082161,
+     "rule": "PASS"
+    }
+   },
+   "by_band": {
+    "S": {
+     "tasks": 11,
+     "won": 2,
+     "lost": 3,
+     "median": 0.0,
+     "nontied_median": -0.0014401443612849947,
+     "rule": "PASS"
+    },
+    "M": {
+     "tasks": 18,
+     "won": 4,
+     "lost": 2,
+     "median": 0.0,
+     "nontied_median": 1.455715625989555e-05,
+     "rule": "PASS"
+    },
+    "L": {
+     "tasks": 16,
+     "won": 2,
+     "lost": 1,
+     "median": 0.0,
+     "nontied_median": 0.014693113028664476,
+     "rule": "PASS"
+    }
+   },
+   "checks": {
+    "median_gt_0": false,
+    "wins_ge_2x_losses": false,
+    "no_task_below_limit": false,
+    "no_failures": true,
+    "groups_ge_0": true,
+    "no_memory_blocker": true
+   },
+   "kept": false,
+   "rows": [
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "n": 2000,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.048921792111891536,
+     "C2": 0.048709420733775405,
+     "failed": false,
+     "rel": 0.0043410383992149365
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "n": 10992,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00556306451736114,
+     "C2": 0.00556306451736114,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "n": 3772,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9976467224562059,
+     "C2": 0.9976467224562059,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "n": 4601,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9939506623135159,
+     "C2": 0.9939506623135159,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "n": 958,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C2": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "n": 846,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2782377731528424,
+     "C2": 0.27311904598512354,
+     "failed": false,
+     "rel": 0.018396952756328484
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "n": 841,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00038910313251626366,
+     "C2": 1.1795382301458953e-07,
+     "failed": false,
+     "rel": 0.9996968571744673
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "n": 797,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 1.7610642904651794,
+     "C2": 1.7636004772729532,
+     "failed": false,
+     "rel": -0.0014401443612849947
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "n": 1458,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9746755051006232,
+     "C2": 0.9746755051006232,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "n": 10885,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7890270562802164,
+     "C2": 0.7890270562802164,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "n": 522,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8170606372045222,
+     "C2": 0.8170606372045222,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "n": 1372,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C2": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "n": 2534,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9148084619782733,
+     "C2": 0.9148084619782733,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "n": 48842,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9266542333202631,
+     "C2": 0.9266542333202631,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8892965587044535,
+     "C2": 0.8892965587044535,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "n": 500,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.5712812960235641,
+     "C2": 0.5712812960235641,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "n": 1941,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.4574322176965036,
+     "C2": 0.4574229907400881,
+     "failed": false,
+     "rel": 2.017119926968734e-05
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "n": 2310,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.054174440715309476,
+     "C2": 0.0541739562271509,
+     "failed": false,
+     "rel": 8.943113250103759e-06
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9496951219512194,
+     "C2": 0.9496951219512194,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "n": 2043,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 320.4871186131468,
+     "C2": 320.4871186131468,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "n": 517,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 7.835433526011556,
+     "C2": 7.835433526011556,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "n": 45730,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 2.3010371928024216,
+     "C2": 2.267227793245415,
+     "failed": false,
+     "rel": 0.014693113028664476
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "n": 1059,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 11.22709326137739,
+     "C2": 11.22709326137739,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "n": 1066,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.27808988764044945,
+     "C2": 0.27808988764044945,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "n": 908,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.6075225952514589,
+     "C2": 0.6117153260410534,
+     "failed": false,
+     "rel": -0.006901357780543242
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "n": 4898,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.3668095529699939,
+     "C2": 0.37048377219840783,
+     "failed": false,
+     "rel": -0.01001669449081795
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "n": 72000,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 32216.59415531943,
+     "C2": 32216.59415531943,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "n": 48933,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1.43795819030074,
+     "C2": 1.4379581903007401,
+     "failed": false,
+     "rel": -1.544165932102602e-16
+    },
+    {
+     "did": 44983,
+     "name": "miami_housing",
+     "n": 13932,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 39730.49234249173,
+     "C2": 39791.80668517787,
+     "failed": false,
+     "rel": -0.0015432565536210798
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "n": 1156,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.255956868761885,
+     "C2": 5.255956868761885,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "n": 10692,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1633.8463597000043,
+     "C2": 1586.7153489973011,
+     "failed": false,
+     "rel": 0.028846660166600396
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "n": 804,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1508.68547972917,
+     "C2": 1519.7265183182346,
+     "failed": false,
+     "rel": -0.00731831699675838
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "n": 3107,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.07749302752648843,
+     "C2": 0.07749302752648843,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "n": 10000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8748991121872477,
+     "C2": 0.8748991121872477,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "n": 30000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7804016832591709,
+     "C2": 0.7804016832591709,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "n": 10999,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7452386426423308,
+     "C2": 0.7452386426423308,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "n": 1500,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.823200241984271,
+     "C2": 0.823200241984271,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "n": 45451,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.800013200448816,
+     "C2": 5.800013200448816,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "n": 10459,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8056375538079197,
+     "C2": 0.8056375538079197,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "n": 19158,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7982056061492275,
+     "C2": 0.7982056061492275,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "n": 12330,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9335712190829993,
+     "C2": 0.9335712190829993,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "n": 5910,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9794606774007313,
+     "C2": 0.9791239014689846,
+     "failed": false,
+     "rel": -0.0003438381341049478
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "n": 78053,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.07128477399499936,
+     "C2": 0.07128477399499936,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "n": 2584,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8327775961643238,
+     "C2": 0.8327775961643238,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "n": 1353,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2065352476728745,
+     "C2": 0.2056616548574445,
+     "failed": false,
+     "rel": 0.00422975170230346
+    }
+   ]
+  },
+  "C3k": {
+   "tasks": 45,
+   "won": 26,
+   "lost": 14,
+   "tied": 5,
+   "median": 0.000655938938047962,
+   "nontied_median": 0.002760052258423752,
+   "mean": 0.045704374190139056,
+   "wilcoxon_p": 0.0022767432674299926,
+   "failures": 0,
+   "worst_tasks": [
+    {
+     "did": 32,
+     "name": "pendigits",
+     "n": 10992,
+     "metric": "log_loss",
+     "C0": 0.00556306451736114,
+     "C3k": 0.007372035470896853,
+     "rel": -0.32517526048642775
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "n": 4898,
+     "metric": "mae",
+     "C0": 0.3668095529699939,
+     "C3k": 0.37783221065523576,
+     "rel": -0.030050083472454
+    }
+   ],
+   "groups": {
+    "classification": {
+     "tasks": 31,
+     "won": 16,
+     "lost": 11,
+     "median": 0.00021139321300309253,
+     "nontied_median": 0.0006061297726381004,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 14,
+     "won": 10,
+     "lost": 3,
+     "median": 0.03522831057265992,
+     "nontied_median": 0.0487110388916454,
+     "rule": "PASS"
+    },
+    "M+L": {
+     "tasks": 33,
+     "won": 19,
+     "lost": 12,
+     "median": 0.0006061297726381004,
+     "nontied_median": 0.000655938938047962,
+     "rule": "PASS"
+    }
+   },
+   "by_type": {
+    "binary": {
+     "tasks": 21,
+     "won": 9,
+     "lost": 9,
+     "median": 0.0,
+     "nontied_median": 5.058379056739373e-05,
+     "rule": "PASS"
+    },
+    "multiclass": {
+     "tasks": 10,
+     "won": 7,
+     "lost": 2,
+     "median": 0.04158597092504586,
+     "nontied_median": 0.04502395278117349,
+     "rule": "PASS"
+    },
+    "regression": {
+     "tasks": 14,
+     "won": 10,
+     "lost": 3,
+     "median": 0.03522831057265992,
+     "nontied_median": 0.0487110388916454,
+     "rule": "PASS"
+    }
+   },
+   "by_band": {
+    "S": {
+     "tasks": 12,
+     "won": 7,
+     "lost": 2,
+     "median": 0.01149465742360186,
+     "nontied_median": 0.021745582253674435,
+     "rule": "PASS"
+    },
+    "M": {
+     "tasks": 18,
+     "won": 9,
+     "lost": 7,
+     "median": 0.0020442708333333766,
+     "nontied_median": 0.019550504567533357,
+     "rule": "PASS"
+    },
+    "L": {
+     "tasks": 15,
+     "won": 10,
+     "lost": 5,
+     "median": 0.0006061297726381004,
+     "nontied_median": 0.0006061297726381004,
+     "rule": "PASS"
+    }
+   },
+   "checks": {
+    "median_gt_0": true,
+    "wins_ge_2x_losses": false,
+    "no_task_below_limit": false,
+    "no_failures": true,
+    "groups_ge_0": true,
+    "no_memory_blocker": false
+   },
+   "kept": false,
+   "rows": [
+    {
+     "did": 11,
+     "name": "balance-scale",
+     "n": 625,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.03689618941667501,
+     "C3k": 0.03689618941667501,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 16,
+     "name": "mfeat-karhunen",
+     "n": 2000,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.048921792111891536,
+     "C3k": 0.04611263169979054,
+     "failed": false,
+     "rel": 0.05742145352476096
+    },
+    {
+     "did": 32,
+     "name": "pendigits",
+     "n": 10992,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00556306451736114,
+     "C3k": 0.007372035470896853,
+     "failed": false,
+     "rel": -0.32517526048642775
+    },
+    {
+     "did": 38,
+     "name": "sick",
+     "n": 3772,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9976467224562059,
+     "C3k": 0.9975367562158418,
+     "failed": false,
+     "rel": -0.00011022563186830507
+    },
+    {
+     "did": 44,
+     "name": "spambase",
+     "n": 4601,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9939506623135159,
+     "C3k": 0.9938367924276525,
+     "failed": false,
+     "rel": -0.00011456291562634325
+    },
+    {
+     "did": 50,
+     "name": "tic-tac-toe",
+     "n": 958,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C3k": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 54,
+     "name": "vehicle",
+     "n": 846,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2782377731528424,
+     "C3k": 0.26571040879247,
+     "failed": false,
+     "rel": 0.04502395278117349
+    },
+    {
+     "did": 458,
+     "name": "analcatdata_authorship",
+     "n": 841,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.00038910313251626366,
+     "C3k": 1.0053749024960413e-07,
+     "failed": false,
+     "rel": 0.9997416173712109
+    },
+    {
+     "did": 469,
+     "name": "analcatdata_dmft",
+     "n": 797,
+     "stratum": "S",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 1.7610642904651794,
+     "C3k": 1.7646410081058477,
+     "failed": false,
+     "rel": -0.002030997766540067
+    },
+    {
+     "did": 1049,
+     "name": "pc4",
+     "n": 1458,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9746755051006232,
+     "C3k": 0.9746755051006232,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1053,
+     "name": "jm1",
+     "n": 10885,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7890270562802164,
+     "C3k": 0.7888396859186062,
+     "failed": false,
+     "rel": -0.00023747013504650115
+    },
+    {
+     "did": 1063,
+     "name": "kc2",
+     "n": 522,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8170606372045222,
+     "C3k": 0.8361767728674204,
+     "failed": false,
+     "rel": 0.02339622641509436
+    },
+    {
+     "did": 1462,
+     "name": "banknote-authentication",
+     "n": 1372,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 1.0,
+     "C3k": 1.0,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 1487,
+     "name": "ozone-level-8hr",
+     "n": 2534,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9148084619782733,
+     "C3k": 0.9185486944920908,
+     "failed": false,
+     "rel": 0.004088541666666753
+    },
+    {
+     "did": 1590,
+     "name": "adult",
+     "n": 48842,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9266542333202631,
+     "C3k": 0.9268501217359876,
+     "failed": false,
+     "rel": 0.00021139321300309253
+    },
+    {
+     "did": 6332,
+     "name": "cylinder-bands",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8892965587044535,
+     "C3k": 0.9029605263157895,
+     "failed": false,
+     "rel": 0.015364916773367482
+    },
+    {
+     "did": 23381,
+     "name": "dresses-sales",
+     "n": 500,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.5712812960235641,
+     "C3k": 0.5611192930780561,
+     "failed": false,
+     "rel": -0.01778808971384371
+    },
+    {
+     "did": 40982,
+     "name": "steel-plates-fault",
+     "n": 1941,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.4574322176965036,
+     "C3k": 0.4251534797466036,
+     "failed": false,
+     "rel": 0.07056507325270263
+    },
+    {
+     "did": 40984,
+     "name": "segment",
+     "n": 2310,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.054174440715309476,
+     "C3k": 0.047593724242188336,
+     "failed": false,
+     "rel": 0.12147271639966292
+    },
+    {
+     "did": 40994,
+     "name": "climate-model-simulation-crashes",
+     "n": 540,
+     "stratum": "S",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9496951219512194,
+     "C3k": 0.956935975609756,
+     "failed": false,
+     "rel": 0.00762439807383624
+    },
+    {
+     "did": 44958,
+     "name": "auction_verification",
+     "n": 2043,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 320.4871186131468,
+     "C3k": 282.2573784557212,
+     "failed": false,
+     "rel": 0.11928635485525357
+    },
+    {
+     "did": 44962,
+     "name": "forest_fires",
+     "n": 517,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 7.835433526011556,
+     "C3k": 7.835433526011556,
+     "failed": false,
+     "rel": 0.0
+    },
+    {
+     "did": 44963,
+     "name": "physiochemical_protein",
+     "n": 45730,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 2.3010371928024216,
+     "C3k": 2.138325918764212,
+     "failed": false,
+     "rel": 0.0707121443091689
+    },
+    {
+     "did": 44965,
+     "name": "geographical_origin_of_music",
+     "n": 1059,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 11.22709326137739,
+     "C3k": 8.643832047978474,
+     "failed": false,
+     "rel": 0.23009172127265204
+    },
+    {
+     "did": 44966,
+     "name": "solar_flare",
+     "n": 1066,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.27808988764044945,
+     "C3k": 0.27830039188158584,
+     "failed": false,
+     "rel": -0.0007569647459045903
+    },
+    {
+     "did": 44970,
+     "name": "QSAR_fish_toxicity",
+     "n": 908,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.6075225952514589,
+     "C3k": 0.5943116626854525,
+     "failed": false,
+     "rel": 0.021745582253674435
+    },
+    {
+     "did": 44971,
+     "name": "white_wine",
+     "n": 4898,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.3668095529699939,
+     "C3k": 0.37783221065523576,
+     "failed": false,
+     "rel": -0.030050083472454
+    },
+    {
+     "did": 44975,
+     "name": "wave_energy",
+     "n": 72000,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 32216.59415531943,
+     "C3k": 32247.418359970303,
+     "failed": false,
+     "rel": -0.0009567803630099653
+    },
+    {
+     "did": 44976,
+     "name": "sarcos",
+     "n": 48933,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1.43795819030074,
+     "C3k": 1.4259085869952615,
+     "failed": false,
+     "rel": 0.008379661791806577
+    },
+    {
+     "did": 44987,
+     "name": "socmob",
+     "n": 1156,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.255956868761885,
+     "C3k": 4.021029444105267,
+     "failed": false,
+     "rel": 0.2349576785906013
+    },
+    {
+     "did": 44990,
+     "name": "brazilian_houses",
+     "n": 10692,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1633.8463597000043,
+     "C3k": 1554.2600061296841,
+     "failed": false,
+     "rel": 0.0487110388916454
+    },
+    {
+     "did": 44994,
+     "name": "cars",
+     "n": 804,
+     "stratum": "S",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 1508.68547972917,
+     "C3k": 1313.606199504174,
+     "failed": false,
+     "rel": 0.12930414115208136
+    },
+    {
+     "did": 45402,
+     "name": "space_ga",
+     "n": 3107,
+     "stratum": "M",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 0.07749302752648843,
+     "C3k": 0.0652630241361403,
+     "failed": false,
+     "rel": 0.15782069407686658
+    },
+    {
+     "did": 46911,
+     "name": "Bank_Customer_Churn",
+     "n": 10000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8748991121872477,
+     "C3k": 0.875429414587199,
+     "failed": false,
+     "rel": 0.0006061297726381004
+    },
+    {
+     "did": 46919,
+     "name": "credit_card_clients_default",
+     "n": 30000,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7804016832591709,
+     "C3k": 0.7806413063265134,
+     "failed": false,
+     "rel": 0.0003070509360535405
+    },
+    {
+     "did": 46924,
+     "name": "E-CommereShippingData",
+     "n": 10999,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7452386426423308,
+     "C3k": 0.7431901588726016,
+     "failed": false,
+     "rel": -0.0027487621447889027
+    },
+    {
+     "did": 46927,
+     "name": "Fitness_Club",
+     "n": 1500,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.823200241984271,
+     "C3k": 0.8229922867513612,
+     "failed": false,
+     "rel": -0.00025261804152119455
+    },
+    {
+     "did": 46928,
+     "name": "Food_Delivery_Time",
+     "n": 45451,
+     "stratum": "L",
+     "group": "regression",
+     "metric": "mae",
+     "C0": 5.800013200448816,
+     "C3k": 5.792849472746503,
+     "failed": false,
+     "rel": 0.0012351226548516373
+    },
+    {
+     "did": 46932,
+     "name": "heloc",
+     "n": 10459,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8056375538079197,
+     "C3k": 0.8051487504696864,
+     "failed": false,
+     "rel": -0.0006067285914403303
+    },
+    {
+     "did": 46935,
+     "name": "HR_Analytics_Job_Change_of_Data_Scientists",
+     "n": 19158,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.7982056061492275,
+     "C3k": 0.7993482876417968,
+     "failed": false,
+     "rel": 0.0014315628501807506
+    },
+    {
+     "did": 46947,
+     "name": "online_shoppers_intention",
+     "n": 12330,
+     "stratum": "L",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9335712190829993,
+     "C3k": 0.9341835847970368,
+     "failed": false,
+     "rel": 0.000655938938047962
+    },
+    {
+     "did": 46950,
+     "name": "polish_companies_bankruptcy",
+     "n": 5910,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.9794606774007313,
+     "C3k": 0.9785826544358202,
+     "failed": false,
+     "rel": -0.0008964351353453056
+    },
+    {
+     "did": 46955,
+     "name": "SDSS17",
+     "n": 78053,
+     "stratum": "L",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.07128477399499936,
+     "C3k": 0.06856540321585781,
+     "failed": false,
+     "rel": 0.038147989068918225
+    },
+    {
+     "did": 46956,
+     "name": "seismic-bumps",
+     "n": 2584,
+     "stratum": "M",
+     "group": "binary",
+     "metric": "roc_auc",
+     "C0": 0.8327775961643238,
+     "C3k": 0.8287021902582542,
+     "failed": false,
+     "rel": -0.004893750654244816
+    },
+    {
+     "did": 46963,
+     "name": "website_phishing",
+     "n": 1353,
+     "stratum": "M",
+     "group": "multiclass",
+     "metric": "log_loss",
+     "C0": 0.2065352476728745,
+     "C3k": 0.19930393903265006,
+     "failed": false,
+     "rel": 0.03501246746839996
+    }
+   ]
+  }
+ },
+ "c_star": "C0"
+}

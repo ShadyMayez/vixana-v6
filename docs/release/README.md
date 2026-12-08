@@ -1,0 +1,125 @@
+# Vixana 6.0
+
+Vixana trains machine-learning models on tables. The engines are frozen (`v6.0.0_freeze.json`):
+
+| Engine | Name | Runs on |
+|---|---|---|
+| `cpu` (default) | Vixana Core V5.7.1 | any computer |
+| `gpu` | Vixana G-final | NVIDIA GPU with the GPU environment (`~/.local/share/vixana/venvs/gpu`, `…/models`) |
+
+You can use Vixana in three ways, and all three sign in with a Google account
+(see [SETUP_GOOGLE_SIGNIN.md](SETUP_GOOGLE_SIGNIN.md)).
+
+The website has a Vixana account. `vixana login` signs in through the website, the way Claude Code does; see
+[ACCOUNTS.md](ACCOUNTS.md).
+
+## Desktop app (Linux, Windows)
+
+The Studio runs in its own window, and training runs on this computer.
+
+- **Install:** Linux `.AppImage`, `.deb` or `.rpm`; Windows `.msi` or `-setup.exe`. Installers come from the
+  `desktop` GitHub workflow, which runs on a `v*` tag or by hand.
+- **First start:** the app creates its Python environment and installs the engine. This takes a few minutes and
+  needs internet once. Later starts take seconds.
+- **Sign in:** **Sign in with Google** opens your browser, and you come back to the app signed in.
+- **Logs:** `~/.local/share/vixana/logs/desktop-backend.log` (Windows: `%LOCALAPPDATA%\Vixana\logs`).
+- **Development run (from a checkout):**
+
+  ```bash
+  cd vixana && npm run build && cd ../desktop && npm install && npx tauri dev
+  ```
+
+  Building on Linux needs the WebKitGTK dev packages. Without root, use the container:
+  `podman build -t vixana-desktop-build -f desktop/Containerfile.linux-build desktop`.
+
+## Command line (`vixana`)
+
+```bash
+ln -s "$PWD/bin/vixana" ~/.local/bin/vixana
+vixana login                 # Google in the browser (--device over SSH, --server URL for a Vixana server)
+vixana                       # interactive session: /fit, /predict, /models, /engine, /help …
+vixana fit train.csv -t churn --time 10m
+vixana predict train.vixana new.csv
+```
+
+- **Interactive session:** `vixana` with no command opens it, like Claude Code. Commands work with or without
+  the slash. Tab completes commands and file names, and history is kept.
+- **Sign-in:** release builds (`VIXANA_RELEASE=1`) ask you to sign in before training (`VIXANA_REQUIRE_LOGIN=0`
+  turns this off). A checkout asks only when `VIXANA_REQUIRE_LOGIN=1`.
+
+## Server (Docker)
+
+```bash
+cp deploy/server/.env.example deploy/server/.env      # Google web client, allowed accounts, public URL
+docker compose up -d --build                           # http://localhost:8765
+docker compose --profile https up -d --build           # with Caddy and automatic HTTPS
+```
+
+- **What runs:** one container (`deploy/server/Dockerfile`) holds the Studio and the API (`python -m backend.serve`).
+  Every API call needs a Google session (`VIXANA_AUTH_MODE=google`).
+- **Data:** users, sessions, jobs and models live in the `vixana-data` volume.
+- **TabICL weights:** copy them to `/data/models/tabicl/` in that volume.
+- **Health check:** `GET /healthz`.
+- **CLI:** `vixana login --server https://…` signs the CLI in to the server, then `vixana jobs` lists the server's jobs.
+
+## Notebooks
+
+The Studio's notebooks are a convenience for exploring data and models next to experiments; no accuracy or
+benchmark claim depends on them. Each notebook runs its own Python kernel on the machine running the backend (at most
+4 at once; `VIXANA_MAX_KERNELS`), with the signed-in user's rights there. Only the Studio's own pages may open a
+kernel connection. Rich cell output (HTML, SVG) is sanitised and shown in a sandboxed frame with no access to the
+Studio's session. Not yet available: code completion, object inspection, a variable viewer and interactive widgets.
+
+## 6.1.1 (2026-11-16)
+
+- **Notebooks run.** 6.1.0's installed app lacked the WebSocket library, so a notebook never connected to Python and
+  no cell could run.
+- **The results notebook reproduces the scores.**
+  - Every experiment saves its out-of-fold predictions (`oof_predictions.csv`).
+  - The notebook loads the trained model from its own folder and predicts with it.
+  - It recomputes the reported out-of-fold and test scores with scikit-learn, ending with a check that they match.
+  - It no longer retrains or points at a developer's folders.
+- **A redesigned notebook editor in the Jupyter way**:
+  - `In` / `Out` prompts;
+  - a Jupyter toolbar with a cell-type switch;
+  - a Python 3 status circle;
+  - muted syntax colours;
+  - tinted errors.
+- **Your experiments are kept in your Vixana folder** (`~/.local/share/vixana/studio`; `%LOCALAPPDATA%\Vixana\studio`;
+  the Docker server's `/data` volume), not inside the program folder, which may be read-only and is replaced on
+  updates.
+- **Fixes**:
+  - after an update the Studio could show its old page;
+  - after a restart a finished experiment's log, target, dataset, budget and duration were blank;
+  - consistent page names (Experiments, Predictions).
+
+## 6.1.0 (2026-11-15)
+
+- **Vixana account**: sign in on the website. `vixana login` links the terminal to that account through the website
+  ([ACCOUNTS.md](ACCOUNTS.md)).
+- **Desktop app, fixes**:
+  - Sign in with Google works (6.0.0 refused it: "Command google_sign_in not allowed by ACL").
+  - The Linux AppImage starts its Python (6.0.0 failed on first start because its launcher sets `PYTHONHOME`).
+  - Your Google profile picture shows.
+  - The account row is no longer cut off.
+- **Desktop app, new**:
+  - Its own slim title bar: move, minimize, maximize, close.
+  - A rounded app icon.
+  - Content centred when the window is large.
+  - A **Docs** page explaining how to use Vixana and how a run works.
+- **Unchanged**: the engines (frozen, `v6.0.0_freeze.json`).
+
+## 6.0.1 (command line only, 2026-11-15)
+
+- `vixana login` signs in through the website and links the terminal to your Vixana account, the way Claude Code does.
+  See [ACCOUNTS.md](ACCOUNTS.md).
+- `vixana login --google` keeps the direct Google sign-in.
+- `whoami` shows the Vixana account and renews its token once a day; `logout` also ends the session on the server.
+- The desktop app and the engines are unchanged. Release v6.0.1 carries the same 6.0.0 installers.
+
+## Not in 6.0
+
+- The CLI cannot send training jobs to a server yet; `fit` runs locally. Use the Studio on the server instead.
+- Installers are not code-signed. Windows SmartScreen and some Linux desktops will warn.
+- The Windows installer is checked on Windows by CI (install, first start, the command-line installer), not by hand; the Linux bundles were built and the app was started and checked on Fedora.
+- The desktop app's GPU engine uses the GPU environment if it is installed; the app does not install it.
