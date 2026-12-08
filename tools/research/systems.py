@@ -1285,6 +1285,8 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "h2o": run_h2o,
     "lightautoml": run_lightautoml,
     "mljar": run_mljar,
+    # v2_fair_v1 (paper review R15): Kumo-Tabular alone, as the GPU lane runs it
+    "kumo_only": lambda b: __import__("tools.research.fm_only", fromlist=["run_kumo_only"]).run_kumo_only(b),
 }
 
 

@@ -1,0 +1,44 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Earlier registered evaluation (Appendix~\ref{app:v2}; three outer folds, $T=1.2B$): mean score over the three folds of every table, for the eight systems at 300\,s (best per row in bold). AUC is higher-is-better; log loss (LL) and MAE are lower-is-better. $\dagger$: includes folds where the run failed and the other system's score worsened by 10\% was imputed (the earlier rule). --: no score (\gfinal{} on 46026 hit the memory cap).}
+\label{tab:pertask}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Task (OpenML id) & S & Metric & G-final & V5.7.1 & AG best & AG ext. & FLAML & H2O & LAMA & MLJAR \\
+\midrule
+calendarDOW (40663) & S & LL$\downarrow$ & 0.8258 & 0.8299 & 0.9107 & \textbf{0.8165} & 0.8737 & 0.9055 & 0.9405 & 0.9055 \\
+grub-damage (1026) & S & AUC$\uparrow$ & 0.7952 & 0.7937 & \textbf{0.8286} & 0.8159 & 0.8159 & 0.7381 & 0.7952 & 0.7889 \\
+lowbwt (203) & S & MAE$\downarrow$ & 368.7 & 370.2 & 373.2 & 375.9 & 365.9 & \textbf{333.7} & 365 & 363.1 \\
+lsvt (1484) & S & AUC$\uparrow$ & \textbf{0.9345} & 0.9153 & 0.8994 & 0.8853 & 0.8858 & 0.8561 & 0.8679 & 0.9267 \\
+penguins (42585) & S & LL$\downarrow$ & \textbf{0.02916} & 0.03425 & 0.03346 & 0.03472 & 0.05257 & 0.07419 & 0.04089 & 0.1856 \\
+RAM\_price (40601) & S & MAE$\downarrow$ & 1.99e5 & 1.99e5 & 3.28e5 & 1.99e5 & 3.29e6 & 9.92e5 & \textbf{4.53e4} & 4.79e5 \\
+sa-heart (1498) & S & AUC$\uparrow$ & 0.7822 & 0.7828 & 0.7778 & 0.7811 & 0.7781 & \textbf{0.7855} & 0.7609 & 0.7696 \\
+teachingAssistant (1115) & S & LL$\downarrow$ & 0.154 & 0.1192 & 0.2961 & \textbf{0.1183} & 0.4441 & 0.2027 & 0.5818 & 0.3196 \\
+veteran (497) & S & MAE$\downarrow$ & 74.63 & \textbf{73.85} & 79.64 & 90.24 & 94.3 & 98.51 & 82.86 & 80.47 \\
+zoo (965) & S & AUC$\uparrow$ & \textbf{1} & \textbf{1} & \textbf{1} & \textbf{1} & \textbf{1} & \textbf{1} & 0.9529 & \textbf{1} \\
+1000-Cameras-Dataset (43714) & M & MAE$\downarrow$ & 168.4 & 250.5 & 238.6 & 231.3 & 236.3 & 250.2 & 289.1 & \textbf{156.1} \\
+employee\_salaries (42125) & M & MAE$\downarrow$ & \textbf{1437} & 1789$^\dagger$ & 1645 & 1800 & 2070 & 4558 & 2466 & 1899 \\
+Indian\_pines (41972) & M & LL$\downarrow$ & \textbf{0.05378} & 0.1229 & 0.1132 & 0.1886 & 0.1782 & 0.1404 & 0.1828 & 0.1656 \\
+mauna-loa-atmospheric-co2 (41187) & M & MAE$\downarrow$ & \textbf{0.2654} & 0.2938 & 0.2864 & 0.3017 & 0.309 & 0.3156 & 0.3139 & 0.2849 \\
+munich-rent-index-1999 (46772) & M & MAE$\downarrow$ & \textbf{0.3087} & 1.376 & 2.357 & 0.5183 & 3.81 & 4.637 & 4.623 & 1.503 \\
+NovAsia\_Property\_Listi\ldots (48184) & M & AUC$\uparrow$ & 0.8426 & \textbf{0.8427} & 0.837 & 0.8425 & 0.8394 & 0.8364 & 0.8409 & 0.8346 \\
+Skin\_Cancer\_PAD-UFES-20 (46630) & M & AUC$\uparrow$ & \textbf{1} & 0.9994 & 0.9985 & 0.9995 & 0.9994 & 0.9988 & 0.9977 & 0.9982 \\
+treasury (42367) & M & MAE$\downarrow$ & \textbf{0.07418} & 0.08988 & 0.09847 & 0.07813 & 0.09044 & 0.1035 & 0.1175 & 0.09271 \\
+vancouver\_employee (42090) & M & MAE$\downarrow$ & 0.08961 & 0.09382 & 0.08752 & \textbf{0.08599} & 0.3918 & 0.1179 & 0.1271 & 0.09152 \\
+Violent\_Crime\_by\_Coun\ldots (46723) & M & MAE$\downarrow$ & \textbf{12.62} & 92.39 & 122.8 & 14.92 & 103.8 & 130.5 & 23.2 & 134 \\
+BNG(echoMonths) (1199) & L & MAE$\downarrow$ & \textbf{8.095} & 8.216 & 8.211 & 8.904 & 8.605 & 8.593 & 8.285 & 8.212 \\
+Code\_Smells\_Blob (43078) & L & MAE$\downarrow$ & \textbf{0.1054} & \textbf{0.1054} & 0.1418 & 0.149 & 0.142 & 0.1451 & 0.1077 & 0.1443 \\
+Job\_Profitability (44311) & L & MAE$\downarrow$ & 0.2281 & 0.3848 & \textbf{0.1728} & 0.2986 & 0.1773 & 0.4532 & 0.3625 & 0.2109 \\
+kegg\_metabolic\_directed (46288) & L & MAE$\downarrow$ & 0.007617 & 0.007414 & 0.008076 & 0.008379$^\dagger$ & \textbf{0.007179} & 0.008851 & 0.011 & 0.008096 \\
+medicaid-dental-paid-by-\ldots (47287) & L & MAE$\downarrow$ & \textbf{6.413} & 6.909 & 6.556 & 7.054$^\dagger$ & 7.083 & 6.89 & 8.33 & 7.198 \\
+NASA\_PHM2008 (42821) & L & MAE$\downarrow$ & \textbf{29.58} & 29.78 & 29.63 & 32.53$^\dagger$ & 30.15 & 29.97 & 29.62 & 29.71 \\
+padding-attack-dataset-O\ldots (45913) & L & LL$\downarrow$ & \textbf{2.398} & \textbf{2.398} & 2.398 & 2.638$^\dagger$ & 2.398 & 2.398 & 2.398 & 2.399 \\
+Run\_or\_walk\_information (40922) & L & AUC$\uparrow$ & \textbf{0.9996} & 0.9996 & 0.9996 & 0.9993 & 0.9995 & 0.9995 & 0.9995 & 0.9995 \\
+Stylized\_Meta\_Album\_A\ldots (46026) & L & LL$\downarrow$ & -- & \textbf{1.95e-14} & 2.56e-6 & 2.14e-14$^\dagger$ & \textbf{1.95e-14} & 4.22e-4 & 0.02879 & 6.01e-4 \\
+Traffic\_violations (42345) & L & LL$\downarrow$ & 0.4003 & \textbf{0.4001} & 0.4014 & 0.4025 & 0.4315 & 0.4084 & 0.4153 & 0.4023 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

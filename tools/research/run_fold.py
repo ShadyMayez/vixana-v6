@@ -51,7 +51,8 @@ INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" 
                 "vixana_next_g": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",  # compressed cycle
                 "vixana_stack_g2": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",  # stacking cycle
                 "vixana_g1_3": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python",
-                "autogluon163gpu": REPO / "artifacts" / "venvs" / "autogluon163gpu" / "bin" / "python"}
+                "autogluon163gpu": REPO / "artifacts" / "venvs" / "autogluon163gpu" / "bin" / "python",
+                "kumo_only": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python"}  # v2_fair_v1
 # H2O talks to its own JVM over loopback: root-mapped namespace so lo can be brought up (still no outside network).
 NEEDS_LOOPBACK = {"h2o"}
 CREDIT_G_SEED_RULE = "vixana-b0/credit-g-slot-seed/1"

@@ -1,0 +1,577 @@
+[
+ {
+  "did": 965,
+  "name": "zoo",
+  "stratum": "S",
+  "group": "binary",
+  "n": 101,
+  "rho_rowpos_target": 0.137,
+  "flags": []
+ },
+ {
+  "did": 1498,
+  "name": "sa-heart",
+  "stratum": "S",
+  "group": "binary",
+  "n": 462,
+  "rho_rowpos_target": 0.064,
+  "flags": []
+ },
+ {
+  "did": 1484,
+  "name": "lsvt",
+  "stratum": "S",
+  "group": "binary",
+  "n": 126,
+  "rho_rowpos_target": 0.019,
+  "flags": [
+   {
+    "col": "V26",
+    "unique_frac": 0.008,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "V27",
+    "unique_frac": 0.008,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "V28",
+    "unique_frac": 0.008,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 1026,
+  "name": "grub-damage",
+  "stratum": "S",
+  "group": "binary",
+  "n": 155,
+  "rho_rowpos_target": 0.119,
+  "flags": []
+ },
+ {
+  "did": 42585,
+  "name": "penguins",
+  "stratum": "S",
+  "group": "multiclass",
+  "n": 344,
+  "rho_rowpos_target": 0.927,
+  "flags": []
+ },
+ {
+  "did": 40663,
+  "name": "calendarDOW",
+  "stratum": "S",
+  "group": "multiclass",
+  "n": 399,
+  "rho_rowpos_target": 0.144,
+  "flags": []
+ },
+ {
+  "did": 1115,
+  "name": "teachingAssistant",
+  "stratum": "S",
+  "group": "multiclass",
+  "n": 151,
+  "rho_rowpos_target": 0.331,
+  "flags": [
+   {
+    "col": "ID",
+    "unique_frac": 1.0,
+    "monotonic": true,
+    "name_hint": true,
+    "rho_target": 0.331
+   }
+  ]
+ },
+ {
+  "did": 497,
+  "name": "veteran",
+  "stratum": "S",
+  "group": "regression",
+  "n": 137,
+  "rho_rowpos_target": -0.058,
+  "flags": []
+ },
+ {
+  "did": 40601,
+  "name": "RAM_price",
+  "stratum": "S",
+  "group": "regression",
+  "n": 333,
+  "rho_rowpos_target": -0.99,
+  "flags": [
+   {
+    "col": "row_id",
+    "unique_frac": 1.0,
+    "monotonic": true,
+    "name_hint": true,
+    "rho_target": -0.99
+   },
+   {
+    "col": "date",
+    "unique_frac": 0.994,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": -0.99
+   }
+  ]
+ },
+ {
+  "did": 203,
+  "name": "lowbwt",
+  "stratum": "S",
+  "group": "regression",
+  "n": 189,
+  "rho_rowpos_target": -0.288,
+  "flags": []
+ },
+ {
+  "did": 46630,
+  "name": "Skin_Cancer_PAD-UFES-20",
+  "stratum": "M",
+  "group": "binary",
+  "n": 2298,
+  "rho_rowpos_target": 0.023,
+  "flags": [
+   {
+    "col": "lesion_id",
+    "unique_frac": 0.714,
+    "monotonic": false,
+    "name_hint": true,
+    "rho_target": -0.422
+   }
+  ]
+ },
+ {
+  "did": 48184,
+  "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+  "stratum": "M",
+  "group": "binary",
+  "n": 4800,
+  "rho_rowpos_target": 0.0,
+  "flags": [
+   {
+    "col": "bedrooms_equal",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 41972,
+  "name": "Indian_pines",
+  "stratum": "M",
+  "group": "multiclass",
+  "n": 9144,
+  "rho_rowpos_target": 0.943,
+  "flags": []
+ },
+ {
+  "did": 42125,
+  "name": "employee_salaries",
+  "stratum": "M",
+  "group": "regression",
+  "n": 9228,
+  "rho_rowpos_target": 0.003,
+  "flags": []
+ },
+ {
+  "did": 42090,
+  "name": "vancouver_employee",
+  "stratum": "M",
+  "group": "regression",
+  "n": 2653,
+  "rho_rowpos_target": 0.006,
+  "flags": []
+ },
+ {
+  "did": 41187,
+  "name": "mauna-loa-atmospheric-co2",
+  "stratum": "M",
+  "group": "regression",
+  "n": 2225,
+  "rho_rowpos_target": 0.991,
+  "flags": [
+   {
+    "col": "year",
+    "unique_frac": 0.02,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": 0.993
+   },
+   {
+    "col": "flag",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 40922,
+  "name": "Run_or_walk_information",
+  "stratum": "L",
+  "group": "binary",
+  "n": 88588,
+  "rho_rowpos_target": 0.111,
+  "flags": []
+ },
+ {
+  "did": 46026,
+  "name": "Stylized_Meta_Album_APL_STY_Mini",
+  "stratum": "L",
+  "group": "multiclass",
+  "n": 16000,
+  "rho_rowpos_target": 0.999,
+  "flags": []
+ },
+ {
+  "did": 42345,
+  "name": "Traffic_violations",
+  "stratum": "L",
+  "group": "multiclass",
+  "n": 70340,
+  "rho_rowpos_target": 0.886,
+  "flags": []
+ },
+ {
+  "did": 45913,
+  "name": "padding-attack-dataset-OpenSSL-1.1.1k-2021-07-23",
+  "stratum": "L",
+  "group": "multiclass",
+  "n": 49977,
+  "rho_rowpos_target": 0.003,
+  "flags": [
+   {
+    "col": "DISC0:tcp.srcport",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.port",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.stream",
+    "unique_frac": 1.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": 0.003
+   },
+   {
+    "col": "DISC0:tcp.len",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.hdr_len",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.res",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.ns",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.cwr",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.ecn",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.urg",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.ack",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.push",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.reset",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.syn",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.flags.fin",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.window_size_value",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.window_size",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.window_size_scalefactor",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.checksum.status",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.urgent_pointer",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.options.nop",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.option_kind",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:tcp.option_len",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "DISC0:order",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 43078,
+  "name": "Code_Smells_Blob",
+  "stratum": "L",
+  "group": "regression",
+  "n": 83943,
+  "rho_rowpos_target": 0.046,
+  "flags": []
+ },
+ {
+  "did": 46288,
+  "name": "kegg_metabolic_directed",
+  "stratum": "L",
+  "group": "regression",
+  "n": 53413,
+  "rho_rowpos_target": -0.013,
+  "flags": [
+   {
+    "col": "10",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "15",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 47287,
+  "name": "medicaid-dental-paid-by-state-2018-2024",
+  "stratum": "L",
+  "group": "regression",
+  "n": 20487,
+  "rho_rowpos_target": 0.595,
+  "flags": []
+ },
+ {
+  "did": 42367,
+  "name": "treasury",
+  "stratum": "M",
+  "group": "regression",
+  "n": 1049,
+  "rho_rowpos_target": 0.012,
+  "flags": []
+ },
+ {
+  "did": 46723,
+  "name": "Violent_Crime_by_County_1975_to_2016",
+  "stratum": "M",
+  "group": "regression",
+  "n": 1008,
+  "rho_rowpos_target": -0.19,
+  "flags": [
+   {
+    "col": "POPULATION",
+    "unique_frac": 0.993,
+    "monotonic": false,
+    "name_hint": false,
+    "rho_target": 0.944
+   }
+  ]
+ },
+ {
+  "did": 43714,
+  "name": "1000-Cameras-Dataset",
+  "stratum": "M",
+  "group": "regression",
+  "n": 1038,
+  "rho_rowpos_target": 0.094,
+  "flags": []
+ },
+ {
+  "did": 46772,
+  "name": "munich-rent-index-1999",
+  "stratum": "M",
+  "group": "regression",
+  "n": 3082,
+  "rho_rowpos_target": -0.053,
+  "flags": []
+ },
+ {
+  "did": 42821,
+  "name": "NASA_PHM2008",
+  "stratum": "L",
+  "group": "regression",
+  "n": 45918,
+  "rho_rowpos_target": -0.006,
+  "flags": [
+   {
+    "col": "sensor_1",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "sensor_5",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "sensor_18",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   },
+   {
+    "col": "sensor_19",
+    "unique_frac": 0.0,
+    "monotonic": true,
+    "name_hint": false,
+    "rho_target": null
+   }
+  ]
+ },
+ {
+  "did": 44311,
+  "name": "Job_Profitability",
+  "stratum": "L",
+  "group": "regression",
+  "n": 14480,
+  "rho_rowpos_target": -0.056,
+  "flags": []
+ },
+ {
+  "did": 1199,
+  "name": "BNG(echoMonths)",
+  "stratum": "L",
+  "group": "regression",
+  "n": 17496,
+  "rho_rowpos_target": -0.025,
+  "flags": [
+   {
+    "col": "wall_index",
+    "unique_frac": 0.728,
+    "monotonic": false,
+    "name_hint": true,
+    "rho_target": -0.14
+   }
+  ]
+ }
+]
