@@ -1345,6 +1345,9 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     **{s_: (lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("best_cpu", b))
        for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la", "vixana_stack_cpu2", "vixana_fill_cpu")},
     "vixana_stack_g2": lambda b: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle("best_gpu", b),
+    # V6.0 (vixana_core_v6_0_spec.md §6): the engine's V6 arms; a cell's plan comes from its options block
+    **{k_: (lambda b, k_=k_: __import__("backend.vixana_engine.compat", fromlist=["run_bundle"]).run_bundle(k_, b))
+       for k_ in ("v6_0_cpu_on", "v6_0_cpu_off", "v6_0_gpu_on", "v6_0_gpu_off", "v6_0_gpu_prior")},
     "tuned_rf": run_tuned_rf,
     "flaml": run_flaml,
     "autogluon": run_autogluon,

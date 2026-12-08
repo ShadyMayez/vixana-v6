@@ -130,7 +130,10 @@ def choose_p1a(task: str, route_opts: Mapping[str, Any], gpu_opts: Mapping[str, 
     """P1a (compat, G line, after ``_lane_guard``): lane mode and context."""
     plan = frozen_plan(task, route_opts, gpu_opts, shape, lane=True)
     if override:
-        return _override(plan, {k: v for k, v in override.items() if k in ("lane_mode", "lane_context_rows")})
+        keys = {k: v for k, v in override.items() if k in ("lane_mode", "lane_context_rows")}
+        if keys.get("lane_context_rows") == "half":  # D0 grid: half of the resolved context (spec §1 "half")
+            keys["lane_context_rows"] = max(1, (plan.lane_context_rows or 0) // 2) if plan.lane_context_rows else None
+        return _override(plan, keys)
     _check_mode(mode)
     return plan
 
