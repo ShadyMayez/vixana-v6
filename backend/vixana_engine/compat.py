@@ -19,10 +19,11 @@ from __future__ import annotations
 
 import copy
 import time
+from pathlib import Path
 from dataclasses import asdict
 from typing import Any, Callable
 
-from .config import GPU_FIELDS, ClassificationConfig, RegressionConfig, normalise_task_type
+from .config import GPU_FIELDS, V6_FIELDS, ClassificationConfig, RegressionConfig, normalise_task_type
 from .core.classification import run_classification
 from .core.common import CORE_V5_5_1_IDENTITY, CORE_V5_7_IDENTITY
 from .core.regression import run_regression
@@ -57,6 +58,17 @@ def run_prepared(bundle: dict[str, Any], *, routes_key: str, lane: bool) -> dict
     fit_state = bundle.get(FIT_STATE_KEY)
     routes = bundle.get(routes_key, {})
     regression = bundle["task_type"] == "REGRESSION"
+    route_opts = routes.get("regression" if regression else "classification", {})
+    receipt = None
+    if route_opts.get("receipts"):  # V6 (spec §5.1): one receipt per run, written next to the cell's scratch files
+        from .receipts import Receipt
+        scratch = bundle.get("scratch_dir")
+        receipt = Receipt(Path(scratch) / "v6_receipt.json" if scratch else None,
+                          engine_version="g6.0" if lane else "v6.0", cap_mb=int(route_opts.get("cap_mb") or 0),
+                          budget_s=bundle.get("framework_budget_seconds"))
+        receipt.phase("prep")
+        if fit_state is not None:
+            fit_state["receipt"] = receipt
     start = time.perf_counter()
     options = {**routes.get("prep", {}), **(routes.get("prep_regression", {}) if regression else {})}
     prep = PrepV56(bundle["task_type"], tuple(bundle["class_order"]), bundle["seed"], **options)
@@ -73,8 +85,8 @@ def run_prepared(bundle: dict[str, Any], *, routes_key: str, lane: bool) -> dict
                                  **(routes.get("gpu", {}) if lane else {})})
     if not lane and any(key in opts for key in GPU_FIELDS):
         raise TypeError(f"GPU lane options in a lane-off run: {[key for key in GPU_FIELDS if key in opts]}")
-    for key in ("gpu_members", "learners"):  # JSON lists -> the config's tuples
-        if key in opts:
+    for key in ("gpu_members", "learners", "lane_watchdog_coef", "member_plan"):  # JSON lists -> tuples
+        if opts.get(key) is not None:
             opts[key] = tuple(opts[key])
     core_state = {} if fit_state is not None else None
     result = run_core(
@@ -82,8 +94,18 @@ def run_prepared(bundle: dict[str, Any], *, routes_key: str, lane: bool) -> dict
         class_order=bundle["class_order"], positive_class=bundle.get("positive_class"), seed=bundle["seed"],
         threads=bundle["threads"], train_features=train, train_targets=bundle["train_targets"],
         train_row_ids=bundle["train_row_ids"], eval_features=evals, eval_row_ids=bundle["eval_row_ids"],
-        fit_state=core_state)
+        fit_state=core_state, receipt=receipt)
+    if receipt is not None:
+        receipt.members(result.candidates, {}, [c.learner for c in result.candidates if c.learner.startswith("gpu")])
+        receipt.finish(result.ensemble_selection_score)
     out = asdict(result)
+    if receipt is not None:
+        out["v6_receipt"] = receipt.data
+    # V6 (spec §6): a V6 field still at its default is left out of the config record, so the frozen arms'
+    # records are unchanged.
+    defaults = asdict(Config())
+    out["config"] = {key: value for key, value in out["config"].items()
+                     if not (key in V6_FIELDS and value == defaults.get(key))}
     if not lane:  # the frozen CPU arm ran CoreV551Config / CoreV57Config: no lane fields, its own identity
         out["core_identity"] = CORE_V5_7_IDENTITY if regression else CORE_V5_5_1_IDENTITY
         out["config"] = {key: value for key, value in out["config"].items() if key not in GPU_FIELDS}
@@ -112,11 +134,9 @@ def run_best_cpu(bundle: dict[str, Any]) -> dict[str, Any]:
     return small_data_guard(bundle, "core_v5_7", _run_cpu, "v5_7_1")
 
 
-def run_best_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
-    """``systems.run_vixana_g1_2`` with ``nn_fix`` false: ``small_tabicl_rows`` (TabICLv2 joins Kumo in the lane
-    below that many training rows), the lane guard, then the small-data guard around the lane-on run."""
-    if bundle.get("nn_fix"):
-        raise NotImplementedError("nn_fix (V5.7.2 scaled-batch MLP / TabM routes) is not part of the engine")
+def _gpu_routes(bundle: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """``best_gpu``'s lane rules, shared by ``run_best_gpu`` and the V6 G arms: ``small_tabicl_rows`` (TabICLv2 joins
+    Kumo in the lane below that many training rows), then the lane guard. The order is the frozen arm's."""
     routes = dict(bundle.get("core_g1", {}))
     gpu, tags = dict(routes.get("gpu", {})), []
     if len(bundle["train_targets"]) < bundle.get("small_tabicl_rows", 0):
@@ -125,8 +145,66 @@ def run_best_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
     gpu, guard = _lane_guard(bundle, gpu)
     tags += [guard] if guard else []
     routes["gpu"] = gpu
+    return routes, tags
+
+
+def run_best_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
+    """``systems.run_vixana_g1_2`` with ``nn_fix`` false: ``_gpu_routes``, then the small-data guard around the
+    lane-on run."""
+    if bundle.get("nn_fix"):
+        raise NotImplementedError("nn_fix (V5.7.2 scaled-batch MLP / TabM routes) is not part of the engine")
+    routes, tags = _gpu_routes(bundle)
     out = small_data_guard({**bundle, "core_g1": routes}, "core_g1", _run_gpu, "g1_1")
     out["route"] = f"g1_2({','.join(tags)}):" + out["route"]
+    return out
+
+
+def _v6_cap(bundle: dict[str, Any], routes: dict[str, Any]) -> dict[str, Any]:
+    """The harness's ``memory_cap_mb`` becomes the route blocks' ``cap_mb`` (the memory cap the policy plans for)."""
+    cap = int(bundle.get("memory_cap_mb") or bundle.get("cap_mb") or 0)
+    routes = dict(routes)
+    for route in ("classification", "regression"):
+        routes[route] = {**routes.get(route, {}), "cap_mb": cap}
+    return routes
+
+
+def run_v6_cpu(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Core V6.0 (spec §1): ``best_cpu`` at T = B with the plan layer (P1b, P2 in the cores; no lane fields)."""
+    out = run_best_cpu({**bundle, "core_v5_7": _v6_cap(bundle, bundle.get("core_v5_7", {}))})
+    out["route"] = "v6_0:" + out["route"]
+    return out
+
+
+def run_v6_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
+    """G6.0 (spec §1, §3.1): ``_gpu_routes``, then P1a (lane mode and context) written into the option blocks, then
+    the small-data guard around the lane-on run. With the policy off and no ``plan_override`` the plan equals the
+    frozen one and the option blocks are unchanged."""
+    from .policy.plan import apply_p1a, choose_p1a, frozen_plan, shape_from_bundle
+    routes, tags = _gpu_routes({**bundle, "core_g1": _v6_cap(bundle, bundle.get("core_g1", {}))})
+    task = bundle["task_type"]
+    key = "regression" if task == "REGRESSION" else "classification"
+    route_opts, gpu_opts = routes.get(key, {}), routes.get("gpu", {})
+    shape = shape_from_bundle(bundle)
+    # V6 fixed lane-off rule (spec §4), in every G arm and before P1a: when the predicted lane baseline leaves no
+    # room under the cap. Needs the watchdog coefficients from D0 (None until then: the rule never fires).
+    from .lanes.gpu import lane_off_rule
+    from .policy.plan import nvml_context_default
+    ctx = int(gpu_opts.get("gpu_context_rows") or 0) or nvml_context_default(shape.vram_gib)
+    cells = min(shape.rows, ctx) * min(shape.cols, int(gpu_opts.get("gpu_max_features", 300)))
+    if gpu_opts.get("gpu_members") and lane_off_rule(gpu_opts.get("lane_watchdog_coef"), cells,
+                                                     int(route_opts.get("cap_mb", 0))):
+        gpu_opts = {**gpu_opts, "gpu_members": []}
+        tags.append("lane_off_rule")
+    frozen = frozen_plan(task, route_opts, gpu_opts, shape, lane=True)
+    plan = choose_p1a(task, route_opts, gpu_opts, shape, int(route_opts.get("cap_mb", 0)),
+                      bundle.get("framework_budget_seconds"), route_opts.get("policy_mode", "off"),
+                      override=route_opts.get("plan_override"))
+    gpu_opts, route_opts = apply_p1a(gpu_opts, route_opts, plan, frozen)
+    if plan != frozen:
+        tags.append(f"plan:{plan.lane_mode}:{plan.lane_context_rows}")
+    routes = {**routes, "gpu": gpu_opts, key: route_opts}
+    out = small_data_guard({**bundle, "core_g1": routes}, "core_g1", _run_gpu, "g1_1")
+    out["route"] = f"g6_0({','.join(tags)}):" + out["route"]
     return out
 
 
@@ -193,7 +271,11 @@ ARMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {"best_gpu": run_b
                                                          # stacking cycle round 1 (presets.STACK_ARMS): the frozen CPU
                                                          # arm's runner with the arm's lever options
                                                          "stack_r_cpu": run_best_cpu, "stack_l_cpu": run_best_cpu,
-                                                         "stack_la_cpu": run_best_cpu}
+                                                         "stack_la_cpu": run_best_cpu,
+                                                         # V6.0 (docs/research/vixana_core_v6_0_spec.md)
+                                                         "v6_0_cpu_on": run_v6_cpu, "v6_0_cpu_off": run_v6_cpu,
+                                                         "v6_0_gpu_on": run_v6_gpu, "v6_0_gpu_off": run_v6_gpu,
+                                                         "v6_0_gpu_prior": run_v6_gpu}
 
 
 def run_bundle(preset: str, bundle: dict[str, Any]) -> dict[str, Any]:

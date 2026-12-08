@@ -213,3 +213,30 @@ def _stack(frozen: str, key: str, levers: dict[str, Any]) -> dict[str, Any]:
 
 for _name, _levers in STACK_ARMS.items():
     PRESETS[_name] = _stack("best_cpu", "core_v5_7", _levers)
+
+
+# V6.0 (docs/research/vixana_core_v6_0_spec.md §6): the frozen arms at T = B (soft_budget_factor 1.0, the v2_fair_v1
+# "@tb" definition) plus the V6 switches. "_off" runs the frozen plan; "_on" the learned policy; "_prior" the
+# analytic prior only (H5). Receipts on in every V6 arm; lane backstops on in every G arm (watchdog coefficients
+# are set from D0; None = watchdog off).
+V6_ARMS: dict[str, tuple[str, str, str]] = {  # name -> (frozen preset, route key, policy mode)
+    "v6_0_cpu_on": ("best_cpu", "core_v5_7", "learned"),
+    "v6_0_cpu_off": ("best_cpu", "core_v5_7", "off"),
+    "v6_0_gpu_on": ("best_gpu", "core_g1", "learned"),
+    "v6_0_gpu_off": ("best_gpu", "core_g1", "off"),
+    "v6_0_gpu_prior": ("best_gpu", "core_g1", "prior"),
+}
+
+
+def _v6(frozen: str, key: str, mode: str) -> dict[str, Any]:
+    import copy
+    out = copy.deepcopy(PRESETS[frozen])
+    for route in ("classification", "regression"):
+        out[key][route] = {**out[key][route], "soft_budget_factor": 1.0, "receipts": True, "policy_mode": mode}
+    if "gpu" in out[key]:
+        out[key]["gpu"] = {**out[key]["gpu"], "lane_status": True, "lane_watchdog_coef": None}
+    return out
+
+
+for _name, (_frozen, _key, _mode) in V6_ARMS.items():
+    PRESETS[_name] = _v6(_frozen, _key, _mode)
