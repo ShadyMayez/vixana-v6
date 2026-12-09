@@ -27,7 +27,7 @@ import numpy as np
 
 from tools.research import final_eval as fe
 
-LABEL, SMOKE_LABEL = "v6_0_d0", "v6_0_d0_smoke"
+LABEL, SMOKE_LABEL = "v6_0_d0", "v6_0_d0_smoke2"  # smoke2: after the receipt fixes (§7 items 2-3)
 DOCS = fe.REPO / "docs" / "research"
 OPTIONS_FILE = DOCS / "v6_0_d0_options.json"
 CODE_RECORD = DOCS / "v6_0_d0_code.json"
@@ -129,7 +129,9 @@ def specs() -> list[dict]:
     # 2. pressure runs: policy off (ref) and the cheapest plan per line, caps 3-6 GiB; folds 0-2 on the large and
     #    wide tables, fold 0 on 10 S/M tables (chosen by sha256(did), no hand choice)
     big = [t for t in ts if t["n"] >= 20000 or t["p"] >= 200]
-    small = sorted((t for t in ts if t not in big), key=lambda t: hashlib.sha256(str(t["did"]).encode()).hexdigest())[:10]
+    # reviewer (registration §7, item 1): the S/M tables are drawn from n < 10,000, not large or wide
+    small = sorted((t for t in ts if t not in big and t["n"] < 10000),
+                   key=lambda t: hashlib.sha256(str(t["did"]).encode()).hexdigest())[:10]
     for cap in PRESSURE_CAPS_MB:
         for line in ("cpu", "gpu"):
             for t, folds in [(t, (0, 1, 2)) for t in big] + [(t, (0,)) for t in small]:
@@ -230,7 +232,7 @@ def main() -> int:
         t = min(tables(), key=lambda t: t["n"])
         fe.GATE_GIB = 5.0  # uncounted smoke: a 4 GiB cap and a 5 GiB start gate, so it runs beside the desktop apps
         _run([_spec(t, "cpu", "off_mlp", 0, 4096, BUDGET_S, "smoke"),
-              _spec(t, "gpu", "alone", 0, 4096, BUDGET_S, "smoke")], SMOKE_LABEL, False)
+              _spec(t, "gpu", "half", 0, 4096, BUDGET_S, "smoke")], SMOKE_LABEL, False)
     elif a.cmd == "run":
         _run(specs(), LABEL, True)
     return 0

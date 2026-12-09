@@ -93,7 +93,7 @@ class Receipt:
             "engine_version": engine_version, "shape": {}, "cap_mb": int(cap_mb or 0), "budget_s": budget_s,
             "plan_frozen": {}, "plan_chosen": {}, "predicted": {"anon_p90_mb": 0.0, "lane_s": 0.0, "icl_s": 0.0},
             "phases": [], "members": [], "screen_scores": {}, "best_so_far": [], "final_oof": None,
-            "lane_rss_peak_mb": 0.0, "events": []}
+            "lane_rss_peak_mb": 0.0, "lane_context": {}, "events": []}
         self._lock = threading.Lock()
         self._peak_rss = self._peak_vram = 0.0
         self._stop = threading.Event()
@@ -126,6 +126,11 @@ class Receipt:
     def set(self, **fields: Any) -> None:
         with self._lock:
             self.data.update(fields)
+
+    def merge(self, field: str, values: dict) -> None:
+        """Update a dict field (``shape``, ``plan_frozen``, ``plan_chosen``, ``lane_context``) without replacing it."""
+        with self._lock:
+            self.data.setdefault(field, {}).update(values)
 
     def phase(self, name: str) -> None:
         """Close the open phase (its peaks since it opened) and open ``name``; the file is written at each change."""

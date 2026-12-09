@@ -389,11 +389,16 @@ def worker(q: Any, payload: dict) -> None:
         members = [defaults["kumo"] if m == "kumo" else m for m in payload["members"]]
         rows = payload["context_rows"] or defaults["context_rows"]
         q.put(("note", f"gpu lane: {', '.join(members)} on {defaults['gb']:.0f} GB, context {rows}"))
+        ctx_info = {"models": members, "context_rows_cap": int(rows), "train_rows": int(X.shape[0]),
+                    "cols_in": int(X.shape[1]), "max_features": int(payload["max_features"]), "vram_gb": defaults["gb"]}
         if X.shape[1] > payload["max_features"]:
             cols = _select_features(X, y, regression, payload["max_features"], payload["seed"])
             X, X_eval = X[:, cols], X_eval[:, cols]
             cat_idx = [int(np.searchsorted(cols, j)) for j in cat_idx if j in set(cols.tolist())]
             q.put(("note", f"gpu lane: {len(cols)} of {payload['X'].shape[1]} features (LightGBM gain)"))
+        ctx_info["cols_used"] = int(X.shape[1])
+        if status:
+            q.put(("ctx", ctx_info))
         fallback: dict[str, str] = {}  # A1: "kumo:medium>kumo:small" = try medium, on failure small
         queue_ = list(members)
         while queue_:
@@ -443,6 +448,7 @@ class GpuLane:
         self.members, self.task_type, self.metric_id, self.k, self.seed = list(members), task_type, metric_id, k, seed
         self.estimators, self.context_rows, self.max_features = estimators, context_rows, max_features
         self.watchdog_coef, self.cap_mb, self.status = watchdog_coef, cap_mb, status  # V6 backstops (spec §4)
+        self.context: dict = {}            # V6: the child's resolved context (models, rows cap, columns, halvings)
         self.kill: int | None = None       # V6: the child's exit code when it was killed (75, -9) or a MemoryLimit
         self.rss_peak: int = 0             # V6: the child's peak RSS, posted at its normal end
         self.proc, self.q, self.notes = None, None, []
@@ -530,6 +536,8 @@ class GpuLane:
                 self.notes.append(msg[1])
             elif msg[0] == "rss":
                 self.rss_peak = int(msg[1])
+            elif msg[0] == "ctx":
+                self.context = dict(msg[1])
             elif msg[0] == "member":
                 _, name, oof, test, secs, extra = msg
                 label = "gpu~" + name.replace(":", "_")
@@ -545,6 +553,9 @@ class GpuLane:
         self.proc.join(timeout=10)
         if self.kill is None and self.proc.exitcode in (WATCHDOG_EXIT, -9):
             self.kill = self.proc.exitcode
+        halvings = [int(n.rsplit("-> ", 1)[1]) for n in self.notes if "out of GPU memory, context -> " in n]
+        if self.context:
+            self.context["halvings"] = halvings  # each step-down's new context rows, in order
         self.proc = None
         return self.results
 

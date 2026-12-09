@@ -55,8 +55,14 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
     from ..receipts import NullReceipt
     rc = receipt or NullReceipt()  # V6 receipt (spec §5.1): records phases; never changes a prediction
     # V6 P1b (spec §3.1): split and icl from the plan, before any deadline. Policy off: config unchanged.
+    _p1b = lambda c: {"icl": getattr(c, "icl", None) if task_type != "REGRESSION" else None,  # noqa: E731
+                      "split": list((c.screen_fraction, c.l1_fraction, c.l2_end)),
+                      "members": list(c.member_plan) if c.member_plan else None, "drop_priority": c.drop_priority}
+    _frozen_p1b = _p1b(config)
     config = choose_p1b(config, shape_from_features(train_features, train_targets, class_order, task_type),
                         config.policy_mode)
+    rc.merge("plan_frozen", {**_frozen_p1b, "members": None, "drop_priority": False})
+    rc.merge("plan_chosen", _p1b(config))
     t0 = time.perf_counter()
     budget = config.time_budget_seconds * config.soft_budget_factor if config.time_budget_seconds else None
     deadline = t0 + budget if budget else math.inf
@@ -402,6 +408,8 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             rc.event("lane_kill", exitcode=getattr(gpu, "kill", None))
         if getattr(gpu, "rss_peak", 0):
             rc.set(lane_rss_peak_mb=round(gpu.rss_peak / 2**20, 1))
+        if getattr(gpu, "context", None):  # V6: the lane's resolved context, model and halvings (watchdog fit)
+            rc.set(lane_context=gpu.context)
         if any("stopped at its deadline" in nt for nt in gpu.notes):
             rc.event("lane_deadline")
     alone = None  # V6 lane_final "alone" (spec §3.1): the best lane member by OOF score, weight 1.0

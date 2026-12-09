@@ -75,6 +75,14 @@ def run_prepared(bundle: dict[str, Any], *, routes_key: str, lane: bool) -> dict
     train = prep.fit_transform(bundle["train_features"], bundle["train_targets"])
     evals = prep.transform(bundle["eval_features"])
     prep_seconds = time.perf_counter() - start
+    if receipt is not None:  # V6 receipt (spec §5.1): the shape the engine sees after preparation, and the P1a plans
+        from dataclasses import asdict as _asdict
+        from .policy.plan import nvml_total_gib, shape_from_features
+        receipt.set(shape=_asdict(shape_from_features(train, bundle["train_targets"], bundle["class_order"],
+                                                      bundle["task_type"], nvml_total_gib() if lane else 0.0)))
+        p1a = bundle.get("_v6_p1a") or {}
+        receipt.merge("plan_frozen", p1a.get("frozen", {}))
+        receipt.merge("plan_chosen", p1a.get("chosen", {}))
     budget = bundle.get("framework_budget_seconds")
     inner = {**bundle, "framework_budget_seconds": max(0.5 * budget, budget - prep_seconds) if budget else budget}
     if regression:
@@ -203,7 +211,10 @@ def run_v6_gpu(bundle: dict[str, Any]) -> dict[str, Any]:
     if plan != frozen:
         tags.append(f"plan:{plan.lane_mode}:{plan.lane_context_rows}")
     routes = {**routes, "gpu": gpu_opts, key: route_opts}
-    out = small_data_guard({**bundle, "core_g1": routes}, "core_g1", _run_gpu, "g1_1")
+    lane_part = lambda p: {"lane_mode": p.lane_mode, "lane_context_rows": p.lane_context_rows}  # noqa: E731
+    p1a = {"frozen": lane_part(frozen), "chosen": lane_part(plan) if gpu_opts.get("gpu_members") else
+           {"lane_mode": "off", "lane_context_rows": None}}
+    out = small_data_guard({**bundle, "core_g1": routes, "_v6_p1a": p1a}, "core_g1", _run_gpu, "g1_1")
     out["route"] = f"g6_0({','.join(tags)}):" + out["route"]
     return out
 

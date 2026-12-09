@@ -1,0 +1,139 @@
+{
+ "test": "T2b (descriptive)",
+ "seed": 42,
+ "threads": 2,
+ "fold": 0,
+ "complete": true,
+ "rows": [
+  {
+   "did": 1485,
+   "name": "madelon",
+   "n": 2600,
+   "metric": "roc_auc",
+   "library_v6_0_cpu_off": 0.9252083311161015,
+   "app_v5_7_1": 0.9252083311161015,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 749.2,
+    "app": 703.9
+   }
+  },
+  {
+   "did": 6332,
+   "name": "cylinder-bands",
+   "n": 540,
+   "metric": "roc_auc",
+   "library_v6_0_cpu_off": 0.8753795546558705,
+   "app_v5_7_1": 0.8915738866396761,
+   "max_abs_pred_diff": 0.19402808686586231,
+   "seconds": {
+    "library": 48.6,
+    "app": 49.7
+   }
+  },
+  {
+   "did": 1468,
+   "name": "cnae-9",
+   "n": 1080,
+   "metric": "log_loss",
+   "library_v6_0_cpu_off": 0.12010654347234792,
+   "app_v5_7_1": 0.12010654347234792,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 137.0,
+    "app": 126.2
+   }
+  },
+  {
+   "did": 40984,
+   "name": "segment",
+   "n": 2310,
+   "metric": "log_loss",
+   "library_v6_0_cpu_off": 0.05422508185703553,
+   "app_v5_7_1": 0.05422508185703553,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 318.4,
+    "app": 283.3
+   }
+  },
+  {
+   "did": 458,
+   "name": "analcatdata_authorship",
+   "n": 841,
+   "metric": "log_loss",
+   "library_v6_0_cpu_off": 0.00038910313251626366,
+   "app_v5_7_1": 0.00038910313251626366,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 134.1,
+    "app": 131.4
+   }
+  },
+  {
+   "did": 12,
+   "name": "mfeat-factors",
+   "n": 2000,
+   "metric": "log_loss",
+   "library_v6_0_cpu_off": 0.05528652876650118,
+   "app_v5_7_1": 0.05528652876650118,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 4349.2,
+    "app": 4238.7
+   }
+  },
+  {
+   "did": 44987,
+   "name": "socmob",
+   "n": 1156,
+   "metric": "mae",
+   "library_v6_0_cpu_off": 5.22258244642151,
+   "app_v5_7_1": 5.22258244642151,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 57.0,
+    "app": 55.2
+   }
+  },
+  {
+   "did": 23381,
+   "name": "dresses-sales",
+   "n": 500,
+   "metric": "roc_auc",
+   "library_v6_0_cpu_off": 0.5779086892488954,
+   "app_v5_7_1": 0.5779086892488954,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 11.3,
+    "app": 10.2
+   }
+  },
+  {
+   "did": 44962,
+   "name": "forest_fires",
+   "n": 517,
+   "metric": "mae",
+   "library_v6_0_cpu_off": 7.8036784876559,
+   "app_v5_7_1": 7.8036784876559,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 22.1,
+    "app": 21.1
+   }
+  },
+  {
+   "did": 40982,
+   "name": "steel-plates-fault",
+   "n": 1941,
+   "metric": "log_loss",
+   "library_v6_0_cpu_off": 0.4657841661003115,
+   "app_v5_7_1": 0.4657841661003115,
+   "max_abs_pred_diff": 0.0,
+   "seconds": {
+    "library": 255.4,
+    "app": 252.8
+   }
+  }
+ ]
+}
