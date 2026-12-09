@@ -11,7 +11,7 @@ arms, and the 11.5 GiB memory-cap runs (`v2_fair_v1_p3`). Columns:
 
 | Column | Meaning |
 |---|---|
-| `source` | `v2_fair_v1` (new runs), `vs_autogluon_v2` (comparators' outer folds 0-2, reused unchanged), `v2_fair_v1_seed1/2`, `v2_fair_v1_p3` |
+| `source` | `v2_fair_v1` (new runs), `vs_autogluon_v2` (comparators' outer folds 0-2, reused unchanged), `v2_fair_v1_seed1/2`, `v2_fair_v1_p3`, `v2_fair_v1_kumo` (the 40 Kumo-alone reruns of amendment kumo_v1; they replace the `v2_fair_v1` rows of the same cell in the paper's analysis) |
 | `did`, `name`, `metric` | OpenML dataset id, name, metric (`roc_auc` higher is better; MAE lower is better) |
 | `outer_fold`, `system` | outer fold 0-4; arm name as in the options file |
 | `score` | independent score on the outer test fold; empty when the run produced no valid prediction |
@@ -28,7 +28,8 @@ The full per-run receipts (logs, predictions, memory records; about 14 GB) are a
 | Table 2 (pairs within hardware classes, Holm over 21 pairs, bootstrap CIs, imputation sensitivity) | `reviewer_recompute/fair_recompute.py` | `reviewer_recompute/fair_out.json` |
 | Figure 2 (Friedman and Nemenyi ranks within hardware classes) | `reviewer_recompute/fair_ranks.py` | `reviewer_recompute/fair_ranks.json` |
 | Seed variation and the 11.5 GiB memory-cap runs (Section 4.5) | `reviewer_recompute/fair_seeds_p3.py` | `reviewer_recompute/fair_seeds_p3.json` |
-| Run times (Table 4) | data | `reviewer_recompute/fair_walls.json` |
+| Table 2, Section 4.3 and 4.5 with the kumo_v1 reruns in place (`docs/research/v2_fair_v1_kumo_amendment.md`) | `reviewer_recompute/fair_recompute_kumo_v1.py` | `reviewer_recompute/fair_out_kumo_v1.json`, `reviewer_recompute/fair_ranks_kumo_v1.json` |
+| Run times (Table 4) | data | `reviewer_recompute/fair_walls.json` (before the reruns); the Kumo-alone rows use the `v2_fair_v1_kumo` rows of `per_run_scores.csv` |
 | Row-identifier audit (Section 4.6) | `index_audit.py` | `index_audit.json` |
 | Earlier re-analysis of folds 0-2 under the symmetric rules | `fair_analysis.py` | `fair_reanalysis_v2_folds012.json` |
 

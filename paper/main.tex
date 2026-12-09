@@ -72,8 +72,8 @@ replicates, confidence intervals, a 0.1\% tie margin and a Holm correction over 
 On the CPU, \cpu{} is more accurate than FLAML, H2O AutoML and LightAutoML and is not shown to differ from AutoGluon best
 quality or MLJAR. On the GPU, \gfinal{} is more accurate than AutoGluon extreme quality (18 wins, 4 losses, median $+4.5\%$),
 but not more accurate than \kumo{} alone: the foundation model explains \gfinal{}'s accuracy. What the AutoML system adds is
-coverage: \gfinal{} scored 149 of 150 runs, against 140 and 120 for \kumo{} alone with capped and full context, which ran out
-of memory on large tables. The 30 tables were held out of development but used in an earlier evaluation of the same
+coverage: \gfinal{} scored 149 of 150 runs, against 145 and 125 for \kumo{} alone with capped and full context, which were
+killed at the memory cap on large tables; this is a limit of our harness on this machine, not shown to be one of the model. The 30 tables were held out of development but used in an earlier evaluation of the same
 frozen engines, so this is a re-evaluation under fairer rules, not a new held-out test. Vixana ships as a Python library, a
 command-line tool, a desktop application and a self-hosted server; its code is public at
 \url{https://github.com/ShadyMayez/vixana-v6}.
@@ -360,7 +360,8 @@ we state that the foundation model explains \gfinal{}'s result.
 \caption{Main result: same time limit (300\,s, $T=B$), five outer folds, complete case. W/L/T at the 0.1\% tie margin; median
 of $d$ with 95\% bootstrap interval; Wilcoxon $p$ Holm-corrected over all 21 pairs; ``robust'': the direction holds under
 every failure policy, under the $1.2B$ time rule and without the five tables of Section~\ref{sec:leakage}; $^{\dagger}$the median is $0.00\%$ when failures
-are imputed at 0\%, so these pairs have no direction to keep. Positive favours the first system.}
+are imputed at 0\%, so this pair has no direction to keep. \kumo{}-alone rows include the reruns of amendment kumo\_v1
+(Section~\ref{sec:fm}). Positive favours the first system.}
 \label{tab:main}
 \small
 \begin{tabular}{@{}llrrrrc@{}}
@@ -369,19 +370,19 @@ are imputed at 0\%, so these pairs have no direction to keep. Positive favours t
 \midrule
 \multirow{5}{*}{CPU}
 & \cpu{} vs AutoGluon best & 30 & 16/9/5 & $+0.13\%$ [$0.00$, $+3.80$] & 0.62 & yes \\
-& \cpu{} vs FLAML          & 30 & 21/4/5 & $+4.12\%$ [$+0.24$, $+7.02$] & 0.0045 & yes \\
+& \cpu{} vs FLAML          & 30 & 21/4/5 & $+4.12\%$ [$+0.24$, $+7.02$] & 0.0049 & yes \\
 & \cpu{} vs H2O AutoML     & 30 & 24/2/4 & $+8.35\%$ [$+2.93$, $+19.51$] & $8.2\times10^{-6}$ & yes \\
-& \cpu{} vs LightAutoML    & 30 & 22/5/3 & $+5.62\%$ [$+0.69$, $+16.83$] & 0.0041 & yes \\
-& \cpu{} vs MLJAR          & 30 & 18/8/4 & $+1.32\%$ [$+0.02$, $+6.56$] & 0.085 & yes \\
+& \cpu{} vs LightAutoML    & 30 & 22/5/3 & $+5.62\%$ [$+0.69$, $+16.83$] & 0.0045 & yes \\
+& \cpu{} vs MLJAR          & 30 & 18/8/4 & $+1.32\%$ [$+0.02$, $+6.56$] & 0.088 & yes \\
 \midrule
 \multirow{3}{*}{GPU}
-& \gfinal{} vs AutoGluon extreme & 25 & 18/4/3 & $+4.49\%$ [$+0.18$, $+12.16$] & 0.0076 & yes \\
-& \gfinal{} vs \kumo{} alone (lane settings) & 28 & 14/11/3 & $+0.07\%$ [$-1.08$, $+1.58$] & 1.0 & yes$^{\dagger}$ \\
-& \gfinal{} vs \kumo{} alone (full context) & 24 & 7/15/2 & $-1.22\%$ [$-6.53$, $0.00$] & 0.15 & yes \\
+& \gfinal{} vs AutoGluon extreme & 25 & 18/4/3 & $+4.49\%$ [$+0.18$, $+12.16$] & 0.0085 & yes \\
+& \gfinal{} vs \kumo{} alone (lane settings) & 29 & 15/11/3 & $+0.13\%$ [$-1.08$, $+1.62$] & 1.0 & yes \\
+& \gfinal{} vs \kumo{} alone (full context) & 25 & 8/15/2 & $-1.08\%$ [$-3.88$, $+0.53$] & 0.39 & yes \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{GPU vs\\CPU}}
 & \gfinal{} vs AutoGluon best & 29 & 23/3/3 & $+5.49\%$ [$+0.51$, $+12.78$] & 0.00093 & yes \\
-& \cpu{} vs \kumo{} alone (lane settings) & 28 & 6/19/3 & $-2.48\%$ [$-6.63$, $-0.15$] & 0.024 & yes \\
+& \cpu{} vs \kumo{} alone (lane settings) & 29 & 7/19/3 & $-2.25\%$ [$-5.86$, $-0.05$] & 0.088 & yes \\
 & \cpu{} vs AutoGluon extreme & 25 & 10/10/5 & $+0.01\%$ [$-2.33$, $+3.19$] & 1.0 & yes$^{\dagger}$ \\
 \bottomrule
 \end{tabular}
@@ -389,7 +390,7 @@ are imputed at 0\%, so these pairs have no direction to keep. Positive favours t
 
 \paragraph{CPU class.} \cpu{} is more accurate than FLAML, H2O AutoML and LightAutoML (Table~\ref{tab:main}). Against
 AutoGluon best quality it wins 16 tables and loses 9, but the interval of the median reaches zero and the corrected $p$ is
-0.62, so the two are not shown to differ. Against MLJAR the interval excludes zero but the corrected $p$ is 0.085, so neither
+0.62, so the two are not shown to differ. Against MLJAR the interval excludes zero but the corrected $p$ is 0.088, so neither
 is MLJAR shown to differ from \cpu{}. \cpu{} is the only CPU-class system with a foundation model, so we also ran it without
 its TabICLv2 blend: the blend moved only 8 of 30 tables beyond the tie margin (6 better, 2 worse) and the median is $0.00\%$
 (Table~\ref{tab:ablation}), so the CPU result does not rest on TabICLv2.
@@ -401,14 +402,16 @@ accurate than \kumo{} alone; Section~\ref{sec:fm} discusses this result.
 
 \paragraph{Across classes.} These pairs compare systems on different hardware and are labelled as such: a GPU and a
 foundation model are part of what is compared. \gfinal{} is ahead of AutoGluon best quality (23/3/3) and of the other four
-CPU systems (Holm $p\le0.001$ for each). \kumo{} alone on the GPU is ahead of \cpu{} on the CPU (19 of 28 tables).
+CPU systems (Holm $p\le0.001$ for each). \kumo{} alone on the GPU is ahead of \cpu{} on the CPU on 19 of 29 tables, not significant after Holm correction
+($p=0.088$); with full context it is ahead on 19 of 25 tables (Holm $p=0.0085$).
 
 \paragraph{Ranks.} A Friedman test rejects equal ranks within each class (CPU: 7 systems, 30 tables, $\chi^2=49.4$,
 $p=6\times10^{-9}$; GPU: 4 systems, 22 complete-case tables, $\chi^2=21.3$, $p=9\times10^{-5}$). By the Nemenyi critical
 difference (Figure~\ref{fig:rank}), \cpu{} and AutoGluon best quality do not differ (mean ranks 2.53 and 3.32, CD 1.65),
 while H2O, LightAutoML, FLAML and MLJAR rank lower than \cpu{} by more than the CD. In the GPU class \gfinal{} ranks above
 AutoGluon extreme by more than the CD, and \gfinal{} and both \kumo{} runs do not differ. Ranking failures last on all 30
-tables gives the same reading.
+tables gives the same reading (GPU: $\chi^2=23.2$; mean ranks \gfinal{} 2.20, AutoGluon extreme 3.42, \kumo{} lane 2.27,
+\kumo{} full 2.12).
 
 \begin{figure*}[t]
 \centering
@@ -441,17 +444,26 @@ Friedman test that rejects equal ranks in both classes.}
 
 \kumo{} alone is run in two settings, both with Vixana's table preparation and the whole limit $B$, and without CPU learners,
 stacking, selection or calibration: with the lane's settings (at most 8{,}000 context rows and 300 columns) and with full
-context (every training row and column, halving the context only on GPU out-of-memory). The first isolates what the AutoML
+context (every training row and column, halving the context only on GPU out-of-memory). After the first analysis, a
+registered amendment (kumo\_v1) reran the 40 \kumo{}-alone runs that had produced no score, with each context size tried in a
+fresh process and every GPU out-of-memory class halving the context; ten runs that had scored were rerun first as controls
+and reproduced their predictions exactly. We report the results with these reruns in place. The first isolates what the AutoML
 system adds around the lane as \gfinal{} runs it; the second checks that the result is not an artefact of the lane's caps.
-Neither comparison passes the decision rule (Table~\ref{tab:main}). Against \kumo{} with the lane's settings \gfinal{} wins 14
-tables and loses 11 with a median of $+0.07\%$ (corrected $p=1.0$); against \kumo{} with full context it wins 7 and loses 15,
-median $-1.22\%$ (corrected $p=0.15$). As fixed before the runs, we therefore state that the foundation model explains
+Neither comparison passes the decision rule (Table~\ref{tab:main}). Against \kumo{} with the lane's settings \gfinal{} wins 15
+tables and loses 11 with a median of $+0.13\%$ (corrected $p=1.0$); against \kumo{} with full context it wins 8 and loses 15,
+median $-1.08\%$ (corrected $p=0.39$). Before the reruns these were $14/11/3$, $+0.07\%$ ($p=1.0$) and $7/15/2$, $-1.22\%$
+($p=0.15$), and \cpu{} against \kumo{} with the lane's settings was significant ($6/19/3$, $-2.48\%$, $p=0.024$); with the reruns
+it is not ($p=0.088$). As fixed before the runs, we therefore state that the foundation model explains
 \gfinal{}'s accuracy result on these tables: the CPU learners, stacking and ensemble selection around it add no measurable
-accuracy. \kumo{} alone also took a median of 5.5\,s per run against \gfinal{}'s 110\,s. What the system adds is coverage.
-\gfinal{} scored 149 of its 150 runs; \kumo{} alone scored 140 with the lane's settings and 120 with full context. Every
-missing \kumo{} run is on a large table: memory kills under the cap (lane settings: all folds of 45913 and 46026; full
-context: 40922, 42821, 43078, 45913) or an error after GPU out-of-memory (full context: 42345, 46026). In \gfinal{} a lane that does
-not finish does not fail the run, because the CPU learners still return an ensemble.
+accuracy. \kumo{} alone also took a median of 5.6\,s per run against \gfinal{}'s 110\,s. What the system adds is coverage.
+\gfinal{} scored 149 of its 150 runs; \kumo{} alone scored 145 with the lane's settings and 125 with full context (140 and 120
+before the reruns). The reruns scored every fold of 46026, at 2{,}000 context rows with the lane's settings and 3{,}600 with
+full context, a quarter of the first context size. Every missing \kumo{} run is a memory kill at the 8\,GiB cap on a large
+table (lane settings: all folds of 45913; full context: all folds of 40922, 42345, 42821, 43078 and 45913). The kernel killed
+the attempt before our watchdog acted, and the harness does not halve the context after a host-memory kill, so these failures
+are the harness's limit on this machine, not shown to be the model's. In \gfinal{} a lane that does not finish does not fail
+the run, because the CPU learners still return an ensemble: the coverage it adds is a fixed fallback, not a better
+step-down.
 
 \subsection{Ablation of the GPU lane}
 \label{sec:ablation}
@@ -475,7 +487,7 @@ Blend (in V) & \cpu{} vs \cpu{} no blend & 6/2/22, $0.00\%$ [$0$, $0$] \\
 Both & \gfinal{} vs \cpu{} & 18/4/7, $+0.79\%$ [$+0.05$, $+6.98$]$^{*}$ \\
 \midrule
 \multicolumn{3}{@{}p{0.96\linewidth}@{}}{\footnotesize ``Blend'': the CPU TabICLv2 blend. $^{*}$Holm-corrected $p<0.01$
-(0.0027 and 0.0065); the blend rows 0.21 and 0.62.} \\
+(0.0029 and 0.0071); the blend rows 0.25 and 0.62.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -493,9 +505,9 @@ two tables, that ablation shows no component of the CPU pipeline with a sizeable
 imputing a failed fold at the other system's score worsened by 0\%, 5\%, 10\% or 20\%, nor under the $1.2B$ time rule for
 every system. Imputation moves the size of some differences: \gfinal{} against AutoGluon extreme goes from $+0.69\%$ (0\%) to
 $+9.05\%$ (20\%), because five tables enter that pair only when AutoGluon extreme's failures are imputed. Against \kumo{} alone
-with the lane's settings, \gfinal{} is $14/11/5$ with a median of $0.00\%$ when \kumo{}'s memory failures are imputed at 0\%,
-and $16/11/3$, median $+0.25\%$ (uncorrected $p=0.62$ to $0.69$) at 5\% to 20\%; against full context it is $-0.08\%$ under
-every imputation ($13/15/2$ at 5\% to 20\%). Neither becomes a difference.
+with the lane's settings, \gfinal{} is $15/11/4$ with a median of $+0.07\%$ when \kumo{}'s memory failures are imputed at 0\%,
+and $16/11/3$, median $+0.25\%$ (uncorrected $p=0.61$ to $0.64$) at 5\% to 20\%; against full context it is $-0.08\%$ under
+every imputation ($8/15/7$ at 0\%, $13/15/2$ at 5\% to 20\%). Neither becomes a difference.
 
 \paragraph{Memory cap.} AutoGluon extreme scored none of its 25 runs on its five failing tables at 11.5\,GiB. On three tables
 (42821, 46288, 47287) its own memory estimate refused to train every model, so on this machine it trains nothing there; on two (45913,
@@ -524,8 +536,8 @@ MLJAR & 150 & 321 & 596 & 146 & 11 \\
 \midrule
 \gfinal{} & 149 & 110 & 302 & 5 & 0 \\
 AutoGluon extreme & 125 & 110 & 319 & 25 & 0 \\
-\kumo{} alone, lane & 140 & 5.5 & 46 & 0 & 0 \\
-\kumo{} alone, full & 120 & 4.7 & 113 & 0 & 0 \\
+\kumo{} alone, lane & 145 & 5.6 & 60 & 0 & 0 \\
+\kumo{} alone, full & 125 & 4.8 & 113 & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -567,8 +579,8 @@ general accuracy.
 \paragraph{Without these tables.} Removing the five tables (three with identifiers or grouped rows, two with formula
 targets) changes the sign of no pair in Table~\ref{tab:main}. The margins shrink: \cpu{} against FLAML becomes $+1.94\%$
 [$+0.01$, $+6.86$], against AutoGluon best $+0.04\%$ (uncorrected $p=0.75$) and against MLJAR $+0.64\%$ (uncorrected $p=0.079$); \gfinal{} against
-AutoGluon extreme $+5.45\%$ [$+0.23$, $+10.78$] on 20 tables, and against \kumo{} alone $+0.13\%$ (lane settings) and
-$-1.36\%$ (full context).
+AutoGluon extreme $+5.45\%$ [$+0.23$, $+10.78$] on 20 tables, and against \kumo{} alone $+0.25\%$ (lane settings) and
+$-1.22\%$ (full context).
 
 \paragraph{Pretraining data.} \kumo{} \citep{nvidia2026kumo}, TabICL \citep{qu2025tabicl} and TabICLv2 \citep{qu2026tabiclv2}
 are described by their authors as pretrained on synthetic tables only; if that is accurate, no test table is in their
@@ -601,8 +613,8 @@ accurate than FLAML, H2O AutoML and LightAutoML on these 30 tables and is not sh
 MLJAR; its TabICLv2 blend has no measurable effect, so this standing does not rest on a foundation model. Its GPU
 configuration is more accurate than AutoGluon extreme quality, which failed on five of the tables even with 11.5\,GiB of
 memory, but it is not more accurate than \kumo{} run alone. The foundation model explains the GPU configuration's accuracy;
-the AutoML system around it adds coverage (149 of 150 runs scored, against 140 and 120 for \kumo{} alone) at about twenty
-times its run time. These results hold for one machine and one limit, on tables already used in an earlier evaluation, and
+the AutoML system around it adds coverage (149 of 150 runs scored, against 145 and 125 for \kumo{} alone, whose missing runs
+are memory kills that our harness did not recover from) at about twenty times its run time. These results hold for one machine and one limit, on tables already used in an earlier evaluation, and
 they keep their direction without the five tables with identifiers, grouped rows or formula targets.
 
 The result points to what an AutoML system for small hardware should do next. If the foundation model carries the accuracy,
@@ -754,7 +766,7 @@ Fine-tuning \kumo{} & 143 OpenML & no checkpoint beat the original weights & sto
 
 Every study has a registration committed before its first run, and each run records its code identity. The re-evaluation runs
 the engines' frozen code unchanged; its harness adds only the \kumo{}-alone runner and the new arm names. The repository holds
-the registration and option file (\texttt{docs/research/v2\_fair\_v1\_*}), the harness (\texttt{tools/research/}), one score
+the registration and option file and the kumo\_v1 amendment (\texttt{docs/research/v2\_fair\_v1\_*}), the harness (\texttt{tools/research/}), one score
 per run for every system, fold and seed, the analysis and recompute scripts that produce every table of this paper, and a
 file that maps each table to its script (\texttt{docs/research/analysis/v2\_fair/README.md}).
 
