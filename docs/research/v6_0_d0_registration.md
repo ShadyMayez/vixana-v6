@@ -148,3 +148,33 @@ The Kumo-only rerun amendment (kumo_v1) was run before D0 at the owner's request
      kumo:small, cap 4,000, 333 train rows, 12 of 12 columns, no halving; lane_rss_peak 1,743 MB.
    Then committed and the code record written (`docs/research/v6_0_d0_code.json`).
 
+
+## 10. Reviewer signature (review session local_dcf81214, 2026-12-09): SIGNED
+
+Checked against commit 21ebfbd and the smoke2 receipts:
+- Item 1. `specs()` gives 2,244 cells (grid 1,260, pressure 724, b60 200, additivity 60), recounted independently. The
+  10 S/M pressure tables are 50, 54, 1049, 1063, 1462, 23381, 44958, 44970, 44994 and 46950. All have n < 10,000, and
+  none is large or wide.
+- Item 2. Both receipts have `shape` filled (333 × 12, BINARY, 2 classes, cat_share 0.92, vram 0 / 4.0 GiB) and the
+  frozen and chosen plans resolved as forced. The new code only records values; no prediction path changed.
+- Item 3. `lane_context` is recorded. Halvings come from the member notes, which reach the parent with each member's
+  result.
+- Item 4. smoke2 ran after the last code edit. `backend/` and `tools/` at HEAD are identical to 21ebfbd, and the code
+  record is not dirty.
+- Item 5. T2b is done (§8; 9 of 10 tables identical, the 6332 class-order difference is an app finding). Step A is done
+  (§8).
+
+**`off_mlp` scope (the question in §9): confirmed as built.** `off_mlp` switches off the level-1 MLP family and the priority
+network. The level-2 MLP stacker (`l2~mlp`) is a combiner, not a candidate family, and is not one of D0's options, so it
+keeps running. Report this option as "level-1 MLP and priority network off" everywhere, not as "MLP off". The stacker's
+time stays separable as the `l2~mlp` member in the receipt.
+
+**Analysis rules added (no code):**
+- Watchdog fit (§4): regress `lane_rss_peak_mb` on effective context rows × `cols_used`, not on table size.
+  - Effective rows are the last entry of `halvings` if there is one, otherwise min(`context_rows_cap`, `train_rows`).
+  - Use only cells whose lane has one model and finished without a kill: a killed child's member notes, and so its
+    halvings, are lost.
+- `off_*` cells whose family is absent from the frozen plan stay determinism checks (§7).
+
+Before launch: if this section is committed, rewrite the code record at the new HEAD so that `head` matches. Then D0 may
+start.
