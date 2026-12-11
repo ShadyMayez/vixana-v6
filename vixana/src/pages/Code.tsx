@@ -11,6 +11,8 @@ export function Code() {
   const [opened, setOpened] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [hook, setHook] = useState<{ repos: string[]; repo: string; address: string } | null>(null);
 
   const open = useCallback((path: string) => {
     setBusy(true);
@@ -33,6 +35,12 @@ export function Code() {
     }, 1500);
     return () => window.clearInterval(id);
   }, [installing, open]);
+
+  const act = (job: () => Promise<string>) => {
+    setNote("Working…");
+    setError(null);
+    job().then(setNote).catch((exc) => { setNote(null); setError(message(exc)); });
+  };
 
   if (!opened) {
     return (
@@ -65,9 +73,33 @@ export function Code() {
         <FolderOpen size={15} />
         <input className="input" aria-label="Project folder" value={folder} onChange={(e) => setFolder(e.target.value)} style={{ flex: "0 1 460px" }} />
         <button className="btn small" disabled={busy}>Open folder</button>
-        {(error || status?.error) && <span className="bad-text">{error || status?.error}</span>}
         <span className="spacer" />
+        <button type="button" className="btn small" title="Let Claude Code and Codex in this project see Vixana's models, data and automations"
+          onClick={() => act(async () => { const r = await api.vscodePlug(); return r.written.length ? `Added ${r.written.join(", ")}` : "Vixana's tools are already in this project"; })}>
+          Add Vixana tools
+        </button>
+        <button type="button" className="btn small" title="Write each automation to automations/*.json in this project"
+          onClick={() => act(async () => `${(await api.vscodeExport()).written.length} automation(s) written to automations/`)}>
+          Save automations here
+        </button>
+        <button type="button" className="btn small" onClick={() => {
+          setHook(hook ? null : { repos: [], repo: "", address: "" });
+          void api.deployRepositories().then((r) => setHook((h) => h && { ...h, repos: r.repositories.map((x) => x.name) })).catch((exc) => setError(message(exc)));
+        }}>Connect GitHub</button>
       </form>
+      {(note || error || status?.error) && <div className={`code-note${error || status?.error ? " bad-text" : ""}`}>{error || status?.error || note}</div>}
+      {hook && (
+        <form className="code-note" onSubmit={(e) => { e.preventDefault(); act(async () => { await api.vscodeWebhook(hook.repo, hook.address); setHook(null); return `${hook.repo} now calls that address on every push`; }); }}>
+          <select className="input" aria-label="Repository" required value={hook.repo} onChange={(e) => setHook({ ...hook, repo: e.target.value })}>
+            <option value="">Repository…</option>
+            {hook.repos.map((r) => <option key={r}>{r}</option>)}
+          </select>
+          <input className="input" aria-label="Webhook address" required placeholder="https://your-server/webhook/…" value={hook.address}
+            onChange={(e) => setHook({ ...hook, address: e.target.value })} />
+          <button className="btn small primary">Add webhook</button>
+          <span className="faint">The address of a Webhook node on a server; GitHub cannot reach this computer.</span>
+        </form>
+      )}
       <iframe className="n8n-frame" key={opened} src={`/vscode/?folder=${encodeURIComponent(opened)}`} title="VS Code"
         allow="clipboard-read; clipboard-write" />
     </div>

@@ -1,6 +1,8 @@
 # Data preparation, VS Code and one-click deploy (plan, 2026-12-11)
 
-Status: plan, waiting for the owner's approval. Nothing here is built.
+Status: built 2026-12-11 (owner approved). Not yet checked: deploying to a real Coolify server, signing in to the
+agents, and the Code section inside the desktop window (checked in a Chromium browser). VS Code with the two agents
+takes about 2 GB on disk, not the 220 MB of code-server alone.
 
 Build order: 1 Data preparation, 2 Deploy, 3 VS Code. Each ends with tests and a rebuilt app, so it can be used
 before the next one starts.
@@ -58,3 +60,12 @@ existing extensions and sign-ins, but it opens in its own window.
   key (with `instant_deploy`), `POST /deploy`, deployment status, servers and projects.
 - Open VSX lists both extensions, from verified publishers.
 - code-server's latest release: v4.150.0, about 220 MB to download on Linux.
+
+## As built
+
+- `backend/library/prepare.py`, `vixana/src/pages/DataEditor.tsx`, `CUSTOM.vixanaDataPreparation`.
+- `backend/deploy/`, Deploy page, `CUSTOM.vixanaDeploy`.
+- `backend/vscode/`: code-server on a private unix socket, served at `/vscode` (cookie + local host + same Origin);
+  agents reach Vixana through `.mcp.json` / `.codex/config.toml` (no secrets in them); added automatically to
+  `~/Vixana Projects`, to other folders with *Add Vixana tools*. *Save automations here* writes `automations/*.json`;
+  *Connect GitHub* adds a push webhook.

@@ -53,7 +53,8 @@ async def call(library: Any, user: str, name: str, args: dict[str, Any]) -> Any:
     raise ValueError(f"unknown tool {name}")
 
 
-async def handle(library: Any, user: str, message: dict[str, Any]) -> dict[str, Any] | None:
+async def handle(library: Any, user: str, message: dict[str, Any], *, tools: list[dict[str, Any]] = TOOLS,
+                 run: Any = None) -> dict[str, Any] | None:
     """One JSON-RPC message -> its answer (None for a notification)."""
     method, mid = message.get("method"), message.get("id")
     if mid is None:
@@ -65,11 +66,11 @@ async def handle(library: Any, user: str, message: dict[str, Any]) -> dict[str, 
                            "instructions": "Vixana's models and datasets for building automations with the "
                                            "Vixana Model and Vixana Data nodes."}
         elif method == "tools/list":
-            result = {"tools": TOOLS}
+            result = {"tools": tools}
         elif method == "tools/call":
             params = message.get("params") or {}
             try:
-                value = await call(library, user, str(params.get("name")), params.get("arguments") or {})
+                value = await (run or call)(library, user, str(params.get("name")), params.get("arguments") or {})
                 result = {"content": [{"type": "text", "text": json.dumps(value, default=str)[:30000]}]}
             except Exception as exc:  # noqa: BLE001 - a tool error goes back to the assistant
                 result = {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}

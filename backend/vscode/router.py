@@ -2,25 +2,35 @@
 
 from __future__ import annotations
 
+import hmac
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from backend.automations.router import _require_enabled
 
 from .proxy import COOKIE, PREFIX
 from .runtime import VsCode
+from .tools import CodeTools, github_webhook
 
 
 class Open(BaseModel):
     folder: str = ""
 
 
-def build_vscode_router(home: Path) -> tuple[APIRouter, VsCode]:
+class Webhook(BaseModel):
+    repo: str
+    address: str
+
+
+def build_vscode_router(home: Path, *, library: Any, n8n: Any, client: Any, deploy: Any) -> tuple[APIRouter, VsCode]:
     code = VsCode(home / "vscode")
+    tools = CodeTools(home / "vscode", library=library, n8n=n8n, client=client)
+    # the default project is Vixana's own, so the agents' tools are added to it; other folders only when asked
+    code.before_start = lambda folder: tools.plug(folder) if folder == code.projects.resolve() else None
     router = APIRouter(prefix="/studio/vscode", tags=["vscode"], dependencies=[Depends(_require_enabled)])
 
     def local(request: Request) -> None:
@@ -43,8 +53,9 @@ def build_vscode_router(home: Path) -> tuple[APIRouter, VsCode]:
             raise HTTPException(409, str(exc)) from exc
 
     @router.post("/open", dependencies=[Depends(local)])
-    def open_folder(payload: Open) -> Any:
+    def open_folder(payload: Open, request: Request) -> Any:
         """Start VS Code (if needed) on a folder and give this window its cookie."""
+        tools.connect(n8n.backend_url or str(request.base_url).split("/api/", 1)[0])
         try:
             code.start(payload.folder.strip())
         except RuntimeError as exc:
@@ -59,4 +70,32 @@ def build_vscode_router(home: Path) -> tuple[APIRouter, VsCode]:
         code.stop()
         return code.status()
 
+    def run(call: Any) -> Any:
+        try:
+            return call()
+        except Exception as exc:  # noqa: BLE001 - shown in the app
+            raise HTTPException(409, str(exc)) from exc
+
+    @router.post("/plug", dependencies=[Depends(local)])
+    def plug() -> dict[str, Any]:
+        return {"written": run(lambda: tools.plug(code.folder()))}
+
+    @router.post("/automations", dependencies=[Depends(local)])
+    def export() -> dict[str, Any]:
+        return {"written": run(lambda: tools.export(code.folder()))}
+
+    @router.post("/webhook", dependencies=[Depends(local)])
+    def webhook(payload: Webhook) -> dict[str, Any]:
+        return run(lambda: github_webhook(deploy._gh, payload.repo, payload.address))
+
+    # the coding agents (their MCP server posts here, with the token from Vixana's private file)
+    @router.post("/mcp")
+    async def mcp(request: Request) -> Any:
+        token, given = tools.token(), request.headers.get("x-vixana-code-token", "")
+        if not token or not given or not hmac.compare_digest(given, token):
+            raise HTTPException(401, "not a Vixana coding agent")
+        answer = await tools.handle(await request.json())
+        return JSONResponse(answer) if answer else Response(status_code=202)
+
+    code.tools = tools
     return router, code

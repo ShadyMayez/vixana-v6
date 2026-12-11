@@ -8328,17 +8328,19 @@ from .deploy.router import build_deploy_router  # noqa: E402
 DEPLOY_ROUTER, DEPLOY = build_deploy_router(
     Path(os.environ.get("VIXANA_HOME") or STUDIO_HOME), node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
 app.include_router(DEPLOY_ROUTER)
-# VS Code inside the desktop app (code-server on demand); see backend/vscode.
-from .vscode.router import build_vscode_router  # noqa: E402
-
-VSCODE_ROUTER, VSCODE = build_vscode_router(Path(os.environ.get("VIXANA_HOME") or STUDIO_HOME))
-app.include_router(VSCODE_ROUTER)
 N8N.library = LIBRARY  # n8n's assistant (bridge, tools) reads the user's models and datasets
 # The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
 ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS,
                                                          n8n=N8nClient(N8N), library=LIBRARY)
 app.include_router(ASSISTANT_ROUTER)
 
+
+# VS Code inside the desktop app (code-server on demand), plugged into Vixana; see backend/vscode.
+from .vscode.router import build_vscode_router  # noqa: E402
+
+VSCODE_ROUTER, VSCODE = build_vscode_router(Path(os.environ.get("VIXANA_HOME") or STUDIO_HOME), library=LIBRARY,
+                                            n8n=N8N, client=N8nClient(N8N), deploy=DEPLOY)
+app.include_router(VSCODE_ROUTER)
 
 @app.on_event("startup")
 async def _start_automations() -> None:
