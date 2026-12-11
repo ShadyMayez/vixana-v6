@@ -9,7 +9,8 @@
     "nodes": [
       "nodes/VixanaModel/VixanaModel.node.js",
       "nodes/VixanaData/VixanaData.node.js",
-      "nodes/VixanaPrepare/VixanaPrepare.node.js"
+      "nodes/VixanaPrepare/VixanaPrepare.node.js",
+      "nodes/VixanaDeploy/VixanaDeploy.node.js"
     ]
   }
 }

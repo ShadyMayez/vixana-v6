@@ -98,6 +98,8 @@ def _public_hook(scope: dict[str, Any], path: str) -> bool:
         return True
     if scope.get("method") in ("GET", "POST") and FORM_PATH.match(path):  # a hosted form: its secret is the key
         return True
+    if re.match(r"^/studio/deploy/node/(applications|redeploy/[A-Za-z0-9-]{4,64})$", path):  # token-checked
+        return True
     if scope.get("method") in ("GET", "POST") and LIBRARY_NODE_PATH.match(path):
         return True
     if scope.get("method") == "POST" and path == "/studio/desktop/shutdown":  # token-checked, this computer only

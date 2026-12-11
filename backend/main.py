@@ -8322,6 +8322,12 @@ app.include_router(_desktop_router())
 LIBRARY_ROUTER, LIBRARY = build_library_router(
     STUDIO_HOME, OUTPUTS_DIR, node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
 app.include_router(LIBRARY_ROUTER)
+# One-click deploy to the user's server through Coolify; see backend/deploy.
+from .deploy.router import build_deploy_router  # noqa: E402
+
+DEPLOY_ROUTER, DEPLOY = build_deploy_router(
+    Path(os.environ.get("VIXANA_HOME") or STUDIO_HOME), node_auth=lambda: (N8N.node_token, N8N.user) if N8N.running() else None)
+app.include_router(DEPLOY_ROUTER)
 N8N.library = LIBRARY  # n8n's assistant (bridge, tools) reads the user's models and datasets
 # The assistant (desktop app only): AI agents working in notebooks and automations; see backend/assistant.
 ASSISTANT_ROUTER, ASSISTANT_RUNS = build_assistant_router(STUDIO_HOME, OUTPUTS_DIR, NOTEBOOK_KERNELS, AUTOMATIONS,

@@ -397,6 +397,13 @@ export type LibraryModel = {
 export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
 
 const N8N = "/studio/n8n";
+const DEPLOY = "/studio/deploy";
+export type DeployStatus = { connected: boolean; url: string; github: string; version?: string };
+export type Repository = { name: string; private: boolean; branch: string };
+export type DeployTarget = { uuid: string; name: string };
+export type DeployTargets = { servers: DeployTarget[]; projects: DeployTarget[]; github_apps: DeployTarget[] };
+export type DeployApp = { uuid: string; name: string; status: string; url: string; repository: string; branch: string };
+export type DeployProgress = { status: string; log: string[]; url: string; app_status: string };
 export type PrepareStep = { op: string } & Record<string, unknown>;
 export type PreparePage = { rows: Record<string, unknown>[]; count: number; offset: number; columns: ColumnInfo[] };
 export type DesktopBackground = { keep_running: boolean; start_at_login: boolean; desktop: boolean; can_start_at_login: boolean };
@@ -501,6 +508,16 @@ export const api = {
   datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
   datasetPreview: (id: string, sheet?: string) =>
     request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
+  deployStatus: () => request<DeployStatus>(`${DEPLOY}/status`),
+  connectCoolify: (url: string, token: string) => request<DeployStatus>(`${DEPLOY}/connection`, json("PUT", { url, token })),
+  disconnectCoolify: () => request<DeployStatus>(`${DEPLOY}/connection`, { method: "DELETE" }),
+  deployRepositories: () => request<{ repositories: Repository[] }>(`${DEPLOY}/repositories`),
+  deployTargets: () => request<DeployTargets>(`${DEPLOY}/targets`),
+  deployApplications: () => request<{ applications: DeployApp[] }>(`${DEPLOY}/applications`),
+  deployRepository: (body: { repo: string; branch: string; server: string; project: string; port: number; private: boolean; github_app: string }) =>
+    request<{ app: string; deployment: string; message?: string }>(`${DEPLOY}/deploy`, json("POST", body)),
+  redeploy: (app: string) => request<{ app: string; deployment: string; message?: string }>(`${DEPLOY}/applications/${encodeURIComponent(app)}/redeploy`, { method: "POST" }),
+  deployment: (deployment: string, app: string) => request<DeployProgress>(`${DEPLOY}/deployments/${encodeURIComponent(deployment)}?app=${encodeURIComponent(app)}`),
   prepareDataset: (body: { id: string; steps: PrepareStep[]; offset?: number; limit?: number }) =>
     request<PreparePage>(`${LIB}/datasets/prepare`, json("POST", body)),
   savePrepared: (body: { id: string; steps: PrepareStep[]; name: string; format: string }) =>

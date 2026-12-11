@@ -8,11 +8,11 @@ function backend() {
   return { url: url.replace(/\/$/, ''), token };
 }
 
-async function call(ctx, method, path, body, qs) {
+async function call(ctx, method, path, body, qs, area = 'library') {
   const { url, token } = backend();
   try {
     return await ctx.helpers.httpRequest({
-      method, url: `${url}/api/studio/library/node/${path}`, qs, body, json: true,
+      method, url: `${url}/api/studio/${area}/node/${path}`, qs, body, json: true,
       headers: { 'X-Vixana-Node-Token': token }, timeout: 15 * 60 * 1000,
     });
   } catch (error) {

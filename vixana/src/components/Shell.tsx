@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Settings2, Sun, Workflow } from "lucide-react";
+import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, Rocket, ScanLine, Settings2, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/models", label: "Models", icon: Boxes },
   { to: "/deployments", label: "Predictions", icon: ScanLine },
   { to: "/automations", label: "Automations", icon: Workflow, desktop: true },
+  { to: "/deploy", label: "Deploy", icon: Rocket, desktop: true },
   { to: "/running", label: "Activity", icon: Activity },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ];

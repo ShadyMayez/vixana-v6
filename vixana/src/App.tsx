@@ -6,6 +6,7 @@ import { AutoML, Jobs } from "./pages/AutoML";
 import { N8nAutomations } from "./pages/N8nAutomations";
 import { AiSettings } from "./pages/AiSettings";
 import { DataEditor } from "./pages/DataEditor";
+import { Deploy } from "./pages/Deploy";
 import { AutomationSettings } from "./pages/AutomationSettings";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
@@ -36,6 +37,7 @@ export function App() {
         <Route path="running" element={<Running />} />
         <Route path="data" element={<Data />} />
         <Route path="data/edit" element={<DataEditor />} />
+        <Route path="deploy" element={<Deploy />} />
         <Route path="automl" element={<AutoML />} />
         <Route path="automl/create" element={<CreateExperiment />} />
         <Route path="automl/:runId" element={<JobDetail />} />
