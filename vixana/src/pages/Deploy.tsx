@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ExternalLink, LoaderCircle, Rocket, RotateCw, Unplug } from "lucide-react";
-import { api, type DeployApp, type DeployProgress, type DeployStatus, type DeployTargets, type Repository } from "../lib/api";
+import { api, type CoolifyDashboard, type DeployApp, type DeployProgress, type DeployStatus, type DeployTargets, type Repository } from "../lib/api";
 import { PageHead } from "../components/Shell";
 
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
@@ -35,7 +35,7 @@ function Connect({ status, onDone }: { status: DeployStatus; onDone: (s: DeployS
   );
 }
 
-export function Deploy() {
+function QuickDeploy() {
   const [status, setStatus] = useState<DeployStatus | null>(null);
   const [repos, setRepos] = useState<Repository[]>([]);
   const [targets, setTargets] = useState<DeployTargets | null>(null);
@@ -165,5 +165,74 @@ export function Deploy() {
         </div>
       )}
     </>
+  );
+}
+
+const INSTALL = "curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash";
+
+/** The real Coolify (Cloud or the user's server) inside this tab. */
+function Coolify() {
+  const [dash, setDash] = useState<CoolifyDashboard | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const open = useCallback((to: string) => {
+    setError(null);
+    api.openCoolify(to).then((d) => { setDash(d); setLocal(d.local ?? null); }).catch((exc) => setError(message(exc)));
+  }, []);
+  useEffect(() => {
+    api.coolifyDashboard().then((d) => { setDash(d); if (d.address) open(""); }).catch((exc) => setError(message(exc)));
+  }, [open]);
+
+  if (local && dash) {
+    return (
+      <>
+        <div className="code-note">
+          <span className="faint">{dash.address}</span>
+          <span className="spacer" />
+          <a className="btn small quiet" href={dash.address} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Open in browser</a>
+          <button className="btn small quiet" onClick={() => void api.forgetCoolify().then((d) => { setDash(d); setLocal(null); })}><Unplug size={13} /> Change server</button>
+        </div>
+        <iframe className="n8n-frame deploy-frame" src={`${local}/`} title="Coolify" allow="clipboard-read; clipboard-write" />
+      </>
+    );
+  }
+  return (
+    <div className="auto-first">
+      <Rocket size={34} />
+      <h1>Coolify, inside Vixana</h1>
+      <p style={{ maxWidth: 560 }}>Open-source hosting on your own server. Where is yours? You sign in on Coolify's own page.</p>
+      {dash && !dash.address && (
+        <>
+          <button className="btn primary" onClick={() => open(dash.cloud)}>Coolify Cloud</button>
+          <form className="row" style={{ gap: 8, width: "min(520px, 100%)" }} onSubmit={(e) => { e.preventDefault(); open(address); }}>
+            <input className="input" aria-label="Your server's Coolify address" placeholder="https://coolify.example.com" value={address} onChange={(e) => setAddress(e.target.value)} required />
+            <button className="btn">My server</button>
+          </form>
+          <p className="faint" style={{ fontSize: 12.5, maxWidth: 560 }}>No Coolify yet? On your server, run <code>{INSTALL}</code> and then open port 8000.</p>
+        </>
+      )}
+      {error && <div className="notice error">{error}</div>}
+      {error && dash?.address && <button className="btn" onClick={() => void api.forgetCoolify().then(setDash)}>Change server</button>}
+    </div>
+  );
+}
+
+const TAB_KEY = "vixana.deploy.tab";
+
+/** Deploy: Coolify itself, and a one-button deploy from a GitHub repository through its API. */
+export function Deploy() {
+  const [tab, setTab] = useState(() => { try { return localStorage.getItem(TAB_KEY) || "coolify"; } catch { return "coolify"; } });
+  const pick = (t: string) => { setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* storage unavailable */ } };
+  return (
+    <div className="n8n-host">
+      <div className="n8n-tabs" role="tablist" aria-label="Deploy">
+        {[["coolify", "Coolify"], ["quick", "Quick deploy"]].map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => pick(id)}>{label}</button>
+        ))}
+      </div>
+      {tab === "coolify" ? <Coolify /> : <div className="deploy-quick"><QuickDeploy /></div>}
+    </div>
   );
 }

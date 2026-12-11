@@ -148,7 +148,7 @@ export function Shell() {
   const [navOpen, setNavOpen] = useState(false);
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
-  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$|data\/edit$|code$)/.test(pathname);
+  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$|data\/edit$|code$|deploy$)/.test(pathname);
   // the rail keeps one width on every page: switching widths between pages made the layout jump
   const compact = false;
 

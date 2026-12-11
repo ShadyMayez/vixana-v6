@@ -89,3 +89,38 @@ def test_private_repository_gets_a_deploy_key(tmp_path, monkeypatch) -> None:
     added = next(a for a in gh if a[:3] == ["repo", "deploy-key", "add"])
     assert added[3].endswith(".pub") and "--allow-write" not in added
     assert not Path(added[3]).exists()  # nothing of the key stays here
+
+
+def test_the_door_to_coolify() -> None:
+    """The real Coolify behind a local address: its cookies work there, Vixana's never leave, other sites are refused."""
+    import asyncio
+
+    from backend.deploy.gateway import Gateway
+
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path == "/":
+            return httpx.Response(302, headers={"location": "https://c.example.com/login"})
+        return httpx.Response(200, headers=[("content-type", "text/html"), ("x-frame-options", "DENY"),
+                                            ("set-cookie", "s=1; path=/; secure; httponly; domain=c.example.com")],
+                              text='<a href="https://c.example.com/x">{"u":"https:\\/\\/c.example.com\\/y"}</a>')
+
+    door = Gateway("https://c.example.com", "http://127.0.0.1:47322", transport=httpx.MockTransport(handler))
+
+    async def go() -> None:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=door), base_url="http://127.0.0.1:47322") as c:
+            r = await c.get("/")
+            assert r.headers["location"] == "http://127.0.0.1:47322/login"
+            r = await c.get("/login", headers={"cookie": "vixana_session=a; n8n-auth=b; s=1",
+                                               "origin": "http://127.0.0.1:47322"})
+            assert "x-frame-options" not in r.headers
+            assert r.headers["set-cookie"] == "s=1; path=/; httponly"
+            assert "c.example.com" not in r.text
+            assert seen[-1].headers["cookie"] == "s=1" and seen[-1].headers["origin"] == "https://c.example.com"
+            assert seen[-1].headers["host"] == "c.example.com"
+            assert (await c.get("/", headers={"origin": "http://127.0.0.1:3000"})).status_code == 403
+            assert (await c.get("/", headers={"host": "evil.example"})).status_code == 403
+
+    asyncio.run(go())

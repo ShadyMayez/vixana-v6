@@ -15,11 +15,16 @@ from pydantic import BaseModel
 from backend.automations.router import _require_enabled
 
 from .coolify import Deploy, DeployError
+from .gateway import Dashboard
 
 
 class Connection(BaseModel):
     url: str
     token: str = ""
+
+
+class DashboardAddress(BaseModel):
+    address: str = ""
 
 
 class DeployRequest(BaseModel):
@@ -35,6 +40,8 @@ class DeployRequest(BaseModel):
 
 def build_deploy_router(home: Path, *, node_auth: Callable[[], tuple[str, str] | None]) -> tuple[APIRouter, Deploy]:
     deploy = Deploy(home)
+    dashboard = Dashboard(home)
+    deploy.dashboard = dashboard
     router = APIRouter(prefix="/studio/deploy", tags=["deploy"], dependencies=[Depends(_require_enabled)])
 
     def run(call: Callable[[], Any]) -> Any:
@@ -54,6 +61,22 @@ def build_deploy_router(home: Path, *, node_auth: Callable[[], tuple[str, str] |
     @router.delete("/connection")
     def disconnect() -> dict[str, Any]:
         return deploy.disconnect()
+
+    # the real Coolify, shown inside the Deploy tab (gateway.py)
+    @router.get("/dashboard")
+    def dashboard_status() -> dict[str, Any]:
+        return dashboard.status()
+
+    @router.post("/dashboard")
+    def dashboard_open(payload: DashboardAddress) -> dict[str, Any]:
+        try:
+            return dashboard.open(payload.address)
+        except (ValueError, OSError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @router.delete("/dashboard")
+    def dashboard_forget() -> dict[str, Any]:
+        return dashboard.forget()
 
     @router.get("/repositories")
     def repositories() -> dict[str, Any]:

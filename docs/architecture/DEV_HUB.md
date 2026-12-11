@@ -64,7 +64,9 @@ existing extensions and sign-ins, but it opens in its own window.
 ## As built
 
 - `backend/library/prepare.py`, `vixana/src/pages/DataEditor.tsx`, `CUSTOM.vixanaDataPreparation`.
-- `backend/deploy/`, Deploy page, `CUSTOM.vixanaDeploy`.
+- `backend/deploy/`, Deploy page, `CUSTOM.vixanaDeploy`. The Deploy tab's first view is Coolify itself (Cloud or the
+  user's server), through a local door (`gateway.py`) so its sign-in works inside the window; the one-button deploy is
+  the second tab. GitHub/Google sign-in buttons of a Coolify may refuse to open inside a frame: use *Open in browser*.
 - `backend/vscode/`: code-server on a private unix socket, served at `/vscode` (cookie + local host + same Origin);
   agents reach Vixana through `.mcp.json` / `.codex/config.toml` (no secrets in them); added automatically to
   `~/Vixana Projects`, to other folders with *Add Vixana tools*. *Save automations here* writes `automations/*.json`;

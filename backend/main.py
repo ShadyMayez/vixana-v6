@@ -8358,6 +8358,7 @@ async def _stop_notebook_kernels() -> None:
     AUTOMATIONS.stop()
     N8N.stop()
     VSCODE.stop()
+    DEPLOY.dashboard.stop()
     await NOTEBOOK_KERNELS.shutdown_all()
 
 

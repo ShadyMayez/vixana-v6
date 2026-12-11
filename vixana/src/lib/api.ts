@@ -398,6 +398,7 @@ export type Extra = { name: string; label: string; installed: boolean; job: Inst
 
 const N8N = "/studio/n8n";
 const DEPLOY = "/studio/deploy";
+export type CoolifyDashboard = { address: string; cloud: string; local?: string };
 const VSCODE = "/studio/vscode";
 export type VsCodeStatus = { supported: boolean; installed: boolean; running: boolean; version: string; folder: string;
   job: { status: string; lines: string[] } | null; error: string | null };
@@ -517,6 +518,9 @@ export const api = {
   vscodePlug: () => request<{ written: string[] }>(`${VSCODE}/plug`, { method: "POST" }),
   vscodeExport: () => request<{ written: string[] }>(`${VSCODE}/automations`, { method: "POST" }),
   vscodeWebhook: (repo: string, address: string) => request<{ repository: string }>(`${VSCODE}/webhook`, json("POST", { repo, address })),
+  coolifyDashboard: () => request<CoolifyDashboard>(`${DEPLOY}/dashboard`),
+  openCoolify: (address: string) => request<CoolifyDashboard>(`${DEPLOY}/dashboard`, json("POST", { address })),
+  forgetCoolify: () => request<CoolifyDashboard>(`${DEPLOY}/dashboard`, { method: "DELETE" }),
   deployStatus: () => request<DeployStatus>(`${DEPLOY}/status`),
   connectCoolify: (url: string, token: string) => request<DeployStatus>(`${DEPLOY}/connection`, json("PUT", { url, token })),
   disconnectCoolify: () => request<DeployStatus>(`${DEPLOY}/connection`, { method: "DELETE" }),
