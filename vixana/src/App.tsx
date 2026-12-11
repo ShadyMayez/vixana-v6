@@ -5,6 +5,7 @@ import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
 import { N8nAutomations } from "./pages/N8nAutomations";
 import { AiSettings } from "./pages/AiSettings";
+import { DataEditor } from "./pages/DataEditor";
 import { AutomationSettings } from "./pages/AutomationSettings";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
@@ -22,7 +23,7 @@ const Notebook = lazy(() => import("./pages/Notebook").then((m) => ({ default: m
 function RequireUser({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const location = useLocation();
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <>{children}</>;
 }
 
@@ -34,6 +35,7 @@ export function App() {
         <Route index element={<Home />} />
         <Route path="running" element={<Running />} />
         <Route path="data" element={<Data />} />
+        <Route path="data/edit" element={<DataEditor />} />
         <Route path="automl" element={<AutoML />} />
         <Route path="automl/create" element={<CreateExperiment />} />
         <Route path="automl/:runId" element={<JobDetail />} />

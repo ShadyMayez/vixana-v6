@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  BookOpen, Box, Database, Download, FlaskConical, LoaderCircle, NotebookPen, Plus, Save, Trash2, Upload, Workflow, X,
+  BookOpen, Box, Database, Download, FlaskConical, LoaderCircle, NotebookPen, Pencil, Plus, Save, Trash2, Upload, Workflow, X,
 } from "lucide-react";
 import {
   api, encodePath, fetchFile, type DatasetPreview, type Extra, type LibraryDataset, type LibraryModel, type NotebookEntry,
@@ -13,7 +13,7 @@ import { PageHead } from "../components/Shell";
 type Tab = "datasets" | "models" | "notebooks" | "automations";
 const TABLES = ".csv,.tsv,.txt,.parquet,.pq,.feather,.json,.jsonl,.xlsx,.xls";
 const SOURCE: Record<string, string> = {
-  uploaded: "Uploaded", saved: "Saved", kept: "Kept", experiment: "Experiment data", prediction: "Predictions",
+  uploaded: "Uploaded", saved: "Saved", kept: "Kept", prepared: "Prepared", experiment: "Experiment data", prediction: "Predictions",
 };
 const KINDS: Record<string, string> = { vixana: "Vixana", sklearn: "scikit-learn", onnx: "ONNX", huggingface: "Hugging Face" };
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
@@ -160,6 +160,8 @@ function Datasets({ items, reload }: { items: LibraryDataset[]; reload: () => vo
                     <td>
                       <span className="auto-actions">
                         {!d.kept && <button className="btn small" title="Copy it into the library" onClick={() => void act(`keep:${d.id}`, async () => { await api.keepDataset(d.id); reload(); })} disabled={busy !== null}><Save size={13} /> Keep</button>}
+                        <Link className="icon-btn" title="Edit and prepare it (spreadsheet)" aria-label={`Edit ${d.name}`}
+                          to={`/data/edit?id=${encodeURIComponent(d.id)}&name=${encodeURIComponent(d.name)}`}><Pencil size={15} /></Link>
                         <button className="icon-btn" title="Train a model on it" aria-label={`Train on ${d.name}`} onClick={() => void train(d)} disabled={busy !== null}><FlaskConical size={15} /></button>
                         <button className="icon-btn" title="Open in a new notebook" aria-label={`Open ${d.name} in a notebook`} onClick={() => void notebook(d)} disabled={busy !== null}><NotebookPen size={15} /></button>
                         <button className="icon-btn" title="Download" aria-label={`Download ${d.name}`} disabled={busy !== null}

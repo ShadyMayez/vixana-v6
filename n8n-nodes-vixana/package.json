@@ -8,7 +8,8 @@
     "n8nNodesApiVersion": 1,
     "nodes": [
       "nodes/VixanaModel/VixanaModel.node.js",
-      "nodes/VixanaData/VixanaData.node.js"
+      "nodes/VixanaData/VixanaData.node.js",
+      "nodes/VixanaPrepare/VixanaPrepare.node.js"
     ]
   }
 }

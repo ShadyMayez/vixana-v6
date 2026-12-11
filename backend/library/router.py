@@ -54,6 +54,22 @@ class RenamePayload(BaseModel):
     name: str
 
 
+class PreparePayload(BaseModel):
+    id: str
+    steps: list[dict[str, Any]] = []
+    offset: int = 0
+    limit: int = 100
+    sheet: str | None = None
+    name: str = ""
+    format: str = "csv"
+
+
+class NodePreparePayload(BaseModel):
+    rows: list[dict[str, Any]] = []
+    steps: list[dict[str, Any]] = []
+    recipe: str = ""
+
+
 class ExtraJob:
     def __init__(self, name: str) -> None:
         self.id = uuid.uuid4().hex[:10]
@@ -123,6 +139,21 @@ def build_library_router(studio_home: Path, outputs_dir: Path, *, node_auth: Cal
     def save(request: Request, payload: SavePayload) -> dict[str, Any]:
         try:
             return library.save_rows(_user(request), payload.name, payload.rows, payload.mode, payload.format)
+        except LibraryError as exc:
+            raise fail(exc) from exc
+
+    @router.post("/datasets/prepare")
+    def prepare(request: Request, payload: PreparePayload) -> dict[str, Any]:
+        try:
+            return library.prepare(_user(request), payload.id, payload.steps, payload.offset, payload.limit, payload.sheet)
+        except LibraryError as exc:
+            raise fail(exc) from exc
+
+    @router.post("/datasets/prepare/save")
+    def prepare_save(request: Request, payload: PreparePayload) -> dict[str, Any]:
+        try:
+            return library.save_prepared(_user(request), payload.id, payload.steps, payload.name, payload.format,
+                                         payload.sheet)
         except LibraryError as exc:
             raise fail(exc) from exc
 
@@ -259,6 +290,19 @@ def build_library_router(studio_home: Path, outputs_dir: Path, *, node_auth: Cal
 
             df = library.load(user, id, sheet)
             return {"rows": jsonable(df.head(limit) if limit > 0 else df.head(100_000))}
+        except LibraryError as exc:
+            raise fail(exc) from exc
+
+    @router.get("/node/recipes")
+    def node_recipes(request: Request) -> dict[str, Any]:
+        user = node_user(request)
+        return {"recipes": [{"id": r["id"], "name": r["name"], "steps": len(r["steps"])} for r in library.recipes(user)]}
+
+    @router.post("/node/prepare")
+    def node_prepare(request: Request, payload: NodePreparePayload) -> dict[str, Any]:
+        user = node_user(request)
+        try:
+            return {"rows": library.prepare_rows(user, payload.rows, payload.steps, payload.recipe or None)}
         except LibraryError as exc:
             raise fail(exc) from exc
 

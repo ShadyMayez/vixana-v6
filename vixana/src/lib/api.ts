@@ -397,6 +397,8 @@ export type LibraryModel = {
 export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
 
 const N8N = "/studio/n8n";
+export type PrepareStep = { op: string } & Record<string, unknown>;
+export type PreparePage = { rows: Record<string, unknown>[]; count: number; offset: number; columns: ColumnInfo[] };
 export type DesktopBackground = { keep_running: boolean; start_at_login: boolean; desktop: boolean; can_start_at_login: boolean };
 const LIB = "/studio/library";
 
@@ -499,6 +501,10 @@ export const api = {
   datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
   datasetPreview: (id: string, sheet?: string) =>
     request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
+  prepareDataset: (body: { id: string; steps: PrepareStep[]; offset?: number; limit?: number }) =>
+    request<PreparePage>(`${LIB}/datasets/prepare`, json("POST", body)),
+  savePrepared: (body: { id: string; steps: PrepareStep[]; name: string; format: string }) =>
+    request<LibraryDataset>(`${LIB}/datasets/prepare/save`, json("POST", body)),
   datasetDownloadUrl: (id: string) => `${API}${LIB}/datasets/download?id=${encodeURIComponent(id)}`,
   uploadDatasets: (files: File[]) => {
     const form = new FormData();

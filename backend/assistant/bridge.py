@@ -43,7 +43,12 @@ one "p_<class>" field per class (option "prefix" puts a prefix before these name
 - "Vixana Data" (node type CUSTOM.vixanaData): operation "read" returns a dataset's rows as items (parameter \
 "dataset" = dataset id, optional "sheet" for Excel, "limit"); operation "save" keeps the items as a dataset \
 (parameters "name", "mode" new|replace|append, "format" csv|xlsx|parquet|json).
-Both also work as tools for an AI Agent node.
+- "Vixana Data Preparation" (node type CUSTOM.vixanaDataPreparation): cleans items. Parameter "recipe" (the id of a \
+version saved in the Data editor) and/or "steps", a collection keyed by step kind: filter_rows [{column, operator, \
+value, keep}], add_column [{name, formula}], fill_missing [{column, method value|mean|median|mode, value}], set_type \
+[{column, type}], drop_duplicates / drop_missing / keep_columns / drop_columns [{columns: "a, b"}], sort [{column, \
+ascending}].
+All three also work as tools for an AI Agent node.
 Prefer Vixana's nodes when the user's own models or data are involved: pick the model the user named, or the \
 best-scoring trained model for the target they mean, and say which. The rows reaching a Vixana Model node must have \
 that model's feature columns. Credentials are the user's: never invent keys; leave them for the user to add.

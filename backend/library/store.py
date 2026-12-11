@@ -29,6 +29,9 @@ MODEL_KINDS = ("vixana", "sklearn", "onnx", "huggingface")
 HF_TASKS = ("text-classification", "sentiment-analysis", "zero-shot-classification", "token-classification",
             "summarization", "translation", "text-generation", "fill-mask", "question-answering",
             "feature-extraction", "image-classification")
+# records an experiment writes about itself: not the user's data
+BOOKKEEPING = {"metrics.json", "leaderboard.json", "comparison.json", "comparison.csv", "gate5_custody.json",
+               "run_logs.json", "model_card.json", "evidence.json", "state_transitions.jsonl"}
 ID = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 MAX_ROWS_OUT = 50_000
 
@@ -132,7 +135,7 @@ class Library:
             for f in run_dir.glob("*"):
                 if f.suffix.lower() not in TABLE_SUFFIXES or f.name in ("leaderboard.csv", "oof_predictions.csv"):
                     continue
-                if f.name.startswith(("core_", "studio_")) or not f.is_file():
+                if f.name.startswith(("core_", "studio_")) or f.name in BOOKKEEPING or not f.is_file():
                     continue
                 out.append(self._found(f, "experiment", f"{run_dir.name}/{f.name}"))
         scoring = self.outputs_dir / "scoring"
@@ -208,6 +211,63 @@ class Library:
                 "origin": origin, "note": note}
         _write_json(folder / f"{dataset_id}.json", meta)
         return meta
+
+    # ---------------------------------------------------------------------------------------- preparation
+    def source(self, user: str, dataset_id: str, sheet: str | None = None) -> pd.DataFrame:
+        """A dataset's table, kept in memory while its file does not change (the editor pages through it)."""
+        path = self.dataset_path(user, dataset_id)
+        key = (str(path), path.stat().st_mtime_ns, sheet or "")
+        cached = getattr(self, "_source", None)
+        if cached is None or cached[0] != key:
+            self._source = (key, read_table(path, sheet))
+        return self._source[1]
+
+    def prepare(self, user: str, dataset_id: str, steps: list[dict[str, Any]], offset: int = 0, limit: int = 100,
+                sheet: str | None = None) -> dict[str, Any]:
+        """One page of the dataset with the steps applied, for the Data editor."""
+        from .prepare import apply_steps
+
+        df = apply_steps(self.source(user, dataset_id, sheet), steps)
+        offset = max(0, min(offset, max(0, len(df) - 1)))
+        return {"rows": jsonable(df.iloc[offset:offset + max(1, min(limit, 500))]), "count": int(len(df)),
+                "offset": offset, "columns": describe(df)}
+
+    def save_prepared(self, user: str, dataset_id: str, steps: list[dict[str, Any]], name: str, fmt: str = "csv",
+                      sheet: str | None = None) -> dict[str, Any]:
+        """The result of the steps as a new dataset; the source is left as it was. The new one keeps the recipe."""
+        from vixana_cli.data import write_table
+
+        from .prepare import apply_steps
+
+        df = apply_steps(self.source(user, dataset_id, sheet), steps)
+        suffix = "." + (fmt or "csv").lstrip(".").lower()
+        if suffix not in (".csv", ".xlsx", ".parquet", ".json"):
+            raise LibraryError("save as csv, xlsx, parquet or json")
+        name = name.strip()[:120] or "prepared"
+        new_id = f"{_slug(Path(name).stem)}-{secrets.token_hex(3)}"
+        write_table(df, self.datasets_dir(user) / f"{new_id}{suffix}")
+        meta = self._index(user, new_id, name if name.lower().endswith(suffix) else name + suffix, suffix,
+                           "prepared", dataset_id, "")
+        meta["recipe"] = {"source": dataset_id, "steps": steps}
+        _write_json(self.datasets_dir(user) / f"{new_id}.json", meta)
+        return meta
+
+    def recipes(self, user: str) -> list[dict[str, Any]]:
+        return [{"id": d["id"], "name": d["name"], "steps": d["recipe"]["steps"]}
+                for d in self.datasets(user) if d.get("recipe", {}).get("steps")]
+
+    def prepare_rows(self, user: str, rows: list[dict[str, Any]], steps: list[dict[str, Any]],
+                     recipe: str | None = None) -> list[dict[str, Any]]:
+        """The same steps on new rows (the n8n node): a saved recipe first, then the node's own steps. Edits made at
+        row positions belong to the table they were made on and are skipped."""
+        from .prepare import apply_steps
+
+        if recipe:
+            found = next((r for r in self.recipes(user) if r["id"] == recipe or r["name"] == recipe), None)
+            if found is None:
+                raise LibraryError(f"no saved recipe {recipe!r}")
+            steps = [*found["steps"], *steps]
+        return jsonable(apply_steps(pd.DataFrame(rows), steps, skip_positional=True)) if rows else []
 
     def keep(self, user: str, dataset_id: str) -> dict[str, Any]:
         if not dataset_id.startswith("found:"):

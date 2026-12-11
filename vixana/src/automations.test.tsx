@@ -151,3 +151,34 @@ describe("assistant panel", () => {
     expect(screen.getByRole("button", { name: "Improve the score" })).toBeInTheDocument();
   });
 });
+
+describe("data editor", () => {
+  it("records edits as steps and saves a new version", async () => {
+    const page = { rows: [{ age: 30, plan: "Basic" }, { age: 41, plan: "Premium" }], count: 2, offset: 0,
+      columns: [{ name: "age", type: "int64", missing: 0, unique: 2 }, { name: "plan", type: "object", missing: 0, unique: 2 }] };
+    const fetchMock = stubServer([...signedIn,
+      ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }],
+      ["POST /studio/library/datasets/prepare", 200, page],
+      ["POST /studio/library/datasets/prepare/save", 200, { id: "new", name: "customers prepared.csv" }],
+      ["/studio/library/datasets", 200, { datasets: [] }]]);
+    renderAt("/data/edit?id=d1&name=customers.csv");
+    expect(await screen.findByText("Premium")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Save as new version/ })).toBeDisabled();
+    await userEvent.dblClick(screen.getByText("Basic"));
+    const input = screen.getByLabelText("plan, row 1");
+    await userEvent.clear(input);
+    await userEvent.type(input, "Gold{Enter}");
+    expect(await screen.findByText("Row 1: plan = Gold")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select row 2" }));
+    await userEvent.click(screen.getByRole("button", { name: /Delete selected/ }));
+    expect(await screen.findByText("Delete 1 row(s)")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.queryByText("Delete 1 row(s)")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Save as new version/ }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) => url === "/api/studio/library/datasets/prepare/save");
+      expect(JSON.parse(String(call![1]!.body))).toMatchObject({ id: "d1", name: "customers prepared", format: "csv",
+        steps: [{ op: "set_cell", row: 0, column: "plan", value: "Gold" }] });
+    });
+  });
+});

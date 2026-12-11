@@ -88,7 +88,7 @@ ASSISTANT_MCP_PATH = re.compile(r"^/studio/assistant/mcp/(tools|instructions|cal
 # Vixana's nodes inside the local n8n: they carry the token Vixana gave n8n (checked in backend/library/router.py)
 # n8n's assistant calling Vixana: the model bridge (n8n's key, checked in backend/n8n/router.py) and Vixana's tools
 N8N_ASSISTANT_PATH = re.compile(r"^/studio/n8n/(bridge/v1/(chat/completions|models|responses)|mcp/[A-Za-z0-9_-]{8,64}|sandbox/sandboxes(/.*)?)$")
-LIBRARY_NODE_PATH = re.compile(r"^/studio/library/node/(models|predict|datasets|datasets/rows|datasets/save)$")
+LIBRARY_NODE_PATH = re.compile(r"^/studio/library/node/(models|predict|datasets|datasets/rows|datasets/save|recipes|prepare)$")
 
 
 def _public_hook(scope: dict[str, Any], path: str) -> bool:
