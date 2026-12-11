@@ -97,11 +97,13 @@ def build_app() -> Starlette:
         async with api.router.lifespan_context(api):
             yield
 
-    from .main import N8N
+    from .main import N8N, VSCODE
     from .n8n.proxy import N8nProxy
+    from .vscode.proxy import VsCodeProxy
 
     # /n8n: the local n8n (desktop app), served on this origin with Vixana's stylesheet added
-    routes = [Route("/healthz", healthz), Mount("/api", app=api), Mount("/n8n", app=N8nProxy(N8N, theme=studio_dist() / "n8n-theme.css"))]
+    routes = [Route("/healthz", healthz), Mount("/api", app=api), Mount("/n8n", app=N8nProxy(N8N, theme=studio_dist() / "n8n-theme.css")),
+              Mount("/vscode", app=VsCodeProxy(VSCODE))]  # VS Code (desktop app), with its WebSockets
     dist = studio_dist()
     if (dist / "index.html").exists():
         routes.append(Mount("/", app=SpaFiles(directory=dist, html=True)))

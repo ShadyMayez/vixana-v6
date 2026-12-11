@@ -5,6 +5,7 @@ import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
 import { N8nAutomations } from "./pages/N8nAutomations";
 import { AiSettings } from "./pages/AiSettings";
+import { Code } from "./pages/Code";
 import { DataEditor } from "./pages/DataEditor";
 import { Deploy } from "./pages/Deploy";
 import { AutomationSettings } from "./pages/AutomationSettings";
@@ -38,6 +39,7 @@ export function App() {
         <Route path="data" element={<Data />} />
         <Route path="data/edit" element={<DataEditor />} />
         <Route path="deploy" element={<Deploy />} />
+        <Route path="code" element={<Code />} />
         <Route path="automl" element={<AutoML />} />
         <Route path="automl/create" element={<CreateExperiment />} />
         <Route path="automl/:runId" element={<JobDetail />} />

@@ -398,6 +398,9 @@ export type Extra = { name: string; label: string; installed: boolean; job: Inst
 
 const N8N = "/studio/n8n";
 const DEPLOY = "/studio/deploy";
+const VSCODE = "/studio/vscode";
+export type VsCodeStatus = { supported: boolean; installed: boolean; running: boolean; version: string; folder: string;
+  job: { status: string; lines: string[] } | null; error: string | null };
 export type DeployStatus = { connected: boolean; url: string; github: string; version?: string };
 export type Repository = { name: string; private: boolean; branch: string };
 export type DeployTarget = { uuid: string; name: string };
@@ -508,6 +511,9 @@ export const api = {
   datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
   datasetPreview: (id: string, sheet?: string) =>
     request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
+  vscodeStatus: () => request<VsCodeStatus>(`${VSCODE}/status`),
+  vscodeInstall: () => request<unknown>(`${VSCODE}/install`, { method: "POST" }),
+  vscodeOpen: (folder: string) => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder })),
   deployStatus: () => request<DeployStatus>(`${DEPLOY}/status`),
   connectCoolify: (url: string, token: string) => request<DeployStatus>(`${DEPLOY}/connection`, json("PUT", { url, token })),
   disconnectCoolify: () => request<DeployStatus>(`${DEPLOY}/connection`, { method: "DELETE" }),
