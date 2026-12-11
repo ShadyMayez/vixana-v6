@@ -37,6 +37,9 @@ def child_env() -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_", "VIXANA_ASSISTANT_")) and k not in ("PYTHONHOME",)}
     env.pop("PYTHONPATH", None)
+    if providers.unreachable_claude_server():  # a dead local proxy must not shadow the signed-in account
+        env.pop("ANTHROPIC_BASE_URL", None)
+        env.pop("ANTHROPIC_AUTH_TOKEN", None)
     return env
 
 
@@ -86,8 +89,6 @@ async def _tail(stream: Any, keep: list[str]) -> None:
 
 async def run_agent(run: ChatRun, agent_id: str, text: str, base_url: str) -> None:
     spec, argv = agent_command(agent_id)
-    if spec["kind"] == "claude" and (problem := providers.unreachable_claude_server()):
-        raise RuntimeError(problem)
     if spec["kind"] == "claude":
         await _claude(run, argv, text, base_url)
     elif spec["kind"] == "codex":
@@ -198,37 +199,47 @@ def codex_event(run: ChatRun, line: dict[str, Any]) -> None:
         raise RuntimeError(str(message))
 
 
-SIGN_IN_HINTS = ("refresh_token_invalidated", "log in again", "Please log out and sign in again", "token_revoke",
+SIGN_IN_HINTS = ("/login", "refresh_token_invalidated", "log in again", "Please log out and sign in again", "token_revoke",
                  "Not logged in", "not logged in")
 
 
 def sign_in_hint(label: str, command: str, text: str) -> str | None:
     if any(h in text for h in SIGN_IN_HINTS):
-        return f"{label} needs you to sign in again: run `{command}` in a terminal, then send your message again."
+        return (f"{label} needs you to sign in: press Sign in under Settings › AI agents (or run `{command}` in a "
+                "terminal), then send your message again.")
     return None
 
 
 async def _codex(run: ChatRun, argv: list[str], text: str, base_url: str) -> None:
     cwd = work_dir(run)
-    proc = await _spawn(run, codex_args(run, argv, text, base_url, cwd), cwd)
-    errors: list[str] = []
-    tail = asyncio.create_task(_tail(proc.stderr, errors))
-    try:
-        async for raw in proc.stdout:
-            try:
-                line = json.loads(raw)
-            except ValueError:
+    for extra in ([], ["--ignore-user-config"]):  # the second try: without a model the account cannot use
+        args = codex_args(run, argv, text, base_url, cwd)
+        args[args.index("exec") + 1:args.index("exec") + 1] = extra
+        proc = await _spawn(run, args, cwd)
+        errors: list[str] = []
+        tail = asyncio.create_task(_tail(proc.stderr, errors))
+        try:
+            async for raw in proc.stdout:
+                try:
+                    line = json.loads(raw)
+                except ValueError:
+                    continue
+                codex_event(run, line)
+            code = await proc.wait()
+        except RuntimeError as exc:
+            await proc.wait()
+            await tail
+            said = "".join(errors) + str(exc)
+            if not extra and not run.model and providers.codex_model_refused(said):
+                run.thread.state.pop("codex_session", None)
                 continue
-            codex_event(run, line)
-        code = await proc.wait()
-    except RuntimeError as exc:
-        await proc.wait()
+            raise RuntimeError(sign_in_hint("Codex", "codex login", said) or str(exc)) from exc
         await tail
-        raise RuntimeError(sign_in_hint("Codex", "codex login", "".join(errors) + str(exc)) or str(exc)) from exc
-    await tail
-    if code != 0 and run.status == "running":
-        stderr = "".join(errors)
-        raise RuntimeError(sign_in_hint("Codex", "codex login", stderr) or f"Codex stopped ({code}): {stderr[-600:].strip()}")
+        if code != 0 and run.status == "running":
+            stderr = "".join(errors)
+            raise RuntimeError(sign_in_hint("Codex", "codex login", stderr)
+                               or f"Codex stopped ({code}): {stderr[-600:].strip()}")
+        return
 
 
 # ------------------------------------------------------------------------------------------------ ACP

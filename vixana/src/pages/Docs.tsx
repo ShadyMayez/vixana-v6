@@ -10,6 +10,7 @@ const SECTIONS = [
   ["results", "Reading an experiment"],
   ["predict", "Predicting new rows"],
   ["automations", "Automations"],
+  ["agents", "Set up your agents"],
   ["assistant", "The assistant"],
   ["notebooks", "Notebooks"],
   ["cli", "The command line"],
@@ -128,6 +129,37 @@ export function Docs() {
             <p>Switch an automation <em>On</em> and it runs by itself while Vixana is open. Every run is kept with each
               step's rows, time and errors: press a run in the lower panel, then a step. Automations run only on this
               computer, and only in the desktop app.</p>
+          </section>
+
+          <section id="agents">
+            <h2>Set up your agents</h2>
+            <p>An agent is the AI that helps you build: <strong>Claude Code</strong>, <strong>Codex</strong> or
+              <strong> Antigravity</strong>, each on your own account. Set one up once; the assistant in Automations and
+              Notebooks, and VS Code under <em>Code</em>, use the same sign-in. Vixana never sees your password.</p>
+            <ol className="docs-steps">
+              <li><strong>Open <a href="/settings/ai">AI agents</a></strong> (account menu, or <em>Sign in to agents</em> in
+                <em> Code</em>).</li>
+              <li><strong>Press Install</strong> if the agent is not on this computer yet. It uses the maker's own installer.</li>
+              <li><strong>Press Sign in.</strong> Your browser opens on the maker's sign-in page: a Claude account for Claude
+                Code, a ChatGPT account for Codex, a Google account for Antigravity. If it shows a code, paste it back into
+                the box in Vixana.</li>
+              <li><strong>Come back.</strong> The agent shows <em>Signed in</em>. Pick it in <em>Automations › settings</em>.</li>
+            </ol>
+            <p>No account with them? Paste an API key under <em>API providers</em> on the same page (OpenRouter, OpenAI,
+              Anthropic, xAI and others), press <em>Save</em>, then <em>Check</em>.</p>
+            <p><strong>In VS Code:</strong> open <em>Code</em>, press <em>Trust</em> for your folder, and choose the Claude
+              Code or Codex panel. They can see your Vixana models, data and automations.</p>
+            <h3>If an agent does not answer</h3>
+            <dl className="docs-defs">
+              <div><dt>Claude Code</dt><dd>If <code>~/.claude/settings.json</code> has <code>ANTHROPIC_BASE_URL</code> pointing
+                to a program on this computer that is not running, the assistant skips it and uses your account. The Claude
+                Code panel in VS Code still reads the file: start that program, or delete the
+                <code> ANTHROPIC_BASE_URL</code> and <code>ANTHROPIC_AUTH_TOKEN</code> lines.</dd></div>
+              <div><dt>Codex</dt><dd>"Model is not supported": the assistant retries without your settings file. In the
+                VS Code panel, choose another model, or delete the <code>model</code> line in
+                <code> ~/.codex/config.toml</code>.</dd></div>
+              <div><dt>Any agent</dt><dd>Press <em>Sign in again</em> on the AI agents page.</dd></div>
+            </dl>
           </section>
 
           <section id="assistant">

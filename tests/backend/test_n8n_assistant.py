@@ -141,3 +141,13 @@ def test_unreachable_claude_server_is_reported_at_once(monkeypatch, tmp_path) ->
     (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"env": {}}))
     monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)
     assert providers.unreachable_claude_server() is None
+
+
+def test_a_dead_local_server_does_not_block_a_signed_in_claude(monkeypatch) -> None:
+    from backend.assistant import agents, providers
+
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")
+    monkeypatch.setattr(providers, "unreachable_claude_server", lambda: "not running")
+    assert providers.claude_account_args() == ["--setting-sources", "project,local"]
+    assert "ANTHROPIC_BASE_URL" not in agents.child_env()
+    assert providers.codex_model_refused("The 'x' model is not supported ... model_not_found")

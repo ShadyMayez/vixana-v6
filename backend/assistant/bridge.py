@@ -223,8 +223,6 @@ async def agent_complete(agent: str, model: str, system: str, prompt: str) -> st
     from .agents import AcpClient, sign_in_hint
 
     spec, argv = providers.agent_command(agent)
-    if spec["kind"] == "claude" and (problem := providers.unreachable_claude_server()):
-        raise BridgeError(problem)
     if spec["kind"] == "claude":
         args = [*argv, "-p", prompt, "--output-format", "json", "--tools", "", "--system-prompt", system,
                 "--no-session-persistence", "--strict-mcp-config", "--mcp-config", '{"mcpServers": {}}']
@@ -232,7 +230,7 @@ async def agent_complete(agent: str, model: str, system: str, prompt: str) -> st
             args += ["--model", model]
         code, out, err = await _run(args)
         if code != 0:
-            raise BridgeError(sign_in_hint("Claude Code", "claude", out + err) or f"Claude Code: {(err or out)[-500:]}")
+            raise BridgeError(sign_in_hint("Claude Code", "claude auth login", out + err) or f"Claude Code: {(err or out)[-500:]}")
         try:
             return str(json.loads(out).get("result") or "")
         except ValueError:
@@ -243,6 +241,9 @@ async def agent_complete(agent: str, model: str, system: str, prompt: str) -> st
         if model:
             args += ["-m", model]
         code, out, err = await _run([*args, f"{system}\n\n{prompt}"])
+        if not model and providers.codex_model_refused(out + err):  # without the model in the user's settings
+            args.insert(args.index("exec") + 1, "--ignore-user-config")
+            code, out, err = await _run([*args, f"{system}\n\n{prompt}"])
         texts = []
         for raw in out.splitlines():
             try:

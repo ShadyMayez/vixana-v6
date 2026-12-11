@@ -154,6 +154,17 @@ def unreachable_claude_server() -> str | None:
                 "running. Start it, or remove ANTHROPIC_BASE_URL from ~/.claude/settings.json to use your Claude account.")
 
 
+def claude_account_args() -> list[str]:
+    """When Claude Code's own settings point at a server on this computer that is not running, run it without those
+    settings, on the Claude account signed in here. The user's settings file is not changed."""
+    return ["--setting-sources", "project,local"] if unreachable_claude_server() else []
+
+
+def codex_model_refused(text: str) -> bool:
+    """Codex's settings name a model the signed-in account cannot use."""
+    return "model_not_found" in text or "model is not supported" in text or "' model is not supported" in text
+
+
 def available() -> dict[str, Any]:
     """Agents found on this computer and API providers with their settings (no keys)."""
     agents = []
@@ -204,7 +215,8 @@ def agent_command(agent_id: str) -> tuple[dict[str, Any], list[str]]:
     path = _cli(spec["command"])
     if path is None:
         raise FileNotFoundError(spec["command"])
-    return spec, [path, *spec.get("args", [])]
+    extra = claude_account_args() if spec["kind"] == "claude" else []
+    return spec, [path, *spec.get("args", []), *extra]
 
 
 async def list_models(provider: str) -> list[str]:

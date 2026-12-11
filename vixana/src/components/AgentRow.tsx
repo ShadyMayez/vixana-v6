@@ -87,14 +87,19 @@ export function AgentRow({ agent, onInstalled }: { agent: AssistantAgent; onInst
             {job.status === "running" && <button className="btn small quiet" onClick={() => void api.setupCancel(job.id).then(setJob)}>Stop</button>}
             {job.status !== "running" && <button className="btn small quiet" onClick={() => setJob(null)}>Close</button>}
           </div>
-          {job.urls.length > 0 && (
+          {job.action === "login" && job.status === "running" && (
+            <p style={{ margin: "6px 0" }}>Your browser is opening. Sign in to your account there, then come back. If nothing opened, press the button below.</p>
+          )}
+          {job.status === "running" && job.urls.length > 0 && (
             <div className="ai-links">
               {job.urls.map((u) => (
                 <button key={u} className="btn small" onClick={() => void api.openUrl(u)} title={u}><ExternalLink size={13} /> Open the sign-in page</button>
               ))}
             </div>
           )}
-          <pre className="ai-log">{job.lines.join("\n")}</pre>
+          {job.action === "install" || job.status === "error"
+            ? <pre className="ai-log">{job.lines.join("\n")}</pre>
+            : <details><summary className="faint">Details</summary><pre className="ai-log">{job.lines.join("\n")}</pre></details>}
           {job.status === "running" && job.action === "login" && (
             <form className="row" style={{ gap: 6 }} onSubmit={(e) => {
               e.preventDefault();

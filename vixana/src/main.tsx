@@ -7,6 +7,7 @@ import { isDesktop } from "./lib/desktop";
 import { SessionProvider } from "./lib/session";
 import "./styles.css";
 import { applyTheme, readTheme } from "./lib/theme";
+import { api } from "./lib/api";
 
 applyTheme(readTheme());
 const desktop = isDesktop();
@@ -22,3 +23,13 @@ createRoot(document.getElementById("root")!).render(
     </SessionProvider>
   </StrictMode>,
 );
+
+// The desktop window has no tabs: a link meant for a new one opens in the computer's browser.
+if ("__TAURI__" in window) {
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.('a[target="_blank"]') as HTMLAnchorElement | null;
+    if (!link || !/^https?:/.test(link.href)) return;
+    event.preventDefault();
+    void api.openUrl(link.href);
+  });
+}

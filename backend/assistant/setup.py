@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .agents import child_env
-from .providers import AGENTS, _cli
+from .providers import AGENTS, _cli, claude_account_args
 
 WINDOWS = os.name == "nt"
 PS = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
@@ -84,7 +84,7 @@ async def status(agent: str) -> dict[str, Any]:
         return {"installed": False, "signed_in": False, "detail": "Not installed"}
     try:
         if agent == "claude-code":
-            code, out = await _run([path, "auth", "status", "--json"])
+            code, out = await _run([path, *claude_account_args(), "auth", "status", "--json"])
             data = json.loads(out[out.find("{"):]) if "{" in out else {}
             account = data.get("account") if isinstance(data.get("account"), dict) else {}
             who = data.get("email") or account.get("email")
@@ -275,7 +275,7 @@ def start(agent: str, action: str) -> SetupJob:
     if agent == "antigravity":
         job.task = asyncio.create_task(_acp_login(job, path))
     elif agent == "claude-code":
-        job.task = asyncio.create_task(_stream(job, [path, "auth", "login"], "Signed in to Claude Code."))
+        job.task = asyncio.create_task(_stream(job, [path, *claude_account_args(), "auth", "login"], "Signed in to Claude Code."))
     elif agent == "codex":
         job.task = asyncio.create_task(_stream(job, [path, "login"], "Signed in to Codex."))
     else:

@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { CircleAlert, Code2, FolderOpen, LoaderCircle } from "lucide-react";
 import { api, type VsCodeStatus } from "../lib/api";
 
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
+
+/** In the desktop window a new tab goes nowhere: VS Code's links (an agent's sign-in) open in the browser. */
+function openOutside(frame: Window | null) {
+  if (!frame || !("__TAURI__" in window)) return;
+  frame.open = (url) => {
+    if (url && /^https?:/.test(String(url))) void api.openUrl(String(url));
+    return null;
+  };
+}
 
 /** VS Code inside Vixana: set up once, then shown here on the chosen folder. */
 export function Code() {
@@ -74,6 +84,7 @@ export function Code() {
         <input className="input" aria-label="Project folder" value={folder} onChange={(e) => setFolder(e.target.value)} style={{ flex: "0 1 460px" }} />
         <button className="btn small" disabled={busy}>Open folder</button>
         <span className="spacer" />
+        <Link className="btn small" to="/settings/ai" title="Sign in to Claude Code and Codex with your accounts">Sign in to agents</Link>
         <button type="button" className="btn small" title="Let Claude Code and Codex in this project see Vixana's models, data and automations"
           onClick={() => act(async () => { const r = await api.vscodePlug(); return r.written.length ? `Added ${r.written.join(", ")}` : "Vixana's tools are already in this project"; })}>
           Add Vixana tools
@@ -101,6 +112,7 @@ export function Code() {
         </form>
       )}
       <iframe className="n8n-frame" key={opened} src={`/vscode/?folder=${encodeURIComponent(opened)}`} title="VS Code"
+        onLoad={(e) => openOutside(e.currentTarget.contentWindow)}
         allow="clipboard-read; clipboard-write" />
     </div>
   );
