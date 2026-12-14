@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronDown, ExternalLink, FolderInput, Pencil, Play, Sparkles, Square, Trash2, X } from "lucide-react";
 import { api, encodePath, type EngineInfo, type JobSummary, type LibraryDataset, type NotebookEntry, type StoredWorkflow, type VsCodeStatus } from "../lib/api";
@@ -48,17 +48,35 @@ function Panel({ title, to, foot, children, label }: { title: string; to?: strin
   );
 }
 
-/** A seeded field of dots that drift and blink (CSS only): more and brighter while something trains. */
-function ParticleField({ busy }: { busy: boolean }) {
-  const dots = useMemo(() => {
+/** A seeded field of dots scaled proportionally to the number of currently running tasks:
+ *  near-empty (3 faint slow dots) when idle, adding more dots, larger size, and livelier movement for each active run. */
+function ParticleField({ count }: { count: number }) {
+  const pool = useMemo(() => {
     let a = 7;
     const r = () => ((a = (a * 16807) % 2147483647) / 2147483647);
-    return Array.from({ length: 150 }, () => ({ x: r() * 100, y: r() * 100, d: r() * 4, s: 0.6 + r() * 1.4 }));
+    return Array.from({ length: 140 }, () => ({ x: 4 + r() * 92, y: 8 + r() * 84, d: r() * 4, s: 0.65 + r() * 1.15 }));
   }, []);
+  const visible = count <= 0 ? 3 : Math.min(pool.length, 3 + count * 18);
+  const sizeScale = count <= 0 ? 0.72 : Math.min(1.65, 0.9 + count * 0.14);
+  const dur = count <= 0 ? 5.2 : Math.max(0.75, 2.2 - count * 0.24);
+  const drift = count <= 0 ? 0.5 : Math.min(4.8, 1.2 + count * 0.6);
+  const peak = count <= 0 ? 0.36 : Math.min(0.95, 0.58 + count * 0.08);
+  const style = {
+    "--nx-dot-dur": `${dur.toFixed(2)}s`,
+    "--nx-dot-drift": `${drift.toFixed(2)}px`,
+    "--nx-dot-peak": peak.toFixed(2),
+  } as CSSProperties;
   return (
-    <svg className={`nx-field${busy ? " busy" : ""}`} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-      {dots.map((p, i) => (
-        <rect key={i} x={p.x} y={p.y * 0.4} width={p.s * 0.5} height={p.s * 0.35} style={{ animationDelay: `-${p.d}s` }} />
+    <svg className={`nx-field${count > 0 ? " busy" : ""}`} style={style} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      {pool.slice(0, visible).map((p, i) => (
+        <rect
+          key={i}
+          x={p.x}
+          y={p.y * 0.4}
+          width={p.s * 0.52 * sizeScale}
+          height={p.s * 0.36 * sizeScale}
+          style={{ animationDelay: `-${p.d}s` }}
+        />
       ))}
     </svg>
   );
@@ -361,8 +379,8 @@ export function Home() {
           ) : <p className="nx-empty">{jobs.loading ? "READING…" : "NO RUNS YET. DROP A TABLE ABOVE."}</p>}
         </Panel>
 
-        <Panel title="TRAINING / LIVE SIGNAL" label="Training now" to="/automl" foot={activeItems.length ? `${activeItems.length} active` : "idle · nothing running"}>
-          <ParticleField busy={activeItems.length > 0} />
+        <Panel title="TRAINING / LIVE SIGNAL" label="Training now" to="/automl" foot={liveCount ? `${liveCount} active` : "idle · nothing running"}>
+          <ParticleField count={liveCount} />
           {activeItems.length ? (
             <ul className="nx-run">
               {activeItems.map((item) => (

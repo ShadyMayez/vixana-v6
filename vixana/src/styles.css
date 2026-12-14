@@ -1176,9 +1176,12 @@ h1 { letter-spacing: -0.015em; }
 .nx-code li { display: flex; align-items: center; gap: 4px; padding: 1px 0; }
 .nx-code a { flex: 1; min-width: 0; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 2px; color: var(--nx-dim); }
 .nx-field { width: 100%; height: 96px; display: block; margin-bottom: 8px; background: var(--nx-surface); border: 1px solid var(--nx-line); }
-.nx-field rect { fill: var(--nx-text); opacity: 0.15; animation: nx-dot 4s ease-in-out infinite; }
-.nx-field.busy rect { animation-duration: 1.3s; fill: var(--nx-text); }
-@keyframes nx-dot { 0%, 100% { opacity: 0.08; transform: translateX(0); } 50% { opacity: 0.6; transform: translateX(0.8px); } }
+.nx-field rect { fill: var(--nx-text); opacity: 0.14; animation: nx-dot var(--nx-dot-dur, 5s) ease-in-out infinite; }
+.nx-field.busy rect { fill: var(--nx-text); }
+@keyframes nx-dot {
+  0%, 100% { opacity: 0.08; transform: translateX(0); }
+  50% { opacity: var(--nx-dot-peak, 0.55); transform: translateX(var(--nx-dot-drift, 1px)); }
+}
 .nx-run li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--nx-line); }
 .nx-run a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nx-text); }
 .nx-run-meta { color: var(--nx-dim); font-size: 10px; white-space: nowrap; }
