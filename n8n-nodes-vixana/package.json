@@ -1,0 +1,16 @@
+{
+  "name": "n8n-nodes-vixana",
+  "version": "1.0.0",
+  "description": "Vixana's nodes for n8n: predict with trained or uploaded models, read and save Vixana datasets.",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE",
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "nodes/VixanaModel/VixanaModel.node.js",
+      "nodes/VixanaData/VixanaData.node.js",
+      "nodes/VixanaPrepare/VixanaPrepare.node.js",
+      "nodes/VixanaDeploy/VixanaDeploy.node.js"
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, FileCode2, NotebookPen, Square } from "lucide-react";
-import { api, downloadUrl, type Comparison, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
+import { downloadFile } from "../lib/download";
+import { api, downloadUrl, encodePath, type Comparison, type ComparisonRow, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
 import { usePoll } from "../lib/usePoll";
 import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBetter, when } from "../lib/format";
 import { PageHead, StatusBadge } from "../components/Shell";
@@ -36,7 +37,7 @@ export function JobDetail() {
           <>
             <StatusBadge status={job.status} />
             {running && <button className="btn danger" title="Marks the job stopped. Core V5.7.1 finishes its current fit in the background and G-final's GPU worker is stopped; the result is discarded." onClick={() => void api.stopJob(job.run_id)}><Square size={13} /> Stop</button>}
-            {job.notebook_path && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
+            {job.notebook_path && <Link className="btn" to={`/notebooks/jobs/${encodePath(job.notebook_path)}`}><NotebookPen size={14} /> Open notebook</Link>}
           </>
         }
       />
@@ -60,6 +61,13 @@ function Pending({ job, what }: { job: Job; what: string }) {
   return <div className="panel empty">{["running", "queued"].includes(job.status) ? `${what} appears when the job completes.` : `${what} is not available for this job.`}</div>;
 }
 
+// A completed run that used under 90% of its budget did not stop short: every candidate finished. Filling the
+// budget with more search was tested and rejected (docs/research/budget_fill_v1_result.md).
+export function finishedEarly(job: Job): boolean {
+  const seconds = job.core_v5_7?.fit_seconds ?? job.elapsed_seconds;
+  return job.status === "completed" && !!job.budget_minutes && seconds != null && seconds < 0.9 * job.budget_minutes * 60;
+}
+
 function Overview({ job }: { job: Job }) {
   const core = job.core_v5_7;
   const best = core?.leaderboard.find((r) => r.ensemble_weight > 0);
@@ -71,6 +79,9 @@ function Overview({ job }: { job: Job }) {
         <div className="stat"><div className="label">Problem type</div><div className="value" style={{ fontSize: 17 }}>{TASK_LABELS[core?.task_type ?? job.task_type] ?? "Detecting…"}</div><div className="faint" style={{ fontSize: 12 }}>target <span className="mono">{job.target}</span></div></div>
         <div className="stat"><div className="label">Duration</div><div className="value">{duration(core?.fit_seconds ?? job.elapsed_seconds)}</div><div className="faint" style={{ fontSize: 12 }}>budget {job.budget_minutes ?? "—"} min</div></div>
       </div>
+      {finishedEarly(job) && (
+        <div className="notice">Finished before the time budget: every candidate model finished, and more time would not change the result.</div>
+      )}
       {core && (
         <div className="panel">
           <h2>Best model</h2>
@@ -157,9 +168,18 @@ function MetricTable({ title, values, note }: { title: string; values: Record<st
 function Metrics({ job }: { job: Job }) {
   const core = job.core_v5_7;
   if (!core && !Object.keys(job.metrics ?? {}).length) return <Pending job={job} what="Metrics" />;
+  const cmp = job.comparison;
+  const held = cmp?.results.find((r) => VIXANA_SYSTEMS.includes(r.system) && r.status === "COMPLETED");
+  const oofNote = cmp
+    ? `Cross-validation on the ${cmp.train_rows} training rows. The Comparison tab scores the ${cmp.holdout_rows} held-out rows, so its numbers differ.`
+    : "Cross-validated predictions of the final ensemble on rows it did not train on.";
   return (
     <div className="grid-2">
-      <MetricTable title="Development (out-of-fold)" values={core?.oof_metrics ?? job.metrics} note="Cross-validated predictions of the final ensemble on rows it did not train on." />
+      <MetricTable title="Development (out-of-fold)" values={core?.oof_metrics ?? job.metrics} note={oofNote} />
+      {held && Object.keys(held.metrics).length > 0 && (
+        <MetricTable title="Comparison held-out rows" values={held.metrics}
+          note={`The same model scored once on the ${cmp!.holdout_rows} rows kept out for the comparison. Accuracy, balanced accuracy and F1 use a 0.5 cut-off.`} />
+      )}
       {core?.test_metrics && Object.keys(core.test_metrics).length > 0 ? (
         <MetricTable title="Test file" values={core.test_metrics} note="Scored once on the test CSV supplied with the experiment." />
       ) : (
@@ -186,8 +206,8 @@ function Outputs({ job }: { job: Job }) {
               <h3><FileCode2 size={14} style={{ verticalAlign: -2 }} /> {f.label}</h3>
               <div className="faint mono" style={{ fontSize: 12, marginBottom: 10 }}>{f.file}</div>
               <div className="row">
-                <a className="btn" href={downloadUrl(job.run_id, f.file)} download><Download size={14} /> Download</a>
-                {f.file.endsWith(".ipynb") && <Link className="btn" to={`/jupyterlab?path=${encodeURIComponent(`${job.run_id}/${f.file}`)}`}>Open in JupyterLab</Link>}
+                <button className="btn" onClick={() => void downloadFile(downloadUrl(job.run_id, f.file), f.file.split("/").pop() ?? f.file)}><Download size={14} /> Download</button>
+                {f.file.endsWith(".ipynb") && <Link className="btn" to={`/notebooks/jobs/${encodePath(`${job.run_id}/${f.file}`)}`}>Open notebook</Link>}
               </div>
               <div className="faint" style={{ fontSize: 12, marginTop: 8 }}>{f.hint}</div>
             </div>
@@ -200,7 +220,7 @@ function Outputs({ job }: { job: Job }) {
             <thead><tr><th>All files in the job folder</th><th /></tr></thead>
             <tbody>
               {job.files.length ? job.files.map((f) => (
-                <tr key={f}><td className="mono">{f}</td><td style={{ textAlign: "right" }}><a href={downloadUrl(job.run_id, f)} download>Download</a></td></tr>
+                <tr key={f}><td className="mono">{f}</td><td style={{ textAlign: "right" }}><button className="link-btn" onClick={() => void downloadFile(downloadUrl(job.run_id, f), f.split("/").pop() ?? f)}>Download</button></td></tr>
               )) : <tr><td className="muted">No files yet.</td><td /></tr>}
             </tbody>
           </table>
@@ -275,9 +295,30 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
     if (v == null || best == null || worst == null || best === worst) return v == null ? 0 : 80;
     return Math.round(20 + 60 * (1 - Math.abs(best - v) / Math.abs(best - worst)));
   };
+  // "Best" only when the noise check says the top system's lead is real (every other system behind it)
+  const sig = comparison.significance && !comparison.significance.error ? comparison.significance : null;
+  const label = (system: string) => sig?.labels?.[system] ?? comparison.results.find((r) => r.system === system)?.label ?? system;
+  const tied = sig ? Object.entries(sig.systems ?? {}).filter(([, v]) => v.verdict === "tied").map(([k]) => label(k)) : [];
+  const thresholdMetrics = extra.some((k) => ["accuracy", "balanced_accuracy", "f1", "f1_macro"].includes(k));
+  const gapText = (r: ComparisonRow) => {
+    if (r.verdict === "top") return "top";
+    if (r.gap == null || r.gap_low == null || r.gap_high == null) return "—";
+    return `${fmt(r.gap)} [${fmt(r.gap_low)}, ${fmt(r.gap_high)}]`;
+  };
   return (
     <div className="stack">
       <div className="notice">{comparison.protocol}. {METRIC_LABELS[metric] ?? metric}: {comparison.higher_is_better ? "higher" : "lower"} is better.</div>
+      {finished && sig?.winner && (
+        <div className="notice">{label(sig.winner)} wins on these {comparison.holdout_rows} held-out rows: every other system is behind it beyond noise.</div>
+      )}
+      {finished && sig && !sig.winner && sig.top && (
+        <div className="notice">
+          No clear winner on these {comparison.holdout_rows} rows: {tied.join(" and ")} {tied.length === 1 ? "is" : "are"} within noise of the top score.
+        </div>
+      )}
+      {finished && !sig && (
+        <div className="notice">This run was made before the noise check; re-run the comparison to see whether the lead is real.</div>
+      )}
       {!finished && (
         <div className="notice">
           {comparison.results.length - active} of {comparison.results.length} systems finished. The ranking and the best
@@ -298,8 +339,12 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
                 <th className="num">Rank</th>
                 <th>System</th>
                 <th className="num">Held-out {METRIC_LABELS[metric] ?? metric} {comparison.higher_is_better ? "↑" : "↓"}</th>
+                <th className="num">Gap to top (95% interval)</th>
+                <th className="num" title="Each system's own estimate on its training rows. It is optimistic for every system and is not the comparison.">
+                  Own validation (training rows)
+                </th>
                 {extra.map((k) => <th key={k} className="num">{METRIC_LABELS[k] ?? k}</th>)}
-                <th className="num">Train time</th>
+                <th className="num" title="Fit and predict, timed inside each system's own process">Train time</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -307,13 +352,24 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
               {rows.map((r) => (
                 <tr key={r.system} className={VIXANA_SYSTEMS.includes(r.system) ? "best" : ""}>
                   <td className="num">{finished ? (r.rank ?? "—") : "—"}</td>
-                  <td><strong>{r.label}</strong>{finished && r.rank === 1 && <span className="badge ok" style={{ marginLeft: 8 }}>Best</span>}</td>
+                  <td>
+                    <strong>{r.label}</strong>
+                    {finished && r.rank === 1 && (sig?.winner === r.system
+                      ? <span className="badge ok" style={{ marginLeft: 8 }}>Best</span>
+                      : <span className="badge" style={{ marginLeft: 8 }}>{sig ? "Top score, not a clear win" : "Top score"}</span>)}
+                  </td>
                   <td className="num">
                     <div className="bar-cell">
                       {r.primary != null && <span className="bar" style={{ width: `${barWidth(r.primary)}px`, background: VIXANA_SYSTEMS.includes(r.system) ? "var(--automl)" : "var(--accent)" }} />}
                       {fmt(r.primary)}
                     </div>
                   </td>
+                  <td className="num">
+                    {gapText(r)}
+                    {r.verdict === "tied" && <span className="badge" style={{ marginLeft: 6 }}>Tied</span>}
+                    {r.verdict === "behind" && <span className="badge bad" style={{ marginLeft: 6 }}>Behind</span>}
+                  </td>
+                  <td className="num">{r.own_validation != null ? fmt(r.own_validation) : "—"}</td>
                   {extra.map((k) => <td key={k} className="num">{fmt(r.metrics[k])}</td>)}
                   <td className="num">{duration(r.seconds)}</td>
                   <td>
@@ -328,6 +384,11 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
           </table>
         </div>
       </div>
+      {thresholdMetrics && <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>Accuracy, balanced accuracy and F1 use a 0.5 cut-off; ROC AUC does not.</p>}
+      <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>
+        Own validation is each system's own estimate on its training rows: optimistic for every system, and not the comparison.
+        The held-out rows and every system's predictions are in <code>holdout_predictions.csv</code> in the run folder.
+      </p>
     </div>
   );
 }

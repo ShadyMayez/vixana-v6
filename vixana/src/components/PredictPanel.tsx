@@ -1,7 +1,22 @@
 import { useState } from "react";
 import { Download, Play } from "lucide-react";
 import { api, predictionUrl, type BatchPrediction } from "../lib/api";
+import { downloadFile } from "../lib/download";
 import { DatasetPicker } from "./DatasetPicker";
+
+/** Probabilities read better rounded: [0.994, 0.004, 0.002]. */
+function cellText(value: unknown): string {
+  let v = value;
+  if (typeof v === "string" && v.startsWith("[")) {
+    try {
+      v = JSON.parse(v);
+    } catch {
+      return v as string;
+    }
+  }
+  if (Array.isArray(v)) return `[${v.map((x) => (typeof x === "number" ? x.toFixed(3) : String(x))).join(", ")}]`;
+  return String(v ?? "");
+}
 
 /** Batch prediction with a registered model: upload a CSV with the training columns, preview and download. */
 export function PredictPanel({ modelId }: { modelId: string }) {
@@ -36,7 +51,7 @@ export function PredictPanel({ modelId }: { modelId: string }) {
         <DatasetPicker file={file} onFile={(f) => { setFile(f); setResult(null); }} label="Choose the CSV to score" />
         <div className="row" style={{ marginTop: 12 }}>
           <button className="btn primary" onClick={run} disabled={!file || busy}><Play size={14} /> {busy ? "Predicting…" : "Run predictions"}</button>
-          {result && <a className="btn" href={predictionUrl(result.prediction_output_path)} download><Download size={14} /> Download predictions CSV</a>}
+          {result && <button className="btn" onClick={() => void downloadFile(predictionUrl(result.prediction_output_path), "predictions.csv")}><Download size={14} /> Download predictions CSV</button>}
         </div>
         {error && <div className="notice error" role="alert" style={{ marginTop: 12 }}>{error}</div>}
       </div>
@@ -54,7 +69,7 @@ export function PredictPanel({ modelId }: { modelId: string }) {
               <thead><tr>{ordered.map((c) => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>
                 {result.preview.map((row, i) => (
-                  <tr key={i}>{ordered.map((c) => <td key={c} className={c.startsWith("prediction") ? "mono" : ""}>{String(row[c] ?? "")}</td>)}</tr>
+                  <tr key={i}>{ordered.map((c) => <td key={c} className={c.startsWith("prediction") ? "mono" : ""}>{cellText(row[c])}</td>)}</tr>
                 ))}
               </tbody>
             </table>

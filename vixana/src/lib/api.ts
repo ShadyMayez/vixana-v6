@@ -7,8 +7,59 @@ export class ApiError extends Error {
   }
 }
 
+// Session token for clients that cannot use the cookie (the desktop app). The browser Studio uses the
+// HttpOnly `vixana_session` cookie set by the server, so it never sees a token.
+const TOKEN_KEY = "vixana.studio.token";
+
+export function sessionToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** A file from the backend (with the session) as a browser File, e.g. a dataset to train on. */
+export async function fetchFile(path: string, name: string): Promise<File> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(path.startsWith(API) ? path : `${API}${path}`, { headers, credentials: "include" });
+  if (!response.ok) throw new ApiError(`Could not get ${name} (${response.status})`, response.status);
+  return new File([await response.blob()], name);
+}
+
+/** The signed-in user's picture, fetched through the backend (with the session) as an object URL; null if none. */
+export async function pictureUrl(): Promise<string | null> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  try {
+    const response = await fetch(`${API}/auth/picture`, { headers, credentials: "include" });
+    return response.ok ? URL.createObjectURL(await response.blob()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Fired when the server says the session is gone, so the Studio can send the user to the sign-in page. */
+export const SIGNED_OUT_EVENT = "vixana:signed-out";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API}${path}`, init);
+  const token = sessionToken();
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API}${path}`, { ...init, headers, credentials: "include" });
+  if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   const text = await response.text();
   let body: unknown = null;
   try {
@@ -32,7 +83,47 @@ const json = (method: string, data: unknown): RequestInit => ({
   body: JSON.stringify(data),
 });
 
-export type User = { id: string; email: string; display_name: string };
+export type User = { id: string; email: string; display_name: string; picture?: string; provider?: string; is_admin?: boolean };
+
+export type AuthConfig = {
+  mode: "off" | "google" | "dev";
+  google: boolean;
+  browser_signin: boolean;
+  dev_signin: boolean;
+  client_ids: string[];
+  web_client_id: string;
+  restricted: boolean;
+};
+
+export type NotebookEntry = { path: string; name: string; area: "notebooks" | "jobs"; folder: string; modified: number; size: number; kernel: string | null };
+
+export type NotebookFile = { path: string; name: string; content: NotebookDoc; modified: number; writable: boolean };
+
+export type NbOutput = {
+  output_type: "stream" | "execute_result" | "display_data" | "error";
+  name?: string;
+  text?: string | string[];
+  data?: Record<string, string | string[]>;
+  metadata?: Record<string, unknown>;
+  execution_count?: number | null;
+  ename?: string;
+  evalue?: string;
+  traceback?: string[];
+};
+
+export type NbCell = {
+  id?: string;
+  cell_type: "code" | "markdown" | "raw";
+  source: string | string[];
+  metadata: Record<string, unknown>;
+  outputs?: NbOutput[];
+  execution_count?: number | null;
+  attachments?: unknown;
+};
+
+export type NotebookDoc = { cells: NbCell[]; metadata: Record<string, unknown>; nbformat: number; nbformat_minor: number };
+
+export type SessionGrant = { token: string; user: User; expires_at: number };
 
 export type LeaderboardRow = {
   model: string;
@@ -89,7 +180,10 @@ export type JobSummary = {
 
 export type EngineInfo = { engine: "cpu" | "gpu"; system: string; architecture: string; available: boolean; reason: string };
 
-export type SystemInfo = { system: string; label: string; installed: boolean; license: string; vixana: boolean };
+export type SystemInfo = {
+  system: string; label: string; installed: boolean; license: string; vixana: boolean;
+  size_gb?: number | null; needs?: string; install?: { state: "installing" | "failed" | "done"; log: string[] };
+};
 
 export type ComparisonRow = {
   system: string;
@@ -100,6 +194,23 @@ export type ComparisonRow = {
   seconds: number | null;
   error: string;
   rank: number | null;
+  // the noise check: gap to the top system (95% paired-bootstrap interval) and its verdict
+  verdict?: "top" | "tied" | "behind" | null;
+  gap?: number | null;
+  gap_low?: number | null;
+  gap_high?: number | null;
+  own_validation?: number | null; // the system's own estimate on its training rows (optimistic)
+  process_seconds?: number | null;
+};
+
+export type ComparisonSignificance = {
+  top: string | null;
+  winner: string | null;
+  resamples?: number;
+  level?: number;
+  systems?: Record<string, { gap: number; low: number; high: number; verdict: "top" | "tied" | "behind" }>;
+  labels?: Record<string, string>;
+  error?: string;
 };
 
 export type Comparison = {
@@ -110,7 +221,9 @@ export type Comparison = {
   train_rows: number;
   holdout_rows: number;
   budget_seconds: number;
+  threads?: number;
   results: ComparisonRow[];
+  significance?: ComparisonSignificance | null;
 };
 
 export type JobDetail = JobSummary & {
@@ -123,17 +236,6 @@ export type JobDetail = JobSummary & {
   registry_model_id: string | null;
   files: string[];
   notebook_path: string | null;
-};
-
-export type JupyterStatus = {
-  app: string;
-  space: string;
-  installed: boolean;
-  status: "InService" | "Pending" | "Stopped";
-  base_url: string;
-  token: string;
-  root_dir: string;
-  started_at: number | null;
 };
 
 export type ArchitectureCapability = {
@@ -171,10 +273,186 @@ export type BatchPrediction = {
   drift_report: { status: string; missing_columns: string[]; extra_columns: string[] };
 };
 
+
+// ---------------------------------------------------------------- automations (desktop app)
+export type ParamSpec = {
+  key: string;
+  label: string;
+  kind: "text" | "number" | "integer" | "bool" | "select" | "json" | "expression" | "path" | "time" | "model"
+    | "textarea" | "conditions" | "rules" | "assignments" | "keyvalues" | "aggregations" | "sortfields" | "formfields"
+    | "code" | "credential" | "workflow";
+  credential_types?: string[];
+  default: unknown;
+  options?: string[];
+  placeholder?: string;
+  help?: string;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  show_if?: Record<string, unknown>;
+};
+
+export type NodeSpec = {
+  type: string;
+  label: string;
+  group: string;
+  icon: string;
+  inputs: string[];
+  optional_input?: boolean;
+  outputs: string[];
+  description: string;
+  params: ParamSpec[];
+  hidden?: boolean;
+  sub?: "model" | "memory" | "tool";
+  ai_inputs?: string[];
+  ai_required?: string[];
+  wide?: boolean;
+  dynamic_outputs?: string;
+};
+
+export type NodeSettings = {
+  always_output?: boolean; execute_once?: boolean; retry?: boolean; max_tries?: number; wait_ms?: number;
+  on_error?: "stop" | "continue" | "error_output"; notes?: string; notes_on_canvas?: boolean;
+};
+export type FlowNode = {
+  id: string; type: string; name: string; x: number; y: number; params: Record<string, unknown>;
+  settings?: NodeSettings; disabled?: boolean;
+};
+export type Credential = { name: string; type: string; fields: string[]; updated: string };
+export type FlowEdge = { id: string; source: string; port: string; target: string; target_port?: string | null };
+
+export type Automation = {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  secret: string;
+  created_at: string;
+  updated_at: string;
+  trigger_type: string | null;
+  running: boolean;
+};
+
+export type RunSummary = { id: string; trigger: string; status: string; started_at: string; finished_at: string | null; error: string | null; source_file: string | null };
+
+export type AutomationRow = Pick<Automation, "id" | "name" | "description" | "active" | "updated_at" | "trigger_type" | "running"> & {
+  nodes: number;
+  last_run: RunSummary | null;
+};
+
+export type TablePreview = { rows: Record<string, unknown>[]; columns: string[]; count: number };
+
+export type NodeRun = {
+  status: "waiting" | "running" | "success" | "error" | "skipped" | "blocked";
+  type: string;
+  name: string;
+  seconds?: number;
+  rows_in?: number;
+  rows_out?: number;
+  outputs?: Record<string, TablePreview>;
+  error?: string;
+  note?: string;
+  notes?: string[];
+};
+
+export type RunRecord = RunSummary & { workflow_id: string; nodes: Record<string, NodeRun> };
+
+export type ExperimentModel = {
+  run_id: string;
+  name: string;
+  dataset: string;
+  target: string;
+  task_type: string;
+  metric: string;
+  score: number | null;
+  higher_is_better: boolean;
+  system: string;
+  class_order: string[];
+  finished_at: number;
+};
+
+const AUTO = "/studio/automations";
+
+// ---------------------------------------------------------------- n8n (desktop app) and the Data library
+export type InstallJob = { id: string; action: string; status: "running" | "ok" | "error" | "cancelled"; lines: string[] };
+export type N8nStatus = {
+  installed: boolean; version: string | null; wanted: string; node: string | null; running: boolean; starting: boolean;
+  path: string; job: InstallJob | null; error: string | null; home: string;
+};
+export type LibraryDataset = {
+  id: string; name: string; file: string; format: string; rows?: number; columns?: string[]; size: number;
+  created: number; source: string; origin?: string | null; kept: boolean; note?: string;
+};
+export type ColumnInfo = { name: string; type: string; missing: number; unique: number | null };
+export type DatasetPreview = { rows: Record<string, unknown>[]; count: number; columns: ColumnInfo[]; sheets: string[] };
+export type LibraryModel = {
+  id: string; name: string; kind: "vixana" | "sklearn" | "onnx" | "huggingface"; source: "trained" | "uploaded";
+  task?: string | null; target?: string | null; metric?: string; score?: number | null; system?: string;
+  dataset?: string; created?: number; classes?: string[] | null; features?: string[] | null; size?: number;
+  hf_id?: string | null; text_column?: string | null; estimator?: string; architecture?: string | null;
+  labels?: string[] | null; inputs?: { name: string; shape: (number | null)[]; type: string }[];
+};
+export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
+
+const N8N = "/studio/n8n";
+const DEPLOY = "/studio/deploy";
+export type CoolifyDashboard = { address: string; cloud: string; local?: string };
+const VSCODE = "/studio/vscode";
+export type VsCodeStatus = { supported: boolean; installed: boolean; running: boolean; version: string; folder: string;
+  job: { status: string; lines: string[] } | null; error: string | null };
+export type DeployStatus = { connected: boolean; url: string; github: string; version?: string };
+export type Repository = { name: string; private: boolean; branch: string };
+export type DeployTarget = { uuid: string; name: string };
+export type DeployTargets = { servers: DeployTarget[]; projects: DeployTarget[]; github_apps: DeployTarget[] };
+export type DeployApp = { uuid: string; name: string; status: string; url: string; repository: string; branch: string };
+export type DeployProgress = { status: string; log: string[]; url: string; app_status: string };
+export type PrepareStep = { op: string } & Record<string, unknown>;
+export type PreparePage = { rows: Record<string, unknown>[]; count: number; offset: number; columns: ColumnInfo[] };
+export type DesktopBackground = { keep_running: boolean; start_at_login: boolean; desktop: boolean; can_start_at_login: boolean };
+const LIB = "/studio/library";
+
+// ---------------------------------------------------------------- assistant (desktop app)
+export type AssistantAgent = {
+  id: string; label: string; kind: "claude" | "codex" | "acp"; available: boolean; path: string | null; note: string;
+  docs?: string; can_install?: boolean; install_command?: string;
+};
+export type AgentStatus = { installed: boolean; signed_in: boolean | null; detail: string };
+export type SetupJob = { id: string; agent: string; action: "install" | "login"; status: "running" | "ok" | "error" | "cancelled"; lines: string[]; urls: string[] };
+export type AssistantProvider = {
+  id: string; label: string; kind: "anthropic" | "openai"; base_url: string; model: string; needs_key: boolean;
+  key_set: boolean; key_tail: string; key_hint: string; keys_url: string; custom_url: boolean; ready: boolean;
+};
+export type AssistantThreadInfo = { id: string; title: string; updated: number; agent: string | null; messages: number };
+export type AssistantMessage = {
+  role: "user" | "assistant"; text: string; at: number; status?: string; error?: string | null;
+  tools?: { name: string; title: string; state: string }[];
+};
+export type AssistantThread = { id: string; agent: string | null; model: string | null; messages: AssistantMessage[]; running: string | null; agent_models: string[] };
+export type AssistantEvent =
+  | { seq: number; type: "text" | "thinking"; delta: string }
+  | { seq: number; type: "tool"; id: string; name: string; title: string; input: Record<string, unknown>; risk: string;
+      state: "running" | "waiting" | "done" | "error" | "denied"; result?: string; changed?: boolean }
+  | { seq: number; type: "approval"; id: string; name: string; title: string; input: Record<string, unknown> }
+  | { seq: number; type: "decision"; id: string; decision: string }
+  | { seq: number; type: "info" | "error"; text: string }
+  | { seq: number; type: "done"; status: "ok" | "error" | "cancelled" };
+
+export type StoredWorkflow = { id: string; name: string; active: boolean; created: string; updated: string; nodes: number };
+export type Project = { path: string; name: string; added: number; opened?: number; exists: boolean; git: boolean; branch: string; remote: string };
+export type CloneJob = { status: "running" | "ok" | "error"; url: string; path: string; lines: string[] };
+export type FolderListing = { path: string; parent: string; home: string; folders: { name: string; path: string; git: boolean }[] };
+
+const ASSIST = "/studio/assistant";
+
 export const api = {
-  signIn: (email: string, password: string) => request<User>("/auth/signin", json("POST", { email, password })),
-  signUp: (email: string, password: string, display_name: string) =>
-    request<User>("/auth/signup", json("POST", { email, password, display_name })),
+  authConfig: () => request<AuthConfig>("/auth/config"),
+  me: () => request<{ user: User; mode: AuthConfig["mode"] }>("/auth/me"),
+  googleSignIn: (idToken: string, client: string) =>
+    request<SessionGrant>("/auth/google", json("POST", { id_token: idToken, client })),
+  devSignIn: () => request<SessionGrant>("/auth/dev", json("POST", {})),
+  logout: () => request<{ ok: boolean }>("/auth/logout", { method: "POST" }),
   capabilities: () => request<Capabilities>("/architecture/capabilities"),
   jobs: () => request<{ jobs: JobSummary[] }>("/studio/jobs"),
   job: (runId: string) => request<JobDetail>(`/studio/jobs/${encodeURIComponent(runId)}`),
@@ -189,11 +467,163 @@ export const api = {
     return request<BatchPrediction>(`/registry/models/${encodeURIComponent(modelId)}/batch-predict`, { method: "POST", body: form });
   },
   systems: () => request<{ systems: SystemInfo[] }>("/studio/systems"),
+  installSystem: (name: string) => request<{ state: string }>(`/studio/systems/${encodeURIComponent(name)}/install`, { method: "POST" }),
   engines: () => request<{ engines: EngineInfo[] }>("/studio/engines"),
-  jupyter: () => request<JupyterStatus>("/studio/jupyter"),
-  startJupyter: () => request<JupyterStatus>("/studio/jupyter/start", { method: "POST" }),
-  stopJupyter: () => request<JupyterStatus>("/studio/jupyter/stop", { method: "POST" }),
+  notebooks: () => request<{ notebooks: NotebookEntry[] }>("/studio/notebooks"),
+  createNotebook: (name: string) => request<{ path: string; name: string }>("/studio/notebooks", json("POST", { name })),
+  notebook: (path: string) => request<NotebookFile>(`/studio/notebooks/file/${encodePath(path)}`),
+  saveNotebook: (path: string, content: unknown) =>
+    request<{ path: string; modified: number }>(`/studio/notebooks/file/${encodePath(path)}`, json("PUT", { content })),
+  renameNotebook: (path: string, name: string) =>
+    request<{ path: string; name: string }>(`/studio/notebooks/rename/${encodePath(path)}`, json("POST", { name })),
+  trashNotebook: (path: string) => request<{ trashed: boolean }>(`/studio/notebooks/file/${encodePath(path)}`, { method: "DELETE" }),
+  kernels: () => request<{ kernels: { path: string; state: string; last_used: number }[] }>("/studio/notebooks/kernels"),
+  automationStatus: () => request<{ enabled: boolean; files_dir: string | null }>(`${AUTO}/status`),
+  automationCatalog: () => request<{ nodes: NodeSpec[] }>(`${AUTO}/catalog`),
+  automationModels: () => request<{ models: ExperimentModel[] }>(`${AUTO}/models`),
+  automations: () => request<{ automations: AutomationRow[] }>(AUTO),
+  automation: (id: string) => request<Automation>(`${AUTO}/${encodeURIComponent(id)}`),
+  createAutomation: (data: Partial<Automation>) => request<Automation>(AUTO, json("POST", data)),
+  saveAutomation: (id: string, data: Partial<Automation>) => request<Automation>(`${AUTO}/${encodeURIComponent(id)}`, json("PUT", data)),
+  deleteAutomation: (id: string) => request<{ deleted: boolean }>(`${AUTO}/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  runAutomation: (id: string, rows?: Record<string, unknown>[]) =>
+    request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", rows ? { rows } : {})),
+  automationRuns: (id: string) => request<{ runs: RunSummary[]; running: boolean }>(`${AUTO}/${encodeURIComponent(id)}/runs`),
+  automationRun: (id: string, runId: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}`),
+  executeStep: (id: string, until: string) => request<RunRecord>(`${AUTO}/${encodeURIComponent(id)}/run`, json("POST", { until })),
+  automationChat: (id: string, message: string, sessionId: string) =>
+    request<{ run_id: string; status: string; error: string | null; reply: string }>(`${AUTO}/${encodeURIComponent(id)}/chat`, json("POST", { message, sessionId })),
+  credentials: () => request<{ credentials: Credential[] }>(`${AUTO}/credentials/list`),
+  saveCredential: (name: string, type: string, data: Record<string, string>) =>
+    request<{ saved: string }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, json("PUT", { type, data })),
+  deleteCredential: (name: string) => request<{ deleted: boolean }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/agents`),
+  setAutomationAgent: (agent: string, model: string) =>
+    request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/automation-agent`, json("PUT", { agent, model })),
+  setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
+    request<AssistantProvider>(`${ASSIST}/providers/${encodeURIComponent(id)}`, json("PUT", data)),
+  providerModels: (id: string) => request<{ models: string[] }>(`${ASSIST}/providers/${encodeURIComponent(id)}/models`),
+  agentStatus: (id: string) => request<AgentStatus>(`${ASSIST}/agents/${encodeURIComponent(id)}/status`),
+  agentSetup: (id: string, action: "install" | "login") => request<SetupJob>(`${ASSIST}/agents/${encodeURIComponent(id)}/${action}`, { method: "POST" }),
+  n8nStatus: () => request<N8nStatus>(`${N8N}/status`),
+  n8nInstall: () => request<InstallJob>(`${N8N}/install`, { method: "POST" }),
+  n8nInstallCancel: () => request<N8nStatus>(`${N8N}/install/cancel`, { method: "POST" }),
+  n8nStart: () => request<N8nStatus>(`${N8N}/start`, { method: "POST" }),
+  desktopBackground: () => request<DesktopBackground>("/studio/desktop/background"),
+  setDesktopBackground: (patch: Partial<Pick<DesktopBackground, "keep_running" | "start_at_login">>) =>
+    request<DesktopBackground>("/studio/desktop/background", json("PUT", patch)),
+  n8nFocus: (workflowId: string) => request<{ ok: boolean }>(`${N8N}/focus`, json("POST", { workflow_id: workflowId })),
+  n8nSession: () => request<{ ok: boolean; path: string }>(`${N8N}/session`, { method: "POST" }),
+  datasets: () => request<{ datasets: LibraryDataset[] }>(`${LIB}/datasets`),
+  datasetPreview: (id: string, sheet?: string) =>
+    request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
+  vscodeStatus: () => request<VsCodeStatus>(`${VSCODE}/status`),
+  vscodeInstall: () => request<unknown>(`${VSCODE}/install`, { method: "POST" }),
+  vscodeOpen: (folder: string, theme = "") => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder, theme })),
+  vscodePlug: () => request<{ written: string[] }>(`${VSCODE}/plug`, { method: "POST" }),
+  vscodeExport: () => request<{ written: string[] }>(`${VSCODE}/automations`, { method: "POST" }),
+  vscodeProjects: () => request<{ projects: Project[]; default: string; clone: CloneJob | null }>(`${VSCODE}/projects`),
+  addProject: (path: string) => request<Project>(`${VSCODE}/projects`, json("POST", { path })),
+  removeProject: (path: string) => request<{ removed: boolean }>(`${VSCODE}/projects?path=${encodeURIComponent(path)}`, { method: "DELETE" }),
+  browseFolders: (path: string) => request<FolderListing>(`${VSCODE}/browse?path=${encodeURIComponent(path)}`),
+  cloneProject: (url: string) => request<CloneJob>(`${VSCODE}/projects/clone`, json("POST", { url })),
+  n8nWorkflows: () => request<{ workflows: StoredWorkflow[]; running: boolean; installed: boolean }>(`${N8N}/workflows`),
+  vscodeWebhook: (repo: string, address: string) => request<{ repository: string }>(`${VSCODE}/webhook`, json("POST", { repo, address })),
+  coolifyDashboard: () => request<CoolifyDashboard>(`${DEPLOY}/dashboard`),
+  openCoolify: (address: string) => request<CoolifyDashboard>(`${DEPLOY}/dashboard`, json("POST", { address })),
+  forgetCoolify: () => request<CoolifyDashboard>(`${DEPLOY}/dashboard`, { method: "DELETE" }),
+  deployStatus: () => request<DeployStatus>(`${DEPLOY}/status`),
+  connectCoolify: (url: string, token: string) => request<DeployStatus>(`${DEPLOY}/connection`, json("PUT", { url, token })),
+  disconnectCoolify: () => request<DeployStatus>(`${DEPLOY}/connection`, { method: "DELETE" }),
+  deployRepositories: () => request<{ repositories: Repository[] }>(`${DEPLOY}/repositories`),
+  deployTargets: () => request<DeployTargets>(`${DEPLOY}/targets`),
+  deployApplications: () => request<{ applications: DeployApp[] }>(`${DEPLOY}/applications`),
+  deployRepository: (body: { repo: string; branch: string; server: string; project: string; port: number; private: boolean; github_app: string }) =>
+    request<{ app: string; deployment: string; message?: string }>(`${DEPLOY}/deploy`, json("POST", body)),
+  redeploy: (app: string) => request<{ app: string; deployment: string; message?: string }>(`${DEPLOY}/applications/${encodeURIComponent(app)}/redeploy`, { method: "POST" }),
+  deployment: (deployment: string, app: string) => request<DeployProgress>(`${DEPLOY}/deployments/${encodeURIComponent(deployment)}?app=${encodeURIComponent(app)}`),
+  prepareDataset: (body: { id: string; steps: PrepareStep[]; offset?: number; limit?: number }) =>
+    request<PreparePage>(`${LIB}/datasets/prepare`, json("POST", body)),
+  savePrepared: (body: { id: string; steps: PrepareStep[]; name: string; format: string }) =>
+    request<LibraryDataset>(`${LIB}/datasets/prepare/save`, json("POST", body)),
+  datasetDownloadUrl: (id: string) => `${API}${LIB}/datasets/download?id=${encodeURIComponent(id)}`,
+  uploadDatasets: (files: File[]) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    return request<{ added: LibraryDataset[] }>(`${LIB}/datasets/upload`, { method: "POST", body: form });
+  },
+  keepDataset: (id: string) => request<LibraryDataset>(`${LIB}/datasets/keep?id=${encodeURIComponent(id)}`, { method: "POST" }),
+  renameDataset: (id: string, name: string) => request<LibraryDataset>(`${LIB}/datasets/rename?id=${encodeURIComponent(id)}`, json("POST", { name })),
+  deleteDataset: (id: string) => request<{ deleted: boolean }>(`${LIB}/datasets?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  libraryModels: () => request<{ models: LibraryModel[]; hf_tasks: string[] }>(`${LIB}/models`),
+  uploadModel: (fields: Record<string, string>, files: File[]) => {
+    const form = new FormData();
+    Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+    files.forEach((f) => form.append("files", f, (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name));
+    return request<LibraryModel>(`${LIB}/models/upload`, { method: "POST", body: form });
+  },
+  deleteModel: (id: string) => request<{ deleted: boolean }>(`${LIB}/models?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  predictModel: (id: string, body: { rows?: Record<string, unknown>[]; dataset?: string; text_column?: string }) =>
+    request<{ rows: Record<string, unknown>[] }>(`${LIB}/models/predict?id=${encodeURIComponent(id)}`, json("POST", body)),
+  extras: () => request<{ extras: Extra[] }>(`${LIB}/extras`),
+  installExtra: (name: string) => request<InstallJob>(`${LIB}/extras/${encodeURIComponent(name)}/install`, { method: "POST" }),
+  extraJob: (id: string) => request<InstallJob>(`${LIB}/extras/job/${encodeURIComponent(id)}`),
+  uploadNotebook: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<{ path: string; name: string }>(`/studio/notebooks/upload`, { method: "POST", body: form });
+  },
+  setupJob: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}`),
+  setupInput: (job: string, text: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/input`, json("POST", { text })),
+  setupCancel: (job: string) => request<SetupJob>(`${ASSIST}/setup/${encodeURIComponent(job)}/cancel`, { method: "POST" }),
+  openUrl: (url: string) => request<{ opened: boolean }>(`${ASSIST}/open-url`, json("POST", { url })),
+  assistantThreads: (kind: string, target: string) =>
+    request<{ threads: AssistantThreadInfo[] }>(`${ASSIST}/threads?kind=${encodeURIComponent(kind)}&target=${encodeURIComponent(target)}`),
+  assistantThread: (kind: string, id: string, target: string) =>
+    request<AssistantThread>(`${ASSIST}/threads/${encodeURIComponent(kind)}/${encodeURIComponent(id)}?target=${encodeURIComponent(target)}`),
+  assistantChat: (data: { kind: string; target: string; text: string; agent: string; model: string; mode: string; thread_id: string | null }) =>
+    request<{ run_id: string; thread_id: string }>(`${ASSIST}/chat`, json("POST", data)),
+  assistantDecide: (run: string, call: string, decision: "allow" | "always" | "deny") =>
+    request<{ ok: boolean }>(`${ASSIST}/runs/${encodeURIComponent(run)}/approvals/${encodeURIComponent(call)}`, json("POST", { decision })),
+  assistantCancel: (run: string) => request<{ ok: boolean }>(`${ASSIST}/runs/${encodeURIComponent(run)}/cancel`, { method: "POST" }),
 };
+
+/** A chat run's events as they come (server-sent events read with fetch, so the desktop token can go along). */
+export async function streamAssistant(runId: string, after: number, onEvent: (e: AssistantEvent) => void, signal: AbortSignal): Promise<void> {
+  const token = sessionToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API}${ASSIST}/runs/${encodeURIComponent(runId)}/events?after=${after}`, { headers, credentials: "include", signal });
+  if (!response.ok || !response.body) throw new ApiError(`The assistant's stream failed (${response.status})`, response.status);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer += decoder.decode(value, { stream: true });
+    let cut: number;
+    while ((cut = buffer.indexOf("\n\n")) >= 0) {
+      const block = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      for (const line of block.split("\n")) if (line.startsWith("data:")) onEvent(JSON.parse(line.slice(5)) as AssistantEvent);
+    }
+  }
+}
+
+/** Browser sign-in on a server: the backend redirects to Google and back. */
+export const googleStartUrl = (returnTo: string) => `${API}/auth/google/start?return_to=${encodeURIComponent(returnTo)}`;
+
+export const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/** The live kernel connection for one notebook (same origin, so the session cookie goes along). */
+export function notebookSocketUrl(path: string): string {
+  const url = new URL(`${API}/studio/notebooks/ws/${encodePath(path)}`, window.location.href);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  const token = sessionToken();
+  if (token) url.searchParams.set("token", token);
+  return url.toString();
+}
 
 export const downloadUrl = (runId: string, file: string) =>
   `${API}/download/${encodeURIComponent(runId)}/${file.split("/").map(encodeURIComponent).join("/")}`;
@@ -201,7 +631,10 @@ export const downloadUrl = (runId: string, file: string) =>
 export const predictionUrl = (outputPath: string) =>
   `${API}/studio/predictions/${encodeURIComponent(outputPath.split(/[\\/]/).pop() ?? "")}`;
 
-export const jupyterUrl = (status: JupyterStatus, path?: string) => {
-  const base = `${status.base_url.replace(/\/$/, "")}/lab${path ? `/tree/${path.split("/").map(encodeURIComponent).join("/")}` : ""}`;
-  return `${base}?token=${encodeURIComponent(status.token)}`;
-};
+
+/** The address other programs on this computer post rows to (the desktop backend keeps one port when it can). */
+export const webhookUrl = (a: Pick<Automation, "id" | "secret">) =>
+  new URL(`${API}${AUTO}/hooks/${encodeURIComponent(a.id)}/${encodeURIComponent(a.secret)}`, window.location.href).toString();
+
+export const formUrl = (a: Pick<Automation, "id" | "secret">) =>
+  new URL(`${API}${AUTO}/forms/${encodeURIComponent(a.id)}/${encodeURIComponent(a.secret)}`, window.location.href).toString();

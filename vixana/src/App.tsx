@@ -1,21 +1,30 @@
-import type { ReactNode } from "react";
+import { Suspense, lazy, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
+import { N8nAutomations } from "./pages/N8nAutomations";
+import { AiSettings } from "./pages/AiSettings";
+import { Code } from "./pages/Code";
+import { DataEditor } from "./pages/DataEditor";
+import { Deploy } from "./pages/Deploy";
+import { AutomationSettings } from "./pages/AutomationSettings";
 import { CreateExperiment } from "./pages/CreateExperiment";
 import { Data } from "./pages/Data";
 import { Home } from "./pages/Home";
 import { JobDetail } from "./pages/JobDetail";
-import { JupyterLab } from "./pages/JupyterLab";
+import { Docs } from "./pages/Docs";
 import { Login } from "./pages/Login";
 import { ModelDetail, Models } from "./pages/Models";
-import { Running } from "./pages/Running";
+import { Notebooks } from "./pages/Notebooks";
+
+// The notebook editor (CodeMirror) and the automation editor load only when opened.
+const Notebook = lazy(() => import("./pages/Notebook").then((m) => ({ default: m.Notebook })));
 
 function RequireUser({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const location = useLocation();
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <>{children}</>;
 }
 
@@ -25,16 +34,23 @@ export function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<RequireUser><Shell /></RequireUser>}>
         <Route index element={<Home />} />
-        <Route path="running" element={<Running />} />
         <Route path="data" element={<Data />} />
+        <Route path="data/edit" element={<DataEditor />} />
+        <Route path="deploy" element={<Deploy />} />
+        <Route path="code" element={<Code />} />
         <Route path="automl" element={<AutoML />} />
         <Route path="automl/create" element={<CreateExperiment />} />
         <Route path="automl/:runId" element={<JobDetail />} />
         <Route path="jobs" element={<Jobs />} />
         <Route path="models" element={<Models />} />
         <Route path="models/:modelId" element={<ModelDetail />} />
-        <Route path="deployments" element={<Models deployments />} />
-        <Route path="jupyterlab" element={<JupyterLab />} />
+        <Route path="notebooks" element={<Notebooks />} />
+        <Route path="automations/*" element={<N8nAutomations />} />
+        <Route path="settings/ai" element={<AiSettings />} />
+        <Route path="settings/automations" element={<AutomationSettings />} />
+        <Route path="docs" element={<Docs />} />
+        <Route path="notebooks/*" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening notebook…</p>}><Notebook /></Suspense>} />
+        <Route path="jupyterlab" element={<Navigate to="/notebooks" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

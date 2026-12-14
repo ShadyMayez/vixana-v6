@@ -257,6 +257,7 @@ class VixanaCoreV57Model:
             self.prior = (np.bincount(y, minlength=len(self.class_order)) / len(y)).tolist()
             self.prior_rows, self.prior_weight = float(len(y)), small_prior
         self.oof_metrics = self._oof_metrics(np.asarray(targets, dtype=object))
+        self.oof_table = self._oof_table(np.asarray(targets, dtype=object))
         return self
 
     # ---------------------------------------------------------------- predict
@@ -304,6 +305,17 @@ class VixanaCoreV57Model:
         rows = np.asarray(report.oof_rows, dtype=int)
         pred = self._shrink(np.asarray(report.oof_predictions, dtype=float))
         return compute_task_metrics(self.task_type, self.class_order, self.positive_class, targets[rows], pred)
+
+    def _oof_table(self, targets: np.ndarray) -> dict[str, Any]:
+        """Every scored row's out-of-fold prediction (from models that never saw that row), as plain lists, so the
+        experiment notebook can recompute ``oof_metrics`` with scikit-learn alone."""
+        report = self.fit_report
+        rows = np.asarray(report.oof_rows, dtype=int)
+        pred = self._shrink(np.asarray(report.oof_predictions, dtype=float))
+        truth = targets[rows]
+        return {"rows": rows.tolist(),
+                "target": [float(v) for v in truth] if self.task_type == "REGRESSION" else [str(v) for v in truth],
+                "predictions": pred.tolist()}
 
     def leaderboard(self) -> list[dict[str, Any]]:
         report = self.fit_report

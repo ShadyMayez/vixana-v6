@@ -78,7 +78,7 @@ computed outside the registered analysis. Registration: `docs/research/vs_autogl
 ## Setup
 
 - 30 OpenML tables never used in Vixana's development (sealed draw + fill draw, read for the first time by this run):
-  10 per stratum — S 101–462 rows, M 1,008–9,228 rows, L 14,480–88,588 rows; 13 classification, 17 regression.
+  10 per stratum — S 101–462 rows, M 1,008–9,228 rows, L 14,480–88,588 rows; 16 regression, 7 binary, 7 multiclass (corrected 2026-11-15; earlier text said 13 classification, 17 regression).
 - 3 folds per task, 300 s budget, 2 CPUs, one 4 GB GPU (GTX 1650), one laptop; memory cap 6 GiB (S, M) / 8 GiB (L).
 - 8 systems, 720 cells, serial, random order (seed 20261111).
 - Vixana versions are the frozen finals (frozen 2026-11-05, commit 4863698, before the draw on 2026-11-10):

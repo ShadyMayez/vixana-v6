@@ -1,0 +1,12 @@
+{
+ "head": "46cedcd0162644f2fa92f211263f16eca9d2d7c2",
+ "trees": {
+  "backend": "ef42db94b7b39102f5378711b5cd99b5a68317cc",
+  "tools": "7b6643319000f034e0a38f12f007c09fcaf4a9a3"
+ },
+ "dirty": false,
+ "registered": "2026-11-17T11:44:14+0200",
+ "options_sha256": "e1cb7ab071e22b4ff3fbe17720a2e54a2c6c40d1050defebb2c8dad019c8090d",
+ "registration_sha256": "3df9d10003fb1e4c0966cd57778c9032a6200a13b73917d1693573fc53296b68",
+ "rule": "every budget_fill_v1 cell runs on these backend/ and tools/ trees, clean"
+}

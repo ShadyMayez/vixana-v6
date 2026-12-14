@@ -1,0 +1,2112 @@
+{
+ "3600": {
+  "pairs": [
+   {
+    "line": "G",
+    "vs": "AutoGluon best (CPU)",
+    "a": "vixana_g1_2@final",
+    "b": "autogluon163@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 9,
+    "lost": 1,
+    "tied": 0,
+    "median": 0.02942359076708631,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "autogluon163@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "autogluon163@raw": 0.020323106999486553,
+      "vixana_better": 0.7711334722940426,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "autogluon163@raw": 394.6011513157895,
+      "vixana_better": -0.0038343399150134994,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "autogluon163@raw": 0.8396180555555556,
+      "vixana_better": 0.00829163392746362,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.027873709748966233,
+      "autogluon163@raw": 0.11063700215162553,
+      "vixana_better": 0.7480615959679933,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "autogluon163@raw": 0.2948687497810404,
+      "vixana_better": 0.047908476998848676,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "autogluon163@raw": 0.9995383892746886,
+      "vixana_better": 4.833930274429912e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3977895448825324,
+      "autogluon163@raw": 0.40218897120591984,
+      "vixana_better": 0.010938704535323947,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "autogluon163@raw": 0.12187406150812002,
+      "vixana_better": 0.1441509976624665,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "autogluon163@raw": 313.23816167391266,
+      "vixana_better": 0.3025560904633001,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "autogluon163@raw": 29.450725439299898,
+      "vixana_better": 0.00034382767535528586,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "G",
+    "vs": "AutoGluon extreme (GPU)",
+    "a": "vixana_g1_2@final",
+    "b": "autogluon163gpu@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 8,
+    "lost": 2,
+    "tied": 0,
+    "median": 0.0510414864928473,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "autogluon163gpu@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "autogluon163gpu@raw": 0.015468038898584986,
+      "vixana_better": 0.6992974376606574,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "autogluon163gpu@raw": 379.5476780941612,
+      "vixana_better": -0.04364802928004935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "autogluon163gpu@raw": 0.8437326388888889,
+      "vixana_better": 0.0033745550319964125,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.027873709748966233,
+      "autogluon163gpu@raw": 0.11055273265216675,
+      "vixana_better": 0.7478695543721603,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "autogluon163gpu@raw": 0.3065537251699126,
+      "vixana_better": 0.08419955781365851,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "autogluon163gpu@raw": 0.9995506723910407,
+      "vixana_better": 3.605007074374745e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3977895448825324,
+      "autogluon163gpu@raw": 0.3942929410396256,
+      "vixana_better": -0.008868035612525424,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "autogluon163gpu@raw": 0.11961110925574665,
+      "vixana_better": 0.12795897804503975,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "autogluon163gpu@raw": 285.8563283773569,
+      "vixana_better": 0.23574877864677862,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "autogluon163gpu@raw": 29.976684967591346,
+      "vixana_better": 0.017883415172036097,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "G",
+    "vs": "MLJAR 1.3.2",
+    "a": "vixana_g1_2@final",
+    "b": "mljar",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 7,
+    "lost": 3,
+    "tied": 0,
+    "median": 0.004099318307305444,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "mljar": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "mljar": 0.015802648277062528,
+      "vixana_better": 0.7056645918063975,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "mljar": 374.2678579960626,
+      "vixana_better": -0.058370837350818154,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "mljar": 0.8480555555555556,
+      "vixana_better": -0.001740091713069188,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.027873709748966233,
+      "mljar": 0.15375939084234627,
+      "vixana_better": 0.8187186512884543,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "mljar": 0.2855558036769514,
+      "vixana_better": 0.016857533800717417,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "mljar": 0.9995094398552365,
+      "vixana_better": 7.730433067943173e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3977895448825324,
+      "mljar": 0.39958171813242577,
+      "vixana_better": 0.004485123239045301,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "mljar": 0.10581931787729616,
+      "vixana_better": 0.01430290758917449,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "mljar": 201.0615027804988,
+      "vixana_better": -0.08656329069839111,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "mljar": 29.550335029218022,
+      "vixana_better": 0.0037135133755655876,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "AutoGluon best (CPU)",
+    "a": "vixana_core_v5_7_1",
+    "b": "autogluon163@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 5,
+    "lost": 5,
+    "tied": 0,
+    "median": -0.001872505539732032,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "autogluon163@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "FAIL",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "autogluon163@raw": 0.020323106999486553,
+      "vixana_better": 0.050709470634971554,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "autogluon163@raw": 394.6011513157895,
+      "vixana_better": -0.0038343399150134994,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "autogluon163@raw": 0.8396180555555556,
+      "vixana_better": 0.006864893924982439,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.14177903508738396,
+      "autogluon163@raw": 0.11063700215162553,
+      "vixana_better": -0.28147936341477303,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "autogluon163@raw": 0.2948687497810404,
+      "vixana_better": -0.00378289726294396,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "autogluon163@raw": 0.9995383892746886,
+      "vixana_better": 3.788618347989597e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3977895448825324,
+      "autogluon163@raw": 0.40218897120591984,
+      "vixana_better": 0.010938704535323947,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "autogluon163@raw": 0.12187406150812002,
+      "vixana_better": 0.1441509976624665,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "autogluon163@raw": 313.23816167391266,
+      "vixana_better": -0.10297062848608997,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "autogluon163@raw": 29.450725439299898,
+      "vixana_better": -0.00852677953737732,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "AutoGluon extreme (GPU)",
+    "a": "vixana_core_v5_7_1",
+    "b": "autogluon163gpu@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 5,
+    "lost": 5,
+    "tied": 0,
+    "median": -0.004421219266295741,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "autogluon163gpu@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "FAIL",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "autogluon163gpu@raw": 0.015468038898584986,
+      "vixana_better": -0.24725138903352403,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "autogluon163gpu@raw": 379.5476780941612,
+      "vixana_better": -0.04364802928004935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "autogluon163gpu@raw": 0.8437326388888889,
+      "vixana_better": 0.0019547727319491935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.14177903508738396,
+      "autogluon163gpu@raw": 0.11055273265216675,
+      "vixana_better": -0.2824561789301478,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "autogluon163gpu@raw": 0.3065537251699126,
+      "vixana_better": 0.03447851497005773,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "autogluon163gpu@raw": 0.9995506723910407,
+      "vixana_better": 2.5597079933942663e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3977895448825324,
+      "autogluon163gpu@raw": 0.3942929410396256,
+      "vixana_better": -0.008868035612525424,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "autogluon163gpu@raw": 0.11961110925574665,
+      "vixana_better": 0.12795897804503975,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "autogluon163gpu@raw": 285.8563283773569,
+      "vixana_better": -0.20862285613359155,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "autogluon163gpu@raw": 29.976684967591346,
+      "vixana_better": 0.009168448264104094,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "MLJAR 1.3.2",
+    "a": "vixana_core_v5_7_1",
+    "b": "mljar",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 4,
+    "lost": 6,
+    "tied": 0,
+    "median": -0.004139914574342352,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "mljar": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "FAIL",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "mljar": 0.015802648277062528,
+      "vixana_better": -0.2208417642179462,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "mljar": 374.2678579960626,
+      "vixana_better": -0.058370837350818154,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "mljar": 0.8480555555555556,
+      "vixana_better": -0.003152636750736949,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.14177903508738396,
+      "mljar": 0.15375939084234627,
+      "vixana_better": 0.07791625402084287,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "mljar": 0.2855558036769514,
+      "vixana_better": -0.036519672009051644,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "mljar": 0.9995094398552365,
+      "vixana_better": 6.68509086547723e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3977895448825324,
+      "mljar": 0.39958171813242577,
+      "vixana_better": 0.004485123239045301,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "mljar": 0.10581931787729616,
+      "vixana_better": 0.01430290758917449,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "mljar": 201.0615027804988,
+      "vixana_better": -0.7183423344074031,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "mljar": 29.550335029218022,
+      "vixana_better": -0.005127192397947755,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   }
+  ],
+  "accounting": {
+   "vixana_g1_2@final": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 118.77070764898963,
+     "p90": 907.2891495473942,
+     "max": 1564.7315169660142,
+     "share_over_1.2x_budget": 0.0
+    },
+    "time_rule_pass": true
+   },
+   "vixana_core_v5_7_1": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 107.67775783200341,
+     "p90": 874.9737859867889,
+     "max": 1487.4361711099918,
+     "share_over_1.2x_budget": 0.0
+    },
+    "time_rule_pass": true
+   },
+   "autogluon163@raw": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 3600.728657814994,
+     "p90": 3631.700835019784,
+     "max": 3727.0962303930137,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "autogluon163gpu@raw": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 980.4899249775044,
+     "p90": 2643.6770709803095,
+     "max": 2843.2863284120103,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "mljar": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 2908.8563847005134,
+     "p90": 3762.132037422486,
+     "max": 3793.848015944008,
+     "share_over_1.2x_budget": 0.0
+    }
+   }
+  }
+ },
+ "300": {
+  "pairs": [
+   {
+    "line": "G",
+    "vs": "AutoGluon best (CPU)",
+    "a": "vixana_g1_2@final",
+    "b": "autogluon163@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 10,
+    "lost": 0,
+    "tied": 0,
+    "median": 0.023804202377112962,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "autogluon163@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "autogluon163@raw": 0.008831143087710495,
+      "vixana_better": 0.4733095268672644,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "autogluon163@raw": 399.1722347861842,
+      "vixana_better": 0.007660975035080694,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "autogluon163@raw": 0.8378125,
+      "vixana_better": 0.010464586182601827,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.04858028904352069,
+      "autogluon163@raw": 0.11580313231523211,
+      "vixana_better": 0.5804924437511894,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "autogluon163@raw": 0.29157213972288315,
+      "vixana_better": 0.0371438185716241,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "autogluon163@raw": 0.9995711102734354,
+      "vixana_better": 1.560268188692838e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3978934358109287,
+      "autogluon163@raw": 0.40020844107425574,
+      "vixana_better": 0.005784498840436829,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "autogluon163@raw": 0.14080446584617862,
+      "vixana_better": 0.25921530026969286,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "autogluon163@raw": 327.551056935237,
+      "vixana_better": 0.3330320770812309,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "autogluon163@raw": 29.52183674076955,
+      "vixana_better": 0.002751769026037117,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "G",
+    "vs": "AutoGluon extreme (GPU)",
+    "a": "vixana_g1_2@final",
+    "b": "autogluon163gpu@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 9,
+    "lost": 1,
+    "tied": 0,
+    "median": 0.12698248176369417,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "autogluon163gpu@raw": 1
+    },
+    "tasks_decided_by_failure_penalty": 1,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "autogluon163gpu@raw": 0.015468038898584986,
+      "vixana_better": 0.6992974376606574,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "autogluon163gpu@raw": 379.5476780941612,
+      "vixana_better": -0.04364802928004935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "autogluon163gpu@raw": 0.8437326388888889,
+      "vixana_better": 0.0033745550319964125,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.04858028904352069,
+      "autogluon163gpu@raw": 0.18346686931250983,
+      "vixana_better": 0.7352094728298272,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "autogluon163gpu@raw": 0.3354370117187511,
+      "vixana_better": 0.1630558726182973,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "autogluon163gpu@raw": 0.9991654361464489,
+      "vixana_better": 0.0004216219875140457,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3978934358109287,
+      "autogluon163gpu@raw": 0.40066241085749454,
+      "vixana_better": 0.006910992824706791,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "autogluon163gpu@raw": 0.14830749085209036,
+      "vixana_better": 0.29669234269108025,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "autogluon163gpu@raw": 286.91084891099194,
+      "vixana_better": 0.2385577299598141,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "autogluon163gpu@raw": 32.38465941131804,
+      "vixana_better": 0.09090909090909106,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 1
+     }
+    ]
+   },
+   {
+    "line": "G",
+    "vs": "MLJAR 1.3.2",
+    "a": "vixana_g1_2@final",
+    "b": "mljar",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 8,
+    "lost": 2,
+    "tied": 0,
+    "median": 0.006469183089537478,
+    "failures": {
+     "vixana_g1_2@final": 0,
+     "mljar": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.004651278931169128,
+      "mljar": 0.018564757855172462,
+      "vixana_better": 0.749456525775627,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_g1_2@final": 396.1141862607899,
+      "mljar": 385.69349056021406,
+      "vixana_better": -0.0270180751182498,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.846579861111111,
+      "mljar": 0.8437673611111112,
+      "vixana_better": 0.0033332647476388005,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.04858028904352069,
+      "mljar": 0.16533734849907647,
+      "vixana_better": 0.7061747422192872,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.28074203706447615,
+      "mljar": 0.2860504488307726,
+      "vixana_better": 0.01855760684171093,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_g1_2@final": 0.9995867062634923,
+      "mljar": 0.9994883393981008,
+      "vixana_better": 9.841722160639697e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_g1_2@final": 0.3978934358109287,
+      "mljar": 0.40169397909102006,
+      "vixana_better": 0.009461290131088117,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 0.10430579395254772,
+      "mljar": 0.14339325393290234,
+      "vixana_better": 0.2725892530386731,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_g1_2@final": 218.4660480939425,
+      "mljar": 190.30191868613053,
+      "vixana_better": -0.14799708590570618,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_g1_2@final": 29.440599464834577,
+      "mljar": 29.543323848566345,
+      "vixana_better": 0.003477076047986839,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "AutoGluon best (CPU)",
+    "a": "vixana_core_v5_7_1",
+    "b": "autogluon163@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 5,
+    "lost": 5,
+    "tied": 0,
+    "median": -0.0030461605166625526,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "autogluon163@raw": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "FAIL",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "autogluon163@raw": 0.008831143087710495,
+      "vixana_better": -1.1846020170064262,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "autogluon163@raw": 399.1722347861842,
+      "vixana_better": 0.007660975035080694,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "autogluon163@raw": 0.8378125,
+      "vixana_better": 0.009034771436860297,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.13218365826246578,
+      "autogluon163@raw": 0.11580313231523211,
+      "vixana_better": -0.14145149288918732,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "autogluon163@raw": 0.29157213972288315,
+      "vixana_better": -0.015131995288798753,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "autogluon163@raw": 0.9995711102734354,
+      "vixana_better": 5.149904805786466e-06,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3978898633982468,
+      "autogluon163@raw": 0.40020844107425574,
+      "vixana_better": 0.005793425220580903,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "autogluon163@raw": 0.14080446584617862,
+      "vixana_better": 0.25921530026969286,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "autogluon163@raw": 327.551056935237,
+      "vixana_better": -0.05477446868874938,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "autogluon163@raw": 29.52183674076955,
+      "vixana_better": -0.006097470938130891,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "AutoGluon extreme (GPU)",
+    "a": "vixana_core_v5_7_1",
+    "b": "autogluon163gpu@raw",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 7,
+    "lost": 3,
+    "tied": 0,
+    "median": 0.004437340911391,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "autogluon163gpu@raw": 1
+    },
+    "tasks_decided_by_failure_penalty": 1,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "PASS",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "autogluon163gpu@raw": 0.015468038898584986,
+      "vixana_better": -0.24725138903352403,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "autogluon163gpu@raw": 379.5476780941612,
+      "vixana_better": -0.04364802928004935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "autogluon163gpu@raw": 0.8437326388888889,
+      "vixana_better": 0.0019547727319491935,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.13218365826246578,
+      "autogluon163gpu@raw": 0.18346686931250983,
+      "vixana_better": 0.27952300729942886,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "autogluon163gpu@raw": 0.3354370117187511,
+      "vixana_better": 0.11761613171153497,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "autogluon163gpu@raw": 0.9991654361464489,
+      "vixana_better": 0.00041116496646982864,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3978898633982468,
+      "autogluon163gpu@raw": 0.40066241085749454,
+      "vixana_better": 0.006919909090832806,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "autogluon163gpu@raw": 0.14830749085209036,
+      "vixana_better": 0.29669234269108025,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "autogluon163gpu@raw": 286.91084891099194,
+      "vixana_better": -0.20418064830474458,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "autogluon163gpu@raw": 32.67202981057031,
+      "vixana_better": 0.09090909090909108,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 1
+     }
+    ]
+   },
+   {
+    "line": "CPU",
+    "vs": "MLJAR 1.3.2",
+    "a": "vixana_core_v5_7_1",
+    "b": "mljar",
+    "stratum": "pooled",
+    "completed_only": false,
+    "tasks": 10,
+    "won": 5,
+    "lost": 5,
+    "tied": 0,
+    "median": -0.002638882105332762,
+    "failures": {
+     "vixana_core_v5_7_1": 0,
+     "mljar": 0
+    },
+    "tasks_decided_by_failure_penalty": 0,
+    "limited_tasks": [],
+    "folds_limited": [],
+    "unfinished": [],
+    "rule": "FAIL",
+    "undecidable": false,
+    "rows": [
+     {
+      "did": 42585,
+      "name": "penguins",
+      "stratum": "S",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.019292533001884705,
+      "mljar": 0.018564757855172462,
+      "vixana_better": -0.03920197356678543,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 203,
+      "name": "lowbwt",
+      "stratum": "S",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 396.1141862607899,
+      "mljar": 385.69349056021406,
+      "vixana_better": -0.0270180751182498,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 48184,
+      "name": "NovAsia_Property_Listing_Dedup_Synthetic",
+      "stratum": "M",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.8453819444444445,
+      "mljar": 0.8437673611111112,
+      "vixana_better": 0.0019135408736445452,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41972,
+      "name": "Indian_pines",
+      "stratum": "M",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.13218365826246578,
+      "mljar": 0.16533734849907647,
+      "vixana_better": 0.200521482517883,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 41187,
+      "name": "mauna-loa-atmospheric-co2",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.2959842079675148,
+      "mljar": 0.2860504488307726,
+      "vixana_better": -0.034727297850243984,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 40922,
+      "name": "Run_or_walk_information",
+      "stratum": "L",
+      "metric": "roc_auc",
+      "vixana_core_v5_7_1": 0.9995762579694999,
+      "mljar": 0.9994883393981008,
+      "vixana_better": 8.796357889683842e-05,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42345,
+      "name": "Traffic_violations",
+      "stratum": "L",
+      "metric": "log_loss",
+      "vixana_core_v5_7_1": 0.3978898633982468,
+      "mljar": 0.40169397909102006,
+      "vixana_better": 0.009470183499841064,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43078,
+      "name": "Code_Smells_Blob",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 0.10430579395254772,
+      "mljar": 0.14339325393290234,
+      "vixana_better": 0.2725892530386731,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 43714,
+      "name": "1000-Cameras-Dataset",
+      "stratum": "M",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 345.4924920473029,
+      "mljar": 190.30191868613053,
+      "vixana_better": -0.8154966299479716,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     },
+     {
+      "did": 42821,
+      "name": "NASA_PHM2008",
+      "stratum": "L",
+      "metric": "mae",
+      "vixana_core_v5_7_1": 29.701845282336638,
+      "mljar": 29.543323848566345,
+      "vixana_better": -0.005365727789562362,
+      "folds_used": [
+       0
+      ],
+      "failure_penalty_folds": 0
+     }
+    ]
+   }
+  ],
+  "accounting": {
+   "vixana_g1_2@final": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 119.01871269600815,
+     "p90": 246.35052528461378,
+     "max": 358.77027399104554,
+     "share_over_1.2x_budget": 0.0
+    },
+    "time_rule_pass": true
+   },
+   "vixana_core_v5_7_1": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 107.7946684640192,
+     "p90": 239.68350362679044,
+     "max": 357.6621885370114,
+     "share_over_1.2x_budget": 0.0
+    },
+    "time_rule_pass": true
+   },
+   "autogluon163@raw": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 305.1552856324852,
+     "p90": 311.0126103433198,
+     "max": 335.4070650220383,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "autogluon163gpu@raw": {
+    "cells": 10,
+    "failed": 1,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 249.07306565498584,
+     "p90": 336.3473759669693,
+     "max": 562.0706746379728,
+     "share_over_1.2x_budget": 0.1
+    }
+   },
+   "flaml280": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 302.41153456748,
+     "p90": 307.03568475214416,
+     "max": 307.13890596904093,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "h2o": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 309.8863390744955,
+     "p90": 312.7491561228089,
+     "max": 312.91604079000535,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "lightautoml": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 129.08387475951167,
+     "p90": 208.33778916911686,
+     "max": 222.93111052003223,
+     "share_over_1.2x_budget": 0.0
+    }
+   },
+   "mljar": {
+    "cells": 10,
+    "failed": 0,
+    "machine_limited": 0,
+    "runner_fault": 0,
+    "oom_kill_ge1": 0,
+    "oom_kill_ge1_finished_with_score": 0,
+    "kill_record_missing": [],
+    "h2o_heap_oom": 0,
+    "time_rule_failures": 0,
+    "limited_cells": [],
+    "wall": {
+     "median": 332.7175957149884,
+     "p90": 373.99271967488744,
+     "max": 493.991200569988,
+     "share_over_1.2x_budget": 0.2
+    }
+   }
+  }
+ }
+}

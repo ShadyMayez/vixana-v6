@@ -37,6 +37,51 @@ def _local_caller(request: Request) -> bool:
     return origin is None or (urlparse(origin).hostname or "") in LOCAL_HOSTS
 
 
+def downloads_dir() -> Path:
+    """The user's Downloads folder (``VIXANA_DOWNLOADS_DIR``, else the XDG one), created if missing."""
+    folder = Path(os.environ["VIXANA_DOWNLOADS_DIR"]) if os.environ.get("VIXANA_DOWNLOADS_DIR") else None
+    try:
+        if folder is not None:
+            raise OSError  # an explicit folder wins
+        out = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=3).stdout.strip()
+        if out and Path(out) != Path.home():
+            folder = Path(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    folder = folder or Path.home() / "Downloads"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def safe_filename(name: str) -> str:
+    base = Path(str(name).replace("\\", "/")).name.strip().strip(".") or "download"
+    return "".join(c if c.isprintable() and c not in '<>:"|?*\x00' else "_" for c in base)[:200]
+
+
+def unique_path(folder: Path, name: str) -> Path:
+    path, n = folder / name, 1
+    while path.exists():
+        n += 1
+        path = folder / f"{Path(name).stem} ({n}){Path(name).suffix}"
+    return path
+
+
+def reveal(path: Path) -> bool:
+    """Open a folder (or select a file) in the system's file manager; False when nothing could be opened."""
+    import sys
+
+    try:
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", "-R", str(path)] if path.is_file() else ["open", str(path)])
+        elif os.name == "nt":
+            subprocess.Popen(["explorer", f"/select,{path}"] if path.is_file() else ["explorer", str(path)])
+        else:
+            subprocess.Popen(["xdg-open", str(path.parent if path.is_file() else path)])
+        return True
+    except OSError:
+        return False
+
+
 class JobLabelPayload(BaseModel):
     name: str
 
@@ -193,15 +238,17 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
             "stage": (state or {}).get("stage", status),
             "architecture": (state or {}).get("architecture_mode") or (core.get("architecture") if core else ""),
             "system": (core or {}).get("system") or (state or {}).get("pipeline_config", {}).get("model", ""),
-            "target": (state or {}).get("target_col", ""),
-            "dataset": Path(str((state or {}).get("source_csv_path") or "")).name,
+            "target": (state or {}).get("target_col") or (core or {}).get("target_col", ""),
+            "dataset": Path(str((state or {}).get("source_csv_path") or "")).name or (core or {}).get("dataset", ""),
             "task_type": core.get("task_type") if core else (state or {}).get("task_type_override", ""),
             "metric": core.get("metric_id") if core else (state or {}).get("primary_metric_name", ""),
             "score": (core.get("oof_metrics") or {}).get(core.get("metric_id"), core.get("ensemble_selection_score")) if core else (
                 (state or {}).get("best_score") if status == "completed" else None),
-            "budget_minutes": (state or {}).get("requested_max_minutes"),
+            "budget_minutes": (state or {}).get("requested_max_minutes") or (
+                round(core["budget_seconds"] / 60, 2) if (core or {}).get("budget_seconds") else None),
             "started_at": started,
-            "elapsed_seconds": int(time.time() - started) if started and status == "running" else (state or {}).get("elapsed_seconds"),
+            "elapsed_seconds": int(time.time() - started) if started and status == "running" else (
+                (state or {}).get("elapsed_seconds") or (core or {}).get("fit_seconds")),
             "error": (state or {}).get("error"),
             "live": state is not None,
         }
@@ -231,7 +278,9 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         files = list_files(run_dir) if run_dir.exists() else []
         return {
             **summary(run_id, state),
-            "messages": list((state or {}).get("agent_messages", []))[-200:],
+            # after a restart a finished run is only on disk: its log is in run_logs.json
+            "messages": list((state or {}).get("agent_messages")
+                             or _read_json(run_dir / "run_logs.json").get("agent_messages", []))[-200:],
             "core_v5_7": core,
             "metrics": (state or {}).get("metrics") or (core or {}).get("oof_metrics", {}),
             "architecture_contract": (state or {}).get("architecture_contract"),
@@ -254,10 +303,50 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         (run_dir / JOB_LABEL_FILE).write_text(json.dumps({"name": name}), encoding="utf-8")
         return {"run_id": run_id, "name": name}
 
+    installs: dict[str, dict[str, Any]] = {}  # system -> {"state": installing|failed|done, "log": [...]}
+
     @router.get("/systems")
     def list_systems() -> dict[str, Any]:
         from .automl.comparison.run import available_systems
-        return {"systems": available_systems()}
+        systems = available_systems()
+        for s in systems:
+            job = installs.get(s["system"])
+            if job:
+                s["install"] = {"state": job["state"], "log": job["log"][-6:]}
+        return {"systems": systems}
+
+    @router.post("/systems/{name}/install")
+    def install_system(name: str) -> dict[str, Any]:
+        """Install a comparison system in its own environment (install.py), in the background; poll /systems."""
+        import threading
+        from .automl.comparison.install import SPECS, install, missing_requirement
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        need = missing_requirement(name)
+        if need:
+            raise HTTPException(status_code=409, detail=need)
+        if installs.get(name, {}).get("state") == "installing":
+            return {"state": "installing"}
+        job = installs[name] = {"state": "installing", "log": []}
+
+        def work() -> None:
+            try:
+                install(name, say=lambda m: job["log"].append(str(m)))
+                job["state"] = "done"
+            except Exception as exc:  # noqa: BLE001 - shown to the user as is
+                job["log"].append(f"{type(exc).__name__}: {exc}")
+                job["state"] = "failed"
+
+        threading.Thread(target=work, daemon=True, name=f"install-{name}").start()
+        return {"state": "installing"}
+
+    @router.delete("/systems/{name}")
+    def remove_system(name: str) -> dict[str, Any]:
+        from .automl.comparison.install import SPECS, remove
+        if name not in SPECS:
+            raise HTTPException(status_code=404, detail="Unknown comparison system")
+        installs.pop(name, None)
+        return {"removed": remove(name)}
 
     @router.get("/engines")
     def list_engines(refresh: bool = False) -> dict[str, Any]:
@@ -274,6 +363,39 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
     @router.get("/models")
     async def list_models() -> dict[str, Any]:
         return {"models": registry.list_models(limit=200)}
+
+    @router.post("/downloads/save")
+    async def save_download(request: Request, name: str) -> dict[str, Any]:
+        """Desktop window: it has no download manager, so the page sends the bytes it fetched and they are kept in
+        the user's Downloads folder (never overwriting a file). Only from this computer."""
+        if not _local_caller(request) or (request.client and request.client.host not in ("127.0.0.1", "::1", "localhost", "testclient")):
+            raise HTTPException(status_code=403, detail="Files are saved only from this computer")
+        folder = downloads_dir()
+        target = unique_path(folder, safe_filename(name))
+        written, limit = 0, 8 << 30
+        try:
+            with target.open("wb") as out:
+                async for chunk in request.stream():
+                    written += len(chunk)
+                    if written > limit:
+                        raise HTTPException(status_code=413, detail="The file is too large to save")
+                    out.write(chunk)
+        except BaseException:
+            target.unlink(missing_ok=True)
+            raise
+        return {"path": str(target), "folder": str(folder), "name": target.name, "bytes": written}
+
+    @router.post("/downloads/reveal")
+    def reveal_download(payload: dict[str, Any], request: Request) -> dict[str, Any]:
+        """Show a saved file in the system's file manager (only inside the Downloads folder)."""
+        if not _local_caller(request):
+            raise HTTPException(status_code=403, detail="Only from this computer")
+        folder = downloads_dir().resolve()
+        path = Path(str(payload.get("path") or "")).resolve()
+        if path != folder and folder not in path.parents:
+            raise HTTPException(status_code=400, detail="Not a saved download")
+        opened = reveal(path if path.exists() else folder)
+        return {"opened": opened}
 
     @router.get("/predictions/{filename}")
     async def download_predictions(filename: str):

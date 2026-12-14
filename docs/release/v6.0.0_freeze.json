@@ -1,0 +1,38 @@
+{
+ "release": "v6.0.0",
+ "date": "2026-11-15",
+ "engines": {
+  "cpu": {
+   "name": "Vixana Core V5.7.1",
+   "options_key": "vixana_core_v5_7_1",
+   "freeze_record": "docs/research/core_v5_7_1_final_freeze.json",
+   "freeze_sha256": "d79c3e85075f6b6a8a3969462b038370f22be9bb2c18dbbdf213c35711e13d33"
+  },
+  "gpu": {
+   "name": "Vixana G-final",
+   "system": "vixana_g1_2@final",
+   "freeze_record": "docs/research/core_g1_final_freeze.json",
+   "freeze_sha256": "2e211414460476b9938c12ba82c45ef094be1ae06aca2601036399e8eaeebead"
+  }
+ },
+ "weights": {
+  "tabicl": {
+   "file": "tabicl-classifier-v2-20260212.ckpt",
+   "sha256": "bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0",
+   "licence": "BSD-3-Clause"
+  },
+  "kumo_tabular": {
+   "dir": "kumo_tabular_v1.0.1"
+  }
+ },
+ "code_trees_at_freeze": {
+  "backend/automl": "0f5b873b72a97bd36374726ca2bf37b4abfbf6c0",
+  "vixana_cli": "8ee0e6556f75ff21b6575fcc61ba3deda7760423",
+  "tools/research": "f623043032553a4767d4bf065f09972fc4b2b958"
+ },
+ "evidence": {
+  "v2": "docs/research (vs_autogluon_v2): G-final beats all five systems on 29 of 30 fresh tables; CPU V5.7.1 does not beat AutoGluon",
+  "cpu_screen_v1": "C1 V5.7.5, C2 V5.8, C3k (Kumo CPU lane) not kept; C3k2 undecidable (docs/research/c3k2_registration_draft.md)"
+ },
+ "rule": "No modelling change after this record. Product work (app, CLI, desktop, Docker, sign-in) wraps these engines only."
+}

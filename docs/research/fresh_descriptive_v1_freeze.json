@@ -1,0 +1,634 @@
+{
+ "label": "fresh_descriptive_v1_freeze",
+ "frozen": "2026-11-18",
+ "status": "catalogue FROZEN after the HF and UCI text checks and the reviewer's removal-only ruling; candidates only (the \u00a74 audit, data rules, dedupe, donor/sibling rules and S cap run at the draw). Audit scope (whole-OpenML vs fresh-to-Vixana) pending reviewer ruling, then owner.",
+ "files": {
+  "catalogue_DRAFT.json": "5653a9a0acc1518ff553e47fe13af5be1fe3809d0d4286923e51bab62753f680",
+  "openml_list_frozen.json": "27000be4bfc3725fb24d8ab5c6dc9f804f3aaff79d79f76ca7f40798df7931ab",
+  "fresh_descriptive_v1_hf_check.json": "0caacd320c6f96b4f05544b2b1190c5e6521363200b45bae4fd2c0dde007b687",
+  "fresh_descriptive_v1_uci_check.json": "50c85cab8160e79eaa1148b0983d1468d53440281a00fcab3273a985e340a101"
+ },
+ "openml_listing_rows": 25253,
+ "kaggle": "dropped (probe 0 of 321; enumeration stopped)",
+ "pool_tables": "13 kumo_ft pool tables excluded (licence 'Public'; Q1)",
+ "counts": {
+  "candidates": 43,
+  "uci": 38,
+  "huggingface": 5
+ },
+ "candidates": [
+  {
+   "source": "huggingface",
+   "id": "bosaj/stroke-prediction-dataset",
+   "name": "bosaj/stroke-prediction-dataset",
+   "target": "stroke",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 5110,
+   "columns": 12,
+   "stratum": "M",
+   "licence": "mit",
+   "rev": "13aed7e37aa2117235c06e7aeb91f0ab8b9498be",
+   "note": "card names `stroke` as the target variable; possible re-upload of a known table is left to the \u00a74 copy audit at download"
+  },
+  {
+   "source": "huggingface",
+   "id": "foundry-ml/diffusion_v1-4",
+   "name": "foundry-ml/diffusion_v1-4",
+   "target": "E_regression_shift",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 408,
+   "columns": 3,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "rev": "41bb2875fc05663ff5544aba68c181a01f563d61",
+   "note": "card Fields table gives E_regression_shift role 'target'; DOI 10.18126/uppe-p8p1"
+  },
+  {
+   "source": "huggingface",
+   "id": "foundry-ml/double_perovskite_bandgap_v1-1",
+   "name": "foundry-ml/double_perovskite_bandgap_v1-1",
+   "target": "gap gllbsc",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 1306,
+   "columns": 6,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "rev": "69cbcc9d583bdb3b51f965336f71e12210f226db",
+   "note": "card Fields table gives 'gap gllbsc' role 'target'; DOI 10.18126/lss6-o5x4"
+  },
+  {
+   "source": "huggingface",
+   "id": "mdulcer10/landmine-detection",
+   "name": "mdulcer10/landmine-detection",
+   "target": "mines_outcome",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 26761,
+   "columns": 67,
+   "stratum": "L",
+   "licence": "cc-by-4.0",
+   "rev": "30710e43dc447ee95bce30e9ed264f68e454e00c",
+   "note": "card names `mines_outcome` as the target variable; real demining labels, paper arXiv 2311.03115"
+  },
+  {
+   "source": "huggingface",
+   "id": "tarekmasryo/cancer-risk-factors-data",
+   "name": "tarekmasryo/cancer-risk-factors-data",
+   "target": "Cancer_Type",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 2000,
+   "columns": 21,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "rev": "1dcca257ff285847dc8b43365616a7dab3b652ec",
+   "note": "card names `Cancer_Type` as the primary target (multiclass)"
+  },
+  {
+   "source": "uci",
+   "id": "10",
+   "name": "Automobile",
+   "target": "symboling",
+   "catalogue_task": [
+    "tabular-regression"
+   ],
+   "rows": 205,
+   "columns": 26,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "105",
+   "name": "Congressional Voting Records",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 435,
+   "columns": 17,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "14",
+   "name": "Breast Cancer",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 286,
+   "columns": 10,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "145",
+   "name": "Statlog (Heart)",
+   "target": "heart-disease",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 270,
+   "columns": 14,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; sibling of 45"
+  },
+  {
+   "source": "uci",
+   "id": "151",
+   "name": "Connectionist Bench (Sonar, Mines vs. Rocks)",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 208,
+   "columns": 61,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "16",
+   "name": "Breast Cancer Wisconsin (Prognostic)",
+   "target": "Outcome",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 198,
+   "columns": 34,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: same donor (Wolberg) as 17 \u2014 one per donor at the draw; 'Time' is recurrence or disease-free time, informative but not a definition of the target"
+  },
+  {
+   "source": "uci",
+   "id": "161",
+   "name": "Mammographic Mass",
+   "target": "Severity",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 961,
+   "columns": 6,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: BI-RADS assessment is marked 'non-predictive!' by the card but is a radiologist's assessment; not a registered exclusion"
+  },
+  {
+   "source": "uci",
+   "id": "17",
+   "name": "Breast Cancer Wisconsin (Diagnostic)",
+   "target": "Diagnosis",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 569,
+   "columns": 31,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; same donor as 16"
+  },
+  {
+   "source": "uci",
+   "id": "212",
+   "name": "Vertebral Column",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 310,
+   "columns": 7,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: this is vertebra-column (OpenML 1523, used in cpu_screen_v1); the \u00a74 audit must drop it \u2014 report"
+  },
+  {
+   "source": "uci",
+   "id": "244",
+   "name": "Fertility",
+   "target": "diagnosis",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 100,
+   "columns": 10,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "277",
+   "name": "Thoracic Surgery Data",
+   "target": "Risk1Yr",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 470,
+   "columns": 17,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "294",
+   "name": "Combined Cycle Power Plant",
+   "target": "PE",
+   "catalogue_task": [
+    "tabular-regression"
+   ],
+   "rows": 9568,
+   "columns": 5,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: hourly averages from one plant over 2006-2011, but no date column and no registered time-series match (regex (a) does not match 'hourly'); rule (b) is checked at download"
+  },
+  {
+   "source": "uci",
+   "id": "329",
+   "name": "Diabetic Retinopathy Debrecen",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 1151,
+   "columns": 20,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "39",
+   "name": "Ecoli",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 336,
+   "columns": 8,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "419",
+   "name": "Autistic Spectrum Disorder Screening Data for Children",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 292,
+   "columns": 21,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: the Autism Screening Adult sibling is already excluded (used by Vixana)"
+  },
+  {
+   "source": "uci",
+   "id": "42",
+   "name": "Glass Identification",
+   "target": "Type_of_glass",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 214,
+   "columns": 10,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "45",
+   "name": "Heart Disease",
+   "target": "num",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 303,
+   "columns": 14,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; sibling of 145 (Statlog Heart is 'similar ... in a slightly different form'): only the earlier in draw order enters"
+  },
+  {
+   "source": "uci",
+   "id": "451",
+   "name": "Breast Cancer Coimbra",
+   "target": "Classification",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 116,
+   "columns": 10,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "46",
+   "name": "Hepatitis",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 155,
+   "columns": 20,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "468",
+   "name": "Online Shoppers Purchasing Intention Dataset",
+   "target": "Revenue",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 12330,
+   "columns": 18,
+   "stratum": "L",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "519",
+   "name": "Heart Failure Clinical Records",
+   "target": "death_event",
+   "catalogue_task": [
+    "tabular-classification",
+    "tabular-regression"
+   ],
+   "rows": 299,
+   "columns": 13,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "52",
+   "name": "Ionosphere",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 351,
+   "columns": 35,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "545",
+   "name": "Rice (Cammeo and Osmancik)",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 3810,
+   "columns": 8,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "note": "keep; see 602"
+  },
+  {
+   "source": "uci",
+   "id": "571",
+   "name": "HCV data",
+   "target": "Category",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 615,
+   "columns": 13,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "582",
+   "name": "Student Performance on an Entrance Examination",
+   "target": "Performance",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 666,
+   "columns": 12,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "60",
+   "name": "Liver Disorders",
+   "target": "drinks",
+   "catalogue_task": [
+    "tabular-regression"
+   ],
+   "rows": 345,
+   "columns": 7,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; target 'drinks' (the card warns that the 'selector' field is not a target; it is not one here)"
+  },
+  {
+   "source": "uci",
+   "id": "602",
+   "name": "Dry Bean",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 13611,
+   "columns": 17,
+   "stratum": "L",
+   "licence": "cc-by-4.0",
+   "note": "keep; donor family Koklu (Dry Bean, Rice, Raisin): one per donor at the draw if UCI records the same donor"
+  },
+  {
+   "source": "uci",
+   "id": "759",
+   "name": "Glioma Grading Clinical and Mutation Features",
+   "target": "Grade",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 839,
+   "columns": 24,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "763",
+   "name": "Land Mines",
+   "target": "M",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 338,
+   "columns": 4,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "78",
+   "name": "Page Blocks Classification",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 5473,
+   "columns": 11,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: 5,473 blocks from 54 documents (group dependence across folds; limitation)"
+  },
+  {
+   "source": "uci",
+   "id": "80",
+   "name": "Optical Recognition of Handwritten Digits",
+   "target": "class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 5620,
+   "columns": 65,
+   "stratum": "M",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: this is the optdigits table, which Vixana used (OpenML 28); the card text does not say so, so the \u00a74 shape/name audit must drop it \u2014 report whether it does"
+  },
+  {
+   "source": "uci",
+   "id": "81",
+   "name": "Pen-Based Recognition of Handwritten Digits",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 10992,
+   "columns": 17,
+   "stratum": "L",
+   "licence": "cc-by-4.0",
+   "note": "keep; note: this is the pendigits table (used by name); the \u00a74 audit must drop it \u2014 report"
+  },
+  {
+   "source": "uci",
+   "id": "850",
+   "name": "Raisin",
+   "target": "Class",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 900,
+   "columns": 8,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; see 602"
+  },
+  {
+   "source": "uci",
+   "id": "9",
+   "name": "Auto MPG",
+   "target": "mpg",
+   "catalogue_task": [
+    "tabular-regression"
+   ],
+   "rows": 398,
+   "columns": 8,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "915",
+   "name": "Differentiated Thyroid Cancer Recurrence",
+   "target": "Recurred",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 383,
+   "columns": 17,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "936",
+   "name": "National Poll on Healthy Aging (NPHA)",
+   "target": "Number_of_Doctors_Visited",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 714,
+   "columns": 15,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep: no registered exclusion found in the text"
+  },
+  {
+   "source": "uci",
+   "id": "95",
+   "name": "SPECT Heart",
+   "target": "OVERALL_DIAGNOSIS",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 267,
+   "columns": 23,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; sibling of 96 (same SPECT patients, binary vs continuous features): only the earlier in draw order enters (\u00a73 siblings)"
+  },
+  {
+   "source": "uci",
+   "id": "96",
+   "name": "SPECTF Heart",
+   "target": "diagnosis",
+   "catalogue_task": [
+    "tabular-classification"
+   ],
+   "rows": 267,
+   "columns": 45,
+   "stratum": "S",
+   "licence": "cc-by-4.0",
+   "note": "keep; sibling of 95"
+  }
+ ]
+}

@@ -1,122 +1,176 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight, FlaskConical, NotebookPen } from "lucide-react";
-import { AppIcon, PageHead } from "../components/Shell";
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, NotebookPen, Plus, Square, Upload } from "lucide-react";
+import { api, type JobSummary } from "../lib/api";
+import { METRIC_LABELS, duration, fmt, when } from "../lib/format";
+import { isDesktop } from "../lib/desktop";
+import { useSession } from "../lib/session";
+import { usePoll } from "../lib/usePoll";
+import { StatusBadge } from "../components/Shell";
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+/** The dark card at the top: drop a table (or choose one) to start an experiment. */
+function StartCard() {
+  const navigate = useNavigate();
+  const { stageDataset } = useSession();
+  const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const take = (file?: File) => {
+    if (!file) return;
+    stageDataset(file);
+    navigate("/automl/create");
+  };
+  return (
+    <section
+      className={`home-start${over ? " over" : ""}`}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        take(e.dataTransfer.files?.[0]);
+      }}
+    >
+      <div className="home-start-main">
+        <span className="home-start-label">New experiment</span>
+        <h2>Train a model on a table</h2>
+        <p>Vixana trains many models, checks each one on rows it has not seen, and joins the best into one predictor.</p>
+        <div className="row" style={{ gap: 14, marginTop: 22 }}>
+          <button className="btn light" aria-label="Choose a table to train on" onClick={() => input.current?.click()}>
+            <Upload size={15} /> Choose a CSV file
+          </button>
+          <span className="home-start-hint">or drop it on this card</span>
+        </div>
+        <input ref={input} type="file" accept=".csv,text/csv" hidden data-testid="home-dataset-input" onChange={(e) => take(e.target.files?.[0])} />
+      </div>
+      <ol className="home-steps">
+        <li><span>1</span><div><strong>Add a table</strong>One row per example, one column to predict.</div></li>
+        <li><span>2</span><div><strong>Pick the target</strong>And how long Vixana may train.</div></li>
+        <li><span>3</span><div><strong>Use the model</strong>Predict new rows, or run it in an automation.</div></li>
+      </ol>
+    </section>
+  );
+}
+
+function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="home-stat">
+      <span className="label">{label}</span>
+      <span className="value">{value}</span>
+      {note && <span className="note">{note}</span>}
+    </div>
+  );
+}
+
+function latestResult(jobs: JobSummary[]): { value: string; note: string } {
+  const done = jobs.find((j) => j.status === "completed" && j.score != null);
+  if (!done) return { value: "—", note: "No finished experiment yet" };
+  return { value: fmt(done.score, 3), note: `${METRIC_LABELS[done.metric] ?? done.metric} · ${done.name}` };
+}
 
 export function Home() {
-  const [tab, setTab] = useState<"overview" | "start">("overview");
+  const { user } = useSession();
+  const jobs = usePoll(api.jobs, 8000);
+  const notebooks = usePoll(api.notebooks, 15000);
+  const all = jobs.data?.jobs ?? [];
+  const recent = all.slice(0, 6);
+  const running = all.filter((j) => j.status === "running").length;
+  const latest = latestResult(all);
+  const nbs = notebooks.data?.notebooks ?? [];
+  const first = (user?.display_name || "").split(" ")[0];
   return (
     <>
-      <PageHead title="Home" subtitle="Launch workflows, manage notebooks and AutoML jobs, and pick up where you left off." />
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "overview"} className={`tab${tab === "overview" ? " active" : ""}`} onClick={() => setTab("overview")}>Overview</button>
-        <button role="tab" aria-selected={tab === "start"} className={`tab${tab === "start" ? " active" : ""}`} onClick={() => setTab("start")}>Getting started</button>
+      <header className="home-head">
+        <div>
+          <h1>{first ? `${greeting()}, ${first}` : greeting()}</h1>
+          <p>{isDesktop() ? "Everything runs on this computer." : "Everything runs on this Vixana server."}</p>
+        </div>
+        <span className="spacer" />
+        <Link className="btn" to="/automl">All experiments</Link>
+        <Link className="btn primary" to="/automl/create"><Plus size={15} /> New experiment</Link>
+      </header>
+
+      <StartCard />
+
+      <div className="home-stats">
+        <Stat label="Experiments" value={jobs.data ? String(all.length) : "—"} note={`${all.filter((j) => j.status === "completed").length} finished`} />
+        <Stat label="Training now" value={jobs.data ? String(running) : "—"} note={running ? "Progress below" : "Nothing running"} />
+        <Stat label="Latest result" value={latest.value} note={latest.note} />
+        <Stat label="Notebooks" value={notebooks.data ? String(nbs.length) : "—"} note="Python next to your experiments" />
       </div>
-      {tab === "overview" ? <Overview /> : <GettingStarted />}
+
+      {running > 0 && (
+        <section className="panel home-card home-training" aria-label="Training now">
+          <div className="section-title"><h2>Training now</h2></div>
+          <ul className="quiet-list">
+            {all.filter((j) => j.status === "running").map((j) => (
+              <li key={j.run_id}>
+                <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>
+                  <StatusBadge status={j.status} />
+                  <span className="grow">{j.name}</span>
+                  <span className="meta">{duration(j.elapsed_seconds)}</span>
+                </Link>
+                <button className="btn small danger" aria-label={`Stop ${j.name}`} onClick={() => void api.stopJob(j.run_id).then(jobs.refresh)}><Square size={12} /> Stop</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="home-cols">
+        <section className="panel home-card">
+          <div className="section-title">
+            <h2>Recent experiments</h2>
+            <span className="spacer" />
+            <Link className="btn quiet small" to="/automl">View all <ArrowRight size={14} /></Link>
+          </div>
+          {recent.length ? (
+            <ul className="quiet-list">
+              {recent.map((j) => (
+                <li key={j.run_id}>
+                  <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>
+                    <StatusBadge status={j.status} />
+                    <span className="grow">{j.name}</span>
+                    <span className="meta">{j.score != null ? `${METRIC_LABELS[j.metric] ?? j.metric} ${fmt(j.score, 3)}` : duration(j.elapsed_seconds)}</span>
+                    <span className="meta" style={{ marginLeft: 0, minWidth: 110, textAlign: "right" }}>{when(j.started_at)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">{jobs.loading ? "Loading…" : "No experiments yet. Add a table above to start the first one."}</p>
+          )}
+        </section>
+        <section className="panel home-card">
+          <div className="section-title">
+            <h2>Notebooks</h2>
+            <span className="spacer" />
+            <Link className="btn quiet small" to="/notebooks?new=1"><Plus size={14} /> New</Link>
+          </div>
+          {nbs.length ? (
+            <ul className="quiet-list">
+              {nbs.slice(0, 6).map((n) => (
+                <li key={n.path}>
+                  <Link to={`/notebooks/${n.path.split("/").map(encodeURIComponent).join("/")}`}>
+                    <NotebookPen size={15} strokeWidth={1.6} />
+                    <span className="grow">{n.name}</span>
+                    <span className="meta">{when(n.modified)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Notebooks let you explore data and models with Python, next to your experiments.</p>
+          )}
+        </section>
+      </div>
     </>
-  );
-}
-
-function Overview() {
-  return (
-    <div className="stack" style={{ gap: 26 }}>
-      <section>
-        <h2>Overview</h2>
-        <p className="muted" style={{ marginTop: -4 }}>Start a new ML workflow or jump back into your work.</p>
-        <div className="hero-cards">
-          <div className="app-card">
-            <div className="art jupyter"><NotebookPen size={54} strokeWidth={1.4} /></div>
-            <div className="body-text">
-              <h3>JupyterLab</h3>
-              <p>Open-source JupyterLab 4 in your workspace. Every AutoML job folder, model and generated notebook is here.</p>
-            </div>
-            <div className="foot"><Link to="/jupyterlab">Open JupyterLab space <ChevronRight size={13} style={{ verticalAlign: -2 }} /></Link></div>
-          </div>
-          <div className="app-card">
-            <div className="art automl"><FlaskConical size={54} strokeWidth={1.4} /></div>
-            <div className="body-text">
-              <h3>AutoML</h3>
-              <p>Upload a table, choose the target and a time budget. Vixana (V5.7.1 on the CPU or G-final on the GPU) builds, tunes and ensembles the models.</p>
-            </div>
-            <div className="foot"><Link to="/automl">View AutoML experiments <ChevronRight size={13} style={{ verticalAlign: -2 }} /></Link></div>
-          </div>
-        </div>
-      </section>
-      <section className="panel">
-        <h2>Prebuilt and automated solutions</h2>
-        <div className="grid-2">
-          <Link className="solution" to="/automl/create">
-            <AppIcon kind="automl" />
-            <div>
-              <div style={{ fontWeight: 600 }}>Create an AutoML experiment</div>
-              <div className="muted" style={{ fontSize: 13 }}>Binary, multiclass or regression on a CSV file.</div>
-            </div>
-          </Link>
-          <Link className="solution" to="/data">
-            <AppIcon kind="data" />
-            <div>
-              <div style={{ fontWeight: 600 }}>Explore a dataset</div>
-              <div className="muted" style={{ fontSize: 13 }}>Preview columns and types before training.</div>
-            </div>
-          </Link>
-        </div>
-      </section>
-      <section>
-        <h2>Workflows and tasks</h2>
-        <div className="grid-3 links">
-          <div>
-            <h3>Prepare data</h3>
-            <ul>
-              <li><Link to="/data">Upload and preview a CSV</Link></li>
-              <li><Link to="/jupyterlab">Explore data in a notebook</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3>Build, train, tune models</h3>
-            <ul>
-              <li><Link to="/automl/create">Create an AutoML experiment</Link></li>
-              <li><Link to="/jobs">View all jobs</Link></li>
-              <li><Link to="/models">Catalog models in the registry</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3>Use models</h3>
-            <ul>
-              <li><Link to="/deployments">Run batch predictions</Link></li>
-              <li><Link to="/running">See running instances</Link></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function GettingStarted() {
-  return (
-    <div className="grid-2">
-      <div className="panel">
-        <h2>Train your first model</h2>
-        <ol style={{ paddingLeft: 18, margin: 0, lineHeight: 1.8 }}>
-          <li>Open <Link to="/automl/create">Create an AutoML experiment</Link> and upload a CSV.</li>
-          <li>Pick the target column. The problem type is detected for you.</li>
-          <li>Pick <strong>Vixana G-final · GPU</strong> (or <strong>Core V5.7.1 · CPU</strong> without a GPU) and set the time budget (5 minutes is a good start).</li>
-          <li>When the job finishes, read the leaderboard, download the model, or open the setup notebook in JupyterLab.</li>
-          <li>Use <Link to="/deployments">Deployments</Link> to score a new CSV with the model.</li>
-        </ol>
-      </div>
-      <div className="panel">
-        <h2>About this build</h2>
-        <p className="muted" style={{ marginTop: 0 }}>
-          Vixana G-final (GPU) and Core V5.7.1 (CPU) are research code (<code>RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED</code>).
-          In the v2 benchmark (30 unseen OpenML tables, 300 s, 2 CPUs and a 4 GB GPU) G-final beat AutoGluon 1.6.3, FLAML,
-          H2O, LightAutoML and MLJAR; V5.7.1 was more accurate than the last four but did not beat AutoGluon. No production
-          or security qualification is claimed. Runs go through the Gate 5 admission check like every other architecture.
-        </p>
-        <p className="muted" style={{ marginBottom: 0 }}>
-          Every job writes its model, leaderboard, metrics and a setup notebook to its output folder.
-        </p>
-      </div>
-    </div>
   );
 }

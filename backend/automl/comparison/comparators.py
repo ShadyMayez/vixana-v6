@@ -4,6 +4,10 @@ The runner functions are copied unchanged from the benchmark harness ``tools/res
 (sha256 5c10abd91fe8608995754569784cac9ab475eeb99a8807311625aee15a0f4b94, the file the amlb_unseen_v1 and BeyondArena results used), so a comparison in the
 app runs each system exactly as the benchmarks did. Each one runs in its own interpreter (``child.py``) and
 receives only training rows and unlabeled held-out rows.
+
+One addition since that copy, read-only and after each fit, so training is unchanged: the system's own validation
+score on its training rows (AutoGluon ``score_val``, H2O ``leader_metric``; FLAML already returns ``best_loss``), shown
+next to the held-out score in the app. Each read is guarded and can never fail a run.
 """
 
 from __future__ import annotations
@@ -89,6 +93,10 @@ def run_autogluon(bundle: dict[str, Any]) -> dict[str, Any]:
                   "presets": bundle.get("ag_presets", "best_quality"), "num_gpus": bundle.get("ag_num_gpus", 0), "time_limit": bundle["framework_budget_seconds"], "dynamic_stacking": bundle.get("ag_dynamic_stacking", False),
                   "raw_strings": bool(bundle.get("ag_raw_strings")),
                   "special_features": {k: list(v) for k, v in predictor.feature_metadata_in.get_type_map_special().items() if v}}
+        try:  # read-only, after the fit: its validation score of the model it predicts with
+            config["score_val"] = float(board.set_index("model").loc[predictor.model_best, "score_val"])
+        except Exception:  # noqa: BLE001
+            pass
     return {"status": "PENDING_INDEPENDENT_SCORING", "eval_row_ids": bundle["eval_row_ids"], "predictions": preds,
             "config": config}
 
@@ -128,6 +136,12 @@ def run_h2o(bundle: dict[str, Any]) -> dict[str, Any]:
         config = {"leader": aml.leader.model_id, "n_models": int(aml.leaderboard.nrows),
                   "max_runtime_secs": bundle["framework_budget_seconds"], "h2o_version": h2o.__version__,
                   "heap_mb": mem}
+        try:  # read-only, after the fit: the leader's cross-validated score from the leaderboard
+            board = aml.leaderboard.as_data_frame(use_multi_thread=True)
+            config["leader_metric"] = float(board.iloc[0][{"roc_auc": "auc", "log_loss": "logloss",
+                                                           "mae": "mae"}[bundle["metric_id"]]])
+        except Exception:  # noqa: BLE001
+            pass
     finally:
         h2o.cluster().shutdown()
     return {"status": "PENDING_INDEPENDENT_SCORING", "eval_row_ids": bundle["eval_row_ids"], "predictions": preds,
