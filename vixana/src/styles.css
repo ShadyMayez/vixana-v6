@@ -1261,7 +1261,8 @@ h1 { letter-spacing: -0.015em; }
 .btn.danger-solid:hover:not(:disabled) { opacity: 0.9; }
 
 /* ---------- Dedicated full-page AI workspace (/ai): clean centered assistant in Light & Dark mode ---------- */
-.content:has(> .page.full) > .rail-reveal { position: fixed; top: 12px; left: 12px; margin: 0; float: none; z-index: 30; }
+.content:has(> .page.full) > .rail-reveal { position: fixed; top: 10px; left: 12px; margin: 0; float: none; z-index: 30; }
+html.desktop .content:has(> .page.full) > .rail-reveal { top: 44px; }
 .shell.rail-hidden .ai-head { padding-left: 56px; }
 .ai-page { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--raised); color: var(--text); }
 .ai-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--raised); }
