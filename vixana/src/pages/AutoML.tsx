@@ -6,7 +6,7 @@ import { PageHead } from "../components/Shell";
 import { JobsTable } from "../components/JobsTable";
 
 export function AutoML({ title = "Experiments", subtitle }: { title?: string; subtitle?: string }) {
-  const { data, error, loading } = usePoll(api.jobs, 5000);
+  const { data, error, loading, refresh } = usePoll(api.jobs, 5000);
   const jobs = data?.jobs ?? [];
   return (
     <>
@@ -21,6 +21,7 @@ export function AutoML({ title = "Experiments", subtitle }: { title?: string; su
       ) : (
         <JobsTable
           jobs={jobs}
+          onChanged={refresh}
           empty={
             <NoExperiments />
           }

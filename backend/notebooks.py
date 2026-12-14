@@ -419,6 +419,13 @@ def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None)
     def kernels(request: Request) -> dict[str, Any]:
         return {"kernels": pool.running(_user_id(request))}
 
+    @router.post("/kernels/stop/{rel:path}")
+    async def stop_kernel(rel: str, request: Request) -> dict[str, Any]:
+        user = _user_id(request)
+        files.resolve(user, rel)  # validates path stays within user's roots
+        await pool.drop(f"{user}:{rel.strip('/')}")
+        return {"stopped": True, "path": rel.strip("/")}
+
     @router.get("/file/{rel:path}")
     def read_notebook(rel: str, request: Request) -> dict[str, Any]:
         user = _user_id(request)
@@ -461,6 +468,25 @@ def build_notebook_router(outputs_dir: Path, workspaces_dir: Path | None = None)
         await pool.drop(f"{user}:{rel.strip('/')}")
         path.rename(target)
         return {"path": files.rel(user, target), "name": target.stem}
+
+    @router.post("/move/{rel:path}")
+    async def move_notebook(rel: str, payload: dict[str, Any], request: Request) -> dict[str, Any]:
+        user = _user_id(request)
+        path = files.resolve(user, rel)
+        if not path.exists():
+            raise HTTPException(status_code=404, detail="Notebook not found")
+        raw_folder = str(payload.get("folder") or "").strip().strip("/\\")
+        parts = [re.sub(r"[^A-Za-z0-9._ -]+", "_", p).strip() for p in re.split(r"[/\\]+", raw_folder) if p.strip() and p not in (".", "..")]
+        dest_dir = files.user_root(user)
+        for part in parts:
+            dest_dir = dest_dir / part
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        target = dest_dir / path.name
+        if target.exists() and target != path:
+            raise HTTPException(status_code=409, detail="A notebook with that name already exists in that folder")
+        await pool.drop(f"{user}:{rel.strip('/')}")
+        shutil.move(str(path), str(target))
+        return {"path": files.rel(user, target), "name": target.stem, "folder": "/".join(parts)}
 
     @router.delete("/file/{rel:path}")
     async def delete_notebook(rel: str, request: Request) -> dict[str, Any]:

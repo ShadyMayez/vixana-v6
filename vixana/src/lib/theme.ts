@@ -5,6 +5,8 @@ const KEY = "vixana.theme.panel";
 export const THEME_EVENT = "vixana:theme";
 
 export function readTheme(): Theme {
+  const attr = typeof document !== "undefined" ? document.documentElement.dataset.theme : undefined;
+  if (attr === "dark" || attr === "light") return attr;
   try {
     return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
   } catch {
@@ -14,10 +16,10 @@ export function readTheme(): Theme {
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
-  window.dispatchEvent(new Event(THEME_EVENT)); // the embedded editor follows
   try {
     localStorage.setItem(KEY, theme);
   } catch {
     /* storage unavailable: the theme lasts for this page */
   }
+  window.dispatchEvent(new Event(THEME_EVENT)); // the embedded editor & canvas follow
 }

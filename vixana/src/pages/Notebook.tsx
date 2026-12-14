@@ -6,6 +6,7 @@ import {
   ArrowUp,
   CodeXml,
   FastForward,
+  PanelLeftOpen,
   Play,
   Plus,
   RotateCcw,
@@ -21,6 +22,7 @@ import { CodeEditor } from "../components/CodeEditor";
 import { OutputFrame } from "../components/OutputFrame";
 import { AssistantPanel } from "../components/AssistantPanel";
 import { useAutomationsEnabled } from "../components/Shell";
+import { useOwnRailToggle, useRail } from "../lib/rail";
 
 type KernelState = "connecting" | "starting" | "idle" | "busy" | "restarting" | "dead";
 
@@ -54,6 +56,7 @@ export function Notebook() {
   const params = useParams();
   const path = params["*"] ?? "";
   const navigate = useNavigate();
+  const { collapsed, toggle } = useRail();
   const [doc, setDoc] = useState<NotebookDoc | null>(null);
   const [name, setName] = useState("");
   const [cells, setCells] = useState<Cell[]>([]);
@@ -63,6 +66,7 @@ export function Notebook() {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useOwnRailToggle(Boolean(doc || error));
   const [assistant, setAssistant] = useState(() => {
     try {
       return localStorage.getItem("vixana.assistant.notebook") === "open";
@@ -299,6 +303,16 @@ export function Notebook() {
     <div className={`nb-frame${assistant && desktopTools ? " with-assistant" : ""}`}>
     <div className="nb-shell">
       <div className="nb-bar">
+        {collapsed && (
+          <button
+            className="icon-btn"
+            onClick={toggle}
+            aria-label="Show navigation"
+            title="Show navigation (Ctrl+B)"
+          >
+            <PanelLeftOpen size={16} />
+          </button>
+        )}
         <Link className="icon-btn" to="/notebooks" aria-label="All notebooks"><ArrowLeft size={17} /></Link>
         <input
           className="nb-title"

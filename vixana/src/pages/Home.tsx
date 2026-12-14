@@ -1,20 +1,84 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, NotebookPen, Plus, Square, Upload } from "lucide-react";
-import { api, type JobSummary } from "../lib/api";
-import { METRIC_LABELS, duration, fmt, when } from "../lib/format";
-import { isDesktop } from "../lib/desktop";
+import { ArrowRight, ChevronDown, ExternalLink, FolderInput, Pencil, Play, Sparkles, Square, Trash2, X } from "lucide-react";
+import { api, encodePath, type EngineInfo, type JobSummary, type LibraryDataset, type NotebookEntry, type StoredWorkflow, type VsCodeStatus } from "../lib/api";
+import { duration, fmt } from "../lib/format";
+import { useRail } from "../lib/rail";
 import { useSession } from "../lib/session";
 import { usePoll } from "../lib/usePoll";
-import { StatusBadge } from "../components/Shell";
+import { Wordmark } from "../components/Brand";
+import { NeuralSphere } from "../components/NeuralSphere";
+import { askConfirm, askPrompt } from "../components/ConfirmDialog";
+import { RowMenu } from "../components/RowMenu";
+import { useAutomationsEnabled } from "../components/Shell";
 
 function greeting(): string {
   const h = new Date().getHours();
   return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-/** The dark card at the top: drop a table (or choose one) to start an experiment. */
-function StartCard() {
+const pad = (n: number, width = 2) => String(n).padStart(width, "0");
+const shortDate = (s: number | null) => {
+  if (!s) return "--.--";
+  const d = new Date(s * 1000);
+  return `${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+};
+
+/** Turns file/script identifiers like "vixana_core_v5_7_setup" into clean readable names ("Vixana Core v5.7 Setup"). */
+function humanName(raw: string): string {
+  const cleaned = raw.replace(/\.ipynb$/i, "").trim();
+  if (!cleaned) return raw;
+  // Convert version sequences like v5_7 -> v5.7, then underscores -> spaces
+  const spaced = cleaned.replace(/\bv(\d+)_(\d+)(?=_|\b)/gi, "v$1.$2").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  if (!raw.includes("_")) return spaced;
+  return spaced
+    .split(" ")
+    .map((w) => (/^v\d/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+/** One instrument panel: a mono title "AREA / WHAT", its content, and a footer line. */
+function Panel({ title, to, foot, children, label }: { title: string; to?: string; foot?: ReactNode; children: ReactNode; label?: string }) {
+  return (
+    <section className="nx-panel" aria-label={label}>
+      <header className="nx-panel-head">{to ? <Link to={to}>{title}</Link> : <span>{title}</span>}</header>
+      <div className="nx-panel-body">{children}</div>
+      {foot && <footer className="nx-panel-foot">{foot}</footer>}
+    </section>
+  );
+}
+
+/** A seeded field of dots that drift and blink (CSS only): more and brighter while something trains. */
+function ParticleField({ busy }: { busy: boolean }) {
+  const dots = useMemo(() => {
+    let a = 7;
+    const r = () => ((a = (a * 16807) % 2147483647) / 2147483647);
+    return Array.from({ length: 150 }, () => ({ x: r() * 100, y: r() * 100, d: r() * 4, s: 0.6 + r() * 1.4 }));
+  }, []);
+  return (
+    <svg className={`nx-field${busy ? " busy" : ""}`} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      {dots.map((p, i) => (
+        <rect key={i} x={p.x} y={p.y * 0.4} width={p.s * 0.5} height={p.s * 0.35} style={{ animationDelay: `-${p.d}s` }} />
+      ))}
+    </svg>
+  );
+}
+
+/** A moving wave for one engine (flat when the engine is not there). */
+function Wave({ amp, period, speed }: { amp: number; period: number; speed: number }) {
+  const d = useMemo(() => {
+    const pts: string[] = [];
+    for (let x = 0; x <= 200; x += 2) pts.push(`${x},${(10 - amp * Math.sin((x / period) * Math.PI * 2) * (0.75 + 0.25 * Math.sin(x / 7))).toFixed(2)}`);
+    return `M${pts.join(" L")}`;
+  }, [amp, period]);
+  return (
+    <svg className="nx-wave" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} style={{ animationDuration: `${speed}s` }} />
+    </svg>
+  );
+}
+
+function StartDrop({ children }: { children: (pick: () => void, over: boolean) => ReactNode }) {
   const navigate = useNavigate();
   const { stageDataset } = useSession();
   const input = useRef<HTMLInputElement>(null);
@@ -25,152 +89,411 @@ function StartCard() {
     navigate("/automl/create");
   };
   return (
-    <section
-      className={`home-start${over ? " over" : ""}`}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
+    <div
+      className={`nx-drop${over ? " over" : ""}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        take(e.dataTransfer.files?.[0]);
-      }}
+      onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
     >
-      <div className="home-start-main">
-        <span className="home-start-label">New experiment</span>
-        <h2>Train a model on a table</h2>
-        <p>Vixana trains many models, checks each one on rows it has not seen, and joins the best into one predictor.</p>
-        <div className="row" style={{ gap: 14, marginTop: 22 }}>
-          <button className="btn light" aria-label="Choose a table to train on" onClick={() => input.current?.click()}>
-            <Upload size={15} /> Choose a CSV file
-          </button>
-          <span className="home-start-hint">or drop it on this card</span>
-        </div>
-        <input ref={input} type="file" accept=".csv,text/csv" hidden data-testid="home-dataset-input" onChange={(e) => take(e.target.files?.[0])} />
-      </div>
-      <ol className="home-steps">
-        <li><span>1</span><div><strong>Add a table</strong>One row per example, one column to predict.</div></li>
-        <li><span>2</span><div><strong>Pick the target</strong>And how long Vixana may train.</div></li>
-        <li><span>3</span><div><strong>Use the model</strong>Predict new rows, or run it in an automation.</div></li>
-      </ol>
-    </section>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="home-stat">
-      <span className="label">{label}</span>
-      <span className="value">{value}</span>
-      {note && <span className="note">{note}</span>}
+      {children(() => input.current?.click(), over)}
+      <input ref={input} type="file" accept=".csv,text/csv" hidden data-testid="home-dataset-input" onChange={(e) => take(e.target.files?.[0])} />
     </div>
   );
 }
 
-function latestResult(jobs: JobSummary[]): { value: string; note: string } {
-  const done = jobs.find((j) => j.status === "completed" && j.score != null);
-  if (!done) return { value: "—", note: "No finished experiment yet" };
-  return { value: fmt(done.score, 3), note: `${METRIC_LABELS[done.metric] ?? done.metric} · ${done.name}` };
-}
-
 export function Home() {
+  const navigate = useNavigate();
   const { user } = useSession();
+  const { collapsed } = useRail();
+  const desktopTools = useAutomationsEnabled();
   const jobs = usePoll(api.jobs, 8000);
-  const notebooks = usePoll(api.notebooks, 15000);
-  const all = jobs.data?.jobs ?? [];
-  const recent = all.slice(0, 6);
-  const running = all.filter((j) => j.status === "running").length;
-  const latest = latestResult(all);
+  const notebooks = usePoll(api.notebooks, 20000);
+  const [datasets, setDatasets] = useState<LibraryDataset[] | null>(null);
+  const [engines, setEngines] = useState<EngineInfo[]>([]);
+  const [flows, setFlows] = useState<StoredWorkflow[] | null>(null);
+  const [codeStatus, setCodeStatus] = useState<VsCodeStatus | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const loadFlows = useCallback(() => {
+    if (!desktopTools) return;
+    api.n8nWorkflows().then((r) => setFlows(r.workflows)).catch(() => setFlows([]));
+    api.vscodeStatus().then((s) => setCodeStatus(s)).catch(() => setCodeStatus(null));
+  }, [desktopTools]);
+
+  useEffect(() => {
+    api.datasets().then((r) => setDatasets(r.datasets)).catch(() => setDatasets([]));
+    api.engines().then((r) => setEngines(r.engines)).catch(() => setEngines([]));
+  }, []);
+  useEffect(() => { loadFlows(); }, [loadFlows]);
+
+  // Zero-reflow native scroll: never animate height or hijack wheel events.
+  useEffect(() => {
+    const scroller = rootRef.current?.closest(".content") as HTMLElement | null;
+    if (!scroller) return;
+    const onScroll = () => setScrolled(scroller.scrollTop > 24);
+    onScroll();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToDashboard = () => {
+    const scroller = rootRef.current?.closest(".content") as HTMLElement | null;
+    if (scroller) scroller.scrollTo({ top: Math.round(scroller.clientHeight * 0.48), behavior: "smooth" });
+  };
+
+  const all: JobSummary[] = jobs.data?.jobs ?? [];
+  const running = all.filter((j) => j.status === "running");
+  const finished = all.filter((j) => j.status === "completed");
+  const scored = finished.filter((j) => j.score != null);
   const nbs = notebooks.data?.notebooks ?? [];
+  const runningNbs = nbs.filter((n) => Boolean(n.kernel));
+  const activeFlows = (flows ?? []).filter((f) => f.active);
+  const codeRunning = Boolean(desktopTools && codeStatus?.running);
   const first = (user?.display_name || "").split(" ")[0];
+
+  const activeItems = [
+    ...running.map((j) => ({
+      key: `job:${j.run_id}`,
+      name: humanName(j.name),
+      kind: "Model training",
+      meta: duration(j.elapsed_seconds),
+      to: `/automl/${encodeURIComponent(j.run_id)}`,
+      stopLabel: `Stop ${j.name}`,
+      stop: () => api.stopJob(j.run_id).then(jobs.refresh),
+    })),
+    ...runningNbs.map((n) => ({
+      key: `nb:${n.path}`,
+      name: humanName(n.name),
+      kind: "Notebook",
+      meta: "Running",
+      to: `/notebooks/${encodePath(n.path)}`,
+      stopLabel: `Close ${n.name}`,
+      stop: () => api.stopKernel(n.path).then(notebooks.refresh),
+    })),
+    ...(codeRunning
+      ? [{
+          key: "code:server",
+          name: codeStatus?.folder ? codeStatus.folder.split(/[\\/]/).filter(Boolean).pop() || "Code workspace" : "Code workspace",
+          kind: "Project",
+          meta: "Running",
+          to: "/code",
+          stopLabel: "Close Code server",
+          stop: () => api.vscodeStop().then(() => loadFlows()),
+        }]
+      : []),
+  ];
+
+  // score field: one column per finished experiment (oldest left), dots up to its score within the range
+  const field = useMemo(() => {
+    const cols = scored.slice(0, 28).reverse();
+    const values = cols.map((j) => j.score as number);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    return cols.map((j) => ({ id: j.run_id, name: j.name, score: j.score as number, level: hi > lo ? ((j.score as number) - lo) / (hi - lo) : 0.7 }));
+  }, [scored]);
+  const best = scored.reduce<JobSummary | null>((b, j) => (!b || (j.score ?? 0) > (b.score ?? 0) ? j : b), null);
+
+  // activity: experiments started per day, the last 16 weeks
+  const heat = useMemo(() => {
+    const days = 16 * 7;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = today.getTime() / 1000 - (days - 1) * 86400;
+    const counts = new Array(days).fill(0);
+    for (const j of all) {
+      if (!j.started_at) continue;
+      const i = Math.floor((j.started_at - start) / 86400);
+      if (i >= 0 && i < days) counts[i] += 1;
+    }
+    return counts;
+  }, [all]);
+  const activeDays = heat.filter((c) => c > 0).length;
+  const biggest = Math.max(1, ...(datasets ?? []).map((d) => d.size || 0));
+
+  const renameJob = async (j: JobSummary) => {
+    const next = (await askPrompt({ title: "Rename experiment", defaultValue: j.name, confirmLabel: "Rename" }))?.trim();
+    if (!next || next === j.name) return;
+    await api.nameJob(j.run_id, next);
+    jobs.refresh();
+  };
+  const deleteJob = async (j: JobSummary) => {
+    const ok = await askConfirm({
+      title: "Delete experiment?",
+      message: `Move "${humanName(j.name)}" and its outputs to trash?`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    await api.deleteJob(j.run_id);
+    jobs.refresh();
+  };
+  const renameNb = async (n: NotebookEntry) => {
+    const next = (await askPrompt({ title: "Rename notebook", defaultValue: n.name, confirmLabel: "Rename" }))?.trim();
+    if (!next || next === n.name) return;
+    await api.renameNotebook(n.path, next);
+    notebooks.refresh();
+  };
+  const moveNb = async (n: NotebookEntry) => {
+    const next = await askPrompt({
+      title: "Move notebook",
+      message: "Enter a folder name inside your notebooks directory, or leave blank for root.",
+      defaultValue: n.folder || "",
+      placeholder: "e.g. experiments/churn",
+      confirmLabel: "Move",
+    });
+    if (next === null) return;
+    await api.moveNotebook(n.path, next.trim());
+    notebooks.refresh();
+  };
+  const trashNb = async (n: NotebookEntry) => {
+    const ok = await askConfirm({
+      title: "Move notebook to trash?",
+      message: `Move "${humanName(n.name)}" to the .trash folder? You can restore it later from your notebooks folder.`,
+      confirmLabel: "Move to trash",
+      danger: true,
+    });
+    if (!ok) return;
+    await api.trashNotebook(n.path);
+    notebooks.refresh();
+  };
+  const toggleFlow = async (f: StoredWorkflow) => {
+    await api.n8nToggleWorkflow(f.id, !f.active).catch(() => undefined);
+    loadFlows();
+  };
+  const deleteFlow = async (f: StoredWorkflow) => {
+    const ok = await askConfirm({
+      title: "Delete workflow?",
+      message: `Permanently delete "${f.name}" from n8n?`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    await api.n8nDeleteWorkflow(f.id).catch(() => undefined);
+    loadFlows();
+  };
+
   return (
-    <>
-      <header className="home-head">
-        <div>
-          <h1>{first ? `${greeting()}, ${first}` : greeting()}</h1>
-          <p>{isDesktop() ? "Everything runs on this computer." : "Everything runs on this Vixana server."}</p>
-        </div>
-        <span className="spacer" />
-        <Link className="btn" to="/automl">All experiments</Link>
-        <Link className="btn primary" to="/automl/create"><Plus size={15} /> New experiment</Link>
-      </header>
+    <div className="nx" ref={rootRef}>
+      <StartDrop>
+        {(pick, over) => (
+          <section className="nx-hero" aria-label="Start">
+            <NeuralSphere className="nx-canvas" activity={activeItems.length ? 0.95 : 0.4} />
+            <div className={`nx-home-float${collapsed ? " shifted" : ""}`}>Home</div>
+            <div className="nx-hero-brand">
+              <Wordmark className="nx-hero-wordmark" />
+              <h1 className="sr-only">{first ? `${greeting()}, ${first}` : greeting()}</h1>
+            </div>
+            <div className="nx-copy">
+              <div className="nx-copy-actions">
+                <Link className="nx-start" to="/automl/create">Start an experiment <ArrowRight size={13} /></Link>
+                <Link className="nx-start secondary" to="/ai"><Sparkles size={13} /> Start a conversation with AI</Link>
+              </div>
+              <button className="sr-only" onClick={pick}>Choose a table to train on</button>
+            </div>
+            {!scrolled && (
+              <button type="button" className="nx-scroll-cue" onClick={scrollToDashboard} aria-label="Scroll to dashboard">
+                <span>Dashboard</span>
+                <ChevronDown size={13} />
+              </button>
+            )}
+          </section>
+        )}
+      </StartDrop>
 
-      <StartCard />
-
-      <div className="home-stats">
-        <Stat label="Experiments" value={jobs.data ? String(all.length) : "—"} note={`${all.filter((j) => j.status === "completed").length} finished`} />
-        <Stat label="Training now" value={jobs.data ? String(running) : "—"} note={running ? "Progress below" : "Nothing running"} />
-        <Stat label="Latest result" value={latest.value} note={latest.note} />
-        <Stat label="Notebooks" value={notebooks.data ? String(nbs.length) : "—"} note="Python next to your experiments" />
-      </div>
-
-      {running > 0 && (
-        <section className="panel home-card home-training" aria-label="Training now">
-          <div className="section-title"><h2>Training now</h2></div>
-          <ul className="quiet-list">
-            {all.filter((j) => j.status === "running").map((j) => (
-              <li key={j.run_id}>
-                <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>
-                  <StatusBadge status={j.status} />
-                  <span className="grow">{j.name}</span>
-                  <span className="meta">{duration(j.elapsed_seconds)}</span>
-                </Link>
-                <button className="btn small danger" aria-label={`Stop ${j.name}`} onClick={() => void api.stopJob(j.run_id).then(jobs.refresh)}><Square size={12} /> Stop</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="home-cols">
-        <section className="panel home-card">
-          <div className="section-title">
-            <h2>Recent experiments</h2>
-            <span className="spacer" />
-            <Link className="btn quiet small" to="/automl">View all <ArrowRight size={14} /></Link>
-          </div>
-          {recent.length ? (
-            <ul className="quiet-list">
-              {recent.map((j) => (
+      <div className="nx-grid">
+        <Panel title="EXPERIMENTS / RUN LOG" to="/automl" foot={<>{finished.length} finished · {all.length - finished.length - running.length} other</>}>
+          {all.length ? (
+            <ol className="nx-log">
+              {all.slice(0, 9).map((j, i) => (
                 <li key={j.run_id}>
                   <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>
-                    <StatusBadge status={j.status} />
-                    <span className="grow">{j.name}</span>
-                    <span className="meta">{j.score != null ? `${METRIC_LABELS[j.metric] ?? j.metric} ${fmt(j.score, 3)}` : duration(j.elapsed_seconds)}</span>
-                    <span className="meta" style={{ marginLeft: 0, minWidth: 110, textAlign: "right" }}>{when(j.started_at)}</span>
+                    <span className="n">{pad(i + 1)}</span>
+                    <span className="d">{shortDate(j.started_at)}</span>
+                    <span className="t">{humanName(j.name)}</span>
+                    <span className="nx-kind">{j.status === "running" ? "Model training" : "Experiment"}</span>
+                    <span className="v">{j.score != null ? fmt(j.score, 3) : j.status.toUpperCase()}</span>
                   </Link>
+                  {j.status === "running" && (
+                    <button
+                      type="button"
+                      className="nx-close-btn"
+                      title={`Stop ${j.name}`}
+                      aria-label={`Close ${j.name}`}
+                      onClick={() => void api.stopJob(j.run_id).then(jobs.refresh)}
+                    >
+                      <X size={11} />
+                    </button>
+                  )}
+                  <RowMenu
+                    compact
+                    label={`Actions for ${j.name}`}
+                    items={[
+                      ...(j.status === "running" ? [{ label: "Stop training", icon: <Square size={12} />, danger: true, onSelect: () => api.stopJob(j.run_id).then(jobs.refresh) }] : []),
+                      { label: "Open", icon: <ExternalLink size={12} />, onSelect: () => navigate(`/automl/${encodeURIComponent(j.run_id)}`) },
+                      { label: "Rename", icon: <Pencil size={12} />, onSelect: () => renameJob(j) },
+                      { kind: "divider" },
+                      { label: "Delete", icon: <Trash2 size={12} />, danger: true, onSelect: () => deleteJob(j) },
+                    ]}
+                  />
+                </li>
+              ))}
+            </ol>
+          ) : <p className="nx-empty">{jobs.loading ? "READING…" : "NO RUNS YET. DROP A TABLE ABOVE."}</p>}
+        </Panel>
+
+        <Panel title="TRAINING / LIVE SIGNAL" label="Training now" to="/automl" foot={activeItems.length ? `${activeItems.length} active` : "idle · nothing running"}>
+          <ParticleField busy={activeItems.length > 0} />
+          {activeItems.length ? (
+            <ul className="nx-run">
+              {activeItems.map((item) => (
+                <li key={item.key}>
+                  <Link to={item.to}>{item.name}</Link>
+                  <span className="nx-kind">{item.kind}</span>
+                  <span className="nx-run-meta">{item.meta}</span>
+                  <button
+                    type="button"
+                    className="nx-btn tiny"
+                    aria-label={item.stopLabel}
+                    onClick={() => void item.stop()}
+                  >
+                    <Square size={9} /> STOP
+                  </button>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="muted">{jobs.loading ? "Loading…" : "No experiments yet. Add a table above to start the first one."}</p>
-          )}
-        </section>
-        <section className="panel home-card">
-          <div className="section-title">
-            <h2>Notebooks</h2>
-            <span className="spacer" />
-            <Link className="btn quiet small" to="/notebooks?new=1"><Plus size={14} /> New</Link>
-          </div>
+          ) : <p className="nx-empty">NOTHING RUNNING</p>}
+        </Panel>
+
+        <Panel title="NOTEBOOKS / SOURCE" to="/notebooks" foot={<Link to="/notebooks?new=1">+ new notebook</Link>}>
           {nbs.length ? (
-            <ul className="quiet-list">
-              {nbs.slice(0, 6).map((n) => (
+            <ol className="nx-code">
+              {nbs.slice(0, 9).map((n, i) => (
                 <li key={n.path}>
-                  <Link to={`/notebooks/${n.path.split("/").map(encodeURIComponent).join("/")}`}>
-                    <NotebookPen size={15} strokeWidth={1.6} />
-                    <span className="grow">{n.name}</span>
-                    <span className="meta">{when(n.modified)}</span>
+                  <Link to={`/notebooks/${encodePath(n.path)}`}>
+                    <span className="n">{pad(i + 1)}</span>
+                    <span className="t">{humanName(n.name)}</span>
+                    <span className={`nx-kind${n.kernel ? " live" : ""}`}>
+                      {n.kernel ? "Running" : n.area === "jobs" ? "Experiment notebook" : "Notebook"}
+                    </span>
                   </Link>
+                  {n.kernel && (
+                    <button
+                      type="button"
+                      className="nx-close-btn"
+                      title={`Close ${humanName(n.name)}`}
+                      aria-label={`Close ${n.name}`}
+                      onClick={() => void api.stopKernel(n.path).then(notebooks.refresh)}
+                    >
+                      <X size={11} />
+                    </button>
+                  )}
+                  <RowMenu
+                    compact
+                    label={`Actions for ${n.name}`}
+                    items={[
+                      ...(n.kernel ? [{ label: "Stop / close kernel", icon: <Square size={12} />, danger: true, onSelect: () => api.stopKernel(n.path).then(notebooks.refresh) }] : []),
+                      { label: "Open", icon: <ExternalLink size={12} />, onSelect: () => navigate(`/notebooks/${encodePath(n.path)}`) },
+                      ...(n.area === "notebooks"
+                        ? [
+                            { label: "Rename", icon: <Pencil size={12} />, onSelect: () => renameNb(n) },
+                            { label: "Move to folder", icon: <FolderInput size={12} />, onSelect: () => moveNb(n) },
+                            { kind: "divider" as const },
+                            { label: "Move to trash", icon: <Trash2 size={12} />, danger: true, onSelect: () => trashNb(n) },
+                          ]
+                        : []),
+                    ]}
+                  />
+                </li>
+              ))}
+            </ol>
+          ) : <p className="nx-empty">NO NOTEBOOKS YET</p>}
+        </Panel>
+
+        <Panel title="SCORES / EXPERIMENT FIELD" to="/models" foot={best ? <>best {fmt(best.score, 3)} · {field.length} runs</> : "no scores yet"}>
+          {field.length ? (
+            <div className="nx-scores" role="img" aria-label={`Scores of ${field.length} experiments`}>
+              {field.map((c) => (
+                <span key={c.id} className="col" title={`${humanName(c.name)}: ${fmt(c.score, 3)}`}>
+                  {Array.from({ length: 10 }, (_, r) => <i key={r} className={9 - r < Math.round(1 + c.level * 9) ? "on" : ""} />)}
+                </span>
+              ))}
+            </div>
+          ) : <p className="nx-empty">FINISHED RUNS PLOT HERE</p>}
+        </Panel>
+
+        <Panel title="DATA / LIBRARY" to="/data" foot={`${datasets?.length ?? 0} datasets`}>
+          {datasets?.length ? (
+            <ul className="nx-bars">
+              {datasets.slice(0, 7).map((d) => (
+                <li key={d.id}>
+                  <span className="t">{d.name}</span>
+                  <span className="bar"><i style={{ width: `${Math.max(4, ((d.size || 0) / biggest) * 100)}%` }} /></span>
+                  <span className="v">{d.rows != null ? `${d.rows.toLocaleString()} r` : ""}</span>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="muted">Notebooks let you explore data and models with Python, next to your experiments.</p>
-          )}
-        </section>
+          ) : <p className="nx-empty">NO DATASETS KEPT</p>}
+        </Panel>
+
+        <Panel title="ENGINES / WAVE MONITOR" foot="local engines on this computer">
+          <ul className="nx-waves">
+            {(engines.length ? engines : [{ engine: "cpu", available: false } as EngineInfo]).map((e) => (
+              <li key={e.engine}>
+                <span className="t">{e.engine.toUpperCase()}</span>
+                <Wave amp={e.available ? (running.length ? 8 : 4) : 0.4} period={e.engine === "cpu" ? 26 : 18} speed={running.length ? 2.5 : 6} />
+                <span className="v">{e.available ? "READY" : "OFF"}</span>
+              </li>
+            ))}
+            <li>
+              <span className="t">RUNS</span>
+              <Wave amp={Math.min(9, 2 + finished.length * 0.6)} period={34} speed={8} />
+              <span className="v">{pad(finished.length)}</span>
+            </li>
+          </ul>
+        </Panel>
+
+        <Panel title="AUTOMATIONS / SWITCHES" to={desktopTools ? "/data?tab=automations" : undefined}
+          foot={desktopTools ? `${activeFlows.length} active · ${flows?.length ?? 0} total` : "desktop app only"}>
+          {desktopTools && flows?.length ? (
+            <ul className="nx-switch">
+              {flows.slice(0, 7).map((f) => (
+                <li key={f.id}>
+                  <Link to={`/automations/workflow/${encodeURIComponent(f.id)}`} className="t">{f.name}</Link>
+                  <span className="nx-kind">Workflow</span>
+                  <span className={`chip${f.active ? " on" : ""}`}>{f.active ? "ON" : "OFF"}</span>
+                  {f.active && (
+                    <button
+                      type="button"
+                      className="nx-close-btn"
+                      title={`Stop ${f.name}`}
+                      aria-label={`Close ${f.name}`}
+                      onClick={() => void toggleFlow(f)}
+                    >
+                      <X size={11} />
+                    </button>
+                  )}
+                  <RowMenu
+                    compact
+                    label={`Actions for ${f.name}`}
+                    items={[
+                      { label: f.active ? "Stop workflow" : "Start workflow", icon: f.active ? <Square size={12} /> : <Play size={12} />, danger: f.active, onSelect: () => toggleFlow(f) },
+                      { label: "Open in editor", icon: <ExternalLink size={12} />, onSelect: () => navigate(`/automations/workflow/${encodeURIComponent(f.id)}`) },
+                      { kind: "divider" },
+                      { label: "Delete", icon: <Trash2 size={12} />, danger: true, onSelect: () => deleteFlow(f) },
+                    ]}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : <p className="nx-empty">{desktopTools ? "NO AUTOMATIONS YET" : "OPEN THE DESKTOP APP"}</p>}
+        </Panel>
+
+        <Panel title="ACTIVITY / 16 WEEKS" foot={`${activeDays} active days`}>
+          <div className="nx-heat" role="img" aria-label={`Experiments started per day over 16 weeks, ${activeDays} active days`}>
+            {heat.map((c, i) => <i key={i} className={c ? (c > 2 ? "l3" : c > 1 ? "l2" : "l1") : ""} />)}
+          </div>
+        </Panel>
       </div>
-    </>
+    </div>
   );
 }

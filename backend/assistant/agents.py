@@ -52,7 +52,7 @@ def mcp_command() -> list[str]:
 
 
 def work_dir(run: ChatRun) -> Path:
-    if run.ctx.kind == "code" and run.ctx.workspace is not None:
+    if run.ctx.kind in ("code", "studio") and run.ctx.workspace is not None:
         return Path(run.ctx.workspace)
     if run.ctx.kind == "notebook" and run.ctx.notebook is not None:
         return run.ctx.notebook.path.parent
@@ -60,11 +60,15 @@ def work_dir(run: ChatRun) -> Path:
 
 
 def first_prompt(run: ChatRun, text: str, resumed: bool) -> str:
+    if resumed:
+        return text
+    if run.ctx.kind == "studio":
+        ws = f"Attached project folder: {run.ctx.workspace}." if run.ctx.workspace else "No project folder is attached yet."
+        return (f"{PROMPTS['studio']}\n\n{ws} Use the tools of the MCP server named 'vixana' to inspect and work across "
+                f"experiments, datasets, models, notebooks, automations, code, GitHub, and Deploy.\n\nThe user's request:\n{text}")
     note = (f"You work on the notebook {run.ctx.target}" if run.ctx.kind == "notebook"
             else f"You work in the project folder {run.ctx.target}" if run.ctx.kind == "code"
             else f"You work on the automation {run.ctx.target}")
-    if resumed:
-        return text
     if run.ctx.kind == "code":
         return (f"{PROMPTS['code']}\n\n{note}. Use your own file and shell tools there; the MCP server named "
                 f"'vixana' offers the same tools if you want them.\n\nThe user's request:\n{text}")

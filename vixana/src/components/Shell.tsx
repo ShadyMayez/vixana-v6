@@ -1,17 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, Bot, Boxes, Code2, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen, Rocket, Settings2, Sun, Workflow } from "lucide-react";
+import { BookOpen, Bot, Boxes, Code2, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen, Rocket, Settings2, Sparkles, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
 import { useRail } from "../lib/rail";
 import { Wordmark } from "./Brand";
+import { ConfirmHost } from "./ConfirmDialog";
 import { Toaster } from "./Toaster";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
   { to: "/automl", label: "Experiments", icon: FlaskConical },
+  { to: "/ai", label: "AI", icon: Sparkles },
   { to: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { to: "/data", label: "Data", icon: Database },
   { to: "/models", label: "Models", icon: Boxes },
@@ -141,13 +143,22 @@ export function useAutomationsEnabled(): boolean {
   return enabled;
 }
 
+const FOCUS_WORKSPACE = /^\/(notebooks\/.+|automations(\/.*)?$|code$|deploy$)/;
+
 export function Shell() {
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
-  const { collapsed, toggle } = useRail();
+  const { collapsed, toggle, setAutoCollapsed, hasOwnToggle } = useRail();
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
-  const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$|data\/edit$|code$|deploy$)/.test(pathname);
+  // Auto-fold the left sidebar when opening an individual Notebook, Automations, Code, or Deploy;
+  // restore the user's saved state when navigating back to standard pages.
+  useEffect(() => {
+    setAutoCollapsed(FOCUS_WORKSPACE.test(pathname) ? true : null);
+  }, [pathname, setAutoCollapsed]);
+  const fullBleed = /^\/($|ai$|notebooks\/.+|automations(\/.*)?$|settings\/automations$|data\/edit$|code$|deploy$)/.test(pathname);
+  // Always show exactly one sidebar toggle: sidebar's own button when open, or one reveal button when folded.
+  const showFloatingReveal = collapsed && !hasOwnToggle;
 
   return (
     <div className={`shell${navOpen ? " nav-open" : ""}${collapsed ? " rail-hidden" : ""}`}>
@@ -182,7 +193,7 @@ export function Shell() {
         </div>
       </aside>
       <main className="content">
-        {collapsed && !fullBleed && (
+        {showFloatingReveal && (
           <button className="icon-btn rail-reveal" onClick={toggle} aria-label="Show navigation" title="Show navigation (Ctrl+B)">
             <PanelLeftOpen size={17} />
           </button>
@@ -192,6 +203,7 @@ export function Shell() {
         </div>
       </main>
       <Toaster />
+      <ConfirmHost />
     </div>
   );
 }

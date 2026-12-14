@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircleAlert, Code2, FolderGit2, FolderPlus, GitBranch, LoaderCircle, Trash2 } from "lucide-react";
 import { api, type CloneJob, type Project } from "../lib/api";
+import { askConfirm } from "./ConfirmDialog";
 import { when } from "../lib/format";
 import { FolderPicker } from "./FolderPicker";
 
@@ -87,7 +88,12 @@ export function ProjectsPanel() {
                 <span className="faint">{p.opened ? `Opened ${when(p.opened)}` : "Not opened yet"}</span>
                 <span className="spacer" />
                 <button className="icon-btn" aria-label={`Remove ${p.name} from the list`} title="Remove from the list (the folder stays)"
-                  onClick={() => window.confirm(`Remove ${p.name} from your projects? The folder and its files stay where they are.`) && void api.removeProject(p.path).then(load).catch((exc) => setError(message(exc)))}>
+                  onClick={() => void askConfirm({
+                    title: "Remove project?",
+                    message: `Remove "${p.name}" from your projects list? The folder and its files stay on disk.`,
+                    confirmLabel: "Remove",
+                    danger: true,
+                  }).then((ok) => { if (ok) void api.removeProject(p.path).then(load).catch((exc) => setError(message(exc))); })}>
                   <Trash2 size={15} />
                 </button>
                 <button className="btn small primary" disabled={!p.exists} onClick={() => open(p)}><Code2 size={14} /> Open in Code</button>

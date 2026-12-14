@@ -86,7 +86,7 @@ describe("studio shell", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: /^Good (morning|afternoon|evening), QA$/ })).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/dev", expect.objectContaining({ method: "POST", credentials: "include" }));
     expect(screen.getByRole("link", { name: "Notebooks" })).toHaveAttribute("href", "/notebooks");
-    expect(screen.getByRole("button", { name: "Choose a table to train on" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Start an experiment/ })).toHaveAttribute("href", "/automl/create");
     expect(screen.queryByText(/JupyterLab/)).toBeNull();
   });
 
