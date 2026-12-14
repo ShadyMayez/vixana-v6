@@ -9,6 +9,7 @@
 
 mod backend;
 mod google;
+mod single_instance;
 
 use std::fs;
 use std::process::Child;
@@ -22,6 +23,8 @@ struct AppState {
     backend: Mutex<Option<Child>>,
     port: Mutex<Option<u16>>,
     quitting: AtomicBool,
+    ready_to_exit: AtomicBool,
+    instance: Mutex<Option<single_instance::InstanceLock>>,
     client: Option<google::Client>,
     home: std::path::PathBuf,
 }
@@ -103,6 +106,40 @@ fn open_or_focus_main(app: &tauri::AppHandle) {
     }
 }
 
+/// Cleanly closes every Vixana window, removes the tray icon, releases the single-instance lock,
+/// shuts down the local backend and all of its child services (n8n, Code, Jupyter kernels), and exits.
+fn quit_everything(app: &tauri::AppHandle) {
+    let state = app.state::<AppState>();
+    if state.quitting.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    if let Some(lock) = state.instance.lock().unwrap().take() {
+        lock.release();
+    }
+    for (_, w) in app.webview_windows() {
+        let _ = w.destroy();
+    }
+    if let Some(tray) = app.remove_tray_by_id("vixana-tray") {
+        drop(tray);
+    }
+    let home = state.home.clone();
+    let child = state.backend.lock().unwrap().take();
+    // Run graceful HTTP shutdown first (stops n8n, Code server, Jupyter kernels, and removes backend.json),
+    // then hard-terminate the process group if any child process is still alive.
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        if let Some(running) = backend::running_backend(&home) {
+            backend::stop_running(&running);
+        }
+        if let Some(mut c) = child {
+            backend::terminate(&mut c);
+        }
+        let _ = fs::remove_file(home.join("backend.json"));
+        handle.state::<AppState>().ready_to_exit.store(true, Ordering::SeqCst);
+        handle.exit(0);
+    });
+}
+
 /// Sets up the system tray indicator (top bar on Linux/macOS, taskbar notification area on Windows).
 fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, "status", "Vixana · Active", false, None::<&str>)?;
@@ -117,18 +154,7 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => open_or_focus_main(app),
-            "quit" => {
-                let state = app.state::<AppState>();
-                state.quitting.store(true, Ordering::SeqCst);
-                let home = state.home.clone();
-                let child = state.backend.lock().unwrap().take();
-                if let Some(mut c) = child {
-                    backend::terminate(&mut c);
-                } else if let Some(running) = backend::running_backend(&home) {
-                    backend::stop_running(&running);
-                }
-                app.exit(0);
-            }
+            "quit" => quit_everything(app),
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
@@ -164,18 +190,36 @@ pub fn run_background() {
 }
 
 pub fn run() {
+    let home = backend::vixana_home();
+    // Single-instance check: if Vixana is already running (window open or minimized to tray),
+    // signal it to focus/reopen its window and exit immediately instead of adding another tray icon.
+    if single_instance::try_activate_existing(&home) {
+        return;
+    }
+    let instance_guard = single_instance::InstanceGuard::bind(&home);
+    let instance_cell = Mutex::new(instance_guard);
+
     let app = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![google_sign_in])
-        .setup(|app| {
+        .setup(move |app| {
             let resources = app.path().resource_dir().ok();
             let config = backend::config_dir();
             let client = google_client(&config, resources.as_deref());
+            let show_handle = app.handle().clone();
+            let instance_lock = instance_cell.lock().unwrap().take().map(|guard| {
+                guard.start(move || {
+                    let h = show_handle.clone();
+                    let _ = show_handle.run_on_main_thread(move || open_or_focus_main(&h));
+                })
+            });
             app.manage(AppState {
                 backend: Mutex::new(None),
                 port: Mutex::new(None),
                 quitting: AtomicBool::new(false),
+                ready_to_exit: AtomicBool::new(false),
+                instance: Mutex::new(instance_lock),
                 client: client.clone(),
-                home: backend::vixana_home(),
+                home: home.clone(),
             });
             // Best-effort tray setup: never crash startup on minimal headless Linux environments without a tray host.
             if let Err(e) = setup_tray(app) {
@@ -213,12 +257,17 @@ pub fn run() {
         // If background mode is enabled and the user did not choose Quit from the tray, keep the tray + backend alive.
         RunEvent::ExitRequested { api, .. } => {
             let state = handle.state::<AppState>();
-            if !state.quitting.load(Ordering::SeqCst) && backend::keep_running(&state.home) {
+            if !state.ready_to_exit.load(Ordering::SeqCst)
+                && (state.quitting.load(Ordering::SeqCst) || backend::keep_running(&state.home))
+            {
                 api.prevent_exit();
             }
         }
         RunEvent::Exit => {
             let state = handle.state::<AppState>();
+            if let Some(lock) = state.instance.lock().unwrap().take() {
+                lock.release();
+            }
             let child = state.backend.lock().unwrap().take();
             if let Some(mut child) = child {
                 if !state.quitting.load(Ordering::SeqCst) && backend::keep_running(&state.home) {

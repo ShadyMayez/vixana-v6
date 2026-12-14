@@ -125,7 +125,12 @@ export function Home() {
     api.datasets().then((r) => setDatasets(r.datasets)).catch(() => setDatasets([]));
     api.engines().then((r) => setEngines(r.engines)).catch(() => setEngines([]));
   }, []);
-  useEffect(() => { loadFlows(); }, [loadFlows]);
+  useEffect(() => {
+    loadFlows();
+    if (!desktopTools) return;
+    const id = window.setInterval(loadFlows, 10000);
+    return () => window.clearInterval(id);
+  }, [loadFlows, desktopTools]);
 
   // Zero-reflow native scroll: never animate height or hijack wheel events.
   useEffect(() => {
@@ -183,6 +188,21 @@ export function Home() {
         }]
       : []),
   ];
+
+  const liveCount = activeItems.length + activeFlows.length;
+
+  const stopAllLive = async () => {
+    const tasks: Promise<unknown>[] = [
+      ...running.map((j) => api.stopJob(j.run_id).catch(() => undefined)),
+      ...runningNbs.map((n) => api.stopKernel(n.path).catch(() => undefined)),
+      ...activeFlows.map((f) => api.n8nToggleWorkflow(f.id, false).catch(() => undefined)),
+    ];
+    if (codeRunning) tasks.push(api.vscodeStop().catch(() => undefined));
+    await Promise.all(tasks);
+    jobs.refresh();
+    notebooks.refresh();
+    loadFlows();
+  };
 
   // score field: one column per finished experiment (oldest left), dots up to its score within the range
   const field = useMemo(() => {
@@ -435,19 +455,38 @@ export function Home() {
           ) : <p className="nx-empty">NO DATASETS KEPT</p>}
         </Panel>
 
-        <Panel title="ENGINES / WAVE MONITOR" foot="local engines on this computer">
+        <Panel
+          title="ENGINES / WAVE MONITOR"
+          foot={
+            liveCount > 0 ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                <span>{liveCount} running now</span>
+                <button
+                  type="button"
+                  className="nx-btn tiny"
+                  aria-label="Stop all running tasks"
+                  onClick={() => void stopAllLive()}
+                >
+                  <Square size={9} /> STOP ALL
+                </button>
+              </span>
+            ) : (
+              "0 running · engines idle"
+            )
+          }
+        >
           <ul className="nx-waves">
             {(engines.length ? engines : [{ engine: "cpu", available: false } as EngineInfo]).map((e) => (
               <li key={e.engine}>
                 <span className="t">{e.engine.toUpperCase()}</span>
-                <Wave amp={e.available ? (running.length ? 8 : 4) : 0.4} period={e.engine === "cpu" ? 26 : 18} speed={running.length ? 2.5 : 6} />
+                <Wave amp={e.available ? (liveCount > 0 ? 8 : 3.5) : 0.4} period={e.engine === "cpu" ? 26 : 18} speed={liveCount > 0 ? 2.5 : 6} />
                 <span className="v">{e.available ? "READY" : "OFF"}</span>
               </li>
             ))}
             <li>
-              <span className="t">RUNS</span>
-              <Wave amp={Math.min(9, 2 + finished.length * 0.6)} period={34} speed={8} />
-              <span className="v">{pad(finished.length)}</span>
+              <span className="t">ACTIVE</span>
+              <Wave amp={liveCount > 0 ? Math.min(9, 3.5 + liveCount * 1.4) : 0.6} period={34} speed={liveCount > 0 ? 3.5 : 10} />
+              <span className="v">{pad(liveCount)}</span>
             </li>
           </ul>
         </Panel>
