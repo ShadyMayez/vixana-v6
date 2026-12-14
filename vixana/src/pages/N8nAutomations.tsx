@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { CircleAlert, LoaderCircle, Plus, RefreshCw, Settings2, Sparkles, Workflow, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { CircleAlert, LoaderCircle, Plus, RefreshCw, Settings2, Sparkles, Square, Workflow, X } from "lucide-react";
 import { api, type N8nStatus } from "../lib/api";
 import { EmbedBar } from "../components/EmbedBar";
+import { askConfirm } from "../components/ConfirmDialog";
 import { FlowIcon } from "../components/FlowIcon";
+import { RowMenu } from "../components/RowMenu";
 
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
 
@@ -102,6 +104,7 @@ const ASSISTANT_BUTTONS = '[data-test-id="instance-ai-canvas-action-button"], [d
  *  The editor's own AI buttons open or focus that panel; they never start a second chat beside it. */
 export function N8nAutomations() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { status, ready, error, retry } = useN8n();
   const inner = location.pathname.replace(/^\/automations\/?/, "");
   const [src] = useState(() => `/n8n/${inner && !inner.startsWith("assistant") ? inner : "home/workflows"}${location.search}`);
@@ -185,6 +188,30 @@ export function N8nAutomations() {
           <Sparkles size={13} /> Assistant
         </button>
         <Link className="icon-btn" to="/settings/automations" title="Automation settings" aria-label="Automation settings"><Settings2 size={16} /></Link>
+        <RowMenu
+          label="Automation engine actions"
+          items={[
+            { label: "Reload editor", icon: <RefreshCw size={13} />, onSelect: () => { frame.current?.contentWindow?.location.reload(); } },
+            { label: "Automation settings", icon: <Settings2 size={13} />, onSelect: () => navigate("/settings/automations") },
+            { kind: "divider" },
+            {
+              label: "Stop automation engine",
+              icon: <Square size={13} />,
+              danger: true,
+              onSelect: async () => {
+                const ok = await askConfirm({
+                  title: "Stop automation engine?",
+                  message: "Shut down the local n8n automation server? Scheduled workflows will pause until started again.",
+                  confirmLabel: "Stop engine",
+                  danger: true,
+                });
+                if (!ok) return;
+                await api.n8nStop();
+                navigate("/");
+              },
+            },
+          ]}
+        />
       </EmbedBar>
       <div className="n8n-split">
         <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write"

@@ -48,7 +48,11 @@ class ToolContext:
     outputs_dir: Any = None
     n8n: Any = None  # backend.n8n.client.N8nClient: automations are n8n workflows
     library: Any = None  # backend.library.store.Library: the user's datasets and models
-    workspace: Any = None  # pathlib.Path: the project folder of a ``code`` chat
+    workspace: Any = None  # pathlib.Path: the project folder of a ``code`` or ``studio`` chat
+    notebook_files: Any = None  # backend.notebooks.NotebookFiles (for ``studio`` cross-notebook access)
+    kernel_pool: Any = None  # backend.notebooks.KernelPool
+    deploy: Any = None  # backend.deploy.coolify.Deploy
+    automl_runs: Any = None  # dict[str, dict]: active/in-memory AutoML runs
 
 
 def obj(props: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -227,13 +231,16 @@ N8N_TOOLS = [
 ]
 
 TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + N8N_TOOLS}
-# the coding agent's tools (they use the classes above, so they are loaded after them)
+# the coding agent's and unified studio tools (they use the classes above, so they are loaded after them)
+from .studio_ops import STUDIO_TOOLS  # noqa: E402
 from .workspace_ops import WORKSPACE_TOOLS  # noqa: E402
 
-TOOLS.update({t.name: t for t in WORKSPACE_TOOLS})
+TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS})
 
 
 def tools_for(kind: str) -> list[Tool]:
+    if kind == "studio":
+        return [t for t in TOOLS.values() if t.context in ("studio", "automation", "code")]
     return [t for t in TOOLS.values() if t.context == kind]
 
 
@@ -269,7 +276,8 @@ async def call_tool(ctx: ToolContext, name: str, args: Any) -> str:
     from .notebook_ops import NotebookOpError
 
     tool = TOOLS.get(name)
-    if tool is None or tool.context != ctx.kind:
+    allowed = ("studio", "automation", "code") if ctx.kind == "studio" else (ctx.kind,)
+    if tool is None or tool.context not in allowed:
         raise ToolError(f"no tool {name!r} here")
     args = check_input(tool, args or {})
     try:

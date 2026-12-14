@@ -67,6 +67,33 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
         n8n is running."""
         return {"workflows": n8n.stored_workflows(), "running": n8n.running(), "installed": bool(n8n.installed_version())}
 
+    @router.post("/workflows/{wid}/active")
+    def toggle_workflow(wid: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", wid):
+            raise HTTPException(422, "bad workflow id")
+        if not n8n.running():
+            raise HTTPException(409, "n8n is not running")
+        from .client import N8nClient
+        active = bool(payload.get("active"))
+        try:
+            N8nClient(n8n).api("POST", f"/workflows/{wid}/{'activate' if active else 'deactivate'}")
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(502, str(exc)[:300]) from exc
+        return {"id": wid, "active": active}
+
+    @router.delete("/workflows/{wid}")
+    def delete_workflow(wid: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", wid):
+            raise HTTPException(422, "bad workflow id")
+        if not n8n.running():
+            raise HTTPException(409, "n8n is not running")
+        from .client import N8nClient
+        try:
+            N8nClient(n8n).api("DELETE", f"/workflows/{wid}")
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(502, str(exc)[:300]) from exc
+        return {"deleted": True, "id": wid}
+
     focus: dict[str, Any] = {"id": "", "name": ""}
 
     @router.post("/focus")

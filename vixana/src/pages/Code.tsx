@@ -4,6 +4,7 @@ import { Check, ChevronDown, CircleAlert, Code2, FolderGit2, FolderOpen, FolderP
 import { api, type Project, type VsCodeStatus } from "../lib/api";
 import { readTheme, THEME_EVENT } from "../lib/theme";
 import { AssistantPanel } from "../components/AssistantPanel";
+import { askConfirm } from "../components/ConfirmDialog";
 import { EmbedBar } from "../components/EmbedBar";
 import { FolderPicker } from "../components/FolderPicker";
 
@@ -197,6 +198,17 @@ export function Code() {
               <hr />
               <button role="menuitem" className="popmenu-item" onClick={() => navigate("/settings/ai")}>
                 <span className="popmenu-text"><strong>Agents and accounts</strong><span className="faint">Sign in to Claude Code, Codex or add an API key</span></span>
+              </button>
+              <button role="menuitem" className="popmenu-item danger" onClick={() => {
+                setMore(false);
+                void askConfirm({
+                  title: "Stop Code server?",
+                  message: "Shut down the local VS Code background server? Unsaved edits in open editors may be lost.",
+                  confirmLabel: "Stop server",
+                  danger: true,
+                }).then((ok) => { if (ok) void api.vscodeStop().then((s) => { setStatus(s); setOpened(null); setNote("Code server stopped."); }).catch((exc) => setError(message(exc))); });
+              }}>
+                <span className="popmenu-text"><strong>Stop Code server</strong><span className="faint">Shut down the background VS Code engine</span></span>
               </button>
             </div>
           )}

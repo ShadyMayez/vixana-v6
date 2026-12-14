@@ -9,6 +9,7 @@ import {
 import { METRIC_LABELS, fmt, when } from "../lib/format";
 import { useSession } from "../lib/session";
 import { PageHead, useAutomationsEnabled } from "../components/Shell";
+import { askConfirm } from "../components/ConfirmDialog";
 import { ProjectsPanel } from "../components/ProjectsPanel";
 import { downloadFile } from "../lib/download";
 
@@ -169,7 +170,12 @@ function Datasets({ items, reload }: { items: LibraryDataset[]; reload: () => vo
                         <button className="icon-btn" title="Download" aria-label={`Download ${d.name}`} disabled={busy !== null}
                           onClick={() => void act(`dl:${d.id}`, () => downloadFile(api.datasetDownloadUrl(d.id), d.name))}><Download size={15} /></button>
                         {d.kept && <button className="icon-btn" title="Delete" aria-label={`Delete ${d.name}`} disabled={busy !== null}
-                          onClick={() => window.confirm(`Delete ${d.name} from the library? This cannot be undone.`) && void act(`del:${d.id}`, async () => { await api.deleteDataset(d.id); reload(); })}><Trash2 size={15} /></button>}
+                          onClick={() => void askConfirm({
+                            title: "Delete dataset?",
+                            message: `Delete "${d.name}" from the library? This cannot be undone.`,
+                            confirmLabel: "Delete",
+                            danger: true,
+                          }).then((ok) => { if (ok) void act(`del:${d.id}`, async () => { await api.deleteDataset(d.id); reload(); }); })}><Trash2 size={15} /></button>}
                       </span>
                     </td>
                   </tr>
@@ -331,7 +337,12 @@ function Models({ items, tasks, reload }: { items: LibraryModel[]; tasks: string
                     <td>
                       {m.source === "uploaded" && (
                         <button className="icon-btn" title="Delete" aria-label={`Delete ${m.name}`}
-                          onClick={() => window.confirm(`Delete the model ${m.name}? This cannot be undone.`) && void api.deleteModel(m.id).then(reload).catch((exc) => setError(message(exc)))}>
+                          onClick={() => void askConfirm({
+                            title: "Delete model?",
+                            message: `Delete the model "${m.name}"? This cannot be undone.`,
+                            confirmLabel: "Delete",
+                            danger: true,
+                          }).then((ok) => { if (ok) void api.deleteModel(m.id).then(reload).catch((exc) => setError(message(exc))); })}>
                           <Trash2 size={15} />
                         </button>
                       )}

@@ -80,7 +80,8 @@ def workspace_folder(target: str) -> Path:
 
 
 def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: Any,
-                           automations: Any, n8n: Any = None, library: Any = None
+                           automations: Any, n8n: Any = None, library: Any = None,
+                           deploy: Any = None, automl_runs: Any = None
                            ) -> tuple[APIRouter, dict[str, ChatRun]]:
     from backend.notebooks import NotebookFiles
 
@@ -113,12 +114,82 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
         if kind == "code":  # a project folder on this computer (target: its path)
             folder = workspace_folder(target)
             return ToolContext("code", user, str(folder), outputs_dir=outputs_dir, library=library, workspace=folder)
-        raise HTTPException(status_code=422, detail="kind must be notebook, automation or code")
+        if kind == "studio":  # unified full-access Studio AI (target: "default" or an optional project folder path)
+            folder = workspace_folder(target) if target and target != "default" else None
+            return ToolContext(
+                "studio", user, str(folder) if folder else "default",
+                automations=automations, outputs_dir=outputs_dir, n8n=n8n, library=library,
+                workspace=folder, notebook_files=files, kernel_pool=kernel_pool,
+                deploy=deploy, automl_runs=automl_runs,
+            )
+        raise HTTPException(status_code=422, detail="kind must be notebook, automation, code or studio")
 
     # ---------------------------------------------------------------- agents and providers
     @router.get("/agents", dependencies=gated)
     def agents() -> dict[str, Any]:
         return providers.available()
+
+    @router.get("/capabilities", dependencies=gated)
+    def capabilities(folder: str = "") -> dict[str, Any]:
+        """Live Studio connectors, workspace skills, and MCP plugins for the AI page's + menu."""
+        import json as _json
+        deploy_info = deploy.status() if deploy is not None else {}
+        n8n_running = bool(getattr(getattr(n8n, "n8n", None), "running", lambda: False)()) if n8n is not None else False
+        connectors = [
+            {"id": "automl", "label": "AutoML Engine", "ready": True, "detail": "Experiments, runs & leaderboards"},
+            {"id": "data", "label": "Data & Models", "ready": library is not None, "detail": "Datasets, previews & batch predictions"},
+            {"id": "notebooks", "label": "Notebooks & Python", "ready": True, "detail": "Read, edit & execute notebook cells"},
+            {"id": "automations", "label": "n8n Automations", "ready": n8n_running, "detail": "Running" if n8n_running else "Starts on demand"},
+            {"id": "github", "label": "GitHub", "ready": bool(deploy_info.get("github")), "detail": deploy_info.get("github") or "Connect in Deploy"},
+            {"id": "deploy", "label": "Coolify Deploy", "ready": bool(deploy_info.get("connected")), "detail": deploy_info.get("url") or "Not connected"},
+        ]
+        skills: list[dict[str, str]] = []
+        plugins: list[dict[str, str]] = []
+        roots: list[Path] = []
+        if folder:
+            try:
+                roots.append(workspace_folder(folder))
+            except HTTPException:
+                pass
+        # Also discover skills/plugins in the current repo if not already covered
+        repo_root = Path(__file__).resolve().parents[2]
+        if repo_root not in roots:
+            roots.append(repo_root)
+        seen_skills: set[str] = set()
+        seen_plugins: set[str] = set()
+        for root in roots:
+            for base in (root / ".agents" / "skills", root / ".claude" / "skills"):
+                if not base.is_dir():
+                    continue
+                for skill_md in sorted(base.glob("*/SKILL.md"))[:30]:
+                    name = skill_md.parent.name
+                    if name in seen_skills:
+                        continue
+                    seen_skills.add(name)
+                    desc = ""
+                    try:
+                        text = skill_md.read_text(encoding="utf-8", errors="replace")[:1200]
+                        m = re.search(r"^description:\s*(.+)$", text, re.MULTILINE)
+                        if m:
+                            desc = m.group(1).strip().strip("\"'")[:140]
+                    except OSError:
+                        pass
+                    skills.append({"name": name, "description": desc, "path": str(skill_md)})
+            mcp_file = root / ".mcp.json"
+            if mcp_file.is_file():
+                try:
+                    data = _json.loads(mcp_file.read_text(encoding="utf-8"))
+                    servers = data.get("mcpServers") if isinstance(data, dict) else {}
+                    if isinstance(servers, dict):
+                        for pname, cfg in servers.items():
+                            if pname in seen_plugins:
+                                continue
+                            seen_plugins.add(pname)
+                            kind = "http" if isinstance(cfg, dict) and cfg.get("url") else "stdio"
+                            plugins.append({"name": str(pname), "type": kind, "source": mcp_file.parent.name})
+                except Exception:  # noqa: BLE001
+                    pass
+        return {"connectors": connectors, "skills": skills, "plugins": plugins}
 
     @router.put("/automation-agent", dependencies=gated)
     def set_automation_agent(payload: dict[str, Any]) -> dict[str, Any]:

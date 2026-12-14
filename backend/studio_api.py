@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -303,6 +304,25 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
         (run_dir / JOB_LABEL_FILE).write_text(json.dumps({"name": name}), encoding="utf-8")
         return {"run_id": run_id, "name": name}
 
+    @router.delete("/jobs/{run_id}")
+    async def delete_job(run_id: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", run_id):
+            raise HTTPException(status_code=422, detail="Invalid run id")
+        run_dir = outputs_dir / run_id
+        state = runs.get(run_id)
+        if state is None and not run_dir.exists():
+            raise HTTPException(status_code=404, detail="Job not found")
+        if state is not None:
+            state["stop_requested"] = True
+            state["status"] = "stopped"
+            runs.pop(run_id, None)
+        if run_dir.exists():
+            import shutil
+            trash = outputs_dir / ".trash"
+            trash.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(run_dir), str(trash / f"{run_id}.{int(time.time())}"))
+        return {"deleted": True, "run_id": run_id}
+
     installs: dict[str, dict[str, Any]] = {}  # system -> {"state": installing|failed|done, "log": [...]}
 
     @router.get("/systems")
@@ -363,6 +383,12 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
     @router.get("/models")
     async def list_models() -> dict[str, Any]:
         return {"models": registry.list_models(limit=200)}
+
+    @router.delete("/models/{model_id}")
+    async def delete_model(model_id: str) -> dict[str, Any]:
+        if not registry.delete_model(model_id):
+            raise HTTPException(status_code=404, detail="Model not found")
+        return {"deleted": True, "model_id": model_id}
 
     @router.post("/downloads/save")
     async def save_download(request: Request, name: str) -> dict[str, Any]:

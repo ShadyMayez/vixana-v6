@@ -1,29 +1,65 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { NotebookPen, Plus, Trash2, Upload } from "lucide-react";
+import { ExternalLink, FolderInput, NotebookPen, Pencil, Plus, Square, Trash2, Upload } from "lucide-react";
 import { api, encodePath, type NotebookEntry } from "../lib/api";
 import { when } from "../lib/format";
 import { usePoll } from "../lib/usePoll";
+import { askConfirm, askPrompt } from "../components/ConfirmDialog";
+import { RowMenu } from "../components/RowMenu";
 import { PageHead } from "../components/Shell";
 
-function NotebookRows({ rows, onTrash }: { rows: NotebookEntry[]; onTrash?: (n: NotebookEntry) => void }) {
+function NotebookRows({
+  rows,
+  editable = false,
+  onStop,
+  onRename,
+  onMove,
+  onTrash,
+}: {
+  rows: NotebookEntry[];
+  editable?: boolean;
+  onStop: (n: NotebookEntry) => void;
+  onRename?: (n: NotebookEntry) => void;
+  onMove?: (n: NotebookEntry) => void;
+  onTrash?: (n: NotebookEntry) => void;
+}) {
+  const navigate = useNavigate();
   return (
     <div className="panel flush">
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>Name</th><th>Folder</th><th>Python</th><th className="num">Changed</th>{onTrash && <th />}</tr></thead>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Folder</th>
+              <th>Python</th>
+              <th className="num">Changed</th>
+              <th style={{ width: 44 }} />
+            </tr>
+          </thead>
           <tbody>
             {rows.map((n) => (
               <tr key={n.path}>
-                <td><Link to={`/notebooks/${encodePath(n.path)}`} className="row" style={{ display: "inline-flex" }}><NotebookPen size={15} strokeWidth={1.6} /> {n.name}</Link></td>
+                <td>
+                  <Link to={`/notebooks/${encodePath(n.path)}`} className="row" style={{ display: "inline-flex" }}>
+                    <NotebookPen size={15} strokeWidth={1.6} /> {n.name}
+                  </Link>
+                </td>
                 <td className="faint mono">{n.folder || "—"}</td>
                 <td>{n.kernel ? <span className="badge ok"><span className="dot" />Running</span> : <span className="faint">—</span>}</td>
                 <td className="num faint">{when(n.modified)}</td>
-                {onTrash && (
-                  <td style={{ textAlign: "right", width: 48 }}>
-                    <button className="icon-btn" aria-label={`Move ${n.name} to trash`} onClick={() => onTrash(n)}><Trash2 size={14} /></button>
-                  </td>
-                )}
+                <td style={{ textAlign: "right" }}>
+                  <RowMenu
+                    label={`Actions for ${n.name}`}
+                    items={[
+                      ...(n.kernel ? [{ label: "Stop kernel", icon: <Square size={13} />, danger: true, onSelect: () => onStop(n) }] : []),
+                      { label: "Open notebook", icon: <ExternalLink size={13} />, onSelect: () => navigate(`/notebooks/${encodePath(n.path)}`) },
+                      ...(editable && onRename ? [{ label: "Rename", icon: <Pencil size={13} />, onSelect: () => onRename(n) }] : []),
+                      ...(editable && onMove ? [{ label: "Move to folder", icon: <FolderInput size={13} />, onSelect: () => onMove(n) }] : []),
+                      ...(editable && onTrash ? [{ kind: "divider" as const }, { label: "Move to trash", icon: <Trash2 size={13} />, danger: true, onSelect: () => onTrash(n) }] : []),
+                    ]}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -73,8 +109,51 @@ export function Notebooks() {
     }
   };
 
+  const stop = async (n: NotebookEntry) => {
+    try {
+      await api.stopKernel(n.path);
+      refresh();
+    } catch (exc) {
+      setProblem(exc instanceof Error ? exc.message : String(exc));
+    }
+  };
+
+  const rename = async (n: NotebookEntry) => {
+    const next = (await askPrompt({ title: "Rename notebook", defaultValue: n.name, confirmLabel: "Rename" }))?.trim();
+    if (!next || next === n.name) return;
+    try {
+      await api.renameNotebook(n.path, next);
+      refresh();
+    } catch (exc) {
+      setProblem(exc instanceof Error ? exc.message : String(exc));
+    }
+  };
+
+  const move = async (n: NotebookEntry) => {
+    const next = await askPrompt({
+      title: "Move notebook",
+      message: "Enter a folder path inside your notebooks directory, or leave blank for root.",
+      defaultValue: n.folder || "",
+      placeholder: "e.g. analysis",
+      confirmLabel: "Move",
+    });
+    if (next === null) return;
+    try {
+      await api.moveNotebook(n.path, next.trim());
+      refresh();
+    } catch (exc) {
+      setProblem(exc instanceof Error ? exc.message : String(exc));
+    }
+  };
+
   const trash = async (n: NotebookEntry) => {
-    if (!window.confirm(`Move "${n.name}" to the trash folder? You can restore it from .trash in your notebooks folder.`)) return;
+    const ok = await askConfirm({
+      title: "Move notebook to trash?",
+      message: `Move "${n.name}" to the trash folder? You can restore it from .trash in your notebooks folder.`,
+      confirmLabel: "Move to trash",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.trashNotebook(n.path);
       refresh();
@@ -102,14 +181,23 @@ export function Notebooks() {
       <div className="stack" style={{ gap: 36 }}>
         <section>
           <div className="section-title"><h2>My notebooks</h2></div>
-          {mine.length ? <NotebookRows rows={mine} onTrash={(n) => void trash(n)} /> : (
+          {mine.length ? (
+            <NotebookRows
+              rows={mine}
+              editable
+              onStop={(n) => void stop(n)}
+              onRename={(n) => void rename(n)}
+              onMove={(n) => void move(n)}
+              onTrash={(n) => void trash(n)}
+            />
+          ) : (
             <p className="muted">{loading && !data ? "Loading…" : "No notebooks yet. Start one with New notebook."}</p>
           )}
         </section>
         {jobs.length > 0 && (
           <section>
             <div className="section-title"><h2>From experiments</h2><span className="faint">Written by AutoML jobs into their output folders</span></div>
-            <NotebookRows rows={jobs} />
+            <NotebookRows rows={jobs} onStop={(n) => void stop(n)} />
           </section>
         )}
       </div>

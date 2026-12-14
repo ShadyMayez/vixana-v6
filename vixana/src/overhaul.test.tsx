@@ -65,14 +65,14 @@ describe("navigation", () => {
     const { container, unmount } = renderAt("/");
     await screen.findByRole("heading", { name: /^Good/ });
     expect(container.querySelector(".shell")).not.toHaveClass("rail-hidden");
-    await userEvent.click(screen.getByRole("button", { name: "Hide navigation" }));
+    await userEvent.click(within(screen.getByRole("complementary", { name: "Navigation" })).getByRole("button", { name: "Hide navigation" }));
     expect(container.querySelector(".shell")).toHaveClass("rail-hidden");
-    expect(screen.getByRole("button", { name: "Show navigation" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Show navigation" }).length).toBeGreaterThan(0);
     unmount();
     const again = renderAt("/");
     await screen.findByRole("heading", { name: /^Good/ });
     expect(again.container.querySelector(".shell")).toHaveClass("rail-hidden");
-    await userEvent.click(screen.getByRole("button", { name: "Show navigation" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Show navigation" })[0]);
     expect(again.container.querySelector(".shell")).not.toHaveClass("rail-hidden");
   });
 
@@ -83,7 +83,7 @@ describe("navigation", () => {
       ["POST /run/run_x/stop", 200, { ok: true }]]);
     renderAt("/");
     const section = await screen.findByRole("region", { name: "Training now" });
-    await userEvent.click(within(section).getByRole("button", { name: "Stop churn run" }));
+    await userEvent.click(await within(section).findByRole("button", { name: "Stop churn run" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([u, i]) => String(u).includes("/stop") && (i as RequestInit)?.method === "POST")).toBe(true));
   });
 });
@@ -245,5 +245,30 @@ describe("automations: one assistant chat, on the right", () => {
     expect(await screen.findByRole("complementary", { name: "Assistant" })).toBeVisible();
     expect(screen.getAllByTitle(/^Assistant \(n8n\)$/)).toHaveLength(1);
     expect(screen.getAllByTitle(/n8n\)$/)).toHaveLength(2); // the editor and the one assistant
+  });
+});
+
+describe("Home: the neural sphere and its instruments", () => {
+  it("shows the sphere, the start actions and eight instrument panels fed by real data", async () => {
+    stubServer([...signedIn, desktopOn,
+      ["/studio/jobs", 200, { jobs: [
+        { run_id: "run_b", name: "churn v2", status: "completed", score: 0.81, metric: "roc_auc", started_at: Date.now() / 1000 - 3600, elapsed_seconds: 60, architecture: "core" },
+        { run_id: "run_a", name: "churn v1", status: "completed", score: 0.78, metric: "roc_auc", started_at: Date.now() / 1000 - 86400 * 3, elapsed_seconds: 60, architecture: "core" },
+      ] }],
+      ["/studio/notebooks", 200, { notebooks: [{ path: "notebooks/Explore.ipynb", name: "Explore", area: "notebooks", folder: "", modified: 1, size: 1, kernel: null }] }],
+      ["/studio/library/datasets", 200, { datasets: [{ id: "d1", name: "churn.csv", file: "churn.csv", format: "csv", rows: 1100, size: 64000, created: 0, source: "uploaded", kept: true }] }],
+      ["/studio/n8n/workflows", 200, { running: false, installed: true, workflows: [{ id: "w1", name: "Score leads", active: true, created: "", updated: "", nodes: 5 }] }]]);
+    const { container } = renderAt("/");
+    expect(await screen.findByRole("heading", { name: /^Good (morning|afternoon|evening), QA$/ })).toBeInTheDocument();
+    expect(container.querySelector("canvas.nx-canvas")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Start an experiment/ })).toHaveAttribute("href", "/automl/create");
+    for (const title of ["EXPERIMENTS / RUN LOG", "TRAINING / LIVE SIGNAL", "NOTEBOOKS / SOURCE", "SCORES / EXPERIMENT FIELD",
+      "DATA / LIBRARY", "ENGINES / WAVE MONITOR", "AUTOMATIONS / SWITCHES", "ACTIVITY / 16 WEEKS"]) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    }
+    expect(await screen.findByRole("link", { name: /churn v2/ })).toHaveAttribute("href", "/automl/run_b");
+    expect(await screen.findByText("churn.csv")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Score leads" })).toHaveAttribute("href", "/automations/workflow/w1");
+    expect(screen.getByRole("img", { name: /Scores of 2 experiments/ })).toBeInTheDocument();
   });
 });

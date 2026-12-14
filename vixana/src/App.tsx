@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { useSession } from "./lib/session";
 import { AutoML, Jobs } from "./pages/AutoML";
+import { Ai } from "./pages/Ai";
 import { N8nAutomations } from "./pages/N8nAutomations";
 import { AiSettings } from "./pages/AiSettings";
 import { Code } from "./pages/Code";
@@ -41,6 +42,7 @@ export function App() {
         <Route path="automl" element={<AutoML />} />
         <Route path="automl/create" element={<CreateExperiment />} />
         <Route path="automl/:runId" element={<JobDetail />} />
+        <Route path="ai" element={<Ai />} />
         <Route path="jobs" element={<Jobs />} />
         <Route path="models" element={<Models />} />
         <Route path="models/:modelId" element={<ModelDetail />} />

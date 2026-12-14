@@ -1,11 +1,35 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import type { JobSummary } from "../lib/api";
+import { Link, useNavigate } from "react-router-dom";
+import { ExternalLink, Pencil, Square, Trash2 } from "lucide-react";
+import { api, type JobSummary } from "../lib/api";
 import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, when } from "../lib/format";
+import { askConfirm, askPrompt } from "./ConfirmDialog";
+import { RowMenu } from "./RowMenu";
 import { StatusBadge } from "./Shell";
 
-export function JobsTable({ jobs, empty }: { jobs: JobSummary[]; empty: ReactNode }) {
+export function JobsTable({ jobs, empty, onChanged }: { jobs: JobSummary[]; empty: ReactNode; onChanged?: () => void }) {
+  const navigate = useNavigate();
   if (!jobs.length) return <div className="panel empty">{empty}</div>;
+
+  const rename = async (job: JobSummary) => {
+    const next = (await askPrompt({ title: "Rename experiment", defaultValue: job.name, confirmLabel: "Rename" }))?.trim();
+    if (!next || next === job.name) return;
+    await api.nameJob(job.run_id, next);
+    onChanged?.();
+  };
+
+  const remove = async (job: JobSummary) => {
+    const ok = await askConfirm({
+      title: "Delete experiment?",
+      message: `Move "${job.name}" and its outputs to trash?`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    await api.deleteJob(job.run_id);
+    onChanged?.();
+  };
+
   return (
     <div className="panel flush">
       <div className="table-wrap">
@@ -20,6 +44,7 @@ export function JobsTable({ jobs, empty }: { jobs: JobSummary[]; empty: ReactNod
               <th className="num">Objective (out-of-fold)</th>
               <th>Created</th>
               <th className="num">Duration</th>
+              <th style={{ width: 42 }} />
             </tr>
           </thead>
           <tbody>
@@ -39,6 +64,20 @@ export function JobsTable({ jobs, empty }: { jobs: JobSummary[]; empty: ReactNod
                 </td>
                 <td>{when(job.started_at)}</td>
                 <td className="num">{duration(job.elapsed_seconds)}</td>
+                <td style={{ textAlign: "right" }}>
+                  <RowMenu
+                    label={`Actions for ${job.name}`}
+                    items={[
+                      ...(job.status === "running"
+                        ? [{ label: "Stop experiment", icon: <Square size={13} />, danger: true, onSelect: () => api.stopJob(job.run_id).then(() => onChanged?.()) }]
+                        : []),
+                      { label: "Open experiment", icon: <ExternalLink size={13} />, onSelect: () => navigate(`/automl/${encodeURIComponent(job.run_id)}`) },
+                      { label: "Rename", icon: <Pencil size={13} />, onSelect: () => rename(job) },
+                      { kind: "divider" },
+                      { label: "Delete", icon: <Trash2 size={13} />, danger: true, onSelect: () => remove(job) },
+                    ]}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -457,9 +457,11 @@ export const api = {
   jobs: () => request<{ jobs: JobSummary[] }>("/studio/jobs"),
   job: (runId: string) => request<JobDetail>(`/studio/jobs/${encodeURIComponent(runId)}`),
   nameJob: (runId: string, name: string) => request(`/studio/jobs/${encodeURIComponent(runId)}/name`, json("POST", { name })),
+  deleteJob: (runId: string) => request<{ deleted: boolean; run_id: string }>(`/studio/jobs/${encodeURIComponent(runId)}`, { method: "DELETE" }),
   stopJob: (runId: string) => request(`/run/${encodeURIComponent(runId)}/stop`, { method: "POST" }),
   startRun: (form: FormData) => request<{ run_id: string; architecture_mode: string }>("/run", { method: "POST", body: form }),
   models: () => request<{ models: RegisteredModel[] }>("/studio/models"),
+  deleteRegistryModel: (modelId: string) => request<{ deleted: boolean; model_id: string }>(`/studio/models/${encodeURIComponent(modelId)}`, { method: "DELETE" }),
   model: (modelId: string) => request<RegisteredModel>(`/registry/models/${encodeURIComponent(modelId)}`),
   batchPredict: (modelId: string, file: File) => {
     const form = new FormData();
@@ -476,8 +478,11 @@ export const api = {
     request<{ path: string; modified: number }>(`/studio/notebooks/file/${encodePath(path)}`, json("PUT", { content })),
   renameNotebook: (path: string, name: string) =>
     request<{ path: string; name: string }>(`/studio/notebooks/rename/${encodePath(path)}`, json("POST", { name })),
+  moveNotebook: (path: string, folder: string) =>
+    request<{ path: string; name: string; folder: string }>(`/studio/notebooks/move/${encodePath(path)}`, json("POST", { folder })),
   trashNotebook: (path: string) => request<{ trashed: boolean }>(`/studio/notebooks/file/${encodePath(path)}`, { method: "DELETE" }),
   kernels: () => request<{ kernels: { path: string; state: string; last_used: number }[] }>("/studio/notebooks/kernels"),
+  stopKernel: (path: string) => request<{ stopped: boolean; path: string }>(`/studio/notebooks/kernels/stop/${encodePath(path)}`, { method: "POST" }),
   automationStatus: () => request<{ enabled: boolean; files_dir: string | null }>(`${AUTO}/status`),
   automationCatalog: () => request<{ nodes: NodeSpec[] }>(`${AUTO}/catalog`),
   automationModels: () => request<{ models: ExperimentModel[] }>(`${AUTO}/models`),
@@ -498,6 +503,12 @@ export const api = {
     request<{ saved: string }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, json("PUT", { type, data })),
   deleteCredential: (name: string) => request<{ deleted: boolean }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, { method: "DELETE" }),
   assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/agents`),
+  assistantCapabilities: (folder = "") =>
+    request<{
+      connectors: { id: string; label: string; ready: boolean; detail: string }[];
+      skills: { name: string; description: string; path: string }[];
+      plugins: { name: string; type: string; source: string }[];
+    }>(`${ASSIST}/capabilities${folder ? `?folder=${encodeURIComponent(folder)}` : ""}`),
   setAutomationAgent: (agent: string, model: string) =>
     request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/automation-agent`, json("PUT", { agent, model })),
   setProvider: (id: string, data: { api_key?: string; clear_key?: boolean; base_url?: string; model?: string }) =>
@@ -509,6 +520,9 @@ export const api = {
   n8nInstall: () => request<InstallJob>(`${N8N}/install`, { method: "POST" }),
   n8nInstallCancel: () => request<N8nStatus>(`${N8N}/install/cancel`, { method: "POST" }),
   n8nStart: () => request<N8nStatus>(`${N8N}/start`, { method: "POST" }),
+  n8nStop: () => request<N8nStatus>(`${N8N}/stop`, { method: "POST" }),
+  n8nToggleWorkflow: (id: string, active: boolean) => request<{ id: string; active: boolean }>(`${N8N}/workflows/${encodeURIComponent(id)}/active`, json("POST", { active })),
+  n8nDeleteWorkflow: (id: string) => request<{ deleted: boolean; id: string }>(`${N8N}/workflows/${encodeURIComponent(id)}`, { method: "DELETE" }),
   desktopBackground: () => request<DesktopBackground>("/studio/desktop/background"),
   setDesktopBackground: (patch: Partial<Pick<DesktopBackground, "keep_running" | "start_at_login">>) =>
     request<DesktopBackground>("/studio/desktop/background", json("PUT", patch)),
@@ -520,6 +534,7 @@ export const api = {
   vscodeStatus: () => request<VsCodeStatus>(`${VSCODE}/status`),
   vscodeInstall: () => request<unknown>(`${VSCODE}/install`, { method: "POST" }),
   vscodeOpen: (folder: string, theme = "") => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder, theme })),
+  vscodeStop: () => request<VsCodeStatus>(`${VSCODE}/stop`, { method: "POST" }),
   vscodePlug: () => request<{ written: string[] }>(`${VSCODE}/plug`, { method: "POST" }),
   vscodeExport: () => request<{ written: string[] }>(`${VSCODE}/automations`, { method: "POST" }),
   vscodeProjects: () => request<{ projects: Project[]; default: string; clone: CloneJob | null }>(`${VSCODE}/projects`),

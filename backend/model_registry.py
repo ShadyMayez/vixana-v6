@@ -272,6 +272,11 @@ class ModelRegistry:
             raise KeyError(model_id)
         return record
 
+    def delete_model(self, model_id: str) -> bool:
+        with self._connect() as conn:
+            cursor = conn.execute("DELETE FROM model_registry WHERE model_id = ?", (model_id,))
+            return cursor.rowcount > 0
+
     def scan_run_leaderboard(self, limit: int = 100) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for run_dir in sorted(self.outputs_dir.glob("run_*"), reverse=True):

@@ -34,11 +34,15 @@ THREAD_KEEP_MESSAGES = 400
 # what an approval asks, in the present tense (tool titles describe what was done)
 ASK = {
     "run_cells": lambda a: f"Run {len(a.get('cell_ids') or [])} cell(s) in this notebook",
+    "run_notebook_cells": lambda a: f"Run {len(a.get('cell_ids') or [])} cell(s) in {a.get('path')}",
     "inspect": lambda a: "Run a piece of code in the notebook's Python",
+    "predict_with_model": lambda a: f"Run predictions with model {a.get('model_id')}",
     "test_run": lambda a: "Test-run the automation (it reads and writes files and calls URLs as set up)",
     "run_command": lambda a: f"Run in the project: {str(a.get('command', ''))[:300]}",
     "delete_file": lambda a: f"Delete {a.get('path')}",
     "set_active": lambda a: "Switch the automation on" if a.get("on") else "Switch the automation off",
+    "deploy_repository": lambda a: f"Deploy {a.get('repo')} ({a.get('branch') or 'main'}) via Coolify",
+    "redeploy_application": lambda a: f"Redeploy Coolify application {a.get('app_uuid')}",
 }
 
 
