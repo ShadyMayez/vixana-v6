@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
 import { api } from "../lib/api";
 import { usePoll } from "../lib/usePoll";
 import { PageHead } from "../components/Shell";
@@ -21,9 +21,22 @@ export function AutoML({ title = "Experiments", subtitle }: { title?: string; su
       ) : (
         <JobsTable
           jobs={jobs}
-          empty={<>No experiments yet. <Link to="/automl/create">Start a new experiment</Link> to train your first model.</>}
+          empty={
+            <NoExperiments />
+          }
         />
       )}
+    </>
+  );
+}
+
+function NoExperiments() {
+  return (
+    <>
+      <FlaskConical size={26} strokeWidth={1.4} />
+      <strong>No experiments yet</strong>
+      <span>Give Vixana a table and the column to predict. It trains many models and keeps the best one.</span>
+      <div className="empty-action"><Link className="btn primary" to="/automl/create"><Plus size={15} /> Start your first experiment</Link></div>
     </>
   );
 }

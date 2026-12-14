@@ -36,6 +36,8 @@ ASK = {
     "run_cells": lambda a: f"Run {len(a.get('cell_ids') or [])} cell(s) in this notebook",
     "inspect": lambda a: "Run a piece of code in the notebook's Python",
     "test_run": lambda a: "Test-run the automation (it reads and writes files and calls URLs as set up)",
+    "run_command": lambda a: f"Run in the project: {str(a.get('command', ''))[:300]}",
+    "delete_file": lambda a: f"Delete {a.get('path')}",
     "set_active": lambda a: "Switch the automation on" if a.get("on") else "Switch the automation off",
 }
 

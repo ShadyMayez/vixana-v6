@@ -42,12 +42,77 @@ SHA256 = {  # of the release archives, as published by GitHub
     "macos-arm64": "5c2c2183b4d4f4e797d8335c5a3b530c1a0e7115aefaa8c8898240249ea792ac",
 }
 EXTENSIONS = ["Anthropic.claude-code", "openai.chatgpt"]
+# Vixana's look and behaviour for the editor. Written once per version (so what the user changes later stays changed);
+# the colours follow the app's theme (see ``apply_theme``). The palette is the app's: soft black frame, white panel.
+SETTINGS_VERSION = 4
 SETTINGS = {
-    "workbench.colorTheme": "Default Light Modern",
     "workbench.startupEditor": "none",
-    "telemetry.telemetryLevel": "off",
-    "chat.disableAIFeatures": True,  # the built-in Copilot chat; Claude Code and Codex are their own panels
+    "workbench.tips.enabled": False,
+    "workbench.welcomePage.walkthroughs.openOnInstall": False,
+    "workbench.layoutControl.enabled": False,
     "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "workbench.editor.empty.hint": "hidden",
+    "window.commandCenter": False,
+    "window.menuBarVisibility": "compact",
+    "window.restoreWindows": "none",
+    "telemetry.telemetryLevel": "off",
+    "update.showReleaseNotes": False,
+    "extensions.ignoreRecommendations": True,
+    "security.workspace.trust.enabled": False,  # the folder is the user's own, chosen in Vixana
+    "chat.disableAIFeatures": True,  # the built-in Copilot chat; Vixana's agent sits beside the editor
+    "editor.minimap.enabled": False,
+    "editor.fontSize": 13,
+    "editor.lineHeight": 1.65,
+    "editor.fontFamily": "'Geist Mono', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace",
+    "editor.cursorBlinking": "smooth",
+    "editor.renderLineHighlight": "gutter",
+    "editor.guides.bracketPairs": False,
+    "editor.scrollbar.verticalScrollbarSize": 10,
+    "terminal.integrated.fontSize": 12.5,
+    "terminal.integrated.fontFamily": "'Geist Mono', Menlo, Consolas, monospace",
+    "breadcrumbs.enabled": True,
+    "explorer.confirmDelete": True,
+    "files.autoSave": "afterDelay",
+}
+LIGHT = "Light Modern"  # VS Code 1.9x names (older builds called them "Default Light Modern" / "Default Dark Modern")
+DARK = "Dark Modern"
+LEGACY = {LIGHT: "Default Light Modern", DARK: "Default Dark Modern"}
+PALETTE = {
+    LIGHT: {
+        "editor.background": "#ffffff", "sideBar.background": "#f5f5f4", "sideBar.border": "#e6e6e3",
+        "activityBar.background": "#f0f0ee", "activityBar.border": "#e6e6e3", "activityBar.foreground": "#141414",
+        "activityBar.inactiveForeground": "#8e8e8e", "activityBarBadge.background": "#141414",
+        "titleBar.activeBackground": "#f5f5f4", "titleBar.border": "#e6e6e3",
+        "tab.activeBackground": "#ffffff", "tab.inactiveBackground": "#f5f5f4", "tab.border": "#e6e6e3",
+        "tab.activeBorderTop": "#141414", "editorGroupHeader.tabsBackground": "#f5f5f4",
+        "statusBar.background": "#141414", "statusBar.foreground": "#e4e4e4", "statusBar.noFolderBackground": "#141414",
+        "statusBar.debuggingBackground": "#141414", "statusBarItem.hoverBackground": "#2a2a2a",
+        "panel.background": "#ffffff", "panel.border": "#e6e6e3", "terminal.background": "#ffffff",
+        "list.activeSelectionBackground": "#141414", "list.activeSelectionForeground": "#ffffff",
+        "list.hoverBackground": "#ececea", "list.inactiveSelectionBackground": "#e6e6e3",
+        "button.background": "#141414", "button.foreground": "#ffffff", "button.hoverBackground": "#2a2a2a",
+        "focusBorder": "#141414", "textLink.foreground": "#141414", "progressBar.background": "#141414",
+        "editorCursor.foreground": "#141414", "editor.selectionBackground": "#14141422",
+        "scrollbarSlider.background": "#14141422", "scrollbarSlider.hoverBackground": "#14141440",
+    },
+    DARK: {
+        "editor.background": "#161616", "sideBar.background": "#121212", "sideBar.border": "#242424",
+        "activityBar.background": "#0e0e0e", "activityBar.border": "#242424", "activityBar.foreground": "#ececec",
+        "activityBar.inactiveForeground": "#6b6b6b", "activityBarBadge.background": "#ececec",
+        "activityBarBadge.foreground": "#111111",
+        "titleBar.activeBackground": "#0e0e0e", "titleBar.border": "#242424",
+        "tab.activeBackground": "#161616", "tab.inactiveBackground": "#121212", "tab.border": "#242424",
+        "tab.activeBorderTop": "#ececec", "editorGroupHeader.tabsBackground": "#121212",
+        "statusBar.background": "#0e0e0e", "statusBar.foreground": "#a3a3a3", "statusBar.noFolderBackground": "#0e0e0e",
+        "statusBar.debuggingBackground": "#0e0e0e", "statusBarItem.hoverBackground": "#242424",
+        "panel.background": "#161616", "panel.border": "#242424", "terminal.background": "#161616",
+        "list.activeSelectionBackground": "#ececec", "list.activeSelectionForeground": "#111111",
+        "list.hoverBackground": "#1d1d1d", "list.inactiveSelectionBackground": "#262626",
+        "button.background": "#ececec", "button.foreground": "#111111", "button.hoverBackground": "#ffffff",
+        "focusBorder": "#a3a3a3", "textLink.foreground": "#ececec", "progressBar.background": "#ececec",
+        "editorCursor.foreground": "#ececec", "editor.selectionBackground": "#ffffff22",
+        "scrollbarSlider.background": "#ffffff22", "scrollbarSlider.hoverBackground": "#ffffff40",
+    },
 }
 
 
@@ -156,14 +221,38 @@ class VsCode:
         return {k: v for k, v in os.environ.items()
                 if not k.startswith(("VIXANA_", "VSCODE_", "N8N_")) and k not in ("ELECTRON_RUN_AS_NODE", "PORT")}
 
-    def _settings(self) -> None:
+    def _settings(self, theme: str = "") -> None:
+        """Vixana's look and behaviour, written once per version; the colour theme follows the app's (light or dark)."""
         path = self.home / "data" / "User" / "settings.json"
-        if path.exists():
+        marker = self.home / "data" / "vixana-settings-version"
+        try:
+            current = json.loads(path.read_text()) if path.exists() else {}
+            if not isinstance(current, dict):
+                current = {}
+        except (OSError, ValueError):  # the user's file has comments or is mid-edit: leave it alone
             return
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(SETTINGS, indent=2))
+        changed = False
+        try:
+            applied = int(marker.read_text().strip())
+        except (OSError, ValueError):
+            applied = 0
+        if applied < SETTINGS_VERSION:
+            current.update(SETTINGS)
+            current["workbench.colorCustomizations"] = {
+                **{f"[{name}]": colors for name, colors in PALETTE.items()},
+                **{f"[{LEGACY[name]}]": colors for name, colors in PALETTE.items()}}
+            changed = True
+        if theme in ("light", "dark"):
+            name = DARK if theme == "dark" else LIGHT
+            if current.get("workbench.colorTheme") != name:
+                current["workbench.colorTheme"] = name
+                changed = True
+        if changed:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(current, indent=2))
+            marker.write_text(str(SETTINGS_VERSION))
 
-    def start(self, folder: str = "") -> None:
+    def start(self, folder: str = "", theme: str = "") -> None:
         with self._lock:
             if not self.installed():
                 raise RuntimeError("VS Code is not installed yet")
@@ -180,9 +269,9 @@ class VsCode:
                     self.before_start(chosen)
                 except Exception as exc:  # noqa: BLE001 - VS Code still opens
                     self.error = f"Vixana's tools could not be added to the project: {exc}"
+            self._settings(theme)
             if self.running():
                 return
-            self._settings()
             # a socket path must be short (108 bytes), so it is not under VIXANA_HOME
             run = Path(tempfile.mkdtemp(prefix="vixana-code-", dir=os.environ.get("XDG_RUNTIME_DIR") or None))
             sock = str(run / "s")

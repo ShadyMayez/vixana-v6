@@ -8174,9 +8174,10 @@ async def download_artifact(run_id: str, filename: str):
     file_path = (run_dir / filename).resolve()
     if run_dir not in file_path.parents and file_path != run_dir:
         raise HTTPException(status_code=400, detail="Invalid path")
-    if not file_path.exists():
+    if not file_path.is_file():
         raise HTTPException(status_code=404, detail="File not found")
-    return FileResponse(file_path)
+    # an attachment with the file's own name, so a browser saves it (and the desktop window gets a name to keep)
+    return FileResponse(file_path, filename=file_path.name, content_disposition_type="attachment")
 
 
 @app.get("/runs/leaderboard")

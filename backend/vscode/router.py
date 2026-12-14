@@ -13,12 +13,22 @@ from pydantic import BaseModel
 from backend.automations.router import _require_enabled
 
 from .proxy import COOKIE, PREFIX
+from .projects import Projects
 from .runtime import VsCode
 from .tools import CodeTools, github_webhook
 
 
 class Open(BaseModel):
     folder: str = ""
+    theme: str = ""  # "light" | "dark": the app's, so the editor matches it
+
+
+class ProjectPath(BaseModel):
+    path: str
+
+
+class Clone(BaseModel):
+    url: str
 
 
 class Webhook(BaseModel):
@@ -28,6 +38,7 @@ class Webhook(BaseModel):
 
 def build_vscode_router(home: Path, *, library: Any, n8n: Any, client: Any, deploy: Any) -> tuple[APIRouter, VsCode]:
     code = VsCode(home / "vscode")
+    projects = Projects(home / "vscode", code.projects)
     tools = CodeTools(home / "vscode", library=library, n8n=n8n, client=client)
     # the default project is Vixana's own, so the agents' tools are added to it; other folders only when asked
     code.before_start = lambda folder: tools.plug(folder) if folder == code.projects.resolve() else None
@@ -57,13 +68,49 @@ def build_vscode_router(home: Path, *, library: Any, n8n: Any, client: Any, depl
         """Start VS Code (if needed) on a folder and give this window its cookie."""
         tools.connect(n8n.backend_url or str(request.base_url).split("/api/", 1)[0])
         try:
-            code.start(payload.folder.strip())
+            code.start(payload.folder.strip(), payload.theme)
         except RuntimeError as exc:
             raise HTTPException(409, str(exc)) from exc
         folder = str(code.folder())
+        try:
+            projects.touch(folder)  # opened folders are remembered (Data › Projects)
+        except ValueError:
+            pass
         response = JSONResponse({**code.status(), "path": f"{PREFIX}/", "folder": folder})
         response.set_cookie(COOKIE, code.proxy_key, path=PREFIX, httponly=True, samesite="strict")
         return response
+
+    # ---- the projects list (Data › Projects)
+    @router.get("/projects")
+    def list_projects() -> dict[str, Any]:
+        return {"projects": projects.list(), "default": str(code.projects), "clone": projects.clone_job}
+
+    @router.post("/projects", dependencies=[Depends(local)])
+    def add_project(payload: ProjectPath) -> dict[str, Any]:
+        try:
+            return projects.touch(payload.path, opened=False)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @router.delete("/projects", dependencies=[Depends(local)])
+    def remove_project(path: str) -> dict[str, Any]:
+        return {"removed": projects.remove(path)}  # the folder itself is never touched
+
+    @router.get("/browse", dependencies=[Depends(local)])
+    def browse(path: str = "") -> dict[str, Any]:
+        try:
+            return projects.browse(path)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @router.post("/projects/clone", dependencies=[Depends(local)])
+    def clone_project(payload: Clone) -> dict[str, Any]:
+        try:
+            return projects.clone(payload.url)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     @router.post("/stop", dependencies=[Depends(local)])
     def stop() -> dict[str, Any]:

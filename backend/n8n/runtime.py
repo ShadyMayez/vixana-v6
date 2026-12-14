@@ -157,6 +157,38 @@ class N8n:
         except (OSError, ValueError, KeyError):
             return None
 
+    def stored_workflows(self) -> list[dict[str, Any]]:
+        """Every workflow in n8n's own database (read-only), also while n8n is stopped: what the Data section lists."""
+        import sqlite3
+
+        db = self.data_dir / ".n8n" / "database.sqlite"
+        if not db.is_file():
+            return []
+        try:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        except sqlite3.Error:
+            return []
+        try:
+            try:
+                rows = con.execute("SELECT id, name, active, createdAt, updatedAt, nodes FROM workflow_entity "
+                                   "WHERE COALESCE(isArchived, 0) = 0 ORDER BY updatedAt DESC").fetchall()
+            except sqlite3.OperationalError:  # an n8n without archiving
+                rows = con.execute("SELECT id, name, active, createdAt, updatedAt, nodes FROM workflow_entity "
+                                   "ORDER BY updatedAt DESC").fetchall()
+        except sqlite3.Error:
+            return []
+        finally:
+            con.close()
+        out = []
+        for wid, name, active, created, updated, nodes in rows:
+            try:
+                count = len(json.loads(nodes or "[]"))
+            except ValueError:
+                count = 0
+            out.append({"id": wid, "name": name, "active": bool(active), "created": created, "updated": updated,
+                        "nodes": count})
+        return out
+
     # ---------------------------------------------------------------------------------------- status
     def running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None

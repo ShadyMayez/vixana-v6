@@ -3,7 +3,7 @@
 The built-in loop calls them directly; Claude Code, Codex, Antigravity and other agents call them through Vixana's
 MCP server (``mcp_server.py``), which forwards to ``POST /api/studio/assistant/tools/{name}``.
 
-Each tool has a JSON schema, the context it works in (``notebook`` or ``automation``) and a risk:
+Each tool has a JSON schema, the context it works in (``notebook``, ``automation`` or ``code``) and a risk:
 
 - ``read``  looks only;
 - ``edit``  changes the notebook or the automation (shown at once in the open editor);
@@ -48,6 +48,7 @@ class ToolContext:
     outputs_dir: Any = None
     n8n: Any = None  # backend.n8n.client.N8nClient: automations are n8n workflows
     library: Any = None  # backend.library.store.Library: the user's datasets and models
+    workspace: Any = None  # pathlib.Path: the project folder of a ``code`` chat
 
 
 def obj(props: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -226,6 +227,10 @@ N8N_TOOLS = [
 ]
 
 TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + N8N_TOOLS}
+# the coding agent's tools (they use the classes above, so they are loaded after them)
+from .workspace_ops import WORKSPACE_TOOLS  # noqa: E402
+
+TOOLS.update({t.name: t for t in WORKSPACE_TOOLS})
 
 
 def tools_for(kind: str) -> list[Tool]:

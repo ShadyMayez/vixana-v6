@@ -26,6 +26,12 @@ const SUGGESTIONS: Record<string, { label: string; prompt: string }[]> = {
     { label: "Explain the results", prompt: "Explain these results in plain words." },
     { label: "Fix the error", prompt: "Find and fix the error in this notebook." },
   ],
+  code: [
+    { label: "Explain this project", prompt: "Look through this project and explain what it does and how it is organized, briefly." },
+    { label: "Find and fix a bug", prompt: "Run the tests (or the build) and fix what fails. Show me each change." },
+    { label: "Add tests", prompt: "Find the least-tested important code and add focused tests for it. Run them." },
+    { label: "Review my changes", prompt: "Look at the uncommitted changes (git diff) and review them: bugs, risks, missing tests." },
+  ],
   automation: [
     { label: "Score new data", prompt: "Read a dataset from my Vixana data, predict with my best model, and save the scored rows as a new dataset." },
     { label: "Explain it", prompt: "Explain what this workflow does, step by step." },
@@ -35,6 +41,7 @@ const SUGGESTIONS: Record<string, { label: string; prompt: string }[]> = {
 };
 const HEADLINE: Record<string, { title: string; text: string }> = {
   notebook: { title: "What should we work on?", text: "The assistant reads the cells and their outputs, writes and runs code here, and reports honestly." },
+  code: { title: "What should we build?", text: "The agent reads your project, edits files (you see every diff), runs commands you approve, and checks its own work." },
   automation: { title: "What should we build?", text: "Describe it in your own words. The assistant builds the n8n workflow, with your Vixana models and data, and fixes what fails." },
 };
 
@@ -99,8 +106,29 @@ function fromMessages(messages: AssistantMessage[]): Item[] {
   );
 }
 
+const DIFF_TOOLS = new Set(["edit_file", "write_file"]);
+
+/** A unified diff, line by line: additions, removals and the hunk marks each in their own tone. */
+function DiffView({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const head = lines[0] && !lines[0].startsWith("---") ? lines[0] : "";
+  const body = head ? lines.slice(1) : lines;
+  return (
+    <div className="as-diff">
+      {head && <div className="as-diff-head">{head}</div>}
+      <pre>
+        {body.map((l, i) => (
+          <span key={i} className={l.startsWith("+++") || l.startsWith("---") ? "meta" : l.startsWith("@@") ? "hunk" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : ""}>{l || " "}{"\n"}</span>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
 function ToolCard({ ev }: { ev: ToolEvent }) {
-  const [open, setOpen] = useState(false);
+  const diff = DIFF_TOOLS.has(ev.name) && ev.state === "done" && Boolean(ev.result);
+  const command = ev.name === "run_command" ? String(ev.input?.command ?? "") : "";
+  const [open, setOpen] = useState(diff);
   const icon = ev.state === "running" ? <LoaderCircle size={13} className="spin" />
     : ev.state === "done" ? <Check size={13} /> : ev.state === "denied" ? <Ban size={13} /> : <CircleAlert size={13} />;
   return (
@@ -113,8 +141,12 @@ function ToolCard({ ev }: { ev: ToolEvent }) {
       </button>
       {open && (
         <div className="as-tool-body">
-          {Object.keys(ev.input ?? {}).length > 0 && <pre>{JSON.stringify(ev.input, null, 1)}</pre>}
-          {ev.result && <pre>{ev.result}</pre>}
+          {diff ? <DiffView text={ev.result ?? ""} /> : (
+            <>
+              {command ? <pre className="as-cmd">$ {command}</pre> : Object.keys(ev.input ?? {}).length > 0 && <pre>{JSON.stringify(ev.input, null, 1)}</pre>}
+              {ev.result && <pre>{ev.result}</pre>}
+            </>
+          )}
         </div>
       )}
     </div>
@@ -132,10 +164,11 @@ function Thinking({ text }: { text: string }) {
 }
 
 export function AssistantPanel({
-  kind, target, onChanged, beforeSend, onBusy, onClose,
+  kind, target, onChanged, beforeSend, onBusy, onClose, title,
 }: {
-  kind: "notebook" | "automation";
+  kind: "notebook" | "automation" | "code";
   target: string;
+  title?: string;
   onChanged?: (tool: string) => void;
   beforeSend?: () => Promise<void>;
   onBusy?: (busy: boolean) => void;
@@ -293,7 +326,7 @@ export function AssistantPanel({
   return (
     <aside className="assistant" aria-label="Assistant">
       <div className="as-head">
-        <strong>Assistant</strong>
+        <strong>{title ?? "Assistant"}</strong>
         <span className="spacer" />
         <button className={`icon-btn${setup ? " on" : ""}`} title="Choose the assistant" aria-label="Choose the assistant" onClick={() => setSetup((v) => !v)}><Bot size={15} /></button>
         <button className="icon-btn" title="Chats" aria-label="Chats" onClick={() => setShowThreads((v) => !v)}><History size={15} /></button>
@@ -314,7 +347,7 @@ export function AssistantPanel({
         {(nothing || setup) && (
           <div className="as-agents">
             <h3>Choose your assistant</h3>
-            <p>Install one, then sign in with your own account. The same assistant works in notebooks and automations.</p>
+            <p>Install one, then sign in with your own account. The same assistant works in notebooks, automations and code.</p>
             {agents.filter((a) => a.can_install || a.available).map((a) => <AgentRow key={a.id} agent={a} onInstalled={loadAgents} />)}
             <p className="faint">Or use an API key (OpenRouter, xAI, OpenAI, Anthropic and others) in <Link to="/settings/ai">AI agents</Link>.</p>
             {!nothing && <button className="btn small" onClick={() => { setSetup(false); loadAgents(); }}>Done</button>}
@@ -342,7 +375,9 @@ export function AssistantPanel({
               return (
                 <div key={j} className={`as-approval${p.decided ? " decided" : ""}`}>
                   <span>{p.decided ? (p.decided === "deny" ? "Declined: " : "Allowed: ") : "Allow? "}<strong>{p.ev.title}</strong></span>
-                  {Object.keys(p.ev.input ?? {}).length > 0 && <pre>{JSON.stringify(p.ev.input, null, 1).slice(0, 1200)}</pre>}
+                  {p.ev.name === "run_command"
+                    ? <pre className="as-cmd">$ {String(p.ev.input?.command ?? "")}</pre>
+                    : Object.keys(p.ev.input ?? {}).length > 0 && <pre>{JSON.stringify(p.ev.input, null, 1).slice(0, 1200)}</pre>}
                   {!p.decided && (
                     <div className="row" style={{ gap: 6 }}>
                       <button className="btn small primary" onClick={() => void decide(p.ev.id, "allow")}>Allow</button>
@@ -366,7 +401,7 @@ export function AssistantPanel({
       <div className="as-compose">
         <textarea
           value={text}
-          placeholder={kind === "notebook" ? "Ask about this notebook…" : "What should we build? Describe it, or ask to change a step…"}
+          placeholder={kind === "notebook" ? "Ask about this notebook…" : kind === "code" ? "Ask about this project, or tell the agent what to change…" : "What should we build? Describe it, or ask to change a step…"}
           rows={3}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -391,7 +426,7 @@ export function AssistantPanel({
             placeholder={agent.startsWith("api:") ? "model" : "default model"} aria-label="Model" disabled={busy} spellCheck={false} />
           <datalist id="as-models">{models.map((m) => <option key={m} value={m} />)}</datalist>
           <button className={`as-mode${mode === "auto" ? " on" : ""}`} onClick={() => setMode((m) => (m === "ask" ? "auto" : "ask"))}
-            title={mode === "ask" ? "Ask before running code or workflows" : "Run without asking"} disabled={busy}>
+            title={mode === "ask" ? "Ask before running commands, code or workflows" : "Run without asking"} disabled={busy}>
             {mode === "ask" ? "Ask" : "Auto"}
           </button>
           <span className="spacer" />

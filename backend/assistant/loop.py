@@ -32,6 +32,8 @@ def context_note(run: ChatRun) -> str:
     ctx = run.ctx
     if ctx.kind == "notebook":
         return f"[Vixana: you are working on the notebook {ctx.target}.]"
+    if ctx.kind == "code":
+        return f"[Vixana: you are working in the project folder {ctx.target}.]"
     return f"[Vixana: you are working on the automation {ctx.target}.]"
 
 

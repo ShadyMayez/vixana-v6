@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Download, Play } from "lucide-react";
 import { api, predictionUrl, type BatchPrediction } from "../lib/api";
+import { downloadFile } from "../lib/download";
 import { DatasetPicker } from "./DatasetPicker";
 
 /** Probabilities read better rounded: [0.994, 0.004, 0.002]. */
@@ -50,7 +51,7 @@ export function PredictPanel({ modelId }: { modelId: string }) {
         <DatasetPicker file={file} onFile={(f) => { setFile(f); setResult(null); }} label="Choose the CSV to score" />
         <div className="row" style={{ marginTop: 12 }}>
           <button className="btn primary" onClick={run} disabled={!file || busy}><Play size={14} /> {busy ? "Predicting…" : "Run predictions"}</button>
-          {result && <a className="btn" href={predictionUrl(result.prediction_output_path)} download><Download size={14} /> Download predictions CSV</a>}
+          {result && <button className="btn" onClick={() => void downloadFile(predictionUrl(result.prediction_output_path), "predictions.csv")}><Download size={14} /> Download predictions CSV</button>}
         </div>
         {error && <div className="notice error" role="alert" style={{ marginTop: 12 }}>{error}</div>}
       </div>

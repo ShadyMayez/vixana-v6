@@ -17,7 +17,6 @@ import { Docs } from "./pages/Docs";
 import { Login } from "./pages/Login";
 import { ModelDetail, Models } from "./pages/Models";
 import { Notebooks } from "./pages/Notebooks";
-import { Running } from "./pages/Running";
 
 // The notebook editor (CodeMirror) and the automation editor load only when opened.
 const Notebook = lazy(() => import("./pages/Notebook").then((m) => ({ default: m.Notebook })));
@@ -35,7 +34,6 @@ export function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<RequireUser><Shell /></RequireUser>}>
         <Route index element={<Home />} />
-        <Route path="running" element={<Running />} />
         <Route path="data" element={<Data />} />
         <Route path="data/edit" element={<DataEditor />} />
         <Route path="deploy" element={<Deploy />} />
@@ -46,7 +44,6 @@ export function App() {
         <Route path="jobs" element={<Jobs />} />
         <Route path="models" element={<Models />} />
         <Route path="models/:modelId" element={<ModelDetail />} />
-        <Route path="deployments" element={<Models deployments />} />
         <Route path="notebooks" element={<Notebooks />} />
         <Route path="automations/*" element={<N8nAutomations />} />
         <Route path="settings/ai" element={<AiSettings />} />

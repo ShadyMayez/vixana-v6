@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, NotebookPen, Plus, Upload } from "lucide-react";
+import { ArrowRight, NotebookPen, Plus, Square, Upload } from "lucide-react";
 import { api, type JobSummary } from "../lib/api";
 import { METRIC_LABELS, duration, fmt, when } from "../lib/format";
 import { isDesktop } from "../lib/desktop";
@@ -101,10 +101,28 @@ export function Home() {
 
       <div className="home-stats">
         <Stat label="Experiments" value={jobs.data ? String(all.length) : "—"} note={`${all.filter((j) => j.status === "completed").length} finished`} />
-        <Stat label="Training now" value={jobs.data ? String(running) : "—"} note={running ? "See Activity" : "Nothing running"} />
+        <Stat label="Training now" value={jobs.data ? String(running) : "—"} note={running ? "Progress below" : "Nothing running"} />
         <Stat label="Latest result" value={latest.value} note={latest.note} />
         <Stat label="Notebooks" value={notebooks.data ? String(nbs.length) : "—"} note="Python next to your experiments" />
       </div>
+
+      {running > 0 && (
+        <section className="panel home-card home-training" aria-label="Training now">
+          <div className="section-title"><h2>Training now</h2></div>
+          <ul className="quiet-list">
+            {all.filter((j) => j.status === "running").map((j) => (
+              <li key={j.run_id}>
+                <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>
+                  <StatusBadge status={j.status} />
+                  <span className="grow">{j.name}</span>
+                  <span className="meta">{duration(j.elapsed_seconds)}</span>
+                </Link>
+                <button className="btn small danger" aria-label={`Stop ${j.name}`} onClick={() => void api.stopJob(j.run_id).then(jobs.refresh)}><Square size={12} /> Stop</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="home-cols">
         <section className="panel home-card">

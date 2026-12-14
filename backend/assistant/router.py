@@ -66,6 +66,19 @@ def _require_enabled() -> None:
         raise HTTPException(status_code=404, detail="The assistant is part of the Vixana desktop app")
 
 
+def workspace_folder(target: str) -> Path:
+    """The project folder of a coding chat: an existing folder under the user's home, not the home itself and not a
+    hidden folder (~/.ssh and the like)."""
+    try:
+        folder = Path(target).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Not a project folder") from exc
+    home = Path.home().resolve()
+    if not folder.is_dir() or folder == home or home not in folder.parents or folder.relative_to(home).parts[0].startswith("."):
+        raise HTTPException(status_code=422, detail="Choose a project folder inside your home folder")
+    return folder
+
+
 def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: Any,
                            automations: Any, n8n: Any = None, library: Any = None
                            ) -> tuple[APIRouter, dict[str, ChatRun]]:
@@ -97,7 +110,10 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
                 raise HTTPException(status_code=404, detail="Automation not found")
             return ToolContext("automation", user, target, automations=automations, outputs_dir=outputs_dir,
                                n8n=n8n, library=library)
-        raise HTTPException(status_code=422, detail="kind must be notebook or automation")
+        if kind == "code":  # a project folder on this computer (target: its path)
+            folder = workspace_folder(target)
+            return ToolContext("code", user, str(folder), outputs_dir=outputs_dir, library=library, workspace=folder)
+        raise HTTPException(status_code=422, detail="kind must be notebook, automation or code")
 
     # ---------------------------------------------------------------- agents and providers
     @router.get("/agents", dependencies=gated)

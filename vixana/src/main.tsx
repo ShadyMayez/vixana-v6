@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { TitleBar } from "./components/TitleBar";
 import { isDesktop } from "./lib/desktop";
+import { RailProvider } from "./lib/rail";
 import { SessionProvider } from "./lib/session";
 import "./styles.css";
 import { applyTheme, readTheme } from "./lib/theme";
@@ -18,7 +19,9 @@ createRoot(document.getElementById("root")!).render(
     {desktop && <TitleBar />}
     <SessionProvider>
       <BrowserRouter>
-        <App />
+        <RailProvider>
+          <App />
+        </RailProvider>
       </BrowserRouter>
     </SessionProvider>
   </StrictMode>,

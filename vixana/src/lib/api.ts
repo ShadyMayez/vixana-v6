@@ -439,6 +439,11 @@ export type AssistantEvent =
   | { seq: number; type: "info" | "error"; text: string }
   | { seq: number; type: "done"; status: "ok" | "error" | "cancelled" };
 
+export type StoredWorkflow = { id: string; name: string; active: boolean; created: string; updated: string; nodes: number };
+export type Project = { path: string; name: string; added: number; opened?: number; exists: boolean; git: boolean; branch: string; remote: string };
+export type CloneJob = { status: "running" | "ok" | "error"; url: string; path: string; lines: string[] };
+export type FolderListing = { path: string; parent: string; home: string; folders: { name: string; path: string; git: boolean }[] };
+
 const ASSIST = "/studio/assistant";
 
 export const api = {
@@ -514,9 +519,15 @@ export const api = {
     request<DatasetPreview>(`${LIB}/datasets/preview?id=${encodeURIComponent(id)}&rows=50${sheet ? `&sheet=${encodeURIComponent(sheet)}` : ""}`),
   vscodeStatus: () => request<VsCodeStatus>(`${VSCODE}/status`),
   vscodeInstall: () => request<unknown>(`${VSCODE}/install`, { method: "POST" }),
-  vscodeOpen: (folder: string) => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder })),
+  vscodeOpen: (folder: string, theme = "") => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder, theme })),
   vscodePlug: () => request<{ written: string[] }>(`${VSCODE}/plug`, { method: "POST" }),
   vscodeExport: () => request<{ written: string[] }>(`${VSCODE}/automations`, { method: "POST" }),
+  vscodeProjects: () => request<{ projects: Project[]; default: string; clone: CloneJob | null }>(`${VSCODE}/projects`),
+  addProject: (path: string) => request<Project>(`${VSCODE}/projects`, json("POST", { path })),
+  removeProject: (path: string) => request<{ removed: boolean }>(`${VSCODE}/projects?path=${encodeURIComponent(path)}`, { method: "DELETE" }),
+  browseFolders: (path: string) => request<FolderListing>(`${VSCODE}/browse?path=${encodeURIComponent(path)}`),
+  cloneProject: (url: string) => request<CloneJob>(`${VSCODE}/projects/clone`, json("POST", { url })),
+  n8nWorkflows: () => request<{ workflows: StoredWorkflow[]; running: boolean; installed: boolean }>(`${N8N}/workflows`),
   vscodeWebhook: (repo: string, address: string) => request<{ repository: string }>(`${VSCODE}/webhook`, json("POST", { repo, address })),
   coolifyDashboard: () => request<CoolifyDashboard>(`${DEPLOY}/dashboard`),
   openCoolify: (address: string) => request<CoolifyDashboard>(`${DEPLOY}/dashboard`, json("POST", { address })),

@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, FileCode2, NotebookPen, Square } from "lucide-react";
+import { downloadFile } from "../lib/download";
 import { api, downloadUrl, encodePath, type Comparison, type ComparisonRow, type JobDetail as Job, type LeaderboardRow } from "../lib/api";
 import { usePoll } from "../lib/usePoll";
 import { ARCHITECTURES, METRIC_LABELS, TASK_LABELS, duration, fmt, higherIsBetter, when } from "../lib/format";
@@ -205,7 +206,7 @@ function Outputs({ job }: { job: Job }) {
               <h3><FileCode2 size={14} style={{ verticalAlign: -2 }} /> {f.label}</h3>
               <div className="faint mono" style={{ fontSize: 12, marginBottom: 10 }}>{f.file}</div>
               <div className="row">
-                <a className="btn" href={downloadUrl(job.run_id, f.file)} download><Download size={14} /> Download</a>
+                <button className="btn" onClick={() => void downloadFile(downloadUrl(job.run_id, f.file), f.file.split("/").pop() ?? f.file)}><Download size={14} /> Download</button>
                 {f.file.endsWith(".ipynb") && <Link className="btn" to={`/notebooks/jobs/${encodePath(`${job.run_id}/${f.file}`)}`}>Open notebook</Link>}
               </div>
               <div className="faint" style={{ fontSize: 12, marginTop: 8 }}>{f.hint}</div>
@@ -219,7 +220,7 @@ function Outputs({ job }: { job: Job }) {
             <thead><tr><th>All files in the job folder</th><th /></tr></thead>
             <tbody>
               {job.files.length ? job.files.map((f) => (
-                <tr key={f}><td className="mono">{f}</td><td style={{ textAlign: "right" }}><a href={downloadUrl(job.run_id, f)} download>Download</a></td></tr>
+                <tr key={f}><td className="mono">{f}</td><td style={{ textAlign: "right" }}><button className="link-btn" onClick={() => void downloadFile(downloadUrl(job.run_id, f), f.split("/").pop() ?? f)}>Download</button></td></tr>
               )) : <tr><td className="muted">No files yet.</td><td /></tr>}
             </tbody>
           </table>

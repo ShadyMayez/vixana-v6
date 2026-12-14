@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ExternalLink, LoaderCircle, Rocket, RotateCw, Unplug } from "lucide-react";
 import { api, type CoolifyDashboard, type DeployApp, type DeployProgress, type DeployStatus, type DeployTargets, type Repository } from "../lib/api";
+import { EmbedBar } from "../components/EmbedBar";
 import { PageHead } from "../components/Shell";
 
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
@@ -227,11 +228,13 @@ export function Deploy() {
   const pick = (t: string) => { setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* storage unavailable */ } };
   return (
     <div className="n8n-host">
-      <div className="n8n-tabs" role="tablist" aria-label="Deploy">
-        {[["coolify", "Coolify"], ["quick", "Quick deploy"]].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => pick(id)}>{label}</button>
-        ))}
-      </div>
+      <EmbedBar title="Deploy" icon={<Rocket size={16} strokeWidth={1.7} />}>
+        <div className="seg embed-tabs" role="tablist" aria-label="Deploy">
+          {[["coolify", "Coolify"], ["quick", "Quick deploy"]].map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => pick(id)}>{label}</button>
+          ))}
+        </div>
+      </EmbedBar>
       {tab === "coolify" ? <Coolify /> : <div className="deploy-quick"><QuickDeploy /></div>}
     </div>
   );

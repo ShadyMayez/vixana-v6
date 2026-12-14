@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Bot, Boxes, Code2, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, Rocket, ScanLine, Settings2, Sun, Workflow } from "lucide-react";
+import { BookOpen, Bot, Boxes, Code2, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen, Rocket, Settings2, Sun, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
-import { Mark, Wordmark } from "./Brand";
+import { useRail } from "../lib/rail";
+import { Wordmark } from "./Brand";
+import { Toaster } from "./Toaster";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -13,22 +15,18 @@ const NAV = [
   { to: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { to: "/data", label: "Data", icon: Database },
   { to: "/models", label: "Models", icon: Boxes },
-  { to: "/deployments", label: "Predictions", icon: ScanLine },
   { to: "/automations", label: "Automations", icon: Workflow, desktop: true },
   { to: "/code", label: "Code", icon: Code2, desktop: true },
   { to: "/deploy", label: "Deploy", icon: Rocket, desktop: true },
-  { to: "/running", label: "Activity", icon: Activity },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ];
 
 const CRUMBS: Record<string, string> = {
-  running: "Activity",
   data: "Data",
   automl: "Experiments",
   create: "New experiment",
   jobs: "Experiments",
   models: "Models",
-  deployments: "Predictions",
   code: "Code",
   deploy: "Deploy",
   automations: "Automations",
@@ -146,28 +144,32 @@ export function useAutomationsEnabled(): boolean {
 export function Shell() {
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
+  const { collapsed, toggle } = useRail();
   const automations = useAutomationsEnabled();
   useEffect(() => setNavOpen(false), [pathname]);
   const fullBleed = /^\/(notebooks\/.+|automations(\/.*)?$|settings\/automations$|data\/edit$|code$|deploy$)/.test(pathname);
-  // the rail keeps one width on every page: switching widths between pages made the layout jump
-  const compact = false;
 
   return (
-    <div className={`shell${navOpen ? " nav-open" : ""}${compact ? " compact" : ""}`}>
+    <div className={`shell${navOpen ? " nav-open" : ""}${collapsed ? " rail-hidden" : ""}`}>
       <div className="mobile-bar">
         <button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen((v) => !v)}>
           <Menu size={18} />
         </button>
         <Wordmark className="wordmark" />
       </div>
-      <aside className="rail" aria-label="Navigation">
-        <Link to="/" className="rail-brand" aria-label="Vixana home">
-          {compact ? <Mark className="rail-mark" title="Vixana" /> : <Wordmark />}
-        </Link>
+      <aside className="rail" aria-label="Navigation" hidden={collapsed}>
+        <div className="rail-top">
+          <Link to="/" className="rail-brand" aria-label="Vixana home">
+            <Wordmark />
+          </Link>
+          <button className="icon-btn rail-toggle" onClick={toggle} aria-label="Hide navigation" title="Hide navigation (Ctrl+B)">
+            <PanelLeftClose size={16} />
+          </button>
+        </div>
         <ul className="nav-list">
           {NAV.filter((item) => !item.desktop || automations).map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} end={end} title={compact ? label : undefined} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+              <NavLink to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                 <Icon size={17} strokeWidth={1.6} />
                 <span>{label}</span>
               </NavLink>
@@ -180,10 +182,16 @@ export function Shell() {
         </div>
       </aside>
       <main className="content">
+        {collapsed && !fullBleed && (
+          <button className="icon-btn rail-reveal" onClick={toggle} aria-label="Show navigation" title="Show navigation (Ctrl+B)">
+            <PanelLeftOpen size={17} />
+          </button>
+        )}
         <div className={fullBleed ? "page full" : "page"}>
           <Outlet />
         </div>
       </main>
+      <Toaster />
     </div>
   );
 }

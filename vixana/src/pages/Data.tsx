@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  BookOpen, Box, Database, Download, FlaskConical, LoaderCircle, NotebookPen, Pencil, Plus, Save, Trash2, Upload, Workflow, X,
+  BookOpen, Box, Database, Download, FlaskConical, FolderGit2, LoaderCircle, NotebookPen, Pencil, Plus, Save, Trash2, Upload, Workflow, X,
 } from "lucide-react";
 import {
-  api, encodePath, fetchFile, type DatasetPreview, type Extra, type LibraryDataset, type LibraryModel, type NotebookEntry,
+  api, encodePath, fetchFile, type DatasetPreview, type Extra, type LibraryDataset, type LibraryModel, type NotebookEntry, type StoredWorkflow,
 } from "../lib/api";
 import { METRIC_LABELS, fmt, when } from "../lib/format";
 import { useSession } from "../lib/session";
-import { PageHead } from "../components/Shell";
+import { PageHead, useAutomationsEnabled } from "../components/Shell";
+import { ProjectsPanel } from "../components/ProjectsPanel";
+import { downloadFile } from "../lib/download";
 
-type Tab = "datasets" | "models" | "notebooks" | "automations";
+type Tab = "datasets" | "models" | "notebooks" | "automations" | "projects";
 const TABLES = ".csv,.tsv,.txt,.parquet,.pq,.feather,.json,.jsonl,.xlsx,.xls";
 const SOURCE: Record<string, string> = {
   uploaded: "Uploaded", saved: "Saved", kept: "Kept", prepared: "Prepared", experiment: "Experiment data", prediction: "Predictions",
@@ -143,7 +145,7 @@ function Datasets({ items, reload }: { items: LibraryDataset[]; reload: () => vo
         CSV, Excel, Parquet, JSON. In a notebook: <code>vixana.load("name")</code>. In an automation: the <strong>Vixana Data</strong> node.
       </p>
       {error && <div className="notice error">{error}</div>}
-      {!shown.length ? <div className="panel empty">No datasets yet. Upload a CSV or Excel file to keep it here.</div> : (
+      {!shown.length ? <div className="panel empty"><Database size={26} strokeWidth={1.4} /><strong>No datasets yet</strong><span>Upload a CSV or Excel file to keep it here, ready for experiments, notebooks and automations.</span></div> : (
         <div className="panel flush">
           <div className="table-wrap">
             <table className="table">
@@ -165,14 +167,7 @@ function Datasets({ items, reload }: { items: LibraryDataset[]; reload: () => vo
                         <button className="icon-btn" title="Train a model on it" aria-label={`Train on ${d.name}`} onClick={() => void train(d)} disabled={busy !== null}><FlaskConical size={15} /></button>
                         <button className="icon-btn" title="Open in a new notebook" aria-label={`Open ${d.name} in a notebook`} onClick={() => void notebook(d)} disabled={busy !== null}><NotebookPen size={15} /></button>
                         <button className="icon-btn" title="Download" aria-label={`Download ${d.name}`} disabled={busy !== null}
-                          onClick={() => void act(`dl:${d.id}`, async () => {
-                            const file = await fetchFile(api.datasetDownloadUrl(d.id), d.name);
-                            const a = document.createElement("a");
-                            a.href = URL.createObjectURL(file);
-                            a.download = d.name;
-                            a.click();
-                            URL.revokeObjectURL(a.href);
-                          })}><Download size={15} /></button>
+                          onClick={() => void act(`dl:${d.id}`, () => downloadFile(api.datasetDownloadUrl(d.id), d.name))}><Download size={15} /></button>
                         {d.kept && <button className="icon-btn" title="Delete" aria-label={`Delete ${d.name}`} disabled={busy !== null}
                           onClick={() => window.confirm(`Delete ${d.name} from the library? This cannot be undone.`) && void act(`del:${d.id}`, async () => { await api.deleteDataset(d.id); reload(); })}><Trash2 size={15} /></button>}
                       </span>
@@ -313,7 +308,7 @@ function Models({ items, tasks, reload }: { items: LibraryModel[]; tasks: string
       </div>
       {adding && <UploadModel tasks={tasks} extras={extras} onClose={() => setAdding(false)} onDone={() => { setAdding(false); reload(); loadExtras(); }} />}
       {error && <div className="notice error">{error}</div>}
-      {!items.length ? <div className="panel empty">No models yet. Train one in <Link to="/automl">Experiments</Link>, or add one from anywhere.</div> : (
+      {!items.length ? <div className="panel empty"><Box size={26} strokeWidth={1.4} /><strong>No models yet</strong><span>Train one in <Link to="/automl">Experiments</Link>, or add one from anywhere (Hugging Face, ONNX, scikit-learn).</span></div> : (
         <div className="panel flush">
           <div className="table-wrap">
             <table className="table">
@@ -352,6 +347,94 @@ function Models({ items, tasks, reload }: { items: LibraryModel[]; tasks: string
   );
 }
 
+// ------------------------------------------------------------------------------------------------ notebooks
+function NotebookTable({ items }: { items: NotebookEntry[] }) {
+  return (
+    <div className="panel flush"><div className="table-wrap"><table className="table">
+      <thead><tr><th>Name</th><th>Where</th><th className="num">Changed</th></tr></thead>
+      <tbody>{items.map((n) => (
+        <tr key={n.path}><td><Link to={`/notebooks/${encodePath(n.path)}`} className="row" style={{ display: "inline-flex" }}><NotebookPen size={14} /> {n.name}</Link></td>
+          <td className="faint">{n.area === "jobs" ? `Experiment ${n.folder.split("/")[0]}` : n.folder || "My notebooks"}</td>
+          <td className="num faint">{when(n.modified)}</td></tr>
+      ))}</tbody>
+    </table></div></div>
+  );
+}
+
+function Notebooks({ items }: { items: NotebookEntry[] | null }) {
+  const mine = (items ?? []).filter((n) => n.area === "notebooks");
+  const fromExperiments = (items ?? []).filter((n) => n.area === "jobs");
+  return (
+    <div className="stack">
+      <div className="data-bar">
+        <p className="faint" style={{ margin: 0, fontSize: 12.5 }}>
+          Every notebook: the ones you made or uploaded (from Kaggle, Colab or GitHub), and the setup notebook each experiment wrote.
+        </p>
+        <span className="spacer" />
+        <Link className="btn" to="/notebooks">Open Notebooks</Link>
+      </div>
+      {!items ? <p className="muted">Loading…</p> : !items.length ? <div className="panel empty"><strong>No notebooks yet</strong><span>Make one in <Link to="/notebooks?new=1">Notebooks</Link>, or finish an experiment.</span></div> : (
+        <>
+          <section className="stack" style={{ gap: 10 }}>
+            <h2 className="data-sub">Your notebooks <span className="faint">{mine.length}</span></h2>
+            {mine.length ? <NotebookTable items={mine} /> : <div className="panel empty">None of your own yet.</div>}
+          </section>
+          <section className="stack" style={{ gap: 10 }}>
+            <h2 className="data-sub">From experiments <span className="faint">{fromExperiments.length}</span></h2>
+            {fromExperiments.length ? <NotebookTable items={fromExperiments} /> : <div className="panel empty">Finished experiments write one here.</div>}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ automations
+function Automations({ enabled }: { enabled: boolean }) {
+  const [items, setItems] = useState<StoredWorkflow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    api.n8nWorkflows().then((r) => setItems(r.workflows)).catch((exc) => { setItems([]); setError(message(exc)); });
+  }, [enabled]);
+  const stamp = (v: string) => (v ? new Date(v.includes("T") ? v : `${v.replace(" ", "T")}Z`).toLocaleString() : "—");
+  return (
+    <div className="stack">
+      <div className="data-bar">
+        <p className="faint" style={{ margin: 0, fontSize: 12.5 }}>
+          Your automations run on n8n, with your models and data in them: the <strong>Vixana Model</strong> and <strong>Vixana Data</strong> nodes.
+        </p>
+        <span className="spacer" />
+        {enabled && <Link className="btn primary" to="/automations/workflow/new"><Plus size={15} /> New automation</Link>}
+      </div>
+      {error && <div className="notice error">{error}</div>}
+      {!enabled ? (
+        <div className="panel empty"><strong>Automations are part of the desktop app</strong><span>Open Vixana on your computer to build and run them.</span></div>
+      ) : !items ? <p className="muted">Loading…</p> : !items.length ? (
+        <div className="panel empty">
+          <Workflow size={26} strokeWidth={1.4} />
+          <strong>No automations yet</strong>
+          <span>Describe one to the assistant, or build it step by step.</span>
+          <div><Link className="btn primary" to="/automations"><Workflow size={15} /> Open Automations</Link></div>
+        </div>
+      ) : (
+        <div className="panel flush"><div className="table-wrap"><table className="table">
+          <thead><tr><th>Name</th><th>State</th><th className="num">Steps</th><th className="num">Changed</th><th /></tr></thead>
+          <tbody>{items.map((w) => (
+            <tr key={w.id}>
+              <td><Link to={`/automations/workflow/${encodeURIComponent(w.id)}`} className="row" style={{ display: "inline-flex" }}><Workflow size={14} /> {w.name}</Link></td>
+              <td><span className={`badge${w.active ? " ok" : ""}`}><span className="dot" />{w.active ? "On" : "Off"}</span></td>
+              <td className="num">{w.nodes}</td>
+              <td className="num faint">{stamp(w.updated)}</td>
+              <td style={{ textAlign: "right" }}><Link className="btn small" to={`/automations/workflow/${encodeURIComponent(w.id)}`}>Open</Link></td>
+            </tr>
+          ))}</tbody>
+        </table></div></div>
+      )}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------------------------------------ the page
 export function Data() {
   const [params, setParams] = useSearchParams();
@@ -361,6 +444,7 @@ export function Data() {
   const [tasks, setTasks] = useState<string[]>([]);
   const [notebooks, setNotebooks] = useState<NotebookEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const desktopTools = useAutomationsEnabled();
   const loadDatasets = () => void api.datasets().then((r) => setDatasets(r.datasets)).catch((exc) => setError(message(exc)));
   const loadModels = () => void api.libraryModels().then((r) => { setModels(r.models); setTasks(r.hf_tasks); }).catch((exc) => setError(message(exc)));
   useEffect(() => {
@@ -376,12 +460,13 @@ export function Data() {
     { key: "models", label: "Models", count: models?.length, icon: Box },
     { key: "notebooks", label: "Notebooks", count: notebooks?.length, icon: BookOpen },
     { key: "automations", label: "Automations", icon: Workflow },
+    ...(desktopTools ? [{ key: "projects" as Tab, label: "Projects", icon: FolderGit2 }] : []),
   ];
   return (
     <>
       <PageHead
         title="Data"
-        subtitle={`Everything Vixana keeps: datasets, models and notebooks, ready for experiments, notebooks and automations.${space ? ` The library uses ${size(space)}.` : ""}`}
+        subtitle={`Everything Vixana keeps in one place: datasets, models, notebooks, automations${desktopTools ? " and your code projects" : ""}.${space ? ` The library uses ${size(space)}.` : ""}`}
       />
       {error && <div className="notice error" style={{ marginBottom: 14 }}>{error}</div>}
       <div className="tabs" role="tablist">
@@ -393,28 +478,9 @@ export function Data() {
       </div>
       {tab === "datasets" && (datasets ? <Datasets items={datasets} reload={loadDatasets} /> : <p className="muted">Loading…</p>)}
       {tab === "models" && (models ? <Models items={models} tasks={tasks} reload={loadModels} /> : <p className="muted">Loading…</p>)}
-      {tab === "notebooks" && (
-        <div className="stack">
-          <div className="data-bar"><p className="faint" style={{ margin: 0, fontSize: 12.5 }}>Your notebooks and the ones experiments wrote. Upload one from Kaggle, Colab or GitHub in Notebooks.</p>
-            <span className="spacer" /><Link className="btn" to="/notebooks">Open Notebooks</Link></div>
-          {!notebooks?.length ? <div className="panel empty">No notebooks yet.</div> : (
-            <div className="panel flush"><div className="table-wrap"><table className="table">
-              <thead><tr><th>Name</th><th>Where</th><th className="num">Changed</th></tr></thead>
-              <tbody>{notebooks.map((n) => (
-                <tr key={n.path}><td><Link to={`/notebooks/${encodePath(n.path)}`} className="row" style={{ display: "inline-flex" }}><NotebookPen size={14} /> {n.name}</Link></td>
-                  <td className="faint">{n.area === "jobs" ? `experiment ${n.folder}` : n.folder || "My notebooks"}</td>
-                  <td className="num faint">{when(n.modified)}</td></tr>
-              ))}</tbody>
-            </table></div></div>
-          )}
-        </div>
-      )}
-      {tab === "automations" && (
-        <div className="panel empty">
-          Automations run on n8n with your models and data in them: the <strong>Vixana Model</strong> and <strong>Vixana Data</strong> nodes.
-          <div style={{ marginTop: 14 }}><Link className="btn primary" to="/automations"><Workflow size={15} /> Open Automations</Link></div>
-        </div>
-      )}
+      {tab === "notebooks" && <Notebooks items={notebooks} />}
+      {tab === "automations" && <Automations enabled={desktopTools} />}
+      {tab === "projects" && desktopTools && <ProjectsPanel />}
     </>
   );
 }

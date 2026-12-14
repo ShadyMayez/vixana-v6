@@ -22,3 +22,19 @@ React 18 + Vite + TypeScript web app for Vixana, laid out like a cloud ML studio
 
 Source: `src/App.tsx` (routes), `src/components/Shell.tsx` (layout), `src/pages/*`, `src/lib/api.ts` (client),
 `src/styles.css` (tokens and components). Tests: `src/studio.test.tsx` (`npm test`).
+
+
+## Studio overhaul (December 2026)
+
+- **Navigation** closes and reopens (the button in the rail or in the bar over Automations, Code and Deploy, or Ctrl/Cmd+B); the
+  choice is remembered. Predictions and Activity are gone: predict from a model in *Models* (or an experiment's *Predict* tab);
+  what is training, with Stop, is on *Home*.
+- **Downloads** (`src/lib/download.ts`): fetched with the session and saved as a file; in the desktop window the backend keeps the
+  file in the Downloads folder (`POST /studio/downloads/save`, `VIXANA_DOWNLOADS_DIR` overrides the folder).
+- **Data** lists datasets, models, notebooks (yours and the experiments'), automations (n8n workflows, read from n8n's database) and
+  **Projects** (code folders opened in Code, added, or cloned from GitHub; `backend/vscode/projects.py`).
+- **Automations**: n8n with Vixana's bar and one assistant chat, in the panel at the right. n8n's own AI buttons open or focus it
+  and never start a second chat (`src/pages/N8nAutomations.tsx`).
+- **Code**: the editor in Vixana's colours (light or dark with the app, `backend/vscode/runtime.py`), a project switcher, and a coding
+  agent beside it (`kind="code"` in the assistant: read, search, edit with diffs, run commands you approve;
+  `backend/assistant/workspace_ops.py`).

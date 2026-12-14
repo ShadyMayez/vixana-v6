@@ -61,6 +61,12 @@ def build_n8n_router(studio_home: Path, repo_root: Path, log_dir: Path) -> tuple
             raise HTTPException(409, str(exc)) from exc
         return n8n.status()
 
+    @router.get("/workflows")
+    def workflows() -> dict[str, Any]:
+        """All automations (n8n workflows), read from n8n's database, so the Data section lists them whether or not
+        n8n is running."""
+        return {"workflows": n8n.stored_workflows(), "running": n8n.running(), "installed": bool(n8n.installed_version())}
+
     focus: dict[str, Any] = {"id": "", "name": ""}
 
     @router.post("/focus")

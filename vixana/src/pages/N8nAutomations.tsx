@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CircleAlert, LoaderCircle, RefreshCw, Settings2, Sparkles } from "lucide-react";
+import { CircleAlert, LoaderCircle, Plus, RefreshCw, Settings2, Sparkles, Workflow, X } from "lucide-react";
 import { api, type N8nStatus } from "../lib/api";
+import { EmbedBar } from "../components/EmbedBar";
 import { FlowIcon } from "../components/FlowIcon";
 
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
@@ -91,9 +92,14 @@ export function N8nSetup({ status, error, retry }: { status: N8nStatus | null; e
 }
 
 const SIDE_KEY = "vixana.automations.assistant";
+/** n8n's own pages for its assistant. Vixana shows that chat once, in the panel at the right; the editor never goes there. */
+const ASSISTANT_PAGE = /^\/n8n\/assistant(\/|$)/;
+/** The buttons in n8n's editor that open its assistant (the sparkle in the canvas toolbar, the menu entry). */
+const ASSISTANT_BUTTONS = '[data-test-id="instance-ai-canvas-action-button"], [data-test-id="project-instance-ai-menu-item"]';
 
-/** Automations: n8n inside Vixana, one app: Vixana's tabs and settings, n8n's editor, and n8n's own assistant in a
- *  panel beside it (loaded only once opened; its duplicate workflow preview is hidden by n8n-theme.css). */
+/** Automations: n8n inside Vixana, one app: Vixana's bar, n8n's editor, and ONE assistant chat in a panel at the
+ *  right (n8n's own assistant, loaded once opened; its duplicate workflow preview is hidden by n8n-theme.css).
+ *  The editor's own AI buttons open or focus that panel; they never start a second chat beside it. */
 export function N8nAutomations() {
   const location = useLocation();
   const { status, ready, error, retry } = useN8n();
@@ -105,59 +111,110 @@ export function N8nAutomations() {
   });
   const [sideLoaded, setSideLoaded] = useState(side);
   const frame = useRef<HTMLIFrameElement>(null);
+  const sideFrame = useRef<HTMLIFrameElement>(null);
   const focused = useRef("");
+  const wantFocus = useRef(false);
 
-  // which page the editor shows (same origin: its address is readable); tell the assistant the open workflow
+  const setPanel = useCallback((open: boolean) => {
+    try { localStorage.setItem(SIDE_KEY, open ? "open" : "closed"); } catch { /* storage unavailable */ }
+    setSide(open);
+    if (open) setSideLoaded(true);
+  }, []);
+
+  // the one way to the assistant: show the panel and put the cursor in its message box
+  const showAssistant = useCallback(() => {
+    wantFocus.current = true;
+    setPanel(true);
+    window.setTimeout(() => focusSide(sideFrame.current, wantFocus), 60);
+  }, [setPanel]);
+
+  // which page the editor shows (same origin: its address is readable); tell the assistant the open workflow; and
+  // turn any trip of the editor to n8n's assistant page back into "show the panel"
   useEffect(() => {
     if (!ready) return;
     const id = window.setInterval(() => {
       let p = "";
       try { p = frame.current?.contentWindow?.location.pathname ?? ""; } catch { return; }
+      if (ASSISTANT_PAGE.test(p)) {
+        try { frame.current?.contentWindow?.history.back(); } catch { /* still loading */ }
+        showAssistant();
+        return;
+      }
       setPath((old) => (old === p ? old : p));
       const wf = p.match(/\/workflow\/([A-Za-z0-9_-]+)/)?.[1] ?? "";
       if (wf !== focused.current) {
         focused.current = wf;
         void api.n8nFocus(wf === "new" ? "" : wf).catch(() => undefined);
       }
-    }, 1000);
+    }, 400);
     return () => window.clearInterval(id);
-  }, [ready]);
+  }, [ready, showAssistant]);
 
   if (!ready) return <N8nSetup status={status} error={error} retry={retry} />;
   const open = (to: string) => {
     try { frame.current?.contentWindow?.location.assign(`/n8n/${to}`); } catch { /* still loading */ }
   };
-  const toggle = () => {
-    setSide((v) => {
-      try { localStorage.setItem(SIDE_KEY, v ? "closed" : "open"); } catch { /* storage unavailable */ }
-      return !v;
-    });
-    setSideLoaded(true);
+  const hookEditor = (win: Window | null) => {
+    try {
+      const doc = win?.document as (Document & { __vixanaHooked?: boolean }) | undefined;
+      if (!doc || doc.__vixanaHooked) return;
+      doc.__vixanaHooked = true;
+      doc.addEventListener("click", (e) => {
+        if (!(e.target as Element | null)?.closest?.(ASSISTANT_BUTTONS)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        showAssistant();
+      }, true);
+    } catch { /* the page is not ready, or not ours */ }
   };
   return (
     <div className="n8n-host">
-      <div className="n8n-tabs" role="tablist" aria-label="Automations">
-        {AUTOMATION_TABS.map((t) => (
-          <button key={t.label} role="tab" aria-selected={t.match.test(path)} className={t.match.test(path) ? "on" : ""} onClick={() => open(t.path)}>
-            {t.label}
-          </button>
-        ))}
+      <EmbedBar title="Automations" icon={<Workflow size={16} strokeWidth={1.7} />}>
+        <div className="seg embed-tabs" role="tablist" aria-label="Automations">
+          {AUTOMATION_TABS.map((t) => (
+            <button key={t.label} role="tab" aria-selected={t.match.test(path)} className={t.match.test(path) ? "on" : ""} onClick={() => open(t.path)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
         <span className="spacer" />
-        <button className={`btn small${side ? " primary" : ""}`} onClick={toggle} aria-pressed={side}
-          title="n8n's assistant, on your Antigravity, Claude Code, Codex or API account, beside the workflow">
+        <button className="btn small" onClick={() => open("workflow/new")}><Plus size={14} /> New workflow</button>
+        <button className={`btn small${side ? " primary" : ""}`} onClick={() => (side ? setPanel(false) : showAssistant())} aria-pressed={side}
+          title={side ? "Close the assistant" : "Open the assistant: it builds and fixes workflows for you"}>
           <Sparkles size={13} /> Assistant
         </button>
-        <Link className="icon-btn" to="/settings/automations" title="Automation settings" aria-label="Automation settings"><Settings2 size={15} /></Link>
-      </div>
+        <Link className="icon-btn" to="/settings/automations" title="Automation settings" aria-label="Automation settings"><Settings2 size={16} /></Link>
+      </EmbedBar>
       <div className="n8n-split">
-        <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write" />
+        <iframe ref={frame} className="n8n-frame" src={src} title="Automations (n8n)" allow="clipboard-read; clipboard-write"
+          onLoad={(e) => hookEditor(e.currentTarget.contentWindow)} />
         {sideLoaded && (
-          <iframe className="n8n-frame n8n-side" hidden={!side} src="/n8n/assistant" title="Assistant (n8n)"
-            onLoad={(e) => {
-              try { e.currentTarget.contentDocument?.documentElement.classList.add("vixana-side"); } catch { /* not loaded */ }
-            }} />
+          <aside className="n8n-side" hidden={!side} aria-label="Assistant">
+            <div className="n8n-side-head">
+              <Sparkles size={14} />
+              <strong>Assistant</strong>
+              <span className="spacer" />
+              <button className="icon-btn" onClick={() => setPanel(false)} aria-label="Close the assistant" title="Close the assistant"><X size={15} /></button>
+            </div>
+            <iframe ref={sideFrame} className="n8n-frame" src="/n8n/assistant" title="Assistant (n8n)"
+              onLoad={(e) => {
+                try { e.currentTarget.contentDocument?.documentElement.classList.add("vixana-side"); } catch { /* not loaded */ }
+                if (wantFocus.current) focusSide(e.currentTarget, wantFocus);
+              }} />
+          </aside>
         )}
       </div>
     </div>
   );
+}
+
+function focusSide(frame: HTMLIFrameElement | null, flag: { current: boolean }) {
+  try {
+    const box = frame?.contentDocument?.querySelector<HTMLElement>("textarea, [contenteditable='true']");
+    if (box) {
+      box.focus();
+      flag.current = false;
+    }
+  } catch { /* still loading */ }
 }
