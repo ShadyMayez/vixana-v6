@@ -218,21 +218,21 @@ const SPIN = -0.27;
 const TRAVEL = 0.78, TRAVEL_MIN = 0.52, DRAIN = 0.66, PERSIST = 0.45;
 
 const DARK_TINTS = [
-  "236,240,246",
-  "236,240,246",
-  "236,240,246",
-  "212,234,242",
-  "230,218,238",
-  "242,234,224",
+  "255,255,255",
+  "255,255,255",
+  "252,254,255",
+  "240,248,255",
+  "248,242,255",
+  "255,250,244",
 ];
 
 const LIGHT_TINTS = [
-  "30,34,42",
-  "30,34,42",
-  "30,34,42",
-  "34,54,72",
-  "50,42,60",
-  "62,54,44",
+  "0,0,0",
+  "0,0,0",
+  "6,8,10",
+  "10,14,20",
+  "14,12,18",
+  "16,14,12",
 ];
 
 function mulberry32(seed: number) {
@@ -603,8 +603,8 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
   ctx.clearRect(0, 0, w, h);
 
   const glowOp: GlobalCompositeOperation = light ? "source-over" : "lighter";
-  const ink = light ? "14,18,24" : "255,255,255";
-  const aura = light ? "46,56,74" : "255,255,255";
+  const ink = light ? "0,0,0" : "255,255,255";
+  const aura = light ? "0,0,0" : "255,255,255";
 
   // 1) Active interior glowing fiber streams (2-3 groups max)
   ctx.save();
@@ -652,32 +652,32 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
       }
     }
 
-    ctx.lineWidth = 3.0;
-    ctx.strokeStyle = `rgba(${aura},${((light ? 0.036 : 0.022) * wakeFade).toFixed(3)})`;
+    ctx.lineWidth = light ? 3.4 : 3.0;
+    ctx.strokeStyle = `rgba(${aura},${((light ? 0.065 : 0.022) * wakeFade).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], wakes[k * 2]);
     ctx.stroke();
 
-    ctx.lineWidth = 0.85;
-    ctx.strokeStyle = `rgba(${ink},${((light ? 0.16 : 0.12) * wakeFade).toFixed(3)})`;
+    ctx.lineWidth = light ? 1.05 : 0.85;
+    ctx.strokeStyle = `rgba(${ink},${((light ? 0.28 : 0.12) * wakeFade).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], wakes[k * 2 + 1]);
     ctx.stroke();
 
-    ctx.lineWidth = 6.2;
-    ctx.strokeStyle = `rgba(${aura},${((light ? 0.042 : 0.056) * intensity).toFixed(3)})`;
+    ctx.lineWidth = light ? 6.8 : 6.2;
+    ctx.strokeStyle = `rgba(${aura},${((light ? 0.09 : 0.056) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 1.2));
     ctx.stroke();
 
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = `rgba(${ink},${((light ? 0.11 : 0.115) * intensity).toFixed(3)})`;
+    ctx.lineWidth = light ? 3.0 : 2.6;
+    ctx.strokeStyle = `rgba(${ink},${((light ? 0.24 : 0.115) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 0.85));
     ctx.stroke();
 
-    ctx.lineWidth = 1.05;
-    ctx.strokeStyle = `rgba(${ink},${((light ? 0.28 : 0.19) * intensity).toFixed(3)})`;
+    ctx.lineWidth = light ? 1.25 : 1.05;
+    ctx.strokeStyle = `rgba(${ink},${((light ? 0.54 : 0.2) * intensity).toFixed(3)})`;
     for (const frac of CORE_FRACS) {
       ctx.beginPath();
       for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * frac));
@@ -699,8 +699,8 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     const curLen = ob.baseLen + ob.energy * ob.growLen;
     // Pure feathered radial lines (zero solid background rectangle):
     // 2 layered stroke passes (longer dim outer pass + denser bright inner pass) for smooth organic fade
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = `rgba(${ob.tint},${((light ? 0.16 : 0.14) * ob.energy).toFixed(3)})`;
+    ctx.lineWidth = light ? 1.35 : 1.3;
+    ctx.strokeStyle = `rgba(${ob.tint},${((light ? 0.38 : 0.25) * ob.energy).toFixed(3)})`;
     ctx.beginPath();
     for (const sl of ob.slats) {
       const rr = ringOut + curLen * sl.lenF;
@@ -709,8 +709,8 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     }
     ctx.stroke();
 
-    ctx.lineWidth = 1.05;
-    ctx.strokeStyle = `rgba(${ob.tint},${((light ? 0.32 : 0.28) * ob.energy).toFixed(3)})`;
+    ctx.lineWidth = light ? 1.2 : 1.15;
+    ctx.strokeStyle = `rgba(${ob.tint},${((light ? 0.68 : 0.5) * ob.energy).toFixed(3)})`;
     ctx.beginPath();
     for (const sl of ob.slats) {
       const rr = ringOut + curLen * sl.lenF * 0.56;
@@ -722,8 +722,8 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     if (ob.wave > 0 && ob.wave < 0.42) {
       const combFade = 1 - ob.wave / 0.42;
       const combGrow = 0.35 + 0.65 * Math.sin(Math.min(1, ob.wave / 0.2) * Math.PI * 0.5);
-      ctx.lineWidth = 1.05;
-      ctx.strokeStyle = `rgba(${ink},${(0.85 * combFade * combFade).toFixed(3)})`;
+      ctx.lineWidth = light ? 1.25 : 1.15;
+      ctx.strokeStyle = `rgba(${ink},${(0.95 * combFade * combFade).toFixed(3)})`;
       ctx.beginPath();
       for (const sl of ob.slats) {
         const len = sl.combLen * combGrow;
@@ -736,8 +736,8 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     if (ob.wave > 0.04) {
       const wEase = 1 - Math.pow(1 - ob.wave, 2.2);
       const tipFade = Math.sin(Math.min(1, ob.wave / 0.16) * Math.PI * 0.5) * Math.pow(1 - ob.wave, 0.72);
-      ctx.lineWidth = 1.05;
-      ctx.strokeStyle = `rgba(${ink},${(0.82 * tipFade).toFixed(3)})`;
+      ctx.lineWidth = light ? 1.2 : 1.15;
+      ctx.strokeStyle = `rgba(${ink},${(0.94 * tipFade).toFixed(3)})`;
       ctx.beginPath();
       for (const sl of ob.slats) {
         const maxR = curLen * sl.lenF;
@@ -759,14 +759,14 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     const p = (t - f.born) / 1.0;
     if (p < 0 || p > 1) continue;
     const ease = Math.sin(Math.min(1, p / 0.14) * Math.PI * 0.5) * Math.pow(1 - p, 1.45);
-    ctx.strokeStyle = `rgba(${ink},${((light ? 0.12 : 0.14) * ease).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${ink},${((light ? 0.24 : 0.18) * ease).toFixed(3)})`;
     ctx.lineWidth = ringDepth * 0.85;
     ctx.beginPath();
     ctx.arc(0, 0, ringMid, f.end - f.width, f.end + f.width);
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(${ink},${((light ? 0.45 : 0.55) * ease).toFixed(3)})`;
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = `rgba(${ink},${((light ? 0.8 : 0.7) * ease).toFixed(3)})`;
+    ctx.lineWidth = light ? 2.2 : 1.8;
     ctx.beginPath();
     ctx.arc(0, 0, ringOut + 0.5, f.end - f.width * 0.9, f.end + f.width * 0.9);
     ctx.stroke();
@@ -816,7 +816,7 @@ function paintStaticBackdrop(
 ) {
   const g = canvas.getContext("2d", { alpha: false });
   if (!g) return;
-  g.fillStyle = light ? "#f6f6f4" : "#040404";
+  g.fillStyle = light ? "#fafafa" : "#040404";
   g.fillRect(0, 0, w, h);
 
   g.save();
@@ -827,9 +827,9 @@ function paintStaticBackdrop(
 
   const innerGrad = g.createRadialGradient(0, 0, R * 0.1, 0, 0, R);
   if (light) {
-    innerGrad.addColorStop(0, "rgba(255,255,255,0.65)");
-    innerGrad.addColorStop(0.72, "rgba(246,246,244,0.22)");
-    innerGrad.addColorStop(1, "rgba(218,220,224,0.28)");
+    innerGrad.addColorStop(0, "rgba(255,255,255,0.75)");
+    innerGrad.addColorStop(0.76, "rgba(250,250,250,0.18)");
+    innerGrad.addColorStop(1, "rgba(0,0,0,0.08)");
   } else {
     innerGrad.addColorStop(0, "rgba(18,18,18,0.18)");
     innerGrad.addColorStop(0.75, "rgba(6,6,6,0.08)");
@@ -838,10 +838,10 @@ function paintStaticBackdrop(
   g.fillStyle = innerGrad;
   g.fillRect(-R, -R, R * 2, R * 2);
 
-  const ink = light ? "18,20,24" : "255,255,255";
-  g.lineWidth = 0.6;
+  const ink = light ? "0,0,0" : "255,255,255";
+  g.lineWidth = light ? 0.72 : 0.6;
   for (const pass of [false, true]) {
-    g.strokeStyle = `rgba(${ink},${pass ? (light ? 0.115 : 0.11) : (light ? 0.055 : 0.048)})`;
+    g.strokeStyle = `rgba(${ink},${pass ? (light ? 0.25 : 0.11) : (light ? 0.115 : 0.048)})`;
     g.beginPath();
     for (const th of web) {
       if (th.hi !== pass) continue;
@@ -862,16 +862,16 @@ function paintStaticBackdrop(
     g.stroke();
   }
 
-  g.strokeStyle = `rgba(${ink},${light ? 0.2 : 0.19})`;
-  g.lineWidth = 0.85;
+  g.strokeStyle = `rgba(${ink},${light ? 0.42 : 0.19})`;
+  g.lineWidth = light ? 1.0 : 0.85;
   for (const bd of beads) {
     g.beginPath();
     g.arc(Math.cos(bd.a) * bd.r, Math.sin(bd.a) * bd.r, bd.size, 0, Math.PI * 2);
     g.stroke();
   }
 
-  g.strokeStyle = `rgba(${ink},${light ? 0.08 : 0.075})`;
-  g.lineWidth = 0.7;
+  g.strokeStyle = `rgba(${ink},${light ? 0.15 : 0.075})`;
+  g.lineWidth = light ? 0.8 : 0.7;
   g.beginPath();
   for (const grp of groups) {
     for (const p of grp.paths) {
@@ -882,8 +882,8 @@ function paintStaticBackdrop(
   }
   g.stroke();
 
-  g.strokeStyle = light ? "rgba(18,20,24,0.3)" : "rgba(255,255,255,0.28)";
-  g.lineWidth = 1.5;
+  g.strokeStyle = light ? "rgba(0,0,0,0.72)" : "rgba(255,255,255,0.28)";
+  g.lineWidth = light ? 2.0 : 1.5;
   g.beginPath();
   g.arc(0, 0, R, 0, Math.PI * 2);
   g.stroke();
@@ -911,19 +911,21 @@ function paintStaticRing(
   g.translate(size / 2, size / 2);
 
   // Pre-bake pure dense feathered radial lines (ZERO rectangular wedge background fills!) onto GPU texture
-  const alphaScale = light ? 0.85 : 1;
+  // Light mode: crisp bold black ink sweeps; Dark mode: brighter, whiter radial lines
   g.lineCap = "butt";
   for (const ob of outerBars) {
-    const baseA = Math.min(0.34, ob.baseAlpha * 1.65 * alphaScale);
+    const baseA = light
+      ? Math.min(0.66, ob.baseAlpha * 3.45)
+      : Math.min(0.52, ob.baseAlpha * 2.55);
     const r0 = ringOut;
     const rMax = ringOut + ob.baseLen;
     const grad = g.createLinearGradient(ob.cos * r0, ob.sin * r0, ob.cos * rMax, ob.sin * rMax);
-    grad.addColorStop(0, `rgba(${ob.tint},${(baseA * 1.15).toFixed(3)})`);
-    grad.addColorStop(0.45, `rgba(${ob.tint},${(baseA * 0.62).toFixed(3)})`);
-    grad.addColorStop(0.85, `rgba(${ob.tint},${(baseA * 0.16).toFixed(3)})`);
+    grad.addColorStop(0, `rgba(${ob.tint},${Math.min(0.95, baseA * 1.25).toFixed(3)})`);
+    grad.addColorStop(0.45, `rgba(${ob.tint},${(baseA * 0.72).toFixed(3)})`);
+    grad.addColorStop(0.85, `rgba(${ob.tint},${(baseA * 0.22).toFixed(3)})`);
     grad.addColorStop(1, `rgba(${ob.tint},0)`);
     g.strokeStyle = grad;
-    g.lineWidth = 1.1;
+    g.lineWidth = light ? 1.25 : 1.2;
     g.beginPath();
     for (const sl of ob.slats) {
       const r1 = ringOut + ob.baseLen * sl.lenF;
@@ -932,14 +934,14 @@ function paintStaticRing(
     }
     g.stroke();
 
-    // Subtle secondary fine glint dashes scattered along taller resting lines (matches reference shimmer texture)
-    g.strokeStyle = `rgba(${ob.tint},${(baseA * 0.85).toFixed(3)})`;
-    g.lineWidth = 0.9;
+    // Secondary crisp glint dashes scattered along taller resting lines (matches reference shimmer texture)
+    g.strokeStyle = `rgba(${ob.tint},${Math.min(0.88, baseA * (light ? 1.1 : 1.05)).toFixed(3)})`;
+    g.lineWidth = light ? 1.05 : 1.0;
     g.beginPath();
     for (let si = 0; si < ob.slats.length; si += 3) {
       const sl = ob.slats[si];
       const rs = ringOut + ob.baseLen * sl.lenF * (0.45 + sl.tipOff * 0.35);
-      const re = rs + sl.tipLen * 0.7;
+      const re = rs + sl.tipLen * 0.72;
       g.moveTo(sl.cos * rs, sl.sin * rs);
       g.lineTo(sl.cos * re, sl.sin * re);
     }
@@ -951,9 +953,9 @@ function paintStaticRing(
   g.arc(0, 0, ringIn, 0, Math.PI * 2, true);
   const fill = g.createRadialGradient(0, 0, ringIn, 0, 0, ringOut);
   if (light) {
-    fill.addColorStop(0, "#ecece9");
-    fill.addColorStop(0.5, "#f7f7f5");
-    fill.addColorStop(1, "#eaeae6");
+    fill.addColorStop(0, "#ededeb");
+    fill.addColorStop(0.5, "#ffffff");
+    fill.addColorStop(1, "#ececea");
   } else {
     fill.addColorStop(0, "#030303");
     fill.addColorStop(0.5, "#0a0a0a");
@@ -962,29 +964,28 @@ function paintStaticRing(
   g.fillStyle = fill;
   g.fill();
 
-  const ink = light ? "18,20,24" : "255,255,255";
-  // Crisp inner & outer rim bezels
-  g.strokeStyle = `rgba(${ink},${light ? 0.3 : 0.28})`;
-  g.lineWidth = 1.1;
+  const ink = light ? "0,0,0" : "255,255,255";
+  // Crisp high-contrast inner & outer rim bezels (bold jet-black edges in White Mode)
   for (const r of [ringIn, ringIn + 3.5, ringOut - 2.5, ringOut]) {
+    const outerEdge = r === ringIn || r === ringOut;
+    g.strokeStyle = `rgba(${ink},${outerEdge ? (light ? 0.84 : 0.34) : (light ? 0.32 : 0.14)})`;
+    g.lineWidth = outerEdge ? (light ? 1.9 : 1.2) : 0.9;
     g.beginPath();
     g.arc(0, 0, r, 0, Math.PI * 2);
-    g.globalAlpha = r === ringIn || r === ringOut ? 0.9 : 0.3;
     g.stroke();
   }
-  g.globalAlpha = 1;
 
   // Fine inner micro-ruler ticks
   const innerTicks = 720;
-  g.strokeStyle = `rgba(${ink},${light ? 0.22 : 0.2})`;
-  g.lineWidth = 0.75;
+  g.strokeStyle = `rgba(${ink},${light ? 0.56 : 0.22})`;
+  g.lineWidth = light ? 0.85 : 0.75;
   g.beginPath();
   for (let i = 0; i < innerTicks; i++) {
     const a = (i / innerTicks) * Math.PI * 2;
     const major = i % 12 === 0;
     const c = Math.cos(a), s = Math.sin(a);
     g.moveTo(c * ringIn, s * ringIn);
-    g.lineTo(c * (ringIn + (major ? 4.2 : 2.1)), s * (ringIn + (major ? 4.2 : 2.1)));
+    g.lineTo(c * (ringIn + (major ? 4.5 : 2.3)), s * (ringIn + (major ? 4.5 : 2.3)));
   }
   g.stroke();
 
@@ -993,8 +994,8 @@ function paintStaticRing(
   const tickR0 = ringOut - depth * 0.075;
   const tickR1 = ringOut - 2.2;
   const clusterStep = (Math.PI * 2) / 160;
-  g.lineWidth = 0.85;
-  g.strokeStyle = `rgba(${ink},${light ? 0.34 : 0.32})`;
+  g.lineWidth = light ? 1.0 : 0.85;
+  g.strokeStyle = `rgba(${ink},${light ? 0.74 : 0.36})`;
   g.beginPath();
   for (let ci = 0; ci < 160; ci++) {
     const baseA = ci * clusterStep;
@@ -1017,15 +1018,18 @@ function paintStaticRing(
   const cells = Math.round((Math.PI * 2 * midR) / (depth * 0.47));
   const stepA = (Math.PI * 2) / cells;
 
+  // In light mode, boost pure black ink contrast so ring details read like crisp engraving on white paper.
+  const tone = (darkA: number) => `rgba(${ink},${Math.min(0.96, light ? darkA * 1.45 + 0.14 : darkA).toFixed(3)})`;
+
   const drawCellShape = (kind: number, across: number, along: number) => {
     // Subtle uniform cell backing so every slot sits cleanly inside an equal-sized box
-    g.fillStyle = `rgba(${ink},${light ? 0.035 : 0.028})`;
+    g.fillStyle = `rgba(${ink},${light ? 0.045 : 0.028})`;
     g.fillRect(0, 0, across, along);
 
     if (kind === 0) {
       // Text 0: Ragged-right code/manuscript block with crisp L-bracket spine
-      g.strokeStyle = `rgba(${ink},${light ? 0.34 : 0.32})`;
-      g.lineWidth = 0.85;
+      g.strokeStyle = tone(0.34);
+      g.lineWidth = light ? 0.95 : 0.85;
       g.beginPath();
       g.moveTo(0.8, along - 1);
       g.lineTo(0.8, 0.8);
@@ -1041,7 +1045,7 @@ function paintStaticRing(
         while (x < lineEnd) {
           const wSeg = Math.min(1.6 + rand() * 6.8, lineEnd - x);
           if (wSeg < 1) break;
-          g.fillStyle = `rgba(${ink},${(light ? 0.28 : 0.3) + rand() * (light ? 0.46 : 0.5)})`;
+          g.fillStyle = tone(0.3 + rand() * 0.5);
           g.fillRect(x, y, wSeg, 1.15);
           x += wSeg + 1.1 + rand() * 1.6;
         }
@@ -1050,8 +1054,8 @@ function paintStaticRing(
       // Text 1: Dense multi-column table (2-3 aligned columns with staggered lengths)
       const cols = rand() < 0.55 ? 2 : 3;
       const colW = (across - 3) / cols;
-      g.strokeStyle = `rgba(${ink},${light ? 0.34 : 0.32})`;
-      g.lineWidth = 0.8;
+      g.strokeStyle = tone(0.34);
+      g.lineWidth = light ? 0.9 : 0.8;
       g.beginPath();
       g.moveTo(1, 1);
       g.lineTo(across - 1, 1);
@@ -1064,15 +1068,15 @@ function paintStaticRing(
           const y = 2.8 + r * 2.25;
           if (y > along - 2) break;
           const bw = Math.max(1.6, (colW - 2.4) * (0.42 + rand() * 0.55));
-          g.fillStyle = `rgba(${ink},${(light ? 0.28 : 0.3) + rand() * (light ? 0.46 : 0.52)})`;
+          g.fillStyle = tone(0.3 + rand() * 0.52);
           g.fillRect(cx0, y, bw, 1.1);
         }
       }
     } else if (kind === 2) {
       // Text 2: Split-column telemetry card (narrow index key + hairline divider + value tokens)
       const splitX = across * (0.28 + rand() * 0.1);
-      g.strokeStyle = `rgba(${ink},${light ? 0.32 : 0.3})`;
-      g.lineWidth = 0.75;
+      g.strokeStyle = tone(0.32);
+      g.lineWidth = light ? 0.85 : 0.75;
       g.beginPath();
       g.moveTo(1, 1);
       g.lineTo(across - 1, 1);
@@ -1082,13 +1086,13 @@ function paintStaticRing(
       const rows = Math.max(4, Math.floor((along - 4) / 2.6));
       for (let r = 0; r < rows; r++) {
         const y = 3 + (r * (along - 5)) / rows;
-        g.fillStyle = `rgba(${ink},${(light ? 0.44 : 0.48) + rand() * 0.34})`;
+        g.fillStyle = tone(0.48 + rand() * 0.34);
         g.fillRect(2, y, Math.max(2, (splitX - 4) * (0.5 + rand() * 0.48)), 1.1);
         let x = splitX + 2.4;
         const xLim = across * (0.68 + rand() * 0.28);
         while (x < xLim) {
           const wSeg = Math.min(1.4 + rand() * 4.6, xLim - x);
-          g.fillStyle = `rgba(${ink},${(light ? 0.24 : 0.26) + rand() * 0.48})`;
+          g.fillStyle = tone(0.26 + rand() * 0.48);
           g.fillRect(x, y, wSeg, 1.05);
           x += wSeg + 1.4;
         }
@@ -1102,8 +1106,8 @@ function paintStaticRing(
       ];
       for (const sb of subBlocks) {
         if (sb.h < 4) continue;
-        g.strokeStyle = `rgba(${ink},${light ? 0.32 : 0.3})`;
-        g.lineWidth = 0.75;
+        g.strokeStyle = tone(0.32);
+        g.lineWidth = light ? 0.85 : 0.75;
         g.beginPath();
         g.moveTo(1, sb.y0);
         g.lineTo(sb.w, sb.y0);
@@ -1115,7 +1119,7 @@ function paintStaticRing(
           const rowLim = sb.w * (0.62 + rand() * 0.38);
           while (x < rowLim) {
             const wSeg = Math.min(1.4 + rand() * 5.2, rowLim - x);
-            g.fillStyle = `rgba(${ink},${(light ? 0.28 : 0.3) + rand() * 0.48})`;
+            g.fillStyle = tone(0.3 + rand() * 0.48);
             g.fillRect(x, y, wSeg, 1.1);
             x += wSeg + 1.25;
           }
@@ -1123,7 +1127,7 @@ function paintStaticRing(
       }
     } else if (kind === 4) {
       // Text 4: Full dense manuscript paragraph block with solid mini header bar
-      g.fillStyle = `rgba(${ink},${light ? 0.56 : 0.58})`;
+      g.fillStyle = tone(0.58);
       g.fillRect(1.5, 1.5, across * (0.45 + rand() * 0.35), 1.6);
       const rows = Math.max(4, Math.floor((along - 5) / 2.6));
       for (let r = 0; r < rows; r++) {
@@ -1133,7 +1137,7 @@ function paintStaticRing(
         while (x < rowLim) {
           const wSeg = Math.min(1.5 + rand() * 6.2, rowLim - x);
           if (wSeg < 1) break;
-          g.fillStyle = `rgba(${ink},${(light ? 0.3 : 0.34) + rand() * (light ? 0.46 : 0.52)})`;
+          g.fillStyle = tone(0.34 + rand() * 0.52);
           g.fillRect(x, y, wSeg, 1.2);
           x += wSeg + 1.1 + rand() * 1.5;
         }
@@ -1143,8 +1147,8 @@ function paintStaticRing(
       const sq = Math.min(across - 3, along - 3);
       const ox = (across - sq) * 0.5;
       const oy = (along - sq) * 0.5;
-      g.strokeStyle = `rgba(${ink},${light ? 0.38 : 0.36})`;
-      g.lineWidth = 0.85;
+      g.strokeStyle = tone(0.38);
+      g.lineWidth = light ? 0.95 : 0.85;
       g.strokeRect(ox + 0.5, oy + 0.5, 4.2, 4.2);
       g.strokeRect(ox + sq - 4.7, oy + 0.5, 4.2, 4.2);
       g.strokeRect(ox + 0.5, oy + sq - 4.7, 4.2, 4.2);
@@ -1154,7 +1158,7 @@ function paintStaticRing(
           if (rand() < 0.48) {
             const mw = rand() < 0.24 ? cell * 1.45 : 1.35;
             const mh = rand() < 0.22 ? cell * 1.4 : 1.35;
-            g.fillStyle = `rgba(${ink},${(light ? 0.24 : 0.26) + rand() * (light ? 0.54 : 0.6)})`;
+            g.fillStyle = tone(0.28 + rand() * 0.58);
             g.fillRect(ox + x, oy + y, Math.min(mw, sq - x), Math.min(mh, sq - y));
           }
         }
@@ -1169,13 +1173,13 @@ function paintStaticRing(
         const env = Math.exp(-Math.pow((f - peakPos) / 0.34, 2));
         const len = (across - 3) * (0.16 + 0.82 * env * (0.52 + rand() * 0.48));
         const y = 1.2 + (b * (along - 2.4)) / bars;
-        g.fillStyle = `rgba(${ink},${(light ? 0.26 : 0.28) + env * (light ? 0.5 : 0.54)})`;
+        g.fillStyle = tone(0.28 + env * 0.54);
         g.fillRect(fromRight ? across - 1.5 - len : 1.5, y, len, 1.15);
       }
     } else if (kind === 7) {
       // Visual 7: Corner-bracketed sparse data matrix
-      g.strokeStyle = `rgba(${ink},${light ? 0.36 : 0.34})`;
-      g.lineWidth = 0.8;
+      g.strokeStyle = tone(0.36);
+      g.lineWidth = light ? 0.9 : 0.8;
       g.beginPath();
       g.moveTo(1, 5.5); g.lineTo(1, 1); g.lineTo(6, 1);
       g.moveTo(across - 6, 1); g.lineTo(across - 1, 1); g.lineTo(across - 1, 5.5);
@@ -1187,7 +1191,7 @@ function paintStaticRing(
         for (let y = 2.6; y < along - 2.6; y += step) {
           if (rand() < 0.42) {
             const pw = rand() < 0.32 ? 2.2 : 1.2;
-            g.fillStyle = `rgba(${ink},${(light ? 0.24 : 0.26) + rand() * 0.56})`;
+            g.fillStyle = tone(0.26 + rand() * 0.56);
             g.fillRect(x, y, pw, 1.2);
           }
         }
@@ -1200,8 +1204,8 @@ function paintStaticRing(
         const sx = 2 + s * sw;
         const sh = along * (0.55 + rand() * 0.38);
         const sy0 = (along - sh) * 0.5;
-        g.strokeStyle = `rgba(${ink},${light ? 0.28 : 0.26})`;
-        g.lineWidth = 0.7;
+        g.strokeStyle = tone(0.28);
+        g.lineWidth = light ? 0.8 : 0.7;
         g.beginPath();
         g.moveTo(sx, sy0); g.lineTo(sx + sw - 2, sy0);
         g.moveTo(sx, sy0 + sh); g.lineTo(sx + sw - 2, sy0 + sh);
@@ -1210,15 +1214,15 @@ function paintStaticRing(
         for (let r = 0; r < rows; r++) {
           const y = sy0 + 1.4 + (r * (sh - 2.8)) / rows;
           const bw = Math.max(1.2, (sw - 2.4) * (0.35 + rand() * 0.65));
-          g.fillStyle = `rgba(${ink},${(light ? 0.28 : 0.3) + rand() * 0.5})`;
+          g.fillStyle = tone(0.3 + rand() * 0.5);
           g.fillRect(sx + (sw - 2 - bw) * 0.5, y, bw, 1.05);
         }
       }
     } else {
       // Visual 9: Layered micro-sparkline / neural activation wave strip with crisp top & bottom metric lines
-      g.fillStyle = `rgba(${ink},${light ? 0.54 : 0.56})`;
+      g.fillStyle = tone(0.56);
       g.fillRect(1.5, 1.5, across * (0.42 + rand() * 0.28), 1.3);
-      g.fillStyle = `rgba(${ink},${light ? 0.34 : 0.36})`;
+      g.fillStyle = tone(0.36);
       g.fillRect(1.5, 3.8, across * (0.26 + rand() * 0.22), 1.0);
       // Two fine oscillating telemetry traces across the middle band
       const yTop = 6.5;
@@ -1228,8 +1232,8 @@ function paintStaticRing(
       const phase1 = rand() * Math.PI * 2;
       const freq1 = 2.2 + rand() * 2.5;
       for (let wi = 0; wi < 2; wi++) {
-        g.strokeStyle = `rgba(${ink},${wi === 0 ? (light ? 0.68 : 0.72) : (light ? 0.3 : 0.32)})`;
-        g.lineWidth = wi === 0 ? 1.0 : 0.75;
+        g.strokeStyle = tone(wi === 0 ? 0.72 : 0.32);
+        g.lineWidth = wi === 0 ? (light ? 1.15 : 1.0) : (light ? 0.85 : 0.75);
         g.beginPath();
         const steps = 14;
         for (let s = 0; s <= steps; s++) {
@@ -1246,7 +1250,7 @@ function paintStaticRing(
       let bx = 1.5;
       while (bx < across - 2.5) {
         const bw = 1.4 + rand() * 3.8;
-        g.fillStyle = `rgba(${ink},${(light ? 0.28 : 0.3) + rand() * 0.42})`;
+        g.fillStyle = tone(0.3 + rand() * 0.42);
         g.fillRect(bx, along - 3, Math.min(bw, across - 2 - bx), 1.1);
         bx += bw + 1.4;
       }
@@ -1271,7 +1275,7 @@ function paintStaticRing(
       g.rotate(seamA);
       g.translate(lanes[0].r0, -2.5);
       const fullW = lanes[1].r1 - lanes[0].r0;
-      g.fillStyle = `rgba(${ink},${light ? 0.36 : 0.34})`;
+      g.fillStyle = tone(0.36);
       for (let x = 1; x < fullW - 1; x += 1.6) {
         if (rand() < 0.72) {
           const hSeg = 1 + rand() * 3.8;
