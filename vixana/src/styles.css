@@ -1065,12 +1065,12 @@ h1 { letter-spacing: -0.015em; }
 
 /* ---------- Home: the neural sphere and its instruments (adapts to smart White mode and Dark mode) ---------- */
 .nx {
-  --nx-bg: #f6f6f4; --nx-panel: #ffffff; --nx-line: #e4e4e0; --nx-line-2: #d0d0ca;
-  --nx-text: #141414; --nx-dim: #5c5c5c; --nx-faint: #8a8a8a;
-  --nx-surface: #f2f2ef; --nx-hover: #efefeb; --nx-bar-off: #e6e6e2; --nx-bar-on: #1e1e1e;
-  --nx-wave: #2a2a2a; --nx-scan: #141414; --nx-copy-bg: rgba(255, 255, 255, 0.84);
-  --nx-btn-bg: #141414; --nx-btn-text: #ffffff; --nx-btn-hover: #000000;
-  --nx-heat-1: #d4d4ce; --nx-heat-2: #767670; --nx-heat-3: #141414;
+  --nx-bg: #fafafa; --nx-panel: #ffffff; --nx-line: #d6d6d2; --nx-line-2: #181818;
+  --nx-text: #090909; --nx-dim: #3d3d3d; --nx-faint: #6e6e6e;
+  --nx-surface: #f4f4f2; --nx-hover: #ecece8; --nx-bar-off: #e2e2de; --nx-bar-on: #090909;
+  --nx-wave: #0f0f0f; --nx-scan: #090909; --nx-copy-bg: rgba(255, 255, 255, 0.88);
+  --nx-btn-bg: #090909; --nx-btn-text: #ffffff; --nx-btn-hover: #000000;
+  --nx-heat-1: #c8c8c2; --nx-heat-2: #666660; --nx-heat-3: #090909;
   min-height: 100%; background: var(--nx-bg); color: var(--nx-text); font-family: var(--mono); display: flex; flex-direction: column;
 }
 :root[data-theme="dark"] .nx {
