@@ -107,12 +107,25 @@ def tables() -> list[dict]:
     return [{**t, "p": p.get(t["did"], 0)} for t in stacking_cycle.design_tasks()]
 
 
+def _label_suffix(budget: int, cap_mb: int, part: str) -> str:
+    """Where a cell's record and run folder live. Fix 2026-12-16 (secondary-memory 03-problems-found, "D0 record-name
+    collision"): final_eval keys a record by (label, table, fold, system) only, so a pressure cell at 3-6 GiB used to
+    share its record with the 8 GiB grid cell and the other caps, and every cell after the first was skipped.
+    Pressure cells now carry their cap in the label (``_cap3072`` ...), so every registered cell has its own record."""
+    return ("" if budget == BUDGET_S else f"_b{budget}") + (f"_cap{cap_mb}" if part == "pressure" else "")
+
+
 def _spec(t: dict, line: str, plan: str, fold: int, cap_mb: int, budget: int, part: str) -> dict:
     return {"kind": "corpus", "did": t["did"], "dspec": t["dspec"], "fold": fold, "system": _system(line, plan),
             "budget": budget, "memory_mb": cap_mb, "time_limit": WALL_S, "cap_gib": cap_mb / 1024,
             "options_file": str(OPTIONS_FILE), "bundle_extra": {"memory_cap_mb": cap_mb}, "kill_record": True,
             "oom_policy": "continue", "anon_sample": True, "stratum": _band(t["n"]), "part": part,
-            "label_suffix": "" if budget == BUDGET_S else f"_b{budget}"}
+            "label_suffix": _label_suffix(budget, cap_mb, part)}
+
+
+def record_key(spec: dict) -> tuple[str, int, int, str]:
+    """The key final_eval.run_cells uses to skip a finished cell (label, table, fold, system)."""
+    return LABEL + spec.get("label_suffix", ""), spec["did"], spec["fold"], spec["system"]
 
 
 def specs() -> list[dict]:
