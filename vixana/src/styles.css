@@ -1359,3 +1359,7 @@ html.desktop .content:has(> .page.full) > .rail-reveal { top: 44px; }
 @media (max-width: 1180px) { .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nx-stats div:nth-child(n+4) { display: none; } }
 @media (max-width: 760px) { .nx-grid { grid-template-columns: 1fr; } .nx-stats { display: none; } .ai-cap-tag { display: none; } .ai-history { position: absolute; inset: 0 auto 0 0; z-index: 20; box-shadow: var(--shadow); } }
 @media (prefers-reduced-motion: reduce) { .nx-scan span, .nx-field rect, .nx-wave path { animation: none; } }
+
+/* ---------- skill packs ---------- */
+.pack-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pack-row:last-child { border-bottom: 0; }

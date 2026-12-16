@@ -95,7 +95,8 @@ def test_the_code_context_has_its_own_tools_and_risks():
     names = {t.name: t.risk for t in tools_for("code")}
     assert names["read_file"] == "read" and names["edit_file"] == "edit"
     assert names["run_command"] == "run" and names["delete_file"] == "run"  # these wait for Approve in Ask mode
-    assert not {t.name for t in tools_for("notebook")} & set(names)
+    common = {t.name for t in tools_for("code") if t.context == "common"}  # the Vixana Agent's tools are in every chat
+    assert not ({t.name for t in tools_for("notebook")} & set(names)) - common
     assert "run_command" in TOOLS
 
 

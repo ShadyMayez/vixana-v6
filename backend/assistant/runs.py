@@ -39,6 +39,8 @@ ASK = {
     "predict_with_model": lambda a: f"Run predictions with model {a.get('model_id')}",
     "test_run": lambda a: "Test-run the automation (it reads and writes files and calls URLs as set up)",
     "run_command": lambda a: f"Run in the project: {str(a.get('command', ''))[:300]}",
+    "add_dataset_from_url": lambda a: f"Download data into your library from {a.get('url')}" + (f" ({a['why']})" if a.get("why") else ""),
+    "start_experiment": lambda a: f"Start an experiment on {a.get('dataset')} to predict {a.get('target')}, up to {a.get('minutes') or 5} min",
     "delete_file": lambda a: f"Delete {a.get('path')}",
     "set_active": lambda a: "Switch the automation on" if a.get("on") else "Switch the automation off",
     "deploy_repository": lambda a: f"Deploy {a.get('repo')} ({a.get('branch') or 'main'}) via Coolify",
@@ -50,6 +52,7 @@ class ChatRun:
     def __init__(self, ctx: ToolContext, thread: "Thread", agent: str, model: str, mode: str) -> None:
         self.id = uuid.uuid4().hex[:12]
         self.ctx, self.thread, self.agent, self.model, self.mode = ctx, thread, agent, model, mode
+        ctx.run = self
         self.token = secrets.token_urlsafe(32)  # for Vixana's MCP server, valid for this run only
         self.events: list[dict[str, Any]] = []
         self.changed = asyncio.Event()
@@ -81,12 +84,14 @@ class ChatRun:
         return self.events[after:]
 
     # ---------------------------------------------------------------- tools and approvals
-    async def use_tool(self, name: str, args: Any, call_id: str | None = None) -> tuple[bool, str]:
+    async def use_tool(self, name: str, args: Any, call_id: str | None = None, role: str = "") -> tuple[bool, str]:
         """Run one Vixana tool for the agent: show it, ask when needed, run it, show the result."""
         call_id = call_id or uuid.uuid4().hex[:10]
         tool = TOOLS.get(name)
         safe_args = args if isinstance(args, dict) else {}
         title = tool.title(safe_args) if tool else name
+        if role:  # a role agent's step: say whose
+            title = f"[{role}] {title}"
         base = {"type": "tool", "id": call_id, "name": name, "title": title or name,
                 "input": safe_args, "risk": tool.risk if tool else "read"}
         question = ASK[name](safe_args) if name in ASK else base["title"]

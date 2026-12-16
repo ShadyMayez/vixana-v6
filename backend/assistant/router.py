@@ -25,6 +25,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from . import providers
+from .agent_core import discover_skills
 from .prompts import PROMPTS
 from .runs import ChatRun, Thread
 from .tools import ToolContext, tools_for
@@ -143,7 +144,6 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
             {"id": "github", "label": "GitHub", "ready": bool(deploy_info.get("github")), "detail": deploy_info.get("github") or "Connect in Deploy"},
             {"id": "deploy", "label": "Coolify Deploy", "ready": bool(deploy_info.get("connected")), "detail": deploy_info.get("url") or "Not connected"},
         ]
-        skills: list[dict[str, str]] = []
         plugins: list[dict[str, str]] = []
         roots: list[Path] = []
         if folder:
@@ -151,30 +151,13 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
                 roots.append(workspace_folder(folder))
             except HTTPException:
                 pass
-        # Also discover skills/plugins in the current repo if not already covered
+        # also discover plugins in the app's own repo
         repo_root = Path(__file__).resolve().parents[2]
         if repo_root not in roots:
             roots.append(repo_root)
-        seen_skills: set[str] = set()
+        skills = discover_skills(roots[0] if folder and roots else None)
         seen_plugins: set[str] = set()
         for root in roots:
-            for base in (root / ".agents" / "skills", root / ".claude" / "skills"):
-                if not base.is_dir():
-                    continue
-                for skill_md in sorted(base.glob("*/SKILL.md"))[:30]:
-                    name = skill_md.parent.name
-                    if name in seen_skills:
-                        continue
-                    seen_skills.add(name)
-                    desc = ""
-                    try:
-                        text = skill_md.read_text(encoding="utf-8", errors="replace")[:1200]
-                        m = re.search(r"^description:\s*(.+)$", text, re.MULTILINE)
-                        if m:
-                            desc = m.group(1).strip().strip("\"'")[:140]
-                    except OSError:
-                        pass
-                    skills.append({"name": name, "description": desc, "path": str(skill_md)})
             mcp_file = root / ".mcp.json"
             if mcp_file.is_file():
                 try:
@@ -190,6 +173,46 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
                 except Exception:  # noqa: BLE001
                     pass
         return {"connectors": connectors, "skills": skills, "plugins": plugins}
+
+    # ---- skill packs (installed on the user's click, from GitHub, into Vixana's skills folder)
+    from backend.auth.config import vixana_home as _home
+
+    from .skill_packs import PackError, SkillPacks
+
+    packs = SkillPacks(_home())
+
+    def _local(request: Request) -> None:
+        host = request.client.host if request.client else ""
+        if host not in ("127.0.0.1", "::1", "localhost", "testclient"):
+            raise HTTPException(status_code=403, detail="Skill packs are installed only from this computer")
+
+    @router.get("/skill-packs", dependencies=gated)
+    def skill_packs() -> dict[str, Any]:
+        return {"packs": packs.status(), "folder": str(packs.root)}
+
+    @router.post("/skill-packs/{pack_id}/install", dependencies=gated)
+    def install_pack(pack_id: str, request: Request, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        _local(request)
+        try:
+            return packs.install(pack_id, str((payload or {}).get("url") or ""))
+        except PackError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @router.post("/skill-packs/{pack_id}/update", dependencies=gated)
+    def update_pack(pack_id: str, request: Request) -> dict[str, Any]:
+        _local(request)
+        try:
+            return packs.update(pack_id)
+        except PackError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @router.delete("/skill-packs/{pack_id}", dependencies=gated)
+    def remove_pack(pack_id: str, request: Request) -> dict[str, Any]:
+        _local(request)
+        try:
+            return {"removed": packs.remove(pack_id)}
+        except PackError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.put("/automation-agent", dependencies=gated)
     def set_automation_agent(payload: dict[str, Any]) -> dict[str, Any]:
@@ -348,6 +371,8 @@ def build_assistant_router(studio_home: Path, outputs_dir: Path, kernel_pool: An
             by_token.pop(old.token, None)
         # the address Vixana's MCP server calls back: this API's own root, however it is mounted (/api in the app)
         base_url = str(request.url).split("/studio/assistant/")[0]
+        ctx.api_base = base_url  # for tools that start work through this backend's own API (start_experiment)
+        ctx.api_headers = {k: v for k in ("authorization", "cookie") if (v := request.headers.get(k))}
         run.task = asyncio.create_task(_drive(run, agent, text, base_url))
         return {"run_id": run.id, "thread_id": thread.id}
 

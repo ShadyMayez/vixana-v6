@@ -122,7 +122,31 @@ Automations run on **n8n**, the workflow tool, built into Vixana as one app
   - In automations: the Vixana Model and Vixana Data nodes.
 - **Notebooks:** **Upload notebook** takes an `.ipynb` from Kaggle, Colab, GitHub or your computer.
 
-## 6.5.0 (not released yet)
+## 6.6.0 (2026-12-16)
+
+The installers of 6.5.0 were built before the last Studio changes, so 6.6.0 carries them too.
+
+- **Home is a live picture of the workspace:** a neural sphere with light running along its paths, and instrument panels
+  for runs, notebooks, scores, data, engines and automations. Drop a table on it to start an experiment.
+- **One AI workspace** (the **AI** page) with the full Studio behind it: experiments, data, models, notebooks, automations,
+  code and Deploy.
+- **The desktop app:** one window only (a second launch brings the first to the front), Quit from the tray really quits,
+  and the Live signal and wave monitor follow what is training.
+- **The Vixana Agent.** The same agent works in AI, Code, notebooks and automations, whichever program does the thinking
+  (Claude Code, Codex, Antigravity, OpenCode, a local Ollama, or an API key):
+  - it knows Vixana (a bundled guide) and can open a page for you;
+  - it remembers: notes kept as Markdown files that open as an Obsidian vault (one folder, changeable);
+  - it reads skills from your agent folders and from **skill packs** you install in Settings, AI agents (Superpowers, ECC,
+    Matt Pocock's, Karpathy's, Graphify, Impeccable, or any GitHub address); a pack is downloaded only when you press Install;
+  - it keeps a task board for multi-step goals.
+- **Building a project with role agents** (needs an API provider or Ollama; agent programs use their own sub-agents):
+  a data scout finds public data on the Hugging Face Hub and adds it to your library, a trainer starts experiments and
+  improves the notebook, a builder writes the app in your project folder, a wiring agent connects the model to it, and a
+  reviewer checks everything. Every download, experiment, command and deployment waits for your Approve.
+- Release tooling: `scripts/release_version.py` keeps the version the same in every file
+  ([how to release](RELEASING.md)).
+
+## 6.5.0 (2026-12-14)
 
 6.2.0, 6.3.0 and 6.4.0 were prepared but never tagged, so 6.5.0 carries their changes too.
 

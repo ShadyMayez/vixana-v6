@@ -52,9 +52,19 @@ async def run_api(run: ChatRun, provider: str, text: str) -> None:
 
 
 # ------------------------------------------------------------------------------------------------ Anthropic
-def _anthropic_tools(kind: str) -> list[dict[str, Any]]:
+def _tools_of(run: ChatRun) -> list:
+    """The tools of this chat; a role agent has only those of its role."""
+    allowed = getattr(run, "allowed", None)
+    return [t for t in tools_for(run.ctx.kind) if allowed is None or t.name in allowed]
+
+
+def _system_of(run: ChatRun) -> str:
+    return getattr(run, "system_prompt", None) or PROMPTS[run.ctx.kind]
+
+
+def _anthropic_tools(run: ChatRun) -> list[dict[str, Any]]:
     return [{"name": t.name, "description": t.description, "input_schema": t.schema, "eager_input_streaming": True}
-            for t in tools_for(kind)]
+            for t in _tools_of(run)]
 
 
 async def _anthropic(run: ChatRun, cfg: dict, model: str, history: list, content: str) -> None:
@@ -63,8 +73,8 @@ async def _anthropic(run: ChatRun, cfg: dict, model: str, history: list, content
     client = anthropic.AsyncAnthropic(api_key=api_key("anthropic") or None,
                                       base_url=cfg["base_url"] if cfg["base_url"] != "https://api.anthropic.com" else None)
     history.append({"role": "user", "content": content})
-    system = [{"type": "text", "text": PROMPTS[run.ctx.kind], "cache_control": {"type": "ephemeral"}}]
-    tools = _anthropic_tools(run.ctx.kind)
+    system = [{"type": "text", "text": _system_of(run), "cache_control": {"type": "ephemeral"}}]
+    tools = _anthropic_tools(run)
     extra: dict[str, Any] = {}
     if THINKING_MODELS.search(model):
         extra["thinking"] = {"type": "adaptive", "display": "summarized"}
@@ -115,9 +125,9 @@ async def _anthropic(run: ChatRun, cfg: dict, model: str, history: list, content
 
 
 # ------------------------------------------------------------------------------------------------ OpenAI-compatible
-def _openai_tools(kind: str) -> list[dict[str, Any]]:
+def _openai_tools(run: ChatRun) -> list[dict[str, Any]]:
     return [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.schema}}
-            for t in tools_for(kind)]
+            for t in _tools_of(run)]
 
 
 async def _sse(response: Any):
@@ -162,7 +172,7 @@ async def _openai(run: ChatRun, cfg: dict, model: str, history: list, content: s
     import httpx
 
     if not history:
-        history.append({"role": "system", "content": PROMPTS[run.ctx.kind]})
+        history.append({"role": "system", "content": _system_of(run)})
     history.append({"role": "user", "content": content})
     key = api_key(cfg["id"])
     headers = {"Content-Type": "application/json"}
@@ -171,7 +181,7 @@ async def _openai(run: ChatRun, cfg: dict, model: str, history: list, content: s
     if cfg["id"] == "openrouter":
         headers.update({"HTTP-Referer": "https://github.com/ShadyMayez/vixana-website", "X-Title": "Vixana"})
     url = cfg["base_url"].rstrip("/") + "/chat/completions"
-    tools = _openai_tools(run.ctx.kind)
+    tools = _openai_tools(run)
     run.emit({"type": "info", "text": f"{cfg['label']} · {model}"})
     async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=20)) as client:
         for _ in range(MAX_ROUNDS):

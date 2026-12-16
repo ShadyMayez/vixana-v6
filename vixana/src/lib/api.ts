@@ -437,8 +437,10 @@ export type AssistantEvent =
   | { seq: number; type: "approval"; id: string; name: string; title: string; input: Record<string, unknown> }
   | { seq: number; type: "decision"; id: string; decision: string }
   | { seq: number; type: "info" | "error"; text: string }
+  | { seq: number; type: "navigate"; to: string }
   | { seq: number; type: "done"; status: "ok" | "error" | "cancelled" };
 
+export type SkillPack = { id: string; label: string; repo: string; note: string; installed: boolean; skills: number; job: { status: "running" | "ok" | "error"; lines: string[] } | null };
 export type StoredWorkflow = { id: string; name: string; active: boolean; created: string; updated: string; nodes: number };
 export type Project = { path: string; name: string; added: number; opened?: number; exists: boolean; git: boolean; branch: string; remote: string };
 export type CloneJob = { status: "running" | "ok" | "error"; url: string; path: string; lines: string[] };
@@ -502,6 +504,10 @@ export const api = {
   saveCredential: (name: string, type: string, data: Record<string, string>) =>
     request<{ saved: string }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, json("PUT", { type, data })),
   deleteCredential: (name: string) => request<{ deleted: boolean }>(`${AUTO}/credentials/item/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  skillPacks: () => request<{ packs: SkillPack[]; folder: string }>(`${ASSIST}/skill-packs`),
+  installSkillPack: (id: string, url = "") => request<unknown>(`${ASSIST}/skill-packs/${encodeURIComponent(id)}/install`, json("POST", { url })),
+  updateSkillPack: (id: string) => request<unknown>(`${ASSIST}/skill-packs/${encodeURIComponent(id)}/update`, { method: "POST" }),
+  removeSkillPack: (id: string) => request<{ removed: boolean }>(`${ASSIST}/skill-packs/${encodeURIComponent(id)}`, { method: "DELETE" }),
   assistantAgents: () => request<{ agents: AssistantAgent[]; providers: AssistantProvider[]; automation_agent?: string; automation_model?: string }>(`${ASSIST}/agents`),
   assistantCapabilities: (folder = "") =>
     request<{

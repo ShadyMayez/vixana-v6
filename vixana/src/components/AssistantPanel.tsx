@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowUp, Ban, Bot, Check, ChevronDown, CircleAlert, History, LoaderCircle, Plus, Settings2, Sparkles, Square, X } from "lucide-react";
 import {
   api, streamAssistant, type AssistantAgent, type AssistantEvent, type AssistantMessage, type AssistantProvider,
@@ -174,6 +174,7 @@ export function AssistantPanel({
   onBusy?: (busy: boolean) => void;
   onClose?: () => void;
 }) {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState<AssistantAgent[]>([]);
   const [providers, setProviders] = useState<AssistantProvider[]>([]);
   const [agent, setAgent] = useState(() => read("vixana.assistant.agent", ""));
@@ -233,6 +234,7 @@ export function AssistantPanel({
             seq.current = e.seq + 1;
             setItems((cur) => applyEvent(cur, e));
             if (e.type === "tool" && e.changed) onChanged?.(e.name);
+            if (e.type === "navigate") navigate(e.to);
             if (e.type === "done") finished = true;
           }, controller.signal);
         } catch (exc) {
@@ -250,7 +252,7 @@ export function AssistantPanel({
         api.assistantThreads(kind, target).then((r) => setThreads(r.threads)).catch(() => undefined);
       }
     }
-  }, [kind, target, onChanged]);
+  }, [kind, target, onChanged, navigate]);
 
   const openThread = useCallback(async (id: string | null) => {
     abort.current?.abort();

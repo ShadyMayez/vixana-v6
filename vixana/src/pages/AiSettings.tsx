@@ -3,6 +3,7 @@ import { Check, CircleAlert, ExternalLink } from "lucide-react";
 import { api, type AssistantAgent, type AssistantProvider } from "../lib/api";
 import { PageHead } from "../components/Shell";
 import { AgentRow } from "../components/AgentRow";
+import { SkillPacks } from "../components/SkillPacks";
 
 function ProviderRow({ p, onSaved }: { p: AssistantProvider; onSaved: (p: AssistantProvider) => void }) {
   const [key, setKey] = useState("");
@@ -112,6 +113,7 @@ export function AiSettings() {
         <p className="muted" style={{ marginTop: 0 }}>Vixana runs the agent itself and calls the model with your key. Choose the model per chat in the assistant.</p>
         {providers.map((p) => <ProviderRow key={p.id} p={p} onSaved={(saved) => setProviders((ps) => ps.map((x) => (x.id === saved.id ? saved : x)))} />)}
       </section>
+      <SkillPacks />
     </>
   );
 }

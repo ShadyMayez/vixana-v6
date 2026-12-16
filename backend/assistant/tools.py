@@ -17,49 +17,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
-READ, EDIT, RUN = "read", "edit", "run"
-MAX_RESULT_CHARS = 24000
-
-
-class ToolError(Exception):
-    """A tool could not do what was asked; the message goes back to the model."""
-
-
-@dataclass
-class Tool:
-    name: str
-    description: str
-    schema: dict[str, Any]
-    context: str  # "notebook" | "automation"
-    risk: str
-    run: Callable[["ToolContext", dict[str, Any]], Awaitable[Any]]
-    title: Callable[[dict[str, Any]], str] = field(default=lambda a: "")
-
-
-@dataclass
-class ToolContext:
-    """What a tool call may touch: one notebook or one automation of one user."""
-
-    kind: str
-    user: str
-    target: str  # notebook path (notebooks/… or jobs/…) or automation id
-    notebook: Any = None  # NotebookWorkspace
-    automations: Any = None  # backend.automations.service.Automations (its files folder is the agent's folder)
-    outputs_dir: Any = None
-    n8n: Any = None  # backend.n8n.client.N8nClient: automations are n8n workflows
-    library: Any = None  # backend.library.store.Library: the user's datasets and models
-    workspace: Any = None  # pathlib.Path: the project folder of a ``code`` or ``studio`` chat
-    notebook_files: Any = None  # backend.notebooks.NotebookFiles (for ``studio`` cross-notebook access)
-    kernel_pool: Any = None  # backend.notebooks.KernelPool
-    deploy: Any = None  # backend.deploy.coolify.Deploy
-    automl_runs: Any = None  # dict[str, dict]: active/in-memory AutoML runs
-
-
-def obj(props: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
-    return {"type": "object", "properties": props, "required": required or [], "additionalProperties": False}
-
-
-S = {"type": "string"}
+from .tool_types import EDIT, MAX_RESULT_CHARS, READ, RUN, S, Tool, ToolContext, ToolError, obj  # noqa: F401
 
 
 # ------------------------------------------------------------------------------------------------ notebook
@@ -235,13 +193,21 @@ TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + N8N_TOOLS}
 from .studio_ops import STUDIO_TOOLS  # noqa: E402
 from .workspace_ops import WORKSPACE_TOOLS  # noqa: E402
 
-TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS})
+from .agent_core import COMMON_TOOLS  # noqa: E402
+from .roles import DELEGATE_TOOLS  # noqa: E402
+from .scout_ops import SCOUT_TOOLS  # noqa: E402
+
+TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS + COMMON_TOOLS + SCOUT_TOOLS + DELEGATE_TOOLS})
+
+
+def contexts_for(kind: str) -> tuple[str, ...]:
+    """The tool contexts a chat of this kind may use: its own, and the Vixana Agent's tools, which every chat has."""
+    return ("studio", "automation", "code", "common") if kind == "studio" else (kind, "common")
 
 
 def tools_for(kind: str) -> list[Tool]:
-    if kind == "studio":
-        return [t for t in TOOLS.values() if t.context in ("studio", "automation", "code")]
-    return [t for t in TOOLS.values() if t.context == kind]
+    allowed = contexts_for(kind)
+    return [t for t in TOOLS.values() if t.context in allowed]
 
 
 def check_input(tool: Tool, args: Any) -> dict[str, Any]:
@@ -276,8 +242,7 @@ async def call_tool(ctx: ToolContext, name: str, args: Any) -> str:
     from .notebook_ops import NotebookOpError
 
     tool = TOOLS.get(name)
-    allowed = ("studio", "automation", "code") if ctx.kind == "studio" else (ctx.kind,)
-    if tool is None or tool.context not in allowed:
+    if tool is None or tool.context not in contexts_for(ctx.kind):
         raise ToolError(f"no tool {name!r} here")
     args = check_input(tool, args or {})
     try:

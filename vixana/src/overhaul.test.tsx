@@ -272,3 +272,20 @@ describe("Home: the neural sphere and its instruments", () => {
     expect(screen.getByRole("img", { name: /Scores of 2 experiments/ })).toBeInTheDocument();
   });
 });
+
+describe("skill packs", () => {
+  it("lists the packs and installs one on the click", async () => {
+    const fetchMock = stubServer([...signedIn, desktopOn,
+      ["/studio/assistant/agents", 200, { agents: [], providers: [] }],
+      ["/studio/assistant/skill-packs", 200, { folder: "/h/skills", packs: [
+        { id: "superpowers", label: "Superpowers", repo: "https://github.com/obra/superpowers", note: "Planning skills.", installed: false, skills: 0, job: null },
+        { id: "graphify", label: "Graphify", repo: "https://github.com/safishamsi/graphify", note: "Knowledge graph.", installed: true, skills: 3, job: null }] }],
+      ["POST /studio/assistant/skill-packs/superpowers/install", 200, { status: "running", lines: [] }]]);
+    renderAt("/settings/ai");
+    expect(await screen.findByText("Superpowers")).toBeInTheDocument();
+    expect(screen.getByText(/3 skills found/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Update/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Install/ }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith("/skill-packs/superpowers/install") && (i as RequestInit)?.method === "POST")).toBe(true));
+  });
+});

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUp, Ban, BookOpen, Bot, Check, ChevronDown, ChevronRight, CircleAlert, Code2, Compass, Database,
   FileText, FlaskConical, FolderOpen, History, LoaderCircle, NotebookPen, Paperclip, Plug, Plus, Rocket,
@@ -145,6 +145,7 @@ function Thinking({ text }: { text: string }) {
 }
 
 export function Ai() {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState<AssistantAgent[]>([]);
   const [providers, setProviders] = useState<AssistantProvider[]>([]);
   const [agent, setAgent] = useState(() => read("vixana.assistant.agent", ""));
@@ -264,6 +265,7 @@ export function Ai() {
           await streamAssistant(run, seq.current, (e) => {
             seq.current = e.seq + 1;
             setItems((cur) => applyEvent(cur, e));
+            if (e.type === "navigate") navigate(e.to);
             if (e.type === "done") finished = true;
           }, controller.signal);
         } catch (exc) {
@@ -281,7 +283,7 @@ export function Ai() {
         api.assistantThreads("studio", target).then((r) => setThreads(r.threads)).catch(() => undefined);
       }
     }
-  }, [target]);
+  }, [target, navigate]);
 
   const openThread = useCallback(async (id: string | null) => {
     abort.current?.abort();
