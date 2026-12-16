@@ -4,7 +4,7 @@
 #   3. the backend answers (/healthz, /api/auth/config) and serves the Studio;
 #   4. a screenshot of the app window is saved;
 #   5. the CPU engine trains, predicts and evaluates a small table with the installed Python (the CLI);
-#   6. closing the app stops the backend;
+#   6. closing the app stops the backend (background mode off; it is on by default and keeps the tray and backend);
 #   7. the uninstaller removes the program and keeps the user's data;
 #   8. the MSI installs and uninstalls silently.
 # Writes smoke/report.md, smoke/app.png and copies of the logs. Used by the desktop workflow (smoke-windows job).
@@ -117,7 +117,11 @@ Step "CPU engine with the installed Python: fit, predict, evaluate" {
 } | Out-Null
 
 if ($script:proc -and -not $script:proc.HasExited) {
-    Step "closing the app stops the backend" {
+    # Since 6.6.0 closing the window keeps the tray icon and the backend running by default (background mode, for
+    # notebooks, automations and AI runs; Quit in the tray ends everything). Here background mode is switched off,
+    # as a user can do in desktop.json, so that closing the window must stop the app and its backend.
+    Step "closing the app with background mode off stops the backend" {
+        '{"keep_running": false}' | Set-Content -Path (Join-Path $home_ "desktop.json") -Encoding ascii
         $backend = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*backend.serve*" }
         $script:proc.CloseMainWindow() | Out-Null
         if (-not $script:proc.WaitForExit(20000)) { Stop-Process -Id $script:proc.Id -Force; Note "  (window close did not exit the app in 20 s; stopped it)" }
