@@ -28,7 +28,8 @@ ORDER_SEED = 20261105
 GATE_GIB = 9.0
 MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer B4)
 GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw", "vixana_stack_g2",
-               "vixana_next_g"}  # compressed cycle (added 2026-11-10, after the final evaluation)
+               "vixana_next_g",  # compressed cycle (added 2026-11-10, after the final evaluation)
+               "vixana_g1_2@tb", "vixana_g1_2@tb_icl", "kumo_only", "kumo_only@full", "autogluon163gpu@cap12", "vixana_g1_2@tb_cap12"}  # v2_fair_v1 (2026-12-03)
 SYSTEMS = ["vixana_g1_2@final", "vixana_core_v5_7_1", "autogluon163", "autogluon163@raw", "autogluon163gpu",
            "autogluon163gpu@raw"]
 # Amendment 6: binding metric and resolved positive class of the 14 reserve tasks.
