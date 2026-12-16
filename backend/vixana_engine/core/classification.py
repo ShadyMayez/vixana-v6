@@ -29,7 +29,7 @@ from ..config import Candidate, ClassificationConfig, CoreResult
 from ..encoding import HGB_MAX_LEVELS, _frame, _plumb, prepare, target_encode
 from ..ensemble import _apply_temperature, _caruana, _temperature
 from ..lanes.gpu import GpuLane, lane_seconds
-from .. import levers
+from .. import enhance, levers
 from ..metrics import _Metric
 from ..models.estimators import _fit3, _pred3, build_estimator
 from ..models.icl import ICL_HARD_FACTOR, ICL_KV_CLASSES, ICL_MAX_CELLS, ICL_SECONDS, _icl_predict
@@ -131,6 +131,11 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
     if config.rsfc_members and X.shape[1] >= 2:  # A2b: RSFC feature member
         extras.append({"name": "lightgbm~rsfc", "family": "lightgbm", "params": {}})
         rsfc_names.add("lightgbm~rsfc")
+    enh_items = enhance.member_items(config, n, X.shape[1], notes)  # V6.0 enhancements; all off: []
+    extras += enh_items
+    views = {i["name"]: i["view"] for i in enh_items if "view" in i}
+    view_notes: dict[str, str] = {}
+    dl = enhance.data_layer(config, k, regression, seed, threads)  # V6.0 data layer; all off: None
     for item in extras:
         specs[item["name"]] = (item["family"], dict(item["params"]), item.get("surrogate", config.surrogate_loss))
     fam = {name: _plumb(f) for name, (f, _, _) in specs.items()}
@@ -155,6 +160,12 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             return Xr, parts
         Xr = X if rows is None else X.iloc[rows]
         parts = [X.iloc[o] if isinstance(o, np.ndarray) else o for o in others]
+        if dl is not None:  # V6.0 data layer: decisions fitted on these rows only
+            Xr, parts = dl(rows, y_fit if rows is None else y_fit[rows], Xr, parts)
+        if name in views:  # V6.0 view members: features fitted on these rows only
+            Xa, pa, view_notes[name] = enhance.apply_view(views[name], Xr, y_fit if rows is None else y_fit[rows],
+                                                          parts, k, regression, seed)
+            return Xa, pa
         if name in prep_names:  # A2: features fitted on these rows only
             return levers.augment(Xr, y_fit if rows is None else y_fit[rows], parts, k, regression, seed)
         if name in rsfc_names:  # A2b: RSFC features fitted on these rows only
@@ -312,6 +323,9 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         if len(tr0) > SCREEN_MAX_ROWS:
             tr0 = np.sort(np.random.default_rng(seed).choice(tr0, SCREEN_MAX_ROWS, replace=False))
         screen_end = phase_start + (deadline - phase_start) * config.screen_fraction if budget else math.inf
+        sf_on, sf_end = config.sample_first and n > config.sample_first_rows, screen_end  # V6.0 lever 4
+        if sf_on and budget:  # stage 1 gets the first half of the screen window, stage 2 the rest
+            screen_end = phase_start + 0.5 * (sf_end - phase_start)
         screened: dict[str, float] = {}
         for j, name in enumerate(pool):
             now = time.perf_counter()
@@ -326,6 +340,17 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             except Exception as exc:
                 notes.append(f"screen {name}: {type(exc).__name__}"[:120])
         ranked = sorted(screened, key=lambda nm: (-screened[nm] if metric.higher else screened[nm], nm))
+        if sf_on and screened:  # V6.0 lever 4: FLAML-style second stage on a larger sample of fold 0
+            rows2 = enhance.sample_first_rows(tr0, folds[0][0], seed)
+
+            def fit_score(nm: str, stop: float) -> float:
+                est = make(nm, seed, len(rows2), None)
+                X_tr, (X_va,) = prep(nm, rows2, [va0])
+                _fit3(fam[nm], est, X_tr, y_fit[rows2], seed, True, stop)
+                return metric(y[va0], inv(_pred3(fam[nm], est, X_va, regression, k)))
+
+            ranked, sf_note = enhance.sample_first(screened, metric.higher, fit_score, sf_end, time.perf_counter)
+            notes.append(sf_note)
         ranked = choose_p2(config, ranked, screened, {}, config.policy_mode)  # V6 P2 (off: unchanged)
         rc.set(screen_scores=dict(screened))
         rc.phase("priority_net")
@@ -382,7 +407,7 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         cost = base_cost.get({"xgboost": "lightgbm"}.get(fam[item["name"]], fam[item["name"]]))
         done = [c for c in cands if c.status == "COMPLETED"]
         stop = min(cv_deadline, deadline - _reserve(done, 1.25 if config.refit and not (config.bag_only and use_cv) else 0.0))
-        if fam[item["name"]] == "mlp":  # no cost estimate: needs a fixed share of the budget left
+        if fam[item["name"]] in enhance.NN_FAMILIES:  # no cost estimate: needs a fixed share of the budget left
             cost = 0.0 if budget is None or stop - time.perf_counter() >= NEURAL_MIN_SHARE * budget else None
         if cost is None or time.perf_counter() + 1.5 * cost * len(folds) > stop:
             cand.failure = "TIME_BUDGET_PROJECTION"
@@ -423,6 +448,9 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
             rc.event("alone_fallback")
 
     notes += [f"{nm} {nt}" for nm, nt in rsfc_notes.items()]  # A2b
+    notes += [f"{nm} {nt}" for nm, nt in view_notes.items()]  # V6.0 view members (off: none)
+    if dl is not None:  # V6.0 data layer: the last fit's decisions
+        notes += dl.notes[-1:]
     # S: second level on out-of-fold predictions of the best first-level candidates (same folds). Test
     # inputs are the first-level bagged test predictions, frozen here.
     rc.phase("l2")
@@ -459,6 +487,7 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         notes.append("l2 inputs: " + ", ".join(c.learner for c in level1))
         l2_stop = t0 + config.l2_end * budget if budget else math.inf
         stackers = L2_STACKERS + ((levers.L2_LGBREG,) if config.l2_regularised else ())  # S3
+        stackers = stackers + enhance.l2_stackers(config, n)  # V6.0: TabM / CatBoost stackers (off: ())
         for j, (name, family, params, with_x) in enumerate(stackers):
             if family == "mlp" and (not config.neural or n > NEURAL_MAX_ROWS):
                 continue
@@ -590,6 +619,10 @@ def run_classification(*, config: ClassificationConfig, task_type: str, metric_i
         weights, ens = {alone.learner: 1.0}, alone.score
     elif len(done) > 1 and config.xfit_select_rows and n < config.xfit_select_rows:  # P4
         weights, ens, xnote = levers.xfit_select(oos, y[sel], metric, config.ensemble_rounds, regression, seed)
+        notes.append(xnote)
+    elif len(done) > 1 and config.best_of_family and n <= config.bof_max_rows:  # V6.0 lever 5 (H2O best of family)
+        weights, ens, xnote = enhance.best_of_family(oos, y[sel], metric, config.ensemble_rounds,
+                                                     {c.learner: specs[c.learner][0] for c in done}, regression, seed)
         notes.append(xnote)
     elif len(done) > 1 and config.l3_select:  # S4
         weights, ens, xnote = levers.l3_select(oos, y[sel], metric, config.ensemble_rounds,

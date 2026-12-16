@@ -27,6 +27,7 @@ from .neural import _TorchMLP
 
 LEARNERS = ("catboost", "lightgbm", "hist_gradient_boosting", "linear", "extra_trees")
 CHUNK = 50
+NEW_NN_FAMILIES = ("tabm", "realmlp")  # V6.0 enhancement members (pytabkit_members.py)
 
 
 @dataclass(frozen=True)
@@ -219,6 +220,9 @@ def _fit_capped(learner: str, est: Any, X: Any, y: np.ndarray, seed: int, early:
 def build_estimator(family: str, params: Mapping[str, Any], task_type: str, metric_id: str, k: int, seed: int,
                     threads: int, n_rows: int, iterations: int | None, surrogate: bool) -> Any:
     regression = task_type == "REGRESSION"
+    if family in NEW_NN_FAMILIES:  # V6.0 enhancement (pytabkit_members.py); off by default
+        from .pytabkit_members import build_member
+        return build_member(family, params, task_type, metric_id, k, seed, threads, n_rows, iterations)
     if family == "xgboost":
         import xgboost as xgb
         if regression:
@@ -292,13 +296,13 @@ def _fit3(family: str, est: Any, X: Any, y: np.ndarray, seed: int, early: bool, 
             return int(est.best_iteration) + 1
         est.fit(X, labels, verbose=False)
         return None
-    if family == "mlp":
+    if family == "mlp" or family in NEW_NN_FAMILIES:
         return est.fit(X, y, stop_at, early)
     return _fit_capped(family, est, X, y, seed, early, stop_at)
 
 
 def _pred3(family: str, est: Any, X: Any, regression: bool, k: int) -> np.ndarray:
-    if family in ("xgboost", "mlp"):
+    if family in ("xgboost", "mlp") or family in NEW_NN_FAMILIES:
         if family == "xgboost":
             X = _xgb_frame(X)
         if regression:
