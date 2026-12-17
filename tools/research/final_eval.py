@@ -30,6 +30,14 @@ MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer
 GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw", "vixana_stack_g2",
                "vixana_next_g",  # compressed cycle (added 2026-11-10, after the final evaluation)
                "vixana_g1_2@tb", "vixana_g1_2@tb_icl", "kumo_only", "kumo_only@full", "autogluon163gpu@cap12", "vixana_g1_2@tb_cap12"}  # v2_fair_v1 (2026-12-03)
+V6_GPU = {"v6_0_gpu_on", "v6_0_gpu_off", "v6_0_gpu_prior"}  # V6.0 (vixana_core_v6_0_spec.md §6)
+
+
+def _is_gpu(system: str) -> bool:
+    """GPU cells: the named systems, plus every V6 G arm with any plan suffix ("v6_0_gpu_off@laneoff")."""
+    return system in GPU_SYSTEMS or system.split("@")[0] in V6_GPU
+
+
 SYSTEMS = ["vixana_g1_2@final", "vixana_core_v5_7_1", "autogluon163", "autogluon163@raw", "autogluon163gpu",
            "autogluon163gpu@raw"]
 # Amendment 6: binding metric and resolved positive class of the 14 reserve tasks.
@@ -287,7 +295,7 @@ def _scope_procs(scope: str) -> int:
 
 def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, time_limit: int,
                       cpu_offset: int, spec_kill_record: bool = False, cpu_set: list[int] | None = None,
-                      oom_policy: str | None = None) -> dict:
+                      oom_policy: str | None = None, anon_sample: bool = False) -> dict:
     """``run_fold.execute_isolated`` from the point after the bundle is written (same command, scope, limits and
     evidence); the bundle was written by ``prepare``. Records the spawning process's RSS."""
     import os
@@ -338,6 +346,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     t0 = time.perf_counter()
     timed_out = False
+    sampler = _AnonSampler(scope) if anon_sample else None  # V6 kind: anon memory of the scope, read from outside it
     try:
         proc = subprocess.run(cmd, cwd=REPO, env=env, preexec_fn=limit, capture_output=True, text=True,
                               timeout=time_limit)
@@ -346,6 +355,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
         timed_out, exit_code = True, None
         stderr_tail = (exc.stderr.decode() if isinstance(exc.stderr, bytes) else (exc.stderr or ""))[-4000:]
     wall = time.perf_counter() - t0
+    anon = sampler.stop(run_dir) if sampler else None
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
     leftover_before = _scope_procs(scope)
     subprocess.run(["systemctl", "--user", "stop", f"{scope}.scope"], capture_output=True, timeout=120)
@@ -365,7 +375,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
         # established from the journal (systemd result + kernel victim lines) instead of read as "no kill"
         kill = {**(kill or {}), "oom_kill": journal["oom_kill"], "source": "journal"}
     return {
-        "kill_record": kill, "journal_kill": journal, "oom_policy": policy, "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
+        "anon": anon, "kill_record": kill, "journal_kill": journal, "oom_policy": policy, "output": output, "stderr_tail": stderr_tail, "timed_out": timed_out, "spawner_rss_kb": spawner_rss_kb,
         "scope": {"unit": scope, "procs_before_stop": leftover_before, "procs_after_stop": leftover_after},
         "isolation": {"network_namespace": True, "uid": os.getuid(), "cpu_affinity": cpu_set,
                       "cgroup_memory_max_mb": memory_mb, "cgroup_swap_max": 0, "wall_deadline_seconds": time_limit},
@@ -374,6 +384,47 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
                       "child_peak_rss_bytes": output.get("child_peak_rss_bytes"), "timed_out": timed_out,
                       "exit_code": exit_code},
     }
+
+
+class _AnonSampler:
+    """V6.0 (spec §3.3): the cost model's memory target is the cell scope's anonymous memory (cgroup ``memory.stat``
+    ``anon``; page cache excluded). A thread in the spawner reads it every 0.2 s from outside the scope, so the cell
+    pays nothing for it; the peak and a 1 s series are written next to the receipt."""
+
+    PERIOD = 0.2
+
+    def __init__(self, scope: str) -> None:
+        import os
+        import threading
+        uid = os.getuid()
+        self.path = Path(f"/sys/fs/cgroup/user.slice/user-{uid}.slice/user@{uid}.service/app.slice/{scope}.scope/memory.stat")
+        self.peak, self.series, self.samples, self.t0 = 0, [], 0, time.perf_counter()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        last_series = -1.0
+        while not self._stop.wait(self.PERIOD):
+            try:
+                text = self.path.read_text()
+            except OSError:  # the scope is not there yet, or already gone
+                continue
+            for line in text.splitlines():
+                if line.startswith("anon "):
+                    v = int(line.split()[1])
+                    self.peak, self.samples = max(self.peak, v), self.samples + 1
+                    t = time.perf_counter() - self.t0
+                    if t - last_series >= 1.0:
+                        self.series.append([round(t, 1), v])
+                        last_series = t
+                    break
+
+    def stop(self, run_dir: Path) -> dict:
+        self._stop.set()
+        self._thread.join(timeout=2.0)
+        (run_dir / "anon_series.json").write_text(json.dumps(self.series))
+        return {"anon_peak_bytes": self.peak, "samples": self.samples, "period_s": self.PERIOD}
 
 
 def _journal_kills(scope: str) -> dict:
@@ -426,9 +477,10 @@ def _one_cell(spec: dict) -> dict:
     meta = json.loads(prep.stdout.strip().splitlines()[-1])
     start = _meminfo()
     ex = _execute_prepared(run_dir, spec["system"], cpus=2, memory_mb=spec["memory_mb"], time_limit=spec["time_limit"],
-                           cpu_offset=0 if spec["system"] in GPU_SYSTEMS else 2,
+                           cpu_offset=0 if _is_gpu(spec["system"]) else 2,
                            spec_kill_record=spec["kind"] in ("v2", "fd1") or bool(spec.get("kill_record")),
-                           cpu_set=spec.get("cpu_set"), oom_policy=spec.get("oom_policy"))
+                           cpu_set=spec.get("cpu_set"), oom_policy=spec.get("oom_policy"),
+                           anon_sample=bool(spec.get("anon_sample")))
     end = _meminfo()
     scored, err = score_output(ex["output"], meta["eval_row_ids"], meta["truth"], meta["metric"], meta["class_order"],
                                meta["positive"], run_dir)
@@ -440,7 +492,7 @@ def _one_cell(spec: dict) -> dict:
                "stderr_tail": ex["stderr_tail"][-1500:], "environment": meta["environment"],
                "bundle_sha256": meta["bundle_sha256"], "spawner_rss_kb": ex["spawner_rss_kb"], "lane_guard": meta["guard"],
                "scope": ex["scope"], "cgroup_kill_record": ex.get("kill_record"), "journal_kill": ex.get("journal_kill"),
-               "oom_policy": ex.get("oom_policy")}
+               "oom_policy": ex.get("oom_policy"), "anon": ex.get("anon")}
     (run_dir / "receipt.json").write_text(json.dumps(receipt, indent=2, default=str))
     print(f"dev_{spec['did']} fold{spec['fold']} {spec['system']}: {receipt['status']} "
           f"{scored['value'] if scored else err} {ex['resources']['wall_seconds']:.1f}s", flush=True)
@@ -472,7 +524,7 @@ def run_cells(specs: list[dict], label: str) -> None:
                 print(f"{time.strftime('%H:%M')} STOP: spawner {_rss_kb() // 1024} MB > 300 MB before {spec['did']} "
                       f"fold{spec['fold']} {spec['system']}", flush=True)
                 raise SystemExit(3)
-            cpus = [0, 1] if spec["system"] in GPU_SYSTEMS else [2, 3]
+            cpus = [0, 1] if _is_gpu(spec["system"]) else [2, 3]
             while True:  # gates: memory, disk, a good GPU reading with the card free (items 16-17), power (item 18)
                 gpu, power = _gpu_mem(), _power_state(cpus)
                 gpu_ok = "free_mib" in gpu and gpu["free_mib"] >= 0.95 * gpu["total_mib"]

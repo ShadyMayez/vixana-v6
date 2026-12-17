@@ -195,17 +195,32 @@ def fm_predict(member: str, regression: bool, metric_id: str, k: int, Xc: np.nda
     return out
 
 
+def is_cuda_oom(exc: BaseException) -> bool:
+    """V6 backstop (spec §4): a ``torch.AcceleratorError`` whose message says "out of memory" is an out-of-memory
+    error too (the CUDA caching allocator raises it instead of ``OutOfMemoryError`` on some paths)."""
+    import torch
+    accel = getattr(torch, "AcceleratorError", None)
+    return accel is not None and isinstance(exc, accel) and "out of memory" in str(exc).lower()
+
+
 def predict_stepdown(member: str, regression: bool, metric_id: str, k: int, Xc: np.ndarray, yc: np.ndarray,
                      Xp: np.ndarray, cat_idx: list[int], estimators: int, seed: int, rows: int,
-                     stop_at: float, notes: list[str]) -> np.ndarray:
-    """``fm_predict`` on at most ``rows`` context rows; halves the context on GPU out-of-memory."""
+                     stop_at: float, notes: list[str], accel_oom: bool = False) -> np.ndarray:
+    """``fm_predict`` on at most ``rows`` context rows; halves the context on GPU out-of-memory. ``accel_oom`` (V6
+    backstop, off in the frozen arms): an ``AcceleratorError`` "out of memory" is treated the same way; any other
+    ``AcceleratorError`` is re-raised."""
     import torch
+    oom_types: tuple = (torch.OutOfMemoryError,)
+    if accel_oom and getattr(torch, "AcceleratorError", None) is not None:
+        oom_types += (torch.AcceleratorError,)
     while True:
         keep = _subsample(len(Xc), yc, rows, regression, seed)
         try:
             return fm_predict(member, regression, metric_id, k, Xc[keep], yc[keep], Xp, cat_idx, estimators, seed,
                               stop_at)
-        except torch.OutOfMemoryError:
+        except oom_types as exc:
+            if not isinstance(exc, torch.OutOfMemoryError) and not is_cuda_oom(exc):
+                raise
             torch.cuda.empty_cache()
             rows = min(rows, len(keep)) // 2
             notes.append(f"{member}: out of GPU memory, context -> {rows}")
@@ -279,17 +294,67 @@ def gbm_oof(member: str, regression: bool, metric_id: str, k: int, X: np.ndarray
 def member_oof(member: str, regression: bool, metric_id: str, k: int, X: np.ndarray, y: np.ndarray,
                X_eval: np.ndarray, folds: Sequence[tuple[np.ndarray, np.ndarray]], cat_idx: list[int],
                estimators: int, seed: int, rows: int, stop_at: float,
-               notes: list[str]) -> tuple[np.ndarray, np.ndarray]:
+               notes: list[str], accel_oom: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """Out-of-fold predictions on ``folds`` and test predictions with all training rows as context."""
     if member in GBM_MEMBERS:
         return gbm_oof(member, regression, metric_id, k, X, y, X_eval, folds, seed, stop_at)
     oof = np.zeros((len(y), 1 if regression else k))
     for tr, va in folds:
         oof[va] = predict_stepdown(member, regression, metric_id, k, X[tr], y[tr], X[va], cat_idx, estimators,
-                                   seed, rows, stop_at, notes)
+                                   seed, rows, stop_at, notes, accel_oom)
     test = predict_stepdown(member, regression, metric_id, k, X, y, X_eval, cat_idx, estimators, seed, rows,
-                            stop_at, notes)
+                            stop_at, notes, accel_oom)
     return oof, test
+
+
+WATCHDOG_EXIT, WATCHDOG_PERIOD = 75, 0.1  # V6 lane watchdog (spec §4): exit code 75 is the authoritative signal
+GIB = 2**30
+
+
+def watchdog_limit(coef: Sequence[float], cells: int, cap_mb: int) -> float:
+    """The lane child's RSS limit in bytes: clamp(baseline + 1.5 GiB, low = baseline + 0.5 GiB, high = 0.6 x cap),
+    with baseline = a + b * cells predicted from its own data shape (rows x columns)."""
+    a, b = coef
+    baseline = a + b * cells
+    high = 0.6 * cap_mb * 2**20 if cap_mb else math.inf
+    return max(baseline + 0.5 * GIB, min(baseline + 1.5 * GIB, high))
+
+
+def lane_off_rule(coef: Sequence[float] | None, cells: int, cap_mb: int) -> bool:
+    """V6 fixed rule (spec §4): the lane is off in every G arm when baseline + 0.5 GiB > 0.6 x cap."""
+    if not coef or not cap_mb:
+        return False
+    a, b = coef
+    return a + b * cells + 0.5 * GIB > 0.6 * cap_mb * 2**20
+
+
+def _vmrss() -> int:
+    with open("/proc/self/status") as fh:
+        for line in fh:
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) * 1024
+    return 0
+
+
+def _start_watchdog(q: Any, limit: float | None, peak: list, started: float) -> None:
+    """V6: a thread in the lane child reads VmRSS every 0.1 s, keeps the peak, and on a breach sends a best-effort
+    ``MemoryLimit`` failure and exits with code 75 (the message may be lost; the exit code is authoritative)."""
+    import os
+    import threading
+
+    def run() -> None:
+        while True:
+            rss = _vmrss()
+            peak[0] = max(peak[0], rss)
+            if limit is not None and rss > limit:
+                try:
+                    q.put(("fail", "?", "MemoryLimit", time.time() - started, []))
+                    q.cancel_join_thread()
+                finally:
+                    os._exit(WATCHDOG_EXIT)
+            time.sleep(WATCHDOG_PERIOD)
+
+    threading.Thread(target=run, name="v6-lane-watchdog", daemon=True).start()
 
 
 def _select_features(X: np.ndarray, y: np.ndarray, regression: bool, cap: int, seed: int) -> np.ndarray:
@@ -309,16 +374,31 @@ def worker(q: Any, payload: dict) -> None:
     stop_at = time.time() + payload["seconds"]
     X, y, X_eval, cat_idx = payload["X"], payload["y"], payload["X_eval"], payload["cat_idx"]
     regression = payload["regression"]
+    status, peak = payload.get("status", False), [0]
+    if status:  # V6 backstops (spec §4); off in the frozen arms
+        try:
+            with open("/proc/self/oom_score_adj", "w") as fh:
+                fh.write("1000")  # the kernel kills the lane child first, never the core
+        except OSError:
+            pass
+        coef = payload.get("watchdog_coef")
+        limit = watchdog_limit(coef, X.shape[0] * X.shape[1], payload.get("cap_mb", 0)) if coef else None
+        _start_watchdog(q, limit, peak, time.time())
     try:
         defaults = vram_defaults()  # CUDA is first touched here, never in the core's process
         members = [defaults["kumo"] if m == "kumo" else m for m in payload["members"]]
         rows = payload["context_rows"] or defaults["context_rows"]
         q.put(("note", f"gpu lane: {', '.join(members)} on {defaults['gb']:.0f} GB, context {rows}"))
+        ctx_info = {"models": members, "context_rows_cap": int(rows), "train_rows": int(X.shape[0]),
+                    "cols_in": int(X.shape[1]), "max_features": int(payload["max_features"]), "vram_gb": defaults["gb"]}
         if X.shape[1] > payload["max_features"]:
             cols = _select_features(X, y, regression, payload["max_features"], payload["seed"])
             X, X_eval = X[:, cols], X_eval[:, cols]
             cat_idx = [int(np.searchsorted(cols, j)) for j in cat_idx if j in set(cols.tolist())]
             q.put(("note", f"gpu lane: {len(cols)} of {payload['X'].shape[1]} features (LightGBM gain)"))
+        ctx_info["cols_used"] = int(X.shape[1])
+        if status:
+            q.put(("ctx", ctx_info))
         fallback: dict[str, str] = {}  # A1: "kumo:medium>kumo:small" = try medium, on failure small
         queue_ = list(members)
         while queue_:
@@ -331,7 +411,7 @@ def worker(q: Any, payload: dict) -> None:
             try:
                 oof, test = member_oof(member, regression, payload["metric_id"], payload["k"], X, y, X_eval,
                                        payload["folds"], cat_idx, payload["estimators"], payload["seed"],
-                                       rows, stop_at, member_notes)
+                                       rows, stop_at, member_notes, status)
                 q.put(("member", member, oof, test, time.time() - start, member_notes))
             except Exception as exc:
                 q.put(("fail", member, f"{type(exc).__name__}: {exc}"[:200], time.time() - start, member_notes))
@@ -343,6 +423,8 @@ def worker(q: Any, payload: dict) -> None:
             if time.time() > stop_at:
                 break
     finally:
+        if status:
+            q.put(("rss", max(peak[0], _vmrss())))
         q.put(("done",))
 
 
@@ -361,9 +443,14 @@ class GpuLane:
     """Starts the worker on the core's folds, then hands back the finished members at ``collect``."""
 
     def __init__(self, members: Sequence[str], *, task_type: str, metric_id: str, k: int, seed: int,
-                 estimators: int = 4, context_rows: int = 0, max_features: int = 300):
+                 estimators: int = 4, context_rows: int = 0, max_features: int = 300,
+                 watchdog_coef: Sequence[float] | None = None, cap_mb: int = 0, status: bool = False):
         self.members, self.task_type, self.metric_id, self.k, self.seed = list(members), task_type, metric_id, k, seed
         self.estimators, self.context_rows, self.max_features = estimators, context_rows, max_features
+        self.watchdog_coef, self.cap_mb, self.status = watchdog_coef, cap_mb, status  # V6 backstops (spec §4)
+        self.context: dict = {}            # V6: the child's resolved context (models, rows cap, columns, halvings)
+        self.kill: int | None = None       # V6: the child's exit code when it was killed (75, -9) or a MemoryLimit
+        self.rss_peak: int = 0             # V6: the child's peak RSS, posted at its normal end
         self.proc, self.q, self.notes = None, None, []
         self.results: dict[str, tuple[np.ndarray, np.ndarray, float]] = {}
 
@@ -388,6 +475,8 @@ class GpuLane:
                    "k": self.k, "seed": self.seed, "estimators": self.estimators,
                    "context_rows": self.context_rows, "max_features": self.max_features,
                    "seconds": max(1.0, seconds)}
+        if self.status:
+            payload.update(status=True, watchdog_coef=self.watchdog_coef, cap_mb=self.cap_mb)
         self.proc = ctx.Process(target=worker, args=(self.q, payload), daemon=True)
         self.proc.start()
 
@@ -395,6 +484,8 @@ class GpuLane:
         """Finished members by ``wait_until`` (``time.perf_counter`` clock); the worker is then stopped."""
         if self.proc is None:
             return {}
+        if self.status:
+            return self._collect_status(wait_until)
         while True:
             remaining = wait_until - time.perf_counter()
             try:
@@ -417,6 +508,54 @@ class GpuLane:
         if self.proc.is_alive():
             self.proc.terminate()
         self.proc.join(timeout=10)
+        self.proc = None
+        return self.results
+
+    def _collect_status(self, wait_until: float) -> dict[str, tuple[np.ndarray, np.ndarray, float]]:
+        """V6 (spec §4): poll with a 1 s timeout, checking that the child is alive, so a killed child ends
+        ``collect`` within about a second. Kills: exit 75 (watchdog), exit -9 (kernel), or a ``MemoryLimit`` /
+        ``MemoryError`` message. A terminate at the deadline (-15) is normal."""
+        while True:
+            remaining = wait_until - time.perf_counter()
+            if remaining <= 0:
+                self.notes.append("gpu lane: stopped at its deadline")
+                break
+            try:
+                msg = self.q.get(timeout=min(1.0, remaining))
+            except queue_mod.Empty:
+                if not self.proc.is_alive():
+                    code = self.proc.exitcode
+                    if code in (WATCHDOG_EXIT, -9):
+                        self.kill = code
+                    self.notes.append(f"gpu lane: child exited with code {code}")
+                    break
+                continue
+            if msg[0] == "done":
+                break
+            if msg[0] == "note":
+                self.notes.append(msg[1])
+            elif msg[0] == "rss":
+                self.rss_peak = int(msg[1])
+            elif msg[0] == "ctx":
+                self.context = dict(msg[1])
+            elif msg[0] == "member":
+                _, name, oof, test, secs, extra = msg
+                label = "gpu~" + name.replace(":", "_")
+                self.results[label] = (oof, test, secs)
+                self.notes += extra + [f"{label}: {secs:.0f}s"]
+            else:
+                _, name, err, secs, extra = msg
+                if err == "MemoryLimit" or err.startswith("MemoryError"):
+                    self.kill = self.kill or WATCHDOG_EXIT
+                self.notes += extra + [f"gpu~{name} failed after {secs:.0f}s: {err}"]
+        if self.proc.is_alive():
+            self.proc.terminate()
+        self.proc.join(timeout=10)
+        if self.kill is None and self.proc.exitcode in (WATCHDOG_EXIT, -9):
+            self.kill = self.proc.exitcode
+        halvings = [int(n.rsplit("-> ", 1)[1]) for n in self.notes if "out of GPU memory, context -> " in n]
+        if self.context:
+            self.context["halvings"] = halvings  # each step-down's new context rows, in order
         self.proc = None
         return self.results
 

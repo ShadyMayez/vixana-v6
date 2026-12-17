@@ -22,7 +22,16 @@ from typing import Any
 from .core.common import FOCUS_CV_MAX_ROWS, SCREEN_FRACTION
 from .models.estimators import LEARNERS
 
-GPU_FIELDS = ("gpu_members", "gpu_share", "gpu_estimators", "gpu_context_rows", "gpu_max_features")
+GPU_FIELDS = ("gpu_members", "gpu_share", "gpu_estimators", "gpu_context_rows", "gpu_max_features",
+              "lane_watchdog_coef", "lane_status")  # V6.0: lane backstops (docs/research/vixana_core_v6_0_spec.md §4)
+# V6.0 (spec §6): fields stripped from a config record while they hold their default, so the frozen arms' records
+# stay unchanged.
+# V6.0 enhancements (docs/research/vixana_v6_enhancement_plan.md, enhance.py): stripped likewise at their defaults.
+ENHANCEMENT_FIELDS = ("oafe_member", "catprep_member", "prep_view_family", "auto_typing", "freq_encoding",
+                      "probe_select", "probe_min_cols", "tabm_member", "realmlp_member", "l2_tabm", "l2_catboost",
+                      "best_of_family", "bof_max_rows", "sample_first", "sample_first_rows")
+V6_FIELDS = ("policy_mode", "policy_models", "cap_mb", "receipts", "member_plan", "drop_priority", "plan_override",
+             "lane_final", "lane_watchdog_coef", "lane_status") + ENHANCEMENT_FIELDS
 
 
 class TaskType(str, Enum):
@@ -145,6 +154,33 @@ class ClassificationConfig:
     l3_select: bool = False                      # S4: final selection over L1 and L1+L2 with a cross-fit guard
     l2_inputs: str = ""                          # S2: "" = frozen top-6/2-per-family; "ag" = AutoGluon cap; "all"
     l2_regularised: bool = False                 # S3: adds the regularised LightGBM stacker l2~lgbreg
+    # V6.0 (docs/research/vixana_core_v6_0_spec.md). All defaults = the frozen run, unchanged.
+    policy_mode: str = "off"                     # "off" | "prior" | "learned"
+    policy_models: str = ""                      # pinned cost/gain model file (artifacts/v6_models/<sha>.json)
+    cap_mb: int = 0                              # memory cap the policy plans against (0 = none)
+    receipts: bool = False                       # write v6_receipt.json (receipts.py)
+    member_plan: tuple[str, ...] | None = None   # allowed member names or families; None = all (frozen)
+    drop_priority: bool = False                  # drop the unscreened priority network
+    plan_override: dict | None = None            # D0 grid / tests: force a plan in any mode
+    lane_final: str = "ensemble"                 # "ensemble" | "alone" (best lane member alone)
+    lane_watchdog_coef: tuple[float, float] | None = None  # lane RSS baseline a + b*rows*cols (bytes); None = off
+    lane_status: bool = False                    # collect polls and reports lane exit status
+    # V6.0 enhancements (docs/research/vixana_v6_enhancement_plan.md; enhance.py). All defaults = the run above.
+    oafe_member: bool = False                    # <prep_view_family>~oafe on fold-fitted OAFE features (TabPrep)
+    catprep_member: bool = False                 # <prep_view_family>~catprep on fold-fitted CatPrep features
+    prep_view_family: str = "lightgbm"           # the learner of the two view members
+    auto_typing: bool = False                    # LightAutoML: numeric columns typed categorical by encoding quality
+    freq_encoding: bool = False                  # LightAutoML: frequency column for every categorical
+    probe_select: bool = False                   # MLJAR: random-probe feature selection
+    probe_min_cols: int = 200                    # ... only from this many columns (wide tables)
+    tabm_member: bool = False                    # TabM (official model code via pytabkit), family "tabm"
+    realmlp_member: bool = False                 # RealMLP-TD (pytabkit), family "realmlp"
+    l2_tabm: bool = False                        # level-2 TabM stacker with the original features (n <= 20,000)
+    l2_catboost: bool = False                    # level-2 CatBoost stacker with the original features
+    best_of_family: bool = False                 # H2O best-of-family blend as a cross-fitted safety choice
+    bof_max_rows: int = 5000                     # ... on tables up to this many training rows
+    sample_first: bool = False                   # FLAML sample-first: a second, larger screening stage
+    sample_first_rows: int = 30000               # ... on tables above this many training rows
 
 
 @dataclass(frozen=True)
@@ -210,3 +246,30 @@ class RegressionConfig:
     regression_l2: bool = False                  # S5: AutoGluon-style L2 block replaces stack~* for regression
     l1_fraction: float = 0.6                     # S5: level 1 ends here when regression_l2 is on
     l2_end: float = 0.97                         # S5: level 2 ends here when regression_l2 is on
+    # V6.0 (docs/research/vixana_core_v6_0_spec.md). All defaults = the frozen run, unchanged.
+    policy_mode: str = "off"                     # "off" | "prior" | "learned"
+    policy_models: str = ""                      # pinned cost/gain model file (artifacts/v6_models/<sha>.json)
+    cap_mb: int = 0                              # memory cap the policy plans against (0 = none)
+    receipts: bool = False                       # write v6_receipt.json (receipts.py)
+    member_plan: tuple[str, ...] | None = None   # allowed member names or families; None = all (frozen)
+    drop_priority: bool = False                  # drop the unscreened priority network
+    plan_override: dict | None = None            # D0 grid / tests: force a plan in any mode
+    lane_final: str = "ensemble"                 # "ensemble" | "alone" (best lane member alone)
+    lane_watchdog_coef: tuple[float, float] | None = None  # lane RSS baseline a + b*rows*cols (bytes); None = off
+    lane_status: bool = False                    # collect polls and reports lane exit status
+    # V6.0 enhancements (docs/research/vixana_v6_enhancement_plan.md; enhance.py). All defaults = the run above.
+    oafe_member: bool = False                    # <prep_view_family>~oafe on fold-fitted OAFE features (TabPrep)
+    catprep_member: bool = False                 # <prep_view_family>~catprep on fold-fitted CatPrep features
+    prep_view_family: str = "lightgbm"           # the learner of the two view members
+    auto_typing: bool = False                    # LightAutoML: numeric columns typed categorical by encoding quality
+    freq_encoding: bool = False                  # LightAutoML: frequency column for every categorical
+    probe_select: bool = False                   # MLJAR: random-probe feature selection
+    probe_min_cols: int = 200                    # ... only from this many columns (wide tables)
+    tabm_member: bool = False                    # TabM (official model code via pytabkit), family "tabm"
+    realmlp_member: bool = False                 # RealMLP-TD (pytabkit), family "realmlp"
+    l2_tabm: bool = False                        # level-2 TabM stacker with the original features (n <= 20,000)
+    l2_catboost: bool = False                    # level-2 CatBoost stacker with the original features
+    best_of_family: bool = False                 # H2O best-of-family blend as a cross-fitted safety choice
+    bof_max_rows: int = 5000                     # ... on tables up to this many training rows
+    sample_first: bool = False                   # FLAML sample-first: a second, larger screening stage
+    sample_first_rows: int = 30000               # ... on tables above this many training rows

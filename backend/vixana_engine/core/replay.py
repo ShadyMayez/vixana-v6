@@ -44,6 +44,8 @@ def replay(state: dict, eval_features: Mapping[str, Sequence[Any]],
     new rows), from the fitted state of one core run. ``gpu_tests``: lane predictions for ``gpu_labels(state)``."""
     gpu_tests = gpu_tests or {}
     X, y, cats, config = state["X"], state["y"], state["cats"], state["config"]
+    from ..enhance import replay_guard
+    replay_guard(config)  # V6.0 enhancement views are not replayed: refuse rather than predict differently
     task_type, metric_id, k, seed, threads = (state["task_type"], state["metric_id"], state["k"], state["seed"],
                                               state["threads"])
     specs, fam, stacked = state["specs"], state["fam"], state["stacked"]

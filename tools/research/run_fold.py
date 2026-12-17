@@ -42,7 +42,9 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
                     "vixana_next_g": "VIXANA_CORE_V5_7", "vixana_next_cpu": "VIXANA_CORE_V5_7",  # compressed cycle: frozen arms' slot seeds
                     **{s_: "VIXANA_CORE_V5_7" for s_ in ("vixana_stack_r", "vixana_stack_l", "vixana_stack_la",
                                                          "vixana_stack_cpu2", "vixana_stack_g2")},  # stacking cycle
-                    "vixana_fill_cpu": "VIXANA_CORE_V5_7"}  # budget_fill_v1: frozen V5.7.1's slot seeds
+                    "vixana_fill_cpu": "VIXANA_CORE_V5_7",
+                    **{k: "VIXANA_CORE_V5_7" for k in ("v6_0_cpu_on", "v6_0_cpu_off", "v6_0_gpu_on", "v6_0_gpu_off",
+                                                        "v6_0_gpu_prior")}}  # V6.0: the frozen arms' slot seeds  # budget_fill_v1: frozen V5.7.1's slot seeds
 INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" / "python",
                 "autogluon163": REPO / "artifacts" / "venvs" / "autogluon163" / "bin" / "python",
                 **{s: REPO / "artifacts" / "venvs" / s / "bin" / "python" for s in ("flaml270", "flaml280", "h2o", "lightautoml", "mljar")},
@@ -56,6 +58,10 @@ INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" 
                 "autogluon163gpu": REPO / "artifacts" / "venvs" / "autogluon163gpu" / "bin" / "python",
                 "kumo_only": REPO / "artifacts" / "venvs" / "gpu" / "bin" / "python"}  # v2_fair_v1
 # H2O talks to its own JVM over loopback: root-mapped namespace so lo can be brought up (still no outside network).
+# V6.0 (vixana_core_v6_0_spec.md §6 step 1): the fresh lock-built venvs; the frozen arms' seeds (VIXANA_CORE_V5_7)
+INTERPRETERS.update({**{k: REPO / "artifacts" / "venvs" / "v6cpu" / "bin" / "python" for k in ("v6_0_cpu_on", "v6_0_cpu_off")},
+                     **{k: REPO / "artifacts" / "venvs" / "v6gpu" / "bin" / "python"
+                        for k in ("v6_0_gpu_on", "v6_0_gpu_off", "v6_0_gpu_prior")}})
 NEEDS_LOOPBACK = {"h2o"}
 CREDIT_G_SEED_RULE = "vixana-b0/credit-g-slot-seed/1"
 GENERIC_SEED_RULE = "vixana-b0/slot-seed/1"
