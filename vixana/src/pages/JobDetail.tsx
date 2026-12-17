@@ -68,16 +68,53 @@ export function finishedEarly(job: Job): boolean {
   return job.status === "completed" && !!job.budget_minutes && seconds != null && seconds < 0.9 * job.budget_minutes * 60;
 }
 
+// The honest headline: with a comparison, Vixana's score on the outer folds (models that never saw those rows,
+// the same folds as every other system). Without one, the engine's own out-of-fold score, whose ensemble weights
+// were chosen on those same rows, so it reads slightly high.
+export function headline(job: Job): { value: number | null; note: string } {
+  const core = job.core_v5_7;
+  const vix = job.comparison?.results.find((r) => VIXANA_SYSTEMS.includes(r.system));
+  if (vix?.primary != null) {
+    return { value: vix.primary, note: `${job.comparison?.folds ?? 5}-fold cross-validation, same folds as every system` };
+  }
+  if (core) {
+    return { value: core.oof_metrics[core.metric_id] ?? core.ensemble_selection_score,
+             note: "out-of-fold; ensemble chosen on these rows (slightly optimistic)" };
+  }
+  return { value: job.status === "completed" ? job.score : null, note: "out-of-fold" };
+}
+
+// A comparison runs every system once per fold with the full budget, then trains the final model: tell the user
+// how long that is, so a "1 min" job that takes half an hour does not look stuck.
+export function comparisonPlan(job: Job): string | null {
+  const c = job.comparison;
+  const systems = job.compare_systems.length || (c ? c.results.length - 1 : 0);
+  if (!systems || !["running", "queued"].includes(job.status)) return null;
+  const folds = c?.folds ?? 5;
+  const budget = c?.budget_seconds ?? (job.budget_minutes ?? 1) * 60;
+  const total = ((systems + 1) * folds + 1) * budget;
+  const now = c?.results.find((r) => r.status === "RUNNING");
+  const done = c?.results.filter((r) => ["COMPLETED", "FAILED", "UNAVAILABLE", "SKIPPED"].includes(r.status)).length ?? 0;
+  return `Comparing Vixana with ${systems} system(s): each trains ${folds} times (${duration(budget)} per fit), then the final model is trained — about ${duration(total)} in all. `
+    + (now ? `Now: ${now.label}${now.progress ? `, ${now.progress}` : ""} (${done} of ${systems + 1} systems done).` : done ? `${done} of ${systems + 1} systems done; training the final model.` : "Starting…");
+}
+
 function Overview({ job }: { job: Job }) {
   const core = job.core_v5_7;
   const best = core?.leaderboard.find((r) => r.ensemble_weight > 0);
+  const top = headline(job);
+  const metric = core?.metric_id ?? job.comparison?.metric_id ?? job.metric;
+  const task = core?.task_type ?? job.comparison?.task_type ?? job.task_type;
+  const plan = comparisonPlan(job);
+  const running = ["running", "queued"].includes(job.status);
   return (
     <div className="stack">
       {job.error && <div className="notice error">{job.error}</div>}
+      {plan && <div className="notice" role="status">{plan}</div>}
       <div className="grid-3">
-        <div className="stat"><div className="label">Objective ({METRIC_LABELS[core?.metric_id ?? job.metric] ?? (job.metric || "—")})</div><div className="value">{core ? fmt(core.oof_metrics[core.metric_id] ?? core.ensemble_selection_score) : job.status === "completed" ? fmt(job.score) : "—"}</div><div className="faint" style={{ fontSize: 12 }}>out-of-fold, final ensemble</div></div>
-        <div className="stat"><div className="label">Problem type</div><div className="value" style={{ fontSize: 17 }}>{TASK_LABELS[core?.task_type ?? job.task_type] ?? "Detecting…"}</div><div className="faint" style={{ fontSize: 12 }}>target <span className="mono">{job.target}</span></div></div>
-        <div className="stat"><div className="label">Duration</div><div className="value">{duration(core?.fit_seconds ?? job.elapsed_seconds)}</div><div className="faint" style={{ fontSize: 12 }}>budget {job.budget_minutes ?? "—"} min</div></div>
+        <div className="stat"><div className="label">Objective ({METRIC_LABELS[metric] ?? (metric || "—")})</div><div className="value">{top.value != null ? fmt(top.value) : "—"}</div><div className="faint" style={{ fontSize: 12 }}>{top.note}</div></div>
+        <div className="stat"><div className="label">Problem type</div><div className="value" style={{ fontSize: 17 }}>{TASK_LABELS[task] ?? (running ? "Detecting…" : "—")}</div><div className="faint" style={{ fontSize: 12 }}>target <span className="mono">{job.target}</span></div></div>
+        <div className="stat"><div className="label">{running ? "Elapsed" : "Duration"}</div><div className="value">{duration(job.elapsed_seconds ?? core?.fit_seconds)}</div><div className="faint" style={{ fontSize: 12 }}>budget {job.budget_minutes ?? "—"} min{job.compare_systems.length || job.comparison ? " per fit" : ""}</div></div>
       </div>
       {finishedEarly(job) && (
         <div className="notice">Finished before the time budget: every candidate model finished, and more time would not change the result.</div>
@@ -92,7 +129,7 @@ function Overview({ job }: { job: Job }) {
         </div>
       )}
       <div className="panel">
-        <h2>Activity</h2>
+        <h2>Training log</h2>
         <div className="log" aria-live="polite">{job.messages.length ? job.messages.join("\n") : "Waiting for the first update…"}</div>
       </div>
     </div>
@@ -170,15 +207,19 @@ function Metrics({ job }: { job: Job }) {
   if (!core && !Object.keys(job.metrics ?? {}).length) return <Pending job={job} what="Metrics" />;
   const cmp = job.comparison;
   const held = cmp?.results.find((r) => VIXANA_SYSTEMS.includes(r.system) && r.status === "COMPLETED");
-  const oofNote = cmp
-    ? `Cross-validation on the ${cmp.train_rows} training rows. The Comparison tab scores the ${cmp.holdout_rows} held-out rows, so its numbers differ.`
-    : "Cross-validated predictions of the final ensemble on rows it did not train on.";
+  const oofNote = cmp?.folds
+    ? `The saved model's own cross-validation on all ${cmp.holdout_rows} rows. The Comparison tab cross-validates every system on the same rows with its own ${cmp.folds} folds, so the two agree up to the folds.`
+    : cmp
+      ? `Cross-validation on the ${cmp.train_rows} training rows. The Comparison tab scores the ${cmp.holdout_rows} held-out rows, so its numbers differ.`
+      : "Cross-validated predictions of the final ensemble on rows it did not train on.";
   return (
     <div className="grid-2">
       <MetricTable title="Development (out-of-fold)" values={core?.oof_metrics ?? job.metrics} note={oofNote} />
       {held && Object.keys(held.metrics).length > 0 && (
-        <MetricTable title="Comparison held-out rows" values={held.metrics}
-          note={`The same model scored once on the ${cmp!.holdout_rows} rows kept out for the comparison. Accuracy, balanced accuracy and F1 use a 0.5 cut-off.`} />
+        <MetricTable title={cmp!.folds ? `Comparison (${cmp!.folds}-fold, all rows)` : "Comparison held-out rows"} values={held.metrics}
+          note={cmp!.folds
+            ? `Vixana in the comparison: trained ${cmp!.folds} times on the comparison's folds, every one of the ${cmp!.holdout_rows} rows predicted once by a model that never saw it. Accuracy, balanced accuracy and F1 use a 0.5 cut-off.`
+            : `The same model scored once on the ${cmp!.holdout_rows} rows kept out for the comparison. Accuracy, balanced accuracy and F1 use a 0.5 cut-off.`} />
       )}
       {core?.test_metrics && Object.keys(core.test_metrics).length > 0 ? (
         <MetricTable title="Test file" values={core.test_metrics} note="Scored once on the test CSV supplied with the experiment." />
@@ -309,7 +350,7 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
     <div className="stack">
       <div className="notice">{comparison.protocol}. {METRIC_LABELS[metric] ?? metric}: {comparison.higher_is_better ? "higher" : "lower"} is better.</div>
       {finished && sig?.winner && (
-        <div className="notice">{label(sig.winner)} wins on these {comparison.holdout_rows} held-out rows: every other system is behind it beyond noise.</div>
+        <div className="notice">{label(sig.winner)} wins on these {comparison.holdout_rows} {comparison.folds ? "rows" : "held-out rows"}: every other system is behind it beyond noise.</div>
       )}
       {finished && sig && !sig.winner && sig.top && (
         <div className="notice">
@@ -327,8 +368,8 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
       )}
       {comparison.holdout_rows < 200 && (
         <div className="notice">
-          Only {comparison.holdout_rows} held-out rows: small differences between systems are likely noise. Use more data or a
-          longer budget for a reliable ranking.
+          Only {comparison.holdout_rows} {comparison.folds ? "rows" : "held-out rows"}: small differences between systems are likely noise. Use more data for a
+          reliable ranking.
         </div>
       )}
       <div className="panel flush">
@@ -338,13 +379,13 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
               <tr>
                 <th className="num">Rank</th>
                 <th>System</th>
-                <th className="num">Held-out {METRIC_LABELS[metric] ?? metric} {comparison.higher_is_better ? "↑" : "↓"}</th>
+                <th className="num">{comparison.folds ? `${comparison.folds}-fold` : "Held-out"} {METRIC_LABELS[metric] ?? metric} {comparison.higher_is_better ? "↑" : "↓"}</th>
                 <th className="num">Gap to top (95% interval)</th>
                 <th className="num" title="Each system's own estimate on its training rows. It is optimistic for every system and is not the comparison.">
                   Own validation (training rows)
                 </th>
                 {extra.map((k) => <th key={k} className="num">{METRIC_LABELS[k] ?? k}</th>)}
-                <th className="num" title="Fit and predict, timed inside each system's own process">Train time</th>
+                <th className="num" title="One fit and predict (the budget each fit gets), timed inside each system's own process">{comparison.folds ? "Time per fit" : "Train time"}</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -374,7 +415,7 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
                   <td className="num">{duration(r.seconds)}</td>
                   <td>
                     <span className={`badge ${r.status === "COMPLETED" ? "ok" : r.status === "RUNNING" || r.status === "PENDING" ? "run" : r.status === "FAILED" ? "bad" : ""}`}>
-                      <span className="dot" />{STATUS_LABEL[r.status] ?? r.status}
+                      <span className="dot" />{STATUS_LABEL[r.status] ?? r.status}{r.status === "RUNNING" && r.progress ? ` · ${r.progress}` : ""}
                     </span>
                     {r.error && <div className="faint" style={{ fontSize: 12, marginTop: 4, maxWidth: 320 }}>{r.error}</div>}
                   </td>
@@ -387,7 +428,7 @@ export function ComparisonTable({ comparison }: { comparison: Comparison }) {
       {thresholdMetrics && <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>Accuracy, balanced accuracy and F1 use a 0.5 cut-off; ROC AUC does not.</p>}
       <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>
         Own validation is each system's own estimate on its training rows: optimistic for every system, and not the comparison.
-        The held-out rows and every system's predictions are in <code>holdout_predictions.csv</code> in the run folder.
+        {comparison.folds ? "Every system's out-of-fold prediction for every row" : "The held-out rows and every system's predictions"} {comparison.folds ? "is" : "are"} in <code>holdout_predictions.csv</code> in the run folder.
       </p>
     </div>
   );

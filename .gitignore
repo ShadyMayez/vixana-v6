@@ -109,3 +109,11 @@ obsidian_vault/.obsidian/
 # graphify knowledge graph (runtime product; rebuilt from the sources)
 graphify-out/
 !deploy/server/.env.example
+
+# private signing keys never go into Git
+*-private.pem
+*_private.pem
+*.key
+
+# Supabase CLI local state
+supabase/.temp/

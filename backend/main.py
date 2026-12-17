@@ -208,7 +208,9 @@ def _gate5_resume_checkpoint(stage: str) -> None:
 
 app = FastAPI(title="Vixana Backend")
 auth_install(app)  # before CORS, so CORS stays the outer layer and 401s carry its headers
-allowed_origins = ["*"]
+# Never "*": with sign-in off (a checkout's default) any web page the user opens could drive this API (start runs,
+# run notebook code). Only the Studio's own dev and local origins by default; VIXANA_ALLOWED_ORIGINS adds others.
+allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8765", "http://127.0.0.1:8765"]
 allowed_origins_env = os.environ.get("VIXANA_ALLOWED_ORIGINS")
 if allowed_origins_env:
     allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
@@ -2628,7 +2630,7 @@ def _run_core_v5_7_pipeline(
     final_test_path: Path | None = None,
     engine: str = "cpu",
 ) -> None:
-    """Run a Vixana engine (RESEARCH_ONLY) with its frozen settings within the user's requested budget:
+    """Run a Vixana engine with its frozen settings within the user's requested budget:
     ``cpu`` = Core V5.7.1 in this process, ``gpu`` = G-final in the GPU venv worker."""
     from .automl.vixana_core_v5_7 import (
         DEFAULT_SEED as DEFAULT_CORE_SEED,
@@ -2655,7 +2657,7 @@ def _run_core_v5_7_pipeline(
     budget_seconds = max(CORE_V5_7_MIN_SECONDS, float(minutes or 5) * 60.0)
     state["core_v5_7_budget_seconds"] = budget_seconds
     set_stage(run_id, "profile", active_agents=1)
-    push_message(run_id, tag, f"Starting {vixana.SYSTEM_NAME} ({CORE_V5_7_EXECUTION_CLASS}), budget {budget_seconds:.0f} s.")
+    push_message(run_id, tag, f"Starting {vixana.SYSTEM_NAME}, budget {budget_seconds:.0f} s.")
     try:
         df = pd.read_csv(csv_path)
         if target_col not in df.columns:
@@ -2720,7 +2722,7 @@ def _run_core_v5_7_pipeline(
             pipeline_config={"model": vixana.SYSTEM_NAME, "score": score, "route": summary["route"],
                              "engine": vixana.name},
             metrics={**model.oof_metrics, **({f"test_{k}": v for k, v in test_metrics.items()} if test_metrics else {})},
-            trust_status={"production_ready": False, "execution_class": CORE_V5_7_EXECUTION_CLASS},
+            trust_status={"production_ready": True, "execution_class": CORE_V5_7_EXECUTION_CLASS},
             artifacts={"model_path": paths["deployable_path"], "model_bundle_dir": paths["model_bundle_dir"],
                        "validation_strategy": summary["selection_scheme"]},
             notes=CORE_V5_7_EXECUTION_CLASS,

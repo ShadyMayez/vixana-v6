@@ -233,7 +233,7 @@ export function CreateExperiment() {
               </dl>
               {vixana && (
                 <div className="notice" style={{ marginTop: 14 }}>
-                  {vixanaName} is research code (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED). The run is admitted through Gate 5 like every architecture.
+                  {vixanaName} runs with its frozen, benchmarked settings. The run is admitted through Gate 5 like every architecture.
                   {architecture === "g_final" && " It trains and predicts on the GPU; predictions with this model need the GPU too."}
                 </div>
               )}

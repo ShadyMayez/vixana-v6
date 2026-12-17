@@ -20,7 +20,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable
 
-EXECUTION_CLASS = "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
+EXECUTION_CLASS = "PRODUCTION"
 DEFAULT_ENGINE = "cpu"
 ENGINES: dict[str, dict[str, str]] = {  # names must equal the shared module's SYSTEM_NAMEs; ``doctor`` checks them
     "cpu": {"name": "Vixana Core V5.7.1", "line": "CPU line"},
@@ -103,6 +103,11 @@ def model_engine(model: Any) -> str:
 
 
 def load_model(path: str | Path) -> Any:
+    # a model file can come from anyone, and loading a pickle runs what it names: refuse files that name anything
+    # but model parts (backend/automl/safe_pickle.py) before the engine loads them
+    from backend.automl.safe_pickle import check_model_file
+
+    check_model_file(path)
     return shared().load_model(path)
 
 

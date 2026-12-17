@@ -1,4 +1,4 @@
-"""RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED: the two Vixana engines behind one interface (Studio app and CLI).
+"""the two Vixana engines behind one interface (Studio app and CLI).
 
     from backend.automl.vixana_engines import get_engine, gpu_available, load_model
 

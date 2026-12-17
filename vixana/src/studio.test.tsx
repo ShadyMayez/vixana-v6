@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { SessionProvider } from "./lib/session";
 import { inferColumnType, parseCsv } from "./lib/format";
-import { Leaderboard, finishedEarly } from "./pages/JobDetail";
+import { Leaderboard, comparisonPlan, finishedEarly, headline } from "./pages/JobDetail";
 import { JobsTable } from "./components/JobsTable";
 import type { JobDetail, JobSummary } from "./lib/api";
 import { appendOutput, applyCarriageReturns, fromDoc, safeHtml, stripAnsi, toDoc } from "./lib/nb";
@@ -155,6 +155,28 @@ describe("AutoML views", () => {
     expect(finishedEarly({ ...base, status: "running", elapsed_seconds: 120 })).toBe(false);
     expect(finishedEarly({ ...base, budget_minutes: null, elapsed_seconds: 120 })).toBe(false);
   });
+
+  it("headlines the cross-validated comparison score, not the in-sample ensemble score", () => {
+    const core = { metric_id: "roc_auc", oof_metrics: { roc_auc: 0.95 }, ensemble_selection_score: 0.95 };
+    const vix = { system: "core_v5_7", label: "Vixana", status: "COMPLETED", primary: 0.91 } as ComparisonRow;
+    const job = { status: "completed", core_v5_7: core, comparison: { folds: 5, results: [vix] } } as unknown as JobDetail;
+    expect(headline(job).value).toBe(0.91);
+    expect(headline({ ...job, comparison: null }).value).toBe(0.95);
+    expect(headline({ ...job, comparison: null }).note).toMatch(/optimistic/);
+  });
+
+  it("tells how long a comparison takes and where it is", () => {
+    const rows = [
+      { system: "core_v5_7", label: "Vixana", status: "COMPLETED" },
+      { system: "flaml270", label: "FLAML", status: "RUNNING", progress: "fold 2 of 5" },
+    ] as ComparisonRow[];
+    const job = { status: "running", budget_minutes: 1, compare_systems: ["flaml270"],
+                  comparison: { folds: 5, budget_seconds: 60, results: rows } } as unknown as JobDetail;
+    const text = comparisonPlan(job) ?? "";
+    expect(text).toContain("11m 0s");
+    expect(text).toContain("FLAML, fold 2 of 5");
+    expect(comparisonPlan({ ...job, status: "completed" })).toBeNull();
+  });
 });
 
 describe("AutoML comparison", () => {
@@ -254,6 +276,28 @@ describe("AutoML comparison", () => {
     expect(screen.queryByText("Best")).not.toBeInTheDocument();
     expect(screen.getByText("Top score")).toBeInTheDocument();
     expect(screen.getByText(/made before the noise check; re-run the comparison/)).toBeInTheDocument();
+  });
+});
+
+describe("AutoML comparison by cross-validation", () => {
+  it("names the folds, scores all rows and shows fold progress", async () => {
+    const { ComparisonTable } = await import("./pages/JobDetail");
+    render(
+      <ComparisonTable
+        comparison={{
+          task_type: "BINARY", metric_id: "roc_auc", higher_is_better: true, folds: 5,
+          protocol: "5-fold cross-validation on all 1100 rows", train_rows: 880, holdout_rows: 1100, budget_seconds: 60,
+          results: [
+            { system: "core_v5_7", label: "Vixana Core V5.7.1", status: "COMPLETED", metrics: { roc_auc: 0.776 }, primary: 0.776, seconds: 40, error: "", rank: 1 },
+            { system: "autogluon163", label: "AutoGluon 1.6.3", status: "RUNNING", metrics: {}, primary: null, seconds: null, error: "", rank: null, progress: "fold 2 of 5" },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText(/5-fold ROC AUC/)).toBeInTheDocument();
+    expect(screen.getByText("Time per fit")).toBeInTheDocument();
+    expect(screen.getByText(/fold 2 of 5/)).toBeInTheDocument();
+    expect(screen.queryByText("Best")).not.toBeInTheDocument();
   });
 });
 

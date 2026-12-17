@@ -124,10 +124,10 @@ def test_home_version_and_errors(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert cli.main([]) == 0
     err = capsys.readouterr().err
-    assert "VIXANA" in err and "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED" in err and "fit" in err
+    assert "VIXANA" in err and "production build" in err and "fit" in err
     assert cli.main(["version", "--json"]) == 0
     info = json.loads(capsys.readouterr().out)
-    assert info["execution_class"] == "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED" and info["vixana"]
+    assert info["execution_class"] == "PRODUCTION" and info["vixana"]
     assert cli.main(["fit", "missing.csv", "-t", "y", "--json"]) == 1
     captured = capsys.readouterr()
     assert "file not found" in captured.err and json.loads(captured.out) == {"error": "file not found: missing.csv"}
@@ -166,7 +166,7 @@ def test_fit_predict_evaluate_info_round_trip(tmp_path):
     assert result["engine"] == "cpu" and result["summary"]["system"] == "Vixana Core V5.7.1"
     assert 0.5 < result["oof_metrics"]["roc_auc"] <= 1.0
     assert any(r["status"] == "COMPLETED" for r in result["leaderboard"])
-    assert "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED" in result["summary"]["execution_class"]
+    assert "PRODUCTION" in result["summary"]["execution_class"]
 
     again = _vixana("fit", "train.csv", "-t", "target", "--time", "20s", cwd=tmp_path)
     assert again.returncode == 1 and "--force" in again.stderr
@@ -185,7 +185,7 @@ def test_fit_predict_evaluate_info_round_trip(tmp_path):
 
     info = _vixana("info", "train.vixana", cwd=tmp_path)
     assert info.returncode == 0, info.stderr
-    assert "Leaderboard" in info.stderr and "roc_auc" in info.stderr and "RESEARCH_ONLY" in info.stderr
+    assert "Leaderboard" in info.stderr and "roc_auc" in info.stderr and "production build" in info.stderr
     info_json = json.loads(_vixana("info", "train.vixana", "--json", cwd=tmp_path).stdout)
     assert info_json["cli"]["rows"] == 200 and info_json["summary"]["system"] == "Vixana Core V5.7.1"
     assert info_json["engine"] == "cpu" and info_json["cli"]["engine_name"] == "Vixana Core V5.7.1"
@@ -511,6 +511,9 @@ def test_gpu_handle_info_strip_and_nested_audit(tmp_path, monkeypatch, capsys):
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("VIXANA_GPU_PYTHON", str(tmp_path / "no-gpu-env" / "python"))
+    assert cli.main(["info", "plain.vixana", "--json"]) == 1  # code by value: refused before it is loaded
+    assert "VIXANA_TRUST_MODEL_FILES" in capsys.readouterr().err
+    monkeypatch.setenv("VIXANA_TRUST_MODEL_FILES", "1")
     assert cli.main(["info", "plain.vixana", "--json"]) == 0
     info = json.loads(capsys.readouterr().out)
     assert info["engine"] == "gpu" and info["summary"]["system"] == "Vixana G-final"

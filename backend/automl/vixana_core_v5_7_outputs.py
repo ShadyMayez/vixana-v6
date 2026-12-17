@@ -71,8 +71,9 @@ def write_outputs(run_dir: Path, model: Any, *, dataset_path: Path, target_col: 
     if test_metrics:
         metrics["test"] = test_metrics
     if comparison:
-        vix = next((r for r in comparison["results"] if r["system"] == "core_v5_7"), None)
-        metrics["comparison_holdout"] = vix["metrics"] if vix else {}
+        vix = next((r for r in comparison["results"] if r["system"] in ("core_v5_7", "g_final")), None)
+        key = "comparison_cv" if comparison.get("folds") else "comparison_holdout"
+        metrics[key] = vix["metrics"] if vix else {}
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     # with the run's own facts, so the Studio can list a finished run after a restart (nothing else is on disk)
     saved = {**summary, "target_col": target_col, "dataset": Path(dataset_path).name}
@@ -134,9 +135,9 @@ def _comparison_markdown(comparison: dict[str, Any]) -> str:
 
     table = _markdown_table([{"rank": r["rank"], "system": r["label"], metric: r["primary"],
                               "gap (95% interval)": gap(r), "verdict": r.get("verdict") or "",
-                              "own validation": r.get("own_validation"), "seconds": r["seconds"],
+                              "own validation": r.get("own_validation"), "seconds per fit": r["seconds"],
                               "status": r["status"]} for r in rows],
-                            ["rank", "system", metric, "gap (95% interval)", "verdict", "own validation", "seconds",
+                            ["rank", "system", metric, "gap (95% interval)", "verdict", "own validation", "seconds per fit",
                              "status"])
     sig = comparison.get("significance") or {}
     labels = sig.get("labels") or {r["system"]: r["label"] for r in comparison["results"]}
@@ -152,7 +153,12 @@ def _comparison_markdown(comparison: dict[str, Any]) -> str:
         verdict = "This comparison was made before the noise check, so it says nothing about whether the lead is real."
     return ("### Comparison with other AutoML systems\n\n" + comparison["protocol"] + ". "
             + ("Higher is better." if comparison["higher_is_better"] else "Lower is better.")
-            + " The saved Vixana model is the one trained on the comparison's training rows.\n\n" + verdict + "\n\n"
+            + (" The saved Vixana model was trained afterwards on every row; its own cross-validation is in the "
+               "out-of-fold table above, and the comparison's Vixana score comes from the same kind of "
+               "cross-validation, so the two agree up to the different folds."
+               if comparison.get("folds") else
+               " The saved Vixana model is the one trained on the comparison's training rows.")
+            + "\n\n" + verdict + "\n\n"
             + table + "\n\n*Own validation* is each system's own estimate on its training rows: optimistic for every "
             "system, and not the comparison. Accuracy, balanced accuracy and F1 use a 0.5 cut-off; ROC AUC does not.")
 
