@@ -12,7 +12,7 @@ function stubServer(routes: Route[]) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const hit = routes.find(([path]) => {
       const [method, p] = path.includes(" ") ? path.split(" ") : ["GET", path];
-      return url === `/api${p}` && (init?.method ?? "GET") === method;
+      return String(url).split("?")[0] === `/api${p}` && (init?.method ?? "GET") === method;
     });
     if (!hit) return new Response(JSON.stringify({ detail: "not found" }), { status: 404 });
     return new Response(JSON.stringify(hit[2]), { status: hit[1] });
@@ -80,12 +80,25 @@ describe("automations in the Studio", () => {
 });
 
 describe("the Data page", () => {
-  it("lists datasets (kept and found) and models (trained and uploaded)", async () => {
+  const obj = (o: Record<string, unknown>) => ({
+    folder: "", path: String(o.name), size: 2048, created: 0, updated: 0, tags: [], note: "", protected: false, version: 1, versions: 1,
+    quality: null, origin: null, ...o,
+  });
+  const overview = {
+    buckets: [{ id: "main", name: "Library", description: "", created: 0, folders: [], agents: null, objects: 1, size: 2048, virtual: false }],
+    tree: [{ bucket: "main", folders: [] }],
+    usage: { objects: 1, size: 2048, current_size: 2048, version_size: 0, found: 0, by_type: [{ type: "xlsx", objects: 1, size: 2048, rows: 120 }], by_bucket: [] },
+    agents: ["claude"], share_hours: [1, 24, 0], event_kinds: ["created", "version"], lifecycle_sources: {}, main: "main", found: "found",
+  };
+
+  it("lists Data Center objects and models (trained and uploaded)", async () => {
     stubServer([...signedIn,
-      ["/studio/library/datasets", 200, { datasets: [
-        { id: "sales-1a2b3c", name: "sales.xlsx", file: "sales-1a2b3c.xlsx", format: "xlsx", rows: 120, size: 2048, created: 0, source: "uploaded", kept: true },
-        { id: "found:run_a/customers.csv", name: "customers.csv", file: "run_a/customers.csv", format: "csv", size: 900, created: 0, source: "experiment", origin: "run_a/customers.csv", kept: false },
+      ["/studio/library/center/overview", 200, overview],
+      ["/studio/library/center/objects", 200, { objects: [
+        obj({ id: "sales-1a2b3c", name: "sales.xlsx", bucket: "main", format: "xlsx", rows: 120, source: "uploaded", kept: true }),
+        obj({ id: "found:run_a/customers.csv", name: "customers.csv", bucket: "found", folder: "run_a", path: "found/run_a/customers.csv", format: "csv", size: 900, source: "experiment", kept: false }),
       ] }],
+      ["/studio/library/datasets", 200, { datasets: [] }],
       ["/studio/library/models", 200, { hf_tasks: ["text-classification"], models: [
         { id: "review-9f", name: "review sentiment", kind: "huggingface", source: "uploaded", hf_id: "distilbert/x", text_column: "review" },
         { id: "run_a", name: "Churn", kind: "vixana", source: "trained", task: "BINARY", target: "churned", metric: "roc_auc", score: 0.83 },
@@ -93,13 +106,9 @@ describe("the Data page", () => {
       ["/studio/notebooks", 200, { notebooks: [] }],
       ["/studio/library/extras", 200, { extras: [] }]]);
     renderAt("/data");
-    const sales = await screen.findByRole("button", { name: "sales.xlsx" });
-    const row = sales.closest("tr")!;
-    expect(row).toHaveTextContent("Uploaded");
-    expect(within(row).getByRole("button", { name: "Delete sales.xlsx" })).toBeInTheDocument();
-    const found = screen.getByRole("button", { name: "customers.csv" }).closest("tr")!;
-    expect(within(found).getByRole("button", { name: /Keep/ })).toBeInTheDocument();
-    expect(within(found).queryByRole("button", { name: /Delete/ })).toBeNull(); // found files are never deleted from here
+    const row = (await screen.findByRole("button", { name: "sales.xlsx" })).closest("tr")!;
+    expect(row).toHaveTextContent("120");
+    expect(screen.getByRole("button", { name: "customers.csv" }).closest("tr")).toHaveTextContent("found/run_a/customers.csv");
     await userEvent.click(screen.getByRole("tab", { name: /Models/ }));
     expect(await screen.findByText("review sentiment")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Churn/ })).toHaveAttribute("href", "/automl/run_a");
@@ -143,10 +152,14 @@ describe("assistant panel", () => {
       }],
       ["/studio/assistant/threads?kind=notebook&target=notebooks%2Fa.ipynb", 200, { threads: [] }]]);
     render(<MemoryRouter><AssistantPanel kind="notebook" target="notebooks/a.ipynb" /></MemoryRouter>);
-    const picker = await screen.findByLabelText("Agent");
-    await waitFor(() => expect(within(picker).getByRole("option", { name: "Antigravity" })).toBeInTheDocument());
-    expect(within(picker).queryByRole("option", { name: "Codex" })).toBeNull();
-    expect(within(picker).getByRole("option", { name: "OpenRouter" })).toBeInTheDocument();
+    const picker = await screen.findByRole("button", { name: "Agent" });
+    await waitFor(() => expect(picker).toHaveTextContent("Antigravity")); // the first one that is ready
+    await userEvent.click(picker);
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByRole("menuitemradio", { name: /Antigravity/ })).toBeChecked();
+    expect(within(menu).queryByRole("menuitemradio", { name: /Codex/ })).toBeNull();
+    expect(within(menu).getByRole("menuitemradio", { name: /OpenRouter/ })).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitem", { name: /Agents and accounts/ })).toHaveAttribute("href", "/settings/ai");
     expect(screen.getByRole("heading", { name: "What should we work on?" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Improve the score" })).toBeInTheDocument();
   });
@@ -161,7 +174,7 @@ describe("data editor", () => {
       ["POST /studio/library/datasets/prepare", 200, page],
       ["POST /studio/library/datasets/prepare/save", 200, { id: "new", name: "customers prepared.csv" }],
       ["/studio/library/datasets", 200, { datasets: [] }]]);
-    renderAt("/data/edit?id=d1&name=customers.csv");
+    renderAt("/data/prepare?id=d1&name=customers.csv");
     expect(await screen.findByText("Premium")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save as new version/ })).toBeDisabled();
     await userEvent.dblClick(screen.getByText("Basic"));

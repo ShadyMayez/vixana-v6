@@ -43,6 +43,7 @@ class ToolContext:
     notebook_files: Any = None  # backend.notebooks.NotebookFiles (for ``studio`` cross-notebook access)
     kernel_pool: Any = None  # backend.notebooks.KernelPool
     deploy: Any = None  # backend.deploy.coolify.Deploy
+    agent: str = ""  # the chat's agent id (claude-code, codex, api:ollama, …): Data Center bucket access is by agent
     automl_runs: Any = None  # dict[str, dict]: active/in-memory AutoML runs
 
 

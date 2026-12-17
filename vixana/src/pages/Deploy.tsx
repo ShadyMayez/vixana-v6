@@ -36,6 +36,36 @@ function Connect({ status, onDone }: { status: DeployStatus; onDone: (s: DeployS
   );
 }
 
+/** GitHub calls a webhook on every push (moved here from the Code page: it is about the repository, not the editor). */
+function PushWebhook({ repos }: { repos: Repository[] }) {
+  const [repo, setRepo] = useState("");
+  const [address, setAddress] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <form className="panel" onSubmit={(e) => {
+      e.preventDefault();
+      setError(null);
+      setNote(null);
+      api.vscodeWebhook(repo, address).then(() => { setNote(`${repo} now calls that address on every push.`); setAddress(""); }).catch((exc) => setError(message(exc)));
+    }}>
+      <h2 style={{ marginTop: 0 }}>Call a webhook on every push</h2>
+      <p className="faint" style={{ marginTop: 0, fontSize: 12.5 }}>The address of a Webhook node on a server; GitHub cannot reach this computer.</p>
+      <div className="data-form">
+        <label className="field"><span>Repository</span>
+          <select className="input" required value={repo} onChange={(e) => setRepo(e.target.value)} aria-label="Repository for the webhook">
+            <option value="">Choose…</option>{repos.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+          </select></label>
+        <label className="field"><span>Webhook address</span>
+          <input className="input" required placeholder="https://your-server/webhook/…" value={address} onChange={(e) => setAddress(e.target.value)} aria-label="Webhook address" /></label>
+      </div>
+      {note && <p className="faint">{note}</p>}
+      {error && <div className="notice error">{error}</div>}
+      <button className="btn small primary" disabled={!repo || !address}>Add webhook</button>
+    </form>
+  );
+}
+
 function QuickDeploy() {
   const [status, setStatus] = useState<DeployStatus | null>(null);
   const [repos, setRepos] = useState<Repository[]>([]);
@@ -134,6 +164,7 @@ function QuickDeploy() {
               {busy ? <LoaderCircle size={15} className="spin" /> : <Rocket size={15} />} Deploy
             </button>
           </div>
+          <PushWebhook repos={repos} />
           {error && <div className="notice error">{error}</div>}
           {run && (
             <div className="panel">

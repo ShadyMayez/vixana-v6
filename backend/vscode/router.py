@@ -31,6 +31,10 @@ class Clone(BaseModel):
     url: str
 
 
+class AgentOpen(BaseModel):
+    agent: str  # claude-code | codex
+
+
 class Webhook(BaseModel):
     repo: str
     address: str
@@ -111,6 +115,22 @@ def build_vscode_router(home: Path, *, library: Any, n8n: Any, client: Any, depl
             raise HTTPException(422, str(exc)) from exc
         except RuntimeError as exc:
             raise HTTPException(409, str(exc)) from exc
+
+    @router.get("/agents")
+    def agents() -> dict[str, Any]:
+        """Which coding agents have their own panel in the editor (Claude Code, Codex)."""
+        return {"agents": code.agents(), "running": code.running()}
+
+    @router.post("/agent", dependencies=[Depends(local)])
+    def open_agent(payload: AgentOpen) -> dict[str, Any]:
+        """Open the agent's own panel in the editor, so the person gets that agent's own interface."""
+        from .bridge import COMMANDS
+
+        if payload.agent not in COMMANDS:
+            raise HTTPException(422, "that agent has no panel in the editor")
+        if not code.running():
+            raise HTTPException(409, "open Code first")
+        return {"opened": code.command(payload.agent)}
 
     @router.post("/stop", dependencies=[Depends(local)])
     def stop() -> dict[str, Any]:

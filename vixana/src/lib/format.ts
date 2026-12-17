@@ -135,3 +135,12 @@ export function inferColumnType(values: string[]): "Numerical" | "Categorical" |
   const words = present.reduce((n, v) => n + v.split(/\s+/).length, 0) / present.length;
   return words >= 3 ? "Text" : "Categorical";
 }
+
+/** A file size for people: 2.4 MB. */
+export function bytes(n: number | null | undefined): string {
+  if (!n) return "";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let v = n, i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
+  return `${v < 10 && i ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
+}

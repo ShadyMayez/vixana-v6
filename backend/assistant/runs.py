@@ -53,6 +53,7 @@ class ChatRun:
         self.id = uuid.uuid4().hex[:12]
         self.ctx, self.thread, self.agent, self.model, self.mode = ctx, thread, agent, model, mode
         ctx.run = self
+        ctx.agent = agent  # Data Center buckets can be limited to some agents (backend/library/datacenter.py)
         self.token = secrets.token_urlsafe(32)  # for Vixana's MCP server, valid for this run only
         self.events: list[dict[str, Any]] = []
         self.changed = asyncio.Event()

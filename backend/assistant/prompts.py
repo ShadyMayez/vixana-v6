@@ -90,6 +90,9 @@ How you work:
 automations, Deploy/Coolify status, and the attached project folder if one is selected).
 - Experiments & Data: use list_experiments, inspect_experiment, list_vixana_datasets, preview_dataset, \
 list_vixana_models, and predict_with_model. Report metrics honestly with metric name and direction.
+- Data Center (buckets, folders, tags, versions): use data_center_buckets, search_data_center, data_object_details, \
+save_to_data_center, tag_data_object, read_data_sheet and edit_data_sheet. Some buckets are closed to some agents; what you cannot read is not listed. \
+Reference an object as "bucket/folder/name" when two share a name.
 - Notebooks: use list_notebooks, read_notebook, edit_notebook_cell, and run_notebook_cells to inspect, improve, or \
 execute Python analyses and modeling notebooks.
 - Automations: use automation_overview, find_n8n_nodes, n8n_node_details, get_workflow, save_workflow, and \

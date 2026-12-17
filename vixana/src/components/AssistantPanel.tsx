@@ -7,6 +7,7 @@ import {
 } from "../lib/api";
 import { renderMarkdown } from "../lib/nb";
 import { AgentRow } from "./AgentRow";
+import { AgentPicker } from "./AgentPicker";
 
 type ToolEvent = Extract<AssistantEvent, { type: "tool" }>;
 type ApprovalEvent = Extract<AssistantEvent, { type: "approval" }>;
@@ -164,7 +165,7 @@ function Thinking({ text }: { text: string }) {
 }
 
 export function AssistantPanel({
-  kind, target, onChanged, beforeSend, onBusy, onClose, title,
+  kind, target, onChanged, beforeSend, onBusy, onClose, title, fixedAgent,
 }: {
   kind: "notebook" | "automation" | "code";
   target: string;
@@ -173,11 +174,14 @@ export function AssistantPanel({
   beforeSend?: () => Promise<void>;
   onBusy?: (busy: boolean) => void;
   onClose?: () => void;
+  /** The page chose the agent (Code's bar): the panel uses it and shows no picker of its own. */
+  fixedAgent?: string;
 }) {
   const navigate = useNavigate();
   const [agents, setAgents] = useState<AssistantAgent[]>([]);
   const [providers, setProviders] = useState<AssistantProvider[]>([]);
-  const [agent, setAgent] = useState(() => read("vixana.assistant.agent", ""));
+  const [chosen, setAgent] = useState(() => read("vixana.assistant.agent", ""));
+  const agent = fixedAgent || chosen;
   const [model, setModel] = useState("");
   const [models, setModels] = useState<string[]>([]);
   const [mode, setMode] = useState(() => read("vixana.assistant.mode", "ask"));
@@ -209,11 +213,11 @@ export function AssistantPanel({
 
   useEffect(() => {
     if (!agent) return;
-    write("vixana.assistant.agent", agent);
+    if (!fixedAgent) write("vixana.assistant.agent", agent);
     const provider = agent.startsWith("api:") ? providers.find((p) => `api:${p.id}` === agent) : undefined;
     setModel(read(`vixana.assistant.model.${agent}`, provider?.model ?? ""));
     setModels([]);
-  }, [agent, providers]);
+  }, [agent, providers, fixedAgent]);
 
   useEffect(() => write("vixana.assistant.mode", mode), [mode]);
   useEffect(() => {
@@ -415,15 +419,8 @@ export function AssistantPanel({
           aria-label="Message to the assistant"
         />
         <div className="as-controls">
-          <select className="as-select" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Agent" disabled={busy}>
-            {!agent && <option value="">Choose an agent</option>}
-            {choices.programs.length > 0 && (
-              <optgroup label="On this computer">{choices.programs.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</optgroup>
-            )}
-            {choices.apis.length > 0 && (
-              <optgroup label="API">{choices.apis.map((p) => <option key={p.id} value={`api:${p.id}`}>{p.label}</option>)}</optgroup>
-            )}
-          </select>
+          {!fixedAgent && <AgentPicker value={agent} onChange={setAgent} programs={choices.programs} apis={choices.apis} disabled={busy} />}
+          {fixedAgent && <span className="faint as-agent-name">{choices.programs.find((a) => a.id === agent)?.label ?? choices.apis.find((p) => `api:${p.id}` === agent)?.label ?? agent}</span>}
           <input className="as-model" list="as-models" value={model} onChange={(e) => setModel(e.target.value)} onFocus={() => void loadModels()}
             placeholder={agent.startsWith("api:") ? "model" : "default model"} aria-label="Model" disabled={busy} spellCheck={false} />
           <datalist id="as-models">{models.map((m) => <option key={m} value={m} />)}</datalist>

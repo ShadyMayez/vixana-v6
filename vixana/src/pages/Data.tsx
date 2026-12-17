@@ -1,194 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  BookOpen, Box, Database, Download, FlaskConical, FolderGit2, LoaderCircle, NotebookPen, Pencil, Plus, Save, Trash2, Upload, Workflow, X,
-} from "lucide-react";
-import {
-  api, encodePath, fetchFile, type DatasetPreview, type Extra, type LibraryDataset, type LibraryModel, type NotebookEntry, type StoredWorkflow,
-} from "../lib/api";
-import { METRIC_LABELS, fmt, when } from "../lib/format";
-import { useSession } from "../lib/session";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { BookOpen, Box, Database, FolderGit2, LoaderCircle, NotebookPen, Plus, Trash2, Upload, Workflow, X } from "lucide-react";
+import { api, encodePath, type Extra, type LibraryDataset, type LibraryModel, type NotebookEntry, type StoredWorkflow } from "../lib/api";
+import { METRIC_LABELS, bytes as size, fmt, when } from "../lib/format";
 import { PageHead, useAutomationsEnabled } from "../components/Shell";
 import { askConfirm } from "../components/ConfirmDialog";
 import { ProjectsPanel } from "../components/ProjectsPanel";
-import { downloadFile } from "../lib/download";
+import { DataCenter } from "./DataCenter";
 
 type Tab = "datasets" | "models" | "notebooks" | "automations" | "projects";
-const TABLES = ".csv,.tsv,.txt,.parquet,.pq,.feather,.json,.jsonl,.xlsx,.xls";
-const SOURCE: Record<string, string> = {
-  uploaded: "Uploaded", saved: "Saved", kept: "Kept", prepared: "Prepared", experiment: "Experiment data", prediction: "Predictions",
-};
 const KINDS: Record<string, string> = { vixana: "Vixana", sklearn: "scikit-learn", onnx: "ONNX", huggingface: "Hugging Face" };
 const message = (exc: unknown) => (exc instanceof Error ? exc.message : String(exc));
-
-function size(bytes: number | undefined): string {
-  if (!bytes) return "";
-  const units = ["B", "KB", "MB", "GB"];
-  let n = bytes, i = 0;
-  while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
-  return `${n < 10 && i ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
-}
-
-function notebookFor(datasetName: string, modelId?: string) {
-  const code = [
-    "# the Data section is `vixana` in every notebook",
-    `df = vixana.load(${JSON.stringify(datasetName)})`,
-    ...(modelId ? [`scored = vixana.predict(${JSON.stringify(modelId)}, df)`, "scored.head()"] : ["df.head()"]),
-  ].join("\n");
-  return {
-    nbformat: 4, nbformat_minor: 5,
-    metadata: { kernelspec: { name: "python3", display_name: "Python 3", language: "python" }, language_info: { name: "python" } },
-    cells: [
-      { cell_type: "markdown", metadata: {}, source: `# ${datasetName}` , id: "intro" },
-      { cell_type: "code", metadata: {}, source: code, outputs: [], execution_count: null, id: "load" },
-    ],
-  };
-}
-
-// ------------------------------------------------------------------------------------------------ datasets
-function Preview({ id, onClose }: { id: string; onClose: () => void }) {
-  const [data, setData] = useState<DatasetPreview | null>(null);
-  const [sheet, setSheet] = useState<string | undefined>();
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    setData(null);
-    api.datasetPreview(id, sheet).then(setData).catch((exc) => setError(message(exc)));
-  }, [id, sheet]);
-  return (
-    <div className="panel data-preview">
-      <div className="section-title">
-        <h2>Preview</h2>
-        {data && <span className="faint">{data.count.toLocaleString()} rows · {data.columns.length} columns</span>}
-        {data && data.sheets.length > 1 && (
-          <select className="as-select" value={sheet ?? data.sheets[0]} onChange={(e) => setSheet(e.target.value)} aria-label="Sheet">
-            {data.sheets.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        )}
-        <span className="spacer" />
-        <button className="icon-btn" aria-label="Close preview" onClick={onClose}><X size={15} /></button>
-      </div>
-      {error ? <div className="notice error">{error}</div> : !data ? <p className="muted"><LoaderCircle size={14} className="spin" /> Reading…</p> : (
-        <>
-          <div className="data-cols">
-            {data.columns.map((c) => (
-              <span key={c.name} className="data-col" title={`${c.type} · ${c.missing} missing${c.unique != null ? ` · ${c.unique} distinct` : ""}`}>
-                <strong>{c.name}</strong><span>{c.type}{c.missing ? ` · ${c.missing} missing` : ""}</span>
-              </span>
-            ))}
-          </div>
-          <div className="table-wrap" style={{ maxHeight: 380 }}>
-            <table className="table">
-              <thead><tr>{data.columns.map((c) => <th key={c.name}>{c.name}</th>)}</tr></thead>
-              <tbody>{data.rows.slice(0, 50).map((r, i) => (
-                <tr key={i}>{data.columns.map((c) => <td key={c.name}>{r[c.name] == null ? "" : String(r[c.name])}</td>)}</tr>
-              ))}</tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function Datasets({ items, reload }: { items: LibraryDataset[]; reload: () => void }) {
-  const navigate = useNavigate();
-  const { stageDataset } = useSession();
-  const picker = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "library" | "found">("all");
-
-  async function act(key: string, job: () => Promise<unknown>) {
-    setBusy(key);
-    setError(null);
-    try {
-      await job();
-    } catch (exc) {
-      setError(message(exc));
-    } finally {
-      setBusy(null);
-    }
-  }
-  const upload = (files: FileList | null) => files?.length && act("upload", async () => {
-    await api.uploadDatasets(Array.from(files));
-    reload();
-  });
-  const train = (d: LibraryDataset) => act(`train:${d.id}`, async () => {
-    stageDataset(await fetchFile(api.datasetDownloadUrl(d.id), d.name));
-    navigate("/automl/create");
-  });
-  const notebook = (d: LibraryDataset) => act(`nb:${d.id}`, async () => {
-    const kept = d.kept ? d : await api.keepDataset(d.id);
-    const made = await api.createNotebook(`Explore ${kept.name.replace(/\.[^.]+$/, "")}`);
-    await api.saveNotebook(made.path, notebookFor(kept.name));
-    navigate(`/notebooks/${encodePath(made.path)}`);
-  });
-  const shown = items.filter((d) => filter === "all" || (filter === "library" ? d.kept : !d.kept));
-
-  return (
-    <div className="stack">
-      <div className="data-bar">
-        <span className="seg">
-          {(["all", "library", "found"] as const).map((f) => (
-            <button key={f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>
-              {f === "all" ? "All" : f === "library" ? "In the library" : "Found in experiments and predictions"}
-            </button>
-          ))}
-        </span>
-        <span className="spacer" />
-        <input ref={picker} type="file" multiple accept={TABLES} hidden onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} aria-label="Dataset files" />
-        <button className="btn primary" onClick={() => picker.current?.click()} disabled={busy === "upload"}>
-          {busy === "upload" ? <LoaderCircle size={15} className="spin" /> : <Upload size={15} />} Upload data
-        </button>
-      </div>
-      <p className="faint" style={{ margin: 0, fontSize: 12.5 }}>
-        CSV, Excel, Parquet, JSON. In a notebook: <code>vixana.load("name")</code>. In an automation: the <strong>Vixana Data</strong> node.
-      </p>
-      {error && <div className="notice error">{error}</div>}
-      {!shown.length ? <div className="panel empty"><Database size={26} strokeWidth={1.4} /><strong>No datasets yet</strong><span>Upload a CSV or Excel file to keep it here, ready for experiments, notebooks and automations.</span></div> : (
-        <div className="panel flush">
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>Name</th><th>From</th><th className="num">Rows</th><th className="num">Size</th><th className="num">Changed</th><th /></tr></thead>
-              <tbody>
-                {shown.map((d) => (
-                  <tr key={d.id} className={open === d.id ? "selected" : ""}>
-                    <td><button className="link-btn data-name" onClick={() => setOpen(open === d.id ? null : d.id)}><Database size={14} /> {d.name}</button>
-                      {d.origin && !d.kept && <div className="faint mono" style={{ fontSize: 11.5 }}>{d.origin}</div>}</td>
-                    <td><span className={`badge${d.kept ? " ok" : ""}`}><span className="dot" />{SOURCE[d.source] ?? d.source}</span></td>
-                    <td className="num">{d.rows != null ? d.rows.toLocaleString() : ""}</td>
-                    <td className="num faint">{size(d.size)}</td>
-                    <td className="num faint">{when(d.created)}</td>
-                    <td>
-                      <span className="auto-actions">
-                        {!d.kept && <button className="btn small" title="Copy it into the library" onClick={() => void act(`keep:${d.id}`, async () => { await api.keepDataset(d.id); reload(); })} disabled={busy !== null}><Save size={13} /> Keep</button>}
-                        <Link className="icon-btn" title="Edit and prepare it (spreadsheet)" aria-label={`Edit ${d.name}`}
-                          to={`/data/edit?id=${encodeURIComponent(d.id)}&name=${encodeURIComponent(d.name)}`}><Pencil size={15} /></Link>
-                        <button className="icon-btn" title="Train a model on it" aria-label={`Train on ${d.name}`} onClick={() => void train(d)} disabled={busy !== null}><FlaskConical size={15} /></button>
-                        <button className="icon-btn" title="Open in a new notebook" aria-label={`Open ${d.name} in a notebook`} onClick={() => void notebook(d)} disabled={busy !== null}><NotebookPen size={15} /></button>
-                        <button className="icon-btn" title="Download" aria-label={`Download ${d.name}`} disabled={busy !== null}
-                          onClick={() => void act(`dl:${d.id}`, () => downloadFile(api.datasetDownloadUrl(d.id), d.name))}><Download size={15} /></button>
-                        {d.kept && <button className="icon-btn" title="Delete" aria-label={`Delete ${d.name}`} disabled={busy !== null}
-                          onClick={() => void askConfirm({
-                            title: "Delete dataset?",
-                            message: `Delete "${d.name}" from the library? This cannot be undone.`,
-                            confirmLabel: "Delete",
-                            danger: true,
-                          }).then((ok) => { if (ok) void act(`del:${d.id}`, async () => { await api.deleteDataset(d.id); reload(); }); })}><Trash2 size={15} /></button>}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-      {open && <Preview id={open} onClose={() => setOpen(null)} />}
-    </div>
-  );
-}
 
 // ------------------------------------------------------------------------------------------------ models
 function ExtraNote({ extra, onDone }: { extra?: Extra; onDone: () => void }) {
@@ -467,7 +289,7 @@ export function Data() {
     + (models ?? []).reduce((n, m) => n + (m.size || 0), 0), [datasets, models]);
 
   const tabs: { key: Tab; label: string; count?: number; icon: typeof Database }[] = [
-    { key: "datasets", label: "Datasets", count: datasets?.length, icon: Database },
+    { key: "datasets", label: "Data Center", count: datasets?.length, icon: Database },
     { key: "models", label: "Models", count: models?.length, icon: Box },
     { key: "notebooks", label: "Notebooks", count: notebooks?.length, icon: BookOpen },
     { key: "automations", label: "Automations", icon: Workflow },
@@ -477,7 +299,7 @@ export function Data() {
     <>
       <PageHead
         title="Data"
-        subtitle={`Everything Vixana keeps in one place: datasets, models, notebooks, automations${desktopTools ? " and your code projects" : ""}.${space ? ` The library uses ${size(space)}.` : ""}`}
+        subtitle={`Everything Vixana keeps in one place: your data in buckets, models, notebooks, automations${desktopTools ? " and your code projects" : ""}.${space ? ` The library uses ${size(space)}.` : ""}`}
       />
       {error && <div className="notice error" style={{ marginBottom: 14 }}>{error}</div>}
       <div className="tabs" role="tablist">
@@ -487,7 +309,7 @@ export function Data() {
           </button>
         ))}
       </div>
-      {tab === "datasets" && (datasets ? <Datasets items={datasets} reload={loadDatasets} /> : <p className="muted">Loading…</p>)}
+      {tab === "datasets" && <DataCenter onChanged={loadDatasets} />}
       {tab === "models" && (models ? <Models items={models} tasks={tasks} reload={loadModels} /> : <p className="muted">Loading…</p>)}
       {tab === "notebooks" && <Notebooks items={notebooks} />}
       {tab === "automations" && <Automations enabled={desktopTools} />}

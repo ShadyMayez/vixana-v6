@@ -157,7 +157,8 @@ async def _vx_models(ctx: ToolContext, a: dict) -> Any:
 
 
 async def _vx_datasets(ctx: ToolContext, a: dict) -> Any:
-    return [{k: d.get(k) for k in ("id", "name", "rows", "columns", "source", "kept")} for d in ctx.library.datasets(ctx.user)]
+    return [{k: d.get(k) for k in ("id", "name", "rows", "columns", "source", "kept")} 
+            for d in ctx.library.readable_datasets(ctx.user, ctx.agent)]
 
 
 WID = {"type": "string", "description": "n8n workflow id; empty for the open one"}
@@ -196,8 +197,9 @@ from .workspace_ops import WORKSPACE_TOOLS  # noqa: E402
 from .agent_core import COMMON_TOOLS  # noqa: E402
 from .roles import DELEGATE_TOOLS  # noqa: E402
 from .scout_ops import SCOUT_TOOLS  # noqa: E402
+from .data_ops import DATA_TOOLS  # noqa: E402
 
-TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS + COMMON_TOOLS + SCOUT_TOOLS + DELEGATE_TOOLS})
+TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS + COMMON_TOOLS + SCOUT_TOOLS + DELEGATE_TOOLS + DATA_TOOLS})
 
 
 def contexts_for(kind: str) -> tuple[str, ...]:
