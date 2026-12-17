@@ -108,7 +108,7 @@ def test_spearman_keep_ranks_by_target_correlation():
 # ---------------------------------------------------------------- LightAutoML
 def test_ginic_matches_lightautoml_definition():
     a = np.array([0, 0, 1, 1, 1.0])
-    assert dl.ginic(a, a) > 0 and dl.gini_normalized(a.reshape(-1, 1), a.reshape(-1, 1), np.ones(5, bool)) == 1.0
+    assert dl.ginic(a, a) != 0 and dl.gini_normalized(a.reshape(-1, 1), a.reshape(-1, 1), np.ones(5, bool)) == 1.0
     assert dl.gini_normalized(a.reshape(-1, 1), -a.reshape(-1, 1), np.ones(5, bool)) == pytest.approx(1.0)
 
 

@@ -23,7 +23,8 @@ def test_plan_views_fits_budget_and_needs_two():
     plan = views.plan_views(60.0, 1.0)
     assert sum(v.estimators for v in plan) <= 60 and len(plan) <= 12
     assert plan[:3] == [views.View(4, s) for s in views.SCALINGS]
-    assert views.plan_views(5.0, 1.0) == []  # one 4-estimator view only: run the plain member
+    assert views.plan_views(1.5, 1.0) == []  # one 1-estimator view only: run the plain member
+    assert [v.estimators for v in views.plan_views(5.0, 1.0)] == [4, 1]  # cheaper views fill the rest
     assert len(views.plan_views(1e9, 0.01, max_views=5)) == 5
 
 

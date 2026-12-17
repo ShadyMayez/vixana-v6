@@ -4,8 +4,10 @@ Plan: `docs/research/vixana_v6_enhancement_plan.md` §§3, 4, 6 (main checkout; 
 `claude/v6-enhance-737740`, cut from `research/v6` at `5b00251` (the commit D0 runs). Built beside the running D0:
 nothing was run from, edited in or committed to the `research-v6` worktree; no GPU; no package installed into
 `v6cpu` / `v6gpu`. Tests ran in an own venv (`~/venvs/v6enh`: `uv pip sync requirements-v6-cpu.lock` plus `regex`, see
-below), pinned to CPUs 6-7 at nice 19, through a guard that starts a test only above 10.3 GiB `MemAvailable` and kills
-it below 10 GiB. Nothing pushed; frozen V5.7.1 / G-final code untouched.
+below), one test process at a time, pinned to CPUs 6-7 at nice 19, 2 threads, `CUDA_VISIBLE_DEVICES=""`, through a
+guard (the starting session's conditions) that starts a test above ~9.7 GiB `MemAvailable` and kills it below 9.5 GiB
+or when `/proc/vmstat` pswpout grows by more than 10,000 pages, retrying no faster than every 5 minutes. Nothing
+pushed; frozen V5.7.1 / G-final code untouched.
 
 ## What was built (every option off by default)
 
