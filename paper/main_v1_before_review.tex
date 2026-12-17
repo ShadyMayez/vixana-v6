@@ -1,0 +1,1163 @@
+\documentclass[10pt,twocolumn]{article}
+
+% Two-column layout with the page shape of the ICML template used by the AutoGluon-Tabular paper
+% (6.75 x 9.0 in text block, 0.25 in column gap, Times); no conference branding.
+\usepackage[letterpaper, textwidth=6.75in, textheight=9.0in, columnsep=0.25in, top=1.0in, headsep=0in, headheight=0in]{geometry}
+\usepackage{times}
+\usepackage[font=small, labelfont=bf, skip=4pt]{caption}
+\usepackage[numbers, sort&compress]{natbib}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{nicefrac}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc}
+\usepackage[ruled, linesnumbered, vlined]{algorithm2e}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{float}
+
+\emergencystretch=1.5em
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+\setlist{itemsep=1pt, topsep=3pt}
+
+\newcommand{\gfinal}{G\nobreakdash-final}
+\newcommand{\cpu}{V5.7.1}
+\newcommand{\repo}{\url{https://github.com/ShadyMayez/vixana-v6}}
+
+\raggedbottom
+\begin{document}
+
+
+\twocolumn[
+  \vspace*{-0.3in}
+  \hrule height 4pt
+  \vskip 0.25in
+  \begin{center}
+    {\Large\bfseries Vixana: Budget-Planned Tabular AutoML with a Foundation-Model Lane, and a Registered Evaluation on Held-Out Tables\par}
+  \end{center}
+  \vskip 0.22in
+  \hrule height 1pt
+  \vskip 0.25in
+  \begin{center}
+    {\bfseries Shady Mayez}\textsuperscript{1}
+  \end{center}
+  \vskip 0.3in
+]
+\makeatletter\def\@thefnmark{}\@footnotetext{\textsuperscript{1}Arab Open University, Egypt.}\makeatother
+
+\begin{center}\textbf{\large Abstract}\end{center}
+\vspace{-0.6em}
+\begin{quote}
+\small
+We introduce Vixana, a source-available AutoML system (PolyForm Noncommercial licence) for tabular classification and
+regression. It is local-first: it is designed to run on the machine where the data already lives, a laptop with two CPU
+threads and, optionally, a 4\,GB consumer GPU. Vixana trains gradient-boosted trees, linear models, nearest neighbours and
+small neural networks under a wall-clock budget, bags every candidate on shared cross-validation folds, stacks them,
+selects an ensemble on out-of-fold predictions and calibrates the result. An optional GPU lane runs an open-weight tabular
+foundation model in a separate process on the same folds. Its out-of-fold predictions enter the ensemble as one more
+candidate, so the foundation model is judged by the same rule as every other learner.
+
+We froze two configurations before evaluation, a CPU-only one (\cpu) and a GPU one (\gfinal), and tested them under a
+registered protocol on 30 held-out OpenML tables that were never used during development. The comparators were
+AutoGluon~1.6.3 (best and extreme quality), FLAML, H2O AutoML, LightAutoML and MLJAR, at a 300\,s budget on one laptop.
+\gfinal{} won 25, lost 3 and tied 1 of 29 scored tables against AutoGluon best quality (median relative improvement
+$+3.9\%$, Wilcoxon $p=1.5\times10^{-4}$) and passed the registered rule against all six comparators. The CPU-only
+configuration won more tables than it lost against all six comparators on the pooled tables, but passed the registered rule
+against none of them: two of its runs on one table exceeded the registered time limit by 1.3\,s, and it did not pass the M
+stratum against AutoGluon best quality (5 wins, 5 losses) or extreme quality (3 wins, 7 losses). Vixana ships as a Python
+library, a command-line tool, a desktop application and a self-hosted server; the code, the frozen configurations, the
+registrations and the analysis scripts will be made public at \repo{} at publication.
+\end{quote}
+
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Automated machine learning (AutoML) builds a predictive model from a data table without expert tuning. The system chooses
+the preprocessing, the model families, their hyperparameters and the way the models are combined, all within a time budget
+set by the user \citep{hutter2019automl}. Tabular data, rows of mixed numeric and categorical columns, is the most common
+form of data in business, health and science. On such data gradient-boosted trees remain strong defaults and are often hard
+to beat with deep networks \citep{grinsztajn2022trees,shwartz2022tabular}, so AutoML for tables is largely the selection
+and combination of a few well-known learners.
+
+The first AutoML systems searched over algorithms and hyperparameters with Bayesian optimisation or genetic programming
+\citep{thornton2013autoweka,feurer2019autosklearn,olson2016tpot}. AutoGluon-Tabular then showed that training a fixed set of
+strong models and stacking them in layers uses a time budget better than searching \citep{erickson2020autogluon}. Later
+systems learned portfolios of configurations from earlier datasets \citep{feurer2022autosklearn2,salinas2024tabrepo}, made
+the search cost-aware \citep{wang2021flaml}, or targeted scalable and industrial settings
+\citep{ledell2020h2o,vakhrushev2021lightautoml,plonska2021mljar}. Pretrained tabular foundation models now add a new kind of
+learner \citep{hollmann2025tabpfn,qu2026tabiclv2,nvidia2026kumo}, and benchmark suites compare the systems on fixed tables and
+budgets \citep{gijsbers2024amlb,erickson2025tabarena}.
+
+The strongest of these systems are built and evaluated for server hardware and long budgets. AutoGluon-Tabular is evaluated with
+one- and four-hour budgets \citep{erickson2020autogluon}, and the TabArena reference pipeline runs for four hours and
+recommends a GPU with 48\,GB of memory for foundation models \citep{erickson2025tabarena}. Yet most tabular modelling happens
+on ordinary computers: an analyst with a spreadsheet, a clinic with a patient registry, or a small company with a customer
+table. These users often cannot send their data to a cloud service and have no large GPU. On our laptop, whose GPU has 4\,GB,
+AutoGluon's \nolinkurl{extreme_quality} preset failed 15 of its 90 runs, on 5 of the 30 test tables
+(Section~\ref{sec:failures}). This paper asks how close a system designed for limited local resources can come to the
+accuracy of the server-class systems.
+
+We introduce Vixana, an AutoML system whose target machine is the laptop and whose default budget is minutes. Its design
+question is how to spend a small, fixed amount of compute well, and it answers with three choices. First, every learner,
+including stacked models and foundation models, is scored on the same out-of-fold rows, and the ensemble is chosen on those
+rows only (Section~\ref{sec:system}). Second, every phase plans against the wall-clock budget, and a candidate whose projected
+cost does not fit is skipped before it starts (Section~\ref{sec:budget}). Third, when a GPU is present, an open-weight tabular
+foundation model \citep{nvidia2026kumo} runs in its own process while the CPU trains and joins the ensemble as an ordinary
+candidate (Section~\ref{sec:lane}).
+
+We froze a CPU-only configuration (\cpu) and a GPU configuration (\gfinal) and tested them under a registered protocol on
+30 held-out OpenML tables against six AutoML configurations at 300\,s on one laptop (Section~\ref{sec:eval}). The GPU
+configuration passed the registered beat rule against all six. The CPU-only configuration won more tables than it lost
+against all six but passed the rule against none, and we report where it falls short.
+
+The name stands for \emph{Verified Intelligent eXperiment AutoML Native Architecture}. ``Native'' means that the code of the
+two engines was written for this project and imports no AutoML system (\nolinkurl{vixana_core_v5_7.py} for \cpu{} and
+\nolinkurl{vixana_core_g_final.py} for \gfinal{}, with the \nolinkurl{automl/v6} package). The application's comparison
+runners and earlier pipeline do call other systems, for benchmarking only. Bagging, stacking, ensemble selection and a
+meta-learned portfolio are established ideas (Sections~\ref{sec:related} and~\ref{sec:system}), and learning libraries and
+open-weight foundation models serve as components. ``Verified'' refers to frozen versions, registered protocols and tables
+never seen in development. Earlier internal versions and the attempts that failed are described in
+Sections~\ref{sec:process} and~\ref{sec:negative}.
+
+Our contributions are as follows. We describe a budget-planned, stacked AutoML system for small hardware in which tabular
+foundation models run in a parallel GPU lane (Section~\ref{sec:system}). We evaluate it under a registered protocol on 30
+held-out tables against six configurations, at 60\,s, 300\,s and 1\,h budgets, on a second set of 17 tables, and with an
+ablation of the architecture at two table scales (Section~\ref{sec:eval}). We report what failed, namely each system's
+failures and the improvements that did not pass their registered checks (Sections~\ref{sec:failures} and~\ref{sec:negative}).
+Finally, we release a source-available implementation, with a library, a command line, a desktop application and a server,
+together with the registrations and analysis scripts behind every number (Section~\ref{sec:protocol}).
+
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work, and Section~\ref{sec:system}
+describes the system and how it was developed. Section~\ref{sec:eval} presents the experiments, including the failures, the
+changes that were not adopted and the limitations. Section~\ref{sec:conclusion} concludes and outlines the next steps.
+
+\section{Literature review}
+\label{sec:related}
+
+This section reviews the AutoML systems and the tabular models that Vixana builds on, and states the gap it addresses.
+
+\paragraph{Search-based AutoML.} Early systems searched joint spaces of algorithms and hyperparameters with Bayesian
+optimisation \citep{thornton2013autoweka,feurer2019autosklearn} or genetic programming \citep{olson2016tpot}; see
+\citet{hutter2019automl} for an overview. Their cost is the search itself, which needs many model fits and therefore long
+budgets.
+
+\paragraph{Ensembles and portfolios.} AutoGluon-Tabular \citep{erickson2020autogluon} showed that multi-layer stack
+ensembling of fixed model families can beat search-based systems. Auto-sklearn~2.0 \citep{feurer2022autosklearn2} and
+TabRepo \citep{salinas2024tabrepo} replaced most of the search with portfolios learned from earlier datasets.
+
+\paragraph{Cost-aware and industrial systems.} FLAML \citep{wang2021flaml} focuses on low-cost search, H2O AutoML
+\citep{ledell2020h2o} on scalable stacked ensembles, LightAutoML \citep{vakhrushev2021lightautoml} on industrial
+pipelines, and MLJAR \citep{plonska2021mljar} on reporting. Table~\ref{tab:frameworks} compares the systems of our
+evaluation as they were run.
+
+\begin{table*}[t]
+\centering
+\caption{The AutoML systems of the evaluation, as run (300\,s, 2 CPU threads).}
+\label{tab:frameworks}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+System (version) & Licence & Time limit as called & Ensemble as run & Foundation model as run & Hardware \\
+\midrule
+\gfinal{} & PolyForm NC 1.0.0 & $B$ (plans to $1.2B$) & bagging, 2-level stack, selection & Kumo-Tabular (GPU lane) & CPU + GPU \\
+\cpu{} & PolyForm NC 1.0.0 & $B$ (plans to $1.2B$) & bagging, 2-level stack, selection & TabICLv2 (CPU, classification) & CPU \\
+AutoGluon best (1.6.3) & Apache-2.0 & \nolinkurl{time_limit} & bagging, stacking (\nolinkurl{auto_stack}) & none (\nolinkurl{zeroshot_2023}) & CPU \\
+AutoGluon extreme (1.6.3) & Apache-2.0 & \nolinkurl{time_limit} & 8-fold bagging, no stack level & TabICL, TabDPT-Turbo & CPU + GPU \\
+FLAML (2.8.0) & MIT & \nolinkurl{time_budget} & none (\texttt{ensemble=False} default) & none & CPU \\
+H2O AutoML (3.46.0.12) & Apache-2.0 & \nolinkurl{max_runtime_secs} & stacked ensembles & none & CPU \\
+LightAutoML (0.4.2) & Apache-2.0 & \texttt{timeout} & levels and weighted blender & TabICL optional, off by default & CPU \\
+MLJAR (1.3.2) & MIT & \nolinkurl{total_time_limit} & stacking (Compete mode) & none & CPU \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:frameworks} was read on 2026-11-20 from the installed packages of the evaluation (versions in \nolinkurl{docs/research/v2_env_record}): AutoGluon \nolinkurl{presets_configs.py} and \nolinkurl{hyperparameter_configs.py}; FLAML \nolinkurl{automl/automl.py}; H2O \nolinkurl{automl/_estimator.py}; LightAutoML \nolinkurl{presets/tabular_config.yml} and \nolinkurl{tabular_presets.py}; MLJAR \nolinkurl{base_automl.py}. Licences are from each package's metadata, and ``foundation model'' means a pretrained tabular in-context model used in the run as configured.
+
+
+\paragraph{Models for tabular data.} Gradient-boosted trees \citep{chen2016xgboost,ke2017lightgbm,prokhorenkova2018catboost}
+remain strong defaults, and several studies found them hard to beat with deep networks
+\citep{grinsztajn2022trees,shwartz2022tabular,mcelfresh2023neural}, although well-tuned networks are competitive
+\citep{kadra2021simple,gorishniy2021revisiting,holzmuller2024realmlp,gorishniy2025tabm}. Tabular foundation models
+changed this picture on small and medium tables: TabPFN \citep{hollmann2023tabpfn,hollmann2025tabpfn}, TabICL
+\citep{qu2025tabicl,qu2026tabiclv2}, TabDPT \citep{ma2024tabdpt}, Mitra \citep{zhang2025mitra} and Kumo-Tabular
+\citep{nvidia2026kumo} predict with a
+single forward pass over labelled context rows. Vixana uses them as members of a larger ensemble, where they receive
+weight only when their out-of-fold predictions improve it.
+
+\paragraph{Ensembles.} Stacked generalisation \citep{wolpert1992stacked,breiman1996stacked}, the super learner
+\citep{vanderlaan2007super}, bagging \citep{breiman1996bagging} and ensemble selection \citep{caruana2004ensemble} are the
+building blocks of Vixana's final model; temperature scaling \citep{guo2017calibration} calibrates it.
+
+\paragraph{Benchmarking.} The AutoML Benchmark \citep{gijsbers2024amlb} and TabArena \citep{erickson2025tabarena}
+standardise comparisons across systems. We follow their practice of fixed budgets and per-task metrics, and add
+preregistration, sealed table draws and a time rule, in response to known problems of variance and leakage in ML
+benchmarks \citep{bouthillier2021variance,kapoor2023leakage}. Our statistics follow \citet{demsar2006statistical}.
+
+\paragraph{Previous work and the gap.} Two groups of earlier work bear on our question. The first is the systems above,
+whose published evaluations use cloud instances and budgets of one to four hours \citep{erickson2020autogluon,
+gijsbers2024amlb,erickson2025tabarena}; FLAML is the exception that targets low computational resources, but its
+default does not ensemble (Table~\ref{tab:frameworks}). The strongest presets rely on foundation models that need a
+large GPU: the TabArena authors recommend a GPU with 48\,GB of memory for them \citep{erickson2025tabarena}. The second
+group is the foundation models themselves \citep{hollmann2025tabpfn,qu2026tabiclv2,nvidia2026kumo}, which are used as
+single predictors or as members of a server-class ensemble. What is missing is a system designed for the machine that
+holds the data: one that plans a short, fixed budget across all its phases, that uses a small GPU when there is one
+without depending on it, and whose accuracy is compared with the server-class systems under the same limits. Vixana
+addresses that gap. Its evidence is that on one laptop the GPU configuration beats AutoGluon and four other systems
+at 300\,s on 30 held-out tables, and the CPU-only configuration won 18 of 30 tables against AutoGluon best quality and lost 11 (median $+0.21\%$), but did
+not pass the registered rule (Section~\ref{sec:eval}). We do not claim this for other hardware or budgets.
+
+
+% --------------------------------------------------------------------------------------------------------------
+\section{System design}
+\label{sec:system}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw, rounded corners=1.5pt, align=center, minimum height=10mm, inner sep=2pt},
+    dbox/.style={box, dashed},
+    arr/.style={-{Stealth[length=1.6mm]}, thin}]
+  \node[box, text width=8mm]  (data)  at (0,0)      {Table};
+  \node[box, text width=11mm] (prep)  at (1.45,0)   {Prepare\\dates, text};
+  \node[box, text width=10mm] (folds) at (2.95,0)   {Shared\\folds};
+  \node[box, text width=25mm] (l1)    at (5.3,0)    {Level 1 (CPU)\\screen, then bag\\GBDT, linear, $k$NN,\\MLP, portfolio};
+  \node[box, text width=13mm] (l2)    at (7.95,0)   {Level 2\\stackers};
+  \node[box, text width=13mm] (ens)   at (9.75,0)   {Ensemble\\selection};
+  \node[box, text width=13mm] (cal)   at (11.55,0)  {Calibrate\\and blend};
+  \node[dbox, text width=25mm] (gpu)  at (5.3,-1.75) {GPU lane (optional)\\foundation model on\\the same folds,\\own process};
+  \node[box, text width=13mm] (out)   at (11.55,-1.75) {Predictor\\(replayable)};
+  \draw[arr] (data) -- (prep);
+  \draw[arr] (prep) -- (folds);
+  \draw[arr] (folds) -- (l1);
+  \draw[arr] (folds.south) |- (gpu.west);
+  \draw[arr] (l1) -- (l2);
+  \draw[arr] (gpu.east) -| (l2.south);
+  \draw[arr, dotted] (gpu.east) -- ++(1.6,0) -| (ens.south);
+  \draw[arr] (l2) -- (ens);
+  \draw[arr] (ens) -- (cal);
+  \draw[arr] (cal) -- (out);
+\end{tikzpicture}
+\caption{The Vixana pipeline; the dashed GPU lane runs in its own process on the same folds.}
+\label{fig:pipeline}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} shows the pipeline. All learners, including the optional GPU foundation model, produce out-of-fold
+predictions on the same folds; stacking, ensemble selection, calibration and the final blend are fitted on those predictions
+only. The stages run in order, but the GPU lane runs alongside the CPU stages in its own process, and its predictions feed the
+stackers and, dotted, ensemble selection directly. We describe the frozen configurations as they run; their exact option files are in the repository
+(\nolinkurl{docs/release/v6.0.0_freeze.json}).
+
+\subsection{Design principles}
+\label{sec:principles}
+
+Four principles shape the design. First, training and prediction run on the user's machine. The desktop application starts its
+own backend on \nolinkurl{127.0.0.1} and the server edition is self-hosted, following the local-first argument that users
+should keep control of their data \citep{kleppmann2019localfirst}. No code path sends training data elsewhere, but we have not
+run a network-egress test, so this is a design property and not a tested one. It fixes the hardware we design for: two CPU
+threads by default, a few gigabytes of memory and at most a small GPU.
+
+Second, the time budget is part of the specification. The user gives a budget and the system is expected to return within it,
+so every phase plans against the budget, and the evaluation holds Vixana to it with a registered time rule
+(Section~\ref{sec:protocol}).
+
+Third, out-of-fold evidence decides. Ensemble members, stacking inputs, calibration temperatures and blend weights are fitted
+on predictions for rows the model did not see, following stacked generalisation
+\citep{wolpert1992stacked,breiman1996stacked} and ensemble selection \citep{caruana2004ensemble}. A new model family earns
+weight only by improving these predictions.
+
+Fourth, we ship only components whose licence allows commercial use: LightGBM (MIT), XGBoost and CatBoost (Apache-2.0),
+scikit-learn and PyTorch (BSD-3-Clause) \citep{ke2017lightgbm,chen2016xgboost,prokhorenkova2018catboost,pedregosa2011sklearn},
+TabICLv2 weights (BSD-3-Clause) \citep{qu2026tabiclv2} and Kumo-Tabular weights (OpenMDW-1.1) \citep{nvidia2026kumo}. We
+also adopt a change
+only if it improves results on data it was not designed on (Section~\ref{sec:process}).
+
+\subsection{Table preparation}
+\label{sec:prep}
+
+Preparation is fitted on the training rows and replayed unchanged on new rows. It converts infinite values to
+missing; turns text columns that hold numbers (``1,234'', ``12\%'', ``\$5'') into numbers; drops constant columns,
+exact duplicates and string identifiers with all-unique values; and expands date columns (accepted when at least 95\%
+of values parse) into calendar parts, cyclic encodings, days since 1970 and the gaps between date columns. Free-text
+columns, detected with AutoGluon's rule (more than 1\% unique values and at least three words on average), become
+length and character statistics, a 64-dimensional SVD of word and character TF-IDF features, and out-of-fold linear
+scores on the TF-IDF matrix. Numeric identifiers are kept, because a row index often carries a time trend. Each learner
+then applies its own encoding of categorical columns.
+
+\subsection{Candidates and screening}
+\label{sec:candidates}
+
+The first level contains five default learners (LightGBM, CatBoost, scikit-learn's histogram gradient boosting,
+extra trees and a regularised linear model), XGBoost, two $k$-nearest-neighbour models, a LightGBM variant with
+randomised splits, a compact MLP trained with PyTorch, and a learned portfolio of twelve further gradient-boosting and
+tree configurations. For mean absolute error, three squared-error variants of LightGBM, CatBoost and histogram
+boosting are added as surrogate candidates, and the $k$NN models are skipped when the neighbour search would be too
+large. The portfolio was built offline by greedy selection on design
+datasets, minimising normalised error across them, in the spirit of zero-shot AutoML
+\citep{wistuba2015sequential,ozturk2022zeroshot,feurer2022autosklearn2,salinas2024tabrepo}.
+
+Not every candidate can be cross-validated within a few minutes. A screening phase fits each default learner and each
+of the more expensive candidates (XGBoost, $k$NN, the randomised LightGBM) once, on the first fold with at most
+10,000 training rows, and ranks them by validation score. The MLP (up to 20,000 rows) is cross-validated first, with a reserved half of
+the cross-validation time; the screened candidates follow in rank order, and the portfolio configurations after them,
+each only if its projected cost still fits. At or below 5,000 rows the system uses eight folds, because small tables
+gain more from bagging than from more candidates; above 5,000 rows it uses three folds, and above 30,000 rows (the registered
+\nolinkurl{focus_cv_max_rows}; the code default is 100,000) a single 80/20 split. At every size, a portfolio item is tried only if its family is among the three best learners completed so
+far.
+
+\paragraph{How a model family is chosen.} No family is chosen in advance from properties of the data: the engine
+computes no meta-features. The one learned component is the portfolio, which was built offline from the design tables
+and is fixed at run time. Every eligible family is tried, and three measured quantities decide what survives: the screening
+score on the first fold, the time left, and the out-of-fold score in ensemble selection. Table~\ref{tab:selection}
+lists every rule as the frozen code (\nolinkurl{research_core_v5_5_1.py}) and the registered options apply it. A family can therefore be fitted and still receive zero weight; it
+then plays no part in the predictor. For example, the linear model and $k$NN are tried on every table where they are
+eligible, but they enter the final ensemble only on tables where they lower the out-of-fold error.
+
+\begin{table*}[t]
+\centering
+\caption{How the frozen configurations choose which model families run ($n$ rows, $p$ columns, $k$ folds).}
+\label{tab:selection}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.33\linewidth}p{0.33\linewidth}@{}}
+\toprule
+Step & Applies when & Effect \\
+\midrule
+Eligibility & always: LightGBM (2 variants), CatBoost, HistGB, extra trees, linear, XGBoost & candidate on every table \\
+ & MLP: $n \le 20{,}000$ & otherwise not a candidate \\
+ & $k$NN (2 variants): neighbour-search work per fold (training rows $\times$ predicted rows $\times$ columns) $\le 3\times10^{10}$ & otherwise skipped (search too large) \\
+ & mean absolute error & three squared-error surrogates added \\
+Screening & first fold, at most 10{,}000 rows, 15\% of the time (registered option; regression uses the code default 25\%) & ranks the families; a family not screened in time is skipped \\
+Cross-validation & in screening order, each with half the remaining level-1 time & skipped if under 0.5\,s per fold remains \\
+Portfolio (12 configs) & family among the 3 best completed learners, and $t + 1.5\,\hat c\,k$ within the deadline & otherwise skipped \\
+TabICLv2 (\cpu{}, classification) & projected time $\le 0.75T$ and context fits in memory & blended on a 20\% holdout \\
+GPU foundation model (\gfinal{}) & a usable GPU; size and context set by its memory & joins as one more candidate \\
+Ensemble selection & every completed candidate, on out-of-fold rows & weight only if it lowers the error; zero weight drops it \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\subsection{Budget planning}
+\label{sec:budget}
+
+Let $B$ be the user's budget. Vixana works to an internal limit $T=1.2B$ and divides it into phases. For
+classification, screening uses 15\% of the time left after preparation, first-level cross-validation ends at $0.6T$
+and the second level at $0.97T$. For regression, screening uses 25\% and cross-validation ends at $0.7T$; the stackers
+follow within the remaining time. Final refits and extra seeds must end by the internal limit $T$. Before a candidate starts,
+its cost is projected from the measured fold time of its family; if $1.5\times$ that projection would cross the phase
+deadline, the candidate is skipped and recorded as such. During cross-validation each fold has a wall-time cap equal to
+the remaining phase time divided by the remaining folds, and gradient-boosting learners stop adding trees when the
+cap is reached. On the regression route and on the classification holdout route, time for the final refits
+(1.25 times the summed fold time of the six most expensive completed members) is reserved in advance; on the
+classification route with cross-validation, members predict with their fold models and nothing is reserved. These rules are simple, but they are the reason the system returns on time: across the 90 evaluation runs of
+the GPU configuration, the slowest took 359\,s for a 300\,s budget (Table~\ref{tab:accounting}).
+
+Algorithm~\ref{alg:budget} gives the classification route with cross-validation (tables up to 30{,}000 rows) as
+the frozen code runs it.
+
+\begin{algorithm*}[t]
+\caption{Budget planning, classification route with cross-validation, as frozen.}
+\label{alg:budget}
+\small
+\KwIn{budget $B$, training rows, folds $F$}
+$T \leftarrow 1.2B$;\quad $D \leftarrow t_0 + T$;\quad $D_1 \leftarrow t_0 + 0.6T$;\quad $D_2 \leftarrow t_0 + 0.97T$\;
+$c_{\max} \leftarrow 0.2T$ \tcp*{cap on any single fit}
+\tcp{Screening: one fit per family on fold 0 (at most 10{,}000 rows)}
+$S \leftarrow t + 0.15(D - t)$\;
+\ForEach{family $f$ (the $j$-th of $m$)}{
+  $c \leftarrow (S - t)/(m - j)$; \lIf{$c < 0.5$\,s}{stop screening}
+  fit $f$ with wall cap $c$; record its validation score\;
+}
+rank the screened families by score\;
+\tcp{Level 1: cross-validation in screening order}
+the network first gets the stop $t + 0.5(D_1 - t)$\;
+\ForEach{family $f$ in rank order}{
+  $s \leftarrow t + 0.5(D_1 - t)$\;
+  \lIf{$f$ was not screened or $s - t < 0.5\,|F|$\,s}{skip $f$ and record why}
+  \lElse{cross-validate $f$; each fold gets $\min\bigl(c_{\max}, (s - t)/\text{folds left}\bigr)$}
+}
+\ForEach{portfolio configuration $p$ in its learned order}{
+  \lIf{$p$'s family is not among the three best completed families}{skip $p$}
+  $\hat c \leftarrow$ measured fold time of $p$'s family\;
+  \lIf{$t + 1.5\,\hat c\,|F| > \min(D_1, D)$}{skip $p$ and record the projection}
+  \lElse{cross-validate $p$}
+}
+\tcp{Level 2 and selection}
+\ForEach{stacker $q$ (the $j$-th of $r$)}{
+  $s \leftarrow t + (D_2 - t)/(r - j)$; \lIf{$s - t < 0.5\,|F|$\,s}{skip $q$}
+  \lElse{cross-validate $q$ on features plus level-1 out-of-fold predictions}
+}
+select the ensemble on out-of-fold predictions; members predict with their fold models\;
+\end{algorithm*}
+
+The algorithm uses wall-clock times, with $t$ the current time, and the values registered in \nolinkurl{vs_autogluon_v2_options.json}; the code defaults differ (screen share 0.25, level-2 end 0.85). It omits the optional holdout learners that run before level~1 (a network, and TabICL where it is on, as in \cpu{}), which move $D_1$. The source is \nolinkurl{backend/automl/v6/research_core_v5_5_1.py} (blob \texttt{8535375}, unchanged at the evaluation's code record \texttt{fb50604}).
+
+
+\subsection{Bagging, stacking and ensemble selection}
+\label{sec:stack}
+
+Figure~\ref{fig:architecture} shows the levels in detail, and the text below describes them.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    scale=0.92, transform shape,
+    font=\scriptsize,
+    m/.style={draw, rounded corners=1.5pt, align=center, minimum height=6.5mm, minimum width=13mm, inner sep=1.5pt},
+    g/.style={m, dashed},
+    bar/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm, inner sep=2pt, fill=black!4},
+    arr/.style={-{Stealth[length=1.5mm]}, thin}]
+  % bottom to top
+  \node[bar, minimum width=104mm] (in)   at (0,0)   {Training table $\rightarrow$ preparation (fitted on training rows only) $\rightarrow$ $k$ shared folds};
+  \node[m, minimum width=16mm] (a1) at (-4.3,1.25) {LightGBM (2),\\CatBoost};
+  \node[m, minimum width=16mm] (a2) at (-2.5,1.25)  {XGBoost,\\HistGB};
+  \node[m, minimum width=16mm] (a3) at (-0.7,1.25) {extra trees,\\linear};
+  \node[m, minimum width=13mm] (a4) at (0.85,1.25)   {$k$NN (2)};
+  \node[m, minimum width=11mm] (a5) at (2.1,1.25)  {MLP};
+  \node[m, minimum width=15mm] (a6) at (3.45,1.25) {portfolio\\(12 configs)};
+  \node[g, minimum width=15mm] (gp) at (5.0,1.25) {foundation\\model (GPU)};
+  \node[anchor=east, align=right] at (-5.35,1.25) {Level 1\\(bagged)};
+  \node[bar, minimum width=104mm] (oof1) at (0,2.5) {out-of-fold predictions for every training row, from every candidate (same folds)};
+  \node[bar, minimum width=104mm] (cat)  at (0,3.45) {concatenate: out-of-fold log-probabilities of the 6 best candidates (at most 2 per family) $\oplus$ original features};
+  \node[m, minimum width=24mm] (b1) at (-3.0,4.7) {linear\\(predictions only)};
+  \node[m, minimum width=24mm] (b2) at (0,4.7)    {MLP\\(+ features)};
+  \node[m, minimum width=24mm] (b3) at (3.0,4.7)  {LightGBM\\(+ features)};
+  \node[anchor=east, align=right] at (-5.35,4.7) {Level 2\\(same folds)};
+  \node[bar, minimum width=104mm] (ens) at (0,5.95) {ensemble selection on out-of-fold rows: greedy, with replacement, 25 rounds, task metric};
+  \node[bar, minimum width=104mm] (cal) at (0,6.85) {calibration on out-of-fold rows (temperature), or shrinkage to class frequencies below 400 rows};
+  \node[m, minimum width=30mm] (out) at (0,8.0) {predictor (fold models)};
+  \foreach \x in {a1,a2,a3,a4,a5,a6,gp} {\draw[arr] (in.north -| \x) -- (\x); \draw[arr] (\x) -- (oof1.south -| \x);}
+  \draw[arr] (oof1) -- (cat);
+  \foreach \x in {b1,b2,b3} {\draw[arr] (cat.north -| \x) -- (\x); \draw[arr] (\x) -- (ens.south -| \x);}
+  \draw[arr] (oof1.east) -- ++(0.35,0) |- (ens.east);
+  \draw[arr] (ens) -- (cal);
+  \draw[arr] (cal) -- (out);
+  % time axis
+  \draw[thick] (6.35,0) -- (6.35,8.0);
+  \foreach \y/\t in {0/{$t_0$}, 1.25/{screen\\$0.15$}, 2.5/{level 1\\ends $0.6T$}, 4.7/{level 2\\ends $0.97T$}, 8.0/{$T=1.2B$}}
+     {\draw (6.25,\y) -- (6.45,\y); \node[anchor=west, align=left, font=\tiny] at (6.5,\y) {\t};}
+\end{tikzpicture}
+\caption{Vixana's architecture: the frozen classification route, with the budget plan at right.}
+\label{fig:architecture}
+\end{figure*}
+
+The figure follows the style of AutoGluon's stacking figure \citep{erickson2020autogluon}. Its level-1 boxes are model families, and ``(2)'' marks two variants (LightGBM with randomised splits; $k$NN with 10 and 30 neighbours). The dashed box is the GPU foundation model, which exists only in \gfinal{}.
+
+
+Every candidate is trained on each fold and predicts the held-out fold, giving out-of-fold predictions for all
+training rows, and the average of its fold models predicts the test rows \citep{breiman1996bagging}. For
+classification the frozen configuration keeps these bagged fold models as the final members. For regression it refits
+each selected member on all rows with two additional seeds and averages the refits with the fold models; a second
+repetition of cross-validation with new folds is run when time allows.
+
+For classification, a second level follows the design of AutoGluon \citep{erickson2020autogluon}. Its inputs are the
+out-of-fold log-probabilities of the six best first-level candidates, with at most two per model family (the constants
+\nolinkurl{L2_INPUTS} and \nolinkurl{L2_PER_FAMILY}). Three
+stackers are trained on them: a linear model on these inputs alone, and an MLP and a randomised LightGBM on these
+inputs plus the original features. For regression, a linear stacker uses the predictions of the six best candidates,
+and from 5,000 rows a LightGBM stacker uses them together with the original features. Stackers are cross-validated on the same
+folds, so their out-of-fold predictions are comparable with the first level.
+
+The ensemble is then chosen by greedy forward selection with replacement over all completed candidates
+\citep{caruana2004ensemble}, 25 rounds, on the out-of-fold rows and the task's metric.
+
+\subsection{Calibration and small-data guard}
+\label{sec:calibration}
+
+When the metric is log loss, the ensemble's probabilities are temperature-scaled on its out-of-fold predictions
+\citep{guo2017calibration}. With fewer than 400 training rows, out-of-fold predictions are too few to fit a
+temperature reliably: on a perfectly separable fold the fitted temperature collapses and every probability is
+sharpened. For every classification task below that size, whatever its metric, Vixana turns calibration off and
+shrinks the predicted probabilities towards the training class frequencies $\pi$ with one pseudo-row,
+$p' = (n p + \pi)/(n + 1)$, where $n$ is the number of training rows. Regression is not affected.
+
+On the CPU configuration, classification also uses TabICLv2 \citep{qu2026tabiclv2}, an in-context foundation model,
+run on the CPU. It is not cross-validated. Instead it predicts a stratified 20\% holdout from the
+other 80\%, and a single blend weight $\alpha\in\{0, 0.05,\dots,1\}$ between the calibrated ensemble and TabICLv2 is
+chosen on that holdout. TabICLv2 runs only when its projected time fits within 75\% of $T$ and its context fits in
+memory.
+
+For regression with mean absolute error, if the target takes values on a regular lattice (for example integers or
+half points), the final predictions are rounded to the lattice when that lowers the out-of-fold error.
+
+\subsection{The GPU lane}
+\label{sec:lane}
+
+The GPU configuration adds one lane: Kumo-Tabular (small) \citep{nvidia2026kumo}, a tabular foundation
+model pretrained on synthetic tables that predicts new rows from labelled context rows without gradient updates,
+similar in spirit to TabPFN and TabICL \citep{hollmann2023tabpfn,hollmann2025tabpfn,qu2025tabicl}. The lane starts in its
+own process as soon as the CPU has drawn its folds. For each fold it predicts the held-out rows using the other folds
+as context, and it predicts the test rows using all training rows as context. Its output therefore has exactly the
+form of a CPU candidate's output, and stacking and ensemble selection treat it as one. The CPU collects the lane's
+results at $0.6T$; anything not finished by then is dropped. The model size and context limit follow the GPU's memory;
+on a 4\,GB card that is the small model and 8,000 context rows.
+
+The lane has three guards. Context above the limit is subsampled (stratified for classification), and columns above
+300 are cut by LightGBM gain. If the GPU runs out of memory, the context is halved and the prediction retried. And
+before the run, the lane's time is projected as $30 + 1.8\times10^{-4}\cdot r\cdot c$ seconds on the GTX~1650, with
+$r=\min(0.8n, 8000)$ context rows and $c=\min(p, 300)$ columns; if the projection exceeds $0.9\times0.6B$, the context
+is cut until it fits. Regression uses the model's predictive distribution: its median for mean absolute error, its
+mean otherwise.
+
+The CPU configuration and the GPU configuration share all code. The GPU configuration differs only by turning the lane
+on and turning the CPU TabICLv2 blend off.
+
+\subsection{Products}
+\label{sec:products}
+
+The engine is exposed through a fit--predict API modelled on AutoGluon's (\texttt{VixanaPredictor}). Prediction does
+not refit: the fitted state records every decision of the training run (which fold models predicted, the stacking
+inputs, ensemble weights, temperatures, the blend weight), and prediction replays it on new rows. A saved predictor
+records the hash of every engine source file and of every pretrained checkpoint it needs. The same engine runs behind a
+command-line tool with an interactive mode, a web studio with a notebook editor, a desktop application for Linux and
+Windows, and a self-hosted server image with Google sign-in. All of them run the frozen configurations; none adds
+modelling of its own.
+
+% ---------------------------------------------------------------------------------------------------------------
+
+\subsection{How the system was developed}
+\label{sec:process}
+
+AutoML systems are often developed and evaluated on overlapping benchmark collections, which makes it easy to tune towards the
+evaluation tables without meaning to \citep{kapoor2023leakage,lipton2018troubling}. We therefore followed rules borrowed from
+preregistration \citep{nosek2018preregistration}, shown as eight layers in Figure~\ref{fig:validation}. All development used a
+fixed set of design tables, and each evaluation drew new tables only after the version under test was frozen by hash. A
+registration fixed the comparators, budgets, hardware, folds, metrics, failure handling and the rule for the word ``beats''
+before any run; failures were scored, not removed; and a separate AI review session recomputed every reported number from the
+run receipts. The one late registration record is disclosed in Section~\ref{sec:protocol}. These rules cost claims: an earlier
+evaluation could not establish that Vixana beats AutoGluon, and several later CPU candidates failed their checks
+(Section~\ref{sec:negative}), so the CPU configuration evaluated here is the older, frozen \cpu{}.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    st/.style={draw, rounded corners=1.5pt, align=center, text width=21mm, minimum height=12mm, inner sep=2pt},
+    arr/.style={-{Stealth[length=1.5mm]}, thin}]
+  \node[st] (s1) at (0,0)     {\textbf{1 Develop}\\design tables only};
+  \node[st] (s2) at (2.65,0)  {\textbf{2 Freeze}\\options and code\\by hash};
+  \node[st] (s3) at (5.3,0)   {\textbf{3 Register}\\rules, predictions,\\``beats'' rule};
+  \node[st] (s4) at (7.95,0)  {\textbf{4 Draw}\\sealed, seeded draw;\\copy audit};
+  \node[st] (s5) at (7.95,-1.9) {\textbf{5 Run}\\one cell at a time;\\memory, power, GPU gates};
+  \node[st] (s6) at (5.3,-1.9)  {\textbf{6 Receipt}\\code identity, wall,\\memory kills};
+  \node[st] (s7) at (2.65,-1.9) {\textbf{7 Score}\\independent scorer;\\registered script};
+  \node[st] (s8) at (0,-1.9)    {\textbf{8 Recompute}\\second check\\from receipts};
+  \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5); \draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
+  \draw[arr, dashed] (s8.west) -- ++(-0.45,0) |- node[pos=0.25, left, align=right, font=\scriptsize] {fails its\\rule: not\\adopted,\\reported} (s1.west);
+\end{tikzpicture}
+\caption{The eight validation layers of the results in this paper.}
+\label{fig:validation}
+\end{figure*}
+
+% --------------------------------------------------------------------------------------------------------------
+\section{Experimental analysis}
+\label{sec:eval}
+
+\subsection{Experimental setting}
+\label{sec:protocol}
+
+We drew thirty OpenML \citep{vanschoren2014openml} classification and regression tables that had never been used in
+Vixana's development, after the freeze, ten in each of three size strata: S (101 to 462 rows), M (1,008 to 9,228 rows) and L
+(14,480 to 88,588 rows). Sixteen are regression tasks, seven binary and seven multiclass. Each task uses three outer folds;
+a system trains on the training part and is scored on the held-out part.
+
+The systems are Vixana \gfinal{} (GPU) and \cpu{} (CPU-only), frozen on 2026-11-05, before the tables were drawn on
+2026-11-10, and five comparators: AutoGluon~1.6.3 with \nolinkurl{best_quality} on the CPU and with
+\nolinkurl{extreme_quality} on the GPU \citep{erickson2020autogluon}, FLAML~2.8.0 \citep{wang2021flaml}, H2O AutoML~3.46
+\citep{ledell2020h2o}, LightAutoML~0.4.2 \citep{vakhrushev2021lightautoml} and MLJAR~1.3.2 in Compete mode
+\citep{plonska2021mljar}. Each runs in its own environment with its own defaults.
+
+All runs use one laptop, with 2 CPU threads per run, an NVIDIA GTX~1650 with 4\,GB, a memory cap of 6\,GiB (S, M) or
+8\,GiB (L) per run and a 300\,s budget. The 720 cells (8 systems $\times$ 30 tasks $\times$ 3 folds) ran one at a time in a
+random order. Vixana plans its phases to an internal limit $T=1.2B$ (Section~\ref{sec:budget}), while every comparator is
+called with the budget $B$ itself (Table~\ref{tab:frameworks}). For this reason the registered time rule for Vixana is
+$1.2B$, and at 60\,s many Vixana runs failed it (Section~\ref{sec:results}).
+
+We score binary tasks with ROC AUC, multiclass tasks with log loss and regression tasks with mean absolute error, as set per
+task in the registration. For each pair of systems we compute, per task, the mean score over folds and the relative
+difference, positive when Vixana is better. A task is won or lost when the difference is non-zero, and a failed run receives
+the other system's score worsened by 10\%. We use the two-sided Wilcoxon signed-rank test
+\citep{wilcoxon1945individual,demsar2006statistical} over tasks, with Holm's correction across the four non-AutoGluon
+comparators.
+
+Vixana ``beats'' a comparator only if (i) in each of the three strata it wins more tasks than it loses and the median
+relative difference is positive, (ii) the Wilcoxon test over all tasks gives $p<0.05$, and (iii) it passes the time rule: no
+run above 360\,s and a median run time of at most 315\,s. Against AutoGluon \nolinkurl{extreme_quality}, which failed on
+several tables, the stratum rule must also hold on the tasks it completed (at least eight).
+
+\paragraph{Reproducibility.} Every experiment has a registration committed before its first run;
+\nolinkurl{paper/REPRODUCIBILITY.md} lists each commit, its first run and the complete options files. Tables are drawn by a
+seeded, audited procedure whose manifest hash is recorded first. Each run records its code identity and writes a receipt
+(score, wall time, peak memory, out-of-memory record, power state), from which failures are classified by registered rules,
+and the analysis scripts are committed before they run. The seal record of the descriptive second set was written after its
+run had started, from an identity record made before the first run. In one design screen the runner's kill detection
+returned nothing; that result was recomputed from the system journal (a post-hoc script, marked so), and the evaluation runs,
+which record kills inside each run's control group, are not affected. The laptop is an Intel i5-11300H (4 cores, 8 threads,
+16\,GB RAM) with swap disabled per run, and each comparator runs in its own pinned environment.
+
+\subsection{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\caption{Registered result: wins--losses--ties (W--L--T) and median relative difference of Vixana against each comparator.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llrrcccc c@{}}
+\toprule
+& Comparator & W--L--T & Median & $p$ & S & M & L & Beats \\
+\midrule
+\multirow{6}{*}{\rotatebox{90}{\gfinal{} (GPU)}}
+& AutoGluon best (CPU)    & 25--3--1 & $+3.91\%$  & $1.5\times10^{-4}$ & \checkmark & \checkmark & \checkmark & yes \\
+& AutoGluon extreme (GPU) & 24--4--1 & $+9.08\%$  & $5.8\times10^{-4}$ & \checkmark & \checkmark & \checkmark & yes \\
+& FLAML                   & 24--4--1 & $+7.24\%$  & $1.9\times10^{-4}$ & \checkmark & \checkmark & \checkmark & yes \\
+& H2O AutoML              & 26--2--1 & $+13.94\%$ & $6.2\times10^{-6}$ & \checkmark & \checkmark & \checkmark & yes \\
+& LightAutoML             & 26--2--1 & $+9.94\%$  & $8.3\times10^{-5}$ & \checkmark & \checkmark & \checkmark & yes \\
+& MLJAR                   & 25--3--1 & $+2.09\%$  & $1.9\times10^{-4}$ & \checkmark & \checkmark & \checkmark & yes \\
+\midrule
+\multirow{6}{*}{\rotatebox{90}{\cpu{} (CPU)}}
+& AutoGluon best (CPU)    & 18--11--1 & $+0.21\%$ & $0.21$  & \checkmark & $\times$ & \checkmark & no \\
+& AutoGluon extreme (GPU) & 18--11--1 & $+0.21\%$ & $0.51$  & \checkmark & $\times$ & \checkmark & no \\
+& FLAML                   & 22--6--2  & $+1.84\%$ & $0.011$ & \checkmark & \checkmark & \checkmark & no$^{\dagger}$ \\
+& H2O AutoML              & 25--4--1  & $+7.94\%$ & $3.5\times10^{-5}$ & \checkmark & \checkmark & \checkmark & no$^{\dagger}$ \\
+& LightAutoML             & 24--6--0  & $+4.30\%$ & $0.009$ & \checkmark & \checkmark & \checkmark & no$^{\dagger}$ \\
+& MLJAR                   & 20--9--1  & $+0.79\%$ & $0.041$ & \checkmark & \checkmark & \checkmark & no$^{\dagger}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize $^{\dagger}$Passes every accuracy rule but fails the time rule: two runs took 361.3\,s (limit 360\,s).
+\gfinal{} pairs cover 29 tables (one table excluded, see text).
+\end{table*}
+
+In Table~\ref{tab:main} the median is taken over tasks and is positive when Vixana is better; $p$ is the Wilcoxon signed-rank value, Holm-corrected for the last four rows of each block, and S/M/L shows whether each stratum passes. All numbers come from the registered analysis without change.
+
+
+Table~\ref{tab:main} gives the registered result. \gfinal{} beats every comparator: it passes every stratum, every
+$p$ value is below $10^{-3}$, and it meets the time rule. Against AutoGluon \nolinkurl{best_quality} it won 25, lost 3 and
+tied 1 of the 29 scored tables, with a median relative improvement of $3.91\%$. Against \nolinkurl{extreme_quality},
+which uses the same GPU, it won 24 and lost 4. Figure~\ref{fig:results} shows the per-task differences behind these
+counts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/relative_difference.pdf}
+\includegraphics[width=\linewidth]{figures/won_lost.pdf}
+\caption{Per-task relative difference against each comparator (top) and tasks won, tied and lost (bottom).}
+\label{fig:results}
+\end{figure*}
+
+The CPU configuration gives a different result. It is more accurate than FLAML, H2O, LightAutoML and MLJAR on every
+stratum and in the overall test, but two of its 90 runs took 361.3\,s, which is 1.3\,s over the registered limit, so
+by our own rule it does not beat them. Against AutoGluon it wins 18 of 30 tasks but loses the M stratum (5 wins, 5
+losses) and the overall test ($p=0.21$). Both overruns were on one M table (employee\_salaries, 42125); the runs
+finished with valid scores, but the registered time rule scores them as failures with the 10\% penalty. Without that
+table the M stratum against \nolinkurl{best_quality} would be 5--4 (median $+0.08\%$); against
+\nolinkurl{extreme_quality} it stays a loss (3--6). The registered verdict does not change, because the time rule
+fails either way. The difference between the two Vixana configurations is therefore the GPU
+lane: the same CPU pipeline with Kumo-Tabular added moves the comparison with AutoGluon from a tie to a clear win.
+
+Table~\ref{tab:pertask} gives the mean score of every system on every task. AUC is higher-is-better; log loss (LL) and MAE
+are lower-is-better. A value marked $\dagger$ includes failure-penalty folds (the other system's score worsened by 10\%,
+taken from the first registered pair that contains the task), so it depends on the pair. \gfinal{} has no score on 46026,
+where it hit the memory cap and the task is machine-limited.
+
+\input{tables/per_task}
+
+\paragraph{The GPU lane as an ablation.} The two configurations share all code and differ only in the GPU lane and in
+the CPU TabICLv2 blend, which the GPU configuration turns off. Comparing them directly on the 29 tables both scored
+isolates that change: \gfinal{} won 19, lost 7 and tied 3 against \cpu{}, with a median relative difference of
+$+0.49\%$ (Wilcoxon $p=0.003$; this comparison is descriptive and was not part of the registered rules). Because the
+\cpu{} value on employee\_salaries includes the time penalty, we also report it without that table: 18--7--3,
+$+0.45\%$, $p=0.005$.
+
+\paragraph{Where the margin comes from.} Table~\ref{tab:types} breaks the result down by task type. The lead of
+\gfinal{} is large on regression and on multiclass log loss and close to zero on binary ROC AUC, where all strong
+systems are within a fraction of a percent. Many of the largest regression gains are on M-sized tables, which is also
+where the CPU configuration loses to AutoGluon.
+
+\begin{table*}[t]
+\centering
+\caption{Wins/losses and median relative difference by task type (descriptive, not part of the registered rule).}
+\label{tab:types}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pair & Regression (16) & Binary (7) & Multiclass \\
+\midrule
+\gfinal{} vs AutoGluon best    & 14/2, $+6.80\%$ & 5/1, $+0.15\%$ & 6/0 of 6, $+11.08\%$ \\
+\gfinal{} vs AutoGluon extreme & 15/1, $+10.56\%$ & 5/1, $+0.03\%$ & 4/2 of 6, $+4.83\%$ \\
+\cpu{} vs AutoGluon best       & 8/8, $+0.37\%$ & 5/1, $+0.08\%$ & 5/2 of 7, $+0.33\%$ \\
+\cpu{} vs AutoGluon extreme    & 9/7, $+0.86\%$ & 4/2, $+0.03\%$ & 5/2 of 7, $+1.38\%$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Average rank.} Figure~\ref{fig:rank} ranks all eight systems on every fold at 300\,s. The view is post hoc and
+descriptive: it is not part of the registered beat rule and changes no result, and the ranking rule was written down before it
+was computed (\nolinkurl{docs/research/v2_descriptive_figures_rule.md}). In the top panel, which covers all 30 tables, a failed,
+machine-limited or over-time run ($>1.2B$, Vixana only) ranks last on its fold, and ties share the average rank. The bottom
+panel keeps only the 24 tables where every run of every system is valid, scored and within the time rule. The
+critical-difference bar ($q_{0.05}=3.031$, $k=8$) is a plotting convention only; we claim no Friedman or Nemenyi test.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/rank_diagram.pdf}
+\caption{Average rank of the eight systems at 300\,s (1 = best); post hoc, descriptive.}
+\label{fig:rank}
+\end{figure*}
+
+
+
+\paragraph{Runtime and failures.} Table~\ref{tab:accounting} lists run times and failures. Vixana's median run is well
+under the budget (116\,s and 103\,s), because small tables finish early instead of filling the budget. AutoGluon
+\nolinkurl{extreme_quality} failed on 5 of 30 tables: its logs show TabICLv2 either taking the whole budget or failing
+its memory estimate on this machine. Four of \gfinal{}'s 24 wins against it are decided by the failure penalty; on the
+25 tables it completed, \gfinal{} still passes every stratum. \gfinal{} itself hit the 8\,GiB memory cap on two folds of one L
+table (46026); following the registration, that table is excluded from its pairs as machine-limited. Counting it as a
+failure instead, every \gfinal{} pair still passes (for example, against AutoGluon best: 25/4/1, $+3.04\%$, $p=0.0006$).
+
+\begin{table*}[t]
+\centering
+\caption{Run accounting over 90 runs per system (300\,s budget).}
+\label{tab:accounting}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+System & Failed & Machine-limited & Median (s) & p90 (s) & Max (s) \\
+\midrule
+Vixana \gfinal{} (GPU)           & 0  & 2 & 116 & 308 & 359 \\
+Vixana \cpu{} (CPU)              & 2  & 0 & 103 & 343 & 361 \\
+AutoGluon best (CPU)             & 0  & 0 & 304 & 319 & 355 \\
+AutoGluon extreme (GPU)          & 15 & 0 & 199 & 343 & 1130 \\
+FLAML                            & 0  & 0 & 302 & 307 & 367 \\
+H2O AutoML                       & 0  & 0 & 309 & 313 & 316 \\
+LightAutoML                      & 0  & 0 & 105 & 222 & 246 \\
+MLJAR                            & 0  & 0 & 321 & 351 & 521 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Second check.} A separate review session (an AI assistant working apart from the one that ran the
+analysis, not a human reviewer) recomputed all twelve pairs from the per-cell receipts and matched every win--loss
+count, median and $p$ value of the registered script. It did the same for the 60\,s runs below (wins, losses, ties,
+medians and penalty counts match in all 48 pair and stratum comparisons; $p$ values agree to two decimals).
+
+\subsubsection*{Budget sensitivity}
+
+On the v2 tables, after their first read, the same harness, engines, options, folds, seeds and memory caps were run
+again with only the budget changed (registered before any cell; Section~\ref{sec:protocol}). 60\,s is the full set: 8
+systems, 30 tables, 3 folds, 720 runs. The registered analysis script ran unchanged with $B=60$; at $B=300$ it
+reproduces Table~\ref{tab:main} exactly. 1\,h ran on a fixed subset of 10 tables drawn by a registered rule (S 2,
+M 4, L 4), fold 0, with the two Vixana configurations, AutoGluon best and extreme, and MLJAR (the non-AutoGluon comparator with the best
+mean per-table rank at 300\,s, a rule fixed before the draw): 50 runs.
+
+\paragraph{Registered result.} At 60\,s the registered beat rule is not met by either Vixana configuration
+(Table~\ref{tab:budget60}). \gfinal{} against AutoGluon best won 17, lost 12 and tied 1 of 30 tables, median
+$+0.43\%$, $p=0.27$, which is not distinguishable from zero. Strata S and M pass and L fails (4/6, $-7.1\%$). The beat
+rule is per system, and both configurations fail the time rule: 20 of \gfinal{}'s 90 runs and 21 of \cpu{}'s took
+longer than $1.2B=72$\,s (17 and 14 of them on L tables). Pairs that pass every stratum, such as \gfinal{} against
+AutoGluon extreme (S 6/3, M 8/2, L 5/2, $p=0.02$), are therefore not counted as beats. That pair is not a clean win
+either: AutoGluon extreme failed 33 of its 90 runs at 60\,s, the pair has 27 tables, and 11 of the 27 are decided by
+the 10\% failure penalty. In each pair against AutoGluon best, 8 of 30 tables are decided by the penalty.
+
+\paragraph{Reading.} Both configurations were designed and developed at 300\,s, and no 60\,s tuning was done. The
+overruns are consistent with fixed costs that do not shrink with the budget (preparation, cross-validation,
+screening, ensemble selection, starting the GPU lane), but per-phase timing was not recorded at 60\,s, so this is not
+a measured cause. We predicted before the run that the GPU lane's guard would skip the foundation model on most tables
+at 60\,s; it did not. The frozen guard shrinks the context instead of skipping the lane, and the foundation model
+returned a member in 78 of \gfinal{}'s 90 runs (39 with the full context, 39 with a reduced one, down to 500 rows). The
+other 12 runs are all folds of four tables, where the lane hit its deadline and returned nothing. The margin against AutoGluon best fell from $+3.91\%$ at 300\,s to $+0.43\%$ at 60\,s.
+
+\begin{table*}[t]
+\centering
+\caption{60\,s budget on the 30 main tables (wins/losses/ties and median relative difference).}
+\label{tab:budget60}
+\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Comparator & \gfinal{} (registered) & \gfinal{} (post hoc, not registered) & Over $1.2B$ \\
+\midrule
+AutoGluon best      & 17/12/1, $+0.43\%$ & 20/9/1, $+1.01\%$ & 10 \\
+AutoGluon extreme   & 19/7/1, $+5.62\%$  & 24/5/1, $+9.09\%$ & 27 \\
+FLAML               & 18/11/1, $+4.10\%$ & 22/7/1, $+4.57\%$ & 2 \\
+H2O AutoML          & 21/9/0, $+4.15\%$  & 27/3/0, $+7.38\%$ & 7 \\
+LightAutoML         & 19/10/1, $+0.55\%$ & 24/5/1, $+6.44\%$ & 3 \\
+MLJAR               & 17/12/1, $+0.29\%$ & 21/8/1, $+1.98\%$ & 37 \\
+\midrule
+\multicolumn{4}{@{}l}{\cpu{} against AutoGluon best: registered 14/15/1, $-0.14\%$; post hoc, not registered 19/10/1, $+0.74\%$.} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:budget60} the registered rows are the result; the post hoc row was chosen after the results were seen, and there Vixana's runs over $1.2B$ keep their real score. The last column gives each comparator's runs over $1.2B$ out of 90 (comparators have no time rule). The registered AutoGluon extreme pair has 27 tables, because 3 had no completed run from either system once Vixana's time-rule failures count as failures; the post hoc pair has 30.
+
+
+\paragraph{1\,h, 10 tables, fold 0.} Every 1\,h number here has $n=10$, fold 0, and carries no significance claim;
+the 300\,s numbers beside it are the v2 runs on the same 10 tables and fold, not the 30-table result
+(Table~\ref{tab:budget1h}). All 50 runs completed and none failed. Four first attempts were invalidated by the harness
+(one AutoGluon best, three MLJAR) and their second attempts were valid; one \gfinal{} run was interrupted and run once
+more as a logged runner fault, as registered. MLJAR ran at the memory cap on two tables and still scored. The reviewer
+recomputed every 1\,h and 300\,s row from the run receipts and all of them matched.
+
+Against AutoGluon best, \gfinal{}'s margin stays positive from 300\,s to 1\,h ($+2.38\%$ to $+2.94\%$; 9 of 10 at
+1\,h, the loss is \texttt{lowbwt} at $-0.38\%$). Against AutoGluon extreme it narrows from $+12.70\%$ to $+5.10\%$;
+at 300\,s one of the ten tables was decided by the failure penalty, at 1\,h none, which is consistent with extreme
+having time to finish. Against MLJAR it is $+0.65\%$ and $+0.41\%$. \cpu{} is level with AutoGluon best at both budgets
+(5/5), and its sign against AutoGluon extreme changes ($+0.44\%$, 7/3, to $-0.44\%$, 5/5). One table,
+\nolinkurl{Run_or_walk_information}, is a near tie counted as a win by the registered tie rule ($|d|\le 10^{-12}$): its
+relative difference is at most 0.042\% in every pair. Counted as a tie, \gfinal{} against AutoGluon best would be
+8/1/1 at 1\,h and 9/0/1 at 300\,s; every other row changes by at most one win.
+
+The 1\,h row is the same engine with a larger allowance, mostly unused. Vixana's median wall time was about 2 minutes
+at both budgets (\gfinal{} 118.8\,s, \cpu{} 107.7\,s at 1\,h; \gfinal{} p90 907\,s, maximum 1{,}565\,s), against
+AutoGluon best's median of 3{,}601\,s; AutoGluon extreme's median was 981\,s and MLJAR's 2{,}909\,s. \gfinal{}'s
+$+2.94\%$ against AutoGluon best was thus reached in about 3\% of AutoGluon's wall time. This is descriptive and not an
+equal-budget or efficiency claim: the engine stops when every candidate has finished (Section~\ref{sec:negative}), and what
+it would do with a full hour was not measured.
+
+\begin{table*}[t]
+\centering
+\caption{1\,h budget on a fixed subset of 10 main tables, fold 0, beside the 300\,s runs of the same tables.}
+\label{tab:budget1h}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Vixana & Comparator & 300\,s (same 10, fold 0) & 1\,h \\
+\midrule
+\gfinal{} & AutoGluon best    & 10/0/0, $+2.38\%$  & 9/1/0, $+2.94\%$ \\
+          & AutoGluon extreme & 9/1/0, $+12.70\%$  & 8/2/0, $+5.10\%$ \\
+          & MLJAR             & 8/2/0, $+0.65\%$   & 7/3/0, $+0.41\%$ \\
+\cpu{}    & AutoGluon best    & 5/5/0, $-0.30\%$   & 5/5/0, $-0.19\%$ \\
+          & AutoGluon extreme & 7/3/0, $+0.44\%$   & 5/5/0, $-0.44\%$ \\
+          & MLJAR             & 5/5/0, $-0.26\%$   & 4/6/0, $-0.41\%$ \\
+\midrule
+\multicolumn{4}{@{}l}{Median wall at 1\,h: \gfinal{} 118.8\,s, \cpu{} 107.7\,s, AutoGluon best 3{,}601\,s, extreme 981\,s, MLJAR 2{,}909\,s.} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Score against wall time.} Figure~\ref{fig:scoretime} sets each system's normalised score beside the wall time it
+used. Like the rank figure, it is post hoc and descriptive and changes no result. Scores are min-max normalised per table over
+every run at both budgets (1 = best, 0 = worst; a failed run counts as 0), so they are not comparable with the wins and losses
+in Tables~\ref{tab:main} and~\ref{tab:budget60}, and Vixana runs over $1.2B$ keep their real score. Vixana's points lie left of
+the budget because the engine plans to $1.2B$ but stops when every planned candidate has finished (median 103\,s for \cpu{} and
+116\,s for \gfinal{} at 300\,s on the 30 tables). A version that fills the unused budget with extra cross-validation rounds and
+turns the portfolio focus off was tested and not adopted (Section~\ref{sec:negative}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/score_time.pdf}
+\caption{Normalised score against median wall time per run, 60\,s (open) and 300\,s (filled); post hoc, descriptive.}
+\label{fig:scoretime}
+\end{figure*}
+
+
+
+\subsubsection*{A second table set}
+
+After the main evaluation, the same eight systems were run once, at 300\,s, on a second set of 17 tables that
+were new to Vixana (UCI and Hugging Face; S 10, M 5, L 2; 12 binary, 3 multiclass, 2 regression), with the same folds,
+seeds, memory caps and scorer. The set is small and was registered as descriptive, so there is no beat rule, no pass or
+fail and no significance claim; L has two tables and is not read. All 408 runs completed with status PASS and a valid
+verdict (51 per system), so no run was imputed and no table was limited. Three \gfinal{} runs were voided once for
+swap-out above the harness limit (no kill, no out-of-memory event) and re-run; the second attempts are the ones scored,
+and the first are kept.
+
+\begin{table*}[t]
+\centering
+\caption{Second table set (17 tables, 300\,s): wins/losses/ties and median relative difference; descriptive only.}
+\label{tab:fresh}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Line & System & All 17 & S (10) & M (5) & L (2) \\
+\midrule
+\gfinal{} & AutoGluon best    & 12/4/1, $+0.35\%$ & 6/3/1 & 5/0/0, $+6.11\%$ & 1/1/0 \\
+          & AutoGluon extreme & 10/5/2, $+0.16\%$ & 4/4/2 & 4/1/0, $+6.57\%$ & 2/0/0 \\
+          & FLAML             & 16/0/1, $+1.31\%$ & & & \\
+          & H2O               & 15/1/1, $+1.21\%$ & & & \\
+          & LightAutoML       & 14/2/1, $+1.09\%$ & & & \\
+          & MLJAR             & 15/1/1, $+1.17\%$ & & & \\
+          & \cpu{}            & 13/3/1, $+0.07\%$ & 7/2/1 & 4/1/0, $+2.85\%$ & 2/0/0 \\
+\midrule
+\cpu{}    & AutoGluon best    & 9/7/1, $+0.13\%$  & 5/4/1 & 3/2/0 & 1/1/0 \\
+          & AutoGluon extreme & 11/5/1, $+0.11\%$ & 5/4/1 & 4/1/0 & 2/0/0 \\
+          & FLAML             & 15/1/1, $+0.69\%$ & & & \\
+          & H2O               & 14/2/1, $+1.00\%$ & & & \\
+          & LightAutoML       & 14/2/1, $+0.67\%$ & & & \\
+          & MLJAR             & 14/2/1, $+0.72\%$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:fresh} each table is the mean over 3 folds and positive favours the Vixana line; there is no beat rule and no significance claim. Wall time of the Vixana lines: median 51\,s (\gfinal{}, maximum 238\,s) and 40\,s (\cpu{}, maximum 270\,s); none exceeded $1.2B$. MLJAR used a median of 325\,s and one run 369\,s.
+
+
+\paragraph{Reading.} \gfinal{} won more tables than it lost against all five comparators. Against AutoGluon best it won
+12, lost 4 and tied 1 (median $+0.35\%$), and against extreme 10, 5 and 2 ($+0.16\%$). The margin against best is mostly from the five M
+tables ($+6.1\%$); against extreme it comes from them ($+6.6\%$). On the ten S tables the medians are $+0.22\%$ and $0.00\%$, and extreme splits 4/4/2. \cpu{}
+against AutoGluon best is a near tie (9/7/1, $+0.13\%$), so this set does not show \cpu{} ahead of AutoGluon.
+\gfinal{} against \cpu{} won 13, lost 3 and tied 1, but the median is only $+0.07\%$. These counts agree in direction with
+Table~\ref{tab:main}; with 17 tables and 2 in L, they are not a test of it.
+
+\paragraph{The same tables at 60\,s.} The three systems of the 60\,s pass (\gfinal{}, \cpu{} and AutoGluon best; 153 runs, all
+completed and valid) give the same picture, again descriptively. \gfinal{} against AutoGluon best won 12, lost 3 and tied
+2 (median $+0.63\%$; S 7/1/2, M 5/0/0, L 0/2/0), and \cpu{} against it won 9, lost 7 and tied 1 ($+0.17\%$). One
+\gfinal{} run was voided once for swap-out and re-run, like the three at 300\,s. Three \cpu{} runs, all three folds of
+one table (Combined Cycle Power Plant), took 72.3 to 73.3\,s against the limit $1.2B=72$\,s. Under the registered time
+rule they count as losses and are imputed: a loss of 10\% against AutoGluon best, imputed on three folds, although the overruns are 0.3 to 1.3\,s. Without that table the line is 9/6/1,
+$+0.18\%$. No \gfinal{} run exceeded the limit (maximum 71.3\,s), and AutoGluon best used at most 69.4\,s. Median wall
+times are 35\,s for \gfinal{}, 31\,s for \cpu{} and 63\,s for AutoGluon best. Between the two budgets, \gfinal{} and
+\cpu{} have the same score on 9 of the 17 tables (the median change is 0.0\%), while AutoGluon best is worse at 60\,s on
+12 and better on 4 (median $-0.28\%$).
+
+\subsubsection*{Component ablation}
+
+To measure what each part of the architecture contributes, \cpu{} was run with one switch changed at a time on the
+17 tables of the second set at 300\,s, with the same folds, seeds and memory caps. The arm list was committed before any
+table was downloaded (2026-11-18). Each arm is compared with a control run of the unchanged configuration on the same
+cells, and the control with the main-set \cpu{} runs to show run-to-run noise. The four arms are:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{no stacking (compound)}: no second level, and level~1 runs to 0.7 instead of 0.6 of the budget;
+        this is not ``the effect of stacking'' alone;
+  \item \textbf{a single Caruana round}: the best single candidate instead of ensemble selection;
+  \item \textbf{no screening}: cross-validation in a fixed learner order;
+  \item \textbf{no meta-learned portfolio}: each learner's default configuration only.
+\end{itemize}
+The GPU lane is not ablated here: \gfinal{} without the lane is \cpu{}, and that pair is in
+Table~\ref{tab:main}. The ablation is descriptive; no single arm is read as proof that a component is important.
+
+\begin{table*}[t]
+\centering
+\caption{Component ablation of \cpu{} on the 17 fresh tables at 300\,s; descriptive only.}
+\label{tab:ablation}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Arm (one switch changed) & W/L/T & Median & Beyond $\pm1\%$ (largest) & Wall, median (max) \\
+\midrule
+No stacking (compound)        & 6/4/7  & $0.00\%$  & 0 ($0.30\%$) & 34\,s (268\,s) \\
+Single Caruana round          & 4/10/3 & $-0.05\%$ & 3 ($3.62\%$) & 38\,s (223\,s) \\
+No screening                  & 5/7/5  & $0.00\%$  & 1 ($1.16\%$) & 49\,s (286\,s) \\
+No meta-learned portfolio     & 4/9/4  & $-0.01\%$ & 1 ($1.03\%$) & 26\,s (134\,s) \\
+\midrule
+Control (unchanged \cpu{})    & \multicolumn{2}{l}{} & & 39\,s (269\,s) \\
+\midrule
+\multicolumn{5}{@{}p{0.95\textwidth}@{}}{Run-to-run noise: the control and the main-phase \cpu{} runs give the same score on all 51 cells (largest difference $\le10^{-12}$), although their wall times differ. Scores are reproducible to $10^{-12}$ under the same seed; this says nothing about other conditions.} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:ablation} the columns are wins/losses/ties of the arm against the control (a negative median means the arm is worse), tables beyond $\pm1\%$ with the largest difference, and wall time. No run failed, so none was decided by the failure penalty.
+
+
+\paragraph{Reading.} On these 17 tables no single switch moves the median by more than $0.05\%$. The single Caruana
+round (4/10/3) and the no-portfolio arm (4/9/4) are worse on more tables than they are better, but the medians are
+$-0.05\%$ and $-0.01\%$; only the Caruana arm moves any table by more than $1.2\%$ (largest $3.6\%$, three tables beyond
+$1\%$: one S, two M). The other two arms are near zero. Removing the
+portfolio makes runs about 1.5 times shorter (median 26\,s against 39\,s), so it carries a cost as well as a gain. Because the score of the control is
+identical to the main-phase run, every difference above is due to the switch and not to run-to-run noise in this
+setting. No component is called important or unimportant here: the set is small, the arms are single switches, and
+no keep rule was registered for them.
+
+\paragraph{At size: the 30 main tables.} To see whether the switches matter on larger tables, three of the arms were also
+run on the 30 main tables (S 10, M 10, L 10) at 300\,s and compared with the main-phase \cpu{} runs of the same task,
+fold and seed (270 arm runs, all valid; one control run was voided once for swap-out and re-run). The arms were
+chosen after the second-set ablation was read, on design grounds (stacking and ensemble selection as the core of the
+architecture, the portfolio as its one learned component), and before any of these runs; the single Caruana round and
+the portfolio arm had leaned worse there.
+Screening was not run, for lack of time. These tables were already used for decisions, so this is descriptive only.
+The operating-system kernel was updated between the main phase and these runs (Python packages are identical); before each
+set of arms, six registered control runs repeated main-phase runs and gave the same scores to $10^{-12}$ (6/6, twice).
+System libraries were not compared, so this is the only evidence that the comparison holds across that change, and no
+arm score was read before its spot check was recorded. A \cpu{} run over $1.2B$ counts as a failure on either side; two
+main-phase runs on one table (employee\_salaries) were over by 1.3\,s, so Table~\ref{tab:ablation-size} also gives the
+raw row without the time rule.
+
+\begin{table*}[t]
+\centering
+\caption{Ablation at size: each arm against the main-phase \cpu{} runs on the 30 main tables; descriptive only.}
+\label{tab:ablation-size}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Arm & All 30 & Raw & S (10) & M (10) & L (10) & Wall, median (max) \\
+\midrule
+Single Caruana round      & 8/19/3, $-0.08\%$ [11]  & 7/20/3, $-0.12\%$  & 4/4/2, $0.00\%$ & 2/8/0, $-0.81\%$ & 2/7/1, $-0.03\%$ & 95\,s (355\,s) \\
+No stacking (compound)    & 6/10/14, $0.00\%$ [3]   & 6/10/14, $0.00\%$  & 2/1/7, $0.00\%$ & 2/7/1, $-0.07\%$ & 2/2/6, $0.00\%$ & 102\,s (361\,s) \\
+No meta-learned portfolio & 13/12/5, $0.00\%$ [10]  & 13/12/5, $0.00\%$  & 4/1/5, $0.00\%$ & 6/4/0, $+0.01\%$ & 3/7/0, $-0.30\%$ & 75\,s (357\,s) \\
+\midrule
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{Largest losses (all three folds in the same direction unless noted). Single
+Caruana round: munich-rent-index $-35.5\%$, Violent\_Crime\_by\_County $-19.6\%$ (both M, MAE), penguins $-17.2\%$ (S, log
+loss, one fold). No stacking: Indian pines $-26.6\%$ (M, log loss). No portfolio: kegg\_metabolic\_directed $-14.4\%$
+(L), Violent\_Crime\_by\_County $-9.5\%$, treasury $-6.2\%$ (M; all three MAE).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:ablation-size} a negative median means the arm is worse; tables beyond $\pm1\%$ are in brackets and the raw column has no time rule. Main-phase \cpu{}: median wall 103\,s (maximum 361\,s).
+
+
+\paragraph{Reading at size.} With a single Caruana round, \cpu{} is worse on 19 to 20 of the 30 tables, and most clearly
+on M (raw 1/9/0, median $-1.7\%$). On L it is 2/7/1 with a median of $-0.03\%$, so the effect shows at M rather than at
+size overall. The median over all 30 is small ($-0.08\%$ to $-0.12\%$) because most tables move little, and the losses
+are driven by a few tables (Table~\ref{tab:ablation-size}). One table is decided by the time rule: on
+employee\_salaries the arm gains $+4.1\%$ with the rule and loses $7.7\%$ without it. The compound no-stacking arm
+ties on 14 of 30 tables (6/10/14, median $0.0\%$), with one M table, Indian pines, $26.6\%$ worse; on employee\_salaries
+two of its three folds are both-fail ties under the time rule, and the third makes the table a loss in both rows.
+Without the meta-learned portfolio, the count is even (13/12/5, median $0.0\%$) and runs are about 0.73 times as long.
+The cost shows on L (3/7/0, median $-0.30\%$) and on three regression tables that are 6 to 14\% worse, while S and M
+lean the other way (4/1/5 and 6/4/0). Against the 17 tables of the second set, the direction agrees for the single
+Caruana round, and its largest differences are larger at size; the portfolio arm leaned worse there (4/9/4) and is
+even here pooled, worse only on L. No component is called important or
+unimportant: these are counts on tables already used for decisions, and each arm is one switch.
+
+\subsection{Failure analysis}
+\label{sec:failures}
+
+Table~\ref{tab:failures} counts every 300\,s run of the main evaluation by what its records show: the harness verdict,
+the run's status, the memory-kill record of its control group, and the system's own error message. No cause is
+claimed beyond those records. Vixana's time-rule failures (a run over $1.2B$) are listed separately, because they are a
+rule of this evaluation and not a crash.
+
+\begin{table*}[t]
+\centering
+\caption{Outcome of the 90 runs per system at 300\,s (30 tables, 3 folds).}
+\label{tab:failures}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System & Scored & Failed & Machine-limited & Memory kill, scored & Second attempt & Over $1.2B$ \\
+\midrule
+\gfinal{}                  & 88 & 0  & 2 & 4 & 2 & 0 \\
+\cpu{}                     & 90 & 0  & 0 & 0 & 0 & 2 \\
+AutoGluon best (CPU)       & 90 & 0  & 0 & 0 & 1 & -- \\
+AutoGluon extreme (GPU)    & 75 & 15 & 0 & 0 & 0 & -- \\
+FLAML                      & 90 & 0  & 0 & 0 & 1 & -- \\
+H2O AutoML                 & 90 & 0  & 0 & 0 & 0 & -- \\
+LightAutoML                & 90 & 0  & 0 & 0 & 0 & -- \\
+MLJAR                      & 90 & 0  & 0 & 0 & 1 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+In Table~\ref{tab:failures}, ``second attempt'' means a first attempt was invalidated by the harness's validity checks (swap, power state or memory) and the second attempt was valid; ``memory kill, scored'' means the run's control group recorded a memory kill and the run still returned a score.
+
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{AutoGluon extreme (15 failed runs, 5 tables, all folds of each).} Every failed run ended with the same
+        error, ``No models were trained successfully during fit()'', on tables 42821, 45913, 46026, 46288 and 47287. In 10
+        of the 15, AutoGluon's own log records a model skipped because its estimated memory need (7.2 to 16.8\,GB)
+        exceeded the memory it found available (9.4 to 10.0\,GB). The other 5 record no such skip.
+  \item \textbf{\gfinal{} (2 machine-limited runs).} Table 46026, folds 0 and 1: the control group recorded memory
+        kills and the run returned no score. Under the registered rule the table is excluded from \gfinal{}'s pairs as
+        machine-limited (Section~\ref{sec:results}). Four further runs (table 45913, all three folds; table 46026, fold
+        2) recorded a memory kill and still returned a score.
+  \item \textbf{\cpu{} (time rule).} Table 42125, two folds, 361.3\,s each, 1.3\,s over $1.2B$; these count as losses
+        under the registered rule.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------------------------------
+
+\subsection{Changes that were not adopted}
+\label{sec:negative}
+
+Several improvements were tried after the freeze (Table~\ref{tab:negative}). The first six rows each had a keep rule committed
+before the first run; each failed it and none was rerun or retuned. The fine-tuning of Kumo-Tabular kept the original weights
+for classification and stopped undecided for regression, and the fresh non-OpenML set was not built. In the table, the per-task differences are computed as in
+Section~\ref{sec:protocol}, and the three design-screen rows (text parsing, extra trees, CPU lane) are after the kill-detection
+correction described there. The budget-fill arm's two large losses are effects, not noise: its baseline, run twice with the same
+code, differed by at most $0.46\%$ on any of 52 tasks.
+
+\begin{table*}[t]
+\centering
+\caption{Changes tried after the freeze and their outcome.}
+\label{tab:negative}
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.12\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Change & Tables & Result (won/lost/tied, median) & Why it was not adopted \\
+\midrule
+Next GPU and CPU versions & 14 reserve & GPU 7/5/2, $+0.002\%$; CPU 7/4/3, $+0.001\%$ & rule was $+1\%$ median and 10 of 14 wins \\
+Five stacking levers & design & best unit 6/4/2, $+0.018\%$ & worst task $-1.8\%$; no unit kept \\
+Numbers parsed from text columns & 46 design & 9/3/34, $0$ & median not above zero \\
+Extra-trees regression member & 45 design & 8/6/31, $0$ & median, wins and worst task \\
+CPU Kumo-Tabular lane & 45 design & 26/14/5, $+0.07\%$ & wins ($26<28$), worst task, memory cap on 10 tables \\
+Fill the budget (extra CV rounds, focus off) & 57 design & 29/17/11, $+0.013\%$ & losses of $-18.6\%$ and $-10.8\%$; wall 153 to 258\,s \\
+Fine-tuning Kumo-Tabular & 143 OpenML & no checkpoint beat the original weights & classification kept the weights; regression stopped, undecided \\
+A fresh non-OpenML set & HF, UCI, Kaggle & Kaggle 0 of 644 usable; no regression part & not built; the 17-table set is descriptive \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\subsection{Limitations}
+\label{sec:limits}
+
+The evaluation covers tables of 100 to about 90,000 rows, and we make no claim above 100,000 rows; an earlier evaluation that
+included larger tables was undecidable in that stratum. With ten tables per stratum and three folds per table, the
+statistical power within a stratum is low, and the S stratum against AutoGluon \nolinkurl{extreme_quality} passes narrowly (6
+wins, 3 losses, median $+0.14\%$). All results come from one benchmark on one machine. The main result is at 300\,s, with 60\,s
+on the same 30 tables and 1\,h on a subset of 10 tables, fold 0, without a significance claim, so nothing here generalises to
+other budgets (Section~\ref{sec:results}). The memory and time overruns are in Section~\ref{sec:failures}.
+We did not measure prediction time, model size or memory at prediction. Stacked and bagged ensembles, ours and
+AutoGluon's, can be slow to predict, so the budget in this paper is a training budget.
+
+The hardware is not equal for every pair. AutoGluon \nolinkurl{extreme_quality} is designed for large GPUs, and four of its
+losses come from failures on this machine. Against the CPU-only comparators, \gfinal{} also had a GPU, which is part of what we
+evaluate but is not an equal-hardware comparison; the equal-hardware comparison is \nolinkurl{extreme_quality}.
+
+Two kinds of overlap with training data could not be excluded. AutoGluon's default portfolio was meta-learned on OpenML data,
+and we did not check whether any drawn table was among it, which could favour AutoGluon and never Vixana (registered wording).
+Whether a drawn table, or one like it, informed the pretraining of the foundation models is also unknown, and this could favour
+any system that uses them, including Vixana's GPU configuration.
+
+The frozen versions were built after an earlier reserve evaluation and its loss review had been seen, although the evaluation
+tables in this paper were drawn after the freeze. These tables are now spent, so a later version of Vixana cannot use them as
+fresh evidence. Finally, four single-switch arms of \cpu{} were measured on the 17 second-set tables and three of them on the
+30 main tables (Section~\ref{sec:results}). They are descriptive, the main tables were already used for decisions, and each arm
+is one switch, so interactions are not measured. Calibration and the small-data guard were measured on design tables during
+development, and those measurements are not fresh evidence.
+
+% --------------------------------------------------------------------------------------------------------------
+\section{Conclusions and outlook}
+\label{sec:conclusion}
+
+Vixana shows that an AutoML system designed for limited local resources can be competitive with the strongest open systems on
+the hardware most people have. On one laptop, the GPU configuration beats all six configurations we tested at 300\,s under
+rules fixed before we saw the data. On the CPU alone it won more tables than it lost against all six comparators (for example
+18 against 11 with one tie against AutoGluon best quality, median $+0.21\%$) but passed the registered rule against none of
+them. The GPU-lane design should generalise: better open foundation models can join the lane and receive ensemble weight only
+where their out-of-fold predictions earn it.
+
+The next step is to study the same engine on larger hardware, where its budget planning has to scale to many cores, large
+memory and parallel training, and to compare it with AutoGluon on the hardware AutoGluon was designed for, on tables above
+90{,}000 rows and with budgets of several hours. Before that evaluation the engine needs a memory guard and a time margin
+(Section~\ref{sec:failures}). Three further questions need their own registered studies: a more selective use of the budget
+Vixana leaves unused, which separates the two changes of the budget-fill arm; the cost of prediction (time, model size and
+memory), which we did not measure; and the ablation arms and interactions not yet run on tables unused for decisions.
+
+\paragraph{Availability.} Code, frozen configurations, registrations, result files and analysis scripts will be made
+public at \repo{} at publication. The per-cell receipts (about 720 run records) are available from the author on request.
+The evaluation is described in \nolinkurl{docs/research/vs_autogluon_v2_registration.md} and its result in
+\nolinkurl{docs/research/V2_RESULTS.md}.
+
+{\footnotesize\setlength{\bibsep}{1.5pt}
+\bibliographystyle{unsrtnat}
+\bibliography{refs/references}
+}
+
+\end{document}
