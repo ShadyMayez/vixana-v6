@@ -131,6 +131,7 @@ class VsCode:
         self.job: dict[str, Any] | None = None
         self.error: str | None = None
         self.proxy_key = os.urandom(24).hex()  # the cookie of Vixana's own window
+        self.bridge_socket: str | None = None
         self.before_start: Any = None  # set by main: plugs Vixana's tools into the project (backend/vscode/tools.py)
         self._lock = threading.Lock()
 
@@ -182,10 +183,52 @@ class VsCode:
                                       capture_output=True, text=True, timeout=900, env=self.env())
                 if done.returncode != 0:  # VS Code still works; the extension can be added from its own panel
                     self._say(job, f"{ext} was not added: {(done.stderr or done.stdout).strip()[-200:]}")
+            self.ensure_bridge()
             job["status"] = "ok"
         except Exception as exc:  # noqa: BLE001 - shown in the app
             self._say(job, str(exc))
             job["status"] = "error"
+
+    def ensure_bridge(self) -> None:
+        """Install Vixana's small bridge extension (backend/vscode/bridge.py) once per version."""
+        from . import bridge
+
+        marker = self.home / "data" / "vixana-bridge-version"
+        try:
+            if marker.read_text().strip() == bridge.VERSION and list((self.home / "extensions").glob(f"{bridge.ID}-*")):
+                return
+        except OSError:
+            pass
+        vsix = bridge.build_vsix(self.home / "bridge.vsix")
+        done = subprocess.run([str(self.binary), *self._dirs(), "--install-extension", str(vsix), "--force"],
+                              capture_output=True, text=True, timeout=300, env=self.env())
+        if done.returncode == 0:
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(bridge.VERSION)
+        else:
+            self.error = f"The agent bridge was not added: {(done.stderr or done.stdout).strip()[-200:]}"
+
+    def command(self, agent: str) -> bool:
+        """Open an agent's own panel in the editor (``claude-code`` or ``codex``). False when it cannot be reached."""
+        from . import bridge
+
+        if not self.bridge_socket or not Path(self.bridge_socket).exists():
+            return False
+        done = False
+        with httpx.Client(transport=httpx.HTTPTransport(uds=self.bridge_socket), timeout=15) as client:
+            for command in bridge.COMMANDS.get(agent, []):
+                done = client.post("http://localhost/", json={"command": command}).status_code == 200
+        return done
+
+    def agents(self) -> dict[str, bool]:
+        """Which agents' panels are in the editor."""
+        if not self.bridge_socket or not Path(self.bridge_socket).exists():
+            return {}
+        try:
+            with httpx.Client(transport=httpx.HTTPTransport(uds=self.bridge_socket), timeout=3) as client:
+                return dict(client.get("http://localhost/").json().get("agents") or {})
+        except (httpx.HTTPError, ValueError):
+            return {}
 
     def _download(self, job: dict[str, Any]) -> None:
         kind = target()
@@ -270,11 +313,16 @@ class VsCode:
                 except Exception as exc:  # noqa: BLE001 - VS Code still opens
                     self.error = f"Vixana's tools could not be added to the project: {exc}"
             self._settings(theme)
+            try:
+                self.ensure_bridge()
+            except Exception as exc:  # noqa: BLE001 - the editor still works; only the agent buttons need it
+                self.error = f"The agent bridge was not added: {exc}"
             if self.running():
                 return
             # a socket path must be short (108 bytes), so it is not under VIXANA_HOME
             run = Path(tempfile.mkdtemp(prefix="vixana-code-", dir=os.environ.get("XDG_RUNTIME_DIR") or None))
             sock = str(run / "s")
+            self.bridge_socket = str(run / "b")
             argv = [str(self.binary), "--socket", sock, "--socket-mode", "600", "--auth", "none",
                     "--disable-telemetry", "--disable-update-check", *self._dirs(), str(chosen)]
             ready = threading.Event()
@@ -283,7 +331,8 @@ class VsCode:
                 log = (self.home / "vscode.log").open("w")
                 try:
                     self.proc = proc = subprocess.Popen(
-                        argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=self.env(),
+                        argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                        env={**self.env(), "VX_BRIDGE_SOCKET": self.bridge_socket or ""},
                         preexec_fn=_die_with_parent if sys.platform.startswith("linux") else None)
                 finally:
                     ready.set()

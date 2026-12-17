@@ -98,6 +98,9 @@ class Library:
         self.root = studio_home / "library"
         self.outputs_dir = outputs_dir
         self._models: Any = None  # automations.nodes.ModelBox, made on first use
+        from .datacenter import DataCenter
+
+        self.center = DataCenter(self)  # buckets, versions, search, shares, rules (see datacenter.py)
 
     # ---------------------------------------------------------------------------------------- folders
     def datasets_dir(self, user: str) -> Path:
@@ -164,13 +167,31 @@ class Library:
             raise LibraryError("dataset not found")
         return path
 
-    def find_dataset(self, user: str, ref: str) -> str:
-        """A dataset id from an id or a name (``vixana.load("customers")``)."""
+    def find_dataset(self, user: str, ref: str, agent: str | None = None) -> str:
+        """A dataset id from an id, a name (``vixana.load("customers")``) or a path (``bucket/folder/name``).
+        With ``agent`` set, only objects in buckets that agent may read are found."""
         items = self.datasets(user)
+        if agent:
+            allowed = {o["id"] for o in self.center.objects(user, agent=agent)}
+            items = [m for m in items if m["id"] in allowed]
         for m in items:
             if ref in (m["id"], m["name"], Path(str(m["name"])).stem):
                 return m["id"]
+        for m in items:  # a path: bucket/folder/name, or folder/name in the Library bucket
+            path = self.center.path_of(m)
+            if ref in (path, path.split("/", 1)[-1] if path.startswith("main/") else path):
+                return m["id"]
+        if agent and any(ref in (m["id"], m["name"], Path(str(m["name"])).stem) for m in self.datasets(user)):
+            raise LibraryError(f"{agent} may not read the bucket that holds {ref!r}")
         raise LibraryError(f"no dataset called {ref!r}")
+
+    def readable_datasets(self, user: str, agent: str | None = None) -> list[dict[str, Any]]:
+        """``datasets()`` limited to what ``agent`` may read (every bucket for the person: ``agent`` empty)."""
+        items = self.datasets(user)
+        if not agent:
+            return items
+        allowed = {o["id"] for o in self.center.objects(user, agent=agent)}
+        return [m for m in items if m["id"] in allowed]
 
     def load(self, user: str, dataset_id: str, sheet: str | int | None = None) -> pd.DataFrame:
         return read_table(self.dataset_path(user, dataset_id), sheet)
@@ -187,29 +208,35 @@ class Library:
         return {"rows": jsonable(df.head(rows)), "count": int(len(df)), "columns": describe(df), "sheets": sheets}
 
     def add_file(self, user: str, name: str, data: bytes, source: str = "uploaded", origin: str | None = None,
-                 note: str = "") -> dict[str, Any]:
+                 note: str = "", bucket: str | None = None, folder: str = "") -> dict[str, Any]:
         suffix = Path(name).suffix.lower()
         if suffix not in TABLE_SUFFIXES:
             raise LibraryError(f"{suffix or 'this file'} is not a table Vixana reads ({', '.join(TABLE_SUFFIXES)})")
         dataset_id = f"{_slug(Path(name).stem)}-{secrets.token_hex(3)}"
-        folder = self.datasets_dir(user)
-        (folder / f"{dataset_id}{suffix}").write_bytes(data)
-        return self._index(user, dataset_id, name, suffix, source, origin, note)
+        (self.datasets_dir(user) / f"{dataset_id}{suffix}").write_bytes(data)
+        return self._index(user, dataset_id, name, suffix, source, origin, note, bucket, folder)
 
     def _index(self, user: str, dataset_id: str, name: str, suffix: str, source: str, origin: str | None,
-               note: str) -> dict[str, Any]:
-        folder = self.datasets_dir(user)
-        path = folder / f"{dataset_id}{suffix}"
+               note: str, bucket: str | None = None, folder: str = "") -> dict[str, Any]:
+        from .datacenter import folder_path, profile_table, schema_of
+
+        folder = folder_path(folder)
+        path = self.datasets_dir(user) / f"{dataset_id}{suffix}"
         try:
             df = read_table(path)
             rows, columns = int(len(df)), [str(c) for c in df.columns]
+            profile, schema = profile_table(df), schema_of(df)
         except LibraryError as exc:
             path.unlink(missing_ok=True)
             raise LibraryError(f"could not read {name}: {exc}") from exc
+        if bucket:
+            self.center._bucket(self.center.state(user), bucket)  # noqa: SLF001 - a bucket that exists
         meta = {"id": dataset_id, "name": name, "file": path.name, "format": suffix.lstrip("."), "rows": rows,
                 "columns": columns[:200], "size": path.stat().st_size, "created": _now(), "source": source,
-                "origin": origin, "note": note}
-        _write_json(folder / f"{dataset_id}.json", meta)
+                "origin": origin, "note": note, "bucket": bucket or "main", "folder": folder, "tags": [],
+                "version": 1, "schema": schema, "profile": profile}
+        _write_json(path.parent / f"{dataset_id}.json", meta)
+        self.center.emit(user, "created", meta)
         return meta
 
     # ---------------------------------------------------------------------------------------- preparation
@@ -233,10 +260,13 @@ class Library:
                 "offset": offset, "columns": describe(df)}
 
     def save_prepared(self, user: str, dataset_id: str, steps: list[dict[str, Any]], name: str, fmt: str = "csv",
-                      sheet: str | None = None) -> dict[str, Any]:
-        """The result of the steps as a new dataset; the source is left as it was. The new one keeps the recipe."""
+                      sheet: str | None = None, bucket: str | None = None, folder: str = "") -> dict[str, Any]:
+        """The result of the steps as a new dataset; the source is left as it was. The new one keeps the recipe.
+        Saving under the name of an object that is already in that bucket and folder adds a version of it instead:
+        the earlier one is kept and can be restored."""
         from vixana_cli.data import write_table
 
+        from .datacenter import folder_path
         from .prepare import apply_steps
 
         df = apply_steps(self.source(user, dataset_id, sheet), steps)
@@ -244,11 +274,19 @@ class Library:
         if suffix not in (".csv", ".xlsx", ".parquet", ".json"):
             raise LibraryError("save as csv, xlsx, parquet or json")
         name = name.strip()[:120] or "prepared"
+        final = name if name.lower().endswith(suffix) else name + suffix
+        recipe = {"source": dataset_id, "steps": steps}
+        target_bucket, target_folder = bucket or "main", folder_path(folder)
+        same = next((o for o in self.center.objects(user, bucket=target_bucket, folder=target_folder, recursive=False)
+                     if o["kept"] and o["name"] == final), None)
+        if same is not None:
+            meta = self.center._meta(user, same["id"])  # noqa: SLF001
+            return self.center.write_version(user, meta, df, suffix=suffix, label=f"prepared from {dataset_id}",
+                                             extra={"recipe": recipe})
         new_id = f"{_slug(Path(name).stem)}-{secrets.token_hex(3)}"
         write_table(df, self.datasets_dir(user) / f"{new_id}{suffix}")
-        meta = self._index(user, new_id, name if name.lower().endswith(suffix) else name + suffix, suffix,
-                           "prepared", dataset_id, "")
-        meta["recipe"] = {"source": dataset_id, "steps": steps}
+        meta = self._index(user, new_id, final, suffix, "prepared", dataset_id, "", bucket, folder)
+        meta["recipe"] = recipe
         _write_json(self.datasets_dir(user) / f"{new_id}.json", meta)
         return meta
 
@@ -276,8 +314,9 @@ class Library:
         return self.add_file(user, path.name, path.read_bytes(), source="kept", origin=dataset_id[6:])
 
     def save_rows(self, user: str, name: str, rows: list[dict[str, Any]], mode: str = "new",
-                  fmt: str = "csv") -> dict[str, Any]:
-        """Keep rows (from n8n, a notebook) as a dataset. ``mode``: new, replace (same name) or append."""
+                  fmt: str = "csv", bucket: str | None = None, folder: str = "") -> dict[str, Any]:
+        """Keep rows (from n8n, a notebook) as a dataset. ``mode``: new, replace (same name) or append. Replacing
+        or appending keeps what the object held as an earlier version."""
         from vixana_cli.data import write_table
 
         df = pd.DataFrame(rows)
@@ -286,16 +325,15 @@ class Library:
             path = self.datasets_dir(user) / existing["file"]
             if mode == "append":
                 df = pd.concat([read_table(path), df], ignore_index=True)
-            write_table(df, path)
-            meta = {**existing, "rows": int(len(df)), "columns": [str(c) for c in df.columns][:200],
-                    "size": path.stat().st_size, "updated": _now()}
+            meta = self.center.write_version(user, self.center._meta(user, existing["id"]), df,  # noqa: SLF001
+                                             label=mode)
             meta.pop("kept", None)
-            _write_json(self.datasets_dir(user) / f"{existing['id']}.json", meta)
             return meta
         suffix = "." + fmt.lstrip(".") if fmt else ".csv"
         dataset_id = f"{_slug(Path(name).stem)}-{secrets.token_hex(3)}"
         write_table(df, self.datasets_dir(user) / f"{dataset_id}{suffix}")
-        return self._index(user, dataset_id, name if Path(name).suffix else name + suffix, suffix, "saved", None, "")
+        return self._index(user, dataset_id, name if Path(name).suffix else name + suffix, suffix, "saved", None, "",
+                           bucket, folder)
 
     def rename_dataset(self, user: str, dataset_id: str, name: str) -> dict[str, Any]:
         meta_path = self.datasets_dir(user) / f"{dataset_id}.json"
@@ -315,6 +353,7 @@ class Library:
             return False
         (self.datasets_dir(user) / str(meta.get("file") or "")).unlink(missing_ok=True)
         meta_path.unlink(missing_ok=True)
+        self.center.drop_versions(user, dataset_id)
         return True
 
     # ---------------------------------------------------------------------------------------- models

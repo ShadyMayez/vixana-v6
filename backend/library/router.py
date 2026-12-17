@@ -19,6 +19,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .center_routes import add_center_routes
 from .store import HF_TASKS, Library, LibraryError
 
 EXTRAS: dict[str, dict[str, Any]] = {
@@ -48,6 +49,8 @@ class SavePayload(BaseModel):
     rows: list[dict[str, Any]]
     mode: str = "new"
     format: str = "csv"
+    bucket: str | None = None
+    folder: str = ""
 
 
 class RenamePayload(BaseModel):
@@ -62,6 +65,8 @@ class PreparePayload(BaseModel):
     sheet: str | None = None
     name: str = ""
     format: str = "csv"
+    bucket: str | None = None
+    folder: str = ""
 
 
 class NodePreparePayload(BaseModel):
@@ -138,7 +143,8 @@ def build_library_router(studio_home: Path, outputs_dir: Path, *, node_auth: Cal
     @router.post("/datasets/save")
     def save(request: Request, payload: SavePayload) -> dict[str, Any]:
         try:
-            return library.save_rows(_user(request), payload.name, payload.rows, payload.mode, payload.format)
+            return library.save_rows(_user(request), payload.name, payload.rows, payload.mode, payload.format,
+                                     payload.bucket, payload.folder)
         except LibraryError as exc:
             raise fail(exc) from exc
 
@@ -153,7 +159,7 @@ def build_library_router(studio_home: Path, outputs_dir: Path, *, node_auth: Cal
     def prepare_save(request: Request, payload: PreparePayload) -> dict[str, Any]:
         try:
             return library.save_prepared(_user(request), payload.id, payload.steps, payload.name, payload.format,
-                                         payload.sheet)
+                                         payload.sheet, payload.bucket, payload.folder)
         except LibraryError as exc:
             raise fail(exc) from exc
 
@@ -314,4 +320,5 @@ def build_library_router(studio_home: Path, outputs_dir: Path, *, node_auth: Cal
         except LibraryError as exc:
             raise fail(exc) from exc
 
+    add_center_routes(router, library, _user)
     return router, library

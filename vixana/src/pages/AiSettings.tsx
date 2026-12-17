@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleAlert, ExternalLink } from "lucide-react";
-import { api, type AssistantAgent, type AssistantProvider } from "../lib/api";
+import { api, type AssistantAgent, type AssistantProvider, type VsCodeStatus } from "../lib/api";
+import { askConfirm } from "../components/ConfirmDialog";
 import { PageHead } from "../components/Shell";
 import { AgentRow } from "../components/AgentRow";
 
@@ -81,6 +82,36 @@ function ProviderRow({ p, onSaved }: { p: AssistantProvider; onSaved: (p: Assist
   );
 }
 
+/** The editor in the Code page: its server, and what Vixana adds to the open project. */
+function CodeEditorCard() {
+  const [status, setStatus] = useState<VsCodeStatus | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = () => api.vscodeStatus().then(setStatus).catch(() => setStatus(null));
+  useEffect(() => { void load(); }, []);
+  if (!status?.supported) return null;
+  const run = (job: () => Promise<string>) => { setError(null); setNote("Working…"); job().then(setNote).catch((exc) => { setNote(null); setError(exc instanceof Error ? exc.message : String(exc)); }); };
+  return (
+    <section className="panel" style={{ marginBottom: 18 }}>
+      <h2>Code editor</h2>
+      <p className="muted" style={{ marginTop: 0 }}>VS Code runs in the background while you use the Code page ({status.running ? `now open on ${status.folder}` : "not running now"}).
+        Claude Code and Codex open their own interface inside it; sign in to them above.</p>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button className="btn small" disabled={!status.running} onClick={() => run(async () => { const r = await api.vscodePlug(); return r.written.length ? `Added ${r.written.join(", ")}` : "Vixana's tools are already in the open project"; })}>
+          Add Vixana tools to the open project</button>
+        <button className="btn small" disabled={!status.running} onClick={() => run(async () => `${(await api.vscodeExport()).written.length} automation(s) written to automations/`)}>
+          Save automations in the open project</button>
+        <button className="btn small danger" disabled={!status.running}
+          onClick={() => void askConfirm({ title: "Stop the code server?", message: "Shut down the background VS Code. Unsaved edits in open editors may be lost.", confirmLabel: "Stop", danger: true })
+            .then((ok) => { if (ok) void api.vscodeStop().then(setStatus).then(() => setNote("Code server stopped.")).catch((exc) => setError(exc instanceof Error ? exc.message : String(exc))); })}>
+          Stop the code server</button>
+      </div>
+      {note && <p className="faint" style={{ marginBottom: 0 }}>{note}</p>}
+      {error && <div className="notice error" style={{ marginTop: 8 }}>{error}</div>}
+    </section>
+  );
+}
+
 /** One agent program: is it installed and signed in; Install and Sign in run the vendor's own tools, live. */
 export function AiSettings() {
   const [agents, setAgents] = useState<AssistantAgent[] | null>(null);
@@ -107,6 +138,7 @@ export function AiSettings() {
           {agents === null && <p className="faint">Looking…</p>}
         </div>
       </section>
+      <CodeEditorCard />
       <section className="panel">
         <h2>API providers</h2>
         <p className="muted" style={{ marginTop: 0 }}>Vixana runs the agent itself and calls the model with your key. Choose the model per chat in the assistant.</p>

@@ -53,6 +53,7 @@ class ToolContext:
     kernel_pool: Any = None  # backend.notebooks.KernelPool
     deploy: Any = None  # backend.deploy.coolify.Deploy
     automl_runs: Any = None  # dict[str, dict]: active/in-memory AutoML runs
+    agent: str = ""  # the chat's agent id (claude-code, codex, api:ollama, …): Data Center bucket access is by agent
 
 
 def obj(props: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -199,7 +200,8 @@ async def _vx_models(ctx: ToolContext, a: dict) -> Any:
 
 
 async def _vx_datasets(ctx: ToolContext, a: dict) -> Any:
-    return [{k: d.get(k) for k in ("id", "name", "rows", "columns", "source", "kept")} for d in ctx.library.datasets(ctx.user)]
+    return [{k: d.get(k) for k in ("id", "name", "rows", "columns", "source", "kept")}
+            for d in ctx.library.readable_datasets(ctx.user, ctx.agent)]
 
 
 WID = {"type": "string", "description": "n8n workflow id; empty for the open one"}
@@ -232,10 +234,11 @@ N8N_TOOLS = [
 
 TOOLS: dict[str, Tool] = {t.name: t for t in NOTEBOOK_TOOLS + N8N_TOOLS}
 # the coding agent's and unified studio tools (they use the classes above, so they are loaded after them)
+from .data_ops import DATA_TOOLS  # noqa: E402
 from .studio_ops import STUDIO_TOOLS  # noqa: E402
 from .workspace_ops import WORKSPACE_TOOLS  # noqa: E402
 
-TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS})
+TOOLS.update({t.name: t for t in WORKSPACE_TOOLS + STUDIO_TOOLS + DATA_TOOLS})
 
 
 def tools_for(kind: str) -> list[Tool]:

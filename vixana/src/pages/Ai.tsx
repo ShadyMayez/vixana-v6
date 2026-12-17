@@ -11,6 +11,7 @@ import {
 } from "../lib/api";
 import { renderMarkdown } from "../lib/nb";
 import { AgentRow } from "../components/AgentRow";
+import { AgentPicker } from "../components/AgentPicker";
 import { applyEvent } from "../components/AssistantPanel";
 import { FolderPicker } from "../components/FolderPicker";
 
@@ -718,15 +719,7 @@ export function Ai() {
           </button>
           {plusMenu}
         </div>
-        <select className="as-select ai-select" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Agent" disabled={busy}>
-          {!agent && <option value="">Choose an agent</option>}
-          {choices.programs.length > 0 && (
-            <optgroup label="On this computer">{choices.programs.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</optgroup>
-          )}
-          {choices.apis.length > 0 && (
-            <optgroup label="API">{choices.apis.map((p) => <option key={p.id} value={`api:${p.id}`}>{p.label}</option>)}</optgroup>
-          )}
-        </select>
+        <AgentPicker className="ai-select" value={agent} onChange={setAgent} programs={choices.programs} apis={choices.apis} disabled={busy} />
         <input
           className="as-model ai-model"
           list="ai-models"

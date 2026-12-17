@@ -396,6 +396,63 @@ export type LibraryModel = {
 };
 export type Extra = { name: string; label: string; installed: boolean; job: InstallJob | null };
 
+
+// ---------------------------------------------------------------- Data Center (buckets, versions, rules)
+export type CenterQuality = { complete_pct: number | null; duplicates: number | null; warnings: number } | null;
+export type CenterObject = {
+  id: string; name: string; bucket: string; folder: string; path: string; format: string; size: number;
+  rows?: number | null; columns?: string[] | null; created?: number; updated?: number; source: string; origin?: string | null;
+  kept: boolean; tags: string[]; note: string; protected: boolean; version: number; versions: number; quality: CenterQuality;
+  matches?: { in: string; text: string }[]; versioned?: boolean;
+};
+export type ProfileColumn = {
+  name: string; type: string; kind: string; missing: number; missing_pct: number; unique: number | null; constant: boolean;
+  min?: number; max?: number; mean?: number;
+};
+export type Profile = {
+  rows: number; columns_count: number; columns: ProfileColumn[]; missing_cells: number; complete_pct: number;
+  duplicates: number | null; warnings: string[];
+};
+export type VersionRow = { n: number; size?: number; rows?: number; created?: number; label: string; columns: number; current?: boolean };
+export type Share = { key: string; id: string; name: string; version: number | null; label: string; created: number; expires: number | null; uses: number };
+export type CenterDetail = CenterObject & { profile: Profile; version_list: VersionRow[]; shares: Share[] };
+export type Bucket = {
+  id: string; name: string; description: string; created: number; folders: string[]; agents: string[] | null;
+  objects: number; size: number; virtual: boolean;
+};
+export type FolderNode = { path: string; name: string; objects: number };
+export type UsageRow = { objects: number; size: number; rows: number };
+export type Usage = {
+  objects: number; size: number; current_size: number; version_size: number; found: number;
+  by_type: ({ type: string } & UsageRow)[]; by_bucket: ({ bucket: string; name: string } & UsageRow)[];
+};
+export type CenterOverview = {
+  buckets: Bucket[]; tree: { bucket: string; folders: FolderNode[] }[]; usage: Usage; agents: string[];
+  share_hours: number[]; event_kinds: string[]; lifecycle_sources: Record<string, string>; main: string; found: string;
+};
+export type VersionDiff = {
+  id: string; old: number; new: number; rows: { old: number; new: number; change: number };
+  columns: { added: string[]; removed: string[]; retyped: { name: string; old: string; new: string }[]; old: number; new: number };
+  values?: { on_columns: number; rows_only_in_old: number; rows_only_in_new: number; identical: boolean };
+};
+export type LifecycleRule = { id: string; name: string; enabled: boolean; source: string; older_than_days: number; bucket: string; folder: string };
+export type LifecycleCandidate = { id: string; name: string; path: string; size: number; age_days: number; rule: string };
+export type LifecyclePlan = { dry_run: boolean; candidates: LifecycleCandidate[]; cleared: LifecycleCandidate[] };
+export type EventRule = {
+  id: string; name: string; enabled: boolean; on: string[]; bucket: string; folder: string; pattern: string;
+  action: { type: "webhook"; url: string } | { type: "experiment"; target: string; minutes: number };
+};
+export type ActivityEntry = { t: number; kind: string; [key: string]: unknown };
+export type SheetData = {
+  name: string; rows: (string | number | boolean | null)[][]; formulas: Record<string, string>; truncated?: boolean;
+  source?: string | null;
+};
+export type SheetBook = CenterObject & {
+  sheets: SheetData[]; formulas: boolean; multi_sheet: boolean; saves_as: string | null; truncated: boolean; editable: boolean;
+};
+export type BulkAction = "move" | "copy" | "keep" | "delete" | "tag" | "untag" | "protect" | "unprotect";
+export type BulkResult = { results: { id: string; ok: boolean; error?: string }[]; done: number; failed: { id: string; error?: string }[] };
+
 const N8N = "/studio/n8n";
 const DEPLOY = "/studio/deploy";
 export type CoolifyDashboard = { address: string; cloud: string; local?: string };
@@ -412,6 +469,7 @@ export type PrepareStep = { op: string } & Record<string, unknown>;
 export type PreparePage = { rows: Record<string, unknown>[]; count: number; offset: number; columns: ColumnInfo[] };
 export type DesktopBackground = { keep_running: boolean; start_at_login: boolean; desktop: boolean; can_start_at_login: boolean };
 const LIB = "/studio/library";
+const CENTER = `${LIB}/center`;
 
 // ---------------------------------------------------------------- assistant (desktop app)
 export type AssistantAgent = {
@@ -535,6 +593,8 @@ export const api = {
   vscodeInstall: () => request<unknown>(`${VSCODE}/install`, { method: "POST" }),
   vscodeOpen: (folder: string, theme = "") => request<VsCodeStatus>(`${VSCODE}/open`, json("POST", { folder, theme })),
   vscodeStop: () => request<VsCodeStatus>(`${VSCODE}/stop`, { method: "POST" }),
+  vscodeAgents: () => request<{ agents: Record<string, boolean>; running: boolean }>(`${VSCODE}/agents`),
+  vscodeAgent: (agent: string) => request<{ opened: boolean }>(`${VSCODE}/agent`, json("POST", { agent })),
   vscodePlug: () => request<{ written: string[] }>(`${VSCODE}/plug`, { method: "POST" }),
   vscodeExport: () => request<{ written: string[] }>(`${VSCODE}/automations`, { method: "POST" }),
   vscodeProjects: () => request<{ projects: Project[]; default: string; clone: CloneJob | null }>(`${VSCODE}/projects`),
@@ -570,6 +630,53 @@ export const api = {
   keepDataset: (id: string) => request<LibraryDataset>(`${LIB}/datasets/keep?id=${encodeURIComponent(id)}`, { method: "POST" }),
   renameDataset: (id: string, name: string) => request<LibraryDataset>(`${LIB}/datasets/rename?id=${encodeURIComponent(id)}`, json("POST", { name })),
   deleteDataset: (id: string) => request<{ deleted: boolean }>(`${LIB}/datasets?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  center: () => request<CenterOverview>(`${CENTER}/overview`),
+  centerObjects: (q: { bucket?: string; folder?: string; recursive?: boolean; type?: string; tag?: string; source?: string }) => {
+    const p = new URLSearchParams();
+    Object.entries(q).forEach(([k, v]) => { if (v !== undefined && v !== "") p.set(k, String(v)); });
+    return request<{ objects: CenterObject[] }>(`${CENTER}/objects?${p}`);
+  },
+  centerSearch: (q: string) => request<{ results: CenterObject[] }>(`${CENTER}/search?q=${encodeURIComponent(q)}`),
+  centerObject: (id: string) => request<CenterDetail>(`${CENTER}/object?id=${encodeURIComponent(id)}`),
+  patchObject: (id: string, body: { name?: string; tags?: string[]; note?: string; protected?: boolean }) =>
+    request<CenterObject>(`${CENTER}/object?id=${encodeURIComponent(id)}`, json("PATCH", body)),
+  centerUpload: (items: { file: File; path: string }[], bucket: string, folder: string, tags = "") => {
+    const form = new FormData();
+    form.append("bucket", bucket);
+    form.append("folder", folder);
+    form.append("tags", tags);
+    items.forEach((i) => form.append("files", i.file, i.path));
+    return request<{ added: CenterObject[] }>(`${CENTER}/upload`, { method: "POST", body: form });
+  },
+  openSheet: (id: string) => request<SheetBook>(`${CENTER}/sheet?id=${encodeURIComponent(id)}`),
+  saveSheet: (id: string, body: { sheets: SheetData[]; mode: "version" | "new"; name?: string; base_version?: number | null }) =>
+    request<CenterObject>(`${CENTER}/sheet?id=${encodeURIComponent(id)}`, json("PUT", body)),
+  bulk: (body: { ids: string[]; action: BulkAction; bucket?: string; folder?: string; tags?: string[] }) =>
+    request<BulkResult>(`${CENTER}/bulk`, json("POST", body)),
+  createBucket: (name: string, description = "") => request<Bucket>(`${CENTER}/buckets`, json("POST", { name, description })),
+  patchBucket: (id: string, body: { name?: string; description?: string }) => request<Bucket>(`${CENTER}/buckets/${encodeURIComponent(id)}`, json("PATCH", body)),
+  bucketAccess: (id: string, agents: string[] | null) => request<Bucket>(`${CENTER}/buckets/${encodeURIComponent(id)}/access`, json("PUT", { agents })),
+  deleteBucket: (id: string, moveTo?: string) =>
+    request<{ deleted: boolean; moved: number }>(`${CENTER}/buckets/${encodeURIComponent(id)}${moveTo ? `?move_to=${encodeURIComponent(moveTo)}` : ""}`, { method: "DELETE" }),
+  createFolder: (bucket: string, path: string) => request<{ bucket: string; path: string }>(`${CENTER}/folders`, json("POST", { bucket, path })),
+  deleteFolder: (bucket: string, path: string) =>
+    request<{ deleted: boolean }>(`${CENTER}/folders?bucket=${encodeURIComponent(bucket)}&path=${encodeURIComponent(path)}`, { method: "DELETE" }),
+  versionDiff: (id: string, a: number, b?: number) =>
+    request<VersionDiff>(`${CENTER}/versions/diff?id=${encodeURIComponent(id)}&a=${a}${b ? `&b=${b}` : ""}`),
+  restoreVersion: (id: string, n: number) => request<CenterObject>(`${CENTER}/versions/restore?id=${encodeURIComponent(id)}&n=${n}`, { method: "POST" }),
+  deleteVersion: (id: string, n: number) => request<{ deleted: boolean }>(`${CENTER}/versions?id=${encodeURIComponent(id)}&n=${n}`, { method: "DELETE" }),
+  versionDownloadUrl: (id: string, n: number) => `${API}${CENTER}/versions/download?id=${encodeURIComponent(id)}&n=${n}`,
+  createShare: (body: { id: string; hours: number; version?: number | null; label?: string }) =>
+    request<{ token: string; path: string; share: Share }>(`${CENTER}/shares`, json("POST", body)),
+  revokeShare: (key: string) => request<{ revoked: boolean }>(`${CENTER}/shares/${encodeURIComponent(key)}`, { method: "DELETE" }),
+  lifecycle: () => request<{ rules: LifecycleRule[]; sources: Record<string, string>; preview: LifecyclePlan }>(`${CENTER}/lifecycle`),
+  setLifecycle: (rule: Partial<LifecycleRule>) => request<LifecycleRule>(`${CENTER}/lifecycle`, json("PUT", rule)),
+  deleteLifecycle: (id: string) => request<{ deleted: boolean }>(`${CENTER}/lifecycle/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  runLifecycle: (dryRun: boolean) => request<LifecyclePlan>(`${CENTER}/lifecycle/run?dry_run=${dryRun}`, { method: "POST" }),
+  centerEvents: () => request<{ rules: EventRule[]; log: ActivityEntry[] }>(`${CENTER}/events`),
+  setEventRule: (rule: Partial<EventRule>) => request<EventRule>(`${CENTER}/events`, json("PUT", rule)),
+  deleteEventRule: (id: string) => request<{ deleted: boolean }>(`${CENTER}/events/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  centerActivity: (kind = "") => request<{ activity: ActivityEntry[] }>(`${CENTER}/activity?limit=100${kind ? `&kind=${kind}` : ""}`),
   libraryModels: () => request<{ models: LibraryModel[]; hf_tasks: string[] }>(`${LIB}/models`),
   uploadModel: (fields: Record<string, string>, files: File[]) => {
     const form = new FormData();

@@ -29,6 +29,14 @@ function stubServer(routes: Route[]) {
 const qa = { id: "u1", email: "qa@vixana.test", display_name: "QA" };
 const signedIn: Route[] = [["/auth/me", 200, { user: qa, mode: "dev" }], ["/studio/engines", 200, { engines: [] }]];
 const desktopOn: Route = ["/studio/automations/status", 200, { enabled: true, files_dir: "/f" }];
+const centerOverview = {
+  buckets: [{ id: "main", name: "Library", description: "", created: 0, folders: [], agents: null, objects: 0, size: 0, virtual: false }],
+  tree: [{ bucket: "main", folders: [] }],
+  usage: { objects: 0, size: 0, current_size: 0, version_size: 0, found: 0, by_type: [], by_bucket: [] },
+  agents: ["claude", "codex"], share_hours: [1, 24, 0], event_kinds: ["created", "version"],
+  lifecycle_sources: { experiment: "Copies of experiment data" }, main: "main", found: "found",
+};
+const centerEmpty: Route[] = [["/studio/library/center/overview", 200, centerOverview], ["/studio/library/center/objects", 200, { objects: [] }]];
 
 const renderAt = (path: string) =>
   render(
@@ -130,6 +138,7 @@ describe("downloads", () => {
 describe("Data: automations, notebooks and projects", () => {
   const library: Route[] = [
     ["/studio/library/datasets", 200, { datasets: [] }],
+    ...centerEmpty,
     ["/studio/library/models", 200, { hf_tasks: [], models: [] }],
     ["/studio/library/extras", 200, { extras: [] }],
   ];
@@ -179,7 +188,7 @@ describe("Data: automations, notebooks and projects", () => {
   it("hides Projects when the desktop tools are off", async () => {
     stubServer([...signedIn, ["/studio/automations/status", 200, { enabled: false, files_dir: null }], ...library, ["/studio/notebooks", 200, { notebooks: [] }]]);
     renderAt("/data");
-    await screen.findByRole("tab", { name: /Datasets/ });
+    await screen.findByRole("tab", { name: /Data Center/ });
     expect(screen.queryByRole("tab", { name: /Projects/ })).toBeNull();
   });
 });

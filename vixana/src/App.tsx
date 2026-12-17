@@ -20,6 +20,7 @@ import { ModelDetail, Models } from "./pages/Models";
 import { Notebooks } from "./pages/Notebooks";
 
 // The notebook editor (CodeMirror) and the automation editor load only when opened.
+const Sheet = lazy(() => import("./pages/Sheet").then((m) => ({ default: m.Sheet })));
 const Notebook = lazy(() => import("./pages/Notebook").then((m) => ({ default: m.Notebook })));
 
 function RequireUser({ children }: { children: ReactNode }) {
@@ -36,7 +37,8 @@ export function App() {
       <Route element={<RequireUser><Shell /></RequireUser>}>
         <Route index element={<Home />} />
         <Route path="data" element={<Data />} />
-        <Route path="data/edit" element={<DataEditor />} />
+        <Route path="data/edit" element={<Suspense fallback={<p className="muted" style={{ padding: 32 }}>Opening spreadsheet…</p>}><Sheet /></Suspense>} />
+        <Route path="data/prepare" element={<DataEditor />} />
         <Route path="deploy" element={<Deploy />} />
         <Route path="code" element={<Code />} />
         <Route path="automl" element={<AutoML />} />

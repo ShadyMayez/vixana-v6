@@ -88,6 +88,8 @@ ASSISTANT_MCP_PATH = re.compile(r"^/studio/assistant/mcp/(tools|instructions|cal
 # Vixana's nodes inside the local n8n: they carry the token Vixana gave n8n (checked in backend/library/router.py)
 # n8n's assistant calling Vixana: the model bridge (n8n's key, checked in backend/n8n/router.py) and Vixana's tools
 N8N_ASSISTANT_PATH = re.compile(r"^/studio/n8n/(bridge/v1/(chat/completions|models|responses)|mcp/[A-Za-z0-9_-]{8,64}|sandbox/sandboxes(/.*)?)$")
+# A read-only share link made in the Data Center; its token is the key, and the route answers this computer only.
+SHARE_PATH = re.compile(r"^/studio/library/share/[A-Za-z0-9_-]{16,80}$")
 LIBRARY_NODE_PATH = re.compile(r"^/studio/library/node/(models|predict|datasets|datasets/rows|datasets/save|recipes|prepare)$")
 
 
@@ -101,6 +103,8 @@ def _public_hook(scope: dict[str, Any], path: str) -> bool:
     if re.match(r"^/studio/deploy/node/(applications|redeploy/[A-Za-z0-9-]{4,64})$", path):  # token-checked
         return True
     if path == "/studio/vscode/mcp" and scope.get("method") == "POST":  # coding agents; token-checked
+        return True
+    if scope.get("method") == "GET" and SHARE_PATH.match(path):
         return True
     if scope.get("method") in ("GET", "POST") and LIBRARY_NODE_PATH.match(path):
         return True

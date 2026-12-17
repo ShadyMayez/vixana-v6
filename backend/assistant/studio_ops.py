@@ -66,7 +66,7 @@ def _all_experiments(ctx: ToolContext) -> list[dict[str, Any]]:
 # ------------------------------------------------------------------------------------------------ overview & AutoML
 async def _studio_overview(ctx: ToolContext, _a: dict) -> Any:
     experiments = _all_experiments(ctx)[:12]
-    datasets = ctx.library.datasets(ctx.user)[:20] if ctx.library else []
+    datasets = ctx.library.readable_datasets(ctx.user, ctx.agent)[:20] if ctx.library else []
     models = ctx.library.models(ctx.user)[:20] if ctx.library else []
     notebooks = ctx.notebook_files.listing(ctx.user)[:20] if ctx.notebook_files else []
     deploy = ctx.deploy.status() if ctx.deploy else {"connected": False}
@@ -126,7 +126,7 @@ async def _preview_dataset(ctx: ToolContext, a: dict) -> Any:
     ref = str(a["dataset"]).strip()
     rows = max(1, min(int(a.get("rows") or 15), 50))
     try:
-        did = ctx.library.find_dataset(ctx.user, ref)
+        did = ctx.library.find_dataset(ctx.user, ref, agent=ctx.agent or None)
         return await asyncio.to_thread(ctx.library.preview, ctx.user, did, rows)
     except Exception as exc:  # noqa: BLE001
         raise ToolError(str(exc)) from exc
@@ -139,7 +139,7 @@ async def _predict_with_model(ctx: ToolContext, a: dict) -> Any:
     rows = a.get("rows")
     dataset_ref = a.get("dataset")
     if rows is None and dataset_ref:
-        did = ctx.library.find_dataset(ctx.user, str(dataset_ref))
+        did = ctx.library.find_dataset(ctx.user, str(dataset_ref), agent=ctx.agent or None)
         df = await asyncio.to_thread(ctx.library.load, ctx.user, did)
         rows = df.head(50).to_dict(orient="records")
     if not isinstance(rows, list) or not rows:
