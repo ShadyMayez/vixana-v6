@@ -1360,6 +1360,8 @@ SYSTEMS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "mljar": run_mljar,
     # v2_fair_v1 (paper review R15): Kumo-Tabular alone, as the GPU lane runs it
     "kumo_only": lambda b: __import__("tools.research.fm_only", fromlist=["run_kumo_only"]).run_kumo_only(b),
+    # v5_agents_v1: the V5 LLM multi-agent pipeline (tools/research/agents_v5.py); "@off" sets agents_off in its options
+    "vixana_agents_v5": lambda b: __import__("tools.research.agents_v5", fromlist=["run"]).run(b),
 }
 
 

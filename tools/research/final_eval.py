@@ -29,7 +29,8 @@ GATE_GIB = 9.0
 MIN_DISK_GB, MIN_DISK_XL_START_GB = 15.0, 25.0  # Amendment 7 addendum (reviewer B4)
 GPU_SYSTEMS = {"vixana_g1_2@final", "autogluon163gpu", "autogluon163gpu@raw", "vixana_stack_g2",
                "vixana_next_g",  # compressed cycle (added 2026-11-10, after the final evaluation)
-               "vixana_g1_2@tb", "vixana_g1_2@tb_icl", "kumo_only", "kumo_only@full", "autogluon163gpu@cap12", "vixana_g1_2@tb_cap12"}  # v2_fair_v1 (2026-12-03)
+               "vixana_g1_2@tb", "vixana_g1_2@tb_icl", "kumo_only", "kumo_only@full", "autogluon163gpu@cap12", "vixana_g1_2@tb_cap12",
+               "vixana_agents_v5", "vixana_agents_v5@off"}  # v2_fair_v1 (2026-12-03)
 V6_GPU = {"v6_0_gpu_on", "v6_0_gpu_off", "v6_0_gpu_prior"}  # V6.0 (vixana_core_v6_0_spec.md §6)
 
 
@@ -303,7 +304,7 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
     import subprocess
     import sys
 
-    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS, NEEDS_LOOPBACK
+    from tools.research.run_fold import EXECUTION_CLASS, INTERPRETERS, NEEDS_LOOPBACK, NEEDS_OLLAMA, OLLAMA_NS
     base_system = system.split("@")[0]
     bundle_path = run_dir / "input_bundle.pkl"
     child_out = run_dir / "child_output.json"
@@ -318,6 +319,8 @@ def _execute_prepared(run_dir: Path, system: str, *, cpus: int, memory_mb: int, 
            str(bundle_path), str(child_out)]
     if base_system in NEEDS_LOOPBACK:  # H2O's JVM needs the loopback interface (as run_fold.execute_isolated)
         cmd = ["unshare", "--net", "--map-root-user", "sh", "-c", 'ip link set lo up && exec "$@"', "sh", *cmd]
+    elif base_system in NEEDS_OLLAMA:  # v5_agents_v1: loopback port 11434 forwarded to the host Ollama, nothing else
+        cmd = [*OLLAMA_NS, *cmd]
     else:
         cmd = ["unshare", "--net", "--map-current-user", *cmd]  # no other system needs loopback
     # item 17 addendum: a named scope, stopped as a whole after the cell (pass, timeout or crash)

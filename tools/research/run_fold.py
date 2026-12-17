@@ -44,7 +44,8 @@ COMPARATOR_NAMES = {"vixana_core": "VIXANA_CORE", "tuned_rf": "TUNED_RANDOM_FORE
                                                          "vixana_stack_cpu2", "vixana_stack_g2")},  # stacking cycle
                     "vixana_fill_cpu": "VIXANA_CORE_V5_7",
                     **{k: "VIXANA_CORE_V5_7" for k in ("v6_0_cpu_on", "v6_0_cpu_off", "v6_0_gpu_on", "v6_0_gpu_off",
-                                                        "v6_0_gpu_prior")}}  # V6.0: the frozen arms' slot seeds  # budget_fill_v1: frozen V5.7.1's slot seeds
+                                                        "v6_0_gpu_prior")},  # V6.0: the frozen arms' slot seeds  # budget_fill_v1: frozen V5.7.1's slot seeds
+                    "vixana_agents_v5": "VIXANA_AGENTS_V5"}  # v5_agents_v1: own slot seeds (both arms share them)
 INTERPRETERS = {"autogluon": REPO / "artifacts" / "venvs" / "autogluon" / "bin" / "python",
                 "autogluon163": REPO / "artifacts" / "venvs" / "autogluon163" / "bin" / "python",
                 **{s: REPO / "artifacts" / "venvs" / s / "bin" / "python" for s in ("flaml270", "flaml280", "h2o", "lightautoml", "mljar")},
@@ -63,6 +64,10 @@ INTERPRETERS.update({**{k: REPO / "artifacts" / "venvs" / "v6cpu" / "bin" / "pyt
                      **{k: REPO / "artifacts" / "venvs" / "v6gpu" / "bin" / "python"
                         for k in ("v6_0_gpu_on", "v6_0_gpu_off", "v6_0_gpu_prior")}})
 NEEDS_LOOPBACK = {"h2o"}
+# v5_agents_v1: the V5 multi-agent pipeline reaches the host Ollama service through pasta, which forwards loopback port
+# 11434 only (no other network).
+NEEDS_OLLAMA = {"vixana_agents_v5"}
+OLLAMA_NS = ["pasta", "--quiet", "-t", "none", "-u", "none", "-U", "none", "-T", "11434", "--"]
 CREDIT_G_SEED_RULE = "vixana-b0/credit-g-slot-seed/1"
 GENERIC_SEED_RULE = "vixana-b0/slot-seed/1"
 SOURCE_FILES = (
