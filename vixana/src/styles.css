@@ -6,7 +6,7 @@
 @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 /* The frame (rail, title bar) is always a soft neutral black; the page sits in a rounded panel on it, light by default,
-   or a soft dark grey with the dark theme. No pure black, no tinted greys. */
+   No pure black, no tinted greys. */
 :root {
   --frame: #0e0e0e;
   --frame-raised: #1a1a1a;
@@ -52,34 +52,6 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --canvas: #161616;
-  --code-bg: #121212;
-  --syn-keyword: #f0f0f0;
-  --syn-string: #b9cfa6;
-  --syn-number: #d9c39a;
-  --syn-comment: #707070;
-  --syn-function: #a9c7e3;
-  --raised: #1e1e1e;
-  --sunken: #121212;
-  --line: #272727;
-  --line-strong: #383838;
-  --soft: #1b1b1b;
-  --text: #e6e6e6;
-  --text-2: #a3a3a3;
-  --text-3: #6f6f6f;
-  --hover: rgba(255, 255, 255, 0.05);
-  --press: rgba(255, 255, 255, 0.09);
-  --invert: #e6e6e6;
-  --invert-text: #111111;
-  --ok: #7ed49b;
-  --bad: #ff8a8a;
-  --warn: #e9c46a;
-  --focus: #e6e6e6;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.2);
-  color-scheme: dark;
-}
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -908,3 +880,13 @@ input.expr, textarea.expr { font-family: var(--mono); font-size: 12.5px; color: 
 .aset-nav button.on { background: var(--press); }
 .aset-body { min-width: 0; min-height: 0; overflow: auto; }
 .aset-body > .n8n-frame { height: 100%; }
+
+/* ---------- Home: jobs training now (what the Activity page used to show) ---------- */
+.live-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.live-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+.live-item:last-child { border-bottom: 0; }
+.live-item a { font-weight: 500; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-item .meta { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.progress { grid-column: 1 / -1; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.progress > span { display: block; height: 100%; background: var(--text); transition: width .6s ease; }
+.home-side { display: flex; flex-direction: column; gap: 18px; }

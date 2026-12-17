@@ -1,21 +1,12 @@
-// The frame (rail, title bar) is always soft black. The page panel is light by default, or dark on request.
-// The choice is kept per browser; the key changed in 6.3, when the light panel became the default.
-export type Theme = "dark" | "light";
+// The frame (rail, title bar) is soft black; the page panel is always light. There is no dark theme (owner,
+// 2026-12-03). An old stored "dark" choice is cleared on load.
 const KEY = "vixana.theme.panel";
 
-export function readTheme(): Theme {
+export function applyLightTheme(): void {
+  delete document.documentElement.dataset.theme;
   try {
-    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
+    localStorage.removeItem(KEY);
   } catch {
-    return "light";
-  }
-}
-
-export function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem(KEY, theme);
-  } catch {
-    /* storage unavailable: the theme lasts for this page */
+    /* storage unavailable: nothing to clear */
   }
 }

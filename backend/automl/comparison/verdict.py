@@ -5,6 +5,10 @@ well inside sampling noise. Every system is scored on the same rows, so the rows
 the gap between the top system and each other system is recomputed on every resample. A system is "behind" only when
 the 95% interval of that gap lies entirely above zero; otherwise it is "tied" with the top system. The top system is
 called the winner only when every other scored system is behind it.
+
+With cross-validation (``groups`` = each row's fold), a system's score is the mean of its per-fold scores, as in the
+AutoML benchmark: pooling the folds' predictions into one ROC AUC would penalise a system whose fold models put their
+scores on different scales. The bootstrap then resamples rows within each fold and averages the per-fold scores.
 """
 
 from __future__ import annotations
@@ -49,7 +53,7 @@ def _per_row(task_type: str, metric_id: str, class_order: list[str], truth: Any,
 
 def bootstrap_verdicts(task_type: str, metric_id: str, class_order: list[str], truth: Any,
                        preds: dict[str, np.ndarray], higher_is_better: bool, seed: int = 0,
-                       resamples: int = RESAMPLES) -> dict[str, Any]:
+                       resamples: int = RESAMPLES, groups: Any = None) -> dict[str, Any]:
     """Paired bootstrap of each system's gap to the top system. ``preds`` maps system -> held-out predictions
     (only systems that completed). Returns ``{"top": system, "winner": system|None, "systems": {system: {...}}}``
     where each entry has ``gap`` (top minus system, in the "better" direction, so >= 0), ``low``/``high`` (the
@@ -61,12 +65,24 @@ def bootstrap_verdicts(task_type: str, metric_id: str, class_order: list[str], t
     first = next(iter(rows.values()))
     y = first[0] if auc else None
     n = len(y) if auc else len(first)
+    if groups is None:
+        parts = [np.arange(n)]
+    else:  # the scored rows' folds (rows of a class unseen in training are not scored, as in compute_task_metrics)
+        g = np.asarray(groups)
+        if task_type != "REGRESSION":
+            known = set(class_order)
+            g = g[np.asarray([str(v) in known for v in np.asarray(truth, dtype=object)])]
+        parts = [np.flatnonzero(g == k) for k in np.unique(g)]
 
-    def score(s: str, idx: np.ndarray | None) -> float:
+    def one(s: str, idx: np.ndarray) -> float:
         r = rows[s]
         if auc:
-            return _binary_auc(y if idx is None else y[idx], r[1] if idx is None else r[1][idx])
-        return float(np.mean(r if idx is None else r[idx]))
+            return _binary_auc(y[idx], r[1][idx])
+        return float(np.mean(r[idx]))
+
+    def score(s: str, draw: list[np.ndarray] | None) -> float:
+        vals = [one(s, idx) for idx in (parts if draw is None else draw)]
+        return float(np.mean(vals))
 
     sign = 1.0 if higher_is_better else -1.0
     full = {s: score(s, None) for s in rows}
@@ -74,10 +90,10 @@ def bootstrap_verdicts(task_type: str, metric_id: str, class_order: list[str], t
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(resamples):
-        idx = rng.integers(0, n, n)
-        if auc and not (0 < y[idx].sum() < n):
+        draw = [part[rng.integers(0, len(part), len(part))] for part in parts]  # rows resampled within each fold
+        if auc and not all(0 < y[idx].sum() < len(idx) for idx in draw):
             continue  # a resample with one class has no AUC
-        draws.append(idx)
+        draws.append(draw)
     systems: dict[str, dict[str, Any]] = {top: {"gap": 0.0, "low": 0.0, "high": 0.0, "verdict": "top"}}
     alpha = (1 - LEVEL) / 2 * 100
     for s in rows:

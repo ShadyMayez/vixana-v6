@@ -54,7 +54,7 @@ def test_core_v5_7_runner_writes_model_notebook_and_registers(tmp_path, monkeypa
         assert state["status"] == "completed", state.get("error")
         core = state["core_v5_7"]
         assert core["task_type"] == "BINARY" and core["metric_id"] == "roc_auc"
-        assert core["execution_class"] == "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
+        assert core["execution_class"] == "PRODUCTION"
         for name in ("model/vixana_core_v5_7_model.pkl", "model_bundle/deployable.joblib", "leaderboard.json",
                      "metrics.json", "vixana_core_v5_7_setup.ipynb"):
             assert (run_dir / name).is_file(), name
@@ -107,3 +107,17 @@ def test_prediction_download_refuses_paths_outside_scoring(tmp_path):
     client = TestClient(app)
     assert client.get("/studio/predictions/p.csv").text == "prediction\n1\n"
     assert client.get("/studio/predictions/..%2Fsecret.csv").status_code == 404
+
+
+def test_job_routes_refuse_run_ids_that_are_not_jobs(tmp_path):
+    outputs = tmp_path / "outputs"
+    outputs.mkdir()
+    router, _ = build_studio_router(runs={}, outputs_dir=outputs, repo_root=tmp_path, list_files=lambda p: [],
+                                    registry=None)
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+    assert client.get("/studio/jobs/..").status_code == 404
+    assert client.post("/studio/jobs/../name", json={"name": "x"}).status_code in (404, 405)
+    assert client.post("/studio/jobs/..%2F..%2Fx/name", json={"name": "x"}).status_code == 404
+    assert not (tmp_path / "studio_job.json").exists()

@@ -6,9 +6,9 @@ import { TitleBar } from "./components/TitleBar";
 import { isDesktop } from "./lib/desktop";
 import { SessionProvider } from "./lib/session";
 import "./styles.css";
-import { applyTheme, readTheme } from "./lib/theme";
+import { applyLightTheme } from "./lib/theme";
 
-applyTheme(readTheme());
+applyLightTheme();
 const desktop = isDesktop();
 if (desktop) document.documentElement.classList.add("desktop");
 

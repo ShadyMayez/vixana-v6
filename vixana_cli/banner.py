@@ -17,7 +17,7 @@ LOGO = """\
   ╚═══╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝"""
 SHADOW = set("╗╔╝╚═║")  # the FIGlet shadow strokes, dimmed under the solid blocks
 MIN_WIDTH = 50
-FOOTER = "research build — RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
+FOOTER = "production build"
 TAGLINE = "local-first AutoML · your data never leaves this machine"
 
 

@@ -56,7 +56,7 @@ export function Docs() {
                 classification or a regression problem; you can change it.</li>
               <li><strong>Choose the engine and the time.</strong> Pick CPU or GPU and the maximum runtime in minutes.
                 Five minutes is a good first run; longer runs try more models.</li>
-              <li><strong>Create.</strong> Training runs on this computer. Follow it under <em>Activity</em>, then open the
+              <li><strong>Create.</strong> Training runs on this computer. Follow it on <em>Home</em> under Training now, then open the
                 experiment to see the result.</li>
             </ol>
           </section>

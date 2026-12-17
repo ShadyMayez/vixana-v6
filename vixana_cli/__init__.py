@@ -1,3 +1,3 @@
-"""``vixana``: train and use Vixana from any terminal (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED)."""
+"""``vixana``: train and use Vixana from any terminal."""
 
 __version__ = "6.5.0"

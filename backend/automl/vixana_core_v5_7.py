@@ -1,4 +1,4 @@
-"""RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED: Vixana Core V5.7.1 for the app (``core_v5_7`` architecture).
+"""Vixana Core V5.7.1 for the app (``core_v5_7`` architecture).
 
 Same steps as the benchmark runner ``run_vixana_core_v5_7_1`` (handoff ``tools/research/systems.py``) with the
 frozen options (``docs/research/amlb_unseen_options.json`` key ``vixana_core_v5_7``; ``core_v5_7_freeze.json``;
@@ -28,7 +28,7 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 
-EXECUTION_CLASS = "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
+EXECUTION_CLASS = "PRODUCTION"
 SYSTEM_NAME = "Vixana Core V5.7.1"
 ARCHITECTURE = "core_v5_7"
 REPO_ROOT = Path(__file__).resolve().parents[2]

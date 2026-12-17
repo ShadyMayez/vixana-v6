@@ -1,8 +1,11 @@
 """Compare Vixana (Core V5.7.1 or G-final) with other AutoML systems on the user's data (RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED).
 
-Every system sees the same rows: one seeded split keeps 20% of the data out (stratified for classification),
-every system trains on the other 80% with the same time budget and CPU threads, and every system is scored
-on the same held-out rows with the frozen objective (ROC AUC / log loss / MAE) plus the usual extra metrics.
+Every system sees the same rows: the table is cut into five seeded folds (stratified for classification); every
+system is trained five times, each time on four folds with the same time budget and CPU threads, and predicts the
+fifth. Every row is therefore predicted once by a model that never saw it, and every system is scored on all rows
+with the frozen objective (ROC AUC / log loss / MAE) plus the usual extra metrics. One 20% split of a few hundred
+rows ranks systems by luck as often as by skill; five folds use every row and agree with each system's own
+cross-validation.
 Comparators run with their frozen benchmark options (``amlb_unseen_options.json``), each in its own Python
 environment, one after another. Results are written to ``comparison.json`` / ``comparison.csv`` in the job folder.
 """
@@ -29,11 +32,13 @@ from ..vixana_core_v5_7 import (
     REPO_ROOT,
     _class_labels,
     _column_dict,
+    _identifier,
     compute_task_metrics,
     infer_task_type,
 )
 
-HOLDOUT_FRACTION = 0.2
+HOLDOUT_FRACTION = 0.2  # kept for older callers; comparisons use FOLDS
+FOLDS = 5
 VIXANA = "core_v5_7"
 VIXANA_SYSTEMS = {"cpu": VIXANA, "gpu": "g_final"}  # the Vixana side of a comparison, by engine
 COMPARATORS: dict[str, dict[str, str]] = {
@@ -118,7 +123,10 @@ class SystemResult:
     gap_low: float | None = None
     gap_high: float | None = None
     own_validation: float | None = None  # the system's own estimate on its training rows (optimistic for all)
-    process_seconds: float | None = None  # for comparators: including the new interpreter's start-up
+    process_seconds: float | None = None  # for comparators: all folds, including each interpreter's start-up
+    total_seconds: float | None = None  # all folds; ``seconds`` is one fit (the budget each fit gets)
+    progress: str | None = None  # "fold 2 of 5" while the system runs
+    fold_scores: list[float] | None = None  # the primary metric on each fold; ``primary`` is their mean
 
 
 @dataclass
@@ -133,17 +141,20 @@ class ComparisonResult:
     results: list[SystemResult]
     model: VixanaCoreV57Model | None = None
     significance: dict[str, Any] | None = None
+    folds: int = FOLDS
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED",
             "task_type": self.task_type, "metric_id": self.metric_id,
             "higher_is_better": self.metric_id == "roc_auc",
-            "protocol": (f"One seeded split: {self.train_rows} training rows, {self.holdout_rows} held-out rows "
-                         f"({HOLDOUT_FRACTION:.0%}); every system gets {self.budget_seconds:.0f} s and "
+            "protocol": (f"{self.folds}-fold cross-validation on all {self.holdout_rows} rows: every system is trained "
+                         f"{self.folds} times on the same folds (about {self.train_rows} rows each time) and predicts the "
+                         f"rows it did not see, so every row is scored once; each fit gets {self.budget_seconds:.0f} s and "
                          f"{self.threads} CPU thread(s); comparators use their frozen benchmark options. Systems are "
-                         f"ranked by their score on the held-out rows; \"tied\" means the 95% paired-bootstrap "
-                         f"interval of the gap to the top system includes zero, so that lead is within noise"),
+                         f"ranked by the mean of their per-fold scores; \"tied\" means the 95% paired-bootstrap interval of the "
+                         f"gap to the top system includes zero, so that lead is within noise"),
+            "folds": self.folds, "rows": self.holdout_rows,
             "significance": self.significance,
             "train_rows": self.train_rows, "holdout_rows": self.holdout_rows,
             "budget_seconds": self.budget_seconds, "threads": self.threads, "seed": self.seed,
@@ -169,9 +180,13 @@ def _own_validation(system: str, metric_id: str, config: dict[str, Any]) -> floa
 
 
 def _write_predictions(path: Path, task_type: str, class_order: list[str], row_ids: np.ndarray, truth: np.ndarray,
-                       preds: dict[str, np.ndarray], positive_class: str | None = None) -> None:
-    """Every system's held-out predictions next to the truth, so anyone can recheck the scores."""
+                       preds: dict[str, np.ndarray], positive_class: str | None = None,
+                       folds: np.ndarray | None = None) -> None:
+    """Every system's held-out predictions next to the truth (and each row's fold), so anyone can recheck the
+    scores."""
     table: dict[str, Any] = {"row_id": row_ids, "truth": truth}
+    if folds is not None:
+        table["fold"] = folds
     for system, p in preds.items():
         p = np.asarray(p, dtype=float)
         if task_type == "REGRESSION":
@@ -233,71 +248,139 @@ def _run_child(system: str, bundle: dict[str, Any], work: Path, threads: int, wa
     return json.loads(out_path.read_text())
 
 
+def cv_folds(labels: pd.Series | None, n: int, seed: int, folds: int = FOLDS) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The cross-validation folds every system uses: stratified for classification (when each class has enough
+    rows), shuffled with the run's seed. Every row is in exactly one test fold."""
+    from sklearn.model_selection import KFold, StratifiedKFold
+
+    rs = seed % (2**31)
+    if labels is not None:
+        smallest = int(labels.value_counts().min())
+        if smallest >= 2:
+            k = max(2, min(folds, smallest))
+            split = StratifiedKFold(n_splits=k, shuffle=True, random_state=rs).split(np.zeros(n), labels.to_numpy())
+            return [(np.sort(a), np.sort(b)) for a, b in split]
+    k = max(2, min(folds, n))
+    return [(np.sort(a), np.sort(b)) for a, b in KFold(n_splits=k, shuffle=True, random_state=rs).split(np.zeros(n))]
+
+
+def global_class_order(labels: pd.Series) -> tuple[list[str], str | None]:
+    """The class order Vixana uses on the whole table (binary: majority first, minority = positive class)."""
+    counts = labels.value_counts()
+    if len(counts) == 2:
+        ordered = sorted(counts.index, key=lambda c: (counts[c], c))
+        return [ordered[1], ordered[0]], ordered[0]
+    return sorted(counts.index), None
+
+
+def _align(proba: np.ndarray, order: list[str], target: list[str]) -> np.ndarray:
+    """Probability columns from a fold model's class order to the table's; a class the fold never saw gets 0."""
+    proba = np.asarray(proba, dtype=float)
+    pos = {str(c): i for i, c in enumerate(order)}
+    out = np.zeros((proba.shape[0], len(target)))
+    for j, c in enumerate(target):
+        if c in pos:
+            out[:, j] = proba[:, pos[c]]
+    return out
+
+
 def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], budget_seconds: float, threads: int,
                    seed: int, run_dir: Path, task_hint: str | None = None,
                    progress: Callable[[str], None] | None = None,
                    on_update: Callable[[dict[str, Any]], None] | None = None,
-                   should_stop: Callable[[], bool] | None = None, engine: str = "cpu") -> ComparisonResult:
-    """Train the Vixana engine (``cpu`` V5.7.1 or ``gpu`` G-final) and each comparator on one split; score all on
-    the same held-out rows."""
+                   should_stop: Callable[[], bool] | None = None, engine: str = "cpu",
+                   folds: int = FOLDS) -> ComparisonResult:
+    """Cross-validate the Vixana engine (``cpu`` V5.7.1 or ``gpu`` G-final) and each comparator on the same folds:
+    every system is trained once per fold on the other folds and predicts the fold's rows, so every row of the table
+    is scored once by a model that never saw it. Every system is then scored on all rows. The Vixana model that is
+    saved is trained afterwards on every row."""
     from ..vixana_engines import get_engine
 
     say = progress or (lambda _m: None)
     stop = should_stop or (lambda: False)
     run_dir = Path(run_dir).resolve()  # the children run in their own folders; a relative path would not reach them
     df = df[df[target_col].notna()].reset_index(drop=True)
+    n = len(df)
     task_type = infer_task_type(df[target_col], task_hint)
     metric_id = METRIC_BY_TASK[task_type]
     regression = task_type == "REGRESSION"
     labels = None if regression else _class_labels(df[target_col])
-    train_idx, test_idx = holdout_split(labels, len(df), seed)
-    train_df, test_df = df.iloc[train_idx].reset_index(drop=True), df.iloc[test_idx].reset_index(drop=True)
+    class_order, positive_class = ([], None) if regression else global_class_order(labels)
+    splits = cv_folds(labels, n, seed, folds)
+    k = len(splits)
+    truth = df[target_col].astype(float).to_numpy() if regression else labels.to_numpy()
     vixana = VIXANA_SYSTEMS[get_engine(engine).name]
     results = [SystemResult(vixana, LABELS[vixana])] + [SystemResult(s, LABELS[s]) for s in systems]
-    comparison = ComparisonResult(task_type, metric_id, len(train_df), len(test_df), budget_seconds, threads, seed,
-                                  results)
+    comparison = ComparisonResult(task_type, metric_id, n - len(splits[0][1]), n, budget_seconds, threads, seed,
+                                  results, folds=k)
+    width = 1 if regression else len(class_order)
 
     def publish() -> None:
         _rank(results, metric_id)
         if on_update:
             on_update(comparison.to_dict())
 
-    # Vixana: V5.7.1 in this process, G-final in the GPU worker.
+    fold_of = np.zeros(n, dtype=int)
+    for f, (_tr, te) in enumerate(splits, start=1):
+        fold_of[te] = f
+
+    def finish(res: SystemResult, oof: np.ndarray, fold_seconds: list[float], own: list[float]) -> None:
+        # each metric is the mean of its per-fold values (as the AutoML benchmark scores folds); pooling every
+        # fold's predictions into one ROC AUC would penalise systems whose fold models differ in scale
+        per_fold = [compute_task_metrics(task_type, class_order, positive_class, truth[te], oof[te]) for _tr, te in splits]
+        keys = [key for key in per_fold[0] if all(key in m for m in per_fold)]
+        res.metrics = {key: (float(sum(m[key] for m in per_fold)) if key.startswith("rows_")
+                             else float(np.mean([m[key] for m in per_fold]))) for key in keys}
+        res.fold_scores = [m.get(metric_id) for m in per_fold]
+        res.primary, res.status = res.metrics.get(metric_id), "COMPLETED"
+        res.seconds = float(np.mean(fold_seconds))  # one fit and predict, the budget each fit gets
+        res.total_seconds = float(np.sum(fold_seconds))
+        res.own_validation = float(np.mean(own)) if own else None
+        preds_by_system[res.system] = oof
+
+    preds_by_system: dict[str, np.ndarray] = {}
+    engine_impl = get_engine(engine)
+
+    # Vixana: V5.7.1 in this process, G-final in the GPU worker; once per fold.
     vix = results[0]
     vix.status = "RUNNING"
     publish()
-    say(f"Comparison: training {vix.label} on {len(train_df)} rows, {len(test_df)} held out")
-    start = time.perf_counter()
-    model = get_engine(engine).fit(train_df, target_col, task_hint, budget_seconds, seed=seed, threads=threads,
-                                   n_eval_hint=len(test_df), progress=say, should_stop=stop)
-    X_test = test_df.drop(columns=[target_col])
-    truth = test_df[target_col].astype(float).to_numpy() if regression else _class_labels(test_df[target_col]).to_numpy()
-    raw = model.predict(X_test).reshape(-1, 1) if regression else model.predict_proba(X_test)
-    vix.seconds = time.perf_counter() - start
-    vix.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, raw)
-    vix.primary, vix.status = vix.metrics.get(metric_id), "COMPLETED"
-    vix.config = {"route": model.route, "ensemble_members": len(model.summary()["ensemble_weights"])}
-    try:
-        score = model.summary().get("ensemble_selection_score")  # its cross-validation on the training rows
-        vix.own_validation = float(score) if score is not None else None
-    except (TypeError, ValueError, KeyError):
-        vix.own_validation = None
-    comparison.model = model
-    preds_by_system: dict[str, np.ndarray] = {vix.system: np.asarray(raw, dtype=float)}
+    oof = np.full((n, width), np.nan)
+    secs: list[float] = []
+    own: list[float] = []
+    names: dict[str, str] | None = None
+    for f, (tr, te) in enumerate(splits, start=1):
+        if stop():
+            break
+        say(f"Comparison: {vix.label}, fold {f} of {k} ({len(tr)} rows to train, {len(te)} to predict)")
+        vix.progress = f"fold {f} of {k}"
+        publish()
+        train_df, test_df = df.iloc[tr].reset_index(drop=True), df.iloc[te].reset_index(drop=True)
+        start = time.perf_counter()
+        m = engine_impl.fit(train_df, target_col, task_hint, budget_seconds, seed=seed, threads=threads,
+                            n_eval_hint=len(te), progress=lambda _m: None, should_stop=stop)
+        X = test_df.drop(columns=[target_col])
+        raw = m.predict(X).reshape(-1, 1) if regression else _align(m.predict_proba(X), [str(c) for c in m.class_order], class_order)
+        secs.append(time.perf_counter() - start)
+        oof[te] = raw
+        names = names or dict(m.feature_names)
+        vix.config = {"route": m.route}
+        try:
+            score = m.summary().get("ensemble_selection_score")
+            if score is not None:
+                own.append(float(score))
+        except (TypeError, ValueError, KeyError):
+            pass
+    vix.progress = None
+    if stop():
+        vix.status, vix.error = "SKIPPED", "job stopped"
+    else:
+        finish(vix, oof, secs, own)
     publish()
 
     options = json.loads(OPTIONS_FILE.read_text(encoding="utf-8"))
-    names = model.feature_names  # the harness's column names, shared by every system
-    base = {
-        "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED", "task_type": task_type, "metric_id": metric_id,
-        "class_order": list(model.class_order), "positive_class": model.positive_class, "seed": seed,
-        # whole seconds, as the benchmarks passed it (H2O rejects a float max_runtime_secs)
-        "threads": threads, "framework_budget_seconds": int(round(budget_seconds)),
-        "train_row_ids": [str(i) for i in train_idx], "eval_row_ids": [str(i) for i in test_idx],
-        "train_features": _column_dict(train_df, names), "eval_features": _column_dict(X_test, names),
-        "train_targets": (train_df[target_col].astype(float).tolist() if regression
-                          else _class_labels(train_df[target_col]).tolist()),
-    }
+    # the harness's column names (raw -> safe), shared by every system
+    names = names or {c: _identifier(c) for c in df.columns if c != target_col}
     wall = max(600.0, 3.0 * budget_seconds + 300.0)
     for res in results[1:]:
         if stop():
@@ -309,36 +392,62 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
             continue
         res.status = "RUNNING"
         publish()
-        say(f"Comparison: training {res.label} ({budget_seconds:.0f} s budget)")
-        work = run_dir / "comparison" / res.system
-        bundle = {**base, **options.get(res.system, {}), "scratch_dir": str(work)}
-        start = time.perf_counter()
-        out = _run_child(res.system, bundle, work, threads, wall, stop)
-        res.process_seconds = time.perf_counter() - start
-        # like Vixana's: fit and predict, timed inside the system's own process (not its interpreter's start-up)
-        res.seconds = float(out["wall_seconds"]) if out.get("wall_seconds") is not None else res.process_seconds
-        if out.get("child_status") != "COMPLETED":
-            res.status, res.error = "FAILED", str(out.get("error") or out.get("child_status"))[:400]
-            say(f"Comparison: {res.label} failed: {res.error[:160]}")
+        oof = np.full((n, width), np.nan)
+        secs, own, process = [], [], 0.0
+        failed = ""
+        for f, (tr, te) in enumerate(splits, start=1):
+            if stop():
+                failed = "job stopped"
+                break
+            say(f"Comparison: {res.label}, fold {f} of {k} ({budget_seconds:.0f} s budget)")
+            res.progress = f"fold {f} of {k}"
             publish()
-            continue
-        preds = np.asarray(out["predictions"], dtype=float)
-        if list(out.get("eval_row_ids", base["eval_row_ids"])) != base["eval_row_ids"]:
-            res.status, res.error = "FAILED", "returned rows differ from the held-out rows"
+            train_df, test_df = df.iloc[tr].reset_index(drop=True), df.iloc[te].reset_index(drop=True)
+            X_test = test_df.drop(columns=[target_col])
+            base = {
+                "execution_class": "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED", "task_type": task_type,
+                "metric_id": metric_id, "class_order": list(class_order), "positive_class": positive_class,
+                "seed": seed, "threads": threads,
+                # whole seconds, as the benchmarks passed it (H2O rejects a float max_runtime_secs)
+                "framework_budget_seconds": int(round(budget_seconds)),
+                "train_row_ids": [str(i) for i in tr], "eval_row_ids": [str(i) for i in te],
+                "train_features": _column_dict(train_df, names), "eval_features": _column_dict(X_test, names),
+                "train_targets": (train_df[target_col].astype(float).tolist() if regression
+                                  else _class_labels(train_df[target_col]).tolist()),
+            }
+            work = run_dir / "comparison" / res.system / f"fold{f}"
+            bundle = {**base, **options.get(res.system, {}), "scratch_dir": str(work)}
+            start = time.perf_counter()
+            out = _run_child(res.system, bundle, work, threads, wall, stop)
+            process += time.perf_counter() - start
+            if out.get("child_status") != "COMPLETED":
+                failed = f"fold {f}: " + str(out.get("error") or out.get("child_status"))
+                break
+            if list(out.get("eval_row_ids", base["eval_row_ids"])) != base["eval_row_ids"]:
+                failed = f"fold {f}: returned rows differ from the fold's rows"
+                break
+            # like Vixana's: fit and predict, timed inside the system's own process (not its interpreter's start-up)
+            secs.append(float(out["wall_seconds"]) if out.get("wall_seconds") is not None else time.perf_counter() - start)
+            oof[te] = np.asarray(out["predictions"], dtype=float).reshape(len(te), width)
+            res.config = {key: v for key, v in (out.get("config") or {}).items() if isinstance(v, (str, int, float, bool))}
+            val = _own_validation(res.system, metric_id, res.config)
+            if val is not None:
+                own.append(val)
+        res.progress = None
+        res.process_seconds = process
+        if failed:
+            res.status, res.error = ("SKIPPED" if failed == "job stopped" else "FAILED"), failed[:400]
+            say(f"Comparison: {res.label} failed: {res.error[:160]}")
         else:
-            res.metrics = compute_task_metrics(task_type, model.class_order, model.positive_class, truth, preds)
-            res.primary, res.status = res.metrics.get(metric_id), "COMPLETED"
-            res.config = {k: v for k, v in (out.get("config") or {}).items() if isinstance(v, (str, int, float, bool))}
-            res.own_validation = _own_validation(res.system, metric_id, res.config)
-            preds_by_system[res.system] = preds
+            finish(res, oof, secs, own)
         publish()
 
-    # Is the top system's lead real? A paired bootstrap over the held-out rows (verdict.py).
+    # Is the top system's lead real? A paired bootstrap over every row (verdict.py).
     try:
         from .verdict import bootstrap_verdicts
 
-        sig = bootstrap_verdicts(task_type, metric_id, list(model.class_order), truth, preds_by_system,
-                                 higher_is_better=(metric_id == "roc_auc"), seed=seed)
+        sig = bootstrap_verdicts(task_type, metric_id, list(class_order), truth, preds_by_system,
+                                 higher_is_better=(metric_id == "roc_auc"), seed=seed, groups=fold_of)
         comparison.significance = {**sig, "labels": {s: LABELS.get(s, s) for s in sig["systems"]}}
         for r in results:
             v = sig["systems"].get(r.system)
@@ -347,15 +456,22 @@ def run_comparison(*, df: pd.DataFrame, target_col: str, systems: list[str], bud
     except Exception as exc:  # noqa: BLE001 - the check reports; it never fails a finished comparison
         comparison.significance = {"error": f"{type(exc).__name__}: {exc}"}
     try:
-        _write_predictions(run_dir / "holdout_predictions.csv", task_type, [str(c) for c in model.class_order],
-                           test_idx, truth, preds_by_system, model.positive_class)
+        _write_predictions(run_dir / "holdout_predictions.csv", task_type, [str(c) for c in class_order],
+                           np.arange(n), truth, preds_by_system, positive_class, folds=fold_of)
     except Exception:  # noqa: BLE001
         pass
     publish()
+
+    # The model the user keeps: Vixana trained on every row (its own cross-validation is the Metrics tab).
+    if not stop():
+        say(f"Comparison done; training the final {vix.label} model on all {n} rows")
+        comparison.model = engine_impl.fit(df, target_col, task_hint, budget_seconds, seed=seed, threads=threads,
+                                           progress=say, should_stop=stop)
     (run_dir / "comparison.json").write_text(json.dumps(comparison.to_dict(), indent=2, default=str), encoding="utf-8")
     rows = [{"rank": r.rank, "system": r.label, "status": r.status, metric_id: r.primary, "verdict": r.verdict,
              "gap_to_top": r.gap, "gap_low": r.gap_low, "gap_high": r.gap_high, "own_validation": r.own_validation,
-             "seconds": r.seconds, "process_seconds": r.process_seconds,
-             **{f"metric_{k}": v for k, v in r.metrics.items() if k != metric_id}, "error": r.error} for r in results]
+             "seconds_per_fold": r.seconds, "total_seconds": r.total_seconds, "process_seconds": r.process_seconds,
+             **{f"metric_{key}": v for key, v in r.metrics.items() if key != metric_id}, "error": r.error}
+            for r in results]
     pd.DataFrame(rows).sort_values("rank", na_position="last").to_csv(run_dir / "comparison.csv", index=False)
     return comparison

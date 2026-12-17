@@ -176,6 +176,7 @@ export type JobSummary = {
   elapsed_seconds: number | null;
   error: string | null;
   live: boolean;
+  compare_count?: number; // systems compared with Vixana (0: Vixana only)
 };
 
 export type EngineInfo = { engine: "cpu" | "gpu"; system: string; architecture: string; available: boolean; reason: string };
@@ -201,6 +202,8 @@ export type ComparisonRow = {
   gap_high?: number | null;
   own_validation?: number | null; // the system's own estimate on its training rows (optimistic)
   process_seconds?: number | null;
+  total_seconds?: number | null; // all folds; seconds is one fit
+  progress?: string | null; // "fold 2 of 5" while it runs
 };
 
 export type ComparisonSignificance = {
@@ -224,6 +227,7 @@ export type Comparison = {
   threads?: number;
   results: ComparisonRow[];
   significance?: ComparisonSignificance | null;
+  folds?: number; // k-fold cross-validation on all rows (absent: one held-out split)
 };
 
 export type JobDetail = JobSummary & {

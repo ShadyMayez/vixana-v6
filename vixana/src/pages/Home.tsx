@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, NotebookPen, Plus, Upload } from "lucide-react";
+import { ArrowRight, NotebookPen, Plus, Square, Upload } from "lucide-react";
 import { api, type JobSummary } from "../lib/api";
-import { METRIC_LABELS, duration, fmt, when } from "../lib/format";
+import { ARCHITECTURES, METRIC_LABELS, duration, fmt, when } from "../lib/format";
 import { isDesktop } from "../lib/desktop";
 import { useSession } from "../lib/session";
 import { usePoll } from "../lib/usePoll";
@@ -75,15 +75,54 @@ function latestResult(jobs: JobSummary[]): { value: string; note: string } {
   return { value: fmt(done.score, 3), note: `${METRIC_LABELS[done.metric] ?? done.metric} · ${done.name}` };
 }
 
+/** Expected seconds for a running job: one fit, or (systems + Vixana) x 5 folds + the final fit in a comparison. */
+export function expectedSeconds(job: JobSummary): number | null {
+  if (!job.budget_minutes) return null;
+  const fit = job.budget_minutes * 60;
+  const n = job.compare_count ?? 0;
+  return n > 0 ? ((n + 1) * 5 + 1) * fit : fit;
+}
+
+/** Jobs training now, with progress against their expected time and a Stop button (the old Activity page). */
+function LiveJobs({ jobs }: { jobs: JobSummary[] }) {
+  if (!jobs.length) {
+    return <p className="muted" style={{ margin: 0 }}>Nothing is training.</p>;
+  }
+  return (
+    <ul className="live-list">
+      {jobs.map((j) => {
+        const total = expectedSeconds(j);
+        const pct = total && j.elapsed_seconds != null ? Math.min(95, Math.max(3, (100 * j.elapsed_seconds) / total)) : 8;
+        return (
+          <li key={j.run_id} className="live-item">
+            <Link to={`/automl/${encodeURIComponent(j.run_id)}`}>{j.name}</Link>
+            <button className="btn small danger" onClick={() => void api.stopJob(j.run_id)} aria-label={`Stop ${j.name}`}><Square size={12} /> Stop</button>
+            <span className="meta">
+              {ARCHITECTURES[j.architecture]?.short ?? j.architecture}
+              {j.compare_count ? ` · compared with ${j.compare_count} system(s)` : ""} · {duration(j.elapsed_seconds)}
+              {total ? ` of about ${duration(total)}` : ""}
+            </span>
+            <span />
+            <div className="progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Home() {
   const { user } = useSession();
-  const jobs = usePoll(api.jobs, 8000);
+  const jobs = usePoll(api.jobs, 4000);
   const notebooks = usePoll(api.notebooks, 15000);
+  const models = usePoll(api.models, 30000);
   const all = jobs.data?.jobs ?? [];
   const recent = all.slice(0, 6);
-  const running = all.filter((j) => j.status === "running").length;
+  const live = all.filter((j) => ["running", "queued"].includes(j.status));
+  const finished = all.filter((j) => j.status === "completed").length;
   const latest = latestResult(all);
   const nbs = notebooks.data?.notebooks ?? [];
+  const nModels = models.data?.models.length;
   const first = (user?.display_name || "").split(" ")[0];
   return (
     <>
@@ -100,10 +139,10 @@ export function Home() {
       <StartCard />
 
       <div className="home-stats">
-        <Stat label="Experiments" value={jobs.data ? String(all.length) : "—"} note={`${all.filter((j) => j.status === "completed").length} finished`} />
-        <Stat label="Training now" value={jobs.data ? String(running) : "—"} note={running ? "See Activity" : "Nothing running"} />
+        <Stat label="Experiments" value={jobs.data ? String(all.length) : "—"} note={`${finished} finished`} />
+        <Stat label="Training now" value={jobs.data ? String(live.length) : "—"} note={live.length ? "Progress on the right" : "Nothing running"} />
         <Stat label="Latest result" value={latest.value} note={latest.note} />
-        <Stat label="Notebooks" value={notebooks.data ? String(nbs.length) : "—"} note="Python next to your experiments" />
+        <Stat label="Models" value={nModels != null ? String(nModels) : "—"} note="In the registry" />
       </div>
 
       <div className="home-cols">
@@ -130,28 +169,36 @@ export function Home() {
             <p className="muted">{jobs.loading ? "Loading…" : "No experiments yet. Add a table above to start the first one."}</p>
           )}
         </section>
-        <section className="panel home-card">
-          <div className="section-title">
-            <h2>Notebooks</h2>
-            <span className="spacer" />
-            <Link className="btn quiet small" to="/notebooks?new=1"><Plus size={14} /> New</Link>
-          </div>
-          {nbs.length ? (
-            <ul className="quiet-list">
-              {nbs.slice(0, 6).map((n) => (
-                <li key={n.path}>
-                  <Link to={`/notebooks/${n.path.split("/").map(encodeURIComponent).join("/")}`}>
-                    <NotebookPen size={15} strokeWidth={1.6} />
-                    <span className="grow">{n.name}</span>
-                    <span className="meta">{when(n.modified)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Notebooks let you explore data and models with Python, next to your experiments.</p>
-          )}
-        </section>
+        <div className="home-side">
+          <section className="panel home-card" style={{ paddingBottom: 18 }}>
+            <div className="section-title">
+              <h2>Training now</h2>
+            </div>
+            <LiveJobs jobs={live} />
+          </section>
+          <section className="panel home-card">
+            <div className="section-title">
+              <h2>Notebooks</h2>
+              <span className="spacer" />
+              <Link className="btn quiet small" to="/notebooks?new=1"><Plus size={14} /> New</Link>
+            </div>
+            {nbs.length ? (
+              <ul className="quiet-list">
+                {nbs.slice(0, 5).map((n) => (
+                  <li key={n.path}>
+                    <Link to={`/notebooks/${n.path.split("/").map(encodeURIComponent).join("/")}`}>
+                      <NotebookPen size={15} strokeWidth={1.6} />
+                      <span className="grow">{n.name}</span>
+                      <span className="meta">{when(n.modified)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Notebooks let you explore data and models with Python, next to your experiments.</p>
+            )}
+          </section>
+        </div>
       </div>
     </>
   );

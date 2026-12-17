@@ -1,4 +1,4 @@
-"""RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED: G-final from the app's Python, through a worker in the GPU venv.
+"""G-final from the app's Python, through a worker in the GPU venv.
 
 The app runs on the system Python; G-final needs the GPU venv (torch with CUDA, ``sdm`` for Kumo-Tabular). So:
 
@@ -32,7 +32,7 @@ from typing import Any, Callable
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXECUTION_CLASS = "RESEARCH_ONLY_NOT_PRODUCTION_QUALIFIED"
+EXECUTION_CLASS = "PRODUCTION"
 IDLE_SECONDS = 600.0
 STATUS_TTL = 300.0  # the venv probe (torch + Kumo import) takes seconds; the busy check is never cached
 KUMO_DIRNAME = "kumo_tabular_v1.0.1"

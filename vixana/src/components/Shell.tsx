@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Activity, BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, Moon, NotebookPen, ScanLine, Settings2, Sun, Workflow } from "lucide-react";
+import { BookOpen, Bot, Boxes, Database, FlaskConical, Home, LogOut, Menu, NotebookPen, Settings2, Workflow } from "lucide-react";
 import { api, pictureUrl, type EngineInfo } from "../lib/api";
 import { statusLabel, statusTone } from "../lib/format";
 import { useSession } from "../lib/session";
-import { applyTheme, readTheme, type Theme } from "../lib/theme";
 import { Mark, Wordmark } from "./Brand";
 
 const NAV = [
@@ -13,9 +12,7 @@ const NAV = [
   { to: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { to: "/data", label: "Data", icon: Database },
   { to: "/models", label: "Models", icon: Boxes },
-  { to: "/deployments", label: "Predictions", icon: ScanLine },
   { to: "/automations", label: "Automations", icon: Workflow, desktop: true },
-  { to: "/running", label: "Activity", icon: Activity },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ];
 
@@ -62,7 +59,6 @@ function Account({ desktopTools }: { desktopTools: boolean }) {
   const { user, signOut } = useSession();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(readTheme);
   const initial = (user?.display_name || user?.email || "?").trim().charAt(0).toUpperCase();
   const [picture, setPicture] = useState<string | null>(null);
   useEffect(() => {
@@ -91,18 +87,6 @@ function Account({ desktopTools }: { desktopTools: boolean }) {
       </button>
       {open && (
         <div className="menu" role="menu" onMouseLeave={() => setOpen(false)}>
-          <button
-            className="item"
-            role="menuitem"
-            onClick={() => {
-              const next = theme === "dark" ? "light" : "dark";
-              applyTheme(next);
-              setTheme(next);
-            }}
-          >
-            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-            {theme === "dark" ? "Light theme" : "Dark theme"}
-          </button>
           {desktopTools && (
             <button className="item" role="menuitem" onClick={() => { setOpen(false); navigate("/settings/ai"); }}>
               <Bot size={15} />

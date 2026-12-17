@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -35,6 +36,16 @@ def _local_caller(request: Request) -> bool:
     """The JupyterLab token is code execution: hand it only to same-machine pages (or non-browser callers)."""
     origin = request.headers.get("origin") or request.headers.get("referer")
     return origin is None or (urlparse(origin).hostname or "") in LOCAL_HOSTS
+
+
+RUN_ID = re.compile(r"^run_[A-Za-z0-9_-]{1,64}$")
+
+
+def _run_dir(outputs_dir: Path, run_id: str) -> Path:
+    """The job's folder; a run id that is not ``run_…`` (``..``, a path) is not a job."""
+    if not RUN_ID.match(run_id):
+        raise HTTPException(status_code=404, detail="Job not found")
+    return outputs_dir / run_id
 
 
 class JobLabelPayload(BaseModel):
@@ -149,14 +160,14 @@ class JupyterSpace:
 
     @staticmethod
     def _write_lab_overrides(exe: Path) -> None:
-        """Studio defaults for the bundled JupyterLab: dark theme, no news fetching."""
+        """Studio defaults for the bundled JupyterLab: light theme, no news fetching."""
         settings = exe.resolve().parents[1] / "share" / "jupyter" / "lab" / "settings" / "overrides.json"
         if settings.exists():
             return
         try:
             settings.parent.mkdir(parents=True, exist_ok=True)
             settings.write_text(json.dumps({
-                "@jupyterlab/apputils-extension:themes": {"theme": "JupyterLab Dark"},
+                "@jupyterlab/apputils-extension:themes": {"theme": "JupyterLab Light"},
                 "@jupyterlab/apputils-extension:notification": {"fetchNews": "false"},
             }, indent=2), encoding="utf-8")
         except OSError:
@@ -203,8 +214,10 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
                 round(core["budget_seconds"] / 60, 2) if (core or {}).get("budget_seconds") else None),
             "started_at": started,
             "elapsed_seconds": int(time.time() - started) if started and status == "running" else (
-                (state or {}).get("elapsed_seconds") or (core or {}).get("fit_seconds")),
+                (state or {}).get("elapsed_seconds") or _read_json(run_dir / "run_logs.json").get("elapsed_seconds")
+                or (core or {}).get("fit_seconds")),
             "error": (state or {}).get("error"),
+            "compare_count": len((state or {}).get("compare_systems") or []),
             "live": state is not None,
         }
 
@@ -222,7 +235,7 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
     @router.get("/jobs/{run_id}")
     async def job_detail(run_id: str) -> dict[str, Any]:
         state = runs.get(run_id)
-        run_dir = outputs_dir / run_id
+        run_dir = _run_dir(outputs_dir, run_id)
         if state is None and not run_dir.exists():
             raise HTTPException(status_code=404, detail="Job not found")
         core = (state or {}).get("core_v5_7")
@@ -248,7 +261,7 @@ def build_studio_router(*, runs: dict[str, dict[str, Any]], outputs_dir: Path, r
 
     @router.post("/jobs/{run_id}/name")
     async def name_job(run_id: str, payload: JobLabelPayload) -> dict[str, Any]:
-        run_dir = outputs_dir / run_id
+        run_dir = _run_dir(outputs_dir, run_id)
         if run_id not in runs and not run_dir.exists():
             raise HTTPException(status_code=404, detail="Job not found")
         name = payload.name.strip()[:63]

@@ -37,6 +37,20 @@
         "website"
       ],
       "port": 4321
+    },
+    {
+      "name": "vixana-online-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4322",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        ".local-worktrees/vixana-online/website"
+      ],
+      "port": 4322
     }
   ]
 }
