@@ -1,0 +1,1228 @@
+{
+ "rows": [
+  {
+   "task": "credit-g",
+   "tid": "168757",
+   "metric": "roc_auc",
+   "v5_mean": 0.7703800000000001,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.796(0.041)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.788(0.044)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.788(0.039)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.779(0.048)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.796(0.037)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "MLJAR(B)": null,
+   "RandomForest": {
+    "published": "0.801(0.038)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.799(0.035)",
+    "v5_rounded": 0.77,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.77,
+    "v5": "better"
+   },
+   "v5_sd": 0.05431066602836357,
+   "agb_sd": 0.041,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "phishing-websites",
+   "tid": "359971",
+   "metric": "roc_auc",
+   "v5_mean": 0.9957900000000001,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.998(0.001)",
+    "v5_rounded": 0.996,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.998(0.001)",
+    "v5_rounded": 0.996,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.998(0.001)",
+    "v5_rounded": 0.996,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.998(0.001)",
+    "v5_rounded": 0.996,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.998(0.001)",
+    "v5_rounded": 0.996,
+    "v5": "worse"
+   },
+   "MLJAR(B)": null,
+   "RandomForest": {
+    "published": "0.996(0.002)",
+    "v5_rounded": 0.996,
+    "v5": "tie"
+   },
+   "TunedRandomForest*": {
+    "published": "0.996(0.002)",
+    "v5_rounded": 0.996,
+    "v5": "tie"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.996,
+    "v5": "better"
+   },
+   "v5_sd": 0.0015307587080340935,
+   "agb_sd": 0.001,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "kc1",
+   "tid": "359962",
+   "metric": "roc_auc",
+   "v5_mean": 0.82179,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.840(0.034)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.840(0.035)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.841(0.040)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.829(0.030)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.831(0.032)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.828(0.030)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.837(0.037)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.841(0.037)",
+    "v5_rounded": 0.822,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.822,
+    "v5": "better"
+   },
+   "v5_sd": 0.04128525294958371,
+   "agb_sd": 0.034,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "blood-transfusion",
+   "tid": "359955",
+   "metric": "roc_auc",
+   "v5_mean": 0.75596,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.758(0.046)",
+    "v5_rounded": 0.756,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.759(0.043)",
+    "v5_rounded": 0.756,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.730(0.042)",
+    "v5_rounded": 0.756,
+    "v5": "better"
+   },
+   "H2OAutoML": {
+    "published": "0.764(0.041)",
+    "v5_rounded": 0.756,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.753(0.058)",
+    "v5_rounded": 0.756,
+    "v5": "better"
+   },
+   "MLJAR(B)": null,
+   "RandomForest": {
+    "published": "0.686(0.064)",
+    "v5_rounded": 0.756,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.686(0.065)",
+    "v5_rounded": 0.756,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.756,
+    "v5": "better"
+   },
+   "v5_sd": 0.04003576734204887,
+   "agb_sd": 0.046,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "wilt",
+   "tid": "146820",
+   "metric": "roc_auc",
+   "v5_mean": 0.99307,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.995(0.008)",
+    "v5_rounded": 0.993,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.994(0.010)",
+    "v5_rounded": 0.993,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.991(0.011)",
+    "v5_rounded": 0.993,
+    "v5": "better"
+   },
+   "H2OAutoML": {
+    "published": "0.992(0.010)",
+    "v5_rounded": 0.993,
+    "v5": "better"
+   },
+   "lightautoml": {
+    "published": "0.994(0.007)",
+    "v5_rounded": 0.993,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.999(0.000)",
+    "v5_rounded": 0.993,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.989(0.012)",
+    "v5_rounded": 0.993,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.991(0.010)",
+    "v5_rounded": 0.993,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.993,
+    "v5": "better"
+   },
+   "v5_sd": 0.0048744344401285425,
+   "agb_sd": 0.008,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "car",
+   "tid": "359960",
+   "metric": "log_loss",
+   "v5_mean": 0.05643,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.002(0.003)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.010(0.027)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.002(0.002)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.001(0.002)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.001(0.001)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.003(0.002)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.105(0.010)",
+    "v5_rounded": 0.056,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.042(0.010)",
+    "v5_rounded": 0.056,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.836(0.006)",
+    "v5_rounded": 0.056,
+    "v5": "better"
+   },
+   "v5_sd": 0.020204237729303777,
+   "agb_sd": 0.003,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "kr-vs-kp",
+   "tid": "359965",
+   "metric": "roc_auc",
+   "v5_mean": 0.99749,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "1.000(0.000)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "1.000(0.001)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.961(0.123)",
+    "v5_rounded": 0.997,
+    "v5": "better"
+   },
+   "H2OAutoML": {
+    "published": "1.000(0.001)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "1.000(0.001)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "MLJAR(B)": null,
+   "RandomForest": {
+    "published": "0.999(0.001)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.999(0.002)",
+    "v5_rounded": 0.997,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.997,
+    "v5": "better"
+   },
+   "v5_sd": 0.0036275029673010495,
+   "agb_sd": 0.0,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 2
+  },
+  {
+   "task": "bank-marketing",
+   "tid": "359982",
+   "metric": "roc_auc",
+   "v5_mean": 0.89359,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.941(0.006)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.941(0.006)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.937(0.006)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.938(0.007)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.940(0.006)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "MLJAR(B)": null,
+   "RandomForest": {
+    "published": "0.931(0.006)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.931(0.007)",
+    "v5_rounded": 0.894,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.500(0.000)",
+    "v5_rounded": 0.894,
+    "v5": "better"
+   },
+   "v5_sd": 0.029183916803609485,
+   "agb_sd": 0.006,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "steel-plates-fault",
+   "tid": "168784",
+   "metric": "log_loss",
+   "v5_mean": 0.67326,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.464(0.042)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.465(0.050)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.482(0.037)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.490(0.036)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.478(0.032)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.468(0.026)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.592(0.061)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.540(0.047)",
+    "v5_rounded": 0.673,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "1.671(0.007)",
+    "v5_rounded": 0.673,
+    "v5": "better"
+   },
+   "v5_sd": 0.2074761041126852,
+   "agb_sd": 0.042,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "cmc",
+   "tid": "359959",
+   "metric": "log_loss",
+   "v5_mean": 0.90955,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.927(0.064)",
+    "v5_rounded": 0.91,
+    "v5": "better"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.937(0.067)",
+    "v5_rounded": 0.91,
+    "v5": "better"
+   },
+   "flaml": {
+    "published": "0.904(0.049)",
+    "v5_rounded": 0.91,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.902(0.045)",
+    "v5_rounded": 0.91,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.886(0.043)",
+    "v5_rounded": 0.91,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.890(0.054)",
+    "v5_rounded": 0.91,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "1.046(0.108)",
+    "v5_rounded": 0.91,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "1.052(0.104)",
+    "v5_rounded": 0.91,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "1.067(0.001)",
+    "v5_rounded": 0.91,
+    "v5": "better"
+   },
+   "v5_sd": 0.04031832365342365,
+   "agb_sd": 0.064,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "vehicle",
+   "tid": "190146",
+   "metric": "log_loss",
+   "v5_mean": 0.49721000000000004,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.312(0.050)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.341(0.060)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.439(0.041)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.351(0.077)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.389(0.074)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.321(0.037)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.498(0.035)",
+    "v5_rounded": 0.497,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.484(0.040)",
+    "v5_rounded": 0.497,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "1.386(0.000)",
+    "v5_rounded": 0.497,
+    "v5": "better"
+   },
+   "v5_sd": 0.165833299497484,
+   "agb_sd": 0.05,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "segment",
+   "tid": "359963",
+   "metric": "log_loss",
+   "v5_mean": 0.20279000000000003,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.052(0.024)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.056(0.028)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.067(0.031)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.061(0.025)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.061(0.019)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.057(0.021)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.096(0.022)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.172(0.028)",
+    "v5_rounded": 0.203,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "1.946(0.000)",
+    "v5_rounded": 0.203,
+    "v5": "better"
+   },
+   "v5_sd": 0.1447571103607695,
+   "agb_sd": 0.024,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "dna",
+   "tid": "359964",
+   "metric": "log_loss",
+   "v5_mean": 0.14351,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.106(0.030)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.113(0.033)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.108(0.029)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.108(0.030)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.109(0.025)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.108(0.025)",
+    "v5_rounded": 0.144,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.284(0.012)",
+    "v5_rounded": 0.144,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.170(0.027)",
+    "v5_rounded": 0.144,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "1.026(0.001)",
+    "v5_rounded": 0.144,
+    "v5": "better"
+   },
+   "v5_sd": 0.028251035379256457,
+   "agb_sd": 0.03,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "abalone",
+   "tid": "359944",
+   "metric": "rmse",
+   "v5_mean": 2.17978,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "2.1(0.12)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "2.1(0.12)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "2.1(0.12)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "2.1(0.11)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "2.1(0.12)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "2.1(0.12)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "2.2(0.097)",
+    "v5_rounded": 2.2,
+    "v5": "tie"
+   },
+   "TunedRandomForest*": {
+    "published": "2.1(0.11)",
+    "v5_rounded": 2.2,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "3.3(0.16)",
+    "v5_rounded": 2.2,
+    "v5": "better"
+   },
+   "v5_sd": 0.1564759392224746,
+   "agb_sd": 0.12,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 6
+  },
+  {
+   "task": "boston",
+   "tid": "359950",
+   "metric": "rmse",
+   "v5_mean": 3.43878,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "2.9(0.82)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "2.7(0.74)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "2.9(0.71)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "2.9(0.88)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "2.9(0.95)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "3(0.95)",
+    "v5_rounded": 3.0,
+    "v5": "tie"
+   },
+   "RandomForest": {
+    "published": "3.1(0.66)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "3.1(0.91)",
+    "v5_rounded": 3.4,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "9.1(2)",
+    "v5_rounded": 3.4,
+    "v5": "better"
+   },
+   "v5_sd": 0.7397451900635937,
+   "agb_sd": 0.82,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 3
+  },
+  {
+   "task": "house_prices_nominal",
+   "tid": "359951",
+   "metric": "rmse",
+   "v5_mean": 34826.612080000006,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "2.5e+04(7.6e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "2.6e+04(8.3e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "2.6e+04(7.8e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "2.7e+04(9.1e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "2.6e+04(7.2e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "2.4e+04(6.9e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "2.8e+04(6e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "2.8e+04(6.6e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "8.1e+04(6.3e+03)",
+    "v5_rounded": 35000.0,
+    "v5": "better"
+   },
+   "v5_sd": 14774.408124037238,
+   "agb_sd": 7600.0,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "us_crime",
+   "tid": "359945",
+   "metric": "rmse",
+   "v5_mean": 0.13191999999999998,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.13(0.0055)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.13(0.0074)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "flaml": {
+    "published": "0.13(0.0057)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "H2OAutoML": {
+    "published": "0.13(0.0069)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "lightautoml": {
+    "published": "0.13(0.0056)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "MLJAR(B)": {
+    "published": "0.13(0.0058)",
+    "v5_rounded": 0.13,
+    "v5": "tie"
+   },
+   "RandomForest": {
+    "published": "0.14(0.006)",
+    "v5_rounded": 0.13,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.14(0.0072)",
+    "v5_rounded": 0.13,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "0.25(0.025)",
+    "v5_rounded": 0.13,
+    "v5": "better"
+   },
+   "v5_sd": 0.0063469677799717905,
+   "agb_sd": 0.0055,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 5
+  },
+  {
+   "task": "wine_quality",
+   "tid": "359935",
+   "metric": "rmse",
+   "v5_mean": 0.6717799999999999,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.57(0.023)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.57(0.024)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "flaml": {
+    "published": "0.57(0.02)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "H2OAutoML": {
+    "published": "0.57(0.022)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "lightautoml": {
+    "published": "0.59(0.022)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "MLJAR(B)": {
+    "published": "0.57(0.026)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "RandomForest": {
+    "published": "0.59(0.023)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "TunedRandomForest*": {
+    "published": "0.58(0.022)",
+    "v5_rounded": 0.67,
+    "v5": "worse"
+   },
+   "constantpredictor": {
+    "published": "0.89(0.025)",
+    "v5_rounded": 0.67,
+    "v5": "better"
+   },
+   "v5_sd": 0.030397872732588826,
+   "agb_sd": 0.023,
+   "v5_sd_larger": true,
+   "v5_val_zero_folds": 0
+  },
+  {
+   "task": "space_ga",
+   "tid": "359933",
+   "metric": "rmse",
+   "v5_mean": 0.09078,
+   "folds": 10,
+   "AutoGluon(B)": {
+    "published": "0.095(0.014)",
+    "v5_rounded": 0.091,
+    "v5": "better"
+   },
+   "AutoGluon(HQ)": {
+    "published": "0.1(0.016)",
+    "v5_rounded": 0.1,
+    "v5": "tie"
+   },
+   "flaml": {
+    "published": "0.1(0.016)",
+    "v5_rounded": 0.1,
+    "v5": "tie"
+   },
+   "H2OAutoML": {
+    "published": "0.097(0.016)",
+    "v5_rounded": 0.091,
+    "v5": "better"
+   },
+   "lightautoml": {
+    "published": "0.1(0.017)",
+    "v5_rounded": 0.1,
+    "v5": "tie"
+   },
+   "MLJAR(B)": {
+    "published": "0.099(0.018)",
+    "v5_rounded": 0.091,
+    "v5": "better"
+   },
+   "RandomForest": {
+    "published": "0.11(0.022)",
+    "v5_rounded": 0.09,
+    "v5": "better"
+   },
+   "TunedRandomForest*": {
+    "published": "0.11(0.022)",
+    "v5_rounded": 0.09,
+    "v5": "better"
+   },
+   "constantpredictor": {
+    "published": "0.2(0.019)",
+    "v5_rounded": 0.1,
+    "v5": "better"
+   },
+   "v5_sd": 0.006663632642935834,
+   "agb_sd": 0.014,
+   "v5_sd_larger": false,
+   "v5_val_zero_folds": 0
+  }
+ ],
+ "tally_better_worse_tie": {
+  "AutoGluon(B)": [
+   2,
+   16,
+   1
+  ],
+  "AutoGluon(HQ)": [
+   1,
+   16,
+   2
+  ],
+  "flaml": [
+   3,
+   14,
+   2
+  ],
+  "H2OAutoML": [
+   2,
+   16,
+   1
+  ],
+  "lightautoml": [
+   1,
+   16,
+   2
+  ],
+  "MLJAR(B)": [
+   1,
+   11,
+   2
+  ],
+  "RandomForest": [
+   8,
+   9,
+   2
+  ],
+  "TunedRandomForest*": [
+   6,
+   12,
+   1
+  ],
+  "constantpredictor": [
+   19,
+   0,
+   0
+  ]
+ },
+ "v5_fold_sd_larger_than_autogluon_b": 13,
+ "tasks": 19,
+ "subsets": {
+  "official_splits": {
+   "tasks": [
+    "credit-g",
+    "phishing-websites",
+    "kc1",
+    "blood-transfusion",
+    "wilt",
+    "car",
+    "kr-vs-kp",
+    "bank-marketing",
+    "steel-plates-fault",
+    "cmc",
+    "vehicle",
+    "segment",
+    "dna",
+    "house_prices_nominal",
+    "us_crime"
+   ],
+   "tally": {
+    "AutoGluon(B)": [
+     1,
+     13,
+     1
+    ],
+    "AutoGluon(HQ)": [
+     1,
+     13,
+     1
+    ],
+    "flaml": [
+     3,
+     11,
+     1
+    ],
+    "H2OAutoML": [
+     1,
+     13,
+     1
+    ],
+    "lightautoml": [
+     1,
+     13,
+     1
+    ],
+    "MLJAR(B)": [
+     0,
+     9,
+     1
+    ],
+    "RandomForest": [
+     7,
+     7,
+     1
+    ],
+    "TunedRandomForest*": [
+     5,
+     9,
+     1
+    ],
+    "constantpredictor": [
+     15,
+     0,
+     0
+    ]
+   }
+  },
+  "official_no_rescue": {
+   "tasks": [
+    "credit-g",
+    "phishing-websites",
+    "kc1",
+    "blood-transfusion",
+    "wilt",
+    "car",
+    "bank-marketing",
+    "steel-plates-fault",
+    "cmc",
+    "segment",
+    "dna",
+    "house_prices_nominal"
+   ],
+   "tally": {
+    "AutoGluon(B)": [
+     1,
+     11,
+     0
+    ],
+    "AutoGluon(HQ)": [
+     1,
+     11,
+     0
+    ],
+    "flaml": [
+     2,
+     10,
+     0
+    ],
+    "H2OAutoML": [
+     1,
+     11,
+     0
+    ],
+    "lightautoml": [
+     1,
+     11,
+     0
+    ],
+    "MLJAR(B)": [
+     0,
+     8,
+     0
+    ],
+    "RandomForest": [
+     5,
+     6,
+     1
+    ],
+    "TunedRandomForest*": [
+     4,
+     7,
+     1
+    ],
+    "constantpredictor": [
+     12,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

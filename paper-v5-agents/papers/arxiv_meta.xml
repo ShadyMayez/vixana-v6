@@ -1,0 +1,1074 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Xph696w3kj+24A2Yl+YvrMvNbmE</id>
+  <title>arXiv Query: search_query=&amp;id_list=2410.02958,2502.13138,2410.07095,2310.03302,2402.17453,2402.18679,2410.20424,2305.03403,2505.13941,2409.07703,2411.03562,2410.17238,2503.13657,2407.01502,2507.02825,2402.05120,2310.01798,2311.17371,2412.21187,2505.09388,2311.16863&amp;start=0&amp;max_results=50</title>
+  <updated>2026-11-30T22:03:54Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=50&amp;id_list=2410.02958,2502.13138,2410.07095,2310.03302,2402.17453,2402.18679,2410.20424,2305.03403,2505.13941,2409.07703,2411.03562,2410.17238,2503.13657,2407.01502,2507.02825,2402.05120,2310.01798,2311.17371,2412.21187,2505.09388,2311.16863" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>50</opensearch:itemsPerPage>
+  <opensearch:totalResults>21</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2410.20424v3</id>
+    <title>AutoKaggle: A Multi-Agent Framework for Autonomous Data Science Competitions</title>
+    <updated>2024-11-05T19:46:38Z</updated>
+    <link href="https://arxiv.org/abs/2410.20424v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2410.20424v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Data science tasks involving tabular data present complex challenges that require sophisticated problem-solving approaches. We propose AutoKaggle, a powerful and user-centric framework that assists data scientists in completing daily data pipelines through a collaborative multi-agent system. AutoKaggle implements an iterative development process that combines code execution, debugging, and comprehensive unit testing to ensure code correctness and logic consistency. The framework offers highly customizable workflows, allowing users to intervene at each phase, thus integrating automated intelligence with human expertise. Our universal data science toolkit, comprising validated functions for data cleaning, feature engineering, and modeling, forms the foundation of this solution, enhancing productivity by streamlining common tasks. We selected 8 Kaggle competitions to simulate data processing workflows in real-world application scenarios. Evaluation results demonstrate that AutoKaggle achieves a validation submission rate of 0.85 and a comprehensive score of 0.82 in typical data science pipelines, fully proving its effectiveness and practicality in handling complex data science tasks.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-10-27T12:44:25Z</published>
+    <arxiv:comment>44 pages, 10 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Ziming Li</name>
+    </author>
+    <author>
+      <name>Qianbo Zang</name>
+    </author>
+    <author>
+      <name>David Ma</name>
+    </author>
+    <author>
+      <name>Jiawei Guo</name>
+    </author>
+    <author>
+      <name>Tuney Zheng</name>
+    </author>
+    <author>
+      <name>Minghao Liu</name>
+    </author>
+    <author>
+      <name>Xinyao Niu</name>
+    </author>
+    <author>
+      <name>Yue Wang</name>
+    </author>
+    <author>
+      <name>Jian Yang</name>
+    </author>
+    <author>
+      <name>Jiaheng Liu</name>
+    </author>
+    <author>
+      <name>Wanjun Zhong</name>
+    </author>
+    <author>
+      <name>Wangchunshu Zhou</name>
+    </author>
+    <author>
+      <name>Wenhao Huang</name>
+    </author>
+    <author>
+      <name>Ge Zhang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2407.01502v1</id>
+    <title>AI Agents That Matter</title>
+    <updated>2024-07-01T17:48:14Z</updated>
+    <link href="https://arxiv.org/abs/2407.01502v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2407.01502v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>AI agents are an exciting new research direction, and agent development is driven by benchmarks. Our analysis of current agent benchmarks and evaluation practices reveals several shortcomings that hinder their usefulness in real-world applications. First, there is a narrow focus on accuracy without attention to other metrics. As a result, SOTA agents are needlessly complex and costly, and the community has reached mistaken conclusions about the sources of accuracy gains. Our focus on cost in addition to accuracy motivates the new goal of jointly optimizing the two metrics. We design and implement one such optimization, showing its potential to greatly reduce cost while maintaining accuracy. Second, the benchmarking needs of model and downstream developers have been conflated, making it hard to identify which agent would be best suited for a particular application. Third, many agent benchmarks have inadequate holdout sets, and sometimes none at all. This has led to agents that are fragile because they take shortcuts and overfit to the benchmark in various ways. We prescribe a principled framework for avoiding overfitting. Finally, there is a lack of standardization in evaluation practices, leading to a pervasive lack of reproducibility. We hope that the steps we introduce for addressing these shortcomings will spur the development of agents that are useful in the real world and not just accurate on benchmarks.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-07-01T17:48:14Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Sayash Kapoor</name>
+    </author>
+    <author>
+      <name>Benedikt Stroebl</name>
+    </author>
+    <author>
+      <name>Zachary S. Siegel</name>
+    </author>
+    <author>
+      <name>Nitya Nadgir</name>
+    </author>
+    <author>
+      <name>Arvind Narayanan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2412.21187v2</id>
+    <title>Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs</title>
+    <updated>2025-02-01T07:57:37Z</updated>
+    <link href="https://arxiv.org/abs/2412.21187v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.21187v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The remarkable performance of models like the OpenAI o1 can be attributed to their ability to emulate human-like long-time thinking during inference. These models employ extended chain-of-thought (CoT) processes, exploring multiple strategies to enhance problem-solving capabilities. However, a critical question remains: How to intelligently and efficiently scale computational resources during testing. This paper presents the first comprehensive study on the prevalent issue of overthinking in these models, where excessive computational resources are allocated for simple problems with minimal benefit. We introduce novel efficiency metrics from both outcome and process perspectives to evaluate the rational use of computational resources by o1-like models. Using a self-training paradigm, we propose strategies to mitigate overthinking, streamlining reasoning processes without compromising accuracy. Experimental results show that our approach successfully reduces computational overhead while preserving model performance across a range of testsets with varying difficulty levels, such as GSM8K, MATH500, GPQA, and AIME.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-30T18:55:12Z</published>
+    <arxiv:comment>We have updated the results of DeepSeek-R1, and all conclusions still hold</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Xingyu Chen</name>
+    </author>
+    <author>
+      <name>Jiahao Xu</name>
+    </author>
+    <author>
+      <name>Tian Liang</name>
+    </author>
+    <author>
+      <name>Zhiwei He</name>
+    </author>
+    <author>
+      <name>Jianhui Pang</name>
+    </author>
+    <author>
+      <name>Dian Yu</name>
+    </author>
+    <author>
+      <name>Linfeng Song</name>
+    </author>
+    <author>
+      <name>Qiuzhi Liu</name>
+    </author>
+    <author>
+      <name>Mengfei Zhou</name>
+    </author>
+    <author>
+      <name>Zhuosheng Zhang</name>
+    </author>
+    <author>
+      <name>Rui Wang</name>
+    </author>
+    <author>
+      <name>Zhaopeng Tu</name>
+    </author>
+    <author>
+      <name>Haitao Mi</name>
+    </author>
+    <author>
+      <name>Dong Yu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2410.17238v1</id>
+    <title>SELA: Tree-Search Enhanced LLM Agents for Automated Machine Learning</title>
+    <updated>2024-10-22T17:56:08Z</updated>
+    <link href="https://arxiv.org/abs/2410.17238v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2410.17238v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automated Machine Learning (AutoML) approaches encompass traditional methods that optimize fixed pipelines for model selection and ensembling, as well as newer LLM-based frameworks that autonomously build pipelines. While LLM-based agents have shown promise in automating machine learning tasks, they often generate low-diversity and suboptimal code, even after multiple iterations. To overcome these limitations, we introduce Tree-Search Enhanced LLM Agents (SELA), an innovative agent-based system that leverages Monte Carlo Tree Search (MCTS) to optimize the AutoML process. By representing pipeline configurations as trees, our framework enables agents to conduct experiments intelligently and iteratively refine their strategies, facilitating a more effective exploration of the machine learning solution space. This novel approach allows SELA to discover optimal pathways based on experimental feedback, improving the overall quality of the solutions. In an extensive evaluation across 20 machine learning datasets, we compare the performance of traditional and agent-based AutoML methods, demonstrating that SELA achieves a win rate of 65% to 80% against each baseline across all datasets. These results underscore the significant potential of agent-based strategies in AutoML, offering a fresh perspective on tackling complex machine learning challenges.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-10-22T17:56:08Z</published>
+    <arxiv:comment>The code is available at https://github.com/geekan/MetaGPT</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Yizhou Chi</name>
+    </author>
+    <author>
+      <name>Yizhang Lin</name>
+    </author>
+    <author>
+      <name>Sirui Hong</name>
+    </author>
+    <author>
+      <name>Duyi Pan</name>
+    </author>
+    <author>
+      <name>Yaying Fei</name>
+    </author>
+    <author>
+      <name>Guanghao Mei</name>
+    </author>
+    <author>
+      <name>Bangbang Liu</name>
+    </author>
+    <author>
+      <name>Tianqi Pang</name>
+    </author>
+    <author>
+      <name>Jacky Kwok</name>
+    </author>
+    <author>
+      <name>Ceyao Zhang</name>
+    </author>
+    <author>
+      <name>Bang Liu</name>
+    </author>
+    <author>
+      <name>Chenglin Wu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2505.09388v1</id>
+    <title>Qwen3 Technical Report</title>
+    <updated>2025-05-14T13:41:34Z</updated>
+    <link href="https://arxiv.org/abs/2505.09388v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2505.09388v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this work, we present Qwen3, the latest version of the Qwen model family. Qwen3 comprises a series of large language models (LLMs) designed to advance performance, efficiency, and multilingual capabilities. The Qwen3 series includes models of both dense and Mixture-of-Expert (MoE) architectures, with parameter scales ranging from 0.6 to 235 billion. A key innovation in Qwen3 is the integration of thinking mode (for complex, multi-step reasoning) and non-thinking mode (for rapid, context-driven responses) into a unified framework. This eliminates the need to switch between different models--such as chat-optimized models (e.g., GPT-4o) and dedicated reasoning models (e.g., QwQ-32B)--and enables dynamic mode switching based on user queries or chat templates. Meanwhile, Qwen3 introduces a thinking budget mechanism, allowing users to allocate computational resources adaptively during inference, thereby balancing latency and performance based on task complexity. Moreover, by leveraging the knowledge from the flagship models, we significantly reduce the computational resources required to build smaller-scale models, while ensuring their highly competitive performance. Empirical evaluations demonstrate that Qwen3 achieves state-of-the-art results across diverse benchmarks, including tasks in code generation, mathematical reasoning, agent tasks, etc., competitive against larger MoE models and proprietary models. Compared to its predecessor Qwen2.5, Qwen3 expands multilingual support from 29 to 119 languages and dialects, enhancing global accessibility through improved cross-lingual understanding and generation capabilities. To facilitate reproducibility and community-driven research and development, all Qwen3 models are publicly accessible under Apache 2.0.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-05-14T13:41:34Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>An Yang</name>
+    </author>
+    <author>
+      <name>Anfeng Li</name>
+    </author>
+    <author>
+      <name>Baosong Yang</name>
+    </author>
+    <author>
+      <name>Beichen Zhang</name>
+    </author>
+    <author>
+      <name>Binyuan Hui</name>
+    </author>
+    <author>
+      <name>Bo Zheng</name>
+    </author>
+    <author>
+      <name>Bowen Yu</name>
+    </author>
+    <author>
+      <name>Chang Gao</name>
+    </author>
+    <author>
+      <name>Chengen Huang</name>
+    </author>
+    <author>
+      <name>Chenxu Lv</name>
+    </author>
+    <author>
+      <name>Chujie Zheng</name>
+    </author>
+    <author>
+      <name>Dayiheng Liu</name>
+    </author>
+    <author>
+      <name>Fan Zhou</name>
+    </author>
+    <author>
+      <name>Fei Huang</name>
+    </author>
+    <author>
+      <name>Feng Hu</name>
+    </author>
+    <author>
+      <name>Hao Ge</name>
+    </author>
+    <author>
+      <name>Haoran Wei</name>
+    </author>
+    <author>
+      <name>Huan Lin</name>
+    </author>
+    <author>
+      <name>Jialong Tang</name>
+    </author>
+    <author>
+      <name>Jian Yang</name>
+    </author>
+    <author>
+      <name>Jianhong Tu</name>
+    </author>
+    <author>
+      <name>Jianwei Zhang</name>
+    </author>
+    <author>
+      <name>Jianxin Yang</name>
+    </author>
+    <author>
+      <name>Jiaxi Yang</name>
+    </author>
+    <author>
+      <name>Jing Zhou</name>
+    </author>
+    <author>
+      <name>Jingren Zhou</name>
+    </author>
+    <author>
+      <name>Junyang Lin</name>
+    </author>
+    <author>
+      <name>Kai Dang</name>
+    </author>
+    <author>
+      <name>Keqin Bao</name>
+    </author>
+    <author>
+      <name>Kexin Yang</name>
+    </author>
+    <author>
+      <name>Le Yu</name>
+    </author>
+    <author>
+      <name>Lianghao Deng</name>
+    </author>
+    <author>
+      <name>Mei Li</name>
+    </author>
+    <author>
+      <name>Mingfeng Xue</name>
+    </author>
+    <author>
+      <name>Mingze Li</name>
+    </author>
+    <author>
+      <name>Pei Zhang</name>
+    </author>
+    <author>
+      <name>Peng Wang</name>
+    </author>
+    <author>
+      <name>Qin Zhu</name>
+    </author>
+    <author>
+      <name>Rui Men</name>
+    </author>
+    <author>
+      <name>Ruize Gao</name>
+    </author>
+    <author>
+      <name>Shixuan Liu</name>
+    </author>
+    <author>
+      <name>Shuang Luo</name>
+    </author>
+    <author>
+      <name>Tianhao Li</name>
+    </author>
+    <author>
+      <name>Tianyi Tang</name>
+    </author>
+    <author>
+      <name>Wenbiao Yin</name>
+    </author>
+    <author>
+      <name>Xingzhang Ren</name>
+    </author>
+    <author>
+      <name>Xinyu Wang</name>
+    </author>
+    <author>
+      <name>Xinyu Zhang</name>
+    </author>
+    <author>
+      <name>Xuancheng Ren</name>
+    </author>
+    <author>
+      <name>Yang Fan</name>
+    </author>
+    <author>
+      <name>Yang Su</name>
+    </author>
+    <author>
+      <name>Yichang Zhang</name>
+    </author>
+    <author>
+      <name>Yinger Zhang</name>
+    </author>
+    <author>
+      <name>Yu Wan</name>
+    </author>
+    <author>
+      <name>Yuqiong Liu</name>
+    </author>
+    <author>
+      <name>Zekun Wang</name>
+    </author>
+    <author>
+      <name>Zeyu Cui</name>
+    </author>
+    <author>
+      <name>Zhenru Zhang</name>
+    </author>
+    <author>
+      <name>Zhipeng Zhou</name>
+    </author>
+    <author>
+      <name>Zihan Qiu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2410.02958v2</id>
+    <title>AutoML-Agent: A Multi-Agent LLM Framework for Full-Pipeline AutoML</title>
+    <updated>2025-06-06T10:13:12Z</updated>
+    <link href="https://arxiv.org/abs/2410.02958v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2410.02958v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automated machine learning (AutoML) accelerates AI development by automating tasks in the development pipeline, such as optimal model search and hyperparameter tuning. Existing AutoML systems often require technical expertise to set up complex tools, which is in general time-consuming and requires a large amount of human effort. Therefore, recent works have started exploiting large language models (LLM) to lessen such burden and increase the usability of AutoML frameworks via a natural language interface, allowing non-expert users to build their data-driven solutions. These methods, however, are usually designed only for a particular process in the AI development pipeline and do not efficiently use the inherent capacity of the LLMs. This paper proposes AutoML-Agent, a novel multi-agent framework tailored for full-pipeline AutoML, i.e., from data retrieval to model deployment. AutoML-Agent takes user's task descriptions, facilitates collaboration between specialized LLM agents, and delivers deployment-ready models. Unlike existing work, instead of devising a single plan, we introduce a retrieval-augmented planning strategy to enhance exploration to search for more optimal plans. We also decompose each plan into sub-tasks (e.g., data preprocessing and neural network design) each of which is solved by a specialized agent we build via prompting executing in parallel, making the search process more efficient. Moreover, we propose a multi-stage verification to verify executed results and guide the code generation LLM in implementing successful solutions. Extensive experiments on seven downstream tasks using fourteen datasets show that AutoML-Agent achieves a higher success rate in automating the full AutoML process, yielding systems with good performance throughout the diverse domains.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-10-03T20:01:09Z</published>
+    <arxiv:comment>ICML 2025, Project Page: https://deepauto-ai.github.io/automl-agent</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Patara Trirat</name>
+    </author>
+    <author>
+      <name>Wonyong Jeong</name>
+    </author>
+    <author>
+      <name>Sung Ju Hwang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2410.07095v6</id>
+    <title>MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering</title>
+    <updated>2025-02-26T11:57:30Z</updated>
+    <link href="https://arxiv.org/abs/2410.07095v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2410.07095v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce MLE-bench, a benchmark for measuring how well AI agents perform at machine learning engineering. To this end, we curate 75 ML engineering-related competitions from Kaggle, creating a diverse set of challenging tasks that test real-world ML engineering skills such as training models, preparing datasets, and running experiments. We establish human baselines for each competition using Kaggle's publicly available leaderboards. We use open-source agent scaffolds to evaluate several frontier language models on our benchmark, finding that the best-performing setup--OpenAI's o1-preview with AIDE scaffolding--achieves at least the level of a Kaggle bronze medal in 16.9% of competitions. In addition to our main results, we investigate various forms of resource scaling for AI agents and the impact of contamination from pre-training. We open-source our benchmark code (github.com/openai/mle-bench/) to facilitate future research in understanding the ML engineering capabilities of AI agents.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-10-09T17:34:27Z</published>
+    <arxiv:comment>10 pages, 17 pages appendix. Equal contribution by first seven authors, authors randomized. ICLR version</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jun Shern Chan</name>
+    </author>
+    <author>
+      <name>Neil Chowdhury</name>
+    </author>
+    <author>
+      <name>Oliver Jaffe</name>
+    </author>
+    <author>
+      <name>James Aung</name>
+    </author>
+    <author>
+      <name>Dane Sherburn</name>
+    </author>
+    <author>
+      <name>Evan Mays</name>
+    </author>
+    <author>
+      <name>Giulio Starace</name>
+    </author>
+    <author>
+      <name>Kevin Liu</name>
+    </author>
+    <author>
+      <name>Leon Maksin</name>
+    </author>
+    <author>
+      <name>Tejal Patwardhan</name>
+    </author>
+    <author>
+      <name>Lilian Weng</name>
+    </author>
+    <author>
+      <name>Aleksander Mądry</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.17453v5</id>
+    <title>DS-Agent: Automated Data Science by Empowering Large Language Models with Case-Based Reasoning</title>
+    <updated>2024-05-28T06:50:38Z</updated>
+    <link href="https://arxiv.org/abs/2402.17453v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.17453v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this work, we investigate the potential of large language models (LLMs) based agents to automate data science tasks, with the goal of comprehending task requirements, then building and training the best-fit machine learning models. Despite their widespread success, existing LLM agents are hindered by generating unreasonable experiment plans within this scenario. To this end, we present DS-Agent, a novel automatic framework that harnesses LLM agent and case-based reasoning (CBR). In the development stage, DS-Agent follows the CBR framework to structure an automatic iteration pipeline, which can flexibly capitalize on the expert knowledge from Kaggle, and facilitate consistent performance improvement through the feedback mechanism. Moreover, DS-Agent implements a low-resource deployment stage with a simplified CBR paradigm to adapt past successful solutions from the development stage for direct code generation, significantly reducing the demand on foundational capabilities of LLMs. Empirically, DS-Agent with GPT-4 achieves 100\% success rate in the development stage, while attaining 36\% improvement on average one pass rate across alternative LLMs in the deployment stage. In both stages, DS-Agent achieves the best rank in performance, costing \$1.60 and \$0.13 per run with GPT-4, respectively. Our data and code are open-sourced at https://github.com/guosyjlu/DS-Agent.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-27T12:26:07Z</published>
+    <arxiv:comment>Accepted by ICML 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Siyuan Guo</name>
+    </author>
+    <author>
+      <name>Cheng Deng</name>
+    </author>
+    <author>
+      <name>Ying Wen</name>
+    </author>
+    <author>
+      <name>Hechang Chen</name>
+    </author>
+    <author>
+      <name>Yi Chang</name>
+    </author>
+    <author>
+      <name>Jun Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.05120v2</id>
+    <title>More Agents Is All You Need</title>
+    <updated>2024-10-11T09:38:40Z</updated>
+    <link href="https://arxiv.org/abs/2402.05120v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.05120v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We find that, simply via a sampling-and-voting method, the performance of large language models (LLMs) scales with the number of agents instantiated. Also, this method, termed as Agent Forest, is orthogonal to existing complicated methods to further enhance LLMs, while the degree of enhancement is correlated to the task difficulty. We conduct comprehensive experiments on a wide range of LLM benchmarks to verify the presence of our finding, and to study the properties that can facilitate its occurrence. Our code is publicly available at: https://github.com/MoreAgentsIsAllYouNeed/AgentForest</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-03T05:55:24Z</published>
+    <arxiv:comment>Published at Transactions on Machine Learning Research (TMLR)</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Junyou Li</name>
+    </author>
+    <author>
+      <name>Qin Zhang</name>
+    </author>
+    <author>
+      <name>Yangbin Yu</name>
+    </author>
+    <author>
+      <name>Qiang Fu</name>
+    </author>
+    <author>
+      <name>Deheng Ye</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.18679v4</id>
+    <title>Data Interpreter: An LLM Agent For Data Science</title>
+    <updated>2024-10-15T15:52:57Z</updated>
+    <link href="https://arxiv.org/abs/2402.18679v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.18679v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Model (LLM)-based agents have shown effectiveness across many applications. However, their use in data science scenarios requiring solving long-term interconnected tasks, dynamic data adjustments and domain expertise remains challenging. Previous approaches primarily focus on individual tasks, making it difficult to assess the complete data science workflow. Moreover, they struggle to handle real-time changes in intermediate data and fail to adapt dynamically to evolving task dependencies inherent to data science problems. In this paper, we present Data Interpreter, an LLM-based agent designed to automatically solve various data science problems end-to-end. Our Data Interpreter incorporates two key modules: 1) Hierarchical Graph Modeling, which breaks down complex problems into manageable subproblems, enabling dynamic node generation and graph optimization; and 2) Programmable Node Generation, a technique that refines and verifies each subproblem to iteratively improve code generation results and robustness. Extensive experiments consistently demonstrate the superiority of Data Interpreter. On InfiAgent-DABench, it achieves a 25% performance boost, raising accuracy from 75.9% to 94.9%. For machine learning and open-ended tasks, it improves performance from 88% to 95%, and from 60% to 97%, respectively. Moreover, on the MATH dataset, Data Interpreter achieves remarkable performance with a 26% improvement compared to state-of-the-art baselines. The code is available at https://github.com/geekan/MetaGPT.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-28T19:49:55Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Sirui Hong</name>
+    </author>
+    <author>
+      <name>Yizhang Lin</name>
+    </author>
+    <author>
+      <name>Bang Liu</name>
+    </author>
+    <author>
+      <name>Bangbang Liu</name>
+    </author>
+    <author>
+      <name>Binhao Wu</name>
+    </author>
+    <author>
+      <name>Ceyao Zhang</name>
+    </author>
+    <author>
+      <name>Chenxing Wei</name>
+    </author>
+    <author>
+      <name>Danyang Li</name>
+    </author>
+    <author>
+      <name>Jiaqi Chen</name>
+    </author>
+    <author>
+      <name>Jiayi Zhang</name>
+    </author>
+    <author>
+      <name>Jinlin Wang</name>
+    </author>
+    <author>
+      <name>Li Zhang</name>
+    </author>
+    <author>
+      <name>Lingyao Zhang</name>
+    </author>
+    <author>
+      <name>Min Yang</name>
+    </author>
+    <author>
+      <name>Mingchen Zhuge</name>
+    </author>
+    <author>
+      <name>Taicheng Guo</name>
+    </author>
+    <author>
+      <name>Tuo Zhou</name>
+    </author>
+    <author>
+      <name>Wei Tao</name>
+    </author>
+    <author>
+      <name>Xiangru Tang</name>
+    </author>
+    <author>
+      <name>Xiangtao Lu</name>
+    </author>
+    <author>
+      <name>Xiawu Zheng</name>
+    </author>
+    <author>
+      <name>Xinbing Liang</name>
+    </author>
+    <author>
+      <name>Yaying Fei</name>
+    </author>
+    <author>
+      <name>Yuheng Cheng</name>
+    </author>
+    <author>
+      <name>Zhibin Gou</name>
+    </author>
+    <author>
+      <name>Zongze Xu</name>
+    </author>
+    <author>
+      <name>Chenglin Wu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2503.13657v3</id>
+    <title>Why Do Multi-Agent LLM Systems Fail?</title>
+    <updated>2025-10-26T23:25:18Z</updated>
+    <link href="https://arxiv.org/abs/2503.13657v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2503.13657v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Despite enthusiasm for Multi-Agent LLM Systems (MAS), their performance gains on popular benchmarks are often minimal. This gap highlights a critical need for a principled understanding of why MAS fail. Addressing this question requires systematic identification and analysis of failure patterns. We introduce MAST-Data, a comprehensive dataset of 1600+ annotated traces collected across 7 popular MAS frameworks. MAST-Data is the first multi-agent system dataset to outline the failure dynamics in MAS for guiding the development of better future systems. To enable systematic classification of failures for MAST-Data, we build the first Multi-Agent System Failure Taxonomy (MAST). We develop MAST through rigorous analysis of 150 traces, guided closely by expert human annotators and validated by high inter-annotator agreement (kappa = 0.88). This process identifies 14 unique modes, clustered into 3 categories: (i) system design issues, (ii) inter-agent misalignment, and (iii) task verification. To enable scalable annotation, we develop an LLM-as-a-Judge pipeline with high agreement with human annotations. We leverage MAST and MAST-Data to analyze failure patterns across models (GPT4, Claude 3, Qwen2.5, CodeLlama) and tasks (coding, math, general agent), demonstrating improvement headrooms from better MAS design. Our analysis provides insights revealing that identified failures require more sophisticated solutions, highlighting a clear roadmap for future research. We publicly release our comprehensive dataset (MAST-Data), the MAST, and our LLM annotator to facilitate widespread research and development in MAS.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-03-17T19:04:38Z</published>
+    <arxiv:comment>ArXiv v3</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Mert Cemri</name>
+    </author>
+    <author>
+      <name>Melissa Z. Pan</name>
+    </author>
+    <author>
+      <name>Shuyi Yang</name>
+    </author>
+    <author>
+      <name>Lakshya A. Agrawal</name>
+    </author>
+    <author>
+      <name>Bhavya Chopra</name>
+    </author>
+    <author>
+      <name>Rishabh Tiwari</name>
+    </author>
+    <author>
+      <name>Kurt Keutzer</name>
+    </author>
+    <author>
+      <name>Aditya Parameswaran</name>
+    </author>
+    <author>
+      <name>Dan Klein</name>
+    </author>
+    <author>
+      <name>Kannan Ramchandran</name>
+    </author>
+    <author>
+      <name>Matei Zaharia</name>
+    </author>
+    <author>
+      <name>Joseph E. Gonzalez</name>
+    </author>
+    <author>
+      <name>Ion Stoica</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.02825v5</id>
+    <title>Establishing Best Practices for Building Rigorous Agentic Benchmarks</title>
+    <updated>2025-08-07T06:58:08Z</updated>
+    <link href="https://arxiv.org/abs/2507.02825v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.02825v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Benchmarks are essential for quantitatively tracking progress in AI. As AI agents become increasingly capable, researchers and practitioners have introduced agentic benchmarks to evaluate agents on complex, real-world tasks. These benchmarks typically measure agent capabilities by evaluating task outcomes via specific reward designs. However, we show that many agentic benchmarks have issues in task setup or reward design. For example, SWE-bench Verified uses insufficient test cases, while TAU-bench counts empty responses as successful. Such issues can lead to under- or overestimation of agents' performance by up to 100% in relative terms. To make agentic evaluation rigorous, we introduce the Agentic Benchmark Checklist (ABC), a set of guidelines that we synthesized from our benchmark-building experience, a survey of best practices, and previously reported issues. When applied to CVE-Bench, a benchmark with a particularly complex evaluation design, ABC reduces the performance overestimation by 33%.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-03T17:35:31Z</published>
+    <arxiv:comment>39 pages, 15 tables, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Yuxuan Zhu</name>
+    </author>
+    <author>
+      <name>Tengjun Jin</name>
+    </author>
+    <author>
+      <name>Yada Pruksachatkun</name>
+    </author>
+    <author>
+      <name>Andy Zhang</name>
+    </author>
+    <author>
+      <name>Shu Liu</name>
+    </author>
+    <author>
+      <name>Sasha Cui</name>
+    </author>
+    <author>
+      <name>Sayash Kapoor</name>
+    </author>
+    <author>
+      <name>Shayne Longpre</name>
+    </author>
+    <author>
+      <name>Kevin Meng</name>
+    </author>
+    <author>
+      <name>Rebecca Weiss</name>
+    </author>
+    <author>
+      <name>Fazl Barez</name>
+    </author>
+    <author>
+      <name>Rahul Gupta</name>
+    </author>
+    <author>
+      <name>Jwala Dhamala</name>
+    </author>
+    <author>
+      <name>Jacob Merizian</name>
+    </author>
+    <author>
+      <name>Mario Giulianelli</name>
+    </author>
+    <author>
+      <name>Harry Coppock</name>
+    </author>
+    <author>
+      <name>Cozmin Ududec</name>
+    </author>
+    <author>
+      <name>Jasjeet Sekhon</name>
+    </author>
+    <author>
+      <name>Jacob Steinhardt</name>
+    </author>
+    <author>
+      <name>Antony Kellermann</name>
+    </author>
+    <author>
+      <name>Sarah Schwettmann</name>
+    </author>
+    <author>
+      <name>Matei Zaharia</name>
+    </author>
+    <author>
+      <name>Ion Stoica</name>
+    </author>
+    <author>
+      <name>Percy Liang</name>
+    </author>
+    <author>
+      <name>Daniel Kang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.16863v3</id>
+    <title>Power Hungry Processing: Watts Driving the Cost of AI Deployment?</title>
+    <updated>2024-10-15T20:54:08Z</updated>
+    <link href="https://arxiv.org/abs/2311.16863v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.16863v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent years have seen a surge in the popularity of commercial AI products based on generative, multi-purpose AI systems promising a unified approach to building machine learning (ML) models into technology. However, this ambition of ``generality'' comes at a steep cost to the environment, given the amount of energy these systems require and the amount of carbon that they emit. In this work, we propose the first systematic comparison of the ongoing inference cost of various categories of ML systems, covering both task-specific (i.e. finetuned models that carry out a single task) and `general-purpose' models, (i.e. those trained for multiple tasks). We measure deployment cost as the amount of energy and carbon required to perform 1,000 inferences on representative benchmark dataset using these models. We find that multi-purpose, generative architectures are orders of magnitude more expensive than task-specific systems for a variety of tasks, even when controlling for the number of model parameters. We conclude with a discussion around the current trend of deploying multi-purpose generative ML systems, and caution that their utility should be more intentionally weighed against increased costs in terms of energy and emissions. All the data from our study can be accessed via an interactive demo to carry out further exploration and analysis.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-28T15:09:36Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <arxiv:journal_ref>ACM Conference on Fairness, Accountability, and Transparency (ACM FAccT '24), June 3--6, 2024, Rio de Janeiro, Brazil</arxiv:journal_ref>
+    <author>
+      <name>Alexandra Sasha Luccioni</name>
+    </author>
+    <author>
+      <name>Yacine Jernite</name>
+    </author>
+    <author>
+      <name>Emma Strubell</name>
+    </author>
+    <arxiv:doi>10.1145/3630106.3658542</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1145/3630106.3658542" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2505.13941v1</id>
+    <title>MLZero: A Multi-Agent System for End-to-end Machine Learning Automation</title>
+    <updated>2025-05-20T05:20:53Z</updated>
+    <link href="https://arxiv.org/abs/2505.13941v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2505.13941v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Existing AutoML systems have advanced the automation of machine learning (ML); however, they still require substantial manual configuration and expert input, particularly when handling multimodal data. We introduce MLZero, a novel multi-agent framework powered by Large Language Models (LLMs) that enables end-to-end ML automation across diverse data modalities with minimal human intervention. A cognitive perception module is first employed, transforming raw multimodal inputs into perceptual context that effectively guides the subsequent workflow. To address key limitations of LLMs, such as hallucinated code generation and outdated API knowledge, we enhance the iterative code generation process with semantic and episodic memory. MLZero demonstrates superior performance on MLE-Bench Lite, outperforming all competitors in both success rate and solution quality, securing six gold medals. Additionally, when evaluated on our Multimodal AutoML Agent Benchmark, which includes 25 more challenging tasks spanning diverse data modalities, MLZero outperforms the competing methods by a large margin with a success rate of 0.92 (+263.6\%) and an average rank of 2.28. Our approach maintains its robust effectiveness even with a compact 8B LLM, outperforming full-size systems from existing solutions.</summary>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-05-20T05:20:53Z</published>
+    <arxiv:primary_category term="cs.MA"/>
+    <author>
+      <name>Haoyang Fang</name>
+    </author>
+    <author>
+      <name>Boran Han</name>
+    </author>
+    <author>
+      <name>Nick Erickson</name>
+    </author>
+    <author>
+      <name>Xiyuan Zhang</name>
+    </author>
+    <author>
+      <name>Su Zhou</name>
+    </author>
+    <author>
+      <name>Anirudh Dagar</name>
+    </author>
+    <author>
+      <name>Jiani Zhang</name>
+    </author>
+    <author>
+      <name>Ali Caner Turkmen</name>
+    </author>
+    <author>
+      <name>Cuixiong Hu</name>
+    </author>
+    <author>
+      <name>Huzefa Rangwala</name>
+    </author>
+    <author>
+      <name>Ying Nian Wu</name>
+    </author>
+    <author>
+      <name>Bernie Wang</name>
+    </author>
+    <author>
+      <name>George Karypis</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.07703v3</id>
+    <title>DSBench: How Far Are Data Science Agents from Becoming Data Science Experts?</title>
+    <updated>2025-04-11T14:12:58Z</updated>
+    <link href="https://arxiv.org/abs/2409.07703v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.07703v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) and Large Vision-Language Models (LVLMs) have demonstrated impressive language/vision reasoning abilities, igniting the recent trend of building agents for targeted applications such as shopping assistants or AI software engineers. Recently, many data science benchmarks have been proposed to investigate their performance in the data science domain. However, existing data science benchmarks still fall short when compared to real-world data science applications due to their simplified settings. To bridge this gap, we introduce DSBench, a comprehensive benchmark designed to evaluate data science agents with realistic tasks. This benchmark includes 466 data analysis tasks and 74 data modeling tasks, sourced from Eloquence and Kaggle competitions. DSBench offers a realistic setting by encompassing long contexts, multimodal task backgrounds, reasoning with large data files and multi-table structures, and performing end-to-end data modeling tasks. Our evaluation of state-of-the-art LLMs, LVLMs, and agents shows that they struggle with most tasks, with the best agent solving only 34.12% of data analysis tasks and achieving a 34.74% Relative Performance Gap (RPG). These findings underscore the need for further advancements in developing more practical, intelligent, and autonomous data science agents.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-12T02:08:00Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Liqiang Jing</name>
+    </author>
+    <author>
+      <name>Zhehui Huang</name>
+    </author>
+    <author>
+      <name>Xiaoyang Wang</name>
+    </author>
+    <author>
+      <name>Wenlin Yao</name>
+    </author>
+    <author>
+      <name>Wenhao Yu</name>
+    </author>
+    <author>
+      <name>Kaixin Ma</name>
+    </author>
+    <author>
+      <name>Hongming Zhang</name>
+    </author>
+    <author>
+      <name>Xinya Du</name>
+    </author>
+    <author>
+      <name>Dong Yu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.03302v2</id>
+    <title>MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation</title>
+    <updated>2024-04-14T21:02:16Z</updated>
+    <link href="https://arxiv.org/abs/2310.03302v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.03302v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A central aspect of machine learning research is experimentation, the process of designing and running experiments, analyzing the results, and iterating towards some positive outcome (e.g., improving accuracy). Could agents driven by powerful language models perform machine learning experimentation effectively? To answer this question, we introduce MLAgentBench, a suite of 13 tasks ranging from improving model performance on CIFAR-10 to recent research problems like BabyLM. For each task, an agent can perform actions like reading/writing files, executing code, and inspecting outputs. We then construct an agent that can perform ML experimentation based on ReAct framework. We benchmark agents based on Claude v1.0, Claude v2.1, Claude v3 Opus, GPT-4, GPT-4-turbo, Gemini-Pro, and Mixtral and find that a Claude v3 Opus agent is the best in terms of success rate. It can build compelling ML models over many tasks in MLAgentBench with 37.5% average success rate. Our agents also display highly interpretable plans and actions. However, the success rates vary considerably; they span from 100% on well-established older datasets to as low as 0% on recent Kaggle challenges created potentially after the underlying LM was trained. Finally, we identify several key challenges for LM-based agents such as long-term planning and reducing hallucination. Our code is released at https://github.com/snap-stanford/MLAgentBench.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-05T04:06:12Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Qian Huang</name>
+    </author>
+    <author>
+      <name>Jian Vora</name>
+    </author>
+    <author>
+      <name>Percy Liang</name>
+    </author>
+    <author>
+      <name>Jure Leskovec</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.01798v2</id>
+    <title>Large Language Models Cannot Self-Correct Reasoning Yet</title>
+    <updated>2024-03-14T04:27:52Z</updated>
+    <link href="https://arxiv.org/abs/2310.01798v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.01798v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) have emerged as a groundbreaking technology with their unparalleled text generation capabilities across various applications. Nevertheless, concerns persist regarding the accuracy and appropriateness of their generated content. A contemporary methodology, self-correction, has been proposed as a remedy to these issues. Building upon this premise, this paper critically examines the role and efficacy of self-correction within LLMs, shedding light on its true potential and limitations. Central to our investigation is the notion of intrinsic self-correction, whereby an LLM attempts to correct its initial responses based solely on its inherent capabilities, without the crutch of external feedback. In the context of reasoning, our research indicates that LLMs struggle to self-correct their responses without external feedback, and at times, their performance even degrades after self-correction. Drawing from these insights, we offer suggestions for future research and practical applications in this field.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-03T04:56:12Z</published>
+    <arxiv:comment>ICLR 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jie Huang</name>
+    </author>
+    <author>
+      <name>Xinyun Chen</name>
+    </author>
+    <author>
+      <name>Swaroop Mishra</name>
+    </author>
+    <author>
+      <name>Huaixiu Steven Zheng</name>
+    </author>
+    <author>
+      <name>Adams Wei Yu</name>
+    </author>
+    <author>
+      <name>Xinying Song</name>
+    </author>
+    <author>
+      <name>Denny Zhou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.03562v3</id>
+    <title>Kolb-Based Experiential Learning for Generalist Agents with Human-Level Kaggle Data Science Performance</title>
+    <updated>2025-09-15T15:34:58Z</updated>
+    <link href="https://arxiv.org/abs/2411.03562v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.03562v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Human expertise emerges through iterative cycles of interaction, reflection, and internal model updating, which are central to cognitive theories such as Kolb's experiential learning and Vygotsky's zone of proximal development. In contrast, current AI systems, particularly LLM agents, rely on static pre-training or rigid workflows, lacking mechanisms for continual adaptation. Recent studies identified early cognitive traits in LLM agents (reflection, revision, and self-correction) suggesting foundational elements of human-like experiential learning. Thus the key question: Can we design LLM agents capable of structured, cognitively grounded learning similar to human processes? In response, we propose a computational framework of Kolb's learning cycle with Vygotsky's ZPD for autonomous agents. Our architecture separates extrinsic (environment interaction) and intrinsic (internal reflection/abstraction) functions, enabling cognitively grounded scaffolded learning, where the agent initially learns within structured environments, followed by open-ended generalisation. This approach empowers agents to master complex tasks ; domains that traditional fine-tuning or simple reflective methods could not tackle effectively. Its potential is powerfully demonstrated via direct comparison with humans in real-world Kaggle data science competitions. Learning fully automated data science code generation across 81 tasks, our system, Agent K, demonstrated the ability to perform the entire workflow autonomously, achieving an Elo-MMR score of 1694, beyond median score of the Kaggle Masters (the top 2% among 200,000 users) of our study. With 9 gold, 8 silver, and 12 bronze medals level performance - including 4 gold and 4 silver on prize-awarding competitions - Agent K is the 1st AI system to successfully integrate Kolb- and Vygotsky-inspired human cognitive learning, marking a major step toward generalist AI.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-05T23:55:23Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Antoine Grosnit</name>
+    </author>
+    <author>
+      <name>Alexandre Maraval</name>
+    </author>
+    <author>
+      <name>Refinath S N</name>
+    </author>
+    <author>
+      <name>Zichao Zhao</name>
+    </author>
+    <author>
+      <name>James Doran</name>
+    </author>
+    <author>
+      <name>Giuseppe Paolo</name>
+    </author>
+    <author>
+      <name>Albert Thomas</name>
+    </author>
+    <author>
+      <name>Jonas Gonzalez</name>
+    </author>
+    <author>
+      <name>Abhineet Kumar</name>
+    </author>
+    <author>
+      <name>Khyati Khandelwal</name>
+    </author>
+    <author>
+      <name>Abdelhakim Benechehab</name>
+    </author>
+    <author>
+      <name>Hamza Cherkaoui</name>
+    </author>
+    <author>
+      <name>Youssef Attia El-Hili</name>
+    </author>
+    <author>
+      <name>Kun Shao</name>
+    </author>
+    <author>
+      <name>Jianye Hao</name>
+    </author>
+    <author>
+      <name>Jun Yao</name>
+    </author>
+    <author>
+      <name>Balázs Kégl</name>
+    </author>
+    <author>
+      <name>Haitham Bou-Ammar</name>
+    </author>
+    <author>
+      <name>Jun Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2502.13138v1</id>
+    <title>AIDE: AI-Driven Exploration in the Space of Code</title>
+    <updated>2025-02-18T18:57:21Z</updated>
+    <link href="https://arxiv.org/abs/2502.13138v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2502.13138v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Machine learning, the foundation of modern artificial intelligence, has driven innovations that have fundamentally transformed the world. Yet, behind advancements lies a complex and often tedious process requiring labor and compute intensive iteration and experimentation. Engineers and scientists developing machine learning models spend much of their time on trial-and-error tasks instead of conceptualizing innovative solutions or research hypotheses. To address this challenge, we introduce AI-Driven Exploration (AIDE), a machine learning engineering agent powered by large language models (LLMs). AIDE frames machine learning engineering as a code optimization problem, and formulates trial-and-error as a tree search in the space of potential solutions. By strategically reusing and refining promising solutions, AIDE effectively trades computational resources for enhanced performance, achieving state-of-the-art results on multiple machine learning engineering benchmarks, including our Kaggle evaluations, OpenAI MLE-Bench and METRs RE-Bench.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-02-18T18:57:21Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Zhengyao Jiang</name>
+    </author>
+    <author>
+      <name>Dominik Schmidt</name>
+    </author>
+    <author>
+      <name>Dhruv Srikanth</name>
+    </author>
+    <author>
+      <name>Dixing Xu</name>
+    </author>
+    <author>
+      <name>Ian Kaplan</name>
+    </author>
+    <author>
+      <name>Deniss Jacenko</name>
+    </author>
+    <author>
+      <name>Yuxiang Wu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2305.03403v5</id>
+    <title>Large Language Models for Automated Data Science: Introducing CAAFE for Context-Aware Automated Feature Engineering</title>
+    <updated>2023-09-28T21:13:21Z</updated>
+    <link href="https://arxiv.org/abs/2305.03403v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2305.03403v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>As the field of automated machine learning (AutoML) advances, it becomes increasingly important to incorporate domain knowledge into these systems. We present an approach for doing so by harnessing the power of large language models (LLMs). Specifically, we introduce Context-Aware Automated Feature Engineering (CAAFE), a feature engineering method for tabular datasets that utilizes an LLM to iteratively generate additional semantically meaningful features for tabular datasets based on the description of the dataset. The method produces both Python code for creating new features and explanations for the utility of the generated features. Despite being methodologically simple, CAAFE improves performance on 11 out of 14 datasets -- boosting mean ROC AUC performance from 0.798 to 0.822 across all dataset - similar to the improvement achieved by using a random forest instead of logistic regression on our datasets. Furthermore, CAAFE is interpretable by providing a textual explanation for each generated feature. CAAFE paves the way for more extensive semi-automation in data science tasks and emphasizes the significance of context-aware solutions that can extend the scope of AutoML systems to semantic AutoML. We release our $\href{https://github.com/automl/CAAFE}{code}$, a simple $\href{https://colab.research.google.com/drive/1mCA8xOAJZ4MaB_alZvyARTMjhl6RZf0a}{demo}$ and a $\href{https://pypi.org/project/caafe/}{python\ package}$.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-05-05T09:58:40Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Noah Hollmann</name>
+    </author>
+    <author>
+      <name>Samuel Müller</name>
+    </author>
+    <author>
+      <name>Frank Hutter</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.17371v3</id>
+    <title>Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs</title>
+    <updated>2024-07-18T05:18:14Z</updated>
+    <link href="https://arxiv.org/abs/2311.17371v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.17371v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent advancements in large language models (LLMs) underscore their potential for responding to inquiries in various domains. However, ensuring that generative agents provide accurate and reliable answers remains an ongoing challenge. In this context, multi-agent debate (MAD) has emerged as a promising strategy for enhancing the truthfulness of LLMs. We benchmark a range of debating and prompting strategies to explore the trade-offs between cost, time, and accuracy. Importantly, we find that multi-agent debating systems, in their current form, do not reliably outperform other proposed prompting strategies, such as self-consistency and ensembling using multiple reasoning paths. However, when performing hyperparameter tuning, several MAD systems, such as Multi-Persona, perform better. This suggests that MAD protocols might not be inherently worse than other approaches, but that they are more sensitive to different hyperparameter settings and difficult to optimize. We build on these results to offer insights into improving debating strategies, such as adjusting agent agreement levels, which can significantly enhance performance and even surpass all other non-debate protocols we evaluated. We provide an open-source repository to the community with several state-of-the-art protocols together with evaluation scripts to benchmark across popular research datasets.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-29T05:54:41Z</published>
+    <arxiv:comment>2 pages, 13 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Andries Smit</name>
+    </author>
+    <author>
+      <name>Paul Duckworth</name>
+    </author>
+    <author>
+      <name>Nathan Grinsztajn</name>
+    </author>
+    <author>
+      <name>Thomas D. Barrett</name>
+    </author>
+    <author>
+      <name>Arnu Pretorius</name>
+    </author>
+  </entry>
+</feed>
