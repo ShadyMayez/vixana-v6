@@ -52,13 +52,45 @@ export async function pictureUrl(): Promise<string | null> {
 }
 
 /** Fired when the server says the session is gone, so the Studio can send the user to the sign-in page. */
+export const ENGINE_UNREACHABLE =
+  "Vixana's engine is not answering. It may still be starting: wait a few seconds and try again, or restart Vixana.";
+
+/** What to tell the user when a request fails: the server's own words when it has them, else what to do next. */
+export function failureMessage(body: unknown, status: number): string {
+  const detail =
+    body && typeof body === "object"
+      ? (body as Record<string, unknown>).detail ?? (body as Record<string, unknown>).diagnostic
+      : body;
+  if (typeof detail === "string" && detail.trim() && !detail.trim().startsWith("<")) return detail;
+  if (Array.isArray(detail)) {
+    const lines = detail
+      .map((d) => {
+        const item = d as { loc?: unknown[]; msg?: unknown };
+        const field = Array.isArray(item.loc) ? String(item.loc[item.loc.length - 1] ?? "") : "";
+        return typeof item.msg === "string" ? (field && field !== "body" ? `${field}: ${item.msg}` : item.msg) : "";
+      })
+      .filter(Boolean);
+    if (lines.length) return `Please check the input. ${lines.join("; ")}`;
+  }
+  if (status === 401) return "You are signed out. Sign in again to continue.";
+  if (status === 403) return "This account is not allowed to do that.";
+  if (status === 404) return "That item no longer exists. It may have been deleted; refresh the page.";
+  if (status >= 500) return `The engine hit an error (${status}). Try again; if it keeps happening, restart Vixana.`;
+  return `The request did not work (${status}). Try again.`;
+}
+
 export const SIGNED_OUT_EVENT = "vixana:signed-out";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = sessionToken();
   const headers = new Headers(init?.headers);
   if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(`${API}${path}`, { ...init, headers, credentials: "include" });
+  let response: Response;
+  try {
+    response = await fetch(`${API}${path}`, { ...init, headers, credentials: "include" });
+  } catch {
+    throw new ApiError(ENGINE_UNREACHABLE, 0);
+  }
   if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   const text = await response.text();
   let body: unknown = null;
@@ -67,13 +99,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     body = text;
   }
-  if (!response.ok) {
-    const detail =
-      body && typeof body === "object"
-        ? (body as Record<string, unknown>).detail ?? (body as Record<string, unknown>).diagnostic
-        : body;
-    throw new ApiError(typeof detail === "string" ? detail : `Request failed (${response.status})`, response.status);
-  }
+  if (!response.ok) throw new ApiError(failureMessage(body, response.status), response.status);
   return body as T;
 }
 
