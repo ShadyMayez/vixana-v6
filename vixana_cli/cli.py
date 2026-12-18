@@ -166,10 +166,17 @@ def read_data(ui: UI, path: str) -> Any:
         return data.read_table(path)
 
 
+DATA_SUFFIXES = {".csv", ".tsv", ".txt", ".parquet", ".pq", ".feather", ".xlsx", ".xls", ".json", ".jsonl"}
+
+
 def load_model(ui: UI, path: str) -> Any:
     p = Path(path)
     if not p.is_file():
-        raise CliError(f"model file not found: {p}")
+        raise CliError(f"model file not found: {p}. Train one first: vixana fit DATA --target COLUMN")
+    if p.suffix.lower() in DATA_SUFFIXES:
+        raise CliError(f"{p.name} is a data file, not a Vixana model (models end in .vixana). "
+                       "Put the model first: vixana predict MODEL DATA. To train a model from this file: "
+                       f"vixana fit {p.name} --target COLUMN")
     with ui.err.status(f"Loading {p}", spinner="dots"), engine_quiet(ui.debug):
         try:
             return E.load_model(p)
