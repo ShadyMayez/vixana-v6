@@ -29,6 +29,14 @@ GITHUB = re.compile(r"^https://github\.com/[\w.\-]+/[\w.\-]+?(\.git)?/?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9\-]{1,40}$")
 
 
+GIT_MISSING = "Git is not installed on this computer, and skill packs are downloaded with it. Install Git (git-scm.com), restart Vixana, then try again."
+
+
+def _need_git() -> None:
+    if shutil.which("git") is None:
+        raise PackError(GIT_MISSING)
+
+
 class PackError(Exception):
     pass
 
@@ -59,6 +67,7 @@ class SkillPacks:
         repo = url.strip() or (PACKS.get(pack_id) or {}).get("repo", "")
         if not repo or not GITHUB.match(repo):
             raise PackError("an https://github.com/owner/name address is needed")
+        _need_git()
         target = self.folder(pack_id)
         with self._lock:
             if (self.jobs.get(pack_id) or {}).get("status") == "running":
@@ -71,6 +80,7 @@ class SkillPacks:
         return job
 
     def update(self, pack_id: str) -> dict[str, Any]:
+        _need_git()
         target = self.folder(pack_id)
         if not (target / ".git").is_dir():
             raise PackError("not installed")
@@ -93,6 +103,10 @@ class SkillPacks:
             done = subprocess.run(argv, capture_output=True, text=True, timeout=600, env={"GIT_TERMINAL_PROMPT": "0", "PATH": __import__("os").environ.get("PATH", "")})
             job["lines"] = (done.stdout + done.stderr).strip().splitlines()[-8:]
             job["status"] = "ok" if done.returncode == 0 else "error"
+        except subprocess.TimeoutExpired:
+            job["lines"], job["status"] = ["The download took longer than 10 minutes and was stopped. Check the connection and try again."], "error"
+        except FileNotFoundError:
+            job["lines"], job["status"] = [GIT_MISSING], "error"
         except (OSError, subprocess.SubprocessError) as exc:
             job["lines"], job["status"] = [str(exc)], "error"
         if job["status"] == "error" and cleanup is not None:
