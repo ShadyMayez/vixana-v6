@@ -33,10 +33,29 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
     let last = performance.now();
     let lastDraw = 0;
     let clock = 0;
-    const MIN_FRAME_MS = 32; // clean 30 fps 2-vsync cadence; ring rotation stays GPU-composited
+    // 60 fps when this computer keeps up; when it does not (a busy machine), every second frame: a fixed cadence,
+    // never an uneven one. The ring turns on the graphics card in both cases (below), so it is smooth either way.
+    let everyOther = false;
+    let skip = false;
+    let tally = 0;
+    let workMs = 0;
+    let gapMs = 0;
+    let spin: Animation | null = null;
 
     const applyRingTransform = (s: Scene) => {
       ringEl.style.transform = `translate3d(${s.cx}px, ${s.cy}px, 0) rotate(${s.turn}rad)`;
+    };
+    // The ring's turn is a compositor animation (no per-frame work here, no stepping); the glowing parts drawn on
+    // the canvas read the same clock, so they stay on the ring.
+    const turnNow = (s: Scene, dt: number) =>
+      spin ? SPIN * (((Number(spin.currentTime) || 0) % SPIN_PERIOD_MS) / 1000) : s.turn + SPIN * dt;
+    const startSpin = (s: Scene) => {
+      if (still || typeof ringEl.animate !== "function") return;
+      const pos = `translate3d(${s.cx}px, ${s.cy}px, 0)`;
+      const frames = [{ transform: `${pos} rotate(0rad)` }, { transform: `${pos} rotate(${SPIN * (SPIN_PERIOD_MS / 1000)}rad)` }];
+      if (spin) (spin.effect as KeyframeEffect).setKeyframes(frames);
+      else spin = ringEl.animate(frames, { duration: SPIN_PERIOD_MS, iterations: Infinity, easing: "linear" });
+      s.turn = turnNow(s, 0);
     };
 
     const resize = () => {
@@ -57,6 +76,7 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
       ringEl.style.left = `${-scene.ringSize / 2}px`;
       ringEl.style.top = `${-scene.ringSize / 2}px`;
       applyRingTransform(scene);
+      startSpin(scene);
 
       if (still) {
         for (let i = 0; i < 4; i++) turnOn(scene, -0.18 - i * 0.14);
@@ -81,15 +101,26 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
         last = now;
         return;
       }
-      if (now - lastDraw < MIN_FRAME_MS) return;
+      if (now - lastDraw < 15.5) return; // never faster than ~60 fps, even on a 144 Hz screen
+      if (everyOther && (skip = !skip)) return;
+      gapMs += now - lastDraw;
       lastDraw = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt;
+      const began = performance.now();
+      scene.turn = turnNow(scene, dt);
       step(scene, clock, dt, level.current);
-      applyRingTransform(scene);
+      if (!spin) applyRingTransform(scene);
       drawFx(fxCtx, scene, clock);
+      workMs += performance.now() - began;
+      if (++tally === 90 && !everyOther) {
+        // a second and a half of frames: too slow (frames late, or each costing a lot) -> every second frame
+        if (gapMs / tally > 21 || workMs / tally > 6) everOtherOn();
+        tally = 0; workMs = 0; gapMs = 0;
+      }
     };
+    const everOtherOn = () => { everyOther = true; };
 
     const onVis = () => {
       tabVisible = document.visibilityState !== "hidden";
@@ -137,6 +168,7 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
     if (!still) frame = requestAnimationFrame(tick);
 
     return () => {
+      spin?.cancel();
       cancelAnimationFrame(frame);
       if (scrollTimer) window.clearTimeout(scrollTimer);
       if (resizeTimer) window.clearTimeout(resizeTimer);
@@ -215,6 +247,7 @@ type Scene = {
 };
 
 const SPIN = -0.27;
+const SPIN_PERIOD_MS = (2 * Math.PI / Math.abs(SPIN)) * 1000; // one full turn of the ring
 const TRAVEL = 0.78, TRAVEL_MIN = 0.52, DRAIN = 0.66, PERSIST = 0.45;
 
 const DARK_TINTS = [
@@ -566,7 +599,6 @@ function activateOuterBars(s: Scene, screenImpactA: number) {
 }
 
 function step(s: Scene, t: number, dt: number, activity: number) {
-  s.turn += SPIN * dt;
   const active = s.groups.filter((g) => t - g.on >= 0 && t - g.on < g.rise + DRAIN).length;
   // Keep 3-4 parallel arms in flight so 2-3 streams are visibly travelling and hitting the rim simultaneously
   const want = 3 + Math.round(activity * 1.4);
