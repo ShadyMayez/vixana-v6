@@ -553,3 +553,17 @@ def test_gpu_inner_model_is_resaved_without_code(tmp_path, monkeypatch):
     inner.write_bytes(back.model_bytes)
     _assert_clean(inner)
     np.testing.assert_array_equal(before, joblib.load(inner).predict_proba(X))
+
+
+# ------------------------------------------------- a data file given where a model is expected
+def test_a_data_file_in_the_model_slot_says_what_to_do(tmp_path, capsys):
+    data_file = tmp_path / "rows.csv"
+    data_file.write_text("a,b\n1,2\n")
+    assert cli.main(["info", str(data_file)]) == 1
+    err = capsys.readouterr().err
+    assert "is a data file, not a Vixana model" in err and "vixana fit rows.csv --target COLUMN" in err
+
+
+def test_a_missing_model_points_to_fit(tmp_path, capsys):
+    assert cli.main(["info", str(tmp_path / "none.vixana")]) == 1
+    assert "vixana fit DATA --target COLUMN" in capsys.readouterr().err
