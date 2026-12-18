@@ -2,24 +2,32 @@ import { describe, expect, it } from "vitest";
 import { Gaze, mulberry32 } from "./NeuralSphere";
 
 describe("the ring's gaze", () => {
-  it("varies its speed like someone reading, and never jerks", () => {
-    const gaze = new Gaze(mulberry32(90210));
+  const run = (seed: number, minutes: number) => {
+    const gaze = new Gaze(mulberry32(seed));
     const dt = 1 / 60;
     const speeds: number[] = [];
-    for (let i = 0; i < 60 * 900; i++) speeds.push(gaze.next(dt)); // fifteen minutes
+    for (let i = 0; i < 60 * 60 * minutes; i++) speeds.push(gaze.next(dt));
+    return { speeds, dt };
+  };
+
+  it("mostly goes one way, with variety, short slow spells and no jerks", () => {
+    const { speeds, dt } = run(90210, 15);
     const abs = speeds.map(Math.abs);
-    expect(Math.max(...abs)).toBeGreaterThan(0.36); // it sweeps faster than the resting 0.27
-    expect(abs.filter((v) => v < 0.08).length).toBeGreaterThan(60 * 5); // and almost stops for a while
-    // a glance back happens, but not at every slow-down: count the stretches where it turned the other way
-    let backs = 0;
-    speeds.forEach((v, i) => { if (v > 0.01 && !(speeds[i - 1] > 0.01)) backs++; });
-    let slows = 0;
-    abs.forEach((v, i) => { if (v < 0.1 && !(abs[i - 1] < 0.1)) slows++; });
-    expect(backs).toBeGreaterThan(0);
-    expect(backs).toBeLessThan(slows * 0.5);
+    expect(Math.max(...abs)).toBeGreaterThan(0.4); // quick flicks
+    const slow = abs.filter((v) => v < 0.1).length / abs.length;
+    expect(slow).toBeLessThan(0.14); // slow spells are a small share of the time
+    expect(slow).toBeGreaterThan(0.01); // but they happen
+    const down = speeds.filter((v) => v > 0.02).length / speeds.length;
+    expect(down).toBeGreaterThan(0.05); // it does go the other way sometimes
+    expect(down).toBeLessThan(0.3); // but mainly up
     const jump = Math.max(...speeds.slice(1).map((v, i) => Math.abs(v - speeds[i])));
-    expect(jump * 60).toBeLessThan(0.8); // acceleration stays gentle (rad/s per second)
-    const net = speeds.reduce((a, v) => a + v * dt, 0);
-    expect(net).toBeLessThan(-10); // and it still keeps turning on the whole
+    expect(jump / dt).toBeLessThan(1.5); // acceleration stays gentle (rad/s per second)
+    expect(speeds.reduce((a, v) => a + v * dt, 0)).toBeLessThan(-30); // and it keeps turning up overall
+  });
+
+  it("does not follow the same script each time", () => {
+    const a = run(1, 3).speeds;
+    const b = run(2, 3).speeds;
+    expect(a.some((v, i) => Math.abs(v - b[i]) > 0.1)).toBe(true);
   });
 });
