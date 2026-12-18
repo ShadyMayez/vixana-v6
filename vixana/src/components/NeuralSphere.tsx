@@ -257,7 +257,7 @@ export class Gaze {
     [1.0, 2.5, 2.5, 0.8],    // cruise
     [0.28, 3.5, 3.5, 0.55],  // read: slow
     [0.06, 1.4, 1.8, 0.4],   // look: almost still
-    [-0.22, 0.5, 0.5, 0.5],  // glance back
+    [-0.5, 0.4, 0.35, 0.5],  // glance back: a few inches the other way, then on
   ];
 
   /** The speed to turn at for the next `dt` seconds. */
@@ -277,12 +277,14 @@ export class Gaze {
 
   private pick() {
     const r = this.rand();
-    // after a long slow stretch it goes on; a glance back comes only after looking, and only sometimes
     const was = this.mood;
+    // A glance back is not part of every slow-down: it happens now and then, at random, after reading or looking.
+    const glance = (was === 2 || was === 3) && this.rand() < 0.16;
     let next: number;
-    if (was === 3) next = r < 0.45 ? 4 : 0;
-    else if (was === 4) next = 0;
-    else if (was === 2) next = r < 0.4 ? 3 : r < 0.7 ? 0 : 1;
+    if (glance) next = 4;
+    else if (was === 3) next = r < 0.7 ? 0 : 1;
+    else if (was === 4) next = r < 0.5 ? 2 : 0;
+    else if (was === 2) next = r < 0.35 ? 3 : r < 0.7 ? 0 : 1;
     else if (was === 0) next = r < 0.6 ? 1 : 2;
     else next = r < 0.65 ? 2 : 0;
     this.mood = next;
@@ -437,7 +439,7 @@ function buildWordmarkBundle(
   const rEnd = R * 0.996;
   const dir = edge === "top" ? -1 : 1; // -1 = launch upward from top serifs; +1 = launch downward from bottom serifs
   const anchorY = dir * 17; // exact top/bottom edge of 36px VIXANA wordmark centered at cy
-  const laneSlot = 3.4 / R; // lanes close together: little gap between the lights
+  const laneSlot = 4.1 / R; // lanes close together (little gap) and the bundle a little wider at the rim
   const paths: Path[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -699,6 +701,7 @@ function step(s: Scene, t: number, dt: number, activity: number) {
 
 // ------------------------------------------------------------------------------------------------ dynamic FX drawing
 const CORE_FRACS = [1.0, 0.62, 0.28];
+const GLINT = 0.34; // seconds a dash of light stays where a fibre touches the rim
 
 function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
   const { w, h, light, cx, cy, ringOut, ringIn } = s;
@@ -767,19 +770,44 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], wakes[k * 2 + 1]);
     ctx.stroke();
 
+    // a dash of light where each fibre touches the rim: short, bright, gone in a third of a second
+    for (let k = 0; k < plen; k++) {
+      const p = paths[k];
+      const since = (u + p.lag - 1) * g.rise;
+      if (since < 0 || since > GLINT) continue;
+      const a = 1 - since / GLINT;
+      const e = p.pts.length - 2;
+      const ex = p.pts[e], ey = p.pts[e + 1];
+      const d = Math.hypot(ex, ey) || 1;
+      const rx = ex / d, ry = ey / d;
+      const reach = 7 + 15 * a;
+      ctx.lineWidth = light ? 5.2 : 4.6;
+      ctx.strokeStyle = `rgba(${aura},${((light ? 0.2 : 0.16) * a * a).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(ex - rx * reach, ey - ry * reach);
+      ctx.lineTo(ex + rx * 5, ey + ry * 5);
+      ctx.stroke();
+      ctx.lineWidth = light ? 2.1 : 1.8;
+      ctx.strokeStyle = `rgba(${ink},${((light ? 0.95 : 0.85) * a).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(ex - rx * reach * 0.8, ey - ry * reach * 0.8);
+      ctx.lineTo(ex + rx * 7, ey + ry * 7);
+      ctx.stroke();
+    }
+
     ctx.lineWidth = light ? 6.8 : 6.2;
     ctx.strokeStyle = `rgba(${aura},${((light ? 0.09 : 0.056) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 1.2));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 3.6 : 3.1;
+    ctx.lineWidth = light ? 4.2 : 3.6;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.24 : 0.115) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 0.85));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 1.6 : 1.35;
+    ctx.lineWidth = light ? 1.9 : 1.6;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.54 : 0.2) * intensity).toFixed(3)})`;
     for (const frac of CORE_FRACS) {
       ctx.beginPath();
