@@ -53,9 +53,10 @@ through three supervisors and five stage councils. Using the system's run record
 built with larger models in the cloud, holds up when the model must be small and local. First, the agents often did not
 run: 73 of 100 structured agent calls in two instrumented runs were answered by deterministic fallbacks, 59 of them
 after a circuit breaker opened, and 576 of 3,101 calls (18.6\%) still were after a repair. Second, in a model-selection
-study, four of six agent roles added nothing measurable, and a shortlist chosen without any model call matched the full
-team; removing the strategist changed both studies in opposite directions, and a follow-up found that deliberation
-helped on the regression study only. Third, in an indirect comparison on 15 AutoML Benchmark tasks with matching folds
+study, four of the five roles that could be removed added nothing measurable (the sixth has no mechanism in the code), and a
+shortlist chosen without any model call matched the full team; removing the strategist lowered balanced accuracy by about
+one seed-to-seed deviation and lowered the regression error, and a follow-up found that deliberation helped on the
+regression study only. Third, in an indirect comparison on 15 AutoML Benchmark tasks with matching folds
 and metrics, \agents{} was below AutoGluon's published one-hour result on 13 tasks and level with an untuned random
 forest (7 better, 7 worse). Fourth, a fold took a median of 19 minutes, and 16 folds were scored by an emergency model
 of the benchmark driver. The records show a pipeline whose agents often did not answer, mostly did not change the model
@@ -98,7 +99,7 @@ supervisors and five stage councils, and serves every agent call from a quantise
 \end{itemize}
 
 \Cref{fig:teaser} summarises the answers. Most structured agent calls were answered by deterministic fallbacks
-(panel~a), removing four of the six roles left the selection unchanged (panel~c), and on the AutoML Benchmark (AMLB)
+(panel~a), removing any of four of the five removable roles left the selection unchanged (panel~c), and on the AutoML Benchmark (AMLB)
 \citep{gijsbers2024amlb} the pipeline was below AutoGluon's published one-hour result on 13 of 15 tasks (panel~b). Our
 contributions are:
 
@@ -297,7 +298,7 @@ answered. \Cref{tab:config} lists the serving configuration of the records we us
 \paragraph{Evidence.} We use four existing records, one per question; no new run was made for this paper. (i)~An
 instrumented case study of the system \citep{mayez2026liveness} logged the provenance of every structured agent call in
 two discovery runs, a 48-call factorial experiment on the trigger of parse failures, and 3,101 calls of a benchmark after
-a repair (\RQ{1}). (ii)~A role ablation removed one role at a time from the six-role team that nominates candidate models
+a repair (\RQ{1}). (ii)~A role ablation removed one role at a time from the team that nominates candidate models (five of its six roles can be removed; the sixth, memory retrieval, has no mechanism in the code)
 and compared the team with no-model shortlists, over five seeds on a classification and a synthetic regression study
 (\RQ{2}). (iii)~A 10-fold run of the pipeline on 19 AMLB tasks produced a result file, a progress tracker and three run
 logs (\RQ{3}, \RQ{4}). (iv)~The published one-hour AMLB tables \citep{gijsbers2024amlb} are the statistical reference
@@ -310,8 +311,8 @@ folds; these tasks cannot be paired and are excluded, leaving $n=15$. For each t
 with the published one-hour mean of nine AMLB configurations, extracted from Tables 4, 5, 8, 9, 12 and 13 of the AMLB
 paper with a script. The published means are rounded (three decimals for AUC and log loss, two or three significant
 digits for RMSE), so a task counts as better or worse only if the \agents{} mean, rounded to the published precision,
-differs from the published mean, and as level otherwise. We report counts and relative differences, and no significance
-test, because the two sides share tasks and folds but not a run.
+differs from the published mean, and as level otherwise. We report counts and relative differences, and no test within a task,
+because the two sides share tasks and folds but not a run; the only test is a sign test across tasks, computed from the counts.
 
 \paragraph{What differs between the two sides.} AMLB ran each configuration on AWS m5.2xlarge machines (8 vCPUs, 32\,GB)
 with one hour for each fold, ten hours per task. \agents{} ran on the author's machine with three hours for all ten folds
@@ -323,7 +324,7 @@ is the reference least sensitive to these differences, because it gains little f
 \paragraph{Reproducibility.} Every number comes from a released record and script: the AMLB extraction and pairing,
 the fold-level provenance and wall times parsed from the run logs, the role-ablation values, and the figures and tables
 of this paper (\cref{app:repro}). The liveness counts are quoted from the case study, whose call logs are released with it.
-All numbers were recomputed from these sources by an independent reviewer before they entered the paper.
+The numbers were checked against these sources in review sessions recorded in the repository's commit history before they entered the paper.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Results}
@@ -373,8 +374,9 @@ case occurred; only the call provenance does.
 \Cref{tab:ablation} gives the role ablation. Removing the framing, data-split-risk, feature-scientist or critic role left
 both studies exactly unchanged, and a shortlist of three candidates chosen with no model call matched the full team
 (0.6551 balanced accuracy, RMSE 12.4908). Two conditions changed the result. A single consolidated agent, which evaluates
-one candidate instead of three, was worse on both studies; removing the model strategist lowered balanced accuracy but
-improved RMSE. The team's advantage over one agent therefore came from evaluating three candidates rather than from
+one candidate instead of three, was worse on both studies; removing the model strategist lowered balanced accuracy by
+0.0126, about one seed-to-seed standard deviation (0.0119), which the study's own reading rule treats as no effect, and
+lowered RMSE by 0.65 (the full team's deviation is 0.015). The team's advantage over one agent therefore came from evaluating three candidates rather than from
 deliberation. A follow-up with a 20-candidate space found that deliberation did not beat an arbitrary or a random
 three-candidate shortlist on classification, and did beat both on the regression study, by a margin of 1.6 times the
 seed-to-seed dispersion against the random shortlist and 14 times against the arbitrary one.
@@ -390,7 +392,7 @@ seed-to-seed dispersion against the random shortlist and 14 times against the ar
     & \multicolumn{2}{c}{Classification} & \multicolumn{2}{c}{Regression} \\
     Condition & BA $\uparrow$ & $\Delta$ & RMSE $\downarrow$ & $\Delta$ \\
     \midrule
-    six-role team                 & 0.6551 & ---     & 12.4908 & --- \\
+    full team (six roles)          & 0.6551 & ---     & 12.4908 & --- \\
     no framing role               & 0.6551 & 0.0000  & 12.4908 & 0.0000 \\
     no split-risk role            & 0.6551 & 0.0000  & 12.4908 & 0.0000 \\
     no feature-scientist role     & 0.6551 & 0.0000  & 12.4908 & 0.0000 \\
@@ -405,9 +407,16 @@ seed-to-seed dispersion against the random shortlist and 14 times against the ar
 
 Both studies are pilots on the development partition, one of the two is synthetic, and they ran on the system's
 candidate-selection harness rather than the full pipeline; by their own scope notes a positive result supports only
-selection within a fixed candidate set. Within that scope, the answer to \RQ{2} is that four of six roles had no effect on which models were selected, and that
-on the five-candidate space a selection made without the model matched the team's; the strategist role changed both
-studies, in opposite directions, and with 20 candidates deliberation helped on the regression study only.
+selection within a fixed candidate set. Within that scope, the answer to \RQ{2} is that four of the five removable roles had no effect on which models were selected, and that
+on the five-candidate space a selection made without the model matched the team's; the strategist role changed the
+regression result clearly and the classification result by about one standard deviation, and with 20 candidates
+deliberation helped on the regression study only.
+
+Two properties of the harness bound these nulls, and the study's own record states both. First, the team's nominations are
+aggregated by a top-three vote over five candidates, so one role's vote rarely moves the top three: the record calls the
+null ``a property of the aggregation, not evidence that the roles are worthless''. Second, role opinions are cached per
+condition (temperature 0, fixed seed), so the five seeds vary only the fold assignment: the deviations above measure fold
+noise, not the stability of the roles' own choices.
 
 \subsection{\RQ{3}: How accurate is the pipeline against statistical AutoML?}
 \label{sec:rq3}
@@ -462,7 +471,10 @@ the factor of 28 there stands for anything from about 23 to 38.
   {\scriptsize $^{a}$MLJAR has a published result on 10 of the 15 tasks.}
 \end{table}
 
-The results are also less stable. The fold-to-fold standard deviation of \agents{} exceeds AutoGluon's on 11 of the 15
+Across tasks, 13 of the 14 pairs that are not level are worse than AutoGluon, which a two-sided sign test with tasks as
+units puts at $p=0.0018$ ($2\times15/2^{14}$, computed from these counts). It treats the tasks as independent and ignores
+the difference in hardware and budget, so it supports only the statement that the two systems are not equal on these
+tasks. The results are also less stable. The fold-to-fold standard deviation of \agents{} exceeds AutoGluon's on 11 of the 15
 tasks; on steel-plates-fault three of ten folds have a log loss of 0.95 to 0.99 against 0.49 to 0.61 on the others.
 Removing the three tasks with a rescued fold (us\_crime, vehicle and kr-vs-kp) does not change the picture
 (\cref{tab:tally}, right): 1 better and 11 worse against AutoGluon, and 5 better, 6 worse and 1 level against the
@@ -554,12 +566,12 @@ column description, with its provenance recorded at every call.
 
 The study has one system, one model family and one GPU, and every result is from existing records; no new run was made.
 The accuracy comparison is indirect: AMLB used cloud machines with one hour per fold and \agents{} a local machine with
-three hours per task, the published means are rounded and no significance test is possible, and four of 19 tasks could
+three hours per task, the published means are rounded and no test within a task is possible, and four of 19 tasks could
 not be paired. The scores of \agents{} include folds supplied by the driver's emergency model; the logs reproduce the
 result file on every fold they cover except two credit-g folds from an earlier session, and two tasks (phishing-websites,
 kc1) are absent from the logs, so the result file is the score source. The liveness discovery runs and the repaired
 benchmark come from different workloads. The role ablation used two studies, one synthetic, on a selection harness with a
-closed candidate space. Each fold of \agents{} ran once and LLM sampling is stochastic, so its run-to-run noise is
+closed five-candidate space and a top-three vote, with role opinions fixed across seeds, and its sixth role (memory retrieval) could not be ablated. Each fold of \agents{} ran once and LLM sampling is stochastic, so its run-to-run noise is
 unknown. No memory was recorded for the benchmark run. A larger or newer local model, another runtime or a pipeline with
 fewer agents could behave differently. A direct, registered comparison of \agents{} with a statistical engine on the same
 tables, budget and machine was designed and not run; its registration and code are released.
@@ -569,8 +581,8 @@ tables, budget and machine was designed and not run; its registration and code a
 
 We followed a multi-agent LLM AutoML pipeline served by a 4B model on a 4\,GB GPU through its agent calls, its decisions,
 its accuracy and its failures. Most structured agent calls were answered by defaults before a repair and about one in five
-after it; four of six roles did not change the selection, which a no-model shortlist matched, while the strategist role changed both
-studies and deliberation helped on one of them in a larger candidate space; and on 15 AMLB tasks run on
+after it; four of the five removable roles did not change the selection, which a no-model shortlist matched, while the strategist role
+changed the regression result and deliberation helped on that study in a larger candidate space; and on 15 AMLB tasks run on
 the benchmark's folds the pipeline was below AutoGluon's published result on 13 and level with an untuned random forest,
 at about 19 minutes per fold. These records suggest, but do not test, that on a local machine a pipeline that decides with measured quantities, with
 any language model confined to the decisions those quantities cannot make and its provenance reported beside every score,
