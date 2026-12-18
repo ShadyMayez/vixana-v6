@@ -31,3 +31,4 @@
 | 2026-12-14 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
 | 2026-12-15 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
 | 2026-12-16 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
+| 2026-12-17 | cf88209 freeze: app, website, CLI, comparison fix, safe pickle, paper, | 720 | 703 | 17 |
