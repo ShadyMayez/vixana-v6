@@ -342,9 +342,9 @@ function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): { pts: Float32Array; 
 /** A fibre that bends on its way and then arrives straight: the last stretch is a straight line along the radius,
  *  so every light enters the rim the same way (no curl at the end). */
 function straightEnd(p0: Pt, p1: Pt, p3: Pt, tx: number, ty: number, R: number, pinch: number, n: number) {
-  const stretch = R * 0.17;
+  const stretch = R * 0.045; // short: only the very end is straight
   const q: Pt = [p3[0] - tx * stretch, p3[1] - ty * stretch];
-  const hold = Math.max(R * 0.09, pinch - stretch);
+  const hold = Math.max(R * 0.07, (pinch - stretch) * 0.6);
   const p2: Pt = [q[0] - tx * hold, q[1] - ty * hold];
   const bend = cubic(p0, p1, p2, q, n);
   const m = 5;
@@ -437,7 +437,7 @@ function buildWordmarkBundle(
   const rEnd = R * 0.996;
   const dir = edge === "top" ? -1 : 1; // -1 = launch upward from top serifs; +1 = launch downward from bottom serifs
   const anchorY = dir * 17; // exact top/bottom edge of 36px VIXANA wordmark centered at cy
-  const laneSlot = 5.6 / R; // wide breathing room between neighboring letter lanes
+  const laneSlot = 3.4 / R; // lanes close together: little gap between the lights
   const paths: Path[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -773,13 +773,13 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 1.2));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 3.0 : 2.6;
+    ctx.lineWidth = light ? 3.6 : 3.1;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.24 : 0.115) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 0.85));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 1.25 : 1.05;
+    ctx.lineWidth = light ? 1.6 : 1.35;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.54 : 0.2) * intensity).toFixed(3)})`;
     for (const frac of CORE_FRACS) {
       ctx.beginPath();
