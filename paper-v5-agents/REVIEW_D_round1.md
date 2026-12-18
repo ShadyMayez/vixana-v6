@@ -28,3 +28,10 @@ Scope: `paper-v5-agents/main.tex` at `work/d-multi-agent-paper`. Only existing r
 
 - Brace and dollar-sign balance of `main.tex` checked by script (391 / 391, even dollars).
 - **Not compiled**: `pdflatex` stops on the missing `booktabs.sty`. The edits are text-only and do not add packages, labels or references, so the risk is low, but a real build is still owed.
+
+## Round 2 (re-read of my own fixes)
+
+- Searched the paper folder for leftover "four of six" and "opposite directions" wording: none remain in `main.tex`; `EVIDENCE_INVENTORY.md` row E4 had the same overclaim and is corrected.
+- Re-derived the sign test: 14 non-level pairs, 13 worse; two-sided p = 2 x (14 + 1) / 2^14 = 0.00183, matches the text.
+- Checked that no new citation key or label was introduced (43 keys, all in the bibliography).
+- Remaining open items are the ones that need runs or a LaTeX install: findings 6 to 9 above. Two rounds used.
