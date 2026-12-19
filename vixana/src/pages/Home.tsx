@@ -67,18 +67,20 @@ function ParticleField({ count }: { count: number }) {
     "--nx-dot-peak": peak.toFixed(2),
   } as CSSProperties;
   return (
-    <svg className={`nx-field${count > 0 ? " busy" : ""}`} style={style} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+    // plain elements, not SVG: the browser animates their opacity and position on the graphics card,
+    // where an animated SVG is repainted on the processor every frame
+    <div className={`nx-field${count > 0 ? " busy" : ""}`} style={style} aria-hidden="true">
       {pool.slice(0, visible).map((p, i) => (
-        <rect
+        <i
           key={i}
-          x={p.x}
-          y={p.y * 0.4}
-          width={p.s * 0.52 * sizeScale}
-          height={p.s * 0.36 * sizeScale}
-          style={{ animationDelay: `-${p.d}s` }}
+          style={{
+            left: `${p.x}%`, top: `${p.y}%`,
+            width: `${p.s * 0.52 * sizeScale}%`, height: `${((p.s * 0.36 * sizeScale) / 40) * 100}%`,
+            animationDelay: `-${p.d}s`,
+          }}
         />
       ))}
-    </svg>
+    </div>
   );
 }
 
@@ -90,9 +92,12 @@ function Wave({ amp, period, speed }: { amp: number; period: number; speed: numb
     return `M${pts.join(" L")}`;
   }, [amp, period]);
   return (
-    <svg className="nx-wave" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-      <path d={d} style={{ animationDuration: `${speed}s` }} />
-    </svg>
+    // the moving part is the whole drawing (an element), so it slides on the graphics card instead of being redrawn
+    <div className="nx-wave" aria-hidden="true">
+      <svg className="nx-wave-run" viewBox="0 0 200 20" preserveAspectRatio="none" style={{ animationDuration: `${speed}s` }}>
+        <path d={d} />
+      </svg>
+    </div>
   );
 }
 

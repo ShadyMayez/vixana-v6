@@ -30,6 +30,8 @@ PBS_TRIPLE = {"linux": "x86_64-unknown-linux-gnu", "windows": "x86_64-pc-windows
 RUNTIME_RECORDS = ("docs/release/v6.0.0_freeze.json", *(f"docs/research/{n}.json" for n in (
     "amlb_unseen_options", "core_v5_7_freeze", "core_v5_7_1_freeze", "core_v5_7_1_final_freeze", "v5_2_portfolio",
     "vs_autogluon_v2_options", "core_g1_final_freeze")))  # the engines' frozen configuration, read at run time
+# Modules outside backend/ that the engines import at run time (G-final: the GPU lane's wide-table guard).
+RUNTIME_MODULES = ("tools/research/__init__.py", "tools/research/systems.py")
 _SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "*.sqlite3", "*.db", ".pytest_cache")
 
 
@@ -49,6 +51,9 @@ def copy_app() -> None:
     for name in ("backend", "vixana_cli", "bin", "n8n-nodes-vixana"):
         shutil.copytree(REPO / name, app / name, ignore=IGNORE)
     shutil.copy2(REPO / "vixana_data.py", app / "vixana_data.py")  # `vixana` in notebooks: the Data section
+    for module in RUNTIME_MODULES:
+        (app / module).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / module, app / module)
     (app / "backend" / "outputs").mkdir(exist_ok=True)
     (app / "backend" / "data").mkdir(exist_ok=True)
     research = app / "docs" / "research"
