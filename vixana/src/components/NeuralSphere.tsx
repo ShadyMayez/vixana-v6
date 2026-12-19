@@ -33,12 +33,19 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
     let last = performance.now();
     let lastDraw = 0;
     let clock = 0;
-    const MIN_FRAME_MS = 32; // clean 30 fps 2-vsync cadence; ring rotation stays GPU-composited
+    // 60 fps when this computer keeps up; when it does not (a busy machine), every second frame: a fixed cadence,
+    // never an uneven one. The ring turns on the graphics card in both cases (below), so it is smooth either way.
+    let lastStep = performance.now();
+    let everyOther = false;
+    let skip = false;
+    let tally = 0;
+    let workMs = 0;
+    let gapMs = 0;
+    const gaze = new Gaze(mulberry32(90210));
 
     const applyRingTransform = (s: Scene) => {
       ringEl.style.transform = `translate3d(${s.cx}px, ${s.cy}px, 0) rotate(${s.turn}rad)`;
     };
-
     const resize = () => {
       const box = wrap.getBoundingClientRect();
       if (box.width < 2 || box.height < 2) return;
@@ -51,7 +58,9 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
       fxEl.width = w;
       fxEl.height = h;
 
+      const keep = scene?.turn ?? 0; // a resize or a theme change must not make the ring jump
       scene = buildScene(bgEl, ringEl, w, h, light);
+      scene.turn = keep;
       ringEl.style.width = `${scene.ringSize}px`;
       ringEl.style.height = `${scene.ringSize}px`;
       ringEl.style.left = `${-scene.ringSize / 2}px`;
@@ -81,15 +90,29 @@ export function NeuralSphere({ activity = 0.35, className }: { activity?: number
         last = now;
         return;
       }
-      if (now - lastDraw < MIN_FRAME_MS) return;
-      lastDraw = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      clock += dt;
-      step(scene, clock, dt, level.current);
+      // the ring moves on every frame (a transform only: nearly free) the way someone looking would move it
+      scene.turn += gaze.next(dt) * dt;
       applyRingTransform(scene);
+      clock += dt;
+      if (now - lastDraw < 15.5) return; // never faster than ~60 fps, even on a 144 Hz screen
+      if (everyOther && (skip = !skip)) return;
+      gapMs += now - lastDraw;
+      lastDraw = now;
+      const stepDt = Math.min(0.05, (now - lastStep) / 1000);
+      lastStep = now;
+      const began = performance.now();
+      step(scene, clock, stepDt, level.current * gaze.energy());
       drawFx(fxCtx, scene, clock);
+      workMs += performance.now() - began;
+      if (++tally === 90 && !everyOther) {
+        // a second and a half of frames: too slow (frames late, or each costing a lot) -> every second frame
+        if (gapMs / tally > 21 || workMs / tally > 6) everOtherOn();
+        tally = 0; workMs = 0; gapMs = 0;
+      }
     };
+    const everOtherOn = () => { everyOther = true; };
 
     const onVis = () => {
       tabVisible = document.visibilityState !== "hidden";
@@ -214,7 +237,70 @@ type Scene = {
   heads: Float32Array; tails: Float32Array; wakes: Float32Array;
 };
 
-const SPIN = -0.27;
+const SPIN = -0.27; // the ring's resting speed, radians per second (negative: it turns the other way round)
+
+/** How the ring turns: not at one speed, and not the same way each time. Mostly it goes up, sweeping or cruising,
+ *  sometimes in a quick flick; now and then it slows to look, drops back down a little, drifts down for a few
+ *  seconds, or (rarely) swings down fast, before it goes up again. The speed eases from one scenario to the next, so
+ *  there is never a jerk, and the slow ones are short. */
+export class Gaze {
+  private mood = 1;
+  private left = 2.5;
+  private speed = SPIN;
+  private target = SPIN;
+  constructor(private rand: () => number) {}
+
+  // [speed as a share of the resting speed (negative share = the other way), seconds it lasts (min, spread),
+  //  how lively the lights are, weight]
+  private static MOODS: [number, number, number, number, number][] = [
+    [1.7, 1.6, 1.8, 1.0, 0.26],   // 0 sweep up
+    [1.0, 2.0, 2.2, 0.8, 0.30],   // 1 cruise up
+    [2.5, 0.6, 0.7, 1.0, 0.09],   // 2 flick up
+    [0.3, 1.0, 1.1, 0.55, 0.11],  // 3 slow: reading
+    [0.06, 0.5, 0.6, 0.4, 0.04],  // 4 almost still, briefly
+    [-0.55, 0.35, 0.4, 0.5, 0.07], // 5 a little down
+    [-0.95, 1.6, 2.0, 0.7, 0.09], // 6 drifting down
+    [-1.6, 1.0, 1.0, 0.9, 0.04],  // 7 a fast swing down
+  ];
+  private static DOWN = [5, 6, 7];
+
+  /** The speed to turn at for the next `dt` seconds. */
+  next(dt: number): number {
+    this.left -= dt;
+    if (this.left <= 0) this.pick();
+    // ease towards the target speed (about a second to settle), never snap
+    this.speed += (this.target - this.speed) * (1 - Math.exp(-dt / 0.7));
+    return this.speed;
+  }
+
+  /** 0.4 to 1: how lively the lights are while the ring does this. */
+  energy(): number {
+    return Gaze.MOODS[this.mood][3];
+  }
+
+  private pick() {
+    const was = this.mood;
+    const afterDown = Gaze.DOWN.includes(was);
+    const afterSlow = was === 3 || was === 4;
+    // after going down it mostly goes back up; after slowing it mostly goes on up, sometimes down; never the same twice
+    const weights = Gaze.MOODS.map(([, , , , w], i) => {
+      if (i === was) return 0;
+      if (afterDown) return Gaze.DOWN.includes(i) ? w * 0.5 : i === 3 || i === 4 ? w * 0.4 : w * 1.6;
+      if (afterSlow) return Gaze.DOWN.includes(i) ? w * 1.3 : w;
+      return w;
+    });
+    let r = this.rand() * weights.reduce((a, b) => a + b, 0);
+    let next = 0;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { next = i; break; }
+    }
+    this.mood = next;
+    const [k, min, spread] = Gaze.MOODS[next];
+    this.target = SPIN * k;
+    this.left = min + this.rand() * spread;
+  }
+}
 const TRAVEL = 0.78, TRAVEL_MIN = 0.52, DRAIN = 0.66, PERSIST = 0.45;
 
 const DARK_TINTS = [
@@ -235,7 +321,7 @@ const LIGHT_TINTS = [
   "16,14,12",
 ];
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -262,6 +348,30 @@ function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): { pts: Float32Array; 
   return { pts, cum, len };
 }
 
+/** A fibre that bends on its way and then arrives straight: the last stretch is a straight line along the radius,
+ *  so every light enters the rim the same way (no curl at the end). */
+function straightEnd(p0: Pt, p1: Pt, p3: Pt, tx: number, ty: number, R: number, pinch: number, n: number) {
+  const stretch = R * 0.045; // short: only the very end is straight
+  const q: Pt = [p3[0] - tx * stretch, p3[1] - ty * stretch];
+  const hold = Math.max(R * 0.07, (pinch - stretch) * 0.6);
+  const p2: Pt = [q[0] - tx * hold, q[1] - ty * hold];
+  const bend = cubic(p0, p1, p2, q, n);
+  const m = 5;
+  const pts = new Float32Array((n + 1 + m) * 2);
+  const cum = new Float32Array(n + 1 + m);
+  pts.set(bend.pts);
+  cum.set(bend.cum);
+  let len = bend.len;
+  for (let i = 1; i <= m; i++) {
+    const k = (n + i) * 2;
+    pts[k] = q[0] + (p3[0] - q[0]) * (i / m);
+    pts[k + 1] = q[1] + (p3[1] - q[1]) * (i / m);
+    len += Math.hypot(pts[k] - pts[k - 2], pts[k + 1] - pts[k - 1]);
+    cum[n + i] = len;
+  }
+  return { pts, cum, len };
+}
+
 function buildGroup(rand: () => number, R: number, centre: number, slot: number): Group {
   const kind: GroupKind = rand() < 0.62 ? "tributary" : "wide";
   const count = kind === "tributary" ? 9 + Math.floor(rand() * 4) : 10 + Math.floor(rand() * 4);
@@ -280,6 +390,7 @@ function buildGroup(rand: () => number, R: number, centre: number, slot: number)
     let p0: Pt;
     let p1: Pt;
     let p2: Pt;
+    let pinchUsed = R * 0.25;
 
     if (kind === "tributary") {
       const upperBranch = i < Math.ceil(count * 0.45);
@@ -288,6 +399,7 @@ function buildGroup(rand: () => number, R: number, centre: number, slot: number)
       const startR = R * (0.28 + rand() * 0.38);
       p0 = [Math.cos(startA) * startR, Math.sin(startA) * startR];
       const pinch = R * (0.2 + rand() * 0.16);
+      pinchUsed = pinch;
       const lat = (upperBranch ? -1 : 1) * sideBias * (0.045 + rand() * 0.065) * R;
       p2 = [p3[0] - tx * pinch + nx * lat, p3[1] - ty * pinch + ny * lat];
       p1 = [
@@ -300,6 +412,7 @@ function buildGroup(rand: () => number, R: number, centre: number, slot: number)
       p0 = [Math.cos(startA) * startR, Math.sin(startA) * startR];
       const bow = (f * 0.095 + (rand() - 0.5) * 0.08) * R;
       const pinch = R * (0.18 + rand() * 0.16);
+      pinchUsed = pinch;
       p2 = [p3[0] - tx * pinch + nx * bow * 0.45, p3[1] - ty * pinch + ny * bow * 0.45];
       p1 = [
         p0[0] + (p3[0] - p0[0]) * 0.35 + nx * bow,
@@ -309,7 +422,7 @@ function buildGroup(rand: () => number, R: number, centre: number, slot: number)
 
     const tail = 92 + rand() * 88;
     const lag = (rand() - 0.5) * 0.13;
-    paths.push({ ...cubic(p0, p1, p2, p3, 18), tail, lag });
+    paths.push({ ...straightEnd(p0, p1, p3, tx, ty, R, pinchUsed, 18), tail, lag });
   }
 
   return { paths, centre, kind, riseScale, on: -10, rise: TRAVEL, size: 1, burst: false };
@@ -333,7 +446,7 @@ function buildWordmarkBundle(
   const rEnd = R * 0.996;
   const dir = edge === "top" ? -1 : 1; // -1 = launch upward from top serifs; +1 = launch downward from bottom serifs
   const anchorY = dir * 17; // exact top/bottom edge of 36px VIXANA wordmark centered at cy
-  const laneSlot = 5.6 / R; // wide breathing room between neighboring letter lanes
+  const laneSlot = 4.1 / R; // lanes close together (little gap) and the bundle a little wider at the rim
   const paths: Path[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -361,7 +474,7 @@ function buildWordmarkBundle(
 
     const tail = 108 + rand() * 72;
     const lag = (rand() - 0.5) * 0.09;
-    paths.push({ ...cubic(p0, p1, p2, p3, 20), tail, lag });
+    paths.push({ ...straightEnd(p0, p1, p3, tx, ty, R, pinch, 20), tail, lag });
   }
 
   return { paths, centre, kind: "tributary", riseScale, on: -10, rise: TRAVEL, size: 1, burst: false };
@@ -566,7 +679,6 @@ function activateOuterBars(s: Scene, screenImpactA: number) {
 }
 
 function step(s: Scene, t: number, dt: number, activity: number) {
-  s.turn += SPIN * dt;
   const active = s.groups.filter((g) => t - g.on >= 0 && t - g.on < g.rise + DRAIN).length;
   // Keep 3-4 parallel arms in flight so 2-3 streams are visibly travelling and hitting the rim simultaneously
   const want = 3 + Math.round(activity * 1.4);
@@ -596,6 +708,8 @@ function step(s: Scene, t: number, dt: number, activity: number) {
 
 // ------------------------------------------------------------------------------------------------ dynamic FX drawing
 const CORE_FRACS = [1.0, 0.62, 0.28];
+const BAND = 0.55; // seconds the bright band stays where a bundle touches the rim
+const BAND_PAD = 3; // a little wider than the fibres themselves
 
 function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
   const { w, h, light, cx, cy, ringOut, ringIn } = s;
@@ -664,19 +778,61 @@ function drawFx(ctx: CanvasRenderingContext2D, s: Scene, t: number) {
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], wakes[k * 2 + 1]);
     ctx.stroke();
 
+    // where the bundle touches the rim: one wide bright band, cut flat against the edge, that fades inward
+    const since = (u - 1) * g.rise;
+    if (since >= 0 && since < BAND) {
+      const a = since < 0.05 ? since / 0.05 : Math.pow(1 - (since - 0.05) / (BAND - 0.05), 1.7);
+      let dx = 0, dy = 0;
+      for (let k = 0; k < plen; k++) {
+        const pts = paths[k].pts, e = pts.length - 2;
+        dx += pts[e];
+        dy += pts[e + 1];
+      }
+      const dl = Math.hypot(dx, dy) || 1;
+      dx /= dl;
+      dy /= dl; // the direction of the rim point, from the centre
+      const tx = -dy, ty = dx;
+      let lo = 1e9, hi = -1e9, r0 = 0;
+      for (let k = 0; k < plen; k++) {
+        const pts = paths[k].pts, e = pts.length - 2;
+        const along = pts[e] * tx + pts[e + 1] * ty;
+        if (along < lo) lo = along;
+        if (along > hi) hi = along;
+        r0 += pts[e] * dx + pts[e + 1] * dy;
+      }
+      r0 /= plen;
+      const half = (hi - lo) / 2 + BAND_PAD, mid = (hi + lo) / 2;
+      const len = half * 2 * (1.25 + 0.5 * a);
+      const rx = r0 * dx + mid * tx, ry = r0 * dy + mid * ty; // the middle of the band's end, on the rim
+      const gx = rx - dx * len, gy = ry - dy * len;
+      const grad = ctx.createLinearGradient(rx, ry, gx, gy);
+      const hot = light ? "0,0,0" : "255,255,255";
+      grad.addColorStop(0, `rgba(${hot},${((light ? 0.92 : 0.96) * a).toFixed(3)})`);
+      grad.addColorStop(0.35, `rgba(${hot},${((light ? 0.55 : 0.6) * a).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${hot},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(rx + tx * half, ry + ty * half);
+      ctx.lineTo(rx - tx * half, ry - ty * half);
+      ctx.lineTo(gx - tx * half * 0.86, gy - ty * half * 0.86);
+      ctx.lineTo(gx + tx * half * 0.86, gy + ty * half * 0.86);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     ctx.lineWidth = light ? 6.8 : 6.2;
     ctx.strokeStyle = `rgba(${aura},${((light ? 0.09 : 0.056) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 1.2));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 3.0 : 2.6;
+    ctx.lineWidth = light ? 4.2 : 3.6;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.24 : 0.115) * intensity).toFixed(3)})`;
     ctx.beginPath();
     for (let k = 0; k < plen; k++) traceLocal(ctx, paths[k], heads[k], Math.max(0, heads[k] - tails[k] * 0.85));
     ctx.stroke();
 
-    ctx.lineWidth = light ? 1.25 : 1.05;
+    ctx.lineWidth = light ? 1.9 : 1.6;
     ctx.strokeStyle = `rgba(${ink},${((light ? 0.54 : 0.2) * intensity).toFixed(3)})`;
     for (const frac of CORE_FRACS) {
       ctx.beginPath();

@@ -1068,7 +1068,7 @@ h1 { letter-spacing: -0.015em; }
   --nx-bg: #fafafa; --nx-panel: #ffffff; --nx-line: #d6d6d2; --nx-line-2: #181818;
   --nx-text: #090909; --nx-dim: #3d3d3d; --nx-faint: #6e6e6e;
   --nx-surface: #f4f4f2; --nx-hover: #ecece8; --nx-bar-off: #e2e2de; --nx-bar-on: #090909;
-  --nx-wave: #0f0f0f; --nx-scan: #090909; --nx-copy-bg: rgba(255, 255, 255, 0.88);
+  --nx-wave: #0f0f0f; --nx-scan: #090909; --nx-copy-bg: rgba(255, 255, 255, 0.94);
   --nx-btn-bg: #090909; --nx-btn-text: #ffffff; --nx-btn-hover: #000000;
   --nx-heat-1: #c8c8c2; --nx-heat-2: #666660; --nx-heat-3: #090909;
   min-height: 100%; background: var(--nx-bg); color: var(--nx-text); font-family: var(--mono); display: flex; flex-direction: column;
@@ -1077,7 +1077,7 @@ h1 { letter-spacing: -0.015em; }
   --nx-bg: #040404; --nx-panel: #0e0e0e; --nx-line: #1f1f1f; --nx-line-2: #2c2c2c;
   --nx-text: #e8e8e8; --nx-dim: #8a8a8a; --nx-faint: #555;
   --nx-surface: #0a0a0a; --nx-hover: #181818; --nx-bar-off: #1c1c1c; --nx-bar-on: #d9d9d9;
-  --nx-wave: #d0d0d0; --nx-scan: #d8d8d8; --nx-copy-bg: rgba(4, 4, 4, 0.74);
+  --nx-wave: #d0d0d0; --nx-scan: #d8d8d8; --nx-copy-bg: rgba(4, 4, 4, 0.86);
   --nx-btn-bg: #ececec; --nx-btn-text: #0a0a0a; --nx-btn-hover: #ffffff;
   --nx-heat-1: #6a6a6a; --nx-heat-2: #b4b4b4; --nx-heat-3: #f2f2f2;
 }
@@ -1122,18 +1122,18 @@ h1 { letter-spacing: -0.015em; }
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--nx-btn-text) !important; background: var(--nx-btn-bg);
   border: 1px solid var(--nx-btn-bg); padding: 12px 20px; border-radius: 999px; transition: background .15s, border-color .15s, color .15s; }
 .nx-start:hover { background: var(--nx-btn-hover); border-color: var(--nx-btn-hover); }
-.nx-start.secondary { background: var(--nx-copy-bg); backdrop-filter: blur(10px); color: var(--nx-text) !important; border-color: var(--nx-line-2); }
+.nx-start.secondary { background: var(--nx-copy-bg); color: var(--nx-text) !important; border-color: var(--nx-line-2); }
 .nx-start.secondary:hover { background: var(--nx-hover); border-color: var(--nx-text); }
 .nx-scroll-cue {
   position: absolute; left: 50%; bottom: 18px; z-index: 3; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-  border: 1px solid var(--nx-line-2); background: var(--nx-copy-bg); backdrop-filter: blur(6px);
+  border: 1px solid var(--nx-line-2); background: var(--nx-copy-bg);
   color: var(--nx-dim); font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
   cursor: pointer; transition: color .15s, border-color .15s;
 }
 .nx-scroll-cue:hover { color: var(--nx-text); border-color: var(--nx-text); }
 .nx-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 1px solid var(--nx-line-2); border-radius: 4px; background: var(--nx-copy-bg);
-  color: var(--nx-text); font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; text-decoration: none; backdrop-filter: blur(4px); transition: border-color .15s, background .15s; }
+  color: var(--nx-text); font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: border-color .15s, background .15s; }
 .nx-btn:hover { border-color: var(--nx-text); }
 .nx-btn.light { background: var(--nx-btn-bg); border-color: var(--nx-btn-bg); color: var(--nx-btn-text); }
 .nx-btn.light:hover { background: var(--nx-btn-hover); }
@@ -1176,11 +1176,11 @@ h1 { letter-spacing: -0.015em; }
 .nx-code li { display: flex; align-items: center; gap: 4px; padding: 1px 0; }
 .nx-code a { flex: 1; min-width: 0; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 2px; color: var(--nx-dim); }
 .nx-field { width: 100%; height: 96px; display: block; margin-bottom: 8px; background: var(--nx-surface); border: 1px solid var(--nx-line); }
-.nx-field rect { fill: var(--nx-text); opacity: 0.14; animation: nx-dot var(--nx-dot-dur, 5s) ease-in-out infinite; }
-.nx-field.busy rect { fill: var(--nx-text); }
+.nx-field { position: relative; overflow: hidden; }
+.nx-field i { position: absolute; display: block; background: var(--nx-text); opacity: 0.14; animation: nx-dot var(--nx-dot-dur, 5s) ease-in-out infinite; }
 @keyframes nx-dot {
   0%, 100% { opacity: 0.08; transform: translateX(0); }
-  50% { opacity: var(--nx-dot-peak, 0.55); transform: translateX(var(--nx-dot-drift, 1px)); }
+  50% { opacity: var(--nx-dot-peak, 0.55); transform: translate3d(calc(var(--nx-dot-drift, 1px) * 3), 0, 0); }
 }
 .nx-run li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--nx-line); }
 .nx-run a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nx-text); }
@@ -1199,8 +1199,9 @@ h1 { letter-spacing: -0.015em; }
 .nx-waves .t, .nx-waves .v { font-size: 10px; letter-spacing: 0.08em; color: var(--nx-dim); }
 .nx-waves .v { text-align: right; color: var(--nx-text); }
 .nx-wave { width: 100%; height: 26px; overflow: hidden; }
-.nx-wave path { fill: none; stroke: var(--nx-wave); stroke-width: 0.7; vector-effect: non-scaling-stroke; animation: nx-wave linear infinite; }
-@keyframes nx-wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.nx-wave-run { display: block; width: 200%; height: 100%; will-change: transform; animation: nx-wave linear infinite; }
+.nx-wave path { fill: none; stroke: var(--nx-wave); stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+@keyframes nx-wave { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 .nx-switch li { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
 .nx-switch .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nx-text); padding: 1px 4px; border-radius: 2px; }
 .nx-switch .chip { font-size: 9.5px; letter-spacing: 0.08em; padding: 2px 7px; border: 1px solid var(--nx-line-2); color: var(--nx-dim); }
@@ -1358,7 +1359,7 @@ html.desktop .content:has(> .page.full) > .rail-reveal { top: 44px; }
 
 @media (max-width: 1180px) { .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nx-stats div:nth-child(n+4) { display: none; } }
 @media (max-width: 760px) { .nx-grid { grid-template-columns: 1fr; } .nx-stats { display: none; } .ai-cap-tag { display: none; } .ai-history { position: absolute; inset: 0 auto 0 0; z-index: 20; box-shadow: var(--shadow); } }
-@media (prefers-reduced-motion: reduce) { .nx-scan span, .nx-field rect, .nx-wave path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nx-scan span, .nx-field i, .nx-wave-run { animation: none; } }
 
 /* ---------- skill packs ---------- */
 .pack-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
