@@ -33,3 +33,4 @@
 | 2026-12-16 | 22f8c3a automl comparison: fair and honest (owner: "Make it fair, make | 720 | 703 | 17 |
 | 2026-12-17 | cf88209 freeze: app, website, CLI, comparison fix, safe pickle, paper, | 720 | 703 | 17 |
 | 2026-12-18 | cf88209 freeze: app, website, CLI, comparison fix, safe pickle, paper, | 720 | 703 | 17 |
+| 2026-12-19 | 07e6db2 desktop: bundle tools/research so G-final works in the install | 720 | 703 | 17 |
